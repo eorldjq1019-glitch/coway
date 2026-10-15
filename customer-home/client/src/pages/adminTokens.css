@@ -12,7 +12,16 @@
   --admin-danger: #dc2626; --admin-danger-text: #b91c1c; --admin-danger-soft: #fef2f2; --admin-danger-border: #fecaca;
   --admin-warning: #b45309; --admin-warning-text: #92400e; --admin-warning-soft: #fffbeb; --admin-warning-border: #fde68a;
   --admin-success: #111111; --admin-success-text: #111111; --admin-success-soft: #f2f2f2; --admin-success-border: #d4d4d4;
+  --admin-info-soft-base: #eff6ff; --admin-info-border-base: #bfdbfe;
   /* 크기 스케일. 최소 폰트는 11px(minFontGuard 게이트 기준). */
   --admin-fs-xs: 11px; --admin-fs-sm: 12px; --admin-fs-md: 13px; --admin-fs-lg: 15px; --admin-fs-xl: 20px;
   --admin-radius-sm: 4px; --admin-radius: 8px; --admin-radius-lg: 12px; --admin-radius-pill: 999px;
+}
+
+/* 화면들이 쓰던 옛 이름을 실제 토큰에 연결 — 다크 셸에서도 다시 계산되도록 .admin-shell 에도 선언 */
+:root, .admin-shell {
+  --admin-card-bg: var(--admin-card); --admin-bg-card: var(--admin-card); --admin-card-inner: var(--admin-bg);
+  --admin-border: var(--admin-card-border); --admin-hover-bg: var(--admin-bg);
+  --admin-accent-soft: var(--admin-success-soft); --admin-accent-border: var(--admin-card-border);
+  --admin-info-soft: var(--admin-info-soft-base); --admin-info-border: var(--admin-info-border-base);
 }

@@ -50,6 +50,7 @@
   --admin-success: #f5f5f5; --admin-success-text: #e5e5e5; --admin-success-soft: rgba(255,255,255,0.08); --admin-success-border: rgba(255,255,255,0.25);
   --admin-on-amber: #1c1917;
   --admin-info-text: #93c5fd;
+  --admin-info-soft-base: rgba(147,197,253,0.12); --admin-info-border-base: rgba(147,197,253,0.35);
   --background: var(--admin-card);
   --foreground: var(--admin-text-main);
   --card: var(--admin-card);
