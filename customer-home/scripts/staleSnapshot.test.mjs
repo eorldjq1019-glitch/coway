@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSnapshot, buildCategoriesTree } from "./staleSnapshot.mjs";
+import { buildSnapshot, buildCategoriesTree, MEDICAL_REVIEW_HIDDEN_CATEGORIES } from "./staleSnapshot.mjs";
 
 describe("staleSnapshot", () => {
   const fakeBaseDocs = [
@@ -195,5 +195,72 @@ describe("staleSnapshot", () => {
       expect(root.parentId).toBeNull();
       expect(Array.isArray(root.children)).toBe(true);
     }
+  });
+
+  it("제품당 후기 수 상한이 적용됨 (기본 2건 상한)", () => {
+    const baseDocsWithManyReviews = [
+      {
+        id: "prod-many",
+        name: "제품 멀티 후기",
+        category: "정수기",
+        visible: true,
+      },
+    ];
+    const pricesWithManyReviews = {
+      products: {
+        "prod-many": {
+          name: "제품 멀티 후기",
+          reviews: [
+            { rvno: "m1", rating: 5, body: "후기 내용이 충분히 긴 첫 번째 후기입니다.", authorMasked: "고*객" },
+            { rvno: "m2", rating: 5, body: "후기 내용이 충분히 긴 두 번째 후기입니다.", authorMasked: "고*객" },
+            { rvno: "m3", rating: 5, body: "후기 내용이 충분히 긴 세 번째 후기입니다.", authorMasked: "고*객" },
+            { rvno: "m4", rating: 5, body: "후기 내용이 충분히 긴 네 번째 후기입니다.", authorMasked: "고*객" },
+          ],
+        },
+      },
+    };
+
+    const snap = buildSnapshot({
+      baseDocs: baseDocsWithManyReviews,
+      officialPrices: pricesWithManyReviews,
+      officialTypes: { products: {} },
+      hiddenIds: [],
+      reviewsPerProduct: 2,
+    });
+
+    const reviewsForProd = snap.reviews.filter((r) => r.productId === "prod-many");
+    expect(reviewsForProd).toHaveLength(2);
+  });
+
+  it("안마베드(의료기기) 카테고리 후기는 결과 reviews 에 없음 (visible false 로 제외)", () => {
+    const baseDocsWithBed = [
+      {
+        id: "prod-bed",
+        name: "비렉스 안마베드",
+        category: "안마베드",
+        visible: true,
+      },
+    ];
+    const pricesWithBed = {
+      products: {
+        "prod-bed": {
+          name: "비렉스 안마베드",
+          reviews: [
+            { rvno: "b1", rating: 5, body: "안마베드 사용 후기입니다 정말 시원하고 편안합니다.", authorMasked: "김*베" },
+          ],
+        },
+      },
+    };
+
+    const snap = buildSnapshot({
+      baseDocs: baseDocsWithBed,
+      officialPrices: pricesWithBed,
+      officialTypes: { products: {} },
+      hiddenIds: [],
+    });
+
+    const reviewsForBed = snap.reviews.filter((r) => r.productId === "prod-bed");
+    expect(reviewsForBed).toHaveLength(0);
+    expect(snap.reviews.some((r) => r.productCategory === "안마베드")).toBe(false);
   });
 });

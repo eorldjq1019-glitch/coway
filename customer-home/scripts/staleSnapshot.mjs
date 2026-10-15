@@ -21,12 +21,15 @@ export function buildCategoriesTree() {
   });
 }
 
+export const MEDICAL_REVIEW_HIDDEN_CATEGORIES = ["안마베드"];
+
 export function buildSnapshot({
   baseDocs,
   officialPrices,
   officialTypes,
   hiddenIds,
   now = new Date(),
+  reviewsPerProduct = 2,
 }) {
   const hiddenSet = new Set();
   if (hiddenIds) {
@@ -151,13 +154,19 @@ export function buildSnapshot({
   for (const doc of baseDocs) {
     productsMap[doc.id] = { category: resolveCategoryAlias(doc.category) };
   }
-  const { docs: rawReviewDocs } = buildOfficialReviewDocs(officialPrices, productsMap, { perProduct: 5 });
+  const { docs: rawReviewDocs } = buildOfficialReviewDocs(officialPrices, productsMap, { perProduct: reviewsPerProduct });
   const mappedReviews = rawReviewDocs
-    .map((d) => ({
-      ...d.data,
-      id: d.id,
-      createdAt: typeof d.data?.createdAt === "string" ? d.data.createdAt : new Date(0).toISOString(),
-    }))
+    .map((d) => {
+      const data = { ...d.data };
+      if (data.productCategory && MEDICAL_REVIEW_HIDDEN_CATEGORIES.includes(data.productCategory)) {
+        data.visible = false;
+      }
+      return {
+        ...data,
+        id: d.id,
+        createdAt: typeof data.createdAt === "string" ? data.createdAt : new Date(0).toISOString(),
+      };
+    })
     .filter((r) => r.isSample === false && r.visible === true);
   const reviews = applyOfficialReplacement(mappedReviews);
 

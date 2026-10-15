@@ -18,6 +18,7 @@ function parseArgs() {
     apply: args.includes("--apply"),
     allowProd: args.includes("--allow-prod"),
     out: getOpt("--out"),
+    reviewsPerProduct: getOpt("--reviews-per-product") ? Number(getOpt("--reviews-per-product")) : 2,
     baseDocsPath: getOpt("--base-docs") || "A:/안티그래비티/코웨이/customer-home/scripts/.seed-backup/products-prices-2026-10-15T16-32-41-341Z.json",
     officialPricesPath: getOpt("--official-prices") || "c:/tmp/coway-scrape/official_prices_reviews.json",
     officialTypesPath: getOpt("--official-types") || "c:/tmp/coway-scrape/official_types.json",
@@ -32,14 +33,15 @@ async function main() {
     console.log(`사용법: node --env-file=.env --import tsx scripts/build-stale-snapshot.mjs [options]
 
 옵션:
-  --out <path>              스냅숏 결과를 저장할 JSON 파일 경로
-  --base-docs <path>        제품 문서 전체 스냅숏 경로
-  --official-prices <path>  공식몰 가격/후기 JSON 경로
-  --official-types <path>   공식몰 타입/설명서 JSON 경로
-  --hidden-ids <path>       숨김 제품 JSON 경로
-  --apply                   Redis 보관본 키에 기록 (반드시 --allow-prod 필요)
-  --allow-prod              운영 반영 허용 플래그
-  --help, -h                도움말 출력
+  --out <path>                  스냅숏 결과를 저장할 JSON 파일 경로
+  --reviews-per-product <num>   제품당 최대 후기 수 (기본값: 2)
+  --base-docs <path>            제품 문서 전체 스냅숏 경로
+  --official-prices <path>      공식몰 가격/후기 JSON 경로
+  --official-types <path>       공식몰 타입/설명서 JSON 경로
+  --hidden-ids <path>           숨김 제품 JSON 경로
+  --apply                       Redis 보관본 키에 기록 (반드시 --allow-prod 필요)
+  --allow-prod                  운영 반영 허용 플래그
+  --help, -h                    도움말 출력
 `);
     process.exit(0);
   }
@@ -71,6 +73,7 @@ async function main() {
     officialTypes,
     hiddenIds,
     now: new Date(),
+    reviewsPerProduct: opts.reviewsPerProduct,
   });
 
   const catalog = snapshot.catalog;
