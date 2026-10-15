@@ -112,7 +112,14 @@ export function StoreProductBody() {
   const productForCta = { ...product, name: displayName };
 
   const selection = { variantId: selectedVariantId, term: selectedTerm, careType: selectedCareType };
-  const handleAddToCart = () => { addToCart({ productId: product.id, ...selection }); openCart(); };
+  const handleAddToCart = () => {
+    addToCart({
+      productId: product.id,
+      ...selection,
+      ...(activeTypeOption ? { typeIndex: selectedTypeIndex, typeLabel: activeTypeOption.typeLabel || undefined } : {}),
+    });
+    openCart();
+  };
   const handleConsult = () => openConsult(ctaPayload("consult", productForCta, selection, quote) as any);
   const handleApply = () => openConsult(ctaPayload("apply", productForCta, selection, quote) as any);
 

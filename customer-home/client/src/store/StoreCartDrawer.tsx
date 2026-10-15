@@ -18,15 +18,37 @@ export function StoreCartDrawer() {
     staleTime: 300000,
   });
 
+  const typedProductIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const l of cartLines) {
+      if (typeof l.typeIndex === "number" && l.productId) {
+        set.add(l.productId);
+      }
+    }
+    return Array.from(set);
+  }, [cartLines]);
+
+  const detailQueries = trpc.useQueries((t) =>
+    typedProductIds.map((id) =>
+      t.store.product({ id }, { enabled: isCartOpen, staleTime: 60000 })
+    )
+  );
+
   const productsById = useMemo(() => {
     const map: Record<string, any> = {};
     if (publishedQuery.data) {
       for (const prod of publishedQuery.data) {
-        map[prod.id] = prod;
+        map[prod.id] = { ...prod };
       }
     }
+    typedProductIds.forEach((id, idx) => {
+      const detail = detailQueries[idx]?.data;
+      if (detail && map[id]) {
+        map[id] = { ...map[id], typeOptions: detail.typeOptions };
+      }
+    });
     return map;
-  }, [publishedQuery.data]);
+  }, [publishedQuery.data, typedProductIds, detailQueries]);
 
   const computed = useMemo(() => {
     return computeStoreCart(cartLines, productsById, pricingRulesQuery.data);
@@ -93,7 +115,11 @@ export function StoreCartDrawer() {
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-muted-foreground truncate">{product?.modelName || ""}</p>
-                    <h4 className="text-sm font-semibold text-foreground truncate">{product?.name || line.productId}</h4>
+                    <h4 className="text-sm font-semibold text-foreground truncate">
+                      {line.typeLabel
+                        ? `${product?.name || line.productId} (${line.typeLabel})`
+                        : product?.name || line.productId}
+                    </h4>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {STORE_TEXT.termMonths(line.term)} · {line.careType === "visit" ? STORE_TEXT.careTypeVisit : STORE_TEXT.careTypeSelf}
                     </p>

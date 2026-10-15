@@ -10,6 +10,8 @@ export interface StoreCartLine {
   term: TermMonths;
   careType: CareType;
   addedAt: number;
+  typeIndex?: number;
+  typeLabel?: string;
 }
 
 export type StoreCartLineInput = Omit<StoreCartLine, "addedAt">;
@@ -19,13 +21,26 @@ function isSameLine(a: StoreCartLineInput, b: StoreCartLineInput): boolean {
     a.productId === b.productId &&
     (a.variantId || undefined) === (b.variantId || undefined) &&
     a.term === b.term &&
-    a.careType === b.careType
+    a.careType === b.careType &&
+    (a.typeIndex ?? null) === (b.typeIndex ?? null)
   );
 }
 
-/**
- * 장바구니 항목 조회 (7일 만료된 항목 자동 정리)
- */
+export function linePriceTable(
+  line: { typeIndex?: number | null },
+  prod?: { priceTable?: PriceTable | null; typeOptions?: Array<{ priceTable?: PriceTable | null }> | null } | null
+): PriceTable | null {
+  if (
+    typeof line.typeIndex === "number" &&
+    Number.isInteger(line.typeIndex) &&
+    line.typeIndex >= 0 &&
+    prod?.typeOptions?.[line.typeIndex]?.priceTable
+  ) {
+    return prod.typeOptions[line.typeIndex].priceTable ?? null;
+  }
+  return prod?.priceTable ?? null;
+}
+
 export function getCartLines(): StoreCartLine[] {
   if (typeof window === "undefined" || !window.localStorage) return [];
   try {
@@ -35,15 +50,26 @@ export function getCartLines(): StoreCartLine[] {
     if (!Array.isArray(parsed)) return [];
 
     const now = Date.now();
-    const validLines = parsed.filter(
+    const rawLines = parsed.filter(
       (line): line is StoreCartLine =>
-        line &&
+        Boolean(line) &&
         typeof line.productId === "string" &&
         typeof line.term === "number" &&
         typeof line.careType === "string" &&
         typeof line.addedAt === "number" &&
         now - line.addedAt <= CART_EXPIRY_MS
     );
+
+    const validLines: StoreCartLine[] = rawLines.map((line) => {
+      const validIdx = typeof line.typeIndex === "number" && Number.isInteger(line.typeIndex) && line.typeIndex >= 0;
+      const validLbl = typeof line.typeLabel === "string" && line.typeLabel.length <= 40;
+      const cleaned: StoreCartLine = { ...line };
+      if (validIdx) cleaned.typeIndex = line.typeIndex;
+      else delete cleaned.typeIndex;
+      if (validLbl) cleaned.typeLabel = line.typeLabel;
+      else delete cleaned.typeLabel;
+      return cleaned;
+    });
 
     if (validLines.length !== parsed.length) {
       window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(validLines));
@@ -54,52 +80,31 @@ export function getCartLines(): StoreCartLine[] {
   }
 }
 
-/**
- * 장바구니에 항목 추가 (동일 조건 중복 시 미추가)
- */
 export function addLine(line: StoreCartLineInput): { added: boolean } {
   if (typeof window === "undefined" || !window.localStorage) return { added: false };
   const current = getCartLines();
-  const exists = current.some((c) => isSameLine(c, line));
-  if (exists) {
-    return { added: false };
-  }
+  if (current.some((c) => isSameLine(c, line))) return { added: false };
 
-  const newLine: StoreCartLine = {
-    ...line,
-    addedAt: Date.now(),
-  };
-  const next = [...current, newLine];
+  const newLine: StoreCartLine = { ...line, addedAt: Date.now() };
   try {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify([...current, newLine]));
     return { added: true };
   } catch {
     return { added: false };
   }
 }
 
-/**
- * 장바구니 항목 제거
- */
-export function removeLine(
-  target: number | StoreCartLineInput
-): void {
+export function removeLine(target: number | StoreCartLineInput): void {
   if (typeof window === "undefined" || !window.localStorage) return;
   const current = getCartLines();
-  let next: StoreCartLine[];
-  if (typeof target === "number") {
-    next = current.filter((_, idx) => idx !== target);
-  } else {
-    next = current.filter((c) => !isSameLine(c, target));
-  }
+  const next = typeof target === "number"
+    ? current.filter((_, idx) => idx !== target)
+    : current.filter((c) => !isSameLine(c, target));
   try {
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(next));
   } catch {}
 }
 
-/**
- * 장바구니 비우기
- */
 export function clearCart(): void {
   if (typeof window === "undefined" || !window.localStorage) return;
   try {
@@ -117,45 +122,48 @@ export interface ComputedStoreCart {
   unknownCount: number;
 }
 
+export type StoreCartProduct = {
+  priceTable?: PriceTable | null;
+  promotions?: Promotion[] | null;
+  typeOptions?: Array<{ priceTable?: PriceTable | null }> | null;
+};
+
 /**
  * 장바구니 가격 일괄 계산 (결합할인 bundleCount 반영)
  */
 export function computeStoreCart(
   lines: StoreCartLine[],
-  productsById: Record<string, { priceTable?: PriceTable | null; promotions?: Promotion[] | null }>,
+  productsById: Record<string, StoreCartProduct>,
   rules?: GlobalPricingRules | null
 ): ComputedStoreCart {
-  // 1단계: 계산 가능한 줄 개수(bundleCount) 파악
   let calculableCount = 0;
   for (const line of lines) {
-    const prod = productsById[line.productId];
-    if (prod?.priceTable) {
+    const pt = linePriceTable(line, productsById[line.productId]);
+    if (pt) {
       const q = computeRentalQuote({
-        priceTable: prod.priceTable,
-        promotions: prod.promotions,
+        priceTable: pt,
+        promotions: productsById[line.productId]?.promotions,
         rules: rules || null,
         term: line.term,
         careType: line.careType,
         bundleCount: 1,
       });
-      if (q && Number.isFinite(q.monthlyAfterCard) && q.monthlyAfterCard > 0) {
-        calculableCount++;
-      }
+      if (q && Number.isFinite(q.monthlyAfterCard) && q.monthlyAfterCard > 0) calculableCount++;
     }
   }
 
-  // 2단계: bundleCount를 적용하여 각 줄 월 렌탈료 및 합계 산출
   let knownTotal = 0;
   let unknownCount = 0;
   const computedLines: ComputedStoreCartLine[] = [];
 
   for (const line of lines) {
     const prod = productsById[line.productId];
+    const pt = linePriceTable(line, prod);
     let monthly: number | null = null;
-    if (prod?.priceTable) {
+    if (pt) {
       const quote = computeRentalQuote({
-        priceTable: prod.priceTable,
-        promotions: prod.promotions,
+        priceTable: pt,
+        promotions: prod?.promotions,
         rules: rules || null,
         term: line.term,
         careType: line.careType,
@@ -166,21 +174,11 @@ export function computeStoreCart(
       }
     }
 
-    if (monthly !== null) {
-      knownTotal += monthly;
-    } else {
-      unknownCount++;
-    }
+    if (monthly !== null) knownTotal += monthly;
+    else unknownCount++;
 
-    computedLines.push({
-      ...line,
-      monthly,
-    });
+    computedLines.push({ ...line, monthly });
   }
 
-  return {
-    lines: computedLines,
-    knownTotal: Math.round(knownTotal),
-    unknownCount,
-  };
+  return { lines: computedLines, knownTotal: Math.round(knownTotal), unknownCount };
 }
