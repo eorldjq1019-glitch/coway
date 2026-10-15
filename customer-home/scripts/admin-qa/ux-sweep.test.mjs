@@ -242,7 +242,7 @@ describe("ux-sweep pure logic", () => {
       const { TAB_TARGETS } = await import("./uxTabTargets.mjs");
       const expectedPaths = [
         "/admin/products",
-        "/admin/scenes",
+        "/admin/store-site",
         "/admin/inbox",
         "/admin/customers",
         "/admin/marketing-consents",

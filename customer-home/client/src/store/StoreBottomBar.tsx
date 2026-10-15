@@ -65,7 +65,7 @@ export function StoreBottomBar() {
         <button
           type="button"
           onClick={() => openConsult({ intent: "consult" })}
-          className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-xs text-[#c2410c] font-semibold gap-1"
+          className="flex flex-col items-center justify-center min-w-[44px] min-h-[44px] text-xs text-[var(--accent-orange-strong)] font-semibold gap-1"
         >
           <MessageSquare className="w-5 h-5" />
           <span>{STORE_TEXT.consultApply}</span>

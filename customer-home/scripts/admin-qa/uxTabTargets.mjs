@@ -1,6 +1,6 @@
 export const TAB_TARGETS = {
   "/admin/products": ["제품 목록", "이미지 자산", "태그 사전"],
-  "/admin/scenes": ["원룸", "투룸", "다가구"],
+  "/admin/store-site": ["메뉴 카테고리", "배너·혜택", "리뷰"],
   "/admin/inbox": ["전체", "대리접수 대기", "미배정", "진행중"],
   "/admin/customers": ["칸반 보드", "고객 목록"],
   "/admin/marketing-consents": ["전체 출처", "고객 상담", "파트너 지원"],
