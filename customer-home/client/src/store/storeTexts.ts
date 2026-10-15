@@ -56,7 +56,7 @@ export const STORE_TEXT = {
   viewPrivacyTerms: "약관 보기",
 
   // 버튼 종류 이름 (intakeIntent)
-  btnConsult: "제품 상담 문의",
+  btnConsult: "상담 신청",
   btnApply: "렌탈 신청",
   btnPurchase: "구매 상담 문의",
   submitting: "신청 접수 중...",
@@ -106,6 +106,10 @@ export const STORE_TEXT = {
   videoSectionTitle: "제품 영상",
   monthlyBenefitTitle: "이달의 혜택",
   viewMoreReviews: "리뷰 전체보기",
+  officialReviewBadge: "코웨이 공식몰 구매 후기",
+  officialReviewSource: "출처: 코웨이 공식몰",
+  viewAllReviews: "후기 전체 보기",
+  productReviewsTitle: "구매 후기",
   quickConsultTitle: "빠른 상담 신청",
   quickConsultSubtitle: "전문 상담 매니저가 친절하게 맞춤 안내를 도와드립니다.",
 

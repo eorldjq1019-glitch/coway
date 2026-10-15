@@ -24,6 +24,12 @@ export function StoreReviewSection({ reviews }: StoreReviewSectionProps) {
           className="bg-card border border-border rounded-lg p-4 flex flex-col justify-between gap-3 shadow-sm hover:border-primary/40 transition-colors"
         >
           <div className="flex flex-col gap-2">
+            {r.source === "coway.com" && (
+              <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400 px-1.5 py-0.5 rounded w-fit">
+                {STORE_TEXT.officialReviewBadge}
+              </span>
+            )}
+
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-0.5 text-[#ea580c]">
                 {Array.from({ length: 5 }).map((_, i) => (
@@ -35,9 +41,10 @@ export function StoreReviewSection({ reviews }: StoreReviewSectionProps) {
                   />
                 ))}
               </div>
-              <span className="text-xs text-muted-foreground font-mono">
-                {r.authorMasked}
-              </span>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
+                {r.option && <span className="text-[11px] text-muted-foreground truncate max-w-[120px]">{r.option}</span>}
+                <span>{r.authorMasked}</span>
+              </div>
             </div>
 
             {r.productCategory && (
@@ -46,10 +53,29 @@ export function StoreReviewSection({ reviews }: StoreReviewSectionProps) {
               </span>
             )}
 
+            {r.title && (
+              <h4 className="text-xs font-bold text-foreground line-clamp-1">
+                {r.title}
+              </h4>
+            )}
+
             <p className="text-xs text-foreground/90 line-clamp-4 leading-relaxed">
               {r.body}
             </p>
           </div>
+
+          {r.source === "coway.com" && r.sourceUrl && (
+            <div className="pt-2 border-t border-border/60">
+              <a
+                href={r.sourceUrl}
+                target="_blank"
+                rel="noopener nofollow"
+                className="text-[11px] text-muted-foreground hover:text-foreground underline"
+              >
+                {STORE_TEXT.officialReviewSource}
+              </a>
+            </div>
+          )}
 
           {r.imageUrl && (
             <div className="w-16 h-16 rounded overflow-hidden border border-border/80 bg-muted/30 shrink-0 self-end">

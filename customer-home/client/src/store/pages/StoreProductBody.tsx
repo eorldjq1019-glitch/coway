@@ -14,6 +14,7 @@ import { ProductGallery } from "../product/ProductGallery";
 import { ProductOptions } from "../product/ProductOptions";
 import { ProductPriceBox } from "../product/ProductPriceBox";
 import { ProductTabs } from "../product/ProductTabs";
+import { ProductReviews } from "../product/ProductReviews";
 import { ProductCombos } from "../product/ProductCombos";
 import { ProductMobileBottomBar } from "../product/ProductMobileBottomBar";
 import type { TermMonths, CareType } from "@shared/pricing";
@@ -81,7 +82,6 @@ export function StoreProductBody() {
   const handleAddToCart = () => { addToCart({ productId: product.id, ...selection }); openCart(); };
   const handleConsult = () => openConsult(ctaPayload("consult", product, selection, quote) as any);
   const handleApply = () => openConsult(ctaPayload("apply", product, selection, quote) as any);
-  const handlePurchase = () => openConsult(ctaPayload("purchase", product, selection, quote) as any);
 
   return (
     <div className="py-4 md:py-8">
@@ -130,14 +130,12 @@ export function StoreProductBody() {
                 {STORE_TEXT.btnApply}
               </button>
             </div>
-            <button type="button" onClick={handlePurchase} className="w-full py-2.5 text-xs text-muted-foreground hover:text-foreground underline text-center">
-              {STORE_TEXT.btnPurchase}
-            </button>
           </div>
         </div>
       </div>
 
       <ProductTabs product={product} rules={pricingRules} />
+      <ProductReviews productId={product.id} />
       <ProductCombos productId={product.id} />
       <ProductMobileBottomBar onAddToCart={handleAddToCart} onConsult={handleConsult} onApply={handleApply} />
     </div>

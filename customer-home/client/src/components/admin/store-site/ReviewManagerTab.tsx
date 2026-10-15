@@ -119,6 +119,10 @@ export function ReviewManagerTab() {
                         <span className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
                           {STORE_SITE_TEXT.reviewSampleBadge}
                         </span>
+                      ) : r.source === "coway.com" ? (
+                        <span className="px-1.5 py-0.5 text-[11px] font-semibold rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          {STORE_SITE_TEXT.reviewOfficialBadge}
+                        </span>
                       ) : (
                         <span className="px-1.5 py-0.5 text-[11px] rounded bg-muted text-[var(--admin-text-muted)]">
                           일반

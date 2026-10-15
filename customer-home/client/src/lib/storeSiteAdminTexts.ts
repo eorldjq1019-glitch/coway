@@ -59,6 +59,7 @@ export const STORE_SITE_TEXT = {
   // 리뷰 탭
   reviewNotice: "임시 리뷰는 고객 사이트에 나가지 않습니다.",
   reviewSampleBadge: "임시",
+  reviewOfficialBadge: "공식몰",
   reviewPreviewTitle: "고객 사이트 리뷰 미리보기",
   reviewPreviewSub: "현재 등록된 리뷰(임시 리뷰 포함)가 고객 화면에 렌더링되는 모습입니다.",
   reviewDeleteConfirmTitle: "리뷰 삭제",

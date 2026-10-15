@@ -50,6 +50,10 @@ export type StoreReview = {
   isSample: boolean;
   visible: boolean;
   createdAt: string | Date;
+  source?: "own" | "coway.com";
+  sourceUrl?: string | null;
+  title?: string | null;
+  option?: string | null;
 };
 
 export const categorySlugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -118,6 +122,7 @@ export const bannerReorderSchema = z.object({
 
 export const reviewQuerySchema = z.object({
   category: z.string().optional(),
+  productId: z.string().max(96).optional(),
   cursor: z
     .object({
       createdAt: z.string(),

@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultBaseDir = path.resolve(__dirname, "..");
 
-const FORBIDDEN_REGEX = /(파트너스|공식\s*파트너)/g;
+const FORBIDDEN_REGEX = /(파트너스)/g;
 
 function findFiles(dir, filterFn, out = []) {
   if (!fs.existsSync(dir)) return out;

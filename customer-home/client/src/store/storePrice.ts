@@ -171,7 +171,7 @@ export function promotionBadges(
     else if (p.kind === "flatDiscountMonths") text = `${p.months ?? 0}개월 할인`;
     else if (p.kind === "registrationWaived") text = "등록비 면제";
     else if (p.kind === "installWaived") text = "설치비 면제";
-    else if (p.kind === "firstPurchaseDiscount") text = "첫 구매 할인";
+    else if (p.kind === "firstPurchaseDiscount") text = "신규 렌탈 할인";
     else if (p.kind === "bundleDiscount") text = "패키지 결합 할인";
     return { id: p.id, label: p.label, text };
   });

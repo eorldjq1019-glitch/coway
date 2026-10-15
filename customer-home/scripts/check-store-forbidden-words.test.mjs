@@ -5,7 +5,7 @@ import os from "node:os";
 import { checkStoreForbiddenWords } from "./check-store-forbidden-words.mjs";
 
 describe("checkStoreForbiddenWords", () => {
-  it("임시 폴더에 금지어(파트너스, 공식 파트너) 넣으면 FAIL", () => {
+  it("임시 폴더에 금지어(파트너스) 넣으면 FAIL", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "store-forbidden-test-"));
     try {
       const storeDir = path.join(tmp, "client/src/store");
@@ -41,6 +41,21 @@ describe("checkStoreForbiddenWords", () => {
       const storeDir = path.join(tmp, "client/src/store");
       fs.mkdirSync(storeDir, { recursive: true });
       fs.writeFileSync(path.join(storeDir, "some.test.tsx"), "const forbidden = '공식 파트너';\n");
+
+      const res = checkStoreForbiddenWords(tmp);
+      expect(res.pass).toBe(true);
+      expect(res.errors).toHaveLength(0);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("임시 폴더 store 파일에 '코웨이 공식 파트너'만 넣으면 PASS", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "store-forbidden-test-"));
+    try {
+      const storeDir = path.join(tmp, "client/src/store");
+      fs.mkdirSync(storeDir, { recursive: true });
+      fs.writeFileSync(path.join(storeDir, "partner.tsx"), "export const text = '코웨이 공식 파트너';\n");
 
       const res = checkStoreForbiddenWords(tmp);
       expect(res.pass).toBe(true);

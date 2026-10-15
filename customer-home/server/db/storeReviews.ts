@@ -20,9 +20,29 @@ export function toOptionalIsoString(val: any): string | null {
   return toIsoString(val);
 }
 
+export function applyOfficialReplacement(list: StoreReview[]): StoreReview[] {
+  const ownReviews = list.filter((r) => r.source !== "coway.com");
+  const officialReviews = list.filter((r) => r.source === "coway.com");
+  const removeCount = Math.min(ownReviews.length, officialReviews.length);
+
+  if (removeCount === 0) return list;
+
+  const sortedOfficials = [...officialReviews].sort((a, b) => {
+    const timeA = toIsoString(a.createdAt);
+    const timeB = toIsoString(b.createdAt);
+    const diff = timeA.localeCompare(timeB);
+    if (diff !== 0) return diff;
+    return a.id.localeCompare(b.id);
+  });
+
+  const excludedIds = new Set(sortedOfficials.slice(0, removeCount).map((r) => r.id));
+  return list.filter((r) => !excludedIds.has(r.id));
+}
+
 export async function listPublicReviews(opts?: {
   category?: string;
   categories?: string[];
+  productId?: string;
   cursor?: { createdAt: string; id: string };
 }): Promise<{ items: StoreReview[]; nextCursor: { createdAt: string; id: string } | null }> {
   const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(300).get();
@@ -33,6 +53,12 @@ export async function listPublicReviews(opts?: {
       return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;
     })
     .filter((r) => r.isSample === false && r.visible === true);
+
+  list = applyOfficialReplacement(list);
+
+  if (opts?.productId) {
+    list = list.filter((r) => r.productId === opts.productId);
+  }
 
   if (opts?.category) {
     list = list.filter((r) => r.productCategory === opts.category);
