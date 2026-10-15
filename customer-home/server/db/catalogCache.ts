@@ -81,6 +81,18 @@ export async function getRedisStaleCatalog(): Promise<CatalogProductWithVersion[
   }
 }
 
+export async function getStaleCatalogProducts(): Promise<CatalogProductWithVersion[] | null> {
+  const memStale = getMemoryStaleCatalog();
+  if (memStale && memStale.length > 0) return memStale;
+  try {
+    const redisStale = await getRedisStaleCatalog();
+    if (redisStale && Array.isArray(redisStale) && redisStale.length > 0) return redisStale;
+  } catch {
+    // Redis error swallowed
+  }
+  return null;
+}
+
 export async function setRedisCatalogCache(data: CatalogProductWithVersion[]): Promise<void> {
   const redis = getRedis();
   if (!redis) return;
