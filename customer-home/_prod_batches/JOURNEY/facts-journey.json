@@ -1,0 +1,166 @@
+{
+  "lane": {
+    "emulator": "127.0.0.1:8080",
+    "port": 3002,
+    "nonce": "2b36000c-a7a8-4342-b937-64ca15d01975",
+    "startedAt": "2026-10-15T20:27:49.066Z"
+  },
+  "routes": {},
+  "scenarios": {
+    "journey.01.setup": {
+      "pass": true,
+      "mode": "api",
+      "ui": "자동 발급 스위치 ON 및 준비 완료",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.02.apply.auto": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "가입 완료 (b4521fdd-b75f-4273-9436-c5d23b842776) status:200",
+      "doc": {
+        "pass": true,
+        "actual": "pending",
+        "expected": "pending"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.03.autoissue": {
+      "pass": true,
+      "mode": "api",
+      "ui": "자동 코드 발급: CWAWULAU",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.04.apply.manual": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "수동 승인 완료 (d6cff8d3-b39c-4b64-9401-8ea89cf34093)",
+      "doc": {
+        "pass": true,
+        "actual": "approved",
+        "expected": "approved"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.05.member.link": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "매니저 띠 확인: 여*** 매니저가 안내합니다 (저장 확인)",
+      "doc": {
+        "pass": true,
+        "actual": "CWAWULAU",
+        "expected": "CWAWULAU"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.06.consult": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "상담 접수 (89628f79-72e5-4fe3-b71d-43b226bdfd0b) status:200",
+      "doc": {
+        "pass": true,
+        "actual": "CWAWULAU",
+        "expected": "CWAWULAU"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.07.performance": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "실적 확인 1건 (CWAWULAU)",
+      "doc": {
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.08.reward": {
+      "pass": true,
+      "mode": "api",
+      "ui": "보상 승인 완료",
+      "doc": {
+        "pass": true,
+        "actual": "2026-10",
+        "expected": "2026-10"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.09.settlement": {
+      "pass": true,
+      "mode": "api",
+      "ui": "정산 완료 (paid)",
+      "doc": {
+        "pass": true,
+        "actual": "paid",
+        "expected": "paid"
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.10.disable": {
+      "pass": true,
+      "mode": "ui",
+      "ui": "비활성 코드 실적 차단 확인 (띠 미표시 확인) status:200",
+      "doc": {
+        "pass": true,
+        "actual": false,
+        "expected": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    "journey.11.cleanup": {
+      "pass": true,
+      "mode": "api",
+      "ui": "클린업 완료",
+      "doc": {
+        "pass": true,
+        "actual": false,
+        "expected": false
+      },
+      "consoleErrors": [],
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  },
+  "summary": {
+    "routes": {
+      "total": 0,
+      "fail": 0
+    },
+    "scenarios": {
+      "total": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0
+    }
+  }
+}
