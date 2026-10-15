@@ -1,5 +1,6 @@
 import React from "react";
 import { STORE_TEXT } from "../storeTexts";
+import { formatFee } from "../storePrice";
 
 interface ProductPriceBoxProps {
   quote: any;
@@ -21,7 +22,7 @@ export function ProductPriceBox({ quote, selectedCardIssuer }: ProductPriceBoxPr
         <span className="text-xs text-muted-foreground">{STORE_TEXT.perMonth}</span>
         <div className="flex items-baseline gap-1">
           <span className="text-2xl font-bold text-foreground">
-            {quote.monthlyFee.toLocaleString()}
+            {formatFee(quote.monthlyFee)}
           </span>
           <span className="text-sm font-semibold">{STORE_TEXT.won}</span>
         </div>

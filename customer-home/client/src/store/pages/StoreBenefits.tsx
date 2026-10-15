@@ -2,13 +2,16 @@ import React from "react";
 import { useRoute, useLocation, Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { bannersByKind } from "../storePageLogic";
+import { STORE_BENEFITS_TITLE } from "@shared/storeTitles";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreLayout } from "../StoreLayout";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { useStoreTitle } from "../useStoreTitle";
 
 type BenefitTab = "promotion" | "card" | "gift";
 
 export function StoreBenefits() {
+  useStoreTitle(STORE_BENEFITS_TITLE);
   const [, params] = useRoute("/benefits/:tab");
   const [, setLocation] = useLocation();
 

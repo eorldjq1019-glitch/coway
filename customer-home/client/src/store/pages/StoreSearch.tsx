@@ -2,15 +2,19 @@ import React, { useState, useMemo, useEffect } from "react";
 import { Search } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { searchProducts, paginate } from "../storePageLogic";
+import { storeSearchTitle } from "@shared/storeTitles";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreLayout } from "../StoreLayout";
 import { StoreProductCard } from "../StoreProductCard";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { useStoreTitle } from "../useStoreTitle";
 
 export function StoreSearch() {
   const [searchTerm, setSearchTerm] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [page, setPage] = useState(1);
+
+  useStoreTitle(storeSearchTitle(submittedQuery));
 
   useEffect(() => {
     if (typeof window !== "undefined") {

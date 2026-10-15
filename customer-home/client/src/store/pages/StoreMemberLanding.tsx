@@ -4,11 +4,14 @@ import { useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { saveReferralCode, clearReferralCode } from "@/hooks/useReferralAttribution";
 import { memberBandState, MemberBandResult } from "../storePageLogic";
+import { STORE_HOME_TITLE } from "@shared/storeTitles";
 import { StoreLayout } from "../StoreLayout";
 import { StoreHomeContent } from "../StoreHomeContent";
 import { STORE_TEXT } from "../storeTexts";
+import { useStoreTitle } from "../useStoreTitle";
 
 export function StoreMemberLanding() {
+  useStoreTitle(STORE_HOME_TITLE);
   const [, params] = useRoute("/m/:code");
   const code = params?.code ? params.code.trim().toUpperCase() : "";
 

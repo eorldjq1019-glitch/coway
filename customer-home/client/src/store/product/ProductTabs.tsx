@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { productTabs } from "../storePageLogic";
 import { STORE_TEXT } from "../storeTexts";
+import { formatFee } from "../storePrice";
 import type { GlobalPricingRules } from "@shared/pricing";
 
 interface ProductTabsProps {
@@ -143,12 +144,13 @@ export function ProductTabs({ product, rules }: ProductTabsProps) {
                     const parts = key.split(":");
                     const termStr = parts[1] ? STORE_TEXT.termMonths(Number(parts[1])) : "";
                     const careStr = parts[2] === "visit" ? STORE_TEXT.careTypeVisit : STORE_TEXT.careTypeSelf;
+                    const fee = formatFee(cell?.monthlyFee);
                     return (
                       <tr key={key} className={idx % 2 === 0 ? "bg-card" : "bg-muted/10"}>
                         <td className="py-2.5 px-3 border-b border-border/40">{termStr}</td>
                         <td className="py-2.5 px-3 border-b border-border/40">{careStr}</td>
                         <td className="py-2.5 px-3 border-b border-border/40 font-bold text-foreground">
-                          {cell?.monthlyFee ? `${cell.monthlyFee.toLocaleString()}${STORE_TEXT.won}` : "-"}
+                          {fee ? `${fee}${STORE_TEXT.won}` : "-"}
                         </td>
                       </tr>
                     );

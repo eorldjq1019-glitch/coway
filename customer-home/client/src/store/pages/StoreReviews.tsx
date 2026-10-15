@@ -1,13 +1,16 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { reviewCategoriesFor, mergeReviewPages } from "../storePageLogic";
+import { STORE_REVIEWS_TITLE } from "@shared/storeTitles";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreLayout } from "../StoreLayout";
 import { StoreReviewSection } from "../StoreReviewSection";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { useStoreTitle } from "../useStoreTitle";
 import type { StoreReview } from "@shared/storeTypes";
 
 export function StoreReviews() {
+  useStoreTitle(STORE_REVIEWS_TITLE);
   const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [accumulatedReviews, setAccumulatedReviews] = useState<StoreReview[]>([]);
   const [cursor, setCursor] = useState<{ createdAt: string; id: string } | null>(null);

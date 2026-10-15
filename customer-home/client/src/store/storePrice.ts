@@ -176,3 +176,11 @@ export function promotionBadges(
     return { id: p.id, label: p.label, text };
   });
 }
+
+export function formatFee(value: number | null | undefined): string | null {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+    return value.toLocaleString("ko-KR");
+  }
+  return null;
+}
+

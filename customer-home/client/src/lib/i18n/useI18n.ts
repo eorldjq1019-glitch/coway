@@ -103,6 +103,7 @@ export function useI18n() {
 
   useEffect(() => {
     if (typeof document !== "undefined") {
+      if (document.documentElement.dataset.titleOwner === "store") return;
       document.title = SEO_META[lang]?.title || SEO_META.ko.title;
     }
   }, [lang]);

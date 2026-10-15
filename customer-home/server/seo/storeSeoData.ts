@@ -4,6 +4,13 @@ import { productsRouter } from "../routers/products.js";
 import { listBanners } from "../db/storeBanners.js";
 import { listPublicReviews } from "../db/storeReviews.js";
 import type { StoreCategoryNode } from "../../shared/storeTypes.js";
+import {
+  STORE_HOME_TITLE,
+  storeCategoryTitle,
+  storeProductTitle,
+  STORE_BENEFITS_TITLE,
+  STORE_REVIEWS_TITLE,
+} from "../../shared/storeTitles.js";
 
 export const BENEFIT_TABS = ["promotion", "card", "gift"] as const;
 export type BenefitTab = (typeof BENEFIT_TABS)[number];
@@ -70,7 +77,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     }));
     return {
       type: "home",
-      title: truncate("코웨이 공식대리점 온라인 쇼룸 | 렌탈 맞춤 상담", 60),
+      title: truncate("코웨이 공식대리점 온라인 쇼룸 | 렌탈 맞춤 상담", 60) || STORE_HOME_TITLE,
       description: truncate("코웨이 공식대리점 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.", 155),
       canonicalPath: "/",
       products: topFive,
@@ -98,7 +105,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     }));
     return {
       type: "category",
-      title: truncate(`${target.name} 렌탈 제품 안내 | 코웨이 공식대리점`, 60),
+      title: storeCategoryTitle(target.name),
       description: truncate(`코웨이 ${target.name} 추천 모델 비교 및 월 렌탈료 안내. 공식대리점 프로모션 혜택과 상담을 제공합니다.`, 155),
       canonicalPath: `/c/${target.slug}`,
       category: { slug: target.slug, name: target.name, parent: parent ? { slug: parent.slug, name: parent.name } : null },
@@ -124,7 +131,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     const priceText = lowest ? `월 렌탈료 ${lowest.toLocaleString("ko-KR")}원부터` : "월 렌탈료 상담 안내";
     return {
       type: "product",
-      title: truncate(`${detail.name} (${detail.model || ""}) | 코웨이 공식대리점`, 60),
+      title: storeProductTitle(detail.name, detail.model),
       description: truncate(`코웨이 ${detail.name} ${priceText}. 상세 스펙, 관리 방식, 약정 혜택을 확인해보세요.`, 155),
       canonicalPath: `/product/${detail.id}`,
       ogImage: detail.image || detail.detailImages?.[0],
@@ -155,7 +162,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
       .map((b) => ({ id: b.id, title: b.title, subtitle: b.subtitle }));
     return {
       type: "benefits",
-      title: truncate("이달의 혜택 및 사은품 안내 | 코웨이 공식대리점", 60),
+      title: STORE_BENEFITS_TITLE,
       description: truncate("코웨이 렌탈 신규 신청 고객을 위한 특별 프로모션 및 사은품 증정 혜택을 확인하세요.", 155),
       canonicalPath: normalized,
       banners: items,
@@ -173,7 +180,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     }));
     return {
       type: "reviews",
-      title: truncate("고객 생생 후기 | 코웨이 공식대리점", 60),
+      title: STORE_REVIEWS_TITLE,
       description: truncate("코웨이 정수기, 공기청정기, 비데를 직접 설치하고 사용 중인 고객들의 생생한 후기입니다.", 155),
       canonicalPath: "/reviews",
       reviews,

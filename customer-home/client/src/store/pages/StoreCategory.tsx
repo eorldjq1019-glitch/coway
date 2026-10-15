@@ -2,11 +2,13 @@ import React, { useState, useMemo } from "react";
 import { useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { findCategory, productsForCategory, sortProducts, paginate } from "../storePageLogic";
+import { storeCategoryTitle, STORE_NOT_FOUND_TITLE } from "@shared/storeTitles";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreLayout } from "../StoreLayout";
 import { StoreProductCard } from "../StoreProductCard";
 import { StoreNotFound } from "../StoreNotFound";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { useStoreTitle } from "../useStoreTitle";
 
 export function StoreCategory() {
   const [, params] = useRoute("/c/:slug");
@@ -24,6 +26,13 @@ export function StoreCategory() {
     if (!tree || !slug) return null;
     return findCategory(tree, slug);
   }, [tree, slug]);
+
+  const title = isCatLoading
+    ? null
+    : category
+      ? storeCategoryTitle(category.name)
+      : STORE_NOT_FOUND_TITLE;
+  useStoreTitle(title);
 
   const productsById = useMemo(() => {
     const map: Record<string, any> = {};
