@@ -9,7 +9,7 @@ import { CATEGORY_LABELS, getCategoryLabel } from "../shared/categoryLabels.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
-  it("1. dry-run 결과: 신규 118, 갱신 9, _bg 제외 391 variants 및 fallback 소스 단언", async () => {
+  it("1. dry-run 결과: 신규 118, 갱신 9, 샌드 베이지 포함 469 variants 및 fallback 소스 단언", async () => {
     const res = await seedCatalogFromManifest({ dryRun: true, hasCredentials: false });
 
     expect(res.success).toBe(true);
@@ -18,7 +18,7 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
     expect(res.newCount).toBe(118);
     expect(res.updatedCount).toBe(9);
     expect(res.skippedCount).toBe(0);
-    expect(res.totalVariants).toBe(391);
+    expect(res.totalVariants).toBe(469);
     expect(res.newCount + res.updatedCount).toBe(127);
   });
 
@@ -41,7 +41,7 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
     expect(secondRun.newCount).toBe(0);
     expect(secondRun.updatedCount).toBe(0);
     expect(secondRun.skippedCount).toBe(127);
-    expect(secondRun.totalVariants).toBe(391);
+    expect(secondRun.totalVariants).toBe(469);
   });
 
   it("3. 카테고리 라벨 매핑: 매니페스트 15개 카테고리 전부 정상 매핑 (미매핑 0건)", () => {
@@ -186,5 +186,16 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
         existingProducts: [],
       })
     ).rejects.toThrow(/refusing/);
+  });
+
+  it("10. 사진 목록에 _bg 이미지가 있는 제품의 variants에 colorName '샌드 베이지'가 들어감", async () => {
+    const res = await seedCatalogFromManifest({ dryRun: true, hasCredentials: false });
+    const allProducts = [...res.details.newProducts, ...res.details.updatedProducts];
+    const productsWithBg = allProducts.filter((p: any) =>
+      p.variants?.some((v: any) => v.imageUrl?.includes("_bg") || v.thumbUrl?.includes("_bg"))
+    );
+    expect(productsWithBg.length).toBeGreaterThan(0);
+    const sandBeigeVariants = productsWithBg.flatMap((p: any) => p.variants || []).filter((v: any) => v.colorName === "샌드 베이지");
+    expect(sandBeigeVariants.length).toBeGreaterThan(0);
   });
 });

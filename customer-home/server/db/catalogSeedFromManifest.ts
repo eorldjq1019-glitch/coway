@@ -109,10 +109,10 @@ export async function seedCatalogFromManifest(options: SeedManifestOptions = {})
       const pDir = p.images?.[0]?.full?.split("/")[2] || "";
       const docId = `mf-${p.id || pDir}`;
       const modelCodes: string[] = p.modelCodes || [];
-      const nonBgImages = (p.images || []).filter((img: any) => !img.full?.includes("_bg") && !img.thumb?.includes("_bg"));
-      totalVariants += nonBgImages.length;
+      const images = (p.images || []);
+      totalVariants += images.length;
 
-      const variants = nonBgImages.map((img: any) => ({
+      const variants = images.map((img: any) => ({
         id: `${img.modelCode}-${toColorSlug(img.colorName, img.colorCode)}`,
         modelCode: img.modelCode, colorName: img.colorName,
         imageUrl: `${baseUrl}/${img.full}`, thumbUrl: `${baseUrl}/${img.thumb}`,
@@ -129,7 +129,7 @@ export async function seedCatalogFromManifest(options: SeedManifestOptions = {})
             id: matched.id, name: matched.name, category: matched.category, model: matched.model || modelCodes[0] || "",
             patch: {
               variants, manifestSha1, source: "manifest",
-              image: matched.image && !matched.image.includes("manus-storage") ? matched.image : `${baseUrl}/${nonBgImages[0]?.thumb || ""}`,
+              image: matched.image && !matched.image.includes("manus-storage") ? matched.image : `${baseUrl}/${images[0]?.thumb || ""}`,
               updatedAt: new Date(),
             },
           });
@@ -137,7 +137,7 @@ export async function seedCatalogFromManifest(options: SeedManifestOptions = {})
       } else {
         newProducts.push({
           id: docId, name: p.displayName || p.name, category: categoryLabel, model: modelCodes[0] || "",
-          image: `${baseUrl}/${nonBgImages[0]?.thumb || ""}`, variants,
+          image: `${baseUrl}/${images[0]?.thumb || ""}`, variants,
           monthlyFee: null, visible: true, sortOrder: idx, source: "manifest", manifestSha1,
           createdAt: new Date(), updatedAt: new Date(),
         });
