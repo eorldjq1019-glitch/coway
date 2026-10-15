@@ -1,0 +1,85 @@
+{
+  "pages": 157,
+  "startedAt": "2026-10-15T19:19:24.468Z",
+  "finishedAt": "2026-10-15T19:27:50.967Z",
+  "broken": [],
+  "notFound": [],
+  "consoleErrors": [
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-5fe4900e",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=systemConfigs.public"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-5fe4900e",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=store.categories"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-5fe4900e",
+      "text": "[API Query Error] code=SERVICE_UNAVAILABLE path=store.product"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-d091d367",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=systemConfigs.public"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-d091d367",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=store.categories"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-d091d367",
+      "text": "[API Query Error] code=SERVICE_UNAVAILABLE path=store.product"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-28d40c5d",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=systemConfigs.public"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-28d40c5d",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=store.categories"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/product/mf-p-28d40c5d",
+      "text": "[API Query Error] code=SERVICE_UNAVAILABLE path=store.product"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/privacy",
+      "text": "Failed to load resource: the server responded with a status of 500 ()"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/terms",
+      "text": "Failed to load resource: the server responded with a status of 500 ()"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/promotion",
+      "text": "Failed to load resource: the server responded with a status of 500 ()"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/promotion",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=systemConfigs.public"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/promotion",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=store.categories"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/promotion",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=store.banners"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/card",
+      "text": "Failed to load resource: the server responded with a status of 500 ()"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/card",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=systemConfigs.public"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/card",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=store.categories"
+    },
+    {
+      "url": "https://coway.cowaygoodlife.kr/benefits/card",
+      "text": "[API Query Error] code=INTERNAL_SERVER_ERROR path=store.banners"
+    }
+  ]
+}
