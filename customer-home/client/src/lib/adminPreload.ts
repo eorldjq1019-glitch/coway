@@ -5,7 +5,7 @@ export function preloadAdminPages(): void {
   preloaded = true;
 
   const runPreload = () => {
-    import("../pages/AdminSceneEditor").catch(() => {});
+    import("../pages/AdminStoreSite").catch(() => {});
     import("../pages/AdminDashboard").catch(() => {});
     import("../pages/AdminAuditLogs").catch(() => {});
     import("../pages/AdminTagManager").catch(() => {});

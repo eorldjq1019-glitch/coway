@@ -11,7 +11,7 @@ export const ROUTES = [
   { path: "/admin/login", kind: "aux", expectHeading: "관리자 로그인" },
   { path: "/admin", kind: "page", expectHeading: "지점 실시간 총괄 관제탑", minRole: "agent" },
   { path: "/admin/products", kind: "page", expectHeading: "제품 마스터 관리", minRole: "manager" },
-  { path: "/admin/scenes", kind: "page", expectHeading: "실사 배치 편집", minRole: "manager" },
+  { path: "/admin/store-site", kind: "page", expectHeading: "고객 사이트 관리", minRole: "manager" },
   { path: "/admin/assets", kind: "page", expectHeading: "이미지 자산 보관함", minRole: "manager" },
   { path: "/admin/audit", kind: "aux", expectHeading: "시스템 보안 감사 로그" },
   { path: "/admin/audit-logs", kind: "page", expectHeading: "시스템 보안 감사 로그", minRole: "president" },

@@ -9,7 +9,7 @@ import { FlagProvider } from "./contexts/FlagContext";
 import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import { AdminLoadingScreen } from "./components/admin/AdminLoadingScreen";
 
-const AdminSceneEditor = lazy(() => import("./pages/AdminSceneEditor"));
+const AdminStoreSite = lazy(() => import("./pages/AdminStoreSite"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs"));
 const AdminTagManager = lazy(() => import("./pages/AdminTagManager"));
@@ -59,7 +59,7 @@ function Router() {
         <Route path={adminPath("/login")} component={AdminLoginPage} />
         <Route path={ADMIN_BASE} component={() => <AdminProtected minRole="agent"><AdminDashboard /></AdminProtected>} />
         <Route path={adminPath("/products")} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
-        <Route path={adminPath("/scenes")} component={() => <AdminProtected minRole="manager"><AdminSceneEditor /></AdminProtected>} />
+        <Route path={adminPath("/store-site")} component={() => <AdminProtected minRole="manager"><AdminStoreSite /></AdminProtected>} />
         <Route path={adminPath("/assets")} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
         <Route path={adminPath("/audit")} component={() => <Redirect to={adminPath("/audit-logs")} replace />} />
         <Route path={adminPath("/audit-logs")} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />

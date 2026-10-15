@@ -70,7 +70,12 @@
    "sceneAnchors.saveProductScale",
    "securityMfa.enroll.start",
    "sharePlan.create",
-   "sharePlan.vote"
+   "sharePlan.vote",
+   "storeAdmin.categoryUpsert",
+   "storeAdmin.categoryReorder",
+   "storeAdmin.bannerUpsert",
+   "storeAdmin.categoryDelete",
+   "store.reviews"
   ],
   "destructive": [
    "admin.setUserRole",

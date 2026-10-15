@@ -58,7 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "showroom", title: "제품·쇼룸", icon: Boxes, minRole: "manager",
     items: [
       { href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
-      { href: adminPath("/scenes"), label: "장면·제품 편집", icon: Layers, minRole: "manager" },
+      { href: adminPath("/store-site"), label: "고객 사이트 관리", icon: Sliders, minRole: "manager" },
       { href: adminPath("/assets"), label: "이미지 자산 라이브러리", icon: Image, minRole: "manager" },
       { href: adminPath("/tags"), label: "태그 사전", icon: Tags, minRole: "manager" },
     ],
