@@ -1,4 +1,17 @@
 import { z } from "zod";
+import type { PriceTable } from "./pricing.js";
+
+export type ProductTypeOption = {
+  typeLabel: string | null;
+  variantModelCodes: string[];
+  officialModelCodes: string[];
+  priceTable: PriceTable;
+};
+
+export type ProductManual = {
+  title: string;
+  url: string;
+};
 
 export const BANNER_KINDS = ["hero", "benefit", "recommend", "video", "gift"] as const;
 export type StoreBannerKind = (typeof BANNER_KINDS)[number];

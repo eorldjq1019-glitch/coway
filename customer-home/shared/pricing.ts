@@ -24,6 +24,9 @@ export type CareTypeConfig = z.infer<typeof CareTypeConfigSchema>;
 
 export const PriceTableCellSchema = z.object({
   monthlyFee: z.number(),
+  listFee: z.number().optional(),
+  promoFee: z.number().optional(),
+  promoMonths: z.number().int().optional(),
 });
 export type PriceTableCell = z.infer<typeof PriceTableCellSchema>;
 

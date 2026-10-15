@@ -37,11 +37,37 @@ export async function getPublicProduct(id: string, publishedList: any[]): Promis
     }))
     .slice(0, 60);
 
+  const rawTypeOptions = Array.isArray(raw.typeOptions) ? raw.typeOptions : [];
+  const typeOptions = rawTypeOptions
+    .filter((to: any) => to && typeof to === "object" && to.priceTable && to.priceTable.cells && typeof to.priceTable.cells === "object")
+    .map((to: any) => ({
+      typeLabel: typeof to.typeLabel === "string" ? to.typeLabel.slice(0, 40) : null,
+      variantModelCodes: Array.isArray(to.variantModelCodes)
+        ? to.variantModelCodes.filter((c: any) => typeof c === "string").slice(0, 30)
+        : [],
+      officialModelCodes: Array.isArray(to.officialModelCodes)
+        ? to.officialModelCodes.filter((c: any) => typeof c === "string").slice(0, 30)
+        : [],
+      priceTable: to.priceTable,
+    }))
+    .slice(0, 10);
+
+  const rawManuals = Array.isArray(raw.manuals) ? raw.manuals : [];
+  const manuals = rawManuals
+    .filter((m: any) => m && typeof m.url === "string" && m.url.startsWith("https://"))
+    .map((m: any) => ({
+      title: typeof m.title === "string" ? m.title.slice(0, 80) : "",
+      url: m.url,
+    }))
+    .slice(0, 10);
+
   return {
     ...found,
     detailImages,
     specsTable,
     priceTable: raw.priceTable ?? found.priceTable ?? null,
     promotions: raw.promotions ?? found.promotions ?? [],
+    typeOptions,
+    manuals,
   };
 }
