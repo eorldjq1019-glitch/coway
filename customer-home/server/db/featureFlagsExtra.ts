@@ -1,6 +1,22 @@
 import type { FeatureFlag } from "./featureFlags.js";
+import { FLAG_WIRING } from "../../shared/featureFlagWiring.js";
+
+FLAG_WIRING.partner_code_auto_issue = "server";
 
 export const EXTRA_FLAGS: FeatureFlag[] = [
+  {
+    key: "partner_code_auto_issue",
+    name: "세컨드잡 회원 코드 자동 발급",
+    description:
+      "켜면 세컨드잡 신청이 들어올 때 자동으로 수락하고 회원 코드·회원 사이트 링크를 발급합니다(정기 작업 — 보통 10분 안, 늦어질 수 있음). 끄면 관리자가 수락할 때 발급합니다. 켠 뒤 들어온 신청만 자동 처리합니다.",
+    category: "PARTNERS",
+    isEnabled: false,
+    disabledMessage: "",
+    targetScope: "ADMIN_ONLY",
+    updatedBy: "system",
+    updatedAt: new Date(),
+    hiddenFromPublic: true,
+  },
   {
     key: "partner_doc_upload",
     name: "파트너 서류(신분증·통장 사본) 업로드",

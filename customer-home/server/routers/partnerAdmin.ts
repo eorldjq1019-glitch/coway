@@ -1,6 +1,4 @@
-import crypto from "crypto";
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
+import crypto from "crypto"; import { TRPCError } from "@trpc/server"; import { z } from "zod";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { searchPartners } from "../procedures/partnerLookup.js";
@@ -46,15 +44,14 @@ export const partnerAdminRouter = router({
     const bId = await resolvePartnerBranchId(input.consultationId, true);
     if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담 신청입니다." });
     if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
-    const result = await approveConsultationAsPartner(input.consultationId);
-    const actorId = ctx.user?.openId ?? "firebase-admin", jti = crypto.randomUUID(), exp = Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
-    const partnerCode = result.referralCode || (result as any).code || "", portalToken = generatePartnerPortalToken({ partnerId: input.consultationId, branchId: bId, code: partnerCode, jti });
-    await recordPortalToken(jti, { partnerId: input.consultationId, branchId: bId, code: partnerCode, exp });
-    const portalUrl = `/partner/p/${portalToken}`, { preparePartnerPortalSms } = await import("../../shared/consultationCore.js"), smsText = preparePartnerPortalSms((result as any).partnerName || "파트너", portalUrl);
-    const { consultationDoc } = await import("../db/collections.js");
-    await consultationDoc(input.consultationId).set({ partnerPortalJti: jti, portalLinkSentAt: null }, { merge: true });
-    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "partner.approve", entityType: "consultation", entityId: input.consultationId, afterJson: { approved: true, referralCode: partnerCode, jti } });
-    return { ...result, referralCode: partnerCode, portalToken, portalUrl, smsText };
+    const { approvePartnerWithPortal } = await import("../db/partnerApproval.js");
+    return approvePartnerWithPortal({
+      consultationId: input.consultationId,
+      branchId: bId,
+      actorId: ctx.user?.openId ?? "firebase-admin",
+      actorEmail: ctx.user?.email ?? null,
+      mode: "manual",
+    });
   }),
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await assertLeadAccessById(input.consultationId, ctx.user);

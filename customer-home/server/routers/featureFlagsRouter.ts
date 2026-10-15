@@ -11,11 +11,13 @@ export const featureFlagsRouter = router({
     const isEmergency = all.find(f => f.key === "emergency_killswitch")?.isEnabled ?? false;
     return {
       isEmergency,
-      flags: all.map(f => ({
-        key: f.key,
-        isEnabled: isEmergency && !isEmergencyExempt(f.key) ? false : f.isEnabled,
-        disabledMessage: f.disabledMessage,
-      })),
+      flags: all
+        .filter((f) => !f.hiddenFromPublic)
+        .map(f => ({
+          key: f.key,
+          isEnabled: isEmergency && !isEmergencyExempt(f.key) ? false : f.isEnabled,
+          disabledMessage: f.disabledMessage,
+        })),
     };
   }),
 
