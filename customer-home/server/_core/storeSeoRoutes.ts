@@ -22,13 +22,55 @@ export function setTemplateOverrideForTest(fn: (() => string | null) | null) {
   testTemplateOverride = fn;
 }
 
+let staticIndexCache: { html: string; at: number } | null = null;
+const STATIC_INDEX_CACHE_TTL_MS = 10 * 60 * 1000;
+
+export function resetStaticIndexCacheForTest() {
+  staticIndexCache = null;
+}
+
 export function loadIndexTemplate(baseDir: string = process.cwd()): string | null {
   if (testTemplateOverride) return testTemplateOverride();
-  const p1 = path.resolve(baseDir, "dist/index.html");
-  if (fs.existsSync(p1)) return fs.readFileSync(p1, "utf8");
-  const p2 = path.resolve(baseDir, "dist/public/index.html");
-  if (fs.existsSync(p2)) return fs.readFileSync(p2, "utf8");
+  const candidates = [
+    path.resolve(baseDir, "dist/index.html"),
+    path.resolve(baseDir, "dist/public/index.html"),
+    path.resolve(baseDir, "customer-home/dist/index.html"),
+    path.resolve(baseDir, "customer-home/dist/public/index.html"),
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) return fs.readFileSync(p, "utf8");
+  }
   return null;
+}
+
+export async function fetchStaticIndex(origin: string, fetchImpl: typeof fetch = fetch): Promise<string | null> {
+  const now = Date.now();
+  if (staticIndexCache && now - staticIndexCache.at < STATIC_INDEX_CACHE_TTL_MS) {
+    return staticIndexCache.html;
+  }
+  try {
+    const url = `${origin.replace(/\/+$/, "")}/index.html`;
+    const res = await fetchImpl(url, {
+      signal: AbortSignal.timeout(3000),
+      headers: { "x-store-seo-fallback": "1" },
+    });
+    if (res.status === 200) {
+      const text = await res.text();
+      if (text.includes('<div id="root"')) {
+        staticIndexCache = { html: text, at: now };
+        return text;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function requestOrigin(req: { headers: Record<string, string | string[] | undefined> }): string {
+  const fwd = req.headers["x-forwarded-host"];
+  const rawHost = Array.isArray(fwd) ? fwd[0] : (typeof fwd === "string" ? fwd.split(",")[0].trim() : (req.headers.host || ""));
+  return `https://${rawHost}`;
 }
 
 async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
@@ -41,6 +83,9 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
   let template: string | null = null;
   try {
     template = loadIndexTemplate();
+    if (!template) {
+      template = await fetchStaticIndex(requestOrigin(req));
+    }
     if (!template) {
       await captureServerError(new Error("Index template not found"), { path: req.path, stage: "storeSeoRoutes" });
       res.setHeader("Cache-Control", "no-store");
@@ -65,7 +110,7 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
     return res.status(200).type("html").send(rendered);
   } catch (err) {
     await captureServerError(err, { path: req.path, stage: "storeSeoRoutes" });
-    const fallback = template || loadIndexTemplate() || MINIMAL_HTML;
+    const fallback = template || loadIndexTemplate() || (await fetchStaticIndex(requestOrigin(req))) || MINIMAL_HTML;
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).type("html").send(renderFallbackPage(fallback, { notFound: false }));
   }
