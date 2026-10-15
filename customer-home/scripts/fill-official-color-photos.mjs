@@ -83,8 +83,10 @@ async function fetchOfficialDetail(prdno) {
     throw new Error(`HTTP ${res.status} ${res.statusText}`);
   }
   const data = await res.json();
-  const lpList = data.obj?.compProductList?.[0]?.lpList || [];
-  return lpList;
+  const compProd = data.obj?.compProductList?.[0] || {};
+  const lpList = compProd.lpList || [];
+  const availAttrcdList = compProd.availAttrcdList || [];
+  return { lpList, availAttrcdList };
 }
 
 async function runDryRun(options) {
@@ -137,10 +139,10 @@ async function runDryRun(options) {
     }
 
     try {
-      const lpList = await fetchOfficialDetail(prdno);
+      const { lpList, availAttrcdList } = await fetchOfficialDetail(prdno);
       checkedProducts++;
 
-      const missingColors = findMissingColors(product, lpList);
+      const missingColors = findMissingColors(product, lpList, availAttrcdList);
       for (const mc of missingColors) {
         const keys = buildKeys(catSlug, pDir, productName, mc.colorName);
         missing.push({

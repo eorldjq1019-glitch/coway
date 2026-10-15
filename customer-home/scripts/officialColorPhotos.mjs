@@ -60,12 +60,50 @@ export function buildKeys(catSlug, pDir, productName, colorName) {
 }
 
 /**
+ * 공식몰 availAttrcdList 및 optnattr 코드를 기반으로 색상명 추출
+ * upp_attrcd.korcdnm (없으면 cdnm)이 "색상" 또는 "컬러"를 포함하는 그룹의 sub_attrcd 중
+ * lp.optnattr 코드 목록에 있는 cd의 korcdnm(없으면 cdnm)을 반환
+ * @param {object} lp
+ * @param {Array<object>} availAttrcdList
+ * @returns {string|null}
+ */
+export function colorFromOption(lp, availAttrcdList) {
+  if (!lp || !Array.isArray(availAttrcdList) || availAttrcdList.length === 0) return null;
+
+  // lp.optnattr 은 쉼표로 나뉜 코드 목록
+  const rawCodes = typeof lp.optnattr === "string" ? lp.optnattr.split(",") : [];
+  const optCodes = new Set(rawCodes.map((c) => c.trim()).filter(Boolean));
+  if (optCodes.size === 0) return null;
+
+  for (const group of availAttrcdList) {
+    if (!group) continue;
+    const upp = group.upp_attrcd || {};
+    const groupName = upp.korcdnm || upp.cdnm || "";
+    if (!groupName.includes("색상") && !groupName.includes("컬러")) {
+      continue;
+    }
+
+    const subList = Array.isArray(group.sub_attrcd) ? group.sub_attrcd : [];
+    for (const sub of subList) {
+      if (!sub || !sub.cd) continue;
+      if (optCodes.has(sub.cd)) {
+        const colorName = sub.korcdnm || sub.cdnm;
+        return colorName ? colorName.trim() : null;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
  * 공식 옵션 중 매니페스트 제품에 누락된 색상 목록 탐색
  * @param {object} manifestProduct
  * @param {Array<object>} officialOptions
+ * @param {Array<object>} [availAttrcdList]
  * @returns {Array<{ colorName: string, modelCode: string, sourceUrl: string, optno: number|string }>}
  */
-export function findMissingColors(manifestProduct, officialOptions) {
+export function findMissingColors(manifestProduct, officialOptions, availAttrcdList = []) {
   if (!officialOptions || !Array.isArray(officialOptions)) return [];
   const existingImages = (manifestProduct && Array.isArray(manifestProduct.images)) ? manifestProduct.images : [];
   const existingNormColors = new Set(
@@ -80,7 +118,7 @@ export function findMissingColors(manifestProduct, officialOptions) {
   for (const opt of officialOptions) {
     if (opt.optexporefl !== "Y") continue;
 
-    const rawColor = colorFromAttr(opt.optnattrfunc);
+    const rawColor = colorFromOption(opt, availAttrcdList);
     if (!rawColor) continue;
 
     const normalized = normColor(rawColor);
