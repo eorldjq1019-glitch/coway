@@ -3,6 +3,7 @@ import { X, Trash2, ShoppingBag } from "lucide-react";
 import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
 import { computeStoreCart } from "./storeCart";
+import { cartTotalDisplay } from "./storeCartDrawer.logic";
 import { trpc } from "@/lib/trpc";
 
 export function StoreCartDrawer() {
@@ -30,6 +31,8 @@ export function StoreCartDrawer() {
   const computed = useMemo(() => {
     return computeStoreCart(cartLines, productsById, pricingRulesQuery.data);
   }, [cartLines, productsById, pricingRulesQuery.data]);
+
+  const total = cartTotalDisplay(computed.knownTotal, computed.unknownCount);
 
   if (!isCartOpen) return null;
 
@@ -121,11 +124,17 @@ export function StoreCartDrawer() {
               <span className="font-semibold text-foreground">{STORE_TEXT.total}</span>
               <div className="text-right">
                 <span className="text-base font-bold text-foreground">
-                  {STORE_TEXT.perMonth} {computed.knownTotal.toLocaleString()}{STORE_TEXT.won}
+                  {total.amount ? (
+                    <>
+                      {STORE_TEXT.perMonth} {total.amount}{STORE_TEXT.won}
+                    </>
+                  ) : (
+                    STORE_TEXT.consultNotice
+                  )}
                 </span>
-                {computed.unknownCount > 0 && (
+                {total.unknownCount > 0 && (
                   <p className="text-xs text-muted-foreground">
-                    {STORE_TEXT.otherUnknownCount(computed.unknownCount)}
+                    {STORE_TEXT.otherUnknownCount(total.unknownCount)}
                   </p>
                 )}
               </div>
