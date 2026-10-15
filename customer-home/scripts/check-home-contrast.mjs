@@ -19,6 +19,7 @@ export const TARGET_CSS_FILES = [
   "client/src/components/home/1an/ShowroomRealsceneView.css",
   "client/src/components/home/ui/PrimaryCta.css",
   "client/src/pages/HomeUx.css",
+  "client/src/store/store.css",
 ];
 
 const VAR_KEYS = [
@@ -26,7 +27,7 @@ const VAR_KEYS = [
   "--muted", "--muted-foreground", "--accent", "--accent-foreground",
   "--primary", "--primary-foreground", "--border",
   "--brand-green-300", "--brand-green-500", "--brand-green-600",
-  "--accent-orange"
+  "--accent-orange", "--accent-orange-strong"
 ];
 
 function rgbToHex(r, g, b) {
@@ -154,7 +155,8 @@ export function scanHomeCss(baseDir = defaultBaseDir) {
             continue;
           }
           const ratio = calculateContrastRatio(fgHex, bgHex);
-          const required = rawColor.includes("--accent-orange") ? 3.0 : 4.5;
+          const isStrong = rawColor.includes("-strong");
+          const required = (rawColor.includes("--accent-orange") && !isStrong) ? 3.0 : 4.5;
           if (ratio !== null && ratio < required) {
             violations.push({
               file: relPath,
@@ -174,7 +176,32 @@ export function scanHomeCss(baseDir = defaultBaseDir) {
   return { pass: violations.length === 0, violations, skipped };
 }
 
+export function runHomeContrastSelftest() {
+  const fakeTheme = {
+    "--background": "#ffffff",
+    "--accent-orange-strong": "#ea580c",
+  };
+  const fg = resolveColor("var(--accent-orange-strong)", fakeTheme, "#ffffff");
+  const ratio = calculateContrastRatio(fg, "#ffffff");
+  const rawColor = "var(--accent-orange-strong)";
+  const isStrong = rawColor.includes("-strong");
+  const required = (rawColor.includes("--accent-orange") && !isStrong) ? 3.0 : 4.5;
+  if (required !== 4.5 || (ratio !== null && ratio >= required)) {
+    throw new Error(`[check-home-contrast selftest FAIL] low-contrast strong token ratio ${ratio} did not fail against ${required}:1 requirement`);
+  }
+  return true;
+}
+
 export function checkHomeContrastGate(baseDir = defaultBaseDir) {
+  try {
+    runHomeContrastSelftest();
+  } catch (err) {
+    return {
+      name: "홈 CSS 색 대비 (check-home-contrast)",
+      pass: false,
+      error: `Self-test failed: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
   const res = scanHomeCss(baseDir);
   if (!res.pass) {
     const samples = res.violations.slice(0, 15).map((v) =>
@@ -187,7 +214,7 @@ export function checkHomeContrastGate(baseDir = defaultBaseDir) {
       violations: res.violations,
     };
   }
-  return { name: "홈 CSS 색 대비 (check-home-contrast)", pass: true };
+  return { name: "홈 CSS 색 대비 (check-home-contrast)", pass: true, skipped: res.skipped };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {

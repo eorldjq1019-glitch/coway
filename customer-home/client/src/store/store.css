@@ -1,0 +1,45 @@
+/**
+ * 코웨이 새 고객 사이트 (쇼핑몰형) 디자인 규칙 토큰 스타일 (DESIGN_STORE.md)
+ */
+
+.store-root {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.store-card {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.store-price-highlight {
+  color: var(--accent-orange-strong);
+  font-weight: 700;
+}
+
+.store-btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 8px;
+  min-height: 44px;
+}
+
+.store-btn-secondary {
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--muted-foreground);
+  border-radius: 8px;
+  min-height: 44px;
+}
+
+.store-overlay-shadow {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.store-skeleton-border {
+  border: 1px solid var(--border);
+  background-color: var(--background);
+  border-radius: 8px;
+}
