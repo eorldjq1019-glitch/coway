@@ -79,5 +79,10 @@ ANOTHER_VAR=abc#not_comment_if_plain
     expect(gotoCalls).toHaveLength(1);
     expect(gotoCalls[0].url).toBe("http://localhost:3002/admin");
   });
+
+  it("exports submitQuickConsult function", async () => {
+    const { submitQuickConsult } = await import("./journeyHelpers.mjs");
+    expect(typeof submitQuickConsult).toBe("function");
+  });
 });
 

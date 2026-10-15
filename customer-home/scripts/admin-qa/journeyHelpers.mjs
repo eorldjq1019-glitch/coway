@@ -188,3 +188,51 @@ export async function fillAndSubmitApply(page, name, phone) {
     await p.close();
   }
 }
+
+export async function submitQuickConsult(p, name, phone) {
+  const form = p.locator("form:has(#quick-consent)");
+  await form.scrollIntoViewIfNeeded();
+
+  const nameInput = form.locator('input[type="text"]').first();
+  await nameInput.waitFor({ state: "visible", timeout: 10000 });
+  await nameInput.fill(name);
+
+  const phoneInput = form.locator('input[type="tel"]');
+  await phoneInput.fill(phone);
+
+  const consentCheckbox = form.locator("#quick-consent");
+  await consentCheckbox.check({ force: true });
+
+  let responseObj = null;
+  const waitResponsePromise = p.waitForResponse(
+    (r) => r.url().includes("consultations.create"),
+    { timeout: 15000 }
+  ).then((r) => { responseObj = r; return r; }).catch(() => null);
+
+  const submitBtn = form.locator('button[type="submit"]');
+  await submitBtn.click({ force: true });
+
+  const res = await waitResponsePromise;
+  if (!res) {
+    let formText = "";
+    try {
+      formText = (await form.innerText()).slice(0, 300);
+    } catch {}
+    throw new Error(`consultations.create 응답 없음. 폼 내용: ${formText}`);
+  }
+
+  const status = res.status();
+  let bodyText = "";
+  try {
+    bodyText = (await res.text()).slice(0, 300);
+  } catch {}
+
+  if (status !== 200) {
+    throw new Error(`consultations.create 실패 status ${status}: ${bodyText}`);
+  }
+
+  // 성공 화면 확인 (폼이 사라지고 완료 제목)
+  await p.locator("h3:has-text('상담 신청이 완료되었습니다')").waitFor({ state: "visible", timeout: 10000 });
+
+  return { status, bodyPreview: bodyText };
+}

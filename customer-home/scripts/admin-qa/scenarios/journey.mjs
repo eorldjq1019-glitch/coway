@@ -7,7 +7,7 @@ import { startPartnersServer } from "../partnersServer.mjs";
 import {
   uniquePhone, uniqueContractNo, kstToday, kstYearMonth, readEnvValue,
   findConsultationByPhone, DEFAULT_COMMISSION_TABLE, fillAndSubmitApply,
-  ensureAdminOrigin,
+  ensureAdminOrigin, submitQuickConsult,
 } from "../journeyHelpers.mjs";
 
 const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -120,19 +120,14 @@ const ALL_STEPS = [
         throw new Error("05 단계에서 생성된 고객 탭이 없습니다.");
       }
       try {
+        const stepStart = new Date();
         await customerPage.goto(`${base}/m/${autoCode}`, { waitUntil: "domcontentloaded", timeout: 20000 });
         customerPhone = uniquePhone("cust-" + Date.now());
-        await customerPage.locator('input[placeholder*="이름"], input[type=text]').first().fill("여정고객");
-        await customerPage.locator("input[type=tel]").fill(customerPhone);
-        await customerPage.locator("#quick-consent, input[type=checkbox]").first().check({ force: true });
-        await Promise.all([
-          customerPage.waitForResponse((r) => r.url().includes("consultations.create") && r.status() === 200, { timeout: 15000 }).catch(() => {}),
-          customerPage.locator('button[type="submit"]:has-text("상담 신청"), button[type=submit]').first().click({ force: true }),
-        ]);
-        const cDoc = await findConsultationByPhone(adminDb, customerPhone);
-        if (!cDoc) throw new Error("상담 문서 생성 실패");
+        const submitRes = await submitQuickConsult(customerPage, "여정고객", customerPhone);
+        const cDoc = await findConsultationByPhone(adminDb, customerPhone, 15, stepStart);
+        if (!cDoc) throw new Error(`상담 문서 생성 실패 (status: ${submitRes?.status})`);
         customerConsultId = cDoc.id;
-        return { ui: `상담 접수 (${customerConsultId})`, doc: { collection: "consultationRequests", id: customerConsultId, field: "referralCode", expected: autoCode } };
+        return { ui: `상담 접수 (${customerConsultId}) status:${submitRes?.status}`, doc: { collection: "consultationRequests", id: customerConsultId, field: "referralCode", expected: autoCode } };
       } finally {
         try { await customerPage.close(); } catch {}
         customerPage = null;
@@ -202,17 +197,12 @@ const ALL_STEPS = [
       try {
         const freshPage = await freshContext.newPage();
         await freshPage.goto(`${base}/m/${autoCode}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+        const stepStart = new Date();
         const disPhone = uniquePhone("dis-" + Date.now());
-        await freshPage.locator('input[placeholder*="이름"], input[type=text]').first().fill("여정비활성");
-        await freshPage.locator("input[type=tel]").fill(disPhone);
-        await freshPage.locator("#quick-consent, input[type=checkbox]").first().check({ force: true });
-        await Promise.all([
-          freshPage.waitForResponse((r) => r.url().includes("consultations.create") && r.status() === 200, { timeout: 15000 }).catch(() => {}),
-          freshPage.locator('button[type="submit"]:has-text("상담 신청"), button[type=submit]').first().click({ force: true }),
-        ]);
-        const disDoc = await findConsultationByPhone(adminDb, disPhone);
+        const submitRes = await submitQuickConsult(freshPage, "여정비활성", disPhone);
+        const disDoc = await findConsultationByPhone(adminDb, disPhone, 15, stepStart);
         if (disDoc?.referralCode) throw new Error(`꺼진 코드인데 referralCode 적용됨: ${disDoc.referralCode}`);
-        return { ui: "비활성 코드 실적 차단 확인", doc: { collection: "referralCodes", id: autoCode, field: "enabled", expected: false } };
+        return { ui: `비활성 코드 실적 차단 확인 status:${submitRes?.status}`, doc: { collection: "referralCodes", id: autoCode, field: "enabled", expected: false } };
       } finally {
         await freshContext.close();
       }
@@ -226,13 +216,17 @@ const ALL_STEPS = [
       let switchOk = false;
       let roleOk = false;
       let serverOk = false;
+      const errors = {};
 
       try {
+        // featureFlags.toggle requires super_admin role
         await ensureAdminOrigin(page, base);
+        await setEmulatorUserRole(adminDb, qaUid, "super_admin");
         await trpcCall(page, "featureFlags.toggle", { key: "partner_code_auto_issue", isEnabled: false });
         switchOk = true;
       } catch (err) {
         console.error("Cleanup switch error:", err?.message);
+        errors.switch = err?.message || String(err);
       }
 
       try {
@@ -240,6 +234,7 @@ const ALL_STEPS = [
         roleOk = true;
       } catch (err) {
         console.error("Cleanup role error:", err?.message);
+        errors.role = err?.message || String(err);
       }
 
       try {
@@ -249,13 +244,23 @@ const ALL_STEPS = [
         serverOk = true;
       } catch (err) {
         console.error("Cleanup server stop error:", err?.message);
+        errors.server = err?.message || String(err);
       }
 
       if (!switchOk || !roleOk || !serverOk) {
-        throw new Error(`클린업 일부 실패 (switch: ${switchOk}, role: ${roleOk}, server: ${serverOk})`);
+        throw new Error(`클린업 일부 실패 (switch: ${switchOk}, role: ${roleOk}, server: ${serverOk}, errors: ${JSON.stringify(errors)})`);
       }
 
-      return { ui: "클린업 완료", doc: { collection: "system_feature_flags", id: "partner_code_auto_issue", field: "isEnabled", expected: false } };
+      return {
+        ui: "클린업 완료",
+        doc: {
+          collection: "system_feature_flags",
+          id: "partner_code_auto_issue",
+          field: "isEnabled",
+          expected: false,
+          errors: Object.keys(errors).length > 0 ? errors : undefined,
+        },
+      };
     },
   },
 ];
