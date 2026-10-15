@@ -33,10 +33,11 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "주소 이름(slug)은 만든 뒤 바꿀 수 없습니다 — 검색엔진 주소가 유지되도록.", minRole: "manager" },
       { text: "임시 리뷰는 고객 사이트에 나가지 않습니다.", minRole: "manager" },
       { text: "칸을 지워도 제품은 지워지지 않습니다.", minRole: "manager" },
+      { text: "배너 게시 기간은 한국 시간 기준입니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminStoreSite.tsx"],
-    sourceHash: "fc116afa0976",
-    reviewedAt: "2026-10-15",
+    sourceHash: "c8756c4a5d0e",
+    reviewedAt: "2026-10-16",
   },
   "/assets": {
     route: "/assets",
