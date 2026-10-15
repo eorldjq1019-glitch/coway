@@ -9,7 +9,7 @@ import { CATEGORY_LABELS, getCategoryLabel } from "../shared/categoryLabels.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
-  it("1. dry-run 결과: 신규 118, 갱신 9, 샌드 베이지 포함 469 variants 및 fallback 소스 단언", async () => {
+  it("1. dry-run 결과: 신규 118, 갱신 9, 샌드 베이지 포함 476 variants 및 fallback 소스 단언", async () => {
     const res = await seedCatalogFromManifest({ dryRun: true, hasCredentials: false });
 
     expect(res.success).toBe(true);
@@ -18,7 +18,7 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
     expect(res.newCount).toBe(118);
     expect(res.updatedCount).toBe(9);
     expect(res.skippedCount).toBe(0);
-    expect(res.totalVariants).toBe(469);
+    expect(res.totalVariants).toBe(476);
     expect(res.newCount + res.updatedCount).toBe(127);
   });
 
@@ -41,7 +41,7 @@ describe("C4-B-FIX: catalogSeedFromManifest fail-closed 테스트", () => {
     expect(secondRun.newCount).toBe(0);
     expect(secondRun.updatedCount).toBe(0);
     expect(secondRun.skippedCount).toBe(127);
-    expect(secondRun.totalVariants).toBe(469);
+    expect(secondRun.totalVariants).toBe(476);
   });
 
   it("3. 카테고리 라벨 매핑: 매니페스트 15개 카테고리 전부 정상 매핑 (미매핑 0건)", () => {
