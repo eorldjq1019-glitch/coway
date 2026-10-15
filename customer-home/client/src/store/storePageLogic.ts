@@ -156,27 +156,42 @@ export function mergeReviewPages(prev: StoreReview[], page: StoreReview[]): Stor
 export function specRows(product: any): Array<{ label: string; value: string }> {
   if (!product) return [];
   const st = product.specsTable;
+  const rows: Array<{ label: string; value: string }> = [];
   if (Array.isArray(st)) {
-    const rows: Array<{ label: string; value: string }> = [];
     for (const item of st) {
       if (item && typeof item === "object") {
         const label = String(item.label ?? "").trim();
         const value = String(item.value ?? "").trim();
-        if (label !== "" && value !== "") rows.push({ label, value });
+        if (label && value) rows.push({ label, value });
       }
     }
     return rows;
   }
   if (st && typeof st === "object") {
-    const rows: Array<{ label: string; value: string }> = [];
     for (const [k, v] of Object.entries(st)) {
       if (v !== null && v !== undefined && typeof v !== "object") {
         const label = String(k).trim();
         const value = String(v).trim();
-        if (label !== "" && value !== "") rows.push({ label, value });
+        if (label && value) rows.push({ label, value });
       }
     }
     return rows;
   }
   return [];
+}
+
+export function colorChoices(variants: any[]): Array<{ colorName: string; variantId: string }> {
+  const seen = new Set<string>();
+  const list: Array<{ colorName: string; variantId: string }> = [];
+  for (const v of variants || []) {
+    const name = typeof v?.colorName === "string" ? v.colorName.trim() : "";
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      list.push({ colorName: name, variantId: v.id });
+    }
+  }
+  if ((list.length === 1 && list[0].colorName === "기본") || (list.length > 0 && list.every((c) => c.colorName === "기본"))) {
+    return [];
+  }
+  return list;
 }

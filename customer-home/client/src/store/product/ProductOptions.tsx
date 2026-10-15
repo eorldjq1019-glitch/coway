@@ -1,6 +1,7 @@
 import React from "react";
 import type { TermMonths, CareType, GlobalPricingRules } from "@shared/pricing";
 import { STORE_TEXT } from "../storeTexts";
+import { colorChoices } from "../storePageLogic";
 
 interface ProductOptionsProps {
   product: any;
@@ -32,30 +33,32 @@ export function ProductOptions({
   onSelectCardIssuer,
 }: ProductOptionsProps) {
   const variants = product?.variants || [];
+  const choices = colorChoices(variants);
+  const selectedVariant = variants.find((v: any) => v.id === selectedVariantId);
 
   return (
     <div className="flex flex-col gap-5 py-4 border-y border-border/60">
       {/* 색상 선택 */}
-      {variants.length > 0 && (
+      {choices.length > 0 && (
         <div className="flex flex-col gap-2">
           <label className="text-xs font-semibold text-foreground">
             {STORE_TEXT.selectColor}
           </label>
           <div className="flex flex-wrap gap-2">
-            {variants.map((v: any) => {
-              const isSelected = v.id === selectedVariantId;
+            {choices.map((choice) => {
+              const isSelected = selectedVariant?.colorName === choice.colorName;
               return (
                 <button
-                  key={v.id}
+                  key={choice.colorName}
                   type="button"
-                  onClick={() => onSelectVariant(v.id)}
+                  onClick={() => onSelectVariant(choice.variantId)}
                   className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors min-h-[38px] ${
                     isSelected
                       ? "border-primary bg-primary text-primary-foreground font-semibold"
                       : "border-border bg-background text-foreground hover:border-primary/60"
                   }`}
                 >
-                  {v.colorName || v.name || v.id}
+                  {choice.colorName}
                 </button>
               );
             })}
