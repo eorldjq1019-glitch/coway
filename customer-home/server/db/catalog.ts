@@ -29,7 +29,7 @@ function processProducts(list: CatalogProductWithVersion[], filterVisible: boole
   return filtered.map(normalizeProductImage).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
-function mapDocToCatalogProduct(
+export function mapDocToCatalogProduct(
   id: string, p: Record<string, any>,
   plansByProduct: Map<string, Record<string, number>>,
   positionsByProduct: Map<string, DbCatalogProduct["positions"]>
