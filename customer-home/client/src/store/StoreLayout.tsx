@@ -10,6 +10,10 @@ import { StoreCartDrawer } from "./StoreCartDrawer";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { useReferralAttribution } from "@/hooks/useReferralAttribution";
 
+export function showGeneralBottomBar(location: string): boolean {
+  return !location.startsWith("/product/");
+}
+
 function StoreLayoutInner({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   useReferralAttribution();
@@ -21,7 +25,7 @@ function StoreLayoutInner({ children }: { children: ReactNode }) {
       {/* /m/ 경로일 때 36px 띠 자리 (내용은 ST5) */}
       {isReferralPath && (
         <aside
-          className="h-9 w-full bg-muted/60 border-b border-border/60 flex items-center justify-center px-4 text-xs text-muted-foreground"
+          className="empty:hidden h-9 w-full bg-muted/60 border-b border-border/60 flex items-center justify-center px-4 text-xs text-muted-foreground"
           aria-label="Referral Banner"
         />
       )}
@@ -37,7 +41,7 @@ function StoreLayoutInner({ children }: { children: ReactNode }) {
         <SiteFooter />
       </div>
 
-      <StoreBottomBar />
+      {showGeneralBottomBar(location) && <StoreBottomBar />}
       <StoreFloatingContact />
       <StoreConsultModal />
       <StoreCartDrawer />
