@@ -7,9 +7,19 @@ import {
 } from "./ux-sweep-public.mjs";
 
 describe("ux-sweep-public pure logic & constants", () => {
-  it("PUBLIC_ROUTES 6개 경로 확인", () => {
-    expect(PUBLIC_ROUTES).toEqual(["/", "/privacy", "/terms", "/promo", "/confirm", "/404"]);
-    expect(PUBLIC_ROUTES).toHaveLength(6);
+  it("PUBLIC_ROUTES 9개 경로 확인", () => {
+    expect(PUBLIC_ROUTES).toEqual([
+      "/",
+      "/privacy",
+      "/terms",
+      "/promo",
+      "/confirm",
+      "/benefits",
+      "/reviews",
+      "/search",
+      "/404",
+    ]);
+    expect(PUBLIC_ROUTES).toHaveLength(9);
   });
 
   it("THEMES 2개 테마 확인 (light, dark)", () => {
@@ -21,7 +31,7 @@ describe("ux-sweep-public pure logic & constants", () => {
     expect(VIEWPORTS.map(([name]) => name)).toEqual(["pc", "m375"]);
   });
 
-  it("키 형식 확인 (public:${vp}:${theme}:${path}) 24개 생성", () => {
+  it("키 형식 확인 (public:${vp}:${theme}:${path}) 36개 생성", () => {
     const keys = [];
     for (const [vp] of VIEWPORTS) {
       for (const th of THEMES) {
@@ -30,7 +40,7 @@ describe("ux-sweep-public pure logic & constants", () => {
         }
       }
     }
-    expect(keys).toHaveLength(24);
+    expect(keys).toHaveLength(36);
     expect(keys[0]).toBe("public:pc:light:/");
     expect(keys).toContain("public:m375:dark:/confirm");
     expect(keys).toContain("public:pc:dark:/404");

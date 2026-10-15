@@ -13,7 +13,7 @@ export { ROLE_RANK };
 export const ROUTE_PROCEDURE_MAP = {
   "/admin": ["admin.me"],
   "/admin/products": ["products.adminList"],
-  "/admin/scenes": ["showroomScenes.list"],
+  "/admin/store-site": ["storeAdmin.categoryList"],
   "/admin/assets": ["assets.list"],
   "/admin/audit": ["auditLogs.list"],
   "/admin/audit-logs": ["auditLogs.list"],
@@ -68,6 +68,7 @@ export const PROCEDURE_ROLES = {
   "inventoryScm.listDispatches": "manager",
   "products.adminList": "manager",
   "showroomScenes.list": "manager",
+  "storeAdmin.categoryList": "manager",
   "assets.list": "manager",
   "adminOps.tags": "manager",
   "adminOps.list": "manager",
@@ -86,12 +87,16 @@ export const PROCEDURE_ROLES = {
 export function extractAppRoutes(appTsxContent) {
   const routes = [];
   for (const line of appTsxContent.split("\n")) {
-    const routeMatch = line.match(/<Route\s+path=\{?"(\/admin[^"'}]+)"\}?/);
-    if (!routeMatch) continue;
-    const roleMatch = line.match(/minRole="([^"]+)"/);
-    if (roleMatch) {
-      routes.push({ path: routeMatch[1], minRole: roleMatch[1] });
+    const m = line.match(/path=\{adminPath\("([^"]+)"\)\}/);
+    let p = m ? `/admin${m[1].startsWith("/") ? m[1] : `/${m[1]}`}` : null;
+    if (!p && /path=\{ADMIN_BASE\}/.test(line)) p = "/admin";
+    if (!p) {
+      const leg = line.match(/<Route\s+path=\{?"(\/admin[^"'}]+)"\}?/);
+      if (leg) p = leg[1];
     }
+    if (!p) continue;
+    const role = line.match(/minRole="([^"]+)"/);
+    if (role) routes.push({ path: p, minRole: role[1] });
   }
   return routes;
 }
@@ -99,26 +104,41 @@ export function extractAppRoutes(appTsxContent) {
 export function extractNavRoutes(navAccordionContent) {
   const routes = [];
   for (const line of navAccordionContent.split("\n")) {
-    const hrefMatch = line.match(/href:\s*"(\/admin[^"]+)"/);
-    const roleMatch = line.match(/minRole:\s*"([^"]+)"/);
-    if (hrefMatch && roleMatch) {
-      routes.push({ href: hrefMatch[1], minRole: roleMatch[1] });
+    const m = line.match(/href:\s*adminPath\("([^"]+)"\)/);
+    let h = m ? `/admin${m[1].startsWith("/") ? m[1] : `/${m[1]}`}` : null;
+    if (!h && /href:\s*ADMIN_BASE\b/.test(line)) h = "/admin";
+    if (!h) {
+      const leg = line.match(/href:\s*"(\/admin[^"]+)"/);
+      if (leg) h = leg[1];
     }
+    if (!h) continue;
+    const role = line.match(/minRole:\s*"([^"]+)"/);
+    if (role) routes.push({ href: h, minRole: role[1] });
   }
   return routes;
 }
 
-export function checkRbacParity(baseDir = defaultBaseDir) {
-  const appFile = path.join(baseDir, "client/src/AdminApp.tsx");
-  const navFile = path.join(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+export function checkRbacParity(baseDir = defaultBaseDir, overrides = null) {
   const violations = [];
-
-  if (!fs.existsSync(appFile) || !fs.existsSync(navFile)) {
-    return [{ rule: "FILES_EXIST", error: "Required source files for RBAC check not found" }];
+  let appRoutes;
+  let navRoutes;
+  if (overrides) {
+    appRoutes = overrides.appRoutes ?? [];
+    navRoutes = overrides.navRoutes ?? [];
+  } else {
+    const appFile = path.join(baseDir, "client/src/AdminApp.tsx");
+    const navFile = path.join(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+    if (!fs.existsSync(appFile) || !fs.existsSync(navFile)) {
+      return [{ rule: "FILES_EXIST", error: "Required source files for RBAC check not found" }];
+    }
+    appRoutes = extractAppRoutes(fs.readFileSync(appFile, "utf-8"));
+    navRoutes = extractNavRoutes(fs.readFileSync(navFile, "utf-8"));
   }
-
-  const appRoutes = extractAppRoutes(fs.readFileSync(appFile, "utf-8"));
-  const navRoutes = extractNavRoutes(fs.readFileSync(navFile, "utf-8"));
+  if (appRoutes.length < 10 || navRoutes.length < 10) {
+    violations.push(
+      `[FAIL] 경로 추출 실패 — 가짜 통과 방지 (appRoutes: ${appRoutes.length}, navRoutes: ${navRoutes.length})`
+    );
+  }
   const navMap = new Map(navRoutes.map((n) => [n.href, n.minRole]));
 
   for (const r of appRoutes) {

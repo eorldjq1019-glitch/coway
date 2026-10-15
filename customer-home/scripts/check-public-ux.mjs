@@ -11,7 +11,17 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 export const EXPECTED_KEYS = [];
 for (const vp of ["pc", "m375"]) {
   for (const th of ["light", "dark"]) {
-    for (const p of ["/", "/privacy", "/terms", "/promo", "/confirm", "/404"]) {
+    for (const p of [
+      "/",
+      "/privacy",
+      "/terms",
+      "/promo",
+      "/confirm",
+      "/benefits",
+      "/reviews",
+      "/search",
+      "/404",
+    ]) {
       EXPECTED_KEYS.push(`public:${vp}:${th}:${p}`);
     }
   }

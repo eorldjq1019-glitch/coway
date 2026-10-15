@@ -31,7 +31,7 @@ import { checkRoleUxGate } from "./check-role-ux.mjs";
 import { checkNodeEngines } from "./check-node-engines.mjs";
 import { checkAdminColorTokensGate } from "./check-admin-color-tokens.mjs";
 import { checkAdminHelpGate } from "./check-admin-help.mjs";
-
+import { runFullBuild, runStoreGuard, checkWiring } from "./harness/04-store-guard.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -101,14 +101,7 @@ async function main() {
   const auditGate = checkAuditGate(baseDir);
   const indexesGate = checkIndexesGate(baseDir);
   const unboundedGate = checkUnboundedQueriesGate(baseDir);
-  const distKoIndex = path.join(baseDir, "dist", "public", "index.html");
-  if (!fs.existsSync(distKoIndex)) {
-    const isWin = process.platform === "win32";
-    const npxCmd = isWin ? "npx.cmd" : "npx";
-    const nodeCmd = isWin ? "node" : "node";
-    execSync(`${npxCmd} vite build`, { cwd: baseDir, stdio: "pipe" });
-    execSync(`${nodeCmd} scripts/build-i18n-shells.mjs`, { cwd: baseDir, stdio: "pipe" });
-  }
+  const buildGate = runFullBuild(baseDir);
   const staticShellGate = await checkStaticShellGate(baseDir);
   const jsonImportsGate = await checkJsonImportsGate(baseDir);
   const fakeFallbackGate = await checkFakeFallbackGate(baseDir);
@@ -132,11 +125,15 @@ async function main() {
   const adminColorTokensGate = checkAdminColorTokensGate(baseDir);
   const adminHelpGate = await checkAdminHelpGate(baseDir);
   tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, partnersUxGate, roleUxGate, nodeEnginesGate, adminColorTokensGate, adminHelpGate);
+  tier1.gates.unshift(buildGate);
+  const tierStoreGuard = await runStoreGuard(baseDir);
   const tier2 = await runBusinessGuard(baseDir);
   const tier3 = await runLifecycleSimulation(baseDir);
 
   const elapsed = ((Date.now() - start) / 1000).toFixed(2);
-  const tiers = [tier1, tier2, tier3];
+  const tiers = [tier1, tierStoreGuard, tier2, tier3];
+  const allGateNames = tiers.flatMap((t) => t.gates.map((g) => g.name));
+  tierStoreGuard.gates.push(checkWiring(allGateNames));
 
   let totalGates = 0;
   let passedGates = 0;

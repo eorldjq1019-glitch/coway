@@ -6,7 +6,17 @@ import { EXTRA, summarizeUxSweep } from "./ux-sweep.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
 
-export const PUBLIC_ROUTES = ["/", "/privacy", "/terms", "/promo", "/confirm", "/404"];
+export const PUBLIC_ROUTES = [
+  "/",
+  "/privacy",
+  "/terms",
+  "/promo",
+  "/confirm",
+  "/benefits",
+  "/reviews",
+  "/search",
+  "/404",
+];
 export const THEMES = ["light", "dark"];
 export const VIEWPORTS = [
   ["pc", { width: 1280, height: 900 }],

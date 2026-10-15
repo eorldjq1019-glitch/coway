@@ -15,6 +15,9 @@ export const TARGET_PRICING_FILES = [
   "client/src/components/home/1an/MobileProductModelSheetDetail.tsx",
   "client/src/lib/cardDiscount.ts",
   "client/src/components/portal/PortalQuoteCard.tsx",
+  "client/src/store/storePrice.ts",
+  "client/src/store/product/ProductPriceBox.tsx",
+  "client/src/store/StoreProductCard.tsx",
 ];
 
 // Disallowed hardcoded discount / money literals

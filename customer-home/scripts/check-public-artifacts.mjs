@@ -16,6 +16,8 @@ const forbiddenPaths = [
   { p: path.join(distDir, "public", "index.js"), desc: "dist/public/index.js" },
   { p: path.join(distDir, "public", "server"), desc: "dist/public/server" },
   { p: path.join(distDir, "prd-3d-showroom-x7k9m2v4.html"), desc: "dist/prd-3d-showroom-x7k9m2v4.html" },
+  { p: path.join(distDir, "admin.html"), desc: "dist/admin.html" },
+  { p: path.join(distDir, "public", "admin.html"), desc: "dist/public/admin.html" },
 ];
 
 const requiredPaths = [
