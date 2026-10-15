@@ -8,7 +8,7 @@ import { DEFAULT_FORM, type ProductFormData } from "./AdminProductFormTypes";
 import { clampSizeScale } from "@shared/sceneAnchorTypes";
 import { AdminProductFormBasic } from "./AdminProductFormBasic";
 import { AdminProductFormPricingAndSpecs } from "./AdminProductFormPricingAndSpecs";
-import { AdminProductFormPlacement } from "./AdminProductFormPlacement";
+import { AdminProductDetailTab } from "./AdminProductDetailTab";
 import { AdminProductFormI18n } from "./AdminProductFormI18n";
 import { AdminProductVariantsTab } from "./AdminProductVariantsTab";
 import { AdminProductSceneImagesTab } from "./AdminProductSceneImagesTab";
@@ -19,6 +19,7 @@ import { productPricingWarnings } from "@/lib/productPricingWarnings";
 import { resolveMonthlyFee } from "@/lib/productFormFee";
 import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
 import { ProductAutoMatchButton } from "./ProductAutoMatchButton";
+import { clampDetailImages, normalizeSpecs } from "./productDetailForm.logic";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 
 interface Props {
@@ -28,7 +29,7 @@ interface Props {
   canR2?: boolean;
 }
 
-type FormTab = "basic" | "variants" | "sceneImages" | "priceTable" | "promotions";
+type FormTab = "basic" | "variants" | "detail" | "sceneImages" | "priceTable" | "promotions";
 
 export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = false }: Props) {
   const [formData, setFormData] = useState<ProductFormData>(DEFAULT_FORM);
@@ -60,6 +61,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
         i18n: initialProduct.i18n ?? {}, status: (initialProduct as any).status || "active",
         variants: (initialProduct as any).variants || [], sceneImages: (initialProduct as any).sceneImages || {},
         priceTable: (initialProduct as any).priceTable, promotions: (initialProduct as any).promotions || [],
+        detailImages: (initialProduct as any).detailImages ?? [], specsTable: (initialProduct as any).specsTable ?? [],
       });
     } else {
       setFormData(DEFAULT_FORM);
@@ -115,6 +117,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
       rentalPlans: { ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}), ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}), ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}), ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}) },
       positions: { desktop: { left: formData.desktopLeft, top: formData.desktopTop }, tablet: { left: formData.tabletLeft, top: formData.tabletTop }, mobile: { left: formData.mobileLeft, top: formData.mobileTop } },
       variants: finalVariants, sceneImages: formData.sceneImages as any, priceTable: formData.priceTable, promotions: formData.promotions,
+      detailImages: clampDetailImages(formData.detailImages ?? []), specsTable: normalizeSpecs(formData.specsTable ?? []),
     });
   };
 
@@ -149,7 +152,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
       <div className="flex flex-wrap border-b text-sm gap-4 gap-y-1">
         {[
           { id: "basic", label: "기본 정보" }, { id: "variants", label: `색상 (${formData.variants?.length || 0})` },
-          { id: "sceneImages", label: "쇼룸 씬 이미지" }, { id: "priceTable", label: "가격표" },
+          { id: "detail", label: "상세 정보" }, { id: "priceTable", label: "가격표" },
           { id: "promotions", label: `프로모션 (${formData.promotions?.length || 0})` },
         ].map((tab) => (
           <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id as FormTab)}
@@ -163,12 +166,14 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
         <div className="product-form-grid space-y-4">
           <AdminProductFormBasic formData={formData} isEditing={isEditing} update={update} />
           <AdminProductFormPricingAndSpecs formData={formData} update={update} />
-          <AdminProductFormPlacement formData={formData} update={update} />
           <AdminProductFormI18n formData={formData} update={update} />
         </div>
       )}
       {activeTab === "variants" && (
         <AdminProductVariantsTab productId={formData.id} variants={formData.variants || []} onChange={(v) => update("variants", v)} />
+      )}
+      {activeTab === "detail" && (
+        <AdminProductDetailTab productId={formData.id} formData={formData} update={update} />
       )}
       {activeTab === "sceneImages" && (
         <AdminProductSceneImagesTab

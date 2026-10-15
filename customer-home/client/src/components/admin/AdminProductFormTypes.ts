@@ -71,6 +71,8 @@ export interface ProductFormData {
   sceneImages?: SceneImages;
   priceTable?: PriceTable;
   promotions?: Promotion[];
+  detailImages?: string[];
+  specsTable?: { label: string; value: string }[];
 }
 
 export const DEFAULT_FORM: ProductFormData = {
@@ -112,4 +114,6 @@ export const DEFAULT_FORM: ProductFormData = {
   sceneImages: {},
   priceTable: undefined,
   promotions: [],
+  detailImages: [],
+  specsTable: [],
 };

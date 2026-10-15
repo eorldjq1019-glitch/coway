@@ -5,6 +5,7 @@ import { Wand2, Home } from "lucide-react";
 import { AdminProductImageUpload } from "./AdminProductImageUpload";
 import { AdminImageStudioModal } from "./studio/AdminImageStudioModal";
 import { SCENE_OPTIONS, type ProductFormData } from "./AdminProductFormTypes";
+import { CATEGORY_LABELS, resolveCategoryAlias } from "@shared/categoryLabels";
 
 interface Props {
   formData: ProductFormData;
@@ -25,6 +26,10 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
     setBaseProductImage(url);
     update("image", url);
   };
+
+  const standardCategories = Object.values(CATEGORY_LABELS);
+  const currentCategory = resolveCategoryAlias(formData.category) || formData.category;
+  const isCustomCategory = Boolean(currentCategory && !standardCategories.includes(currentCategory));
 
   const currentTags = formData.tags ? formData.tags.split(",").map((t) => t.trim()) : [];
   const hasStudio = currentTags.includes("원룸") || !formData.tags;
@@ -60,7 +65,10 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
           </label>
           <label>
             <span>카테고리 *</span>
-            <Input value={formData.category} onChange={(e) => update("category", e.target.value)} placeholder="예: 정수기" required />
+            <select value={currentCategory} onChange={(e) => update("category", e.target.value)} required>
+              {standardCategories.map((cat) => (<option key={cat} value={cat}>{cat}</option>))}
+              {isCustomCategory && <option value={currentCategory}>{currentCategory}</option>}
+            </select>
           </label>
         </div>
         <div className="form-row-2">

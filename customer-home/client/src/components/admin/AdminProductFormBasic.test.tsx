@@ -121,4 +121,31 @@ describe("AdminProductFormBasic Component", () => {
     expect(recordedModalProps[recordedModalProps.length - 1].productImage)
       .toBe("https://cdn.coway.com/air_original.png");
   });
+
+  it("5. 카테고리 선택 상자에 15개 정본 분류가 노출되고 별칭이 정규화된다", () => {
+    const updateFn = vi.fn();
+    const aliasFormData: ProductFormData = {
+      ...baseFormData,
+      category: "의류관리기",
+    };
+    render(<AdminProductFormBasic formData={aliasFormData} isEditing={true} update={updateFn} />);
+
+    const select = screen.getByDisplayValue("의류청정기") as HTMLSelectElement;
+    expect(select).toBeDefined();
+    expect(select.tagName).toBe("SELECT");
+  });
+
+  it("6. 기존 카테고리 값이 정본 15개 외의 커스텀 값이어도 옵션에 포함되어 깨지지 않는다", () => {
+    const updateFn = vi.fn();
+    const customFormData: ProductFormData = {
+      ...baseFormData,
+      category: "특수기기",
+    };
+    render(<AdminProductFormBasic formData={customFormData} isEditing={true} update={updateFn} />);
+
+    const select = screen.getByDisplayValue("특수기기") as HTMLSelectElement;
+    expect(select).toBeDefined();
+    expect(screen.getByRole("option", { name: "특수기기" })).toBeDefined();
+  });
 });
+

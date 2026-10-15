@@ -7,6 +7,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
     tasks: [
       { text: "검색, 분류, 공간, 공개 여부 필터로 제품 목록을 조회합니다.", minRole: "manager" },
       { text: "새 제품 등록 및 수정을 통해 5개 탭 정보를 입력하고 저장합니다.", minRole: "manager" },
+      { text: "상세 정보 탭에서 상세 설명 이미지·스펙표를 고칩니다(새 고객 사이트 제품 상세에 나갑니다).", minRole: "manager" },
       { text: "새 제품은 기본 비공개이며 체크 후 저장해야 쇼룸에 공개됩니다.", minRole: "manager" },
       { text: "가격표 입력 시 최저 월 요금이 자동 산정되며 기본 렌탈료 칸이 잠깁니다.", minRole: "manager" },
       { text: "제품 영구 삭제, R2 이미지 점검 및 R2 전량 동기화를 실행합니다.", minRole: "president" },
@@ -18,7 +19,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminProductCatalog.tsx"],
     sourceHash: "2c0acc08d8c6",
-    reviewedAt: "2026-10-14",
+    reviewedAt: "2026-10-15",
   },
   "/scenes": {
     route: "/scenes",

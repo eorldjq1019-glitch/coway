@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import {
-  createAuditLog, deleteProductCatalogItem, getPublishedProducts,
-  listAllAdminProducts, reorderProducts, upsertProductCatalogItem, CatalogUnavailableError,
-} from "../db.js";
+import { createAuditLog, deleteProductCatalogItem, getPublishedProducts, listAllAdminProducts, reorderProducts, upsertProductCatalogItem, CatalogUnavailableError } from "../db.js";
 import { productPricingFieldsSchema } from "../db/productPricingSchema.js";
 import { saveProductPriceHistory } from "../db/pricingHistory.js";
 import { autoMatchProductImages, invalidateCatalogCache } from "../db/catalogMutations.js";
@@ -47,6 +44,8 @@ export const productUpsertInput = z.object({
   visible: z.boolean().default(true),
   sortOrder: z.number().int().default(0),
   positions: z.object({ desktop: z.object({ left: z.number(), top: z.number() }).optional(), tablet: z.object({ left: z.number(), top: z.number() }).optional(), mobile: z.object({ left: z.number(), top: z.number() }).optional() }).optional(),
+  detailImages: z.array(z.string().url().startsWith("https://")).max(30).optional(),
+  specsTable: z.array(z.object({ label: z.string().trim().min(1).max(40), value: z.string().trim().min(1).max(200) })).max(60).optional(),
 }).merge(productPricingFieldsSchema).refine(
   (data) => (data as any).status !== "active" || Boolean((data as any).priceTable?.cells && (data as any).priceTable.cells.length > 0),
   { message: "게시 상품은 가격 셀이 1개 이상 필요합니다" }
@@ -94,14 +93,10 @@ export const productsRouter = router({
         {
           ...cleanBaseProduct,
           expectedVersion,
-          manufacturerModelNumber: baseProduct.manufacturerModelNumber ?? null,
-          powerConsumption: baseProduct.powerConsumption ?? null,
-          powerValue: baseProduct.powerValue ?? null,
-          powerUnit: baseProduct.powerUnit ?? null,
-          installationConditions: baseProduct.installationConditions ?? null,
-          badge: baseProduct.badge ?? null,
-          description: baseProduct.description ?? null,
-          placementLabel: baseProduct.placementLabel ?? null,
+          manufacturerModelNumber: baseProduct.manufacturerModelNumber ?? null, powerConsumption: baseProduct.powerConsumption ?? null,
+          powerValue: baseProduct.powerValue ?? null, powerUnit: baseProduct.powerUnit ?? null,
+          installationConditions: baseProduct.installationConditions ?? null, badge: baseProduct.badge ?? null,
+          description: baseProduct.description ?? null, placementLabel: baseProduct.placementLabel ?? null,
           specsJson: specs, tagsJson: tags || [], visible: visible ? 1 : 0,
         },
         rentalPlans,
