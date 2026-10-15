@@ -10,7 +10,7 @@ import {
   setTemplateOverrideForTest,
   resetStaticIndexCacheForTest,
   loadIndexTemplate,
-  requestOrigin,
+  staticIndexOrigin,
 } from "./_core/storeSeoRoutes.js";
 import * as seoDataMod from "./seo/storeSeoData.js";
 import * as monitoringMod from "./_core/monitoring.js";
@@ -179,10 +179,55 @@ describe("storeSeoTemplateFallback (정적 템플릿 폴백 검증)", () => {
     expect(staticIndexFetchCount).toBe(1);
   });
 
-  it("(e) requestOrigin: x-forwarded-host 'a.kr, b.kr' -> 'https://a.kr', 없으면 host 헤더", () => {
-    expect(requestOrigin({ headers: { "x-forwarded-host": "a.kr, b.kr" } })).toBe("https://a.kr");
-    expect(requestOrigin({ headers: { host: "single-host.kr" } })).toBe("https://single-host.kr");
-    expect(requestOrigin({ headers: { "x-forwarded-host": ["a.kr", "b.kr"] } })).toBe("https://a.kr");
+  it("(e) staticIndexOrigin: SITE_URL 및 VERCEL_PROJECT_PRODUCTION_URL 비우면 DEFAULT_SITE_URL, 설정 시 해당 값, x-forwarded-host 조작 무시", async () => {
+    const origSiteUrl = process.env.SITE_URL;
+    const origVercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    try {
+      delete process.env.SITE_URL;
+      delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+      expect(staticIndexOrigin()).toBe("https://coway.cowaygoodlife.kr");
+
+      process.env.SITE_URL = "https://x.kr/";
+      expect(staticIndexOrigin()).toBe("https://x.kr");
+
+      delete process.env.SITE_URL;
+
+      let fetchedUrl = "";
+      const mockFetch = vi.fn().mockImplementation((input: any, init?: any) => {
+        const url = typeof input === "string" ? input : input?.url || "";
+        if (url.includes("/index.html")) {
+          fetchedUrl = url;
+          return Promise.resolve(
+            new Response(VALID_STATIC_HTML, {
+              status: 200,
+              headers: { "Content-Type": "text/html" },
+            })
+          );
+        }
+        return nativeFetch(input, init);
+      });
+      vi.stubGlobal("fetch", mockFetch);
+
+      vi.spyOn(seoDataMod, "getStoreSeoData").mockResolvedValue({
+        type: "product",
+        title: "아이콘 정수기2 | 코웨이",
+        description: "정수기 상세",
+        canonicalPath: "/product/p1",
+        product: { id: "p1", name: "아이콘 정수기2", lowestMonthlyFee: 29900, specsTable: [], terms: [36], careTypes: ["방문"] },
+        categories: [],
+      });
+
+      await nativeFetch(`${baseUrl}/product/p1`, {
+        headers: { "x-forwarded-host": "evil.example" },
+      });
+
+      expect(fetchedUrl).toBe("https://coway.cowaygoodlife.kr/index.html");
+    } finally {
+      if (origSiteUrl !== undefined) process.env.SITE_URL = origSiteUrl;
+      else delete process.env.SITE_URL;
+      if (origVercelUrl !== undefined) process.env.VERCEL_PROJECT_PRODUCTION_URL = origVercelUrl;
+      else delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    }
   });
 
   it("(f) loadIndexTemplate 가 임시 폴더의 customer-home/dist/index.html 를 찾음", () => {

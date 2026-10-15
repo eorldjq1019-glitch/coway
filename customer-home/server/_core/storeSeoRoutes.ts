@@ -67,10 +67,8 @@ export async function fetchStaticIndex(origin: string, fetchImpl: typeof fetch =
   }
 }
 
-export function requestOrigin(req: { headers: Record<string, string | string[] | undefined> }): string {
-  const fwd = req.headers["x-forwarded-host"];
-  const rawHost = Array.isArray(fwd) ? fwd[0] : (typeof fwd === "string" ? fwd.split(",")[0].trim() : (req.headers.host || ""));
-  return `https://${rawHost}`;
+export function staticIndexOrigin(): string {
+  return resolveSiteUrl() || DEFAULT_SITE_URL;
 }
 
 async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
@@ -84,7 +82,7 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
   try {
     template = loadIndexTemplate();
     if (!template) {
-      template = await fetchStaticIndex(requestOrigin(req));
+      template = await fetchStaticIndex(staticIndexOrigin());
     }
     if (!template) {
       await captureServerError(new Error("Index template not found"), { path: req.path, stage: "storeSeoRoutes" });
@@ -110,7 +108,7 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
     return res.status(200).type("html").send(rendered);
   } catch (err) {
     await captureServerError(err, { path: req.path, stage: "storeSeoRoutes" });
-    const fallback = template || loadIndexTemplate() || (await fetchStaticIndex(requestOrigin(req))) || MINIMAL_HTML;
+    const fallback = template || loadIndexTemplate() || (await fetchStaticIndex(staticIndexOrigin())) || MINIMAL_HTML;
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).type("html").send(renderFallbackPage(fallback, { notFound: false }));
   }
