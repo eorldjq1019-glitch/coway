@@ -1,7 +1,5 @@
 import crypto from "node:crypto";
-import { ENV } from "../_core/env.js";
-import { captureServerError } from "../_core/monitoring.js";
-import { isSupabaseConfigured, getSupabaseClient } from "../_core/supabase.js";
+
 
 interface PushMemo {
   hash: string;
@@ -16,8 +14,6 @@ export function _resetSnapshotPushMemoForTests(): void {
 }
 
 export function pushSnapshot(key: string, payload: unknown): Promise<void> {
-  if (!isSupabaseConfigured()) return Promise.resolve();
-
   let serialized: string;
   try {
     serialized = JSON.stringify(payload);
@@ -36,6 +32,8 @@ export function pushSnapshot(key: string, payload: unknown): Promise<void> {
 
   return (async () => {
     try {
+      const { isSupabaseConfigured, getSupabaseClient } = await import("../_core/supabase.js");
+      if (!isSupabaseConfigured()) return;
       const client = getSupabaseClient();
       const res = await client.from("public_snapshots").upsert({
         key,
@@ -47,13 +45,29 @@ export function pushSnapshot(key: string, payload: unknown): Promise<void> {
         throw res.error;
       }
     } catch (err) {
-      captureServerError(err, { stage: "supabaseSnapshots.push", key });
+      try {
+        const { captureServerError } = await import("../_core/monitoring.js");
+        captureServerError(err, { stage: "supabaseSnapshots.push", key });
+      } catch {
+        // Ignore monitoring import or reporting failure
+      }
     }
   })();
 }
 
 export async function pullSnapshot<T>(key: string): Promise<T | null> {
-  if (!isSupabaseConfigured() || !ENV.supabaseUrl || !ENV.supabaseServiceRoleKey) {
+  let supabaseUrl: string | undefined;
+  let serviceRoleKey: string | undefined;
+
+  try {
+    const { isSupabaseConfigured } = await import("../_core/supabase.js");
+    if (!isSupabaseConfigured()) return null;
+
+    const { ENV } = await import("../_core/env.js");
+    supabaseUrl = ENV?.supabaseUrl;
+    serviceRoleKey = ENV?.supabaseServiceRoleKey;
+    if (!supabaseUrl || !serviceRoleKey) return null;
+  } catch {
     return null;
   }
 
@@ -61,13 +75,13 @@ export async function pullSnapshot<T>(key: string): Promise<T | null> {
   const timeoutId = setTimeout(() => controller.abort(), 3000);
 
   try {
-    const baseUrl = `${ENV.supabaseUrl.replace(/\/+$/, "")}/rest/v1/public_snapshots`;
+    const baseUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/public_snapshots`;
     const url = `${baseUrl}?key=eq.${encodeURIComponent(key)}&select=payload`;
     const res = await fetch(url, {
       method: "GET",
       headers: {
-        apikey: ENV.supabaseServiceRoleKey,
-        Authorization: `Bearer ${ENV.supabaseServiceRoleKey}`,
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
         "Content-Type": "application/json",
       },
       signal: controller.signal,

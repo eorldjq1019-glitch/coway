@@ -187,6 +187,8 @@ describe("supabaseSnapshots", () => {
 
     // loader 결과가 push 완료 전에 이미 반환됨을 확인
     expect(result).toEqual({ status: "ok" });
+    // dynamic import microtask 실행 허용
+    await new Promise((r) => setTimeout(r, 10));
     expect(upsertResolve).not.toBeNull();
     if (upsertResolve) (upsertResolve as any)();
   });
