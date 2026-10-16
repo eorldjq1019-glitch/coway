@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 /**
  * replay-degraded-leads.mjs
- * Firestore / Supabase failover_leads 임시 보관 상담 신청 재처리
+ * Firestore / Supabase failover_leads 임시 보관 상담 신청 재처리 (실행기)
  */
-import { FieldValue } from "firebase-admin/firestore";
-
 const USAGE = `사용법:
   node --env-file=.env --env-file=.env.local --import tsx scripts/replay-degraded-leads.mjs --project <프로젝트ID> [--apply --allow-prod]
 
@@ -49,18 +47,12 @@ async function main() {
 
   const { firestore } = await import("../server/_core/firestore.js");
   const { isSupabaseConfigured, getSupabaseClient } = await import("../server/_core/supabase.js");
-  const { decryptLeadField } = await import("../server/db/leadCrypto.js");
-  const { createConsultationCore } = await import("../server/routers/consultations.js");
 
-  const querySnap = await firestore.collection("degradedLeads").where("status", "==", "pending").get();
+  const querySnap = await firestore.collection("degradedLeads").where("status", "==", "pending").limit(50).get();
   const itemsMap = new Map();
 
   for (const doc of querySnap.docs) {
-    const d = doc.data();
-    itemsMap.set(doc.id, {
-      id: doc.id, payloadEnc: d.payloadEnc, ipHash: d.ipHash, source: d.source,
-      inFirestore: true, inSupabase: false, docRef: doc.ref,
-    });
+    itemsMap.set(doc.id, { id: doc.id, inFirestore: true, inSupabase: false });
   }
 
   let sbPendingCount = 0;
@@ -69,18 +61,13 @@ async function main() {
       const sb = getSupabaseClient();
       const { data, error } = await sb.from("failover_leads").select("*");
       if (!error && Array.isArray(data)) {
-        const pendingRows = data.filter((r) => r.status === "pending").slice(0, 200);
+        const pendingRows = data.filter((r) => r.status === "pending").slice(0, 50);
         sbPendingCount = pendingRows.length;
         for (const row of pendingRows) {
           const rowId = String(row.id);
           const existing = itemsMap.get(rowId);
           if (existing) existing.inSupabase = true;
-          else {
-            itemsMap.set(rowId, {
-              id: rowId, payloadEnc: row.payload_enc, ipHash: row.ip_hash, source: row.source,
-              inFirestore: false, inSupabase: true, docRef: null,
-            });
-          }
+          else itemsMap.set(rowId, { id: rowId, inFirestore: false, inSupabase: true });
         }
       }
     } catch (sbErr) {
@@ -98,64 +85,16 @@ async function main() {
     const src = item.inFirestore && item.inSupabase ? "Firestore+Supabase" : item.inFirestore ? "Firestore" : "Supabase";
     console.log(` - ID: ${item.id} | 출처: ${src}`);
   }
+
   if (!isApply) {
     console.log(`\n[PREVIEW 종료] 총 ${items.length}건. 실제 실행 시 --apply --allow-prod 옵션 추가 필요.`);
     return;
   }
 
-  console.log(`\n[재처리 시작] 총 ${items.length}건 처리 진행 중...`);
-  let successCount = 0, failCount = 0;
-
-  for (const item of items) {
-    const docId = item.id;
-    try {
-      if (!item.payloadEnc) throw new Error("Missing payloadEnc");
-      const decryptedJson = decryptLeadField(item.payloadEnc, true);
-      const payload = JSON.parse(decryptedJson);
-      const replayInput = { ...payload, idempotencyKey: docId, ipHash: item.ipHash ?? payload.ipHash ?? null };
-      const result = await createConsultationCore(replayInput);
-      const consultationId = result?.id || docId;
-
-      if (item.docRef) {
-        await item.docRef.update({
-          status: "replayed", replayedAt: FieldValue.serverTimestamp(), consultationId: String(consultationId),
-        });
-      }
-      if (item.inSupabase && isSupabaseConfigured()) {
-        try {
-          const sb = getSupabaseClient();
-          await sb.from("failover_leads").update(
-            { status: "replayed", replayed_at: new Date().toISOString(), consultation_id: String(consultationId) },
-            { column: "id", value: docId }
-          );
-        } catch (e) {
-          console.error(`[Supabase 갱신 실패] ${docId}:`, e);
-        }
-      }
-      console.log(`[성공] docId: ${docId} -> consultationId: ${consultationId}`);
-      successCount++;
-    } catch (err) {
-      failCount++;
-      const rawMsg = err instanceof Error ? err.message : String(err);
-      const safeError = rawMsg.slice(0, 200).replace(/[0-9]{3}-?[0-9]{3,4}-?[0-9]{4}/g, "[PHONE_MASKED]");
-      console.error(`[실패] docId: ${docId} -> 에러: ${safeError}`);
-
-      if (item.docRef) {
-        await item.docRef.update({
-          status: "failed", failedAt: FieldValue.serverTimestamp(), error: safeError,
-        }).catch((uErr) => console.error(`[상태 기록 실패] docId: ${docId}`, uErr));
-      }
-      if (item.inSupabase && isSupabaseConfigured()) {
-        try {
-          const sb = getSupabaseClient();
-          await sb.from("failover_leads").update({ status: "failed", error: safeError }, { column: "id", value: docId });
-        } catch (e) {
-          console.error(`[Supabase 상태 기록 실패] docId: ${docId}`, e);
-        }
-      }
-    }
-  }
-  console.log(`\n[처리 완료] 성공: ${successCount}건, 실패: ${failCount}건`);
+  console.log(`\n[재처리 시작] replayPendingLeads 호출...`);
+  const { replayPendingLeads } = await import("../server/db/failoverReplay.js");
+  const res = await replayPendingLeads({ limit: 50 });
+  console.log(`\n[처리 완료] 결과:`, JSON.stringify(res));
 }
 
 main().catch((err) => {

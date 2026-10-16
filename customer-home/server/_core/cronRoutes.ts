@@ -8,7 +8,7 @@ import { retrySyncFailures } from "../db/syncFailures.js";
 import { runDailyAggregation } from "../db/dailyAggregation.js";
 import { captureServerError } from "./monitoring.js";
 
-function verifyCronAuth(req: Request, res: Response): boolean {
+export function verifyCronAuth(req: Request, res: Response): boolean {
   const secret = ENV.cronSecret;
   if (!secret) {
     res.status(503).json({ error: "CRON_SECRET_UNSET", message: "CRON_SECRET is not configured on server" });

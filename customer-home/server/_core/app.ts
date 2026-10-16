@@ -7,6 +7,7 @@ import { appRouter } from "../routers.js";
 import { createContext } from "./context.js";
 import { validateCoreEnv, ENV, getProcessEnv } from "./env.js";
 import { registerCronRoutes } from "./cronRoutes.js";
+import { registerCronBackupRoutes } from "./cronBackupRoutes.js";
 import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
 import { registerStoreSeoRoutes } from "./storeSeoRoutes.js";
 import { registerClientErrorRoute } from "./clientErrorRoute.js";
@@ -61,16 +62,11 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
       contentSecurityPolicy: {
         reportOnly: !isCspEnforced(env.CSP_ENFORCE),
         directives: {
-          defaultSrc: [...CSP_DIRECTIVES.defaultSrc],
-          scriptSrc: [...CSP_DIRECTIVES.scriptSrc],
-          styleSrc: [...CSP_DIRECTIVES.styleSrc],
-          imgSrc: [...CSP_DIRECTIVES.imgSrc],
-          fontSrc: [...CSP_DIRECTIVES.fontSrc],
-          connectSrc: [...CSP_DIRECTIVES.connectSrc],
-          frameAncestors: [...CSP_DIRECTIVES.frameAncestors],
-          baseUri: [...CSP_DIRECTIVES.baseUri],
-          formAction: [...CSP_DIRECTIVES.formAction],
-          reportUri: [...CSP_DIRECTIVES.reportUri],
+          defaultSrc: [...CSP_DIRECTIVES.defaultSrc], scriptSrc: [...CSP_DIRECTIVES.scriptSrc],
+          styleSrc: [...CSP_DIRECTIVES.styleSrc], imgSrc: [...CSP_DIRECTIVES.imgSrc],
+          fontSrc: [...CSP_DIRECTIVES.fontSrc], connectSrc: [...CSP_DIRECTIVES.connectSrc],
+          frameAncestors: [...CSP_DIRECTIVES.frameAncestors], baseUri: [...CSP_DIRECTIVES.baseUri],
+          formAction: [...CSP_DIRECTIVES.formAction], reportUri: [...CSP_DIRECTIVES.reportUri],
         },
       },
     })
@@ -139,6 +135,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerCronRoutes(app);
+  registerCronBackupRoutes(app);
   registerAgentIntakeRoutes(app);
   registerStoreSeoRoutes(app);
   app.post("/api/track", handleTrackRequest);
