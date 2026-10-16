@@ -6,6 +6,7 @@ import { bannersByKind, galleryImages } from "../storePageLogic";
 import { StoreSkeleton } from "../StoreSkeleton";
 import { useStoreUi } from "../StoreUiContext";
 import { bannerDeadlineLabel } from "./homeTopLogic";
+import { isHeroBannerVisible } from "./homeHeroFilter";
 import { useInViewAutoplay } from "./useInViewAutoplay";
 import { HOME_TOP_TEXT } from "./homeTopTexts";
 
@@ -19,7 +20,7 @@ export function HomeHeroSection() {
   const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const now = new Date();
-  const banners = bannersByKind(allBanners || [], "hero").filter((b) => !b.endAt || bannerDeadlineLabel(b.endAt, now) !== null);
+  const banners = bannersByKind(allBanners || [], "hero").filter((b) => isHeroBannerVisible(b, now));
 
   const scrollToSlide = useCallback((index: number) => {
     const track = trackRef.current;

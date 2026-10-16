@@ -7,8 +7,8 @@ import { HomeBestCard } from "./HomeBestCard";
 import { HOME_TOP_TEXT } from "./homeTopTexts";
 
 export function HomeBestSection() {
-  const { data: tree, isLoading: isCatLoading, isError, refetch } = trpc.store.categories.useQuery();
-  const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
+  const { data: tree, isLoading: isCatLoading, isError: isCatError, refetch: refetchCat } = trpc.store.categories.useQuery();
+  const { data: published, isLoading: isProdLoading, isError: isProdError, refetch: refetchProd } = trpc.products.published.useQuery();
 
   const [selectedSlug, setSelectedSlug] = useState<string>("");
 
@@ -51,14 +51,29 @@ export function HomeBestSection() {
     );
   }
 
-  if (isError) {
+  if (isCatError) {
     return (
       <div className="w-full py-6 text-center border border-border rounded-lg mb-8 flex flex-col items-center gap-2">
         <p className="text-xs text-muted-foreground">{HOME_TOP_TEXT.generalError}</p>
         <button
           type="button"
-          onClick={() => refetch()}
+          onClick={() => refetchCat()}
           className="text-xs text-primary font-semibold hover:underline"
+        >
+          {HOME_TOP_TEXT.retry}
+        </button>
+      </div>
+    );
+  }
+
+  if (isProdError) {
+    return (
+      <div className="w-full py-6 text-center border border-border rounded-lg mb-8 flex flex-col items-center gap-3">
+        <p className="text-xs text-muted-foreground">{HOME_TOP_TEXT.productFetchError}</p>
+        <button
+          type="button"
+          onClick={() => refetchProd()}
+          className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center shadow-sm"
         >
           {HOME_TOP_TEXT.retry}
         </button>

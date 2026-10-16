@@ -14,7 +14,7 @@ import {
 } from "./productFinderLogic";
 
 export function HomeProductFinder() {
-  const { data: published, isLoading } = trpc.products.published.useQuery();
+  const { data: published, isLoading, isError: isProdError } = trpc.products.published.useQuery();
   const [choices, setChoices] = useState<FinderChoices>({});
 
   const groups = useMemo(() => buildFinderGroups(HOME_BOTTOM_TEXT), []);
@@ -24,7 +24,7 @@ export function HomeProductFinder() {
     [published, choices]
   );
 
-  if (isLoading || !published || published.length === 0) return null;
+  if (isLoading || isProdError || !published || published.length === 0) return null;
 
   return (
     <section className="mb-12 bg-card border border-border rounded-xl p-5 md:p-6 shadow-sm">

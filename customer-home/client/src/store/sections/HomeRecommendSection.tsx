@@ -9,7 +9,7 @@ import { cardThumb } from "../storeTypeOptions";
 
 export function HomeRecommendSection() {
   const { data: allBanners, isLoading: isBannerLoading } = trpc.store.banners.useQuery();
-  const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
+  const { data: published, isLoading: isProdLoading, isError: isProdError } = trpc.products.published.useQuery();
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -76,7 +76,7 @@ export function HomeRecommendSection() {
     return items.slice(0, maxTarget);
   }, [allBanners, published, isMobile]);
 
-  if (isBannerLoading || isProdLoading || ribbonItems.length === 0) return null;
+  if (isBannerLoading || isProdLoading || isProdError || ribbonItems.length === 0) return null;
 
   return (
     <section className="mb-12">

@@ -3,6 +3,7 @@ export const HOME_TOP_TEXT = {
   consultApply: "상담 신청",
   consult: "상담",
   generalError: "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
+  productFetchError: "제품 정보를 잠시 불러오지 못했어요",
   retry: "다시 시도",
   searchSectionTitle: "어떤 제품을 찾으세요?",
   bestSectionTitle: "카테고리별 베스트",

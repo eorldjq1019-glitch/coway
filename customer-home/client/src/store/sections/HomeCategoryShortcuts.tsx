@@ -7,7 +7,7 @@ import { HOME_TOP_TEXT } from "./homeTopTexts";
 
 export function HomeCategoryShortcuts() {
   const { data: tree, isLoading: isCatLoading, isError: isCatError, refetch } = trpc.store.categories.useQuery();
-  const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
+  const { data: published, isLoading: isProdLoading, isError: isProdError } = trpc.products.published.useQuery();
 
   const tiles = useMemo(() => {
     return fixedGroupCategoryTiles(tree || [], published || []);
@@ -25,6 +25,8 @@ export function HomeCategoryShortcuts() {
       </section>
     );
   }
+
+  if (isProdError) return null;
 
   if (isCatError) {
     return (
