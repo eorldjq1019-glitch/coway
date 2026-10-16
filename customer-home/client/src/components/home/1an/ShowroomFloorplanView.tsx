@@ -180,7 +180,7 @@ export function ShowroomFloorplanView({
       />
 
       <div className="floorplan-scroll-hint" aria-hidden="true">
-        <ChevronUp size={16} className="scroll-hint-icon animate-bounce" />
+        <ChevronUp size={16} className="scroll-hint-icon" />
         <span className="scroll-hint-text">
           {t("showroom.floorplan.pullUpNotice", { defaultValue: "위로 당겨 사업자 정보 보기" })}
         </span>

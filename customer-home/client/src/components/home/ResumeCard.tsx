@@ -34,7 +34,7 @@ export function ResumeCard({ onResume, onReset }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-4xl p-3 mb-3 bg-gradient-to-r from-amber-500/10 via-background to-primary/10 border border-amber-500/30 rounded-xl flex items-center justify-between gap-3 text-xs shadow-sm">
+    <div className="mx-auto max-w-4xl p-3 mb-3 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between gap-3 text-xs shadow-sm">
       <div className="flex items-center gap-2.5">
         <div className="p-2 rounded-lg bg-amber-500/20 text-amber-700 shrink-0">
           <History size={16} />

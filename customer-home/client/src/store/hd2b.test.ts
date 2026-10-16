@@ -82,6 +82,11 @@ describe("HD2B tests", () => {
       "backdrop-blur": [],
       "animate-pulse": [],
       "linear-gradient": [],
+      "bg-gradient-to": [],
+      "radial-gradient": [],
+      "animate-spin": [],
+      "animate-bounce": [],
+      "animate-ping": [],
     };
 
     for (const f of files) {
@@ -94,17 +99,78 @@ describe("HD2B tests", () => {
       }
     }
 
-    const baseline = {
+    const baseline: Record<string, string[]> = {
       "backdrop-blur": [],
       "animate-pulse": [
         "client/src/components/home/1an/EmptyCatalogNotice.tsx", // 로딩 중에만 보이는 자리
       ],
       "linear-gradient": [],
+      "bg-gradient-to": [
+        "client/src/store/product/ProductTabs.tsx", // 더보기 가림 — 기능
+      ],
+      "radial-gradient": [],
+      "animate-spin": [],
+      "animate-bounce": [],
+      "animate-ping": [],
     };
 
-    expect(occurrences["backdrop-blur"].sort()).toEqual(baseline["backdrop-blur"].sort());
-    expect(occurrences["animate-pulse"].sort()).toEqual(baseline["animate-pulse"].sort());
-    expect(occurrences["linear-gradient"].sort()).toEqual(baseline["linear-gradient"].sort());
+    for (const pat of Object.keys(occurrences)) {
+      expect(occurrences[pat].sort(), `금지 패턴 '${pat}' 위반`).toEqual(baseline[pat].sort());
+    }
+  });
+
+  it("BundleUpsellChip 글자 대비 WCAG 4.5:1 이상 및 index.css 토큰 연동 검증", () => {
+    const cssPath = path.resolve(clientDir, "index.css");
+    const cssContent = fs.readFileSync(cssPath, "utf8");
+
+    const rootMatch = cssContent.match(/:root\s*\{([\s\S]*?)\}/);
+    const darkMatch = cssContent.match(/\.dark\s*\{([\s\S]*?)\}/);
+    expect(rootMatch).not.toBeNull();
+    expect(darkMatch).not.toBeNull();
+
+    const lightAccentOrange = rootMatch![1].match(/--accent-orange:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const lightBackground = rootMatch![1].match(/--background:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const lightText = rootMatch![1].match(/--accent-orange-text:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const darkAccentOrange = darkMatch![1].match(/--accent-orange:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const darkBackground = darkMatch![1].match(/--background:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const darkText = darkMatch![1].match(/--accent-orange-text:\s*(#[0-9a-fA-F]{6})/)?.[1];
+
+    expect(lightAccentOrange).toBe("#ea580c");
+    expect(lightBackground).toBe("#ffffff");
+    expect(lightText).toBe("#9a3412");
+    expect(darkAccentOrange).toBe("#f97316");
+    expect(darkBackground).toBe("#0a0a0a");
+    expect(darkText).toBe("#fb923c");
+
+    const parseHex = (hex: string): [number, number, number] => {
+      const num = parseInt(hex.slice(1), 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    };
+    const mixSrgb = (c1: [number, number, number], w1: number, c2: [number, number, number], w2: number): [number, number, number] => [
+      (c1[0] * w1 + c2[0] * w2) / (w1 + w2),
+      (c1[1] * w1 + c2[1] * w2) / (w1 + w2),
+      (c1[2] * w1 + c2[2] * w2) / (w1 + w2),
+    ];
+    const srgbToLinear = (c: number) => {
+      const norm = c / 255;
+      return norm <= 0.04045 ? norm / 12.92 : Math.pow((norm + 0.055) / 1.055, 2.4);
+    };
+    const relativeLuminance = (rgb: [number, number, number]) => 0.2126 * srgbToLinear(rgb[0]) + 0.7152 * srgbToLinear(rgb[1]) + 0.0722 * srgbToLinear(rgb[2]);
+    const contrastRatio = (hex1: string, rgb2: [number, number, number]) => {
+      const l1 = relativeLuminance(parseHex(hex1)), l2 = relativeLuminance(rgb2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+
+    const lightBgRgb = mixSrgb(parseHex(lightAccentOrange!), 12, parseHex(lightBackground!), 88);
+    expect(contrastRatio(lightText!, lightBgRgb)).toBeGreaterThanOrEqual(4.5);
+
+    const darkBgRgb = mixSrgb(parseHex(darkAccentOrange!), 12, parseHex(darkBackground!), 88);
+    expect(contrastRatio(darkText!, darkBgRgb)).toBeGreaterThanOrEqual(4.5);
+
+    const chipPath = path.resolve(homeComponentsDir, "1an/BundleUpsellChip.tsx");
+    const chipCode = fs.readFileSync(chipPath, "utf8");
+    expect(chipCode).toContain("text-[var(--accent-orange-text)]");
+    expect(chipCode).not.toContain("text-slate-300");
   });
 
   it("HomeProductFinder·HomeBestCard 사진에 로딩 반짝임 및 onError 오류 대체", () => {

@@ -39,23 +39,22 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
               color: "var(--accent-orange)",
             }}
           >
-            <Sparkles size={14} className="animate-spin" />
+            <Sparkles size={14} />
           </div>
           <div>
             <div className="flex items-center gap-1">
-              <span className="text-[11px] font-bold" style={{ color: "var(--accent-orange)" }}>{t("showroom.upsell.bidetComboTitle")}</span>
+              <span className="text-[11px] font-bold text-[var(--accent-orange-text)]">{t("showroom.upsell.bidetComboTitle")}</span>
               <span
-                className="text-[11px] px-1 rounded font-bold"
+                className="text-[11px] px-1 rounded font-bold text-[var(--accent-orange-text)]"
                 style={{
                   backgroundColor: "color-mix(in srgb, var(--accent-orange) 25%, transparent)",
-                  color: "var(--accent-orange)",
                 }}
               >
                 {t("showroom.upsell.discount10Percent")}
               </span>
             </div>
-            <p className="text-[11px] text-slate-300">
-              {t("showroom.upsell.bidetComboDescPrefix")}<strong style={{ color: "var(--accent-orange)" }}>{t("showroom.upsell.bidetComboDescHighlight")}</strong>
+            <p className="text-[11px] text-muted-foreground">
+              {t("showroom.upsell.bidetComboDescPrefix")}<strong className="text-[var(--accent-orange-text)]">{t("showroom.upsell.bidetComboDescHighlight")}</strong>
             </p>
           </div>
         </div>
@@ -77,7 +76,7 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
     const recommendedAir = defaultProducts.find((p) => p.id === "air-purifier") || defaultProducts[0];
 
     return (
-      <div className="my-2 p-2.5 bg-gradient-to-r from-primary/20 via-card to-primary/20 border border-primary/40 rounded-xl flex items-center justify-between gap-2 shadow-sm">
+      <div className="my-2 p-2.5 bg-primary/10 border border-primary/40 rounded-xl flex items-center justify-between gap-2 shadow-sm">
         <div className="flex items-center gap-2">
           <div className="p-1.5 bg-primary/20 rounded-lg text-primary">
             <Sparkles size={14} />

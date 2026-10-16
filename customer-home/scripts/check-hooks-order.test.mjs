@@ -146,4 +146,119 @@ describe("check-hooks-order gate tests", () => {
     expect(violations[0].component).toBe("default");
     expect(violations[0].hook).toBe("useState");
   });
+
+  it("if (x) return null; else { useState(0); } → 1", () => {
+    const code = `
+      function IfElseComponent({ x }) {
+        if (x) return null;
+        else { useState(0); }
+        return <div>test</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "IfElseComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useState");
+    expect(violations[0].kind).toBe("conditional");
+  });
+
+  it("if (a) { useEffect(() => {}); } → 1", () => {
+    const code = `
+      function IfComponent({ a }) {
+        if (a) {
+          useEffect(() => {});
+        }
+        return <div>test</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "IfComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useEffect");
+    expect(violations[0].kind).toBe("conditional");
+  });
+
+  it("const v = a ? useMemo(...) : 0 → 1", () => {
+    const code = `
+      function TernaryComponent({ a }) {
+        const v = a ? useMemo(() => 1, []) : 0;
+        return <div>{v}</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "TernaryComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useMemo");
+    expect(violations[0].kind).toBe("conditional");
+  });
+
+  it("switch (k) { case 1: useState(0); } → 1", () => {
+    const code = `
+      function SwitchComponent({ k }) {
+        switch (k) {
+          case 1:
+            useState(0);
+        }
+        return <div>test</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "SwitchComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useState");
+    expect(violations[0].kind).toBe("conditional");
+  });
+
+  it("훅 안 콜백의 if(예: useEffect(() => { if (x) {...} })) → 0", () => {
+    const code = `
+      function CallbackIfComponent({ x }) {
+        useEffect(() => {
+          if (x) {
+            console.log(x);
+          }
+        }, [x]);
+        return <div>test</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "CallbackIfComponent.tsx");
+    expect(violations.length).toBe(0);
+  });
+
+  it("조건부 훅 예외 ①: 훅 함수 자체 존재 확인 삼항/&& → 0", () => {
+    const code = `
+      function HookCheckComponent() {
+        const q1 = trpc.a?.b?.useQuery ? trpc.a.b.useQuery() : null;
+        const q2 = trpc.x?.useMutation && trpc.x.useMutation();
+        return <div>test</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "HookCheckComponent.tsx");
+    expect(violations.length).toBe(0);
+  });
+
+  it("조건부 훅 예외 ②: try 블록 안의 훅 호출 → 0", () => {
+    const code = `
+      function TryHookComponent() {
+        let theme = null;
+        try {
+          theme = useTheme();
+        } catch {
+          return null;
+        }
+        return <div>{theme}</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "TryHookComponent.tsx");
+    expect(violations.length).toBe(0);
+  });
+
+  it("cond ? useA() : 0 (조건이 훅 존재 확인이 아님) → 1", () => {
+    const code = `
+      function NonHookCondComponent({ cond }) {
+        const v = cond ? useA() : 0;
+        return <div>{v}</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "NonHookCondComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useA");
+    expect(violations[0].kind).toBe("conditional");
+  });
 });
+

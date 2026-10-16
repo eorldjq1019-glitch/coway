@@ -19,26 +19,21 @@ export function getHookName(node) {
 }
 
 function isFunctionBoundary(node) {
-  return (
-    ts.isFunctionDeclaration(node) ||
-    ts.isFunctionExpression(node) ||
-    ts.isArrowFunction(node) ||
-    ts.isMethodDeclaration(node) ||
-    ts.isGetAccessor(node) ||
-    ts.isSetAccessor(node)
-  );
+  return ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) ||
+    ts.isArrowFunction(node) || ts.isMethodDeclaration(node) ||
+    ts.isGetAccessor(node) || ts.isSetAccessor(node);
+}
+
+function normalizeExpr(s) {
+  return s.replace(/\s+/g, "").replace(/^\(+/, "").replace(/\)+$/, "").replace(/\?\./g, ".");
 }
 
 export function getTopLevelHookInStatement(stmt) {
   let hook = null;
   function walk(node) {
-    if (hook) return;
-    if (node !== stmt && isFunctionBoundary(node)) return;
+    if (hook || (node !== stmt && isFunctionBoundary(node))) return;
     const h = getHookName(node);
-    if (h) {
-      hook = h;
-      return;
-    }
+    if (h) { hook = h; return; }
     ts.forEachChild(node, walk);
   }
   walk(stmt);
@@ -48,12 +43,8 @@ export function getTopLevelHookInStatement(stmt) {
 export function hasReturn(stmt) {
   let found = false;
   function walk(node) {
-    if (found) return;
-    if (ts.isReturnStatement(node)) {
-      found = true;
-      return;
-    }
-    if (node !== stmt && isFunctionBoundary(node)) return;
+    if (found || (node !== stmt && isFunctionBoundary(node))) return;
+    if (ts.isReturnStatement(node)) { found = true; return; }
     ts.forEachChild(node, walk);
   }
   walk(stmt);
@@ -64,59 +55,101 @@ export function checkComponentBlock(name, body, sf, fileRel = "") {
   if (!body || !ts.isBlock(body) || (!/^[A-Z]/.test(name) && name !== "default")) return [];
   const violations = [];
   let sawReturn = false;
-  for (const stmt of body.statements) {
-    if (!sawReturn) {
-      if (hasReturn(stmt)) sawReturn = true;
-    } else {
-      const hookName = getTopLevelHookInStatement(stmt);
-      if (hookName) {
-        const { line } = sf.getLineAndCharacterOfPosition(stmt.getStart(sf));
-        violations.push({
-          file: fileRel,
-          component: name,
-          hook: hookName,
-          line: line + 1,
-        });
+
+  function walk(node, inCond, guarded = []) {
+    if (!node || isFunctionBoundary(node)) return;
+
+    const hook = getHookName(node);
+    if (hook) {
+      const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
+      let effectiveCond = inCond;
+      if (effectiveCond && ts.isCallExpression(node) && guarded.length > 0) {
+        const callee = normalizeExpr(node.expression.getText(sf));
+        if (guarded.some((g) => callee === g || callee.startsWith(g + "."))) {
+          effectiveCond = false;
+        }
+      }
+      if (effectiveCond) {
+        violations.push({ file: fileRel, component: name, hook, line: line + 1, kind: "conditional" });
+        return;
+      }
+      if (sawReturn) {
+        violations.push({ file: fileRel, component: name, hook, line: line + 1, kind: "after-return" });
+        return;
       }
     }
+
+    if (ts.isIfStatement(node)) {
+      walk(node.expression, inCond, guarded);
+      walk(node.thenStatement, true, []);
+      if (node.elseStatement) walk(node.elseStatement, true, []);
+      return;
+    }
+    if (ts.isSwitchStatement(node)) {
+      walk(node.expression, inCond, guarded);
+      walk(node.caseBlock, true, []);
+      return;
+    }
+    if (ts.isTryStatement(node)) {
+      walk(node.tryBlock, inCond, guarded);
+      if (node.catchClause) walk(node.catchClause, true, []);
+      if (node.finallyBlock) walk(node.finallyBlock, inCond, guarded);
+      return;
+    }
+    if (ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node) || ts.isWhileStatement(node) || ts.isDoStatement(node)) {
+      ts.forEachChild(node, (child) => walk(child, true, []));
+      return;
+    }
+    if (ts.isConditionalExpression(node)) {
+      walk(node.condition, inCond, guarded);
+      const condStr = normalizeExpr(node.condition.getText(sf));
+      walk(node.whenTrue, true, inCond ? [] : [condStr, ...guarded]);
+      walk(node.whenFalse, true, []);
+      return;
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+        walk(node.left, inCond, guarded);
+        const leftStr = normalizeExpr(node.left.getText(sf));
+        walk(node.right, true, inCond ? [] : [leftStr, ...guarded]);
+        return;
+      }
+      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+        walk(node.left, inCond, guarded);
+        walk(node.right, true, []);
+        return;
+      }
+    }
+    ts.forEachChild(node, (child) => walk(child, inCond, guarded));
+  }
+
+  for (const stmt of body.statements) {
+    walk(stmt, false, []);
+    if (!sawReturn && hasReturn(stmt)) sawReturn = true;
   }
   return violations;
 }
 
 function unwrapFunction(expr) {
   let curr = expr;
-  while (curr && ts.isCallExpression(curr) && curr.arguments.length > 0) {
-    curr = curr.arguments[0];
-  }
-  if (curr && (ts.isArrowFunction(curr) || ts.isFunctionExpression(curr))) {
-    return curr;
-  }
-  return null;
+  while (curr && ts.isCallExpression(curr) && curr.arguments.length > 0) curr = curr.arguments[0];
+  return curr && (ts.isArrowFunction(curr) || ts.isFunctionExpression(curr)) ? curr : null;
 }
 
 export function findViolationsInSource(content, filePath = "anonymous.tsx", fileRel = filePath) {
   const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
   const violations = [];
-
   function visit(node) {
     if (ts.isFunctionDeclaration(node)) {
-      if (node.name && /^[A-Z]/.test(node.name.text)) {
-        violations.push(...checkComponentBlock(node.name.text, node.body, sf, fileRel));
-      } else if (node.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) {
-        const compName = node.name && /^[A-Z]/.test(node.name.text) ? node.name.text : "default";
-        violations.push(...checkComponentBlock(compName, node.body, sf, fileRel));
-      }
+      const compName = node.name && /^[A-Z]/.test(node.name.text) ? node.name.text : node.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword) ? "default" : null;
+      if (compName) violations.push(...checkComponentBlock(compName, node.body, sf, fileRel));
     } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /^[A-Z]/.test(node.name.text)) {
       const fn = unwrapFunction(node.initializer);
-      if (fn) {
-        violations.push(...checkComponentBlock(node.name.text, fn.body, sf, fileRel));
-      }
+      if (fn) violations.push(...checkComponentBlock(node.name.text, fn.body, sf, fileRel));
     } else if (ts.isExportAssignment(node)) {
       const fn = unwrapFunction(node.expression);
-      if (fn) {
-        const compName = fn.name && /^[A-Z]/.test(fn.name.text) ? fn.name.text : "default";
-        violations.push(...checkComponentBlock(compName, fn.body, sf, fileRel));
-      }
+      if (fn) violations.push(...checkComponentBlock(fn.name && /^[A-Z]/.test(fn.name.text) ? fn.name.text : "default", fn.body, sf, fileRel));
     }
     ts.forEachChild(node, visit);
   }
@@ -128,64 +161,37 @@ export function scanTsxFiles(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
-    if (ent.isDirectory() && !["node_modules", "dist", ".git"].includes(ent.name)) {
-      scanTsxFiles(full, out);
-    } else if (ent.isFile() && ent.name.endsWith(".tsx") && !ent.name.includes(".test.")) {
-      out.push(full);
-    }
+    if (ent.isDirectory() && !["node_modules", "dist", ".git"].includes(ent.name)) scanTsxFiles(full, out);
+    else if (ent.isFile() && ent.name.endsWith(".tsx") && !ent.name.includes(".test.")) out.push(full);
   }
   return out;
 }
 
 export function checkHooksOrder(baseDir = defaultBaseDir, options = {}) {
-  const targetDir = path.resolve(baseDir, "client/src");
-  const files = scanTsxFiles(targetDir);
+  const files = scanTsxFiles(path.resolve(baseDir, "client/src"));
   const allViolations = [];
-
   for (const fullPath of files) {
     const rel = path.relative(baseDir, fullPath).replace(/\\/g, "/");
-    const content = fs.readFileSync(fullPath, "utf8");
-    allViolations.push(...findViolationsInSource(content, fullPath, rel));
+    allViolations.push(...findViolationsInSource(fs.readFileSync(fullPath, "utf8"), fullPath, rel));
   }
-
   const baselinePath = options.baseline ?? (fs.existsSync(defaultBaselinePath) ? defaultBaselinePath : null);
-  let baseline = [];
-  if (baselinePath && fs.existsSync(baselinePath)) {
-    baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
-  }
-
-  const isBaselined = (v) =>
-    baseline.some(
-      (b) =>
-        b.file.replace(/\\/g, "/") === v.file.replace(/\\/g, "/") &&
-        b.component === v.component &&
-        b.hook === v.hook
-    );
-
+  const baseline = baselinePath && fs.existsSync(baselinePath) ? JSON.parse(fs.readFileSync(baselinePath, "utf8")) : [];
+  const isBaselined = (v) => baseline.some((b) => b.file.replace(/\\/g, "/") === v.file.replace(/\\/g, "/") && b.component === v.component && b.hook === v.hook);
   const newViolations = allViolations.filter((v) => !isBaselined(v));
-  return {
-    pass: newViolations.length === 0,
-    allViolations,
-    newViolations,
-    baselineViolations: allViolations.filter(isBaselined),
-  };
+  return { pass: newViolations.length === 0, allViolations, newViolations, baselineViolations: allViolations.filter(isBaselined) };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  let baselineArg = null;
   const idx = process.argv.indexOf("--baseline");
-  if (idx !== -1 && process.argv[idx + 1]) {
-    baselineArg = path.resolve(process.cwd(), process.argv[idx + 1]);
-  }
+  const baselineArg = idx !== -1 && process.argv[idx + 1] ? path.resolve(process.cwd(), process.argv[idx + 1]) : null;
   const result = checkHooksOrder(defaultBaseDir, { baseline: baselineArg });
   if (result.pass) {
     console.log(`✅ [check-hooks-order] PASS (총 위반: ${result.allViolations.length}건, 신규 위반: 0건)`);
     process.exit(0);
-  } else {
-    console.error(`❌ [check-hooks-order] FAIL: 신규 훅 순서 위반 ${result.newViolations.length}건 발견:`);
-    for (const v of result.newViolations) {
-      console.error(`  ${v.file}:${v.line} [${v.component}] ${v.hook} (조기 반환 뒤 최상위 훅 호출 금지)`);
-    }
-    process.exit(1);
   }
+  console.error(`❌ [check-hooks-order] FAIL: 신규 훅 순서 위반 ${result.newViolations.length}건 발견:`);
+  for (const v of result.newViolations) {
+    console.error(`  ${v.file}:${v.line} [${v.component}] ${v.hook} (${v.kind === "conditional" ? "조건부 훅 호출 금지" : "조기 반환 뒤 최상위 훅 호출 금지"})`);
+  }
+  process.exit(1);
 }
