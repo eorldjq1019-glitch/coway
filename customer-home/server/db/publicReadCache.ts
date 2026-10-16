@@ -109,8 +109,15 @@ export async function cachedPublicRead<T>(
   // 4. In-flight deduping loader
   let promise = inFlight.get(key);
   if (!promise) {
-    const doFallback = () =>
-      resolvePublicReadFallback<T>(key, memoryStale, { skipSupabase, fallbackData: staleSnapshot });
+    let isFallback = false;
+    const doFallback = async () => {
+      const fb = await resolvePublicReadFallback<T>(key, memoryStale, {
+        skipSupabase,
+        fallbackData: staleSnapshot,
+      });
+      if (fb !== null && fb !== undefined) isFallback = true;
+      return fb;
+    };
 
     promise = (async () => {
       try {
@@ -126,7 +133,7 @@ export async function cachedPublicRead<T>(
         }
 
         try {
-          const fresh = await withLoadLock(
+          const res = await withLoadLock(
             key,
             async () => {
               const freshData = await loader();
@@ -136,10 +143,12 @@ export async function cachedPublicRead<T>(
             },
             doFallback
           );
-          const now = Date.now();
-          memoryCache.set(key, { data: fresh, timestamp: now, ttlMs: memoryMs });
-          memoryStale.set(key, { data: fresh, timestamp: now });
-          return fresh;
+          if (!isFallback) {
+            const now = Date.now();
+            memoryCache.set(key, { data: res, timestamp: now, ttlMs: memoryMs });
+            memoryStale.set(key, { data: res, timestamp: now });
+          }
+          return res;
         } catch (loaderErr) {
           if (isFirestoreOutageError(loaderErr)) {
             const msg = loaderErr instanceof Error ? loaderErr.message : String(loaderErr);

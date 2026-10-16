@@ -123,7 +123,28 @@ export async function deleteSnapshot(key: string): Promise<boolean> {
   }
 }
 
-export async function pullSnapshot<T>(key: string, opts?: { maxAgeMs?: number }): Promise<T | null> {
+export function snapshotAgeOk(
+  key: string,
+  updatedAt?: string | number | Date | null,
+  maxAgeMs?: number
+): boolean {
+  if (!updatedAt) return false;
+  const ms = typeof updatedAt === "number" ? updatedAt : new Date(updatedAt).getTime();
+  if (isNaN(ms)) return false;
+  const now = Date.now();
+  if (ms > now + 5 * 60 * 1000) return false;
+  const limit =
+    maxAgeMs ??
+    (key === "catalog" || key.startsWith("catalog") || key.startsWith("product:")
+      ? 2 * 24 * 60 * 60 * 1000
+      : 7 * 24 * 60 * 60 * 1000);
+  return now - ms <= limit;
+}
+
+export async function pullSnapshot<T>(
+  key: string,
+  opts?: { maxAgeMs?: number; ignoreAge?: boolean }
+): Promise<T | null> {
   let supabaseUrl: string | undefined;
   let serviceRoleKey: string | undefined;
 
@@ -144,15 +165,8 @@ export async function pullSnapshot<T>(key: string, opts?: { maxAgeMs?: number })
   try {
     const baseUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/public_snapshots`;
     const url = `${baseUrl}?key=eq.${encodeURIComponent(key)}&select=payload,updated_at`;
-    const res = await fetch(url, {
-      method: "GET",
-      headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
-        "Content-Type": "application/json",
-      },
-      signal: controller.signal,
-    });
+    const headers = { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json" };
+    const res = await fetch(url, { method: "GET", headers, signal: controller.signal });
 
     if (!res.ok) {
       return null;
@@ -161,29 +175,12 @@ export async function pullSnapshot<T>(key: string, opts?: { maxAgeMs?: number })
     const rows = (await res.json()) as Array<{ payload: T; updated_at?: string }>;
     if (Array.isArray(rows) && rows.length === 1 && rows[0]?.payload !== undefined) {
       const row = rows[0];
+      if (opts?.ignoreAge) return row.payload;
       if (row.updated_at) {
-        const updatedAtMs = new Date(row.updated_at).getTime();
-        if (isNaN(updatedAtMs)) {
-          return null;
-        }
-        const now = Date.now();
-        if (updatedAtMs > now + 5 * 60 * 1000) {
-          return null;
-        }
-        const maxAgeMs =
-          opts?.maxAgeMs ??
-          (key === "catalog" || key.startsWith("catalog") || key.startsWith("product:")
-            ? 2 * 24 * 60 * 60 * 1000
-            : 7 * 24 * 60 * 60 * 1000);
-
-        if (now - updatedAtMs > maxAgeMs) {
-          return null;
-        }
+        if (!snapshotAgeOk(key, row.updated_at, opts?.maxAgeMs)) return null;
         return row.payload;
       }
-      if (opts?.maxAgeMs !== undefined) {
-        return null;
-      }
+      if (opts?.maxAgeMs !== undefined) return null;
       return row.payload;
     }
     return null;

@@ -38,7 +38,7 @@ export async function withLoadLock<T>(
   let lockAcquired = false;
   try {
     const res = await redis.set(lockKey, token, { nx: true, px: 15000 });
-    lockAcquired = (res as unknown) !== null && (res as unknown) !== false;
+    lockAcquired = res === "OK" || (res as any) === true || res === undefined;
   } catch {
     return await loader();
   }
@@ -69,10 +69,15 @@ export async function withLoadLock<T>(
 
   const maxWaitMs = opts?.maxWaitMs ?? 3000;
   const intervalMs = opts?.pollIntervalMs ?? 300;
-  const maxAttempts = Math.ceil(maxWaitMs / intervalMs);
+  const maxAttempts = Math.ceil(maxWaitMs / intervalMs) + 2;
+  const deadline = Date.now() + maxWaitMs;
 
-  for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  let attempts = 0;
+  while (Date.now() < deadline && attempts < maxAttempts) {
+    attempts++;
+    const remaining = deadline - Date.now();
+    await new Promise((resolve) => setTimeout(resolve, Math.min(intervalMs, Math.max(1, remaining))));
+    if (Date.now() >= deadline && attempts >= maxAttempts) break;
     try {
       const raw = await redis.get<string | T>(dataKey);
       if (raw !== null && raw !== undefined) {
@@ -85,7 +90,7 @@ export async function withLoadLock<T>(
         return parsed;
       }
     } catch {
-      // Redis get 오류 무시하고 계속 폴링
+      break;
     }
   }
 
@@ -94,7 +99,7 @@ export async function withLoadLock<T>(
     return fb;
   }
 
-  throw new Error(`LOAD_LOCK_TIMEOUT:${key}`);
+  return await loader();
 }
 
 export async function checkSupabaseSnapshot<T>(key: string): Promise<{
@@ -141,19 +146,14 @@ export async function checkSupabaseSnapshot<T>(key: string): Promise<{
         return { skipSupabase: true };
       }
       const row = rows[0];
-      const updatedAtMs = row.updated_at ? new Date(row.updated_at).getTime() : NaN;
-      if (isNaN(updatedAtMs)) {
-        return { stale: row.payload, skipSupabase: true };
+      const { snapshotAgeOk } = await import("./supabaseSnapshots.js");
+      if (!snapshotAgeOk(key, row.updated_at)) {
+        return { skipSupabase: false };
       }
-      const now = Date.now();
-      const ageMs = now - updatedAtMs;
-      if (ageMs <= 12 * 60 * 60 * 1000) {
+      if (snapshotAgeOk(key, row.updated_at, 12 * 60 * 60 * 1000)) {
         return { fresh: row.payload, skipSupabase: false };
       }
-      if (ageMs <= 7 * 24 * 60 * 60 * 1000) {
-        return { stale: row.payload, skipSupabase: true };
-      }
-      return { skipSupabase: true };
+      return { stale: row.payload, skipSupabase: true };
     } finally {
       if (timer) clearTimeout(timer);
     }

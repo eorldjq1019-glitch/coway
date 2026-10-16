@@ -57,7 +57,6 @@ export async function resolvePublicReadFallback<T>(
       const staleRaw = await redis.get<string | T>(`pub:v1:stale:${key}`);
       if (staleRaw !== null && staleRaw !== undefined) {
         const staleParsed: T = typeof staleRaw === "string" ? JSON.parse(staleRaw) : staleRaw;
-        memoryStale.set(key, { data: staleParsed, timestamp: now });
         console.warn("[publicReadCache] stale", key);
         return staleParsed;
       }
@@ -68,7 +67,6 @@ export async function resolvePublicReadFallback<T>(
 
   // 3) Supabase snapshot fallback
   if (opts?.fallbackData !== undefined && opts?.fallbackData !== null) {
-    memoryStale.set(key, { data: opts.fallbackData, timestamp: now });
     console.warn("[publicReadCache] supabase snapshot", key);
     return opts.fallbackData;
   }
@@ -77,7 +75,6 @@ export async function resolvePublicReadFallback<T>(
     try {
       const snap = await pullSnapshot<T>(key);
       if (snap !== null && snap !== undefined) {
-        memoryStale.set(key, { data: snap, timestamp: now });
         console.warn("[publicReadCache] supabase snapshot", key);
         return snap;
       }

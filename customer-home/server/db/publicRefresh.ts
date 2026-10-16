@@ -119,6 +119,7 @@ export async function refreshPublicPrefix(
 export async function refreshAllPublic(): Promise<{
   keys: Record<string, { ok: boolean; reason?: string }>;
   catalog: boolean;
+  hidden?: boolean;
 }> {
   const startAt = Date.now();
   const ALL_TIMEOUT_MS = 90_000;
@@ -143,5 +144,15 @@ export async function refreshAllPublic(): Promise<{
     }
   }
 
-  return { keys: keysResult, catalog: catalogOk };
+  let hiddenOk = false;
+  if (Date.now() - startAt < ALL_TIMEOUT_MS) {
+    try {
+      const { pushHiddenReviewsSnapshot } = await import("./hiddenReviews.js");
+      hiddenOk = await pushHiddenReviewsSnapshot();
+    } catch {
+      hiddenOk = false;
+    }
+  }
+
+  return { keys: keysResult, catalog: catalogOk, hidden: hiddenOk };
 }
