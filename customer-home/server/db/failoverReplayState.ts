@@ -55,7 +55,7 @@ export async function reapDeadTasks(): Promise<void> {
     }
   } else {
     try {
-      const snap = await firestore.collection("degradedLeads").where("status", "==", "processing").get();
+      const snap = await firestore.collection("degradedLeads").where("status", "==", "processing").limit(50).get();
       const now = Date.now();
       for (const doc of snap.docs) {
         const d = doc.data() as any;
