@@ -22,6 +22,7 @@ vi.mock("@upstash/redis", () => ({
     }
     async set(key: string, val: any) {
       redisStore.set(key, val);
+      return "OK";
     }
     async del(key: string) {
       redisStore.delete(key);

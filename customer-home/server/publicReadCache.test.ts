@@ -23,6 +23,7 @@ vi.mock("@upstash/redis", () => {
       async set(key: string, val: string, _opts?: any) {
         if (redisErrorMode) throw new Error("Redis connection failure");
         mockRedisStore.set(key, typeof val === "string" ? val : JSON.stringify(val));
+        return "OK";
       }
       async del(key: string) {
         if (redisErrorMode) throw new Error("Redis connection failure");

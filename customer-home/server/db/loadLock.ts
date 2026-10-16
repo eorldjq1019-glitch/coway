@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
 import { ENV } from "../_core/env.js";
+import { REDIS_COMMON_OPTS } from "./publicReadCache.js";
 
 let redisClient: Redis | null = null;
 
@@ -7,7 +8,7 @@ function getRedis(): Redis | null {
   const url = ENV?.upstashRedisRestUrl;
   const token = ENV?.upstashRedisRestToken;
   if (!url || !token) return null;
-  if (!redisClient) redisClient = new Redis({ url, token });
+  if (!redisClient) redisClient = new Redis({ url, token, ...REDIS_COMMON_OPTS });
   return redisClient;
 }
 
@@ -38,7 +39,7 @@ export async function withLoadLock<T>(
   let lockAcquired = false;
   try {
     const res = await redis.set(lockKey, token, { nx: true, px: 15000 });
-    lockAcquired = res === "OK" || (res as any) === true || res === undefined;
+    lockAcquired = res === "OK";
   } catch {
     return await loader();
   }
@@ -147,13 +148,13 @@ export async function checkSupabaseSnapshot<T>(key: string): Promise<{
       }
       const row = rows[0];
       const { snapshotAgeOk } = await import("./supabaseSnapshots.js");
-      if (!snapshotAgeOk(key, row.updated_at)) {
-        return { skipSupabase: false };
-      }
-      if (snapshotAgeOk(key, row.updated_at, 12 * 60 * 60 * 1000)) {
+      if (row.updated_at && snapshotAgeOk(key, row.updated_at, 12 * 60 * 60 * 1000)) {
         return { fresh: row.payload, skipSupabase: false };
       }
-      return { stale: row.payload, skipSupabase: true };
+      if (!row.updated_at || snapshotAgeOk(key, row.updated_at, 7 * 24 * 60 * 60 * 1000)) {
+        return { stale: row.payload, skipSupabase: true };
+      }
+      return { skipSupabase: true };
     } finally {
       if (timer) clearTimeout(timer);
     }

@@ -150,6 +150,8 @@ describe("SUP5B3: dogpiling lock, single Supabase check, cron error status, and 
         headers: { Authorization: `Bearer ${ENV.cronSecret}` },
       });
       expect(resFail.status).toBe(500);
+      const dataFail = (await resFail.json()) as any;
+      expect(dataFail.ok).toBe(false);
 
       spy.mockResolvedValueOnce({
         keys: { "categories:public": { ok: false, reason: "breaker" }, "banners:raw": { ok: false, reason: "breaker" } },
@@ -161,6 +163,7 @@ describe("SUP5B3: dogpiling lock, single Supabase check, cron error status, and 
       });
       expect(resBreaker.status).toBe(200);
       const dataBreaker = (await resBreaker.json()) as any;
+      expect(dataBreaker.ok).toBe(false);
       expect(dataBreaker.degraded).toBe(true);
     } finally {
       await new Promise<void>((r) => server.close(() => r()));

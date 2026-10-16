@@ -26,6 +26,7 @@ vi.mock("@upstash/redis", () => {
       }
       async set(key: string, val: string) {
         mockRedisStore.set(key, typeof val === "string" ? val : JSON.stringify(val));
+        return "OK";
       }
       async del(key: string) {
         mockRedisStore.delete(key);

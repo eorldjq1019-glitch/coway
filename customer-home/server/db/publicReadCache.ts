@@ -24,6 +24,11 @@ import {
 
 export { resolvePublicReadFallback, deletePublicReadFallback };
 
+export const REDIS_COMMON_OPTS = {
+  retry: { retries: 1 },
+  signal: () => AbortSignal.timeout(800),
+};
+
 interface CacheEntry<T> {
   data: T;
   timestamp: number;
@@ -44,7 +49,7 @@ function getRedis(): Redis | null {
   const url = ENV?.upstashRedisRestUrl;
   const token = ENV?.upstashRedisRestToken;
   if (!url || !token) return null;
-  if (!redisClient) redisClient = new Redis({ url, token });
+  if (!redisClient) redisClient = new Redis({ url, token, ...REDIS_COMMON_OPTS });
   return redisClient;
 }
 
@@ -138,7 +143,7 @@ export async function cachedPublicRead<T>(
             async () => {
               const freshData = await loader();
               if (breakerOpen && probeAcquired) await closeFirestoreBreaker();
-              await primePublicRead(key, freshData, { memoryMs });
+              void primePublicRead(key, freshData, { memoryMs });
               return freshData;
             },
             doFallback

@@ -98,15 +98,8 @@ export async function deleteSnapshot(key: string): Promise<boolean> {
   try {
     const baseUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/public_snapshots`;
     const url = `${baseUrl}?key=eq.${encodeURIComponent(key)}`;
-    const res = await fetch(url, {
-      method: "DELETE",
-      headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
-        "Content-Type": "application/json",
-      },
-      signal: controller.signal,
-    });
+    const headers = { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json" };
+    const res = await fetch(url, { method: "DELETE", headers, signal: controller.signal });
     if (!res.ok) {
       await reportSnapError(new Error(`deleteSnapshot failed: HTTP ${res.status}`), "supabaseSnapshots.delete", {
         key,
@@ -168,13 +161,12 @@ export async function pullSnapshot<T>(
     const headers = { apikey: serviceRoleKey, Authorization: `Bearer ${serviceRoleKey}`, "Content-Type": "application/json" };
     const res = await fetch(url, { method: "GET", headers, signal: controller.signal });
 
-    if (!res.ok) {
-      return null;
-    }
+    if (!res.ok) return null;
 
-    const rows = (await res.json()) as Array<{ payload: T; updated_at?: string }>;
+    const rows = (await res.json()) as Array<{ payload: T; updated_at?: string | null }>;
     if (Array.isArray(rows) && rows.length === 1 && rows[0]?.payload !== undefined) {
       const row = rows[0];
+      if (row.updated_at === null) return null;
       if (opts?.ignoreAge) return row.payload;
       if (row.updated_at) {
         if (!snapshotAgeOk(key, row.updated_at, opts?.maxAgeMs)) return null;
@@ -184,7 +176,7 @@ export async function pullSnapshot<T>(
       return row.payload;
     }
     return null;
-  } catch (_e) {
+  } catch {
     return null;
   } finally {
     clearTimeout(timeoutId);
