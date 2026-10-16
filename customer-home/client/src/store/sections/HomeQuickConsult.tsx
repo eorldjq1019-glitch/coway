@@ -67,7 +67,7 @@ export function HomeQuickConsult() {
 
   if (isSuccess) {
     return (
-      <section className="mb-12 p-8 rounded-xl border border-primary/20 bg-primary/5 text-center flex flex-col items-center gap-3">
+      <section className="mb-12 p-8 rounded-lg border border-primary/20 bg-primary/5 text-center flex flex-col items-center gap-3">
         <CheckCircle2 className="w-10 h-10 text-primary" />
         <h3 className="text-lg font-bold text-foreground">{STORE_TEXT.consultCompleteTitle}</h3>
         <p className="text-xs text-muted-foreground">{STORE_TEXT.consultCompleteDesc}</p>
@@ -76,7 +76,7 @@ export function HomeQuickConsult() {
   }
 
   return (
-    <section className="mb-12 p-6 md:p-8 rounded-xl border border-border bg-card shadow-sm">
+    <section className="mb-12 p-6 md:p-8 rounded-lg border border-border bg-card shadow-sm">
       <div className="mb-6">
         <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">{STORE_TEXT.quickConsultTitle}</h2>
         <p className="text-xs text-muted-foreground">{STORE_TEXT.quickConsultSubtitle}</p>
@@ -125,8 +125,9 @@ export function HomeQuickConsult() {
                   <button
                     key={cat.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => handleToggleCat(cat.slug)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors min-h-[36px] ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors min-h-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--foreground)] focus-visible:outline-offset-2 ${
                       isSelected
                         ? "border-primary bg-primary text-primary-foreground"
                         : "border-border bg-background text-foreground hover:border-primary/60"
@@ -175,7 +176,7 @@ export function HomeQuickConsult() {
         <button
           type="submit"
           disabled={createMutation.isPending}
-          className="w-full md:w-auto px-8 py-3 rounded-md bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 transition-colors min-h-[44px]"
+          className="w-full md:w-auto px-8 py-3 rounded-md bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 active:scale-[.98] transition-transform duration-75 min-h-[44px]"
         >
           {createMutation.isPending ? STORE_TEXT.submitting : STORE_TEXT.consultApply}
         </button>

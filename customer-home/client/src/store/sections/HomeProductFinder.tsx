@@ -1,21 +1,21 @@
 import React, { useState, useMemo } from "react";
 import { Link } from "wouter";
+import { Package } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { formatFee } from "../storePrice";
+import { cardThumb } from "../storeTypeOptions";
 import { HOME_BOTTOM_TEXT } from "./homeBottomTexts";
 import { selectDefaultPriceCell, formatTermCare } from "./homeTopLogic";
 import {
   recommendProducts,
   buildFinderGroups,
   FinderChoices,
-  HouseholdChoice,
-  SpaceChoice,
-  NeedChoice,
 } from "./productFinderLogic";
 
 export function HomeProductFinder() {
   const { data: published, isLoading, isError: isProdError } = trpc.products.published.useQuery();
   const [choices, setChoices] = useState<FinderChoices>({});
+  const [loadedMap, setLoadedMap] = useState<Record<string, boolean>>({});
 
   const groups = useMemo(() => buildFinderGroups(HOME_BOTTOM_TEXT), []);
 
@@ -27,7 +27,7 @@ export function HomeProductFinder() {
   if (isLoading || isProdError || !published || published.length === 0) return null;
 
   return (
-    <section className="mb-12 bg-card border border-border rounded-xl p-5 md:p-6 shadow-sm">
+    <section className="mb-12 bg-card border border-border rounded-lg p-5 md:p-6 shadow-sm">
       <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4">
         {HOME_BOTTOM_TEXT.finderTitle}
       </h2>
@@ -44,8 +44,9 @@ export function HomeProductFinder() {
                 <button
                   key={val}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setChoices((p) => ({ ...p, household: p.household === val ? undefined : val }))}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors min-h-[36px] ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors min-h-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--foreground)] focus-visible:outline-offset-2 ${
                     active ? "bg-primary text-primary-foreground shadow-sm" : "bg-background border border-border text-foreground hover:border-primary/50"
                   }`}
                 >
@@ -67,8 +68,9 @@ export function HomeProductFinder() {
                 <button
                   key={val}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setChoices((p) => ({ ...p, space: p.space === val ? undefined : val }))}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors min-h-[36px] ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors min-h-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--foreground)] focus-visible:outline-offset-2 ${
                     active ? "bg-primary text-primary-foreground shadow-sm" : "bg-background border border-border text-foreground hover:border-primary/50"
                   }`}
                 >
@@ -90,8 +92,9 @@ export function HomeProductFinder() {
                 <button
                   key={val}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setChoices((p) => ({ ...p, need: p.need === val ? undefined : val }))}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors min-h-[36px] ${
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors min-h-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--foreground)] focus-visible:outline-offset-2 ${
                     active ? "bg-primary text-primary-foreground shadow-sm" : "bg-background border border-border text-foreground hover:border-primary/50"
                   }`}
                 >
@@ -108,19 +111,31 @@ export function HomeProductFinder() {
           const cell = selectDefaultPriceCell(p.priceTable);
           const feeFormatted = cell ? formatFee(cell.monthlyFee) : null;
           const conditionText = cell ? formatTermCare(cell.term, cell.careType) : "";
-          const img = p.galleryImages?.[0] || p.imageUrl || "";
+          const img = cardThumb(p);
+          const isLoaded = !!loadedMap[p.id];
 
           return (
             <div
               key={p.id}
-              className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between shadow-sm hover:border-primary/40 transition-colors"
+              className="bg-card border border-border rounded-lg p-4 flex flex-col justify-between shadow-sm hover:border-primary/40 transition-colors"
             >
               <div className="flex flex-col gap-2">
-                <div className="w-full aspect-[4/3] bg-muted/20 rounded-lg overflow-hidden flex items-center justify-center">
+                <div className={`w-full aspect-[4/3] bg-muted/20 rounded-lg overflow-hidden flex items-center justify-center relative ${!isLoaded && img ? "hd2-shimmer" : ""}`}>
                   {img ? (
-                    <img src={img} alt={p.name} width={240} height={180} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                    <img
+                      src={img}
+                      alt={p.name}
+                      width={240}
+                      height={180}
+                      loading="lazy"
+                      decoding="async"
+                      onLoad={() => setLoadedMap((prev) => ({ ...prev, [p.id]: true }))}
+                      className={`w-full h-full object-cover transition-opacity duration-200 ${isLoaded ? "opacity-100" : "opacity-0"}`}
+                    />
                   ) : (
-                    <span className="text-xs font-semibold text-muted-foreground">{p.name.slice(0, 2)}</span>
+                    <div role="img" aria-label={p.name} className="w-full h-full flex items-center justify-center text-muted-foreground/30 bg-muted/30">
+                      <Package className="w-8 h-8" />
+                    </div>
                   )}
                 </div>
                 <h3 className="text-sm font-bold text-foreground line-clamp-1 mt-1">{p.name}</h3>
@@ -140,7 +155,7 @@ export function HomeProductFinder() {
               <div className="mt-4 pt-3 border-t border-border/60 flex justify-end">
                 <Link
                   href={`/product/${p.id}`}
-                  className="h-11 px-4 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center shadow-sm min-h-[44px]"
+                  className="h-11 px-4 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:opacity-90 transition-all flex items-center justify-center shadow-sm min-h-[44px]"
                 >
                   {HOME_BOTTOM_TEXT.detailView}
                 </Link>

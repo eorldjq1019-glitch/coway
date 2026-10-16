@@ -9,12 +9,13 @@ export function HomeBenefitSection() {
 
   const [activeIndex, setActiveIndex] = useState(0);
 
+  // 사장님 사실 확인 전까지 benefit1(부담 DOWN) 렌더 임시 중단 (확인 후 주석 해제)
   const items = [
-    {
+    /* {
       num: STORE_TEXT.benefit1Num,
       title: STORE_TEXT.benefit1Title,
       desc: STORE_TEXT.benefit1Desc,
-    },
+    }, */
     {
       num: STORE_TEXT.benefit2Num,
       title: STORE_TEXT.benefit2Title,
@@ -27,8 +28,8 @@ export function HomeBenefitSection() {
     },
   ];
 
-  const currentItem = items[activeIndex];
-  const currentBanner = benefitBanners[activeIndex];
+  const currentItem = items[activeIndex] || items[0];
+  const currentBanner = benefitBanners[activeIndex + 1] || benefitBanners[activeIndex];
   const currentImg = currentBanner?.imageUrl || "";
 
   return (
@@ -37,7 +38,7 @@ export function HomeBenefitSection() {
         {STORE_TEXT.benefitTitle}
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-card border border-border rounded-xl p-6 md:p-8 shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-card border border-border rounded-lg p-6 md:p-8 shadow-sm">
         {/* 왼쪽 01·02·03 항목 목록 */}
         <div className="flex flex-col justify-center gap-3">
           {items.map((item, idx) => {

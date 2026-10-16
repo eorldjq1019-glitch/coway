@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
 import { bestFive } from "../storePageLogic";
 import { StoreSkeleton } from "../StoreSkeleton";
@@ -44,7 +44,7 @@ export function HomeBestSection() {
         <StoreSkeleton className="w-36 h-6 mb-4 rounded" />
         <div className="flex flex-col gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <StoreSkeleton key={i} className="h-40 rounded-xl" />
+            <StoreSkeleton key={i} className="h-40 rounded-lg" />
           ))}
         </div>
       </section>
@@ -81,6 +81,18 @@ export function HomeBestSection() {
     );
   }
 
+  const [bestIndex, setBestIndex] = useState(0);
+  const bestTrackRef = useRef<HTMLDivElement>(null);
+
+  const handleBestScroll = useCallback(() => {
+    const el = bestTrackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const first = el.firstElementChild as HTMLElement | null;
+    const cardWidth = first ? first.offsetWidth + 16 : el.clientWidth;
+    const idx = Math.min(bestList.length - 1, Math.max(0, Math.round(el.scrollLeft / cardWidth)));
+    if (idx !== bestIndex) setBestIndex(idx);
+  }, [bestList.length, bestIndex]);
+
   if (rootCategories.length === 0 || bestList.length === 0) return null;
 
   return (
@@ -98,8 +110,12 @@ export function HomeBestSection() {
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setSelectedSlug(cat.slug)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setSelectedSlug(cat.slug);
+                    setBestIndex(0);
+                  }}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors min-h-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--foreground)] focus-visible:outline-offset-2 ${
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted/60 text-muted-foreground hover:text-foreground"
@@ -113,11 +129,29 @@ export function HomeBestSection() {
         )}
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div
+        ref={bestTrackRef}
+        onScroll={handleBestScroll}
+        className="w-full overflow-x-auto pb-4 pt-1 flex gap-4 snap-x snap-mandatory"
+        style={{ scrollSnapType: "x mandatory" }}
+      >
         {bestList.map((item) => (
-          <HomeBestCard key={item.id} item={item} />
+          <div
+            key={item.id}
+            className="snap-start shrink-0 w-[calc(100%-20px)] sm:w-[360px] md:w-[400px]"
+            style={{ scrollSnapAlign: "start" }}
+          >
+            <HomeBestCard item={item} />
+          </div>
         ))}
       </div>
+      {bestList.length > 0 && (
+        <div className="flex justify-end mt-2 px-1">
+          <span className="text-xs text-muted-foreground font-mono" aria-live="polite">
+            {bestIndex + 1} / {bestList.length}
+          </span>
+        </div>
+      )}
     </section>
   );
 }

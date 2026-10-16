@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useRef, useCallback } from "react";
 import { Link } from "wouter";
 import { ChevronRight, Star } from "lucide-react";
 import { trpc } from "@/lib/trpc";
@@ -18,6 +18,18 @@ export function HomeReviewSection() {
     const avg = (sum / total).toFixed(1);
     return { count: total, avg };
   }, [items]);
+
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const reviewTrackRef = useRef<HTMLDivElement>(null);
+
+  const handleReviewScroll = useCallback(() => {
+    const el = reviewTrackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const first = el.firstElementChild as HTMLElement | null;
+    const cardWidth = first ? first.offsetWidth + 16 : el.clientWidth;
+    const idx = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollLeft / cardWidth)));
+    if (idx !== reviewIndex) setReviewIndex(idx);
+  }, [items.length, reviewIndex]);
 
   if (isLoading) return null;
 
@@ -64,11 +76,17 @@ export function HomeReviewSection() {
       </div>
 
       {/* 손으로만 넘기는 가로 scroll-snap */}
-      <div className="w-full overflow-x-auto pb-4 pt-1 scrollbar-none flex gap-4 snap-x snap-mandatory">
+      <div
+        ref={reviewTrackRef}
+        onScroll={handleReviewScroll}
+        className="w-full overflow-x-auto pb-4 pt-1 flex gap-4 snap-x snap-mandatory"
+        style={{ scrollSnapType: "x mandatory" }}
+      >
         {items.map((r) => (
           <div
             key={r.id}
-            className="snap-start shrink-0 w-[280px] md:w-[320px] bg-card border border-border rounded-xl p-4 flex flex-col justify-between gap-3 shadow-sm hover:border-primary/40 transition-colors"
+            className="snap-start shrink-0 w-[calc(100%-20px)] sm:w-[300px] md:w-[320px] bg-card border border-border rounded-lg p-4 flex flex-col justify-between gap-3 shadow-sm hover:border-primary/40 transition-colors"
+            style={{ scrollSnapAlign: "start" }}
           >
             <div className="flex flex-col gap-2">
               {r.source === "coway.com" && (
@@ -130,6 +148,13 @@ export function HomeReviewSection() {
           </div>
         ))}
       </div>
+      {items.length > 0 && (
+        <div className="flex justify-end mt-2 px-1">
+          <span className="text-xs text-muted-foreground font-mono" aria-live="polite">
+            {reviewIndex + 1} / {items.length}
+          </span>
+        </div>
+      )}
     </section>
   );
 }

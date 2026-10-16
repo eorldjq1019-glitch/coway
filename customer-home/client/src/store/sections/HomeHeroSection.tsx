@@ -56,11 +56,11 @@ export function HomeHeroSection() {
   useEffect(() => () => { if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current); }, []);
 
   if (isLoading) {
-    return <div className="w-full aspect-[21/9] md:aspect-[3/1] max-h-[420px] mb-8"><StoreSkeleton className="w-full h-full rounded-xl" /></div>;
+    return <div className="w-full aspect-[21/9] md:aspect-[3/1] max-h-[420px] mb-8"><StoreSkeleton className="w-full h-full rounded-lg" /></div>;
   }
   if (isError) {
     return (
-      <div className="w-full py-8 text-center border border-border rounded-xl mb-8 flex flex-col items-center gap-2">
+      <div className="w-full py-8 text-center border border-border rounded-lg mb-8 flex flex-col items-center gap-2">
         <p className="text-xs text-muted-foreground">{HOME_TOP_TEXT.generalError}</p>
         <button type="button" onClick={() => refetch()} className="text-xs text-primary font-semibold hover:underline">{HOME_TOP_TEXT.retry}</button>
       </div>
@@ -69,15 +69,15 @@ export function HomeHeroSection() {
   if (banners.length === 0) {
     const fallbackProducts = (published || []).slice(0, 3);
     return (
-      <section className="w-full mb-8 p-4 md:p-6 rounded-xl border border-border bg-card">
+      <section className="w-full mb-8 p-4 md:p-6 rounded-lg border border-border bg-card">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-4">
           <div>
             <h2 className="text-lg md:text-xl font-bold text-foreground">{HOME_TOP_TEXT.defaultProductTitle}</h2>
             <p className="text-xs md:text-sm text-muted-foreground mt-1">{HOME_TOP_TEXT.defaultProductDesc}</p>
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <button type="button" onClick={() => openConsult({ intent: "apply" })} className="flex-1 md:flex-none h-12 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90">{HOME_TOP_TEXT.rentalApply}</button>
-            <button type="button" onClick={() => openConsult({ intent: "consult" })} className="h-12 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground">{HOME_TOP_TEXT.consultApply}</button>
+            <button type="button" onClick={() => openConsult({ intent: "apply" })} className="flex-1 md:flex-none h-12 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[.98] transition-transform duration-75">{HOME_TOP_TEXT.rentalApply}</button>
+            <button type="button" onClick={() => openConsult({ intent: "consult" })} className="h-12 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-[.98] transition-transform duration-75">{HOME_TOP_TEXT.consultApply}</button>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -100,7 +100,7 @@ export function HomeHeroSection() {
 
   return (
     <section ref={containerRef} className="relative w-full mb-8">
-      <div className="relative w-full aspect-[21/9] md:aspect-[3/1] max-h-[420px] rounded-xl overflow-hidden border border-border/60 bg-neutral-900">
+      <div className="relative w-full aspect-[21/9] md:aspect-[3/1] max-h-[420px] rounded-lg overflow-hidden border border-border/60 bg-neutral-900 hd2-enter" style={{ animationDelay: "0ms" }}>
         <div ref={trackRef} onScroll={handleScroll} onTouchStart={handleUserInteraction} onMouseDown={handleUserInteraction} onKeyDown={handleUserInteraction} className="flex w-full h-full overflow-x-auto snap-x snap-mandatory scrollbar-none">
           {banners.map((b, idx) => {
             const deadline = bannerDeadlineLabel(b.endAt, now);
@@ -125,14 +125,14 @@ export function HomeHeroSection() {
 
         {banners.length > 1 && (
           <div className="flex items-center gap-1.5 absolute bottom-3 right-3 z-10 bg-black/60 backdrop-blur-sm rounded-full px-2.5 py-1 text-white text-xs">
-            <button type="button" onClick={() => { handleUserInteraction(); handlePrev(); }} className="p-1 hover:text-primary" aria-label={HOME_TOP_TEXT.prevBanner}>
+            <button type="button" onClick={() => { handleUserInteraction(); handlePrev(); }} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 hover:text-primary" aria-label={HOME_TOP_TEXT.prevBanner}>
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <span className="font-mono text-[11px] px-1">{currentIndex + 1} / {banners.length}</span>
-            <button type="button" onClick={() => { handleUserInteraction(); handleNext(); }} className="p-1 hover:text-primary" aria-label={HOME_TOP_TEXT.nextBanner}>
+            <button type="button" onClick={() => { handleUserInteraction(); handleNext(); }} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 hover:text-primary" aria-label={HOME_TOP_TEXT.nextBanner}>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
-            <button type="button" onClick={togglePlay} className="p-1 hover:text-primary border-l border-white/20 pl-1.5" aria-label={isPlaying ? HOME_TOP_TEXT.pauseAutoplay : HOME_TOP_TEXT.playAutoplay}>
+            <button type="button" onClick={togglePlay} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 hover:text-primary border-l border-white/20" aria-label={isPlaying ? HOME_TOP_TEXT.pauseAutoplay : HOME_TOP_TEXT.playAutoplay}>
               {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             </button>
           </div>
@@ -140,10 +140,10 @@ export function HomeHeroSection() {
       </div>
 
       <div className="flex items-center justify-between gap-3 mt-3 px-1">
-        <button type="button" onClick={() => openConsult({ intent: "apply" })} className="flex-1 h-12 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[0.99] transition-all flex items-center justify-center shadow-sm">
+        <button type="button" onClick={() => openConsult({ intent: "apply" })} style={{ animationDelay: "80ms" }} className="hd2-enter flex-1 h-12 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[.98] transition-transform duration-75 flex items-center justify-center shadow-sm">
           {HOME_TOP_TEXT.rentalApply}
         </button>
-        <button type="button" onClick={() => openConsult({ intent: "consult" })} className="h-12 px-5 rounded-lg border border-border/80 bg-card hover:bg-muted/50 text-foreground font-semibold text-xs transition-colors shrink-0">
+        <button type="button" onClick={() => openConsult({ intent: "consult" })} style={{ animationDelay: "160ms" }} className="hd2-enter h-12 px-5 rounded-lg border border-border/80 bg-card hover:bg-muted/50 text-foreground font-semibold text-xs active:scale-[.98] transition-transform duration-75 shrink-0">
           {HOME_TOP_TEXT.consultApply}
         </button>
       </div>

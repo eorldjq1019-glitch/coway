@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { X, CheckCircle, AlertCircle } from "lucide-react";
 import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
@@ -21,10 +21,10 @@ export function StoreConsultModal() {
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
+  const firstInputRef = useRef<HTMLInputElement>(null);
 
   const categoriesQuery = trpc.store.categories.useQuery(undefined, { staleTime: 60000 });
   const rootCategories = (categoriesQuery.data || []).filter((c: any) => !c.parentId);
-
   const createConsultMutation = trpc.consultations.create.useMutation();
 
   useEffect(() => {
@@ -32,13 +32,18 @@ export function StoreConsultModal() {
       setIsDone(false);
       setServerError(null);
       setFormErrors({});
-      if (consultOptions?.categorySlug) {
-        setSelectedCategories([consultOptions.categorySlug]);
-      } else {
-        setSelectedCategories([]);
-      }
+      setSelectedCategories(consultOptions?.categorySlug ? [consultOptions.categorySlug] : []);
+      const t = setTimeout(() => firstInputRef.current?.focus(), 50);
+      return () => clearTimeout(t);
     }
   }, [isConsultOpen, consultOptions]);
+
+  useEffect(() => {
+    if (!isConsultOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [isConsultOpen]);
 
   if (!isConsultOpen) return null;
 
@@ -103,7 +108,7 @@ export function StoreConsultModal() {
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-black/60 transition-opacity" onClick={closeConsult} aria-hidden="true" />
-      <div className="relative w-full max-w-lg bg-background rounded-t-2xl md:rounded-lg border border-border shadow-[0_4px_16px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto p-5 z-10">
+      <div className="relative w-full max-w-lg bg-background rounded-t-2xl md:rounded-lg border border-border shadow-[0_4px_16px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto p-5 z-10 hd2-consult-sheet">
         <div className="flex items-center justify-between pb-3 border-b border-border">
           <h2 className="text-lg font-bold text-foreground">{STORE_TEXT.modalTitle}</h2>
           <button type="button" onClick={closeConsult} className="w-9 h-9 flex items-center justify-center text-muted-foreground hover:text-foreground">
@@ -132,7 +137,7 @@ export function StoreConsultModal() {
 
             <div>
               <label className="block text-xs font-semibold text-foreground mb-1">{STORE_TEXT.nameLabel}</label>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={STORE_TEXT.namePlaceholder} maxLength={20} className="w-full h-11 px-3 border border-border rounded-lg text-sm bg-background text-foreground" />
+              <input ref={firstInputRef} type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={STORE_TEXT.namePlaceholder} maxLength={20} className="w-full h-11 px-3 border border-border rounded-lg text-sm bg-background text-foreground" />
               {formErrors.name && <p className="text-xs text-destructive mt-1">{formErrors.name}</p>}
             </div>
 
@@ -177,7 +182,7 @@ export function StoreConsultModal() {
               </label>
             </div>
 
-            <button type="submit" disabled={!consent || createConsultMutation.isPending} className="w-full h-12 rounded-lg bg-primary text-primary-foreground font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed mt-4">
+            <button type="submit" disabled={!consent || createConsultMutation.isPending} className="w-full h-12 rounded-lg bg-primary text-primary-foreground font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed mt-4 active:scale-[.98] transition-transform duration-75">
               {getButtonText()}
             </button>
           </form>
