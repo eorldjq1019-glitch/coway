@@ -27,6 +27,8 @@ vi.mock("@/hooks/useProductZoom", () => ({
   }),
 }));
 
+vi.mock("./useSceneAnchorOverrides", () => ({ useSceneAnchorOverrides: () => ({}) }));
+
 describe("C6: ShowroomRealsceneView 사진별 앵커 및 고화질 렌더링 검증", () => {
   const dummyBidetProduct = {
     id: "b1",

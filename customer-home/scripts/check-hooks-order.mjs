@@ -19,9 +19,8 @@ export function getHookName(node) {
 }
 
 function isFunctionBoundary(node) {
-  return ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) ||
-    ts.isArrowFunction(node) || ts.isMethodDeclaration(node) ||
-    ts.isGetAccessor(node) || ts.isSetAccessor(node);
+  return ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) ||
+    ts.isMethodDeclaration(node) || ts.isGetAccessor(node) || ts.isSetAccessor(node);
 }
 
 function normalizeExpr(s) {
@@ -51,8 +50,10 @@ export function hasReturn(stmt) {
   return found;
 }
 
+const isTargetName = (name) => typeof name === "string" && (/^(?:[A-Z]|use[A-Z])/.test(name) || name === "default");
+
 export function checkComponentBlock(name, body, sf, fileRel = "") {
-  if (!body || !ts.isBlock(body) || (!/^[A-Z]/.test(name) && name !== "default")) return [];
+  if (!body || !ts.isBlock(body) || !isTargetName(name)) return [];
   const violations = [];
   let sawReturn = false;
 
@@ -142,14 +143,14 @@ export function findViolationsInSource(content, filePath = "anonymous.tsx", file
   const violations = [];
   function visit(node) {
     if (ts.isFunctionDeclaration(node)) {
-      const compName = node.name && /^[A-Z]/.test(node.name.text) ? node.name.text : node.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword) ? "default" : null;
+      const compName = node.name && isTargetName(node.name.text) ? node.name.text : node.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword) ? "default" : null;
       if (compName) violations.push(...checkComponentBlock(compName, node.body, sf, fileRel));
-    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /^[A-Z]/.test(node.name.text)) {
+    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && isTargetName(node.name.text)) {
       const fn = unwrapFunction(node.initializer);
       if (fn) violations.push(...checkComponentBlock(node.name.text, fn.body, sf, fileRel));
     } else if (ts.isExportAssignment(node)) {
       const fn = unwrapFunction(node.expression);
-      if (fn) violations.push(...checkComponentBlock(fn.name && /^[A-Z]/.test(fn.name.text) ? fn.name.text : "default", fn.body, sf, fileRel));
+      if (fn) violations.push(...checkComponentBlock(fn.name && isTargetName(fn.name.text) ? fn.name.text : "default", fn.body, sf, fileRel));
     }
     ts.forEachChild(node, visit);
   }
@@ -162,7 +163,7 @@ export function scanTsxFiles(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
     if (ent.isDirectory() && !["node_modules", "dist", ".git"].includes(ent.name)) scanTsxFiles(full, out);
-    else if (ent.isFile() && ent.name.endsWith(".tsx") && !ent.name.includes(".test.")) out.push(full);
+    else if (ent.isFile() && (ent.name.endsWith(".tsx") || ent.name.endsWith(".ts")) && !ent.name.includes(".test.") && !ent.name.endsWith(".d.ts")) out.push(full);
   }
   return out;
 }

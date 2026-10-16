@@ -19,6 +19,7 @@ vi.mock("@/hooks/useGpuDetector", () => ({
 vi.mock("./SceneImage", () => ({
   SceneImage: ({ alt }: any) => <img alt={alt} data-testid="scene-img" />,
 }));
+vi.mock("./useSceneAnchorOverrides", () => ({ useSceneAnchorOverrides: () => ({}) }));
 
 import { renderToString } from "react-dom/server";
 

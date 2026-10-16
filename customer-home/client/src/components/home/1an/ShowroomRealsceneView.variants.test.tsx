@@ -28,6 +28,8 @@ vi.mock("@/hooks/useProductZoom", () => ({
   }),
 }));
 
+vi.mock("./useSceneAnchorOverrides", () => ({ useSceneAnchorOverrides: () => ({}) }));
+
 describe("C4-D: ShowroomRealsceneView variants 및 null 가격 표시 검증", () => {
   const dummyProductWithVariants = {
     id: "style-1",

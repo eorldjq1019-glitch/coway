@@ -279,5 +279,46 @@ describe("check-hooks-order gate tests", () => {
     expect(violations[0].hook).toBe("useA");
     expect(violations[0].kind).toBe("conditional");
   });
+
+  it(".ts 커스텀 훅 function useX(){ try { useQuery(); } catch {} } → 1", () => {
+    const code = `
+      function useX() {
+        try {
+          useQuery();
+        } catch {}
+      }
+    `;
+    const violations = findViolationsInSource(code, "useX.ts");
+    expect(violations.length).toBe(1);
+    expect(violations[0].component).toBe("useX");
+    expect(violations[0].hook).toBe("useQuery");
+    expect(violations[0].kind).toBe("conditional");
+  });
+
+  it(".ts 커스텀 훅 const useY = () => { if (a) return null; useState(0); } → 1", () => {
+    const code = `
+      const useY = () => {
+        if (a) return null;
+        useState(0);
+      };
+    `;
+    const violations = findViolationsInSource(code, "useY.ts");
+    expect(violations.length).toBe(1);
+    expect(violations[0].component).toBe("useY");
+    expect(violations[0].hook).toBe("useState");
+    expect(violations[0].kind).toBe("after-return");
+  });
+
+  it(".ts 정상 커스텀 훅 → 0", () => {
+    const code = `
+      export function useGood() {
+        const [state, setState] = useState(0);
+        const double = useMemo(() => state * 2, [state]);
+        return { state, double };
+      }
+    `;
+    const violations = findViolationsInSource(code, "useGood.ts");
+    expect(violations.length).toBe(0);
+  });
 });
 

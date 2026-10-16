@@ -30,6 +30,8 @@ vi.mock("@/hooks/useProductZoom", () => ({
   }),
 }));
 
+vi.mock("./useSceneAnchorOverrides", () => ({ useSceneAnchorOverrides: () => ({}) }));
+
 describe("C4-A: ShowroomRealsceneView 실사 뷰 방 배경 합성 및 완성 컷 분리 검증", () => {
   const dummyCompositeProduct = {
     id: "purifier-1",

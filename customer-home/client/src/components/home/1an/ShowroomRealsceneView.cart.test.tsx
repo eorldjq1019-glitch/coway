@@ -48,6 +48,7 @@ vi.mock("@/lib/trpc", () => ({
     growthRules: { public: { useQuery: () => ({ data: undefined, isLoading: false, isError: false }) } },
   },
 }));
+vi.mock("./useSceneAnchorOverrides", () => ({ useSceneAnchorOverrides: () => ({}) }));
 
 import { ShowroomRealsceneView } from "./ShowroomRealsceneView";
 
