@@ -3,14 +3,14 @@
  * customer-home/scripts/seed-official-banners.mjs
  * 공식 배너(storeBanners) Firestore 등록 스크립트
  * source: "official-coway" 인 문서만 대상 (사장님이 등록한 일반 배너는 절대 건드리지 않음)
- * 기본: dry-run 미리보기, --apply --allow-prod 시 백업 후 upsert 실행
+ * 기본: dry-run 미리보기, --apply --allow-prod 시 백업 후 upsert 및 삭제 실행
  */
 
 import { register } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { toStoreBannerDoc } from "./officialBanners.mjs";
+import { planOfficialBanners } from "./seedOfficialBannerPlan.mjs";
 
 const loaderCode = `
 export async function resolve(specifier, context, nextResolve) {
@@ -93,57 +93,17 @@ for (const doc of snap.docs) {
   }
 }
 
-// 2. 반영 대상 계산
+// 2. 반영 계획 수립
 const now = new Date();
-const preparedDocs = [];
-let newCount = 0;
-let updateCount = 0;
-let unchangedCount = 0;
+const { upserts, deletes, skippedForeign, stats } = planOfficialBanners(banners, existingDocsMap, { now });
 
-for (const b of banners) {
-  const docId = `official-${b.rawNumber || b.order || 0}-${b.kind}`;
-  const bannerDoc = toStoreBannerDoc({ ...b, id: docId }, b.ourProductId, now);
-  const fullDoc = {
-    ...bannerDoc,
-    source: "official-coway",
-    updatedAt: now,
-  };
-
-  if (existingDocsMap.has(docId)) {
-    const existing = existingDocsMap.get(docId);
-    // source check: 절대 사장님 배너 덮어쓰기 금지
-    if (existing.source !== "official-coway") {
-      console.warn(`[seed-official-banners] Skip ID collision with non-official banner: ${docId}`);
-      continue;
-    }
-    // 간단 변경 여부 확인
-    if (
-      existing.title === fullDoc.title &&
-      existing.linkUrl === fullDoc.linkUrl &&
-      existing.imageUrl === fullDoc.imageUrl &&
-      existing.mobileImageUrl === fullDoc.mobileImageUrl
-    ) {
-      unchangedCount++;
-    } else {
-      updateCount++;
-    }
-    preparedDocs.push({ id: docId, data: fullDoc, isNew: false });
-  } else {
-    newCount++;
-    preparedDocs.push({
-      id: docId,
-      data: {
-        ...fullDoc,
-        createdAt: now,
-      },
-      isNew: true,
-    });
-  }
+for (const skippedId of skippedForeign) {
+  console.warn(`[seed-official-banners] Skip ID collision with non-official banner: ${skippedId}`);
 }
 
 console.log(`[seed-official-banners] Mode: ${isApply ? "APPLY" : "DRY-RUN"}, Project: ${project}`);
 console.log(`[seed-official-banners] 기존 전체 배너: ${snap.size}개 (사장님 등록: ${ownerBannerCount}개, 공식 배너: ${officialBannerCount}개)`);
-console.log(`[seed-official-banners] 공식 배너 반영 계획: 신규=${newCount}, 변경=${updateCount}, 유지=${unchangedCount}`);
+console.log(`[seed-official-banners] 공식 배너 반영 계획: 신규=${stats.newCount}, 변경=${stats.updateCount}, 유지=${stats.unchangedCount}, 삭제 예정(예전 번호)=${deletes.length}`);
 
 if (!isApply) {
   console.log(`[seed-official-banners] DRY-RUN 완료: 쓰기 0건. 실제 적용 시 --apply --allow-prod 플래그를 사용하세요.`);
@@ -153,7 +113,7 @@ if (!isApply) {
 // 3. 실제 적용 가드
 assertSeedTarget({ emulatorHost, allowProd });
 
-// 4. 백업 수행
+// 4. 백업 수행 (삭제 대상 포함 기존 공식 배너 전체 백업)
 const backupDir = path.join(__dirname, ".seed-backup");
 if (!fs.existsSync(backupDir)) {
   fs.mkdirSync(backupDir, { recursive: true });
@@ -171,22 +131,32 @@ const backupFile = path.join(backupDir, `storeBanners-official-${timestamp}.json
 fs.writeFileSync(backupFile, JSON.stringify(backupData, null, 2), "utf-8");
 console.log(`[seed-official-banners] 기존 공식 배너 백업 완료: ${backupFile} (${backupData.length}건)`);
 
-// 5. Batch Upsert 실행 (500개씩 청크)
+// 5. Batch Upsert & Delete 실행 (400개씩 청크)
 const batchLimit = 400;
-let committedCount = 0;
+let committedUpserts = 0;
+let committedDeletes = 0;
+const ops = [
+  ...upserts.map((u) => ({ type: "set", id: u.id, data: u.data })),
+  ...deletes.map((id) => ({ type: "delete", id })),
+];
 
-for (let i = 0; i < preparedDocs.length; i += batchLimit) {
-  const chunk = preparedDocs.slice(i, i + batchLimit);
+for (let i = 0; i < ops.length; i += batchLimit) {
+  const chunk = ops.slice(i, i + batchLimit);
   const batch = firestore.batch();
-  for (const item of chunk) {
-    const ref = firestore.collection("storeBanners").doc(item.id);
-    batch.set(ref, item.data, { merge: true });
+  for (const op of chunk) {
+    const ref = firestore.collection("storeBanners").doc(op.id);
+    if (op.type === "set") {
+      batch.set(ref, op.data, { merge: true });
+      committedUpserts++;
+    } else {
+      batch.delete(ref);
+      committedDeletes++;
+    }
   }
   await batch.commit();
-  committedCount += chunk.length;
 }
 
-console.log(`[seed-official-banners] DB 반영 완료: ${committedCount}건 upsert.`);
+console.log(`[seed-official-banners] DB 반영 완료: ${committedUpserts}건 upsert, ${committedDeletes}건 delete.`);
 
 // 6. 재조회 및 검증
 const reSnap = await firestore.collection("storeBanners").get();
@@ -197,4 +167,10 @@ for (const doc of reSnap.docs) {
   }
 }
 console.log(`[seed-official-banners] 재조회 검증: 공식 배너 총 ${postOfficialCount}건 저장됨.`);
+
+if (postOfficialCount !== upserts.length) {
+  console.error(`[seed-official-banners] 검증 실패: 계획 ${upserts.length}건, 저장 ${postOfficialCount}건`);
+  process.exit(1);
+}
+
 console.log(`[seed-official-banners] 안내: 공개 배너 캐시는 최대 5분 뒤 자동 반영됩니다.`);
