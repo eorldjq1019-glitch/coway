@@ -21,12 +21,7 @@ function parseDate(val: any): Date {
 }
 
 function isAlreadyExists(err: any): boolean {
-  return (
-    err?.code === 6 ||
-    err?.code === "ALREADY_EXISTS" ||
-    err?.code === "already-exists" ||
-    String(err?.message || "").toLowerCase().includes("already exists")
-  );
+  return err?.code === 6 || err?.code === "ALREADY_EXISTS" || err?.code === "already-exists" || String(err?.message || "").toLowerCase().includes("already exists");
 }
 
 export async function sendPortalMessage(
@@ -52,6 +47,7 @@ export async function sendPortalMessage(
   const notifyCustomerQuestion = async (docRefToUpdate?: any) => {
     if (input.sender !== "customer") return;
     const assigneeId = leadData.assigneeId || "admin";
+    let notificationOk = false;
     try {
       if (clientMessageId) {
         const notifDocId = `msg_${consultationId}_${clientMessageId}`;
@@ -66,10 +62,10 @@ export async function sendPortalMessage(
             readAt: null,
             createdAt: Timestamp.now(),
           });
+          notificationOk = true;
         } catch (err: any) {
-          if (!isAlreadyExists(err)) {
-            captureServerError(err, { stage: "portalMessages.notifyOperator" });
-          }
+          if (isAlreadyExists(err)) notificationOk = true;
+          else captureServerError(err, { stage: "portalMessages.notifyOperator" });
         }
       } else {
         await createOperatorNotification({
@@ -80,8 +76,9 @@ export async function sendPortalMessage(
           entityType: "consultation",
           entityId: consultationId,
         });
+        notificationOk = true;
       }
-      if (docRefToUpdate?.update) {
+      if (notificationOk && docRefToUpdate?.update) {
         try {
           await docRefToUpdate.update({ notifiedAt: Timestamp.now() });
         } catch (updateErr) {

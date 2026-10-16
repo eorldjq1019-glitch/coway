@@ -25,6 +25,12 @@ vi.mock("./_core/firestore.js", () => ({
 }));
 import { firestore } from "./_core/firestore.js";
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(),
+  },
+}));
+
 // Mock Supabase module
 let mockConfigured = true;
 vi.mock("./_core/supabase.js", () => ({

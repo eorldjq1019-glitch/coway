@@ -42,7 +42,7 @@ describe("seedOfficialBannerPlan", () => {
     const banners = [
       { order: 0, kind: "hero", title: "새 배너" },
     ];
-    const { deletes, upserts } = planOfficialBanners(banners, existingDocs);
+    const { deletes, upserts } = planOfficialBanners(banners, existingDocs, { allowMassDelete: true });
     expect(upserts).toHaveLength(1);
     expect(upserts[0].id).toBe("official-hero-0");
     expect(deletes).toContain("official-176-recommend");

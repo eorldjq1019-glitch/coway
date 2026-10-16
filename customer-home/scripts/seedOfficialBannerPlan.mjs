@@ -37,7 +37,10 @@ function normalizeDocsMap(existingDocs) {
 }
 
 export function planOfficialBanners(input, existingDocs, options = {}) {
-  const banners = Array.isArray(input) ? input : (input?.banners || []);
+  const banners = Array.isArray(input) ? input : (input && Array.isArray(input.banners) ? input.banners : null);
+  if (!banners || banners.length === 0) {
+    throw new Error("입력이 비어 있습니다.");
+  }
   const existingDocsMap = normalizeDocsMap(existingDocs);
   const now = options?.now || new Date();
   const docBuilder = options?.toStoreBannerDoc || toStoreBannerDoc;
@@ -98,10 +101,18 @@ export function planOfficialBanners(input, existingDocs, options = {}) {
 
   const upsertIdSet = new Set(upserts.map((u) => u.id));
   const deletes = [];
+  let officialCount = 0;
   for (const [id, doc] of existingDocsMap.entries()) {
-    if (doc?.source === "official-coway" && !upsertIdSet.has(id)) {
-      deletes.push(id);
+    if (doc?.source === "official-coway") {
+      officialCount++;
+      if (!upsertIdSet.has(id)) {
+        deletes.push(id);
+      }
     }
+  }
+
+  if (officialCount > 0 && deletes.length > officialCount * 0.5 && !options?.allowMassDelete) {
+    throw new Error(`대량 삭제 차단: 삭제 예정 공식 배너(${deletes.length}개)가 기존(${officialCount}개)의 50%를 초과합니다 (allowMassDelete 필요).`);
   }
 
   return {

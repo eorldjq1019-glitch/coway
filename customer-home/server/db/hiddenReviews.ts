@@ -60,11 +60,10 @@ async function fetchFreshSupabaseHiddenIds(): Promise<string[]> {
     const { pullSnapshot } = await import("./supabaseSnapshots.js");
     const snap = await Promise.race([
       pullSnapshot<string[]>(SNAPSHOT_KEY, { ignoreAge: true }),
-      new Promise<null>((r) => { timer = setTimeout(() => r(null), 1000); }),
+      new Promise<null>((_, reject) => { timer = setTimeout(() => reject(new Error("TIMEOUT")), 1000); }),
     ]);
-    return Array.isArray(snap) ? snap.filter((x): x is string => typeof x === "string") : [];
-  } catch {
-    return [];
+    if (!Array.isArray(snap)) throw new Error("SUPABASE_SNAPSHOT_FETCH_FAILED");
+    return snap.filter((x): x is string => typeof x === "string");
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -84,26 +83,23 @@ export async function hideReviewEverywhere(id: string): Promise<{ redis: boolean
   }
   try {
     await redis.sadd(REDIS_SET_KEY, id);
-  } catch (err) {
-    await reportError(err, id);
-    throw err;
-  }
+    serverMemoryIds.add(id);
+    serverMemoryTimestamp = Date.now();
+  } catch (err) { await reportError(err, id); throw err; }
+
+  let supaIds: string[];
+  try { supaIds = await fetchFreshSupabaseHiddenIds(); } catch (err) { await reportError(err, id); return { redis: true, supabase: false }; }
 
   let supabaseOk = false;
   try {
-    const supaIds = await fetchFreshSupabaseHiddenIds();
     const rawMembers = await redis.smembers<string[]>(REDIS_SET_KEY);
     const redisMembers = Array.isArray(rawMembers) ? rawMembers.filter((x): x is string => typeof x === "string") : [];
     const members = Array.from(new Set([...redisMembers, ...supaIds, id]));
-
     await pushSnapshotWithTimeout(members, { throwOnError: true });
     supabaseMemoryIds = new Set(members);
     supabaseMemoryTimestamp = serverMemoryTimestamp = Date.now();
-    serverMemoryIds.add(id);
     supabaseOk = true;
-  } catch (err) {
-    await reportError(err, id);
-  }
+  } catch (err) { await reportError(err, id); }
   return { redis: true, supabase: supabaseOk };
 }
 
@@ -115,35 +111,32 @@ export async function unhideReview(id: string): Promise<{ redis: boolean; supaba
   }
   try {
     await redis.srem(REDIS_SET_KEY, id);
-  } catch (err) {
-    await reportError(err, id);
-    throw err;
-  }
+    serverMemoryIds.delete(id);
+    serverMemoryTimestamp = Date.now();
+  } catch (err) { await reportError(err, id); throw err; }
+
+  let supaIds: string[];
+  try { supaIds = await fetchFreshSupabaseHiddenIds(); } catch (err) { await reportError(err, id); return { redis: true, supabase: false }; }
 
   try {
-    const supaIds = await fetchFreshSupabaseHiddenIds();
     const rawMembers = await redis.smembers<string[]>(REDIS_SET_KEY);
     const redisMembers = Array.isArray(rawMembers) ? rawMembers.filter((x): x is string => typeof x === "string") : [];
     const unionSet = new Set([...redisMembers, ...supaIds]);
     unionSet.delete(id);
     const members = Array.from(unionSet);
-
     await pushSnapshotWithTimeout(members, { throwOnError: true });
     supabaseMemoryIds = new Set(members);
     supabaseMemoryTimestamp = serverMemoryTimestamp = Date.now();
-    serverMemoryIds.delete(id);
     return { redis: true, supabase: true };
-  } catch (err) {
-    await reportError(err, id);
-    throw err;
-  }
+  } catch (err) { await reportError(err, id); throw err; }
 }
 
 export async function pushHiddenReviewsSnapshot(): Promise<boolean> {
   const redis = getRedis();
   if (!redis) return false;
+  let supaIds: string[];
+  try { supaIds = await fetchFreshSupabaseHiddenIds(); } catch (err) { await reportError(err, "refreshAllPublic"); return false; }
   try {
-    const supaIds = await fetchFreshSupabaseHiddenIds();
     const raw = await redis.smembers<string[]>(REDIS_SET_KEY);
     const redisMembers = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
     const redisSet = new Set(redisMembers);
@@ -153,10 +146,7 @@ export async function pushHiddenReviewsSnapshot(): Promise<boolean> {
     supabaseMemoryIds = new Set(members);
     supabaseMemoryTimestamp = serverMemoryTimestamp = Date.now();
     return true;
-  } catch (err) {
-    await reportError(err, "refreshAllPublic");
-    return false;
-  }
+  } catch (err) { await reportError(err, "refreshAllPublic"); return false; }
 }
 
 export async function getHiddenReviewIds(): Promise<Set<string>> {

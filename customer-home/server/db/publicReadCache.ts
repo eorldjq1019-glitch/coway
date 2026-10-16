@@ -105,7 +105,7 @@ export async function cachedPublicRead<T>(
   // 3. Supabase snapshot check with 3s timeout
   const supa = await checkSupabaseSnapshot<T>(key);
   if (supa.fresh !== undefined) {
-    await primeLocalAndRedis(key, supa.fresh, { memoryMs });
+    await primeLocalAndRedis(key, supa.fresh, { memoryMs, redisSec: opts?.redisSec });
     return supa.fresh;
   }
   const skipSupabase = supa.skipSupabase;
@@ -143,7 +143,7 @@ export async function cachedPublicRead<T>(
             async () => {
               const freshData = await loader();
               if (breakerOpen && probeAcquired) await closeFirestoreBreaker();
-              void primePublicRead(key, freshData, { memoryMs });
+              void primePublicRead(key, freshData, { memoryMs, redisSec: opts?.redisSec });
               return freshData;
             },
             doFallback

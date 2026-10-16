@@ -27,6 +27,8 @@ export async function purgeLeadBackupCopies(cId: string): Promise<string[]> {
         if (!dRes.ok) failed.push(tbl);
       } catch (_e) { failed.push(tbl); }
     }
+  } else if (process.env["VERCEL_ENV"] === "production") {
+    failed.push("supabase:not_configured");
   }
   try {
     const { firestore } = await import("../_core/firestore.js");

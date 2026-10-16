@@ -128,6 +128,7 @@ export async function deleteReview(id: string): Promise<{ success: true }> {
   try {
     await hideReviewEverywhere(id);
   } catch (err) {
+    await invalidatePublicRead("reviews");
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "숨김 목록 저장에 실패했습니다. 다시 시도해 주세요.",

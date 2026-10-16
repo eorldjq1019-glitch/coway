@@ -16,6 +16,12 @@ vi.mock("./_core/firestore.js", () => ({
 import { firestore } from "./_core/firestore.js";
 import { ENV } from "./_core/env.js";
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(),
+  },
+}));
+
 const redisSet = new Set<string>();
 let redisThrowError = false;
 

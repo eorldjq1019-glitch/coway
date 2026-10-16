@@ -180,6 +180,7 @@ export async function moderateReview(
       await unhideReview(id);
     }
   } catch (err) {
+    if (action === "hide") await invalidatePublicRead("reviews");
     throw new TRPCError({
       code: "INTERNAL_SERVER_ERROR",
       message: "숨김 목록 저장에 실패했습니다. 다시 시도해 주세요.",

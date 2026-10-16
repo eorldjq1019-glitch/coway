@@ -5,6 +5,7 @@ export interface PrimeDeps {
   memoryCache?: Map<string, { data: any; timestamp: number; ttlMs: number }>;
   memoryStale?: Map<string, { data: any; timestamp: number }>;
   memoryMs?: number;
+  redisSec?: number;
   redis?: Redis | null;
   setCache?: (key: string, data: any, ttlMs: number) => void;
   setStale?: (key: string, data: any) => void;
@@ -83,8 +84,9 @@ export async function primeLocalAndRedis(
       const redisKey = `pub:v1:${key}`;
       const staleKey = `pub:v1:stale:${key}`;
       const indexKey = `pub:v1:index:${getIndexTag(key)}`;
+      const redisSec = deps?.redisSec ?? 21600;
       await Promise.allSettled([
-        redis.set(redisKey, serialized, { ex: 21600 }),
+        redis.set(redisKey, serialized, { ex: redisSec }),
         redis.set(staleKey, serialized, { ex: 86400 }),
         redis.sadd(indexKey, key),
       ]);

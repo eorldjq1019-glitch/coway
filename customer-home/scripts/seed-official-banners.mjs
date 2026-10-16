@@ -32,11 +32,12 @@ if (args.includes("--help") || args.includes("-h")) {
   console.log(`사용법: node scripts/seed-official-banners.mjs --input <json> --project <id> [options]
 
 옵션:
-  --input <file>     R2 업로드 완료된 JSON (official_banners.uploaded.json) 경로 (필수)
-  --project <id>     Firestore 프로젝트 ID (필수)
-  --apply            실제 DB 반영 (기본값: dry-run 미리보기)
-  --allow-prod       운영 환경 반영 허용 플래그
-  --help, -h         도움말 출력
+  --input <file>        R2 업로드 완료된 JSON (official_banners.uploaded.json) 경로 (필수)
+  --project <id>        Firestore 프로젝트 ID (필수)
+  --apply               실제 DB 반영 (기본값: dry-run 미리보기)
+  --allow-prod          운영 환경 반영 허용 플래그
+  --allow-mass-delete   50% 초과 대량 삭제 허용 플래그
+  --help, -h            도움말 출력
 `);
   process.exit(0);
 }
@@ -57,6 +58,7 @@ const project = args[projectIdx + 1];
 
 const isApply = args.includes("--apply");
 const allowProd = args.includes("--allow-prod");
+const allowMassDelete = args.includes("--allow-mass-delete");
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
 
 if (!fs.existsSync(inputPath)) {
@@ -72,7 +74,12 @@ try {
   process.exit(1);
 }
 
-const banners = bannerData.banners || [];
+const rawBanners = Array.isArray(bannerData) ? bannerData : bannerData?.banners;
+if (!Array.isArray(rawBanners) || rawBanners.length === 0 || !rawBanners.some((b) => b?.kind === "hero" || b?.kind === "recommend")) {
+  console.error("입력이 비어 있음 — 기존 공식 배너를 지우지 않습니다");
+  process.exit(1);
+}
+const banners = rawBanners;
 
 const { firestore } = await import("../server/_core/firestore.js");
 const { assertSeedTarget } = await import("../server/db/catalogSeedGuard.ts");
@@ -95,7 +102,14 @@ for (const doc of snap.docs) {
 
 // 2. 반영 계획 수립
 const now = new Date();
-const { upserts, deletes, skippedForeign, stats } = planOfficialBanners(banners, existingDocsMap, { now });
+let planResult;
+try {
+  planResult = planOfficialBanners(banners, existingDocsMap, { now, allowMassDelete });
+} catch (err) {
+  console.error(`[seed-official-banners] Error: ${err.message}`);
+  process.exit(1);
+}
+const { upserts, deletes, skippedForeign, stats } = planResult;
 
 for (const skippedId of skippedForeign) {
   console.warn(`[seed-official-banners] Skip ID collision with non-official banner: ${skippedId}`);
