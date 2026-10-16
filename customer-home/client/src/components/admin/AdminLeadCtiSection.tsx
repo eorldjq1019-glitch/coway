@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, Zap } from "lucide-react";
@@ -55,14 +55,10 @@ export function AdminLeadCtiSection({
     (propCallResult as CallResultType) || "completed"
   );
   const { keyFor, reset: resetRequestKey } = useRequestKey();
-  const prevPendingRef = useRef(isAddPending);
 
   useEffect(() => {
-    if (prevPendingRef.current && !isAddPending) {
-      resetRequestKey();
-    }
-    prevPendingRef.current = isAddPending;
-  }, [isAddPending, resetRequestKey]);
+    if (!note) resetRequestKey();
+  }, [note]);
 
   return (
     <section className="admin-drawer-section">
@@ -147,7 +143,7 @@ export function AdminLeadCtiSection({
               type: "call",
               note: `[${callResult}] ${note.trim()}`,
               metadata: { callResult, callSeconds },
-              requestId: keyFor(note + "call"),
+              requestId: keyFor(JSON.stringify({ note: note.trim(), callResult, callSeconds })),
             });
           }
         }}

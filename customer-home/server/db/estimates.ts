@@ -24,8 +24,13 @@ export async function saveEstimate(params: {
   createdBy: string;
   requestId?: string;
 }): Promise<string> {
-  if (params.requestId) {
-    const { updatedAt: _discard, ...planWithoutUpdatedAt } = params.planJson;
+  const requestId = params.requestId;
+  const planJson = Object.fromEntries(
+    Object.entries(params.planJson || {}).filter(([, v]) => v !== undefined)
+  );
+
+  if (requestId) {
+    const { updatedAt: _discard, ...planWithoutUpdatedAt } = planJson;
     const currentHash = requestHash({
       planJson: planWithoutUpdatedAt,
       monthlyTotal: params.monthlyTotal,
@@ -37,7 +42,7 @@ export async function saveEstimate(params: {
       .collection("consultationRequests")
       .doc(String(params.consultationId))
       .collection("estimates")
-      .doc(params.requestId);
+      .doc(requestId);
 
     const consultRef = firestore
       .collection("consultationRequests")
@@ -48,7 +53,7 @@ export async function saveEstimate(params: {
       if (snap.exists) {
         const data = snap.data();
         if (data?.requestHash === currentHash) {
-          return params.requestId!;
+          return requestId;
         }
         throw new TRPCError({
           code: "CONFLICT",
@@ -59,7 +64,7 @@ export async function saveEstimate(params: {
       const now = new Date();
       tx.create(estRef, {
         consultationId: String(params.consultationId),
-        planJson: params.planJson,
+        planJson,
         monthlyTotal: params.monthlyTotal,
         pdfUrl: params.pdfUrl || null,
         notes: params.notes || null,
@@ -71,14 +76,14 @@ export async function saveEstimate(params: {
       tx.set(
         consultRef,
         {
-          planJson: params.planJson,
-          latestEstimateId: params.requestId,
+          planJson,
+          latestEstimateId: requestId,
           updatedAt: Timestamp.fromDate(now),
         },
         { merge: true }
       );
 
-      return params.requestId!;
+      return requestId;
     });
   }
 
@@ -89,7 +94,7 @@ export async function saveEstimate(params: {
     .collection("estimates")
     .add({
       consultationId: String(params.consultationId),
-      planJson: params.planJson,
+      planJson,
       monthlyTotal: params.monthlyTotal,
       pdfUrl: params.pdfUrl || null,
       notes: params.notes || null,
@@ -104,7 +109,7 @@ export async function saveEstimate(params: {
       .doc(String(params.consultationId))
       .set(
         {
-          planJson: params.planJson,
+          planJson,
           latestEstimateId: ref.id,
           updatedAt: Timestamp.fromDate(now),
         },

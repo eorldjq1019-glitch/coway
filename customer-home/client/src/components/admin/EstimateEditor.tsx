@@ -49,6 +49,7 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
     e.preventDefault();
     if (!consultationId) return;
 
+    const n = notes.trim();
     const planJsonPayload = {
       term: `${term}개월`,
       originalMonthly: monthlyTotal,
@@ -56,13 +57,13 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
       finalMonthly,
       monthlyTotal: finalMonthly,
       termMonths: term,
-      notes: notes.trim() || undefined,
+      ...(n ? { notes: n } : {}),
     };
     const fp = JSON.stringify({
       consultationId,
       monthlyTotal: finalMonthly,
       planJson: planJsonPayload,
-      notes: notes.trim() || undefined,
+      ...(n ? { notes: n } : {}),
     });
     const requestId = keyFor(fp);
 
@@ -73,7 +74,7 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
         ...planJsonPayload,
         updatedAt: new Date().toISOString(),
       },
-      notes: notes.trim() || undefined,
+      notes: n || undefined,
       requestId,
     });
   };

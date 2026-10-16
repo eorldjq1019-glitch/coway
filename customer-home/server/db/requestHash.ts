@@ -1,4 +1,4 @@
-import { createHash } from "crypto";
+import { createHash, createHmac } from "crypto";
 
 function canonicalize(val: unknown): unknown {
   if (val === undefined) return undefined;
@@ -20,7 +20,13 @@ function canonicalize(val: unknown): unknown {
 }
 
 export function requestHash(obj: unknown): string {
+  const key = process.env["SENSITIVE_ENVELOPE_KEY"];
+  if (!key) {
+    throw new Error("SENSITIVE_ENVELOPE_KEY missing for requestHash");
+  }
   const canon = canonicalize(obj);
   const json = JSON.stringify(canon ?? null);
-  return createHash("sha256").update(json).digest("hex");
+  const derivedKey = createHash("sha256").update(`${key}:requestHash`).digest();
+  return createHmac("sha256", derivedKey).update(json).digest("hex");
 }
+
