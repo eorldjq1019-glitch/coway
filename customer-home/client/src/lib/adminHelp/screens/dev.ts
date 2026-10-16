@@ -10,14 +10,15 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
       { text: "쇼룸 3D, 온라인 견적, 필터 배송 스위치를 제어합니다(비상 모드에서도 유지).", minRole: "super_admin" },
       { text: "상담 리드 15분 선점 락을 비활성화하거나 AI 보이스·리크루팅 메뉴 표시를 전환합니다.", minRole: "super_admin" },
       { text: "AI 및 문자 발송 서비스(솔라피·알리고) API 키를 설정하고 연결 테스트를 진행합니다.", minRole: "super_admin" },
+      { text: "홈 유튜브 영상 칸에서 고객 홈에 나오는 유튜브 영상 주소를 바꾸거나 기본 영상으로 되돌립니다(저장 이력이 기록됩니다).", minRole: "super_admin" },
     ],
     cautions: [
       { text: "스위치 및 비상 모드 조작은 서비스 전체에 즉시 반영되며 이력이 기록됩니다.", minRole: "super_admin" },
       { text: "API 키는 저장 후 재조회할 수 없으며 알리고 시험 모드는 실제 요금이 청구되지 않습니다.", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperConsole.tsx"],
-    sourceHash: "d33de60d7986",
-    reviewedAt: "2026-10-14",
+    sourceHash: "828e3df1c726",
+    reviewedAt: "2026-10-16",
   },
   "/callcenter": {
     route: "/callcenter",
