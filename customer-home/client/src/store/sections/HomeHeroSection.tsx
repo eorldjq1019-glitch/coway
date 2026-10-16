@@ -113,7 +113,7 @@ export function HomeHeroSection() {
                     <img src={b.imageUrl} alt={b.title || ""} width={1200} height={400} fetchPriority={isFirst ? "high" : "auto"} loading={isFirst ? "eager" : "lazy"} decoding={isFirst ? "sync" : "async"} className="w-full h-full object-cover" />
                   </picture>
                   {deadline && (
-                    <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm text-white text-xs font-semibold">
+                    <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-black/85 text-white text-xs font-semibold">
                       {deadline}{HOME_TOP_TEXT.deadlineSuffix}
                     </div>
                   )}
@@ -124,7 +124,7 @@ export function HomeHeroSection() {
         </div>
 
         {banners.length > 1 && (
-          <div className="flex items-center gap-1.5 absolute bottom-3 right-3 z-10 bg-black/60 backdrop-blur-sm rounded-full px-2.5 py-1 text-white text-xs">
+          <div className="flex items-center gap-1.5 absolute bottom-3 right-3 z-10 bg-black/85 rounded-full px-2.5 py-1 text-white text-xs">
             <button type="button" onClick={() => { handleUserInteraction(); handlePrev(); }} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 hover:text-primary" aria-label={HOME_TOP_TEXT.prevBanner}>
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>

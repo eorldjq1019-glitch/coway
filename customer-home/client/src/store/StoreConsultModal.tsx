@@ -22,6 +22,8 @@ export function StoreConsultModal() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isDone, setIsDone] = useState(false);
   const firstInputRef = useRef<HTMLInputElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   const categoriesQuery = trpc.store.categories.useQuery(undefined, { staleTime: 60000 });
   const rootCategories = (categoriesQuery.data || []).filter((c: any) => !c.parentId);
@@ -29,12 +31,13 @@ export function StoreConsultModal() {
 
   useEffect(() => {
     if (isConsultOpen) {
+      triggerRef.current = document.activeElement as HTMLElement | null;
       setIsDone(false);
       setServerError(null);
       setFormErrors({});
       setSelectedCategories(consultOptions?.categorySlug ? [consultOptions.categorySlug] : []);
       const t = setTimeout(() => firstInputRef.current?.focus(), 50);
-      return () => clearTimeout(t);
+      return () => { clearTimeout(t); triggerRef.current?.focus(); };
     }
   }, [isConsultOpen, consultOptions]);
 
@@ -42,8 +45,26 @@ export function StoreConsultModal() {
     if (!isConsultOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
-  }, [isConsultOpen]);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); closeConsult(); return; }
+      if (e.key === "Tab") {
+        const root = sheetRef.current;
+        if (!root) return;
+        const nodes = Array.from(root.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+        if (nodes.length === 0) return;
+        const first = nodes[0], last = nodes[nodes.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+          e.preventDefault(); last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+          e.preventDefault(); first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", handleKeyDown); };
+  }, [isConsultOpen, closeConsult]);
 
   if (!isConsultOpen) return null;
 
@@ -56,43 +77,21 @@ export function StoreConsultModal() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError(null);
-
-    const values = {
-      name,
-      phone,
-      note,
-      consent,
-      marketingConsent,
-      interestCategories: selectedCategories,
-      website,
-    };
-
+    const values = { name, phone, note, consent, marketingConsent, interestCategories: selectedCategories, website };
     const validation = validateConsultForm(values);
-    if (!validation.ok) {
-      setFormErrors(validation.errors as Record<string, string>);
-      return;
-    }
+    if (!validation.ok) { setFormErrors(validation.errors as Record<string, string>); return; }
     setFormErrors({});
-
     try {
       const fp = consultFingerprint(values, consultOptions?.items);
       const idempotencyKey = consultKey.keyFor(fp);
       const payload = buildStorePayload({
-        values,
-        intent: consultOptions?.intent,
-        items: consultOptions?.items,
-        monthlyTotal: consultOptions?.monthlyTotal,
-        path: typeof window !== "undefined" ? window.location.pathname : "/",
-        referralCode: getStoredReferralCode(),
-        idempotencyKey,
+        values, intent: consultOptions?.intent, items: consultOptions?.items, monthlyTotal: consultOptions?.monthlyTotal,
+        path: typeof window !== "undefined" ? window.location.pathname : "/", referralCode: getStoredReferralCode(), idempotencyKey,
       });
-
       await createConsultMutation.mutateAsync(payload as any);
       consultKey.reset();
       setIsDone(true);
-      if (consultOptions?.intent === "apply") {
-        emptyCart();
-      }
+      if (consultOptions?.intent === "apply") emptyCart();
     } catch (err: unknown) {
       setServerError(consultErrorMessage(err));
     }
@@ -108,10 +107,10 @@ export function StoreConsultModal() {
   return (
     <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-black/60 transition-opacity" onClick={closeConsult} aria-hidden="true" />
-      <div className="relative w-full max-w-lg bg-background rounded-t-2xl md:rounded-lg border border-border shadow-[0_4px_16px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto p-5 z-10 hd2-consult-sheet">
+      <div ref={sheetRef} className="relative w-full max-w-lg bg-background rounded-t-2xl md:rounded-lg border border-border shadow-[0_4px_16px_rgba(0,0,0,0.12)] max-h-[90vh] overflow-y-auto p-5 z-10 hd2-consult-sheet">
         <div className="flex items-center justify-between pb-3 border-b border-border">
           <h2 className="text-lg font-bold text-foreground">{STORE_TEXT.modalTitle}</h2>
-          <button type="button" onClick={closeConsult} className="w-9 h-9 flex items-center justify-center text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={closeConsult} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground" aria-label={STORE_TEXT.close}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -154,7 +153,7 @@ export function StoreConsultModal() {
                   {rootCategories.map((cat: any) => {
                     const isSelected = selectedCategories.includes(cat.slug);
                     return (
-                      <button key={cat.slug} type="button" onClick={() => handleCategoryToggle(cat.slug)} className={`px-3 py-1.5 text-xs rounded-lg border min-h-[36px] ${isSelected ? "border-[#ea580c] text-[#c2410c] font-semibold" : "border-border text-foreground hover:bg-accent"}`}>
+                      <button key={cat.slug} type="button" aria-pressed={isSelected} onClick={() => handleCategoryToggle(cat.slug)} className={`px-3 py-1.5 text-xs rounded-lg border min-h-[44px] flex items-center justify-center ${isSelected ? "border-[#ea580c] text-[#c2410c] font-semibold" : "border-border text-foreground hover:bg-accent"}`}>
                         {cat.name}
                       </button>
                     );
@@ -176,7 +175,7 @@ export function StoreConsultModal() {
               </label>
               {formErrors.consent && <p className="text-xs text-destructive">{formErrors.consent}</p>}
 
-              <label className="flex items-center gap-2 cursor-pointer min-h-[36px]">
+              <label className="flex items-center gap-2 cursor-pointer min-h-[44px]">
                 <input type="checkbox" checked={marketingConsent} onChange={(e) => setMarketingConsent(e.target.checked)} className="w-4 h-4 rounded border-border" />
                 <span className="text-xs text-muted-foreground">{STORE_TEXT.marketingConsent}</span>
               </label>
@@ -191,3 +190,5 @@ export function StoreConsultModal() {
     </div>
   );
 }
+
+export default StoreConsultModal;

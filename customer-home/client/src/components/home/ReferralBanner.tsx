@@ -3,6 +3,13 @@ import { trpc } from "@/lib/trpc";
 import { getReferralCode, initReferralTracking } from "@/lib/referralCookie";
 import { Sparkles, AlertTriangle, X } from "lucide-react";
 
+export const REFERRAL_BANNER_TEXT = {
+  invalidCode: "추천인 코드가 만료되었거나 올바르지 않습니다. (일반 혜택으로 진행됩니다)",
+  close: "닫기",
+  partnerSuffix: "공식 파트너님의 추천으로 방문하셨습니다",
+  bannerText: (name: string) => `${name} 공식 파트너님의 추천으로 방문하셨습니다`,
+} as const;
+
 export function ReferralBanner() {
   const [code, setCode] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
@@ -42,13 +49,13 @@ export function ReferralBanner() {
       <div className="w-full bg-muted border-b border-border text-muted-foreground px-4 py-2.5 text-xs flex items-center justify-between z-50">
         <div className="flex items-center gap-2 max-w-4xl mx-auto">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-          <span>추천인 코드가 만료되었거나 올바르지 않습니다. (일반 혜택으로 진행됩니다)</span>
+          <span>{REFERRAL_BANNER_TEXT.invalidCode}</span>
         </div>
         <button
           type="button"
           onClick={() => setClosed(true)}
           className="text-muted-foreground hover:text-foreground p-1"
-          aria-label="닫기"
+          aria-label={REFERRAL_BANNER_TEXT.close}
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -59,16 +66,16 @@ export function ReferralBanner() {
   return (
     <div className="w-full bg-muted border-b border-border text-foreground px-4 py-2.5 text-xs flex items-center justify-between z-50">
       <div className="flex items-center gap-2 max-w-4xl mx-auto">
-        <Sparkles className="w-3.5 h-3.5 text-primary shrink-0 animate-pulse" />
+        <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
         <span>
-          <b className="text-foreground font-semibold">{data.partnerName}</b> 파트너님의 추천으로 방문하셨습니다 (파트너스 특별 혜택 자동 적용)
+          <b className="text-foreground font-semibold">{data.partnerName}</b> {REFERRAL_BANNER_TEXT.partnerSuffix}
         </span>
       </div>
       <button
         type="button"
         onClick={() => setClosed(true)}
         className="text-muted-foreground hover:text-foreground p-1 transition"
-        aria-label="닫기"
+        aria-label={REFERRAL_BANNER_TEXT.close}
       >
         <X className="w-3.5 h-3.5" />
       </button>

@@ -147,6 +147,15 @@ export async function runStaticGuard(baseDir) {
     });
   }
 
+  // 9. React 훅 순서(조기 반환 뒤 훅 금지)
+  try {
+    execSync("node scripts/check-hooks-order.mjs", { cwd: baseDir, stdio: "pipe" });
+    gates.push({ name: "React 훅 순서(조기 반환 뒤 훅 금지)", pass: true });
+  } catch (err) {
+    const out = err.stdout ? err.stdout.toString() : err.message;
+    gates.push({ name: "React 훅 순서(조기 반환 뒤 훅 금지)", pass: false, error: out.slice(0, 300) });
+  }
+
   return { name: "1계층: 정적 무결성 & 타입 & 테스트 가드", gates };
 }
 

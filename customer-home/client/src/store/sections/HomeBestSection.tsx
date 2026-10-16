@@ -13,7 +13,8 @@ export function HomeBestSection() {
   const [selectedSlug, setSelectedSlug] = useState<string>("");
 
   const rootCategories = useMemo(() => {
-    return (tree || []).filter((c) => !c.parentId && c.visible !== false);
+    const list = tree || [];
+    return list.filter((c) => !c.parentId && c.visible !== false);
   }, [tree]);
 
   const activeCategory = useMemo(() => {
@@ -37,6 +38,18 @@ export function HomeBestSection() {
     });
     return models;
   }, [activeCategory, productsById]);
+
+  const [bestIndex, setBestIndex] = useState(0);
+  const bestTrackRef = useRef<HTMLDivElement>(null);
+
+  const handleBestScroll = useCallback(() => {
+    const el = bestTrackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const first = el.firstElementChild as HTMLElement | null;
+    const cardWidth = first ? first.offsetWidth + 16 : el.clientWidth;
+    const idx = Math.min(bestList.length - 1, Math.max(0, Math.round(el.scrollLeft / cardWidth)));
+    if (idx !== bestIndex) setBestIndex(idx);
+  }, [bestList.length, bestIndex]);
 
   if (isCatLoading || isProdLoading) {
     return (
@@ -80,18 +93,6 @@ export function HomeBestSection() {
       </div>
     );
   }
-
-  const [bestIndex, setBestIndex] = useState(0);
-  const bestTrackRef = useRef<HTMLDivElement>(null);
-
-  const handleBestScroll = useCallback(() => {
-    const el = bestTrackRef.current;
-    if (!el || el.clientWidth === 0) return;
-    const first = el.firstElementChild as HTMLElement | null;
-    const cardWidth = first ? first.offsetWidth + 16 : el.clientWidth;
-    const idx = Math.min(bestList.length - 1, Math.max(0, Math.round(el.scrollLeft / cardWidth)));
-    if (idx !== bestIndex) setBestIndex(idx);
-  }, [bestList.length, bestIndex]);
 
   if (rootCategories.length === 0 || bestList.length === 0) return null;
 

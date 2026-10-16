@@ -16,6 +16,7 @@ export function HomeProductFinder() {
   const { data: published, isLoading, isError: isProdError } = trpc.products.published.useQuery();
   const [choices, setChoices] = useState<FinderChoices>({});
   const [loadedMap, setLoadedMap] = useState<Record<string, boolean>>({});
+  const [errorMap, setErrorMap] = useState<Record<string, boolean>>({});
 
   const groups = useMemo(() => buildFinderGroups(HOME_BOTTOM_TEXT), []);
 
@@ -113,6 +114,8 @@ export function HomeProductFinder() {
           const conditionText = cell ? formatTermCare(cell.term, cell.careType) : "";
           const img = cardThumb(p);
           const isLoaded = !!loadedMap[p.id];
+          const isError = !!errorMap[p.id];
+          const hasImg = Boolean(img && !isError);
 
           return (
             <div
@@ -120,8 +123,8 @@ export function HomeProductFinder() {
               className="bg-card border border-border rounded-lg p-4 flex flex-col justify-between shadow-sm hover:border-primary/40 transition-colors"
             >
               <div className="flex flex-col gap-2">
-                <div className={`w-full aspect-[4/3] bg-muted/20 rounded-lg overflow-hidden flex items-center justify-center relative ${!isLoaded && img ? "hd2-shimmer" : ""}`}>
-                  {img ? (
+                <div className={`w-full aspect-[4/3] bg-muted/20 rounded-lg overflow-hidden flex items-center justify-center relative ${!isLoaded && hasImg ? "hd2-shimmer" : ""}`}>
+                  {hasImg ? (
                     <img
                       src={img}
                       alt={p.name}
@@ -130,6 +133,7 @@ export function HomeProductFinder() {
                       loading="lazy"
                       decoding="async"
                       onLoad={() => setLoadedMap((prev) => ({ ...prev, [p.id]: true }))}
+                      onError={() => setErrorMap((prev) => ({ ...prev, [p.id]: true }))}
                       className={`w-full h-full object-cover transition-opacity duration-200 ${isLoaded ? "opacity-100" : "opacity-0"}`}
                     />
                   ) : (

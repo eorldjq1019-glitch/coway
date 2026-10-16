@@ -1,0 +1,38 @@
+[
+  {
+    "file": "client/src/components/admin/AdminUserBranchPicker.tsx",
+    "component": "AdminUserBranchPicker",
+    "hook": "useUtils",
+    "line": 34
+  },
+  {
+    "file": "client/src/components/admin/AdminUserBranchPicker.tsx",
+    "component": "AdminUserBranchPicker",
+    "hook": "useState",
+    "line": 36
+  },
+  {
+    "file": "client/src/components/admin/AdminUserBranchPicker.tsx",
+    "component": "AdminUserBranchPicker",
+    "hook": "useEffect",
+    "line": 38
+  },
+  {
+    "file": "client/src/components/admin/AdminUserBranchPicker.tsx",
+    "component": "AdminUserBranchPicker",
+    "hook": "useMutation",
+    "line": 46
+  },
+  {
+    "file": "client/src/components/home/1an/SizeCompareOverlay.tsx",
+    "component": "SizeCompareOverlay",
+    "hook": "useState",
+    "line": 28
+  },
+  {
+    "file": "client/src/components/home/1an/SizeCompareOverlay.tsx",
+    "component": "SizeCompareOverlay",
+    "hook": "useEffect",
+    "line": 32
+  }
+]

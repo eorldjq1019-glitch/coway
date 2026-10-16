@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "wouter";
 import { useStoreUi } from "../StoreUiContext";
 import { formatFee } from "../storePrice";
@@ -11,6 +11,9 @@ interface HomeBestCardProps {
 
 export function HomeBestCard({ item }: HomeBestCardProps) {
   const { openConsult } = useStoreUi();
+  const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const hasThumb = Boolean(item.thumb && !imgError);
 
   const hasListDiscount =
     typeof item.listFee === "number" &&
@@ -102,9 +105,9 @@ export function HomeBestCard({ item }: HomeBestCardProps) {
 
         <Link
           href={`/product/${item.id}`}
-          className="w-24 h-24 md:w-28 md:h-28 rounded-lg bg-muted/40 border border-border/60 overflow-hidden shrink-0 flex items-center justify-center group"
+          className={`w-24 h-24 md:w-28 md:h-28 aspect-square rounded-lg bg-muted/40 border border-border/60 overflow-hidden shrink-0 flex items-center justify-center relative group ${hasThumb && !imgLoaded ? "hd2-shimmer" : ""}`}
         >
-          {item.thumb ? (
+          {hasThumb ? (
             <img
               src={item.thumb}
               alt={item.name}
@@ -112,10 +115,12 @@ export function HomeBestCard({ item }: HomeBestCardProps) {
               height={112}
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgError(true)}
+              className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
             />
           ) : (
-            <span className="text-xs font-semibold text-muted-foreground">
+            <span role="img" aria-label={item.name} className="text-xs font-semibold text-muted-foreground flex items-center justify-center w-full h-full bg-muted/30">
               {item.name.slice(0, 2)}
             </span>
           )}
