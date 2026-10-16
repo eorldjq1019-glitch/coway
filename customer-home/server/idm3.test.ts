@@ -4,9 +4,10 @@ import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { acquireCronLease, releaseCronLease } from "./db/cronLease.js";
 import { claimScaleAlert } from "./db/scaleAlertClaim.js";
 import { runLeadRetentionPurge, purgeLeadImmediately } from "./db/retention.js";
-import { storagePut } from "./storage.js";
+import { archiveAuditLogsOlderThan } from "./db/auditLogArchive.js";
 import { auditArchiveRunDocId } from "./db/auditArchiveKey.js";
 import { recordSyncFailure, retrySyncFailures } from "./db/syncFailures.js";
+import { ymdKst } from "../shared/kst.js";
 import {
   executeScenePublication,
   updatePublicationStatusWithRunToken,
@@ -15,6 +16,7 @@ import { recoverStaleRunningPublications } from "./_core/publicationRecovery.js"
 
 // In-memory Firestore store for idm3 tests
 const mockStore = new Map<string, Map<string, any>>();
+const docRefCache = new Map<string, any>();
 
 function getColMap(name: string) {
   let m = mockStore.get(name);
@@ -45,29 +47,66 @@ vi.mock("./_core/monitoring.js", () => ({
   captureServerError: vi.fn(),
 }));
 
+let lastUploadedPayload: Buffer | null = null;
+vi.mock("./storage.js", () => ({
+  storagePut: vi.fn(async (key: string, data: any, type?: string, opts?: any) => {
+    lastUploadedPayload = Buffer.isBuffer(data) ? data : Buffer.from(data);
+    return { key, url: `/assets/${key}` };
+  }),
+  storageGetObject: vi.fn(async (key: string) => {
+    return lastUploadedPayload ? { stream: lastUploadedPayload } : null;
+  }),
+}));
+
 function makeDocRef(colName: string, id: string) {
-  return {
+  const cacheKey = `${colName}/${id}`;
+  if (docRefCache.has(cacheKey)) return docRefCache.get(cacheKey);
+
+  const ref: any = {
     id,
     delete: vi.fn(async (precondition?: any) => {
       const col = getColMap(colName);
       if (precondition?.lastUpdateTime) {
         const cur = col.get(id);
-        if (cur?._updateTime !== precondition.lastUpdateTime) {
+        const curTime = cur?._updateTime ? { seconds: cur._updateTime, nanoseconds: 0 } : undefined;
+        if (precondition.lastUpdateTime !== cur?._updateTime &&
+            JSON.stringify(precondition.lastUpdateTime) !== JSON.stringify(curTime)) {
           const err: any = new Error("FAILED_PRECONDITION");
-          err.code = "FAILED_PRECONDITION";
+          err.code = 9;
           throw err;
         }
       }
       col.delete(id);
     }),
-    update: vi.fn(async (patch: any) => {
+    create: vi.fn(async (data: any) => {
+      const col = getColMap(colName);
+      if (col.has(id)) {
+        const err: any = new Error("Document already exists");
+        err.code = 6;
+        throw err;
+      }
+      col.set(id, { ...data, _updateTime: Date.now() });
+    }),
+    update: vi.fn(async (...args: any[]) => {
       const col = getColMap(colName);
       const cur = { ...(col.get(id) || {}) };
-      for (const [k, v] of Object.entries(patch)) {
-        if (v === FieldValue.delete() || (v && typeof v === "object" && v.constructor?.name === "DeleteTransform")) {
-          delete cur[k];
-        } else {
-          cur[k] = v;
+      if (args.length === 1 && typeof args[0] === "object" && args[0] !== null) {
+        for (const [k, v] of Object.entries(args[0])) {
+          if (v === FieldValue.delete() || (v && typeof v === "object" && (v as any).constructor?.name === "DeleteTransform")) {
+            delete cur[k];
+          } else {
+            cur[k] = v;
+          }
+        }
+      } else {
+        for (let i = 0; i < args.length; i += 2) {
+          const k = String(args[i]);
+          const v = args[i + 1];
+          if (v === FieldValue.delete() || (v && typeof v === "object" && (v as any).constructor?.name === "DeleteTransform")) {
+            delete cur[k];
+          } else {
+            cur[k] = v;
+          }
         }
       }
       cur._updateTime = Date.now();
@@ -97,12 +136,57 @@ function makeDocRef(colName: string, id: string) {
       return {
         exists,
         id,
-        ref: makeDocRef(colName, id),
-        updateTime: data?._updateTime ? { seconds: 1, nanoseconds: 0 } : undefined,
+        ref,
+        updateTime: data?._updateTime ? { seconds: data._updateTime, nanoseconds: 0 } : { seconds: 1, nanoseconds: 0 },
         data: () => data,
       };
     }),
+    collection: vi.fn((subCol: string) => makeQuery(`${colName}/${id}/${subCol}`)),
   };
+
+  docRefCache.set(cacheKey, ref);
+  return ref;
+}
+
+function makeQuery(colName: string, filters: any[] = [], limitN?: number, startAfterDoc?: any) {
+  const q: any = {
+    where: (f: string, op: string, v: any) => makeQuery(colName, [...filters, { f, op, v }], limitN, startAfterDoc),
+    orderBy: () => q,
+    limit: (n: number) => makeQuery(colName, filters, n, startAfterDoc),
+    startAfter: (doc: any) => makeQuery(colName, filters, limitN, doc),
+    get: async () => {
+      const col = getColMap(colName);
+      let matched: any[] = [];
+      for (const [id, d] of Array.from(col.entries())) {
+        let ok = true;
+        for (const flt of filters) {
+          if (flt.op === "==" && d[flt.f] !== flt.v) ok = false;
+          if (flt.op === "<") {
+            const dt = d[flt.f] instanceof Date ? d[flt.f] : (d[flt.f]?.toDate ? d[flt.f].toDate() : d[flt.f]);
+            const target = flt.v instanceof Date ? flt.v : (flt.v?.toDate ? flt.v.toDate() : flt.v);
+            if (!(dt < target)) ok = false;
+          }
+        }
+        if (ok) {
+          matched.push({
+            id,
+            ref: makeDocRef(colName, id),
+            data: () => d,
+            updateTime: d._updateTime ? { seconds: d._updateTime, nanoseconds: 0 } : { seconds: 1, nanoseconds: 0 },
+          });
+        }
+      }
+      if (startAfterDoc) {
+        const idx = matched.findIndex((m) => m.id === startAfterDoc.id);
+        if (idx !== -1) matched = matched.slice(idx + 1);
+      }
+      if (typeof limitN === "number") {
+        matched = matched.slice(0, limitN);
+      }
+      return { empty: matched.length === 0, docs: matched };
+    },
+  };
+  return q;
 }
 
 vi.mock("./_core/firestore.js", () => ({
@@ -142,52 +226,29 @@ vi.mock("./_core/firestore.js", () => ({
         },
       };
     }),
-    collection: vi.fn((colName: string) => ({
-      doc: vi.fn((id?: string) => makeDocRef(colName, id || crypto.randomUUID())),
-      where: vi.fn((field: string, op: string, val: any) => {
-        return {
-          limit: vi.fn((n: number) => ({
-            get: async () => {
-              const col = getColMap(colName);
-              const matched: any[] = [];
-              for (const [id, d] of Array.from(col.entries())) {
-                if (matched.length >= n) break;
-                if (op === "==" && d[field] === val) {
-                  matched.push({
-                    id,
-                    ref: makeDocRef(colName, id),
-                    data: () => d,
-                    updateTime: d._updateTime,
-                  });
-                }
-              }
-              return { empty: matched.length === 0, docs: matched };
-            },
-          })),
-          get: async () => {
-            const col = getColMap(colName);
-            const matched: any[] = [];
-            for (const [id, d] of Array.from(col.entries())) {
-              if (op === "==" && d[field] === val) {
-                matched.push({
-                  id,
-                  ref: makeDocRef(colName, id),
-                  data: () => d,
-                  updateTime: d._updateTime,
-                });
-              }
-            }
-            return { empty: matched.length === 0, docs: matched };
-          },
-        };
-      }),
-    })),
+    collection: vi.fn((colName: string) => {
+      const q = makeQuery(colName);
+      return {
+        doc: vi.fn((id?: string) => makeDocRef(colName, id || crypto.randomUUID())),
+        add: vi.fn(async (data: any) => {
+          const id = crypto.randomUUID();
+          const ref = makeDocRef(colName, id);
+          await ref.set(data);
+          return ref;
+        }),
+        where: q.where,
+        orderBy: q.orderBy,
+        limit: q.limit,
+        get: q.get,
+      };
+    }),
   },
 }));
 
 describe("IDM3: 종합 검증 시험 (idm3.test.ts) — 10개 핵심 항목", () => {
   beforeEach(() => {
     mockStore.clear();
+    docRefCache.clear();
     vi.clearAllMocks();
     mockAuditLog.mockResolvedValue({ id: "audit-1" });
   });
@@ -274,15 +335,26 @@ describe("IDM3: 종합 검증 시험 (idm3.test.ts) — 10개 핵심 항목", ()
   // ⑤ retention 일괄: 50건 초과 시 hasMore 알림 문서 ID 고정 및 중복 생성 무시
   it("⑤ retention hasMore 알림 고정 날짜 ID 로 안전 생성", async () => {
     const notifCol = getColMap("operatorNotifications");
-    const today = "20261016";
+    const today = ymdKst(new Date()).replace(/-/g, "");
     const docId = `retention_hasmore_${today}`;
 
-    // 1st write
-    await makeDocRef("operatorNotifications", docId).set({ title: "hasMore", date: today });
-    expect(notifCol.has(docId)).toBe(true);
+    // Setup 2000 future leads so 20 rounds of 100 docs are fetched without unpurged work, triggering hasMore
+    const futureDate = new Date(Date.now() + 1000 * 24 * 60 * 60 * 1000);
+    for (let i = 0; i < 2000; i++) {
+      getColMap("consultationRequests").set(`lead-future-${i}`, {
+        isPurged: false,
+        createdAt: futureDate,
+      });
+    }
 
-    // 2nd write (set merge does not error or duplicate)
-    await makeDocRef("operatorNotifications", docId).set({ title: "hasMore", date: today }, { merge: true });
+    const res1 = await runLeadRetentionPurge();
+    expect(res1.hasMore).toBe(true);
+    expect(notifCol.has(docId)).toBe(true);
+    expect(notifCol.size).toBe(1);
+
+    // 2nd call: duplicate notification suppressed
+    const res2 = await runLeadRetentionPurge();
+    expect(res2.hasMore).toBe(true);
     expect(notifCol.size).toBe(1);
   });
 
@@ -303,26 +375,45 @@ describe("IDM3: 종합 검증 시험 (idm3.test.ts) — 10개 핵심 항목", ()
   // ⑦ retention 일괄: purgeIncomplete: true 찍히고 파기 완료 시 삭제
   it("⑦ retention purgeIncomplete 플래그 라이프사이클", async () => {
     const leadId = "lead-in-progress";
-    const ref = makeDocRef("consultationRequests", leadId);
-    await ref.set({ isPurged: true, purgeIncomplete: true });
+    getColMap("consultationRequests").set(leadId, {
+      name: "enc:v1:test",
+      phone: "enc:v1:010",
+      createdAt: new Date(),
+    });
 
-    let data = (await ref.get()).data();
-    expect(data?.purgeIncomplete).toBe(true);
+    const res = await purgeLeadImmediately(leadId);
+    expect(res.alreadyPurged).toBeFalsy();
 
-    await ref.update({ purgeIncomplete: FieldValue.delete() });
-    data = (await ref.get()).data();
+    const data = getColMap("consultationRequests").get(leadId);
+    expect(data?.isPurged).toBe(true);
+    expect(data?.relatedPurgedAt).toBeDefined();
     expect(data?.purgeIncomplete).toBeUndefined();
   });
 
   // ⑧ auditLogArchive: storagePut exactKey:true 접미사 생략, retention_runs 문서 ID 해시 16자
   it("⑧ auditLogArchive exactKey 및 retention_runs 16자 결정적 ID", async () => {
-    const key = "auditLogs/2026-10/log-first-log-last.ndjson";
-    const uploaded = await storagePut(key, Buffer.from("test\n"), "application/x-ndjson", { exactKey: true });
-    expect(uploaded.key).toBe(key);
+    const log1 = { id: "log-001", action: "export.read", createdAt: new Date("2024-08-01T00:00:00Z") };
+    const log2 = { id: "log-002", action: "export.read", createdAt: new Date("2024-08-02T00:00:00Z") };
 
-    const docId = auditArchiveRunDocId(key);
-    expect(docId.length).toBe(16);
-    expect(docId).toBe(crypto.createHash("sha256").update(key).digest("hex").slice(0, 16));
+    // 1st run
+    getColMap("auditLogs").set("log-001", { ...log1 });
+    getColMap("auditLogs").set("log-002", { ...log2 });
+    const res1 = await archiveAuditLogsOlderThan(30);
+    expect(res1.archived).toBe(2);
+    expect(res1.objects.length).toBe(1);
+    const key1 = res1.objects[0];
+
+    // 2nd run with same logs
+    getColMap("auditLogs").set("log-001", { ...log1 });
+    getColMap("auditLogs").set("log-002", { ...log2 });
+    const res2 = await archiveAuditLogsOlderThan(30);
+    expect(res2.archived).toBe(2);
+    expect(res2.objects.length).toBe(1);
+    const key2 = res2.objects[0];
+
+    expect(key1).toBe(key2);
+    expect(key1).toBe("auditLogs/2024-08/log-001-log-002.ndjson");
+    expect(auditArchiveRunDocId(key1)).toBe(auditArchiveRunDocId(key2));
   });
 
   // ⑨ syncFailures: attempts>=5 실패 건 새 recordSyncFailure 시 attempts: 0 리셋, lastUpdateTime 불일치 시 삭제 실패
@@ -344,11 +435,22 @@ describe("IDM3: 종합 검증 시험 (idm3.test.ts) — 10개 핵심 항목", ()
 
     const updated = getColMap("sync_failures").get(docId);
     expect(updated.attempts).toBe(0);
+    updated.nextRetryAt = new Date(Date.now() - 1000);
 
-    // Test precondition delete failure when updateTime changes
+    // Operational call: retrySyncFailures
+    getColMap("consultationRequests").set(consultId, {
+      name: "enc:v1:test",
+      phone: "enc:v1:010",
+    });
+    mockSupabaseUpsert.mockResolvedValueOnce({ error: null });
+
     const ref = makeDocRef("sync_failures", docId);
-    await expect(ref.delete({ lastUpdateTime: 999 })).rejects.toThrow("FAILED_PRECONDITION");
-    expect(getColMap("sync_failures").has(docId)).toBe(true);
+    const deleteSpy = vi.spyOn(ref, "delete");
+
+    const retryRes = await retrySyncFailures(10);
+    expect(retryRes.succeeded).toBe(1);
+    expect(deleteSpy).toHaveBeenCalledWith(expect.objectContaining({ lastUpdateTime: expect.anything() }));
+    expect(getColMap("sync_failures").has(docId)).toBe(false);
   });
 
   // ⑩ scheduledTick: runToken 대조 검증, publicationRecovery stale 만료 재확인, 감사로그 실패 격리

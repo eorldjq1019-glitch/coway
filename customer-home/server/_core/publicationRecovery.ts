@@ -1,4 +1,5 @@
 import { firestore } from "./firestore.js";
+import { FieldValue } from "firebase-admin/firestore";
 
 export interface StaleRecoveryResult {
   recovered: number;
@@ -72,6 +73,7 @@ export async function recoverStaleRunningPublications(
             status: "scheduled",
             attempts,
             updatedAt: now,
+            runToken: FieldValue.delete(),
           });
           recovered++;
         }

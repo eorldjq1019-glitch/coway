@@ -110,8 +110,7 @@ export async function retrySyncFailures(limit = 50): Promise<{
 
         const consultDoc = await firestore.collection("consultationRequests").doc(data.consultationId).get();
         if (!consultDoc.exists) {
-          const deletePrecondition = (doc as any).updateTime ? { lastUpdateTime: (doc as any).updateTime } : undefined;
-          await doc.ref.delete(deletePrecondition);
+          await doc.ref.delete({ lastUpdateTime: (doc as any).updateTime });
           succeeded++;
           continue;
         }
@@ -137,12 +136,18 @@ export async function retrySyncFailures(limit = 50): Promise<{
         const { error: sbErr } = await sb.from("consultation_leads").upsert(syncResult.payload);
         if (sbErr) throw sbErr;
 
-        const deletePrecondition = (doc as any).updateTime ? { lastUpdateTime: (doc as any).updateTime } : undefined;
-        await doc.ref.delete(deletePrecondition);
+        await doc.ref.delete({ lastUpdateTime: (doc as any).updateTime });
         succeeded++;
       } catch (err: any) {
+        const isPreconditionFailed =
+          err?.code === 9 ||
+          err?.code === "FAILED_PRECONDITION" ||
+          String(err?.message || err).includes("FAILED_PRECONDITION");
+        if (isPreconditionFailed) {
+          continue;
+        }
         failed++;
-        captureServerError(err, { stage: "retrySyncFailures", consultationId: data.consultationId });
+        await captureServerError(err, { stage: "retrySyncFailures", consultationId: data.consultationId });
         const nextAttempts = attempts + 1;
         const intervalMs = BACKOFF_INTERVALS_MS[Math.min(nextAttempts - 1, BACKOFF_INTERVALS_MS.length - 1)];
         await doc.ref.update({
@@ -160,7 +165,7 @@ export async function retrySyncFailures(limit = 50): Promise<{
       try {
         await releaseCronLease("retry-sync", lease.owner);
       } catch (releaseErr) {
-        console.error("[syncFailures] releaseCronLease failed:", releaseErr);
+        await captureServerError(releaseErr, { stage: "syncFailures.releaseCronLease" });
       }
     }
   }

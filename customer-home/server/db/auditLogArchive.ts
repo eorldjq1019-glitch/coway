@@ -3,12 +3,8 @@ import { firestore } from "../_core/firestore.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { storagePut, storageGetObject } from "../storage.js";
 import { acquireCronLease, releaseCronLease } from "./cronLease.js";
-import {
-  sha256Hex,
-  sha256HexBuf,
-  buildAuditArchiveRelKey,
-  auditArchiveRunDocId,
-} from "./auditArchiveKey.js";
+import { sha256Hex, sha256HexBuf, buildAuditArchiveRelKey, auditArchiveRunDocId } from "./auditArchiveKey.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 async function streamToBuffer(stream: any): Promise<Buffer> {
   if (!stream) return Buffer.alloc(0);
@@ -191,6 +187,10 @@ export async function archiveAuditLogsOlderThan(
 
   return { archived: totalArchived, deleted: totalDeleted, skipped: totalSkipped, objects: allObjects };
   } finally {
-    await releaseCronLease("audit-archive", lease.owner);
+    try {
+      await releaseCronLease("audit-archive", lease.owner);
+    } catch (e) {
+      await captureServerError(e, { stage: "auditLogArchive.releaseCronLease" });
+    }
   }
 }

@@ -3,8 +3,9 @@ import { firestore } from "./firestore.js";
 import {
   createAuditLog,
   upsertSceneProductOrders,
-  updateScheduledPublicationStatus,
 } from "../db.js";
+import { recoverStaleRunningPublications } from "./publicationRecovery.js";
+import { captureServerError } from "./monitoring.js";
 
 export async function updatePublicationStatusWithRunToken(
   taskUid: string,
@@ -12,6 +13,7 @@ export async function updatePublicationStatusWithRunToken(
   runToken: string,
   errorMessage?: string
 ): Promise<boolean> {
+  if (!runToken) return false;
   const snap = await firestore
     .collection("scheduledPublications")
     .where("taskUid", "==", taskUid)
@@ -60,8 +62,6 @@ export async function executeScenePublication(publication: {
 
   if (publication.runToken) {
     await updatePublicationStatusWithRunToken(publication.taskUid, "completed", publication.runToken);
-  } else {
-    await updateScheduledPublicationStatus(publication.taskUid, "completed");
   }
 
   try {
@@ -100,6 +100,12 @@ export async function runDuePublications(now = new Date()): Promise<{
   const failed: { id: string; message: string }[] = [];
 
   try {
+    await recoverStaleRunningPublications(now);
+  } catch (e) {
+    await captureServerError(e, { stage: "runDuePublications.recoverStale" });
+  }
+
+  try {
     const snapshot = await firestore
       .collection("scheduledPublications")
       .where("status", "==", "scheduled")
@@ -126,28 +132,28 @@ export async function runDuePublications(now = new Date()): Promise<{
       const runToken = crypto.randomUUID();
       let claimed = false;
 
-      const col = firestore.collection("scheduledPublications");
-      const snap = await col.where("taskUid", "==", taskUid).limit(1).get();
-      if (!snap.empty) {
-        const docRef = snap.docs[0].ref;
-        await firestore.runTransaction(async (tx) => {
-          const docSnap = await tx.get(docRef);
-          if (docSnap?.exists && docSnap.data()?.status === "scheduled") {
-            tx.update(docRef, {
-              status: "running",
-              runToken,
-              runningSince: now,
-            });
-            claimed = true;
-          } else {
-            claimed = false;
-          }
-        });
-      }
-
-      if (!claimed) continue;
-
       try {
+        const col = firestore.collection("scheduledPublications");
+        const snap = await col.where("taskUid", "==", taskUid).limit(1).get();
+        if (!snap.empty) {
+          const docRef = snap.docs[0].ref;
+          await firestore.runTransaction(async (tx) => {
+            const docSnap = await tx.get(docRef);
+            if (docSnap?.exists && docSnap.data()?.status === "scheduled") {
+              tx.update(docRef, {
+                status: "running",
+                runToken,
+                runningSince: now,
+              });
+              claimed = true;
+            } else {
+              claimed = false;
+            }
+          });
+        }
+
+        if (!claimed) continue;
+
         await executeScenePublication({
           taskUid,
           sceneId: item.sceneId,
@@ -159,13 +165,21 @@ export async function runDuePublications(now = new Date()): Promise<{
       } catch (err: any) {
         const message = err?.message || String(err);
         console.error(`Failed to execute publication for ${item.sceneId}:`, err);
-        await updatePublicationStatusWithRunToken(taskUid, "failed", runToken, message);
+        if (claimed) {
+          try {
+            await updatePublicationStatusWithRunToken(taskUid, "failed", runToken, message);
+          } catch (updateErr) {
+            await captureServerError(updateErr, { stage: "runDuePublications.updateFailedStatus", taskUid });
+          }
+        }
         failed.push({ id: taskUid, message });
       }
     }
   } catch (error: any) {
     console.error("runDuePublications error:", error);
+    await captureServerError(error, { stage: "runDuePublications.batch" });
   }
 
   return { processed, failed };
 }
+

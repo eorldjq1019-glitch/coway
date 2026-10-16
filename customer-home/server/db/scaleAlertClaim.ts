@@ -16,10 +16,6 @@ export async function claimScaleAlert(
   thresholdKey: string,
   notif: ScaleAlertNotificationPayload
 ): Promise<boolean> {
-  if (!firestore?.runTransaction) {
-    throw new Error("runTransaction is required to claim scale alert");
-  }
-
   const alertRef = firestore.collection("scaleAlerts").doc(monthKey);
   const notifId = `scale_${monthKey}_${thresholdKey}`;
   const notifRef = firestore.collection("operatorNotifications").doc(notifId);
@@ -38,7 +34,10 @@ export async function claimScaleAlert(
 
       tx.set(
         alertRef,
-        { alertsSent: { [thresholdKey]: nowIso } },
+        {
+          alertsSent: { [thresholdKey]: nowIso },
+          lastNotifiedAt: Timestamp.fromDate(now),
+        },
         { merge: true }
       );
 

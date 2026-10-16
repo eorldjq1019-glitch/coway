@@ -115,10 +115,8 @@ export async function runLeadRetentionPurge(
         await batch.commit();
         for (const pDoc of purgedDocsInRound) {
           const r = await purgeLeadRelated(pDoc.id, { legalHold: pDoc.legalHold });
-          if (pDoc.ref?.update) {
-            if (r.errors.length === 0) await pDoc.ref.update({ relatedPurgedAt: Timestamp.fromDate(now), purgeIncomplete: FieldValue.delete() });
-            else await pDoc.ref.update({ purgeIncomplete: true });
-          }
+          if (r.errors.length === 0) await pDoc.ref.update({ relatedPurgedAt: Timestamp.fromDate(now), purgeIncomplete: FieldValue.delete() });
+          else await pDoc.ref.update({ purgeIncomplete: true });
         }
       }
 
@@ -152,7 +150,9 @@ export async function runLeadRetentionPurge(
 
     return { processedCount, cutoffDate, hasMore };
   } finally {
-    await releaseCronLease("retention-purge", lease.owner);
+    try { await releaseCronLease("retention-purge", lease.owner); } catch (e) {
+      await captureServerError(e, { stage: "retention.releaseCronLease" });
+    }
   }
 }
 
@@ -184,12 +184,10 @@ export async function purgeLeadImmediately(
   }, { merge: true });
 
   const r = await purgeLeadRelated(String(consultationId), { legalHold });
-  if (ref?.update) {
-    if (r.errors.length === 0) {
-      await ref.update({ relatedPurgedAt: Timestamp.fromDate(now), purgeIncomplete: FieldValue.delete() });
-    } else {
-      await ref.update({ purgeIncomplete: true });
-    }
+  if (r.errors.length === 0) {
+    await ref.update({ relatedPurgedAt: Timestamp.fromDate(now), purgeIncomplete: FieldValue.delete() });
+  } else {
+    await ref.update({ purgeIncomplete: true });
   }
 
   await firestore.collection("retention_runs").add({

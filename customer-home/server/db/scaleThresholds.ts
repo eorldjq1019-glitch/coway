@@ -18,11 +18,8 @@ export const DEFAULT_SCALE_THRESHOLDS: ScaleThresholds = {
   errorsWarn: 3000, errorsSentry: 4500, visitorsWarn: 8000, errorsMax: 5000, visitorsMax: 10000,
 };
 
-export const ERRORS_WARN_THRESHOLD = 3000;
-export const ERRORS_SENTRY_REVIEW_THRESHOLD = 4500;
-export const VISITORS_WARN_THRESHOLD = 8000;
-export const ERROR_GAUGE_LIMIT = 5000;
-export const VISITOR_GAUGE_LIMIT = 10000;
+export const ERRORS_WARN_THRESHOLD = 3000, ERRORS_SENTRY_REVIEW_THRESHOLD = 4500, VISITORS_WARN_THRESHOLD = 8000;
+export const ERROR_GAUGE_LIMIT = 5000, VISITOR_GAUGE_LIMIT = 10000;
 export const SCALE_KEYS = {
   ERRORS_WARN: "scale.errors_warn",
   ERRORS_SENTRY_REVIEW: "scale.errors_sentry_review",
@@ -48,12 +45,13 @@ export async function getScaleThresholds(): Promise<ScaleThresholds> {
     const snap = await firestore.collection("systemConfigs").doc("scaleThresholds").get();
     if (snap?.exists) {
       const d = snap.data();
+      const num = (v: any, def: number) => typeof v === "number" ? v : def;
       return {
-        errorsWarn: typeof d?.errorsWarn === "number" ? d.errorsWarn : DEFAULT_SCALE_THRESHOLDS.errorsWarn,
-        errorsSentry: typeof d?.errorsSentry === "number" ? d.errorsSentry : DEFAULT_SCALE_THRESHOLDS.errorsSentry,
-        visitorsWarn: typeof d?.visitorsWarn === "number" ? d.visitorsWarn : DEFAULT_SCALE_THRESHOLDS.visitorsWarn,
-        errorsMax: typeof d?.errorsMax === "number" ? d.errorsMax : DEFAULT_SCALE_THRESHOLDS.errorsMax,
-        visitorsMax: typeof d?.visitorsMax === "number" ? d.visitorsMax : DEFAULT_SCALE_THRESHOLDS.visitorsMax,
+        errorsWarn: num(d?.errorsWarn, DEFAULT_SCALE_THRESHOLDS.errorsWarn),
+        errorsSentry: num(d?.errorsSentry, DEFAULT_SCALE_THRESHOLDS.errorsSentry),
+        visitorsWarn: num(d?.visitorsWarn, DEFAULT_SCALE_THRESHOLDS.visitorsWarn),
+        errorsMax: num(d?.errorsMax, DEFAULT_SCALE_THRESHOLDS.errorsMax),
+        visitorsMax: num(d?.visitorsMax, DEFAULT_SCALE_THRESHOLDS.visitorsMax),
       };
     }
   } catch (err) { captureServerError(err, { stage: "scaleThresholds.getScaleThresholds" }); }
@@ -134,43 +132,43 @@ export async function runScaleThresholdChecks(targetMonth?: string): Promise<{
 
     if (errors >= thresholds.errorsWarn) {
       const claimed = await claimScaleAlert(monthKey, SCALE_KEYS.ERRORS_WARN, {
-        recipientId: "president",
-        type: SCALE_KEYS.ERRORS_WARN,
+        recipientId: "president", type: SCALE_KEYS.ERRORS_WARN,
         title: `[규모 알림] 오류 ${thresholds.errorsWarn.toLocaleString()}건 한도 도달 (${errors.toLocaleString()}/${thresholds.errorsWarn.toLocaleString()})`,
         message: `이번 달 클라이언트 오류가 누적 ${errors.toLocaleString()}건에 도달했습니다. (주의 임계치: ${thresholds.errorsWarn.toLocaleString()}건)`,
-        entityType: "scale_alert",
-        entityId: monthKey,
+        entityType: "scale_alert", entityId: monthKey,
       });
       if (claimed) newlySent.push(SCALE_KEYS.ERRORS_WARN);
     }
 
     if (errors >= thresholds.errorsSentry) {
       const claimed = await claimScaleAlert(monthKey, SCALE_KEYS.ERRORS_SENTRY_REVIEW, {
-        recipientId: "president",
-        type: SCALE_KEYS.ERRORS_SENTRY_REVIEW,
+        recipientId: "president", type: SCALE_KEYS.ERRORS_SENTRY_REVIEW,
         title: `[규모 알림] 오류 ${thresholds.errorsSentry.toLocaleString()}건 한도 도달 (${errors.toLocaleString()}/${thresholds.errorsSentry.toLocaleString()}) — Sentry 전환 검토`,
         message: `이번 달 클라이언트 오류가 누적 ${errors.toLocaleString()}건에 도달했습니다. (한도: ${thresholds.errorsSentry.toLocaleString()}건) 자체 수집 한계에 근접하여 Sentry 전환 검토가 필요합니다.`,
-        entityType: "scale_alert",
-        entityId: monthKey,
+        entityType: "scale_alert", entityId: monthKey,
       });
       if (claimed) newlySent.push(SCALE_KEYS.ERRORS_SENTRY_REVIEW);
     }
 
     if (visitors >= thresholds.visitorsWarn) {
       const claimed = await claimScaleAlert(monthKey, SCALE_KEYS.VISITORS_WARN, {
-        recipientId: "president",
-        type: SCALE_KEYS.VISITORS_WARN,
+        recipientId: "president", type: SCALE_KEYS.VISITORS_WARN,
         title: `[규모 알림] 방문자 ${thresholds.visitorsWarn.toLocaleString()}명 한도 도달 (${visitors.toLocaleString()}/${thresholds.visitorsWarn.toLocaleString()})`,
         message: `이번 달 방문자(또는 접수 리드)가 누적 ${visitors.toLocaleString()}명에 도달했습니다. (주의 임계치: ${thresholds.visitorsWarn.toLocaleString()}명)`,
-        entityType: "scale_alert",
-        entityId: monthKey,
+        entityType: "scale_alert", entityId: monthKey,
       });
       if (claimed) newlySent.push(SCALE_KEYS.VISITORS_WARN);
     }
 
+    await firestore.collection("scaleAlerts").doc(monthKey).set({
+      month: monthKey, errorCount: errors, visitorCount: visitors, updatedAt: Timestamp.fromDate(new Date()),
+    }, { merge: true });
+
     return { month: monthKey, errors, visitors, alertsSent: newlySent };
   } finally {
-    await releaseCronLease("scale-thresholds", lease.owner);
+    try { await releaseCronLease("scale-thresholds", lease.owner); } catch (e) {
+      await captureServerError(e, { stage: "scaleThresholds.releaseCronLease" });
+    }
   }
 }
 
@@ -186,7 +184,9 @@ export async function getScaleStatus(targetMonth?: string): Promise<{
 
   const monthErrors = typeof data?.errorCount === "number" ? data.errorCount : await getMonthErrorCount(monthKey);
   const monthVisitors = typeof data?.visitorCount === "number" ? data.visitorCount : await getMonthVisitorCount(monthKey);
-  const lastNotifiedAt = data?.lastNotifiedAt?.toDate ? data.lastNotifiedAt.toDate().toISOString() : null;
+  const lastNotifiedAt = data?.lastNotifiedAt?.toDate
+    ? data.lastNotifiedAt.toDate().toISOString()
+    : (data?.lastNotifiedAt instanceof Date ? data.lastNotifiedAt.toISOString() : (typeof data?.lastNotifiedAt === "string" ? data.lastNotifiedAt : null));
 
   return {
     monthKey, monthErrors, monthVisitors,

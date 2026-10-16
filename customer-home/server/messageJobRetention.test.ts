@@ -58,6 +58,7 @@ vi.mock("./_core/firestore.js", () => ({
               data: () => ({ name: "홍길동", phone: "01012345678", email: "h@test.com" }),
             }),
             set: mockConsultationSet,
+            update: vi.fn().mockResolvedValue(undefined),
           })),
           where: vi.fn().mockReturnThis(),
           orderBy: vi.fn().mockReturnThis(),
