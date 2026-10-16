@@ -62,9 +62,10 @@ export interface IndexNowResult {
   at?: string; manual?: boolean; status?: number | string; sent?: number; skipped?: string; ok: boolean;
 }
 
-export async function pingIndexNow(opts: { manual: boolean; now?: Date }): Promise<IndexNowResult> {
+export async function pingIndexNow(opts: { manual: boolean; now?: Date; deadlineAt?: number }): Promise<IndexNowResult> {
   const now = opts.now ?? new Date();
   if (getProcessEnv().VERCEL_ENV !== "production") return { ok: false, skipped: "not_production" };
+  if (opts.deadlineAt !== undefined && Date.now() > opts.deadlineAt) return { ok: false, skipped: "deadline", sent: 0 };
   const redis = getRedis();
   if (opts.manual) {
     if (!redis) return { ok: false, skipped: "limit_unavailable" };
@@ -83,7 +84,9 @@ export async function pingIndexNow(opts: { manual: boolean; now?: Date }): Promi
   try {
     const retryLock = await redis.get("seo:indexnow:retry_after");
     if (retryLock) return { ok: false, skipped: "retry_after" };
-  } catch { /* non-blocking */ }
+  } catch {
+    return { ok: false, skipped: "limit_unavailable" };
+  }
 
   const siteUrls = await collectSiteUrlsFromCache();
   if (!siteUrls) return { ok: false, skipped: "no_cache" };
@@ -109,6 +112,9 @@ export async function pingIndexNow(opts: { manual: boolean; now?: Date }): Promi
   let totalSent = 0, lastStatus: number | string = 200, allOk = true;
 
   for (let i = 0; i < urlList.length; i += CHUNK_SIZE) {
+    if (opts.deadlineAt !== undefined && Date.now() > opts.deadlineAt) {
+      return { at: now.toISOString(), manual: opts.manual, status: lastStatus, sent: totalSent, skipped: "deadline", ok: false };
+    }
     const chunk = urlList.slice(i, i + CHUNK_SIZE);
     const body = { host: new URL(SITE).host, key: INDEXNOW_KEY, keyLocation: `${SITE}/${INDEXNOW_KEY}.txt`, urlList: chunk };
     try {
@@ -118,6 +124,9 @@ export async function pingIndexNow(opts: { manual: boolean; now?: Date }): Promi
       });
       lastStatus = response.status;
       if (response.status === 200 || response.status === 202) {
+        if (opts.deadlineAt !== undefined && Date.now() > opts.deadlineAt) {
+          return { at: now.toISOString(), manual: opts.manual, status: lastStatus, sent: totalSent, skipped: "deadline", ok: false };
+        }
         const entries: Record<string, string> = {}, deletedInChunk: string[] = [];
         for (const u of chunk) {
           if (currentMap.has(u)) entries[u] = currentMap.get(u)!;
@@ -130,12 +139,18 @@ export async function pingIndexNow(opts: { manual: boolean; now?: Date }): Promi
         allOk = false;
         if (response.status === 429) {
           let retrySec = 3600;
-          const retryHeader = response.headers?.get ? response.headers.get("retry-after") : (response.headers as any)?.["retry-after"];
+          const retryHeader = response.headers.get("retry-after");
           if (retryHeader) {
             const parsed = parseInt(String(retryHeader), 10);
             if (!isNaN(parsed) && parsed > 0) retrySec = parsed;
           }
-          try { await redis.set("seo:indexnow:retry_after", "locked", { ex: retrySec }); } catch { /* non-blocking */ }
+          try {
+            await redis.set("seo:indexnow:retry_after", "locked", { ex: retrySec });
+          } catch (setErr) {
+            void import("../_core/monitoring.js")
+              .then(({ captureServerError }) => { void captureServerError(setErr, { stage: "indexNow.retry_after" }); })
+              .catch(() => { /* non-blocking */ });
+          }
         }
         break;
       }

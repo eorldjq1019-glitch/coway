@@ -76,7 +76,13 @@ describe("SEO2: IndexNow ping and status", () => {
       if (String(url).includes("api.indexnow.org")) {
         fetchCalls++;
         if (init?.body) indexNowPayloads.push(JSON.parse(init.body));
-        return { ok: fetchStatus === 200 || fetchStatus === 202, status: fetchStatus, json: async () => ({}), text: async () => "" };
+        return {
+          ok: fetchStatus === 200 || fetchStatus === 202,
+          status: fetchStatus,
+          headers: new Headers(),
+          json: async () => ({}),
+          text: async () => "",
+        };
       }
       return { ok: true, json: async () => [] };
     });

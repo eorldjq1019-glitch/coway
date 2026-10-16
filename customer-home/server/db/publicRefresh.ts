@@ -17,8 +17,13 @@ export async function loaderFor(key: string): Promise<(() => Promise<any>) | nul
   }
 }
 
-export async function refreshPublicKey(key: string, timeoutMs = 20_000): Promise<{ ok: boolean; reason?: string }> {
+export async function refreshPublicKey(
+  key: string,
+  timeoutMs = 20_000,
+  deadlineAt?: number
+): Promise<{ ok: boolean; reason?: string }> {
   try {
+    if (deadlineAt !== undefined && Date.now() > deadlineAt) return { ok: false, reason: "deadline" };
     const { isFirestoreBreakerOpen, tripFirestoreBreaker, isFirestoreOutageError } = await import("./firestoreBreaker.js");
     if (await isFirestoreBreakerOpen()) return { ok: false, reason: "breaker" };
     const loader = await loaderFor(key);
@@ -35,6 +40,9 @@ export async function refreshPublicKey(key: string, timeoutMs = 20_000): Promise
         timeoutPromise,
       ]);
       if (raceRes.timeout) return { ok: false, reason: "timeout" };
+      if (deadlineAt !== undefined && Date.now() > deadlineAt) {
+        return { ok: false, reason: "deadline" };
+      }
       const { primePublicRead } = await import("./publicReadPrime.js");
       await primePublicRead(key, raceRes.data);
       return { ok: true };
@@ -84,7 +92,8 @@ export async function refreshAllPublic(): Promise<{
   indexNow?: { status?: number | string; sent?: number; skipped?: string };
 }> {
   const startAt = Date.now(), DEADLINE_MS = 25_000;
-  const rem = () => Math.max(0, DEADLINE_MS - (Date.now() - startAt));
+  const deadlineAt = startAt + DEADLINE_MS;
+  const rem = () => Math.max(0, deadlineAt - Date.now());
   const keysResult: Record<string, { ok: boolean; reason?: string }> = {};
 
   for (const key of Object.keys(PUBLIC_KEYS)) {
@@ -95,7 +104,7 @@ export async function refreshAllPublic(): Promise<{
       let timer: NodeJS.Timeout | undefined;
       const timeoutPromise = new Promise<{ ok: false; reason: string }>((r) => { timer = setTimeout(() => r({ ok: false, reason: "deadline" }), left); });
       try {
-        keysResult[key] = await Promise.race([refreshPublicKey(key, left + 5000), timeoutPromise]);
+        keysResult[key] = await Promise.race([refreshPublicKey(key, left + 5000, deadlineAt), timeoutPromise]);
       } finally {
         if (timer) clearTimeout(timer);
       }
@@ -113,7 +122,7 @@ export async function refreshAllPublic(): Promise<{
     try {
       const runCat = async () => {
         const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
-        const res = await refreshAfterCatalogMutation();
+        const res = await refreshAfterCatalogMutation({ deadlineAt });
         return { ok: Boolean(res?.ok), reason: res?.reason };
       };
       const catRes = await Promise.race([runCat(), timeoutPromise]);
@@ -155,7 +164,7 @@ export async function refreshAllPublic(): Promise<{
     });
     try {
       const runIndex = async () => {
-        const ping = await (await import("../seo/indexNow.js")).pingIndexNow({ manual: false });
+        const ping = await (await import("../seo/indexNow.js")).pingIndexNow({ manual: false, deadlineAt });
         return { status: ping.status, sent: ping.sent, skipped: ping.skipped };
       };
       indexNowResult = await Promise.race([runIndex(), timeoutPromise]);

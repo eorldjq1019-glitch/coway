@@ -15,7 +15,10 @@ function reportError(err: unknown, ctx: Record<string, unknown>): void {
   }
 }
 
-export async function refreshAfterCatalogMutation(): Promise<{ ok: boolean; reason?: string }> {
+export async function refreshAfterCatalogMutation(opts?: { deadlineAt?: number }): Promise<{ ok: boolean; reason?: string }> {
+  if (opts?.deadlineAt !== undefined && Date.now() > opts.deadlineAt) {
+    return { ok: false, reason: "deadline" };
+  }
   if (await isFirestoreBreakerOpen()) {
     return { ok: false, reason: "breaker" };
   }
@@ -28,14 +31,27 @@ export async function refreshAfterCatalogMutation(): Promise<{ ok: boolean; reas
 
   let freshList: CatalogProductWithVersion[] | null = null;
   let timer: NodeJS.Timeout | undefined;
-  const timeoutMs = ENV?.isTestEnv ? 2000 : 20_000;
-  const timeoutPromise = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("FIRESTORE_TIMEOUT")), timeoutMs);
+  let timeoutMs = ENV?.isTestEnv ? 2000 : 20_000;
+  if (opts?.deadlineAt !== undefined) {
+    const left = opts.deadlineAt - Date.now();
+    if (left <= 0) return { ok: false, reason: "deadline" };
+    timeoutMs = Math.min(timeoutMs, left);
+  }
+  const timeoutPromise = new Promise<{ timeout: true }>((resolve) => {
+    timer = setTimeout(() => resolve({ timeout: true }), timeoutMs);
   });
 
   try {
     const { loadCatalogFromFirestore } = await import("./catalog.js");
-    freshList = await Promise.race([loadCatalogFromFirestore(), timeoutPromise]);
+    const raceRes = await Promise.race([
+      loadCatalogFromFirestore().then((data) => ({ timeout: false as const, data })),
+      timeoutPromise,
+    ]);
+    if (raceRes.timeout) {
+      reportError(new Error("FIRESTORE_TIMEOUT"), { stage: "refreshAfterCatalogMutation.timeout" });
+      return { ok: false, reason: "FIRESTORE_TIMEOUT" };
+    }
+    freshList = raceRes.data;
   } catch (err: any) {
     if (isFirestoreOutageError(err)) {
       await tripFirestoreBreaker(err instanceof Error ? err.message : String(err));
@@ -48,6 +64,10 @@ export async function refreshAfterCatalogMutation(): Promise<{ ok: boolean; reas
 
   if (!freshList || !Array.isArray(freshList)) {
     return { ok: false, reason: "no_catalog_data" };
+  }
+
+  if (opts?.deadlineAt !== undefined && Date.now() > opts.deadlineAt) {
+    return { ok: false, reason: "deadline" };
   }
 
   try {
