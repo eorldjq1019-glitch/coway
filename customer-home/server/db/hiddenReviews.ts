@@ -9,49 +9,58 @@ const SNAPSHOT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 let redisClient: Redis | null = null;
 let supabaseMemoryIds: Set<string> | null = null;
 let supabaseMemoryTimestamp = 0;
+let serverMemoryIds = new Set<string>();
+let serverMemoryTimestamp = 0;
+const SERVER_MEMORY_TTL_MS = 60 * 1000; // 60 seconds
 
 function getRedis(): Redis | null {
-  const url = ENV?.upstashRedisRestUrl;
-  const token = ENV?.upstashRedisRestToken;
-  if (!url || !token) return null;
-  if (!redisClient) {
-    redisClient = new Redis({ url, token });
-  }
-  return redisClient;
+  if (!ENV?.upstashRedisRestUrl || !ENV?.upstashRedisRestToken) return null;
+  return (redisClient ??= new Redis({ url: ENV.upstashRedisRestUrl, token: ENV.upstashRedisRestToken }));
 }
 
 export function _resetHiddenReviewsForTests(): void {
   redisClient = null;
   supabaseMemoryIds = null;
   supabaseMemoryTimestamp = 0;
+  serverMemoryIds = new Set();
+  serverMemoryTimestamp = 0;
 }
 
-async function getSupabaseHiddenIds(): Promise<Set<string>> {
+async function getSupabaseHiddenIds(fresh = false): Promise<Set<string> | null> {
   const now = Date.now();
-  if (supabaseMemoryIds !== null && now - supabaseMemoryTimestamp <= MEMORY_TTL_MS) {
+  if (!fresh && supabaseMemoryIds !== null && now - supabaseMemoryTimestamp <= MEMORY_TTL_MS) {
     return new Set(supabaseMemoryIds);
   }
+  let timer: NodeJS.Timeout | undefined;
+  const timeoutPromise = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), 3000);
+  });
   try {
     const { pullSnapshot } = await import("./supabaseSnapshots.js");
-    const snap = await pullSnapshot<string[]>(SNAPSHOT_KEY, { maxAgeMs: SNAPSHOT_MAX_AGE_MS });
+    const snap = await Promise.race([
+      pullSnapshot<string[]>(SNAPSHOT_KEY, { maxAgeMs: SNAPSHOT_MAX_AGE_MS }),
+      timeoutPromise,
+    ]);
     if (Array.isArray(snap)) {
       const ids = snap.filter((x): x is string => typeof x === "string");
       supabaseMemoryIds = new Set(ids);
       supabaseMemoryTimestamp = now;
-      return new Set(supabaseMemoryIds);
+      return new Set(ids);
     }
   } catch {
     // Supabase pull failed
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  return supabaseMemoryIds ? new Set(supabaseMemoryIds) : new Set<string>();
+  return fresh ? null : (supabaseMemoryIds ? new Set(supabaseMemoryIds) : new Set<string>());
 }
 
 async function reportError(err: unknown, id: string): Promise<void> {
   try {
     const { captureServerError } = await import("../_core/monitoring.js");
     await captureServerError(err, { stage: "hiddenReviews", id });
-  } catch {
-    // non-blocking
+  } catch (_e) {
+    void _e;
   }
 }
 
@@ -72,9 +81,7 @@ async function pushSnapshotWithTimeout(members: string[], opts?: { throwOnError?
 export async function hideReviewEverywhere(id: string): Promise<{ redis: boolean; supabase: boolean }> {
   const redis = getRedis();
   if (!redis) {
-    if (ENV?.isProduction || !ENV?.isTestEnv) {
-      throw new Error("REDIS_NOT_CONFIGURED");
-    }
+    if (ENV?.isProduction || !ENV?.isTestEnv) throw new Error("REDIS_NOT_CONFIGURED");
     return { redis: true, supabase: true };
   }
   try {
@@ -84,7 +91,7 @@ export async function hideReviewEverywhere(id: string): Promise<{ redis: boolean
     throw err;
   }
 
-  const supaSet = await getSupabaseHiddenIds();
+  const supaSet = (await getSupabaseHiddenIds()) ?? new Set<string>();
   supaSet.add(id);
   const members = Array.from(supaSet);
 
@@ -93,6 +100,8 @@ export async function hideReviewEverywhere(id: string): Promise<{ redis: boolean
     await pushSnapshotWithTimeout(members);
     supabaseMemoryIds = new Set(members);
     supabaseMemoryTimestamp = Date.now();
+    serverMemoryIds.add(id);
+    serverMemoryTimestamp = Date.now();
     supabaseOk = true;
   } catch (err) {
     await reportError(err, id);
@@ -104,9 +113,7 @@ export async function hideReviewEverywhere(id: string): Promise<{ redis: boolean
 export async function unhideReview(id: string): Promise<{ redis: boolean; supabase: boolean }> {
   const redis = getRedis();
   if (!redis) {
-    if (ENV?.isProduction || !ENV?.isTestEnv) {
-      throw new Error("REDIS_NOT_CONFIGURED");
-    }
+    if (ENV?.isProduction || !ENV?.isTestEnv) throw new Error("REDIS_NOT_CONFIGURED");
     return { redis: true, supabase: true };
   }
   try {
@@ -116,7 +123,7 @@ export async function unhideReview(id: string): Promise<{ redis: boolean; supaba
     throw err;
   }
 
-  const supaSet = await getSupabaseHiddenIds();
+  const supaSet = (await getSupabaseHiddenIds()) ?? new Set<string>();
   supaSet.delete(id);
   const members = Array.from(supaSet);
 
@@ -124,6 +131,8 @@ export async function unhideReview(id: string): Promise<{ redis: boolean; supaba
     await pushSnapshotWithTimeout(members, { throwOnError: true });
     supabaseMemoryIds = new Set(members);
     supabaseMemoryTimestamp = Date.now();
+    serverMemoryIds.delete(id);
+    serverMemoryTimestamp = Date.now();
   } catch (err) {
     await reportError(err, id);
     throw err;
@@ -133,8 +142,12 @@ export async function unhideReview(id: string): Promise<{ redis: boolean; supaba
 }
 
 export async function getHiddenReviewIds(): Promise<Set<string>> {
-  const result = new Set<string>();
+  const now = Date.now();
   const redis = getRedis();
+  let redisSuccess = false;
+  let redisError: unknown = null;
+  const result = new Set<string>();
+
   if (redis) {
     try {
       const raw = await redis.smembers<string[]>(REDIS_SET_KEY);
@@ -143,15 +156,43 @@ export async function getHiddenReviewIds(): Promise<Set<string>> {
           if (typeof id === "string") result.add(id);
         }
       }
-    } catch {
-      // Redis failed, fall through to Supabase
+      redisSuccess = true;
+    } catch (err) {
+      redisError = err;
+      redisSuccess = false;
     }
   }
 
-  const supa = await getSupabaseHiddenIds();
-  supa.forEach((id) => {
-    result.add(id);
-  });
+  if (redisSuccess) {
+    const supa = (await getSupabaseHiddenIds()) ?? new Set<string>();
+    supa.forEach((id) => result.add(id));
+    serverMemoryIds = new Set(result);
+    serverMemoryTimestamp = now;
+    return result;
+  }
 
-  return result;
+  const supaFresh = await getSupabaseHiddenIds(true);
+  const validMem =
+    now - serverMemoryTimestamp <= SERVER_MEMORY_TTL_MS
+      ? new Set(serverMemoryIds)
+      : new Set<string>();
+
+  if (supaFresh !== null) {
+    supaFresh.forEach((id) => result.add(id));
+    validMem.forEach((id) => result.add(id));
+    serverMemoryIds = new Set(result);
+    serverMemoryTimestamp = now;
+    return result;
+  }
+
+  try {
+    const { captureServerError } = await import("../_core/monitoring.js");
+    void captureServerError(redisError || new Error("REDIS_AND_SUPABASE_FAILED"), {
+      stage: "hiddenReviews.getHiddenReviewIds",
+    });
+  } catch {
+    // non-blocking
+  }
+
+  return validMem;
 }

@@ -12,13 +12,13 @@ import {
   deletePublicReadFallback,
   _resetPublicReadFallbackForTests,
 } from "./publicReadFallback.js";
+import { withLoadLock, checkSupabaseSnapshot, _resetLoadLockForTests } from "./loadLock.js";
 import {
   primeLocalAndRedis,
   primePublicRead,
   registerPrimeMemoryBridge,
   _resetPublicReadPrimeForTests,
   registerActiveLoader,
-  pullSnapshotWithTimeout,
   purgeRedisPublicCache,
 } from "./publicReadPrime.js";
 
@@ -55,6 +55,7 @@ export function _resetMemoryPublicReadCache(): void {
   redisClient = null;
   _resetPublicReadFallbackForTests();
   _resetPublicReadPrimeForTests();
+  _resetLoadLockForTests();
   registerPrimeMemoryBridge({
     setCache: (key, data, ttlMs) => memoryCache.set(key, { data, timestamp: Date.now(), ttlMs }),
     setStale: (key, data) => memoryStale.set(key, { data, timestamp: Date.now() }),
@@ -96,20 +97,21 @@ export async function cachedPublicRead<T>(
     }
   }
 
-  // 3. Supabase snapshot (12h) check with 3s timeout
-  try {
-    const snap = await pullSnapshotWithTimeout<T>(key, 12 * 60 * 60 * 1000, 3000);
-    if (snap !== null && snap !== undefined) {
-      await primeLocalAndRedis(key, snap, { memoryMs });
-      return snap;
-    }
-  } catch {
-    // non-blocking
+  // 3. Supabase snapshot check with 3s timeout
+  const supa = await checkSupabaseSnapshot<T>(key);
+  if (supa.fresh !== undefined) {
+    await primeLocalAndRedis(key, supa.fresh, { memoryMs });
+    return supa.fresh;
   }
+  const skipSupabase = supa.skipSupabase;
+  const staleSnapshot = supa.stale ?? null;
 
   // 4. In-flight deduping loader
   let promise = inFlight.get(key);
   if (!promise) {
+    const doFallback = () =>
+      resolvePublicReadFallback<T>(key, memoryStale, { skipSupabase, fallbackData: staleSnapshot });
+
     promise = (async () => {
       try {
         const breakerOpen = await isFirestoreBreakerOpen();
@@ -117,23 +119,33 @@ export async function cachedPublicRead<T>(
         if (breakerOpen) {
           probeAcquired = await tryAcquireBreakerProbe();
           if (!probeAcquired) {
-            const fallback = await resolvePublicReadFallback<T>(key, memoryStale);
+            const fallback = await doFallback();
             if (fallback !== null && fallback !== undefined) return fallback;
             throw new Error("FIRESTORE_BREAKER_OPEN");
           }
         }
 
         try {
-          const fresh = await loader();
-          if (breakerOpen && probeAcquired) await closeFirestoreBreaker();
-          await primePublicRead(key, fresh, { memoryMs });
+          const fresh = await withLoadLock(
+            key,
+            async () => {
+              const freshData = await loader();
+              if (breakerOpen && probeAcquired) await closeFirestoreBreaker();
+              await primePublicRead(key, freshData, { memoryMs });
+              return freshData;
+            },
+            doFallback
+          );
+          const now = Date.now();
+          memoryCache.set(key, { data: fresh, timestamp: now, ttlMs: memoryMs });
+          memoryStale.set(key, { data: fresh, timestamp: now });
           return fresh;
         } catch (loaderErr) {
           if (isFirestoreOutageError(loaderErr)) {
             const msg = loaderErr instanceof Error ? loaderErr.message : String(loaderErr);
             await tripFirestoreBreaker(msg);
           }
-          const fallback = await resolvePublicReadFallback<T>(key, memoryStale);
+          const fallback = await doFallback();
           if (fallback !== null && fallback !== undefined) return fallback;
           throw loaderErr;
         }

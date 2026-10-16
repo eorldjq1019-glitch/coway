@@ -8,9 +8,27 @@ export function registerCronPublicRoutes(app: Express): void {
     if (!verifyCronAuth(req, res)) return;
     try {
       const result = await refreshAllPublic();
-      const allKeysOk = Object.values(result.keys).every((k) => k.ok);
+      const keyList = Object.values(result.keys);
+      const allKeysOk = keyList.every((k) => k.ok);
       const ok = allKeysOk && result.catalog;
-      res.json({ ok, ...result });
+
+      if (ok) {
+        res.status(200).json({ ok: true, ...result });
+        return;
+      }
+
+      const failedKeys = keyList.filter((k) => !k.ok);
+      const isBreakerOnly =
+        failedKeys.length > 0 &&
+        failedKeys.every((k) => k.reason === "breaker") &&
+        result.catalog;
+
+      if (isBreakerOnly) {
+        res.status(200).json({ ok: false, degraded: true, ...result });
+        return;
+      }
+
+      res.status(500).json({ ok: false, ...result });
     } catch (e) {
       await captureServerError(e, { stage: "cron.refresh-public" });
       res.status(500).json({ ok: false, error: "INTERNAL_ERROR" });

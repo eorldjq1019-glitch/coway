@@ -18,9 +18,15 @@ export function _resetPublicReadFallbackForTests(): void {
   redisClient = null;
 }
 
+export interface ResolveFallbackOptions<T> {
+  skipSupabase?: boolean;
+  fallbackData?: T | null;
+}
+
 export async function resolvePublicReadFallback<T>(
   key: string,
-  memoryStale: Map<string, any>
+  memoryStale: Map<string, any>,
+  opts?: ResolveFallbackOptions<T>
 ): Promise<T | null> {
   const now = Date.now();
 
@@ -61,15 +67,23 @@ export async function resolvePublicReadFallback<T>(
   }
 
   // 3) Supabase snapshot fallback
-  try {
-    const snap = await pullSnapshot<T>(key);
-    if (snap !== null && snap !== undefined) {
-      memoryStale.set(key, { data: snap, timestamp: now });
-      console.warn("[publicReadCache] supabase snapshot", key);
-      return snap;
+  if (opts?.fallbackData !== undefined && opts?.fallbackData !== null) {
+    memoryStale.set(key, { data: opts.fallbackData, timestamp: now });
+    console.warn("[publicReadCache] supabase snapshot", key);
+    return opts.fallbackData;
+  }
+
+  if (!opts?.skipSupabase) {
+    try {
+      const snap = await pullSnapshot<T>(key);
+      if (snap !== null && snap !== undefined) {
+        memoryStale.set(key, { data: snap, timestamp: now });
+        console.warn("[publicReadCache] supabase snapshot", key);
+        return snap;
+      }
+    } catch {
+      // Supabase snapshot error swallowed
     }
-  } catch {
-    // Supabase snapshot error swallowed
   }
 
   return null;
