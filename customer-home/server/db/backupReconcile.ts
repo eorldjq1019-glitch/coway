@@ -39,11 +39,10 @@ export async function reconcileConsultationMirror(options: { days?: number; max?
   try {
     const url = `${(ENV.supabaseUrl || "").replace(/\/+$/, "")}/rest/v1/public_snapshots?key=eq.reconcile:cursor&select=payload`;
     const res = await fetch(url, { headers: { apikey: ENV.supabaseServiceRoleKey || "", Authorization: `Bearer ${ENV.supabaseServiceRoleKey || ""}` } }).catch(() => null);
-    if (res && res.ok) {
+    if (res?.ok) {
       const rows = await res.json().catch(() => []);
       if (Array.isArray(rows) && rows[0]?.payload?.id) cursor = rows[0].payload;
-    }
-    if (!cursor) {
+    } else if (!res) {
       const { data } = await sb.from("public_snapshots").select("payload").catch(() => ({ data: null }));
       const row = Array.isArray(data) ? data.find((r: any) => r.key === "reconcile:cursor") : null;
       if (row?.payload?.id) cursor = row.payload;

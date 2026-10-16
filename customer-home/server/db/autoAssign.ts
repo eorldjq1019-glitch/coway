@@ -111,7 +111,7 @@ export async function createConsultationAtomic(input: any): Promise<{
     return { id: consultationId, isDuplicate: false, portalToken, portalExpiresAt, confirmationToken };
   });
   if (!result.isDuplicate) {
-    try { await (await import("./leadVault.js")).saveVaultForConsultation(result.id); } catch { /* import 실패 포함 — 10분 채우기가 맡는다 */ }
+    try { await (await import("./leadVault.js")).saveVaultInline(result.id); } catch { /* import 실패 포함 — 10분 채우기가 맡는다 */ }
   }
   return result;
 }

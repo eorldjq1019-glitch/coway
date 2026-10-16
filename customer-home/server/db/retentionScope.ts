@@ -177,7 +177,7 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
   } catch { counts.errors.push("operatorNotifications"); }
 
   try {
-    const failed = await (await import("./leadVault.js")).purgeLeadBackupCopies(cId);
+    const failed = await (await import("./leadVaultPurge.js")).purgeLeadBackupCopies(cId);
     for (const name of failed) counts.errors.push("backup:" + name);
   } catch { counts.errors.push("backup:import"); }
 
