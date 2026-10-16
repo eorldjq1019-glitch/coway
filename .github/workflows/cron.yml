@@ -23,6 +23,9 @@ jobs:
   cron:
     name: Execute Scheduled Cron
     runs-on: ubuntu-latest
+    concurrency:
+      group: coway-cron-backend
+      cancel-in-progress: false
     steps:
       - name: Trigger Nightly Batch Cron
         if: github.event_name == 'schedule' && github.event.schedule == '30 18 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'nightly')

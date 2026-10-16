@@ -73,3 +73,21 @@ CREATE TABLE IF NOT EXISTS public.public_snapshots (
 );
 
 ALTER TABLE public.public_snapshots ENABLE ROW LEVEL SECURITY;
+
+-- 5. SUP4B 추가 (failover_leads 재처리 견고화 열 및 status 제약 갱신)
+ALTER TABLE public.failover_leads
+  ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS next_attempt_at TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS lease_until TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS last_error_code TEXT,
+  ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+
+-- status CHECK 제약 갱신 ('pending', 'processing', 'replayed', 'failed')
+DO $$
+BEGIN
+  ALTER TABLE public.failover_leads DROP CONSTRAINT IF EXISTS failover_leads_status_check;
+  ALTER TABLE public.failover_leads ADD CONSTRAINT failover_leads_status_check CHECK (status IN ('pending', 'processing', 'replayed', 'failed'));
+EXCEPTION
+  WHEN OTHERS THEN NULL;
+END $$;
+
