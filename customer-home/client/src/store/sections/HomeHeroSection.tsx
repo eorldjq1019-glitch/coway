@@ -132,7 +132,7 @@ export function HomeHeroSection() {
             <button type="button" onClick={() => { handleUserInteraction(); handleNext(); }} className="w-7 h-7 relative before:absolute before:-inset-2 before:content-[''] flex items-center justify-center hover:text-primary" aria-label={HOME_TOP_TEXT.nextBanner}>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
-            <button type="button" onClick={togglePlay} className="w-7 h-7 relative before:absolute before:-inset-2 before:content-[''] flex items-center justify-center hover:text-primary border-l border-white/20" aria-label={isPlaying ? HOME_TOP_TEXT.pauseAutoplay : HOME_TOP_TEXT.playAutoplay}>
+            <button type="button" onClick={togglePlay} className="w-7 h-7 relative before:absolute before:-inset-2 before:content-[''] flex items-center justify-center hover:text-primary border-l border-white/20 ml-4" aria-label={isPlaying ? HOME_TOP_TEXT.pauseAutoplay : HOME_TOP_TEXT.playAutoplay}>
               {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             </button>
           </div>

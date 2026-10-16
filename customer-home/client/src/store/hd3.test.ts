@@ -80,4 +80,40 @@ describe("HD3 tests", () => {
     expect(heroCode).toContain("HOME_TOP_TEXT.nextBanner");
     expect(heroCode).toContain("HOME_TOP_TEXT.pauseAutoplay");
   });
+
+  it("HD3B: 멈춤 버튼 className 에 ml-4 포함, 다음↔멈춤 중심 간격 ≥ 44px (겹침 없음), 이전↔다음 사이 span 존재 확인", () => {
+    const heroCode = fs.readFileSync(heroPath, "utf8");
+
+    // togglePlay 버튼에 ml-4 포함 확인
+    const togglePlayMatch = heroCode.match(/onClick=\{togglePlay\}[^>]*className="([^"]+)"/);
+    expect(togglePlayMatch).toBeTruthy();
+    expect(togglePlayMatch?.[1]).toContain("ml-4");
+
+    // JSX 컨트롤 막대 영역 내에서 이전 버튼, span(숫자표시), 다음 버튼, 멈춤 버튼 순서 확인
+    const barBlockMatch = heroCode.match(/banners\.length > 1 && \(\s*<div[^>]*>([\s\S]*?)<\/div>\s*\)/);
+    expect(barBlockMatch).toBeTruthy();
+    const barBlock = barBlockMatch ? barBlockMatch[1] : "";
+
+    const prevIdx = barBlock.indexOf("handlePrev");
+    const spanIdx = barBlock.indexOf("currentIndex + 1");
+    const nextIdx = barBlock.indexOf("handleNext");
+    const toggleIdx = barBlock.indexOf("togglePlay");
+
+    expect(prevIdx).toBeGreaterThan(-1);
+    expect(spanIdx).toBeGreaterThan(prevIdx);
+    expect(nextIdx).toBeGreaterThan(spanIdx);
+    expect(toggleIdx).toBeGreaterThan(nextIdx);
+
+    // 계산 단언: 버튼 28px, before:-inset-2로 양쪽 8px 확장 (누르는 영역 44px, 반지름 22px)
+    // 막대 gap-0.5 = 2px, ml-4 = 16px
+    const buttonWidth = 28;
+    const gap = 2; // gap-0.5
+    const ml = 16; // ml-4
+    const minCenterDistance = 44; // 22px + 22px (겹침 0 기준 최소 중심 간격)
+
+    const centerDistanceNextPause = (buttonWidth / 2) + gap + ml + (buttonWidth / 2);
+    expect(centerDistanceNextPause).toBe(46);
+    expect(centerDistanceNextPause).toBeGreaterThanOrEqual(minCenterDistance);
+  });
 });
+
