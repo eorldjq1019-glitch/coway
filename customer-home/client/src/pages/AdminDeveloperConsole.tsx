@@ -8,6 +8,7 @@ import { AdminSmsIntegrationPanel } from "@/components/admin/AdminSmsIntegration
 import { AdminAligoPanel } from "@/components/admin/AdminAligoPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import { AdminHomeVideoPanel } from "@/components/admin/AdminHomeVideoPanel";
+import { AdminSeoPanel } from "@/components/admin/AdminSeoPanel";
 import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import "./AdminDeveloperConsole.css";
@@ -83,6 +84,7 @@ export default function AdminDeveloperConsole() {
         <AdminAligoPanel />
         <AdminLlmUsagePanel />
         <AdminHomeVideoPanel />
+        <AdminSeoPanel />
 
         <div className="dev-grid-header">
           <div>

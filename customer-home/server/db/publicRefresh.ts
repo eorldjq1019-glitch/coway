@@ -122,6 +122,7 @@ export async function refreshAllPublic(): Promise<{
   catalogReason?: string;
   degraded?: boolean;
   hidden?: boolean;
+  indexNow?: { status?: number | string; sent?: number; skipped?: string };
 }> {
   const startAt = Date.now();
   const ALL_TIMEOUT_MS = 90_000;
@@ -159,6 +160,15 @@ export async function refreshAllPublic(): Promise<{
     }
   }
 
+  let indexNowResult: { status?: number | string; sent?: number; skipped?: string } | undefined;
+  try {
+    const { pingIndexNow } = await import("../seo/indexNow.js");
+    const ping = await pingIndexNow({ manual: false });
+    indexNowResult = { status: ping.status, sent: ping.sent, skipped: ping.skipped };
+  } catch {
+    indexNowResult = { status: "error", sent: 0 };
+  }
+
   const isCatalogBreaker = catalogReason === "breaker";
   return {
     keys: keysResult,
@@ -166,5 +176,6 @@ export async function refreshAllPublic(): Promise<{
     ...(catalogReason ? { catalogReason } : {}),
     ...(isCatalogBreaker ? { degraded: true } : {}),
     hidden: hiddenOk,
+    indexNow: indexNowResult,
   };
 }
