@@ -5,6 +5,11 @@ import {
   _resetMemoryPublicReadCache,
 } from "./db/publicReadCache.js";
 import { createPromotionRule, updatePromotionRule } from "./db/business.rules.js";
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(),
+  },
+}));
 import { firestore } from "./_core/firestore.js";
 import { ENV } from "./_core/env.js";
 

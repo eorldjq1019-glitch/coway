@@ -119,7 +119,11 @@ describe("SettlementBoard Confirm Flow", () => {
     const okBtn = screen.getByTestId("confirm-action-ok");
     fireEvent.click(okBtn);
     expect(mockCloseMutate).toHaveBeenCalledTimes(1);
-    expect(mockCloseMutate).toHaveBeenCalledWith({ yearMonth: "2026-08" });
+    expect(mockCloseMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ yearMonth: "2026-08" })
+    );
+    expect(typeof mockCloseMutate.mock.calls[0]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockCloseMutate.mock.calls[0]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
   });
 
   it("(b) 줄별 확정 동일(partnerId 전달 단언)", () => {
@@ -138,7 +142,11 @@ describe("SettlementBoard Confirm Flow", () => {
     const okBtn = screen.getByTestId("confirm-action-ok");
     fireEvent.click(okBtn);
     expect(mockConfirmMutate).toHaveBeenCalledTimes(1);
-    expect(mockConfirmMutate).toHaveBeenCalledWith({ yearMonth: "2026-08", partnerId: "p1" });
+    expect(mockConfirmMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ yearMonth: "2026-08", partnerId: "p1" })
+    );
+    expect(typeof mockConfirmMutate.mock.calls[0]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutate.mock.calls[0]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
   });
 
   it("(c) 지급 완료 동일", () => {
@@ -157,7 +165,11 @@ describe("SettlementBoard Confirm Flow", () => {
     const okBtn = screen.getByTestId("confirm-action-ok");
     fireEvent.click(okBtn);
     expect(mockMarkPaidMutate).toHaveBeenCalledTimes(1);
-    expect(mockMarkPaidMutate).toHaveBeenCalledWith({ yearMonth: "2026-08" });
+    expect(mockMarkPaidMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ yearMonth: "2026-08" })
+    );
+    expect(typeof mockMarkPaidMutate.mock.calls[0]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockMarkPaidMutate.mock.calls[0]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
   });
 
   it("(d) 전체 확정: 미확정 2명·미매핑 0명 → 파트너별 mutateAsync 2회 후 { yearMonth }(partnerId 없음) 1회", async () => {
@@ -176,9 +188,15 @@ describe("SettlementBoard Confirm Flow", () => {
     await waitFor(() => {
       expect(mockConfirmMutateAsync).toHaveBeenCalledTimes(3);
     });
-    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(1, { yearMonth: "2026-08", partnerId: "p1" });
-    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(2, { yearMonth: "2026-08", partnerId: "p2" });
-    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(3, { yearMonth: "2026-08" });
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(1, expect.objectContaining({ yearMonth: "2026-08", partnerId: "p1" }));
+    expect(typeof mockConfirmMutateAsync.mock.calls[0]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutateAsync.mock.calls[0]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(2, expect.objectContaining({ yearMonth: "2026-08", partnerId: "p2" }));
+    expect(typeof mockConfirmMutateAsync.mock.calls[1]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutateAsync.mock.calls[1]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(3, expect.objectContaining({ yearMonth: "2026-08" }));
+    expect(typeof mockConfirmMutateAsync.mock.calls[2]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutateAsync.mock.calls[2]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
   });
 
   it("(e) 미매핑이어도 전체 확정 진행(본사 실적은 참고용) → 파트너별 2회 + 월 1회", async () => {
@@ -197,8 +215,14 @@ describe("SettlementBoard Confirm Flow", () => {
     await waitFor(() => {
       expect(mockConfirmMutateAsync).toHaveBeenCalledTimes(3);
     });
-    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(1, { yearMonth: "2026-08", partnerId: "p1" });
-    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(2, { yearMonth: "2026-08", partnerId: "p2" });
-    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(3, { yearMonth: "2026-08" });
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(1, expect.objectContaining({ yearMonth: "2026-08", partnerId: "p1" }));
+    expect(typeof mockConfirmMutateAsync.mock.calls[0]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutateAsync.mock.calls[0]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(2, expect.objectContaining({ yearMonth: "2026-08", partnerId: "p2" }));
+    expect(typeof mockConfirmMutateAsync.mock.calls[1]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutateAsync.mock.calls[1]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
+    expect(mockConfirmMutateAsync).toHaveBeenNthCalledWith(3, expect.objectContaining({ yearMonth: "2026-08" }));
+    expect(typeof mockConfirmMutateAsync.mock.calls[2]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutateAsync.mock.calls[2]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
   });
 });

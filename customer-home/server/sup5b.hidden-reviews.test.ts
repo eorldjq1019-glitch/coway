@@ -8,6 +8,11 @@ import {
 import { listPublicReviews, deleteReview } from "./db/storeReviews.js";
 import { moderateReview } from "./db/storeReviewSubmit.js";
 import { _resetMemoryPublicReadCache, cachedPublicRead } from "./db/publicReadCache.js";
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(),
+  },
+}));
 import { firestore } from "./_core/firestore.js";
 import { ENV } from "./_core/env.js";
 
