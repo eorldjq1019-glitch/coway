@@ -91,4 +91,18 @@ export const STORE_SITE_TEXT = {
   actionFailed: "작업 처리에 실패했습니다.",
   confirmOk: "확인",
   cancelBtn: "취소",
+
+  // 홈 유튜브 영상 관리 패널
+  homeVideoTitle: "홈 유튜브 영상",
+  homeVideoCurrentUrl: "현재 설정된 주소",
+  homeVideoCurrentNone: "설정 없음 (기본 영상 재생)",
+  homeVideoInputLabel: "유튜브 주소 입력",
+  homeVideoPlaceholder: "https://www.youtube.com/watch?v=EXvOqdNpL7o",
+  homeVideoSaveBtn: "저장",
+  homeVideoResetBtn: "기본값으로",
+  homeVideoPreview: "영상 미리보기",
+  homeVideoInvalidFormat: "유효한 유튜브 주소를 입력해주세요.",
+  homeVideoResetSuccess: "기본 영상 주소로 초기화되었습니다.",
 };
+
+export const STORE_SITE_ADMIN_TEXTS = STORE_SITE_TEXT;

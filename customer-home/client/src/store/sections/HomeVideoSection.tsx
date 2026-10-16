@@ -3,22 +3,32 @@ import { Play } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { bannersByKind } from "../storePageLogic";
 import { STORE_TEXT } from "../storeTexts";
-
-function extractYouTubeId(url?: string | null): string | null {
-  if (!url) return null;
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
-  return match ? match[1] : null;
-}
+import {
+  extractYouTubeId,
+  resolveHomeVideoUrl,
+} from "@shared/homeVideo";
 
 export function HomeVideoSection() {
-  const { data: allBanners, isLoading } = trpc.store.banners.useQuery();
+  const { data: allBanners } = trpc.store.banners.useQuery();
+  const { data: publicConfigs } = trpc.systemConfigs.public.useQuery(undefined, {
+    staleTime: 300000,
+  });
+
   const videos = bannersByKind(allBanners || [], "video");
+  const banner = videos[0] as
+    | { title?: string; subtitle?: string; imageUrl?: string; videoUrl?: string }
+    | undefined;
+
+  const videoUrl = resolveHomeVideoUrl(publicConfigs, videos);
+  const ytId = extractYouTubeId(videoUrl);
 
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
-  if (isLoading || videos.length === 0) return null;
-  const current = videos[0];
-  const ytId = extractYouTubeId(current.videoUrl);
+  const title = banner?.title || STORE_TEXT.videoSectionTitle;
+  const subtitle = banner?.subtitle;
+  const thumbnailUrl =
+    banner?.imageUrl ||
+    (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : "");
 
   return (
     <section className="mb-12">
@@ -31,7 +41,7 @@ export function HomeVideoSection() {
           {activeVideoId && ytId ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1`}
-              title={current.title}
+              title={title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="w-full h-full border-0"
@@ -39,15 +49,19 @@ export function HomeVideoSection() {
           ) : (
             <button
               type="button"
-              onClick={() => setActiveVideoId(ytId)}
+              onClick={() => ytId && setActiveVideoId(ytId)}
               className="relative w-full h-full block group cursor-pointer"
-              aria-label={current.title}
+              aria-label={title}
             >
-              <img
-                src={current.imageUrl}
-                alt={current.title}
-                className="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
-              />
+              {thumbnailUrl ? (
+                <img
+                  src={thumbnailUrl}
+                  alt={title}
+                  className="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
+                />
+              ) : (
+                <div className="w-full h-full bg-muted flex items-center justify-center" />
+              )}
               <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
                 <div className="w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
                   <Play className="w-7 h-7 fill-current ml-0.5" />
@@ -57,14 +71,14 @@ export function HomeVideoSection() {
           )}
         </div>
 
-        {current.title && (
+        {title && (
           <div className="p-4 md:p-6">
             <h3 className="text-base md:text-lg font-bold text-foreground mb-1">
-              {current.title}
+              {title}
             </h3>
-            {current.subtitle && (
+            {subtitle && (
               <p className="text-xs md:text-sm text-muted-foreground">
-                {current.subtitle}
+                {subtitle}
               </p>
             )}
           </div>

@@ -26,6 +26,7 @@ const PUBLIC_CONFIG_KEYS = new Set([
   "bundle_discount",
   "affiliate_card",
   "business_info",
+  "home_video",
 ]);
 
 const AGENT_SAFE_CONFIG_KEYS = new Set(["salesCopy"]);
