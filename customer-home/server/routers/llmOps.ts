@@ -12,9 +12,8 @@ function extractRawKey(val: unknown): string {
   if (typeof val === "string") return val.trim();
   if (typeof val === "object" && !Array.isArray(val)) {
     const record = val as Record<string, unknown>;
-    if (typeof record.key === "string" && record.key.trim() !== "") return record.key.trim();
-    if (typeof record.apiKey === "string" && record.apiKey.trim() !== "") return record.apiKey.trim();
-    if (typeof record.secretKey === "string" && record.secretKey.trim() !== "") return record.secretKey.trim();
+    const k = record.key ?? record.apiKey ?? record.secretKey;
+    if (typeof k === "string" && k.trim() !== "") return k.trim();
   }
   return "";
 }
@@ -92,15 +91,22 @@ export const llmOpsRouter = router({
         return { ok: false, message: "API 키가 설정되지 않았습니다", errorCategory: "키 없음" as LlmErrorCategory, results: {} as Record<string, { name?: string; spec1?: string; spec2?: string }>, failedLangs: allowedLangs };
       }
 
+      const sendCached = async (c: { results: Record<string, { name?: string; spec1?: string; spec2?: string }>; failedLangs: string[] }) => {
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate.cached", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, cached: true } });
+        return { ok: true, message: c.failedLangs.length > 0 ? `일부 언어 번역 실패: ${c.failedLangs.join(", ")}` : "번역 성공", results: c.results, failedLangs: c.failedLangs };
+      };
+
       const hash = computeTranslateHash(input.name, input.spec1, input.spec2, allowedLangs);
       const cached = await getTranslateCache(hash);
-      if (cached) {
-        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate.cached", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, cached: true } });
-        return { ok: true, message: cached.failedLangs.length > 0 ? `일부 언어 번역 실패: ${cached.failedLangs.join(", ")}` : "번역 성공", results: cached.results, failedLangs: cached.failedLangs };
-      }
+      if (cached) return sendCached(cached);
 
       const claim = await claimAiJob("translate", hash);
       if (claim.busy) throw new TRPCError({ code: "CONFLICT", message: "번역 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요." });
+      const cachedAfterClaim = await getTranslateCache(hash);
+      if (cachedAfterClaim) {
+        if (claim.owner) await failAiJob("translate", hash, claim.owner);
+        return sendCached(cachedAfterClaim);
+      }
 
       const prompt = `Translate the following Korean product specifications into target languages: ${allowedLangs.join(", ")}.
 Rules: 1. Keep precise product specs (no exaggeration/paraphrasing). 2. Keep brand/model names original (코웨이 -> Coway, model numbers intact). 3. Never change numbers or units (360°, 35m², 18,900원, etc., no currency conversion). 4. Return ONLY valid JSON mapping langCode -> { "name": "...", "spec1": "...", "spec2": "..." }.
@@ -175,23 +181,18 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
     }),
 
   getApiKeysStatus: developerProcedure.query(async () => {
-    const providers = ["gemini", "openai", "anthropic"] as const;
-    const statuses = await Promise.all(
-      providers.map(async (provider) => {
+    return Promise.all(
+      (["gemini", "openai", "anthropic"] as const).map(async (provider) => {
         const key = `llm.${provider}`;
         const cfg = await getSystemConfig(key);
         const rawKey = extractRawKey(cfg?.valueJson);
         const hasValue = rawKey.length > 0;
         return {
-          provider,
-          configKey: key,
-          hasValue,
+          provider, configKey: key, hasValue,
           maskedPreview: hasValue ? maskSecretString(rawKey) : "미설정",
-          updatedAt: cfg?.updatedAt ?? null,
-          updatedBy: cfg?.updatedBy ?? null,
+          updatedAt: cfg?.updatedAt ?? null, updatedBy: cfg?.updatedBy ?? null,
         };
       })
     );
-    return statuses;
   }),
 });

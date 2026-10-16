@@ -17,7 +17,7 @@ export async function auditOnce(id: string, input: InsertAuditLog): Promise<void
 
   const docRef = firestore.collection("auditLogs").doc(id);
   try {
-    await (docRef.create ?? docRef.set).call(docRef, toFirestoreDoc(docData));
+    await docRef.create(toFirestoreDoc(docData));
   } catch (err: any) {
     if (
       err?.code === 6 ||

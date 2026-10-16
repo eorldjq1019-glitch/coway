@@ -30,6 +30,14 @@ vi.mock("./_core/firestore.js", () => {
                   store[colName][docId] = { ...store[colName][docId], ...data };
                 }
               },
+              create: async (data: any) => {
+                if (store[colName][docId]) {
+                  const err: any = new Error("ALREADY_EXISTS");
+                  err.code = 6;
+                  throw err;
+                }
+                store[colName][docId] = data;
+              },
             };
           },
           add: async (data: any) => {
