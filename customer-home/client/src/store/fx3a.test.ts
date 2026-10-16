@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { isHeroBannerVisible } from "./sections/homeHeroFilter";
-import { bannerDeadlineLabel, selectDefaultPriceCell } from "./sections/homeTopLogic";
+import { bannerDeadlineLabel, selectDefaultPriceCell, minMonthlyFromTable } from "./sections/homeTopLogic";
 import type { PriceTable } from "@shared/pricing";
 
 describe("FX3A tests", () => {
@@ -63,6 +63,32 @@ describe("FX3A tests", () => {
         },
       };
       expect(selectDefaultPriceCell(table)).toBeNull();
+    });
+  });
+
+  describe("minMonthlyFromTable general channel", () => {
+    it("returns general monthlyFee even when cheaper special cell exists", () => {
+      const table: PriceTable = {
+        terms: [36],
+        cells: {
+          "general:36:visit": { monthlyFee: 39900 },
+          "special:36:visit": { monthlyFee: 29900 },
+        },
+      };
+      const res = minMonthlyFromTable(table);
+      expect(res?.monthlyFee).toBe(39900);
+      expect(res?.term).toBe(36);
+      expect(res?.careType).toBe("visit");
+    });
+
+    it("returns null when no general cell exists (only special cells)", () => {
+      const table: PriceTable = {
+        terms: [36],
+        cells: {
+          "special:36:visit": { monthlyFee: 29900 },
+        },
+      };
+      expect(minMonthlyFromTable(table)).toBeNull();
     });
   });
 });

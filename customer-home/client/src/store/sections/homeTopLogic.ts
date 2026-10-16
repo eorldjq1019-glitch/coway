@@ -47,6 +47,7 @@ export function minMonthlyFromTable(priceTable?: PriceTable | null): MinMonthlyR
     if (!cell || typeof cell.monthlyFee !== "number" || !Number.isFinite(cell.monthlyFee) || cell.monthlyFee <= 0) continue;
     const parts = key.split(":");
     if (parts.length !== 3) continue;
+    if (parts[0] !== "general") continue;
     if (!minResult || cell.monthlyFee < minResult.monthlyFee) {
       minResult = { monthlyFee: cell.monthlyFee, term: Number(parts[1]) as TermMonths, careType: parts[2] as CareType };
     }

@@ -19,7 +19,7 @@ describe("homeTopLogic", () => {
       expect(minMonthlyFromTable({ terms: [], careTypes: [], cells: {} })).toBeNull();
     });
 
-    it("returns minimum monthlyFee across all cells and condition", () => {
+    it("returns minimum monthlyFee across general cells only (special excluded)", () => {
       const table: PriceTable = {
         terms: [36, 60, 72],
         careTypes: ["visit", "self"],
@@ -33,7 +33,7 @@ describe("homeTopLogic", () => {
       };
       const res = minMonthlyFromTable(table);
       expect(res).toEqual({
-        monthlyFee: 22000,
+        monthlyFee: 24000,
         term: 72,
         careType: "self",
       });
