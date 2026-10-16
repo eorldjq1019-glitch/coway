@@ -1,21 +1,16 @@
 import React from "react";
 import { Sun, Moon } from "lucide-react";
-import { useTheme } from "../../contexts/ThemeContext";
+import { useOptionalTheme } from "../../contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
 
 export function ThemeToggle() {
   const { t } = useI18n();
-  let themeContext: ReturnType<typeof useTheme> | null = null;
-  try {
-    themeContext = useTheme();
-  } catch {
-    return null;
-  }
-
+  const themeContext = useOptionalTheme();
   if (!themeContext?.toggleTheme) return null;
 
   const isDark = themeContext.theme === "dark";
   const { toggleTheme } = themeContext;
+
 
   return (
     <button

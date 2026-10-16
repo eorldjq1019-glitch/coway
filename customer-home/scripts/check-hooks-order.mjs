@@ -91,9 +91,9 @@ export function checkComponentBlock(name, body, sf, fileRel = "") {
       return;
     }
     if (ts.isTryStatement(node)) {
-      walk(node.tryBlock, inCond, guarded);
+      walk(node.tryBlock, true, []);
       if (node.catchClause) walk(node.catchClause, true, []);
-      if (node.finallyBlock) walk(node.finallyBlock, inCond, guarded);
+      if (node.finallyBlock) walk(node.finallyBlock, true, []);
       return;
     }
     if (ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node) || ts.isWhileStatement(node) || ts.isDoStatement(node)) {

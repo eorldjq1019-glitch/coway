@@ -1,14 +1,9 @@
-import { useTheme } from "@/contexts/ThemeContext";
+import { useOptionalTheme } from "@/contexts/ThemeContext";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  let theme: "light" | "dark" | "system" = "system";
-  try {
-    const ctx = useTheme();
-    theme = ctx.theme;
-  } catch {
-    // default to system
-  }
+  const theme = useOptionalTheme()?.theme ?? "system";
+
 
   return (
     <Sonner

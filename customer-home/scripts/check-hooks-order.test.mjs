@@ -232,7 +232,7 @@ describe("check-hooks-order gate tests", () => {
     expect(violations.length).toBe(0);
   });
 
-  it("조건부 훅 예외 ②: try 블록 안의 훅 호출 → 0", () => {
+  it("try 블록 안의 훅 호출 → 위반 1", () => {
     const code = `
       function TryHookComponent() {
         let theme = null;
@@ -245,7 +245,26 @@ describe("check-hooks-order gate tests", () => {
       }
     `;
     const violations = findViolationsInSource(code, "TryHookComponent.tsx");
-    expect(violations.length).toBe(0);
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useTheme");
+    expect(violations[0].kind).toBe("conditional");
+  });
+
+  it("finally 블록 안의 훅 호출 → 위반 1", () => {
+    const code = `
+      function FinallyHookComponent() {
+        try {
+          console.log(1);
+        } finally {
+          useEffect(() => {});
+        }
+        return <div>test</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "FinallyHookComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useEffect");
+    expect(violations[0].kind).toBe("conditional");
   });
 
   it("cond ? useA() : 0 (조건이 훅 존재 확인이 아님) → 1", () => {

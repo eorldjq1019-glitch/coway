@@ -125,15 +125,19 @@ describe("HD2B tests", () => {
 
     const rootMatch = cssContent.match(/:root\s*\{([\s\S]*?)\}/);
     const darkMatch = cssContent.match(/\.dark\s*\{([\s\S]*?)\}/);
-    expect(rootMatch).not.toBeNull();
-    expect(darkMatch).not.toBeNull();
+    expect(rootMatch).toBeDefined();
+    expect(darkMatch).toBeDefined();
+    if (!rootMatch || !darkMatch) throw new Error("root or dark css block not found");
 
-    const lightAccentOrange = rootMatch![1].match(/--accent-orange:\s*(#[0-9a-fA-F]{6})/)?.[1];
-    const lightBackground = rootMatch![1].match(/--background:\s*(#[0-9a-fA-F]{6})/)?.[1];
-    const lightText = rootMatch![1].match(/--accent-orange-text:\s*(#[0-9a-fA-F]{6})/)?.[1];
-    const darkAccentOrange = darkMatch![1].match(/--accent-orange:\s*(#[0-9a-fA-F]{6})/)?.[1];
-    const darkBackground = darkMatch![1].match(/--background:\s*(#[0-9a-fA-F]{6})/)?.[1];
-    const darkText = darkMatch![1].match(/--accent-orange-text:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const rootCss = rootMatch[1];
+    const darkCss = darkMatch[1];
+
+    const lightAccentOrange = rootCss.match(/--accent-orange:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const lightBackground = rootCss.match(/--background:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const lightText = rootCss.match(/--accent-orange-text:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const darkAccentOrange = darkCss.match(/--accent-orange:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const darkBackground = darkCss.match(/--background:\s*(#[0-9a-fA-F]{6})/)?.[1];
+    const darkText = darkCss.match(/--accent-orange-text:\s*(#[0-9a-fA-F]{6})/)?.[1];
 
     expect(lightAccentOrange).toBe("#ea580c");
     expect(lightBackground).toBe("#ffffff");
@@ -141,6 +145,10 @@ describe("HD2B tests", () => {
     expect(darkAccentOrange).toBe("#f97316");
     expect(darkBackground).toBe("#0a0a0a");
     expect(darkText).toBe("#fb923c");
+
+    if (!lightAccentOrange || !lightBackground || !lightText || !darkAccentOrange || !darkBackground || !darkText) {
+      throw new Error("Missing required color tokens");
+    }
 
     const parseHex = (hex: string): [number, number, number] => {
       const num = parseInt(hex.slice(1), 16);
@@ -161,11 +169,21 @@ describe("HD2B tests", () => {
       return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
     };
 
-    const lightBgRgb = mixSrgb(parseHex(lightAccentOrange!), 12, parseHex(lightBackground!), 88);
-    expect(contrastRatio(lightText!, lightBgRgb)).toBeGreaterThanOrEqual(4.5);
+    const lightBgRgb = mixSrgb(parseHex(lightAccentOrange), 12, parseHex(lightBackground), 88);
+    expect(contrastRatio(lightText, lightBgRgb)).toBeGreaterThanOrEqual(4.5);
 
-    const darkBgRgb = mixSrgb(parseHex(darkAccentOrange!), 12, parseHex(darkBackground!), 88);
-    expect(contrastRatio(darkText!, darkBgRgb)).toBeGreaterThanOrEqual(4.5);
+    const darkBgRgb = mixSrgb(parseHex(darkAccentOrange), 12, parseHex(darkBackground), 88);
+    expect(contrastRatio(darkText, darkBgRgb)).toBeGreaterThanOrEqual(4.5);
+
+    const lightBadgeBgRgb = mixSrgb(parseHex(lightAccentOrange), 25, lightBgRgb, 75);
+    const lightBadgeContrast = contrastRatio(lightText, lightBadgeBgRgb);
+    expect(lightBadgeContrast).toBeGreaterThanOrEqual(4.5);
+    expect(Math.round(lightBadgeContrast * 10) / 10).toBe(4.8);
+
+    const darkBadgeBgRgb = mixSrgb(parseHex(darkAccentOrange), 25, darkBgRgb, 75);
+    const darkBadgeContrast = contrastRatio(darkText, darkBadgeBgRgb);
+    expect(darkBadgeContrast).toBeGreaterThanOrEqual(4.5);
+    expect(Math.round(darkBadgeContrast * 10) / 10).toBe(5.0);
 
     const chipPath = path.resolve(homeComponentsDir, "1an/BundleUpsellChip.tsx");
     const chipCode = fs.readFileSync(chipPath, "utf8");
