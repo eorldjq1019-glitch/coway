@@ -65,7 +65,12 @@ vi.mock("./_core/firestore.js", () => ({
         return { add: mockAuditAdd };
       }
       if (col === "consultationActivities") {
-        return { add: mockActivityAdd };
+        return {
+          add: mockActivityAdd,
+          doc: vi.fn(() => ({
+            create: mockActivityAdd,
+          })),
+        };
       }
       return {
         doc: vi.fn(() => ({ set: mockDocSet, get: vi.fn().mockResolvedValue({ exists: false }) })),

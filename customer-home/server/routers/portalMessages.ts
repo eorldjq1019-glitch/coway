@@ -96,12 +96,11 @@ export const portalMessagesRouter = router({
         leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
-      const agentSenderName = ctx.user?.name || ctx.user?.email || "상담원";
       return await sendPortalMessage(
         input.consultationId,
         {
           sender: "agent",
-          senderName: agentSenderName,
+          senderName: "담당 플래너",
           text: input.text,
         },
         input.clientMessageId

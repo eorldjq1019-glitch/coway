@@ -5,6 +5,7 @@ import {
   buildStorePayload,
   ConsultFormValues,
 } from "./storeConsultLogic";
+import { nextMessageKey } from "../components/portal/useMessageKey";
 
 describe("IDM1 client store consultation idempotency logic", () => {
   const baseValues: ConsultFormValues = {
@@ -86,4 +87,33 @@ describe("IDM1 client store consultation idempotency logic", () => {
       expect(payload.idempotencyKey.length).toBeGreaterThan(10);
     });
   });
+
+  describe("nextMessageKey", () => {
+    const mockUuid = () => "mock-msg-uuid-1234";
+    const newUuid = () => "mock-msg-uuid-5678";
+
+    it("prev 없음 → 새 키를 발급한다", () => {
+      const key = nextMessageKey(null, "안녕하세요", mockUuid);
+      expect(key).toBe("mock-msg-uuid-1234");
+    });
+
+    it("같은 text → 같은 키를 재사용한다", () => {
+      const prev = { key: "existing-key", text: "안녕하세요" };
+      const key = nextMessageKey(prev, "안녕하세요", newUuid);
+      expect(key).toBe("existing-key");
+    });
+
+    it("같은 text에 앞뒤 공백 차이 → 같은 키를 재사용한다", () => {
+      const prev = { key: "existing-key", text: "안녕하세요" };
+      const key = nextMessageKey(prev, "  안녕하세요  ", newUuid);
+      expect(key).toBe("existing-key");
+    });
+
+    it("다른 text → 새 키를 발급한다", () => {
+      const prev = { key: "existing-key", text: "안녕하세요" };
+      const key = nextMessageKey(prev, "반갑습니다", newUuid);
+      expect(key).toBe("mock-msg-uuid-5678");
+    });
+  });
 });
+

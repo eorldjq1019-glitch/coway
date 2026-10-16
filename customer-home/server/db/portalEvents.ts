@@ -53,12 +53,7 @@ export async function recordPortalEvent(
   };
 
   try {
-    const col = firestore.collection("consultationActivities") as any;
-    if (typeof col.doc === "function") {
-      await col.doc(docId).create(eventPayload);
-    } else if (typeof col.add === "function") {
-      await col.add(eventPayload);
-    }
+    await firestore.collection("consultationActivities").doc(docId).create(eventPayload);
   } catch {
     // ALREADY_EXISTS 면 무시 (best-effort logging)
   }

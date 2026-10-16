@@ -20,6 +20,15 @@ function parseDate(val: any): Date {
   return val instanceof Date ? val : typeof val.toDate === "function" ? val.toDate() : new Date(val);
 }
 
+function isAlreadyExists(err: any): boolean {
+  return (
+    err?.code === 6 ||
+    err?.code === "ALREADY_EXISTS" ||
+    err?.code === "already-exists" ||
+    String(err?.message || "").toLowerCase().includes("already exists")
+  );
+}
+
 export async function sendPortalMessage(
   consultationId: string,
   input: {
@@ -44,14 +53,34 @@ export async function sendPortalMessage(
     if (input.sender !== "customer") return;
     const assigneeId = leadData.assigneeId || "admin";
     try {
-      await createOperatorNotification({
-        recipientId: assigneeId,
-        type: "new_consultation",
-        title: `[포털 질문] ${maskDisplayName(leadData.customerName || "고객")}님의 새 문의`,
-        message: trimmed.slice(0, 80),
-        entityType: "consultation",
-        entityId: consultationId,
-      });
+      if (clientMessageId) {
+        const notifDocId = `msg_${consultationId}_${clientMessageId}`;
+        try {
+          await firestore.collection("operatorNotifications").doc(notifDocId).create({
+            recipientId: assigneeId,
+            type: "new_consultation",
+            title: `[포털 질문] ${maskDisplayName(leadData.customerName || "고객")}님의 새 문의`,
+            message: trimmed.slice(0, 80),
+            entityType: "consultation",
+            entityId: consultationId,
+            readAt: null,
+            createdAt: Timestamp.now(),
+          });
+        } catch (err: any) {
+          if (!isAlreadyExists(err)) {
+            captureServerError(err, { stage: "portalMessages.notifyOperator" });
+          }
+        }
+      } else {
+        await createOperatorNotification({
+          recipientId: assigneeId,
+          type: "new_consultation",
+          title: `[포털 질문] ${maskDisplayName(leadData.customerName || "고객")}님의 새 문의`,
+          message: trimmed.slice(0, 80),
+          entityType: "consultation",
+          entityId: consultationId,
+        });
+      }
       if (docRefToUpdate?.update) {
         try {
           await docRefToUpdate.update({ notifiedAt: Timestamp.now() });
@@ -79,8 +108,7 @@ export async function sendPortalMessage(
       await notifyCustomerQuestion(docRef);
       return { id: clientMessageId, consultationId, sender: input.sender, senderName: input.senderName, text: trimmed, read: false, createdAt: new Date() };
     } catch (err: any) {
-      const isAlreadyExists = err?.code === 6 || err?.code === "ALREADY_EXISTS" || err?.code === "already-exists" || String(err?.message || "").toLowerCase().includes("already exists");
-      if (!isAlreadyExists) throw err;
+      if (!isAlreadyExists(err)) throw err;
 
       const existingSnap = await docRef.get();
       const existingData = (existingSnap.exists ? existingSnap.data() : null) || {};

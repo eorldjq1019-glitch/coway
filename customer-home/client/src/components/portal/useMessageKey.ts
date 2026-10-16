@@ -1,14 +1,16 @@
 import { useRef, useCallback } from "react";
+import { generateUuid } from "@/store/storeConsultLogic";
 
-function generateUuid(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
+export function nextMessageKey(
+  prev: { key: string; text: string } | null | undefined,
+  text: string,
+  uuid: string | (() => string) = generateUuid
+): string {
+  const trimmed = (text || "").trim();
+  if (prev && prev.text === trimmed) {
+    return prev.key;
   }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+  return typeof uuid === "function" ? uuid() : uuid;
 }
 
 export function useMessageKey(uuidFn: () => string = generateUuid) {
@@ -17,10 +19,7 @@ export function useMessageKey(uuidFn: () => string = generateUuid) {
   const keyFor = useCallback(
     (text: string): string => {
       const trimmed = text.trim();
-      if (stateRef.current && stateRef.current.text === trimmed) {
-        return stateRef.current.key;
-      }
-      const key = uuidFn();
+      const key = nextMessageKey(stateRef.current, trimmed, uuidFn);
       stateRef.current = { key, text: trimmed };
       return key;
     },
@@ -33,3 +32,4 @@ export function useMessageKey(uuidFn: () => string = generateUuid) {
 
   return { keyFor, reset };
 }
+
