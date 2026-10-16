@@ -36,16 +36,16 @@ vi.mock("../server/_core/firestore.js", () => ({
   },
 }));
 
-describe("HOTFIX9-D0 & HOTFIX9-F: export-static-snapshot registration fee key absence", () => {
-  it("등록비 없는 입력 → 키 부재", async () => {
+describe("HOTFIX9-D0 & HOTFIX9-F & SEO1B: export-static-snapshot priceRanges and faq exclusion", () => {
+  it("스냅샷에 priceRanges·faq 키 부재 및 기본 정보 유지", async () => {
     const { exportStaticSnapshot } = await import("./export-static-snapshot.mjs");
     const tmpFile = path.join(os.tmpdir(), `test-snapshot-${Date.now()}.json`);
     try {
       const snapshot = await exportStaticSnapshot(tmpFile);
-      const item = snapshot.priceRanges.find((p) => p.category === "water-test");
-      expect(item).toBeDefined();
-      expect(Object.prototype.hasOwnProperty.call(item, "registrationFee")).toBe(false);
-      expect("registrationFee" in item).toBe(false);
+      expect("priceRanges" in snapshot).toBe(false);
+      expect("faq" in snapshot).toBe(false);
+      expect(snapshot.organization).toBeDefined();
+      expect(typeof snapshot.updatedAt).toBe("string");
       expect(fs.existsSync(tmpFile)).toBe(true);
     } finally {
       if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile);
@@ -70,7 +70,10 @@ describe("PH13: 에뮬레이터 연결 중에는 저장소 staticSnapshot.json �
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const { exportStaticSnapshot } = await import("./export-static-snapshot.mjs");
     const snapshot = await exportStaticSnapshot();
-    expect(Array.isArray(snapshot.priceRanges)).toBe(true);
+    expect("priceRanges" in snapshot).toBe(false);
+    expect("faq" in snapshot).toBe(false);
+    expect(snapshot.organization).toBeDefined();
+    expect(typeof snapshot.updatedAt).toBe("string");
     expect(write).toHaveBeenCalledTimes(1);
     expect(path.resolve(String(write.mock.calls[0][0]))).toBe(emulatorTmp);
     expect(path.resolve(String(write.mock.calls[0][0]))).not.toBe(repoSnapshot);

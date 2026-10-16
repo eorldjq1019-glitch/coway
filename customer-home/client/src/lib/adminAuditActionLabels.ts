@@ -38,6 +38,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "lead.update": "상담 정보 갱신",
   "lead_filter.delete": "상담 검색 필터 삭제",
   "llm.translate": "AI 번역",
+  "llm.translate.cached": "AI 번역(저장된 결과 재사용)",
   "llm_ops.test_connection": "AI 연동 테스트",
   "marketing.export": "마케팅 동의자 내보내기",
   "marketing.opt_out": "마케팅 수신 거부",
