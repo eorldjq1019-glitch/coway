@@ -4,12 +4,16 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 
 function formatResult(status?: number | string, skipped?: string, ok?: boolean): string {
-  if (status === 200 || status === 202) return `성공 (${status})`;
-  if (skipped === "not_production") return "운영 환경 아님 (건너뜀)";
-  if (skipped === "daily_limit") return "일일 수동 제한 초과 (건너뜀)";
-  if (skipped === "no_cache") return "캐시/사본 없음 (건너뜀)";
+  if (skipped === "not_production") return "운영 아님";
+  if (skipped === "daily_limit") return "오늘 횟수 소진";
+  if (skipped === "no_cache") return "캐시 준비 안 됨";
+  if (skipped === "limit_unavailable") return "잠시 후 다시";
+  if (skipped === "retry_after") return "검색엔진 요청 대기 중";
+  if (skipped === "deadline") return "시간 초과";
   if (skipped === "no_redis") return "Redis 연결 없음";
-  if (status === 429) return "전송 한도 초과 (429)";
+  if (status === 202) return "검증 대기";
+  if (status === 200) return "성공";
+  if (status === 429) return "검색엔진 요청 대기 중 (429)";
   if (status) return `응답: ${status}`;
   if (ok) return "성공";
   return "기록 없음";
