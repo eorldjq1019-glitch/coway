@@ -18,6 +18,12 @@ vi.mock("./storage.js", () => ({
   storageGetSignedUrl: (key: string) => mockStorageGetSignedUrl(key),
 }));
 
+vi.mock("./db/aiJobClaim.js", () => ({
+  claimAiJob: vi.fn(async () => ({ claimed: true, owner: "test-owner" })),
+  finishAiJob: vi.fn(async () => {}),
+  failAiJob: vi.fn(async () => {}),
+}));
+
 vi.mock("./db.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./db.js")>();
   return {

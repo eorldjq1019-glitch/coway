@@ -6,6 +6,7 @@ import { firebaseAdminProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, createMediaAsset, listMediaAssets, findMediaAssetByHash } from "../db.js";
 import { storageGetSignedUrl, storagePut } from "../storage.js";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
+import { claimAiJob, finishAiJob, failAiJob } from "../db/aiJobClaim.js";
 
 export const adminAssetsRouter = router({
   list: firebaseAdminProcedure
@@ -89,6 +90,20 @@ export const adminAssetsRouter = router({
         };
       }
 
+      const claim = await claimAiJob("bg_remove", hash);
+      if (claim.busy) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "같은 사진의 배경 제거가 진행 중입니다. 잠시 후 다시 시도하세요.",
+        });
+      }
+      if (!claim.claimed && claim.result) {
+        return {
+          original: { ...asset, url: upload.url },
+          processed: { ...claim.result, reusedCache: true },
+        };
+      }
+
       try {
         const sourceUrl = await storageGetSignedUrl(upload.key);
         const generated = await generateImage({
@@ -116,8 +131,16 @@ export const adminAssetsRouter = router({
           createdBy,
           sourceHash: hash,
         });
-        return { original: { ...asset, url: upload.url }, processed: { ...processed, url: processedUpload.url } };
-      } catch {
+        const processedWithUrl = { ...processed, url: processedUpload.url };
+        if (claim.owner) {
+          await finishAiJob("bg_remove", hash, claim.owner, processedWithUrl);
+        }
+        return { original: { ...asset, url: upload.url }, processed: processedWithUrl };
+      } catch (err: any) {
+        if (err instanceof TRPCError) throw err;
+        if (claim.owner) {
+          await failAiJob("bg_remove", hash, claim.owner);
+        }
         return {
           original: { ...asset, url: upload.url },
           processed: null,

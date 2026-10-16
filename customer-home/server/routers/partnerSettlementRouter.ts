@@ -2,10 +2,12 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, managerProcedure, presidentProcedure, agentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
+import { auditOnce } from "../db/settlementAudit.js";
 import { flagGuard } from "../_core/flagGuard.js";
 import { getMonthlySettlement } from "../db/partnerSettlements.js";
 import { closeMonthRewards, confirmPartnerRewards, confirmMonthRewards } from "../db/rewardSettlement.js";
-import { payAllRemaining } from "../db/rewardPayout.js"; import { listBoardRows } from "../db/rewardHistory.js";
+import { payAllRemaining } from "../db/rewardPayout.js";
+import { listBoardRows } from "../db/rewardHistory.js";
 import { listAttributionDisputes, resolveAttributionDispute, listReferralUsages, listReferralCodes, updatePartnerCowaySellerCode } from "../db/partnerReferrals.js";
 import { getCommissionTiers, getCommissionTable, updateCommissionTiers } from "../db/partnerSettings.js";
 import { commissionTableSchema } from "../../shared/commissionTiers.js";
@@ -48,10 +50,10 @@ export const partnerSettlementRouter = router({
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const res = await closeMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
-      await createAuditLog({
+      const auditId = `settle_close_${input.yearMonth}_all_${input.idempotencyKey ?? "closed"}`;
+      await auditOnce(auditId, {
         action: "settlement.close", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement", entityId: input.yearMonth,
-        afterJson: { yearMonth: input.yearMonth, status: "closed" },
+        entityType: "settlement", entityId: input.yearMonth, afterJson: { yearMonth: input.yearMonth, status: "closed" },
       });
       return res;
     }),
@@ -62,7 +64,8 @@ export const partnerSettlementRouter = router({
     .mutation(async ({ ctx, input }) => {
       const result: any = input.partnerId ? await confirmPartnerRewards(input.yearMonth, input.partnerId, ctx.user.openId, input.idempotencyKey) : await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       if (!result?.isIdempotent) {
-        await createAuditLog({
+        const auditId = `settle_confirm_${input.yearMonth}_${input.partnerId ?? "all"}_${input.idempotencyKey ?? "confirmed"}`;
+        await auditOnce(auditId, {
           action: "settlement.confirm", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
           entityType: "settlement", entityId: input.yearMonth, afterJson: { status: "confirmed", partnerId: input.partnerId },
         });
@@ -77,7 +80,9 @@ export const partnerSettlementRouter = router({
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const r = await payAllRemaining({ yearMonth: input.yearMonth, actorId: ctx.user.openId });
-      await createAuditLog({
+      const statusVal = r.failed.length === 0 ? "paid" : "partial_paid";
+      const auditId = `settle_markPaid_${input.yearMonth}_all_${input.idempotencyKey ?? statusVal}`;
+      await auditOnce(auditId, {
         action: "settlement.mark_paid", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
         entityType: "settlement", entityId: input.yearMonth,
         afterJson: { yearMonth: input.yearMonth, status: "paid", paidCount: r.paidCount, failedCount: r.failed.length },
@@ -145,14 +150,7 @@ export const partnerSettlementRouter = router({
       for (const u of usages) {
         const partner = codeMap.get(u.referralCode);
         if (partner?.cowaySellerCode) {
-          ourRows.push({
-            id: u.id,
-            sellerCode: partner.cowaySellerCode,
-            orderDate: u.createdAt ? ymdKst(u.createdAt) : "",
-            customerName: u.customerName,
-            estimatedAmount: u.monthlyTotal,
-            referralCode: u.referralCode,
-          });
+          ourRows.push({ id: u.id, sellerCode: partner.cowaySellerCode, orderDate: u.createdAt ? ymdKst(u.createdAt) : "", customerName: u.customerName, estimatedAmount: u.monthlyTotal, referralCode: u.referralCode });
         } else {
           unmapped.push(u);
         }

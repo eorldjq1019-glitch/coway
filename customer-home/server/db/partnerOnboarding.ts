@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 
@@ -48,11 +49,16 @@ export async function submitPartnerReview(
     throw new Error("심사 승인 또는 거절 시 사유(사유 메모)는 필수 입력 사항입니다.");
   }
 
+  const noteHash = crypto.createHash("sha256").update(input.reviewNotes).digest("hex").slice(0, 12);
+  const notifDocId = `review_${partnerId}_${input.reviewStatus}_${noteHash}`;
+  const notifRef = firestore.collection("appNotifications").doc(notifDocId);
+  const reviewRef = firestore.collection("partnerReviews").doc(partnerId);
   const now = new Date();
-  await firestore
-    .collection("partnerReviews")
-    .doc(partnerId)
-    .set(
+
+  await firestore.runTransaction(async (tx) => {
+    const notifSnap = await tx.get(notifRef);
+    tx.set(
+      reviewRef,
       {
         ...input,
         reviewedAt: Timestamp.fromDate(now),
@@ -60,15 +66,16 @@ export async function submitPartnerReview(
       },
       { merge: true }
     );
-
-  // 파트너 인박스 알림 발송
-  await firestore.collection("appNotifications").add({
-    targetRole: "agent",
-    type: "partner_review_result",
-    title: input.reviewStatus === "approved" ? "파트너스 승인 완료" : "파트너스 심사 보류/거절",
-    body: input.reviewNotes,
-    actionUrl: `/partner/p/${partnerId}`,
-    isRead: false,
-    createdAt: Timestamp.fromDate(now),
+    if (!notifSnap.exists) {
+      tx.create(notifRef, {
+        targetRole: "agent",
+        type: "partner_review_result",
+        title: input.reviewStatus === "approved" ? "파트너스 승인 완료" : "파트너스 심사 보류/거절",
+        body: input.reviewNotes,
+        actionUrl: `/partner/p/${partnerId}`,
+        isRead: false,
+        createdAt: Timestamp.fromDate(now),
+      });
+    }
   });
 }

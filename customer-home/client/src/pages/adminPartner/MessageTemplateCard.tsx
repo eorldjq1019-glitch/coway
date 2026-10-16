@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+
 export type MessageTemplateItem = {
   id: string;
   templateKey: string;
@@ -10,6 +12,7 @@ export type MessageTemplateItem = {
 export function MessageTemplateCard({
   template,
   onSave,
+  saving,
 }: {
   template: MessageTemplateItem;
   onSave: (input: {
@@ -19,7 +22,21 @@ export function MessageTemplateCard({
     body: string;
     enabled: boolean;
   }) => void;
+  saving?: boolean;
 }) {
+  const [bodyText, setBodyText] = useState(template.body);
+  useEffect(() => { setBodyText(template.body); }, [template.body]);
+
+  const handleSave = () => {
+    onSave({
+      templateKey: template.templateKey,
+      name: template.name,
+      channel: template.channel,
+      body: bodyText,
+      enabled: template.enabled,
+    });
+  };
+
   return (
     <article className="template-card">
       <div className="template-card-header">
@@ -29,35 +46,42 @@ export function MessageTemplateCard({
         </small>
       </div>
       <textarea
-        defaultValue={template.body}
-        onBlur={(event) => {
-          if (event.target.value !== template.body) {
-            onSave({
-              templateKey: template.templateKey,
-              name: template.name,
-              channel: template.channel,
-              body: event.target.value,
-              enabled: template.enabled,
-            });
+        value={bodyText}
+        disabled={saving}
+        onChange={(e) => setBodyText(e.target.value)}
+        onBlur={() => {
+          if (bodyText !== template.body) {
+            handleSave();
           }
         }}
       />
-      <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.4rem", color: "var(--admin-text-main)" }}>
-        <input
-          type="checkbox"
-          checked={template.enabled}
-          onChange={(event) =>
-            onSave({
-              templateKey: template.templateKey,
-              name: template.name,
-              channel: template.channel,
-              body: template.body,
-              enabled: event.target.checked,
-            })
-          }
-        />
-        자동 발송 활성화
-      </label>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "0.5rem" }}>
+        <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.4rem", color: "var(--admin-text-main)" }}>
+          <input
+            type="checkbox"
+            checked={template.enabled}
+            disabled={saving}
+            onChange={(event) =>
+              onSave({
+                templateKey: template.templateKey,
+                name: template.name,
+                channel: template.channel,
+                body: bodyText,
+                enabled: event.target.checked,
+              })
+            }
+          />
+          자동 발송 활성화
+        </label>
+        <button
+          type="button"
+          disabled={saving || bodyText === template.body}
+          onClick={handleSave}
+          style={{ fontSize: "0.8rem", padding: "0.25rem 0.6rem", borderRadius: "4px" }}
+        >
+          {saving ? "저장 중..." : "저장"}
+        </button>
+      </div>
     </article>
   );
 }

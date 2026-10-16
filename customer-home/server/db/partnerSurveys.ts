@@ -7,13 +7,31 @@ import { hashLeadToken } from "../../shared/tokenHash.js";
 import { buildUserNameMap } from "./userNameLookup.js";
 
 export async function createLeadSurvey(consultationId: string | number): Promise<string> {
-  const accessToken = randomUUID();
-  await firestore.collection("leadSurveys").add({
-    consultationId: String(consultationId),
-    accessToken,
-    createdAt: Timestamp.fromDate(new Date()),
+  const cid = String(consultationId);
+  const fixedRef = firestore.collection("leadSurveys").doc(cid);
+  const query = firestore.collection("leadSurveys").where("consultationId", "==", cid).limit(1);
+
+  return firestore.runTransaction(async (tx) => {
+    const fixedSnap = await tx.get(fixedRef);
+    const querySnap = await tx.get(query);
+
+    if (fixedSnap.exists) {
+      const data = fixedSnap.data();
+      if (data?.accessToken) return data.accessToken;
+    }
+    if (!querySnap.empty) {
+      const data = querySnap.docs[0].data();
+      if (data?.accessToken) return data.accessToken;
+    }
+
+    const accessToken = randomUUID();
+    tx.create(fixedRef, {
+      consultationId: cid,
+      accessToken,
+      createdAt: Timestamp.fromDate(new Date()),
+    });
+    return accessToken;
   });
-  return accessToken;
 }
 
 export async function getLeadSurvey(accessToken: string) {

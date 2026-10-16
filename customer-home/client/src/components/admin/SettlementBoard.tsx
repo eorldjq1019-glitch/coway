@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { DollarSign, CheckCircle2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -21,6 +21,9 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
   const [yearMonth, setYearMonth] = useState(initialYearMonth ?? currentYearMonthKst());
   const [confirmProgress, setConfirmProgress] = useState<{ done: number; total: number } | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingSettlementAction>(null);
+  const idempotencyKeysRef = useRef<Record<string, string>>({});
+  const getIdKey = (k: string) => (idempotencyKeysRef.current[k] ??= `${k}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+  const clearIdKey = (k: string) => { delete idempotencyKeysRef.current[k]; };
 
   const meQuery = trpc.admin?.me?.useQuery?.() ?? { data: null };
   const role = meQuery.data?.role;
@@ -31,15 +34,19 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
   const partners = normalizePartners(rawData);
 
   const closeMutation = trpc.partnerSettlement.close.useMutation({
-    onSuccess: () => { query.refetch?.(); toast.success(`${yearMonth} 정산이 마감(집계)되었습니다.`); },
+    onSuccess: () => { clearIdKey(`close:${yearMonth}`); query.refetch?.(); toast.success(`${yearMonth} 정산이 마감(집계)되었습니다.`); },
     onError: (err) => toast.error(err.message || "마감 실패"),
   });
   const confirmMutation = trpc.partnerSettlement.confirm.useMutation({
-    onSuccess: () => { query.refetch?.(); toast.success(`${yearMonth} 정산이 확정되었습니다.`); },
+    onSuccess: () => {
+      Object.keys(idempotencyKeysRef.current).forEach((k) => { if (k.startsWith(`confirm:${yearMonth}`)) clearIdKey(k); });
+      query.refetch?.(); toast.success(`${yearMonth} 정산이 확정되었습니다.`);
+    },
     onError: (err) => toast.error(err.message || "확정 실패"),
   });
   const markPaidMutation = trpc.partnerSettlement.markPaid.useMutation({
     onSuccess: (res: any) => {
+      clearIdKey(`markPaid:${yearMonth}`);
       query.refetch?.();
       if (res?.failed && res.failed.length > 0) {
         toast.error(SETTLEMENT_REWARD_TEXT.paidFailedToast(res.failed.length));
@@ -61,13 +68,17 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
       if (valid.length > 0) {
         let done = 0;
         for (const p of valid) {
-          await confirmMutation.mutateAsync({ yearMonth, partnerId: p.partnerId });
+          const k = `confirm:${yearMonth}:${p.partnerId}`;
+          await confirmMutation.mutateAsync({ yearMonth, partnerId: p.partnerId, idempotencyKey: getIdKey(k) });
+          clearIdKey(k);
           setConfirmProgress({ done: ++done, total: valid.length });
         }
         toast.success(`${valid.length}명의 파트너 정산이 확정되었습니다.`);
       }
       if (status !== "confirmed" && status !== "paid") {
-        await confirmMutation.mutateAsync({ yearMonth });
+        const k = `confirm:${yearMonth}:all`;
+        await confirmMutation.mutateAsync({ yearMonth, idempotencyKey: getIdKey(k) });
+        clearIdKey(k);
         toast.success(CONFIRM_TEXT.settlementMonthConfirmed);
         await query.refetch?.();
       }
@@ -80,9 +91,9 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
 
   const handleExecutePending = () => {
     if (!pendingAction) return;
-    if (pendingAction.kind === "close") closeMutation.mutate({ yearMonth });
-    else if (pendingAction.kind === "confirmOne") confirmMutation.mutate({ yearMonth, partnerId: pendingAction.partnerId });
-    else if (pendingAction.kind === "markPaid") markPaidMutation.mutate({ yearMonth });
+    if (pendingAction.kind === "close") closeMutation.mutate({ yearMonth, idempotencyKey: getIdKey(`close:${yearMonth}`) });
+    else if (pendingAction.kind === "confirmOne") confirmMutation.mutate({ yearMonth, partnerId: pendingAction.partnerId, idempotencyKey: getIdKey(`confirm:${yearMonth}:${pendingAction.partnerId}`) });
+    else if (pendingAction.kind === "markPaid") markPaidMutation.mutate({ yearMonth, idempotencyKey: getIdKey(`markPaid:${yearMonth}`) });
     setPendingAction(null);
   };
 
@@ -114,11 +125,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
             onChange={(e) => setYearMonth(e.target.value)}
             className="rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-main)] font-mono"
           />
-          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-            status === "paid" ? "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]" :
-            status === "confirmed" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" :
-            status === "closed" ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)]" : "bg-[var(--admin-card)] text-[var(--admin-text-muted)]"
-          }`}>
+          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${status === "paid" ? "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]" : status === "confirmed" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" : status === "closed" ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)]" : "bg-[var(--admin-card)] text-[var(--admin-text-muted)]"}`}>
             {settlementStatusLabel(status)}
           </span>
         </div>
@@ -140,15 +147,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
         ) : (
           <div className="space-y-1.5">
             {partners.map((p) => (
-              <SettlementPartnerRow
-                key={p.partnerId}
-                row={p}
-                monthStatus={status}
-                role={role}
-                yearMonth={yearMonth}
-                onConfirm={(partnerId) => setPendingAction({ kind: "confirmOne", partnerId })}
-                busy={confirmMutation.isPending || confirmProgress !== null}
-              />
+              <SettlementPartnerRow key={p.partnerId} row={p} monthStatus={status} role={role} yearMonth={yearMonth} onConfirm={(partnerId) => setPendingAction({ kind: "confirmOne", partnerId })} busy={confirmMutation.isPending || confirmProgress !== null} />
             ))}
           </div>
         )}

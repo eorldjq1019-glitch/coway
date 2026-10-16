@@ -12,6 +12,11 @@ vi.mock("./db/admin.users.js", () => ({
     mockAuditLogs.push(data);
   }),
 }));
+vi.mock("./db/settlementAudit.js", () => ({
+  auditOnce: vi.fn(async (_id: string, data: any) => {
+    mockAuditLogs.push(data);
+  }),
+}));
 vi.mock("./db/auditLogs.js", () => ({
   createAuditLog: vi.fn(async (data: any) => {
     mockAuditLogs.push(data);

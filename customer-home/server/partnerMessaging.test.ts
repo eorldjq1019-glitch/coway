@@ -32,6 +32,20 @@ vi.mock("./_core/firestore.js", () => ({
             templateStore.set(id, { id, ...data });
             return { id };
           },
+          doc: (id: string) => ({
+            create: async (data: any) => {
+              if (templateStore.has(id)) {
+                const err: any = new Error("ALREADY_EXISTS");
+                err.code = 6;
+                throw err;
+              }
+              templateStore.set(id, { id, ...data });
+            },
+            update: async (patch: any) => {
+              const item = templateStore.get(id);
+              if (item) Object.assign(item, patch);
+            },
+          }),
         };
       }
       if (colName === "consultationRequests") {

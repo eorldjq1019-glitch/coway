@@ -25,19 +25,24 @@ export async function ensureMessageTemplates(): Promise<MessageTemplate[]> {
   const collectionRef = firestore.collection("messageTemplates");
   for (const template of defaultTemplates) {
     const snap = await collectionRef.where("templateKey", "==", template.templateKey).limit(1).get();
-    const doc = snap.docs[0];
-    if (!doc) {
-      await collectionRef.add(
-        toFirestoreDoc({
-          templateKey: template.templateKey,
-          name: template.name,
-          channel: template.channel,
-          body: template.body,
-          enabled: true,
-          createdAt: now,
-          updatedAt: now,
-        })
-      );
+    if (!snap.docs[0]) {
+      try {
+        await collectionRef.doc(template.templateKey).create(
+          toFirestoreDoc({
+            templateKey: template.templateKey,
+            name: template.name,
+            channel: template.channel,
+            body: template.body,
+            enabled: true,
+            createdAt: now,
+            updatedAt: now,
+          })
+        );
+      } catch (err: any) {
+        if (!(err?.code === 6 || err?.code === "ALREADY_EXISTS" || String(err?.message || "").includes("ALREADY_EXISTS") || String(err?.message || "").includes("already exists"))) {
+          throw err;
+        }
+      }
     }
   }
   return listMessageTemplates();
@@ -63,17 +68,17 @@ export async function upsertMessageTemplate(input: {
       updatedAt: Timestamp.fromDate(now),
     });
   } else {
-    await collectionRef.add(
-      toFirestoreDoc({
-        templateKey: input.templateKey,
-        name: input.name,
-        channel: input.channel,
-        body: input.body,
-        enabled: input.enabled,
-        createdAt: now,
-        updatedAt: now,
-      })
-    );
+    try {
+      await collectionRef.doc(input.templateKey).create(toFirestoreDoc({
+        templateKey: input.templateKey, name: input.name, channel: input.channel, body: input.body, enabled: input.enabled, createdAt: now, updatedAt: now,
+      }));
+    } catch (err: any) {
+      if (err?.code === 6 || err?.code === "ALREADY_EXISTS" || String(err?.message || "").includes("ALREADY_EXISTS") || String(err?.message || "").includes("already exists")) {
+        await collectionRef.doc(input.templateKey).update({ name: input.name, channel: input.channel, body: input.body, enabled: input.enabled, updatedAt: Timestamp.fromDate(now) });
+      } else {
+        throw err;
+      }
+    }
   }
 }
 

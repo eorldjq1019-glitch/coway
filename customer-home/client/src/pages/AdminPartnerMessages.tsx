@@ -56,6 +56,7 @@ function MessagesContent() {
         key={template.id}
         template={template}
         onSave={(data) => updateTemplate.mutate(data)}
+        saving={updateTemplate.isPending}
       />
     ))
   ) : (

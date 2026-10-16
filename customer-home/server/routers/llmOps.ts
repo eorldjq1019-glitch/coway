@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { developerProcedure, presidentProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { maskSecretString } from "./systemConfigs.js";
 import { summarizeLlmUsage, recordLlmUsage } from "../db/llmUsage.js";
+import { computeTranslateHash, getTranslateCache, saveTranslateCache } from "../db/llmTranslateCache.js";
+import { claimAiJob, finishAiJob, failAiJob } from "../db/aiJobClaim.js";
 
-// Note: Real API keys are tested when configured. "키 없음" paths return clear error responses.
-// Note on completion requirement: Real translation token counting & cost estimation will be re-verified when key is issued.
 
 function extractRawKey(val: unknown): string {
   if (!val) return "";
@@ -96,18 +97,32 @@ export const llmOpsRouter = router({
         return { ok: false, message: "API 키가 설정되지 않았습니다", errorCategory: "키 없음" as LlmErrorCategory, results: {} as Record<string, { name?: string; spec1?: string; spec2?: string }>, failedLangs: allowedLangs };
       }
 
+      const hash = computeTranslateHash(input.name, input.spec1, input.spec2, allowedLangs);
+      const cached = await getTranslateCache(hash);
+      if (cached) {
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate.cached", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, cached: true } });
+        return { ok: true, message: cached.failedLangs.length > 0 ? `일부 언어 번역 실패: ${cached.failedLangs.join(", ")}` : "번역 성공", results: cached.results, failedLangs: cached.failedLangs };
+      }
+
+      const claim = await claimAiJob("translate", hash);
+      if (claim.busy) throw new TRPCError({ code: "CONFLICT", message: "번역 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요." });
+      if (!claim.claimed && claim.result) {
+        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate.cached", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, cached: true } });
+        return claim.result;
+      }
+
       const prompt = `Translate the following Korean product specifications into target languages: ${allowedLangs.join(", ")}.
 Rules: 1. Keep precise product specs (no exaggeration/paraphrasing). 2. Keep brand/model names original (코웨이 -> Coway, model numbers intact). 3. Never change numbers or units (360°, 35m², 18,900원, etc., no currency conversion). 4. Return ONLY valid JSON mapping langCode -> { "name": "...", "spec1": "...", "spec2": "..." }.
 Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.spec2 ?? ""}`;
 
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${rawKey}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+          method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }),
         });
 
         if (!res.ok) {
+          if (claim.owner) await failAiJob("translate", hash, claim.owner);
           const classified = classifyLlmError(res.status);
           await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: classified.errorKind });
           await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: false, status: res.status } });
@@ -123,6 +138,7 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
 
         let parsed: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
         try { parsed = JSON.parse(text); } catch (_e) {
+          if (claim.owner) await failAiJob("translate", hash, claim.owner);
           await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens, outputTokens, callerType: "product-translate", actorId, success: false, errorKind: "JSON 파싱 실패", isEstimatedTokens: isEstimated });
           await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: false, error: "JSON 파싱 실패" } });
           return { ok: false, message: "번역 결과 JSON 파싱에 실패했습니다.", errorCategory: "기타" as LlmErrorCategory, results: {}, failedLangs: allowedLangs };
@@ -136,10 +152,16 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
           } else { failedLangs.push(lang); }
         }
 
+        await saveTranslateCache(hash, { results, failedLangs });
+        const successRes = { ok: true, message: failedLangs.length > 0 ? `일부 언어 번역 실패: ${failedLangs.join(", ")}` : "번역 성공", results, failedLangs };
+        if (claim.owner) await finishAiJob("translate", hash, claim.owner, successRes);
+
         await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens, outputTokens, callerType: "product-translate", actorId, success: true, isEstimatedTokens: isEstimated });
         await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: true } });
-        return { ok: true, message: failedLangs.length > 0 ? `일부 언어 번역 실패: ${failedLangs.join(", ")}` : "번역 성공", results, failedLangs };
-      } catch (_err) {
+        return successRes;
+      } catch (err: any) {
+        if (err instanceof TRPCError) throw err;
+        if (claim.owner) await failAiJob("translate", hash, claim.owner);
         await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens: 0, outputTokens: 0, callerType: "product-translate", actorId, success: false, errorKind: "네트워크 오류" });
         await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: false, error: "네트워크 오류" } });
         return { ok: false, message: "네트워크 오류가 발생했습니다.", errorCategory: "네트워크 오류" as LlmErrorCategory, results: {}, failedLangs: allowedLangs };

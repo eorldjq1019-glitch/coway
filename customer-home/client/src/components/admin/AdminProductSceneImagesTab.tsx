@@ -122,9 +122,9 @@ export function AdminProductSceneImagesTab({ productId, variants, sceneImages, c
           <h3 className="text-base font-semibold text-foreground">쇼룸 3종 씬 이미지 매트릭스</h3>
           <p className="text-xs text-muted-foreground">세로(색상) × 가로(원룸/투룸/다가구) 격자에 씬 사진을 등록합니다.</p>
         </div>
-        <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-md ${!productId ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-primary/90"}`} title={!productId ? "Save product first" : undefined}>
+        <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-md ${!productId || uploadMutation.isPending ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-primary/90"}`} title={!productId ? "Save product first" : undefined}>
           <Upload className="w-3.5 h-3.5" /> 여러 장 일괄 업로드
-          <input type="file" multiple accept="image/*" disabled={!productId} className="hidden" onChange={handleBatchUpload} />
+          <input type="file" multiple accept="image/*" disabled={!productId || uploadMutation.isPending} className="hidden" onChange={handleBatchUpload} />
         </label>
       </div>
 
@@ -171,17 +171,17 @@ export function AdminProductSceneImagesTab({ productId, variants, sceneImages, c
                             {preview ? (
                               <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-[10px] gap-1"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Uploading...</div>
                             ) : (
-                              <label className="absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity text-[10px]">
+                              <label className={`absolute inset-0 bg-black/50 text-white opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity text-[10px] ${uploadMutation.isPending ? "pointer-events-none" : ""}`}>
                                 변경
-                                <input type="file" accept="image/*" disabled={!productId} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleCellUpload(v.id, h.id, f); }} />
+                                <input type="file" accept="image/*" disabled={!productId || uploadMutation.isPending} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleCellUpload(v.id, h.id, f); }} />
                               </label>
                             )}
                           </div>
                         ) : (
-                          <label className={`block p-2 border border-dashed rounded transition-colors ${!productId ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-primary/50"}`}>
+                          <label className={`block p-2 border border-dashed rounded transition-colors ${!productId || uploadMutation.isPending ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-primary/50"}`}>
                             <ImageIcon className="w-4 h-4 mx-auto text-muted-foreground mb-1" />
                             <span className="text-[10px] text-muted-foreground block">{getFallbackLabel(v.id, h.id)}</span>
-                            <input type="file" accept="image/*" disabled={!productId} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleCellUpload(v.id, h.id, f); }} />
+                            <input type="file" accept="image/*" disabled={!productId || uploadMutation.isPending} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleCellUpload(v.id, h.id, f); }} />
                           </label>
                         )}
                       </td>

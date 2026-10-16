@@ -128,9 +128,12 @@ export async function listReferralCodes(branchIds?: string[]): Promise<ReferralC
 }
 
 export async function createReferralCode(input: { code: string; label: string; ownerName?: string; ownerConsultationId?: string; cowaySellerCode?: string; branchId?: string; phone?: string }): Promise<void> {
-  await firestore.collection("referralCodes").add(toFirestoreDoc({
-    code: input.code, label: input.label, ownerName: input.ownerName ?? null, ownerConsultationId: input.ownerConsultationId ?? null, enabled: true, createdAt: new Date(), cowaySellerCode: input.cowaySellerCode ?? null, branchId: input.branchId ?? null, phone: input.phone ?? null,
-  }));
+  try {
+    await firestore.collection("referralCodes").doc(input.code).create(toFirestoreDoc({ code: input.code, label: input.label, ownerName: input.ownerName ?? null, ownerConsultationId: input.ownerConsultationId ?? null, enabled: true, createdAt: new Date(), cowaySellerCode: input.cowaySellerCode ?? null, branchId: input.branchId ?? null, phone: input.phone ?? null }));
+  } catch (err: any) {
+    if (err?.code === 6 || err?.code === "ALREADY_EXISTS" || String(err?.message || "").includes("ALREADY_EXISTS") || String(err?.message || "").includes("already exists")) throw new TRPCError({ code: "CONFLICT", message: "코드 생성 중 충돌이 발생했습니다. 다시 시도해 주세요." });
+    throw err;
+  }
 }
 
 export async function changeReferralCode(oldCode: string, newCode: string): Promise<{ success: boolean; oldCode: string; newCode: string; migratedUsagesCount: number; migratedConsultationCount: number }> {
@@ -139,8 +142,7 @@ export async function changeReferralCode(oldCode: string, newCode: string): Prom
   if (!newByCodeSnap.empty || newByIdSnap.exists) throw new Error("이미 사용 중인 추천인 코드입니다.");
   let oldDocRef: FirebaseFirestore.DocumentReference | null = null, oldDocData: Record<string, unknown> | null = null;
   const oldById = await firestore.collection("referralCodes").doc(trimmedOld).get();
-  if (oldById.exists) { oldDocRef = oldById.ref; oldDocData = oldById.data() ?? {}; }
-  else {
+  if (oldById.exists) { oldDocRef = oldById.ref; oldDocData = oldById.data() ?? {}; } else {
     const oldByCode = await firestore.collection("referralCodes").where("code", "==", trimmedOld).limit(1).get();
     if (!oldByCode.empty) { oldDocRef = oldByCode.docs[0].ref; oldDocData = oldByCode.docs[0].data() ?? {}; }
   }
