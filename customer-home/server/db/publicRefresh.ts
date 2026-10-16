@@ -137,8 +137,8 @@ export async function refreshAllPublic(): Promise<{
   if (Date.now() - startAt < ALL_TIMEOUT_MS) {
     try {
       const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
-      await refreshAfterCatalogMutation();
-      catalogOk = true;
+      const catRes = await refreshAfterCatalogMutation();
+      catalogOk = Boolean(catRes?.ok);
     } catch {
       catalogOk = false;
     }

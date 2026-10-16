@@ -31,9 +31,7 @@ function getRedis(): Redis | null {
 }
 
 export function getMemoryCatalogCache(): CatalogProductWithVersion[] | null {
-  if (memoryCache && Date.now() - memoryCache.timestamp < MEMORY_CACHE_TTL_MS) {
-    return memoryCache.data;
-  }
+  if (memoryCache && Date.now() - memoryCache.timestamp < MEMORY_CACHE_TTL_MS) return memoryCache.data;
   return null;
 }
 
@@ -42,22 +40,10 @@ export function setMemoryCatalogCache(data: CatalogProductWithVersion[]): void {
   memoryStaleCache = data;
 }
 
-export function setMemoryStaleCatalog(data: CatalogProductWithVersion[]): void {
-  memoryStaleCache = data;
-}
-
-export function getMemoryStaleCatalog(): CatalogProductWithVersion[] | null {
-  return memoryStaleCache;
-}
-
-export function _resetMemoryCatalogCache(): void {
-  memoryCache = null;
-  memoryStaleCache = null;
-}
-
-export function _resetMemoryCatalogCacheForTests(): void {
-  _resetMemoryCatalogCache();
-}
+export function setMemoryStaleCatalog(data: CatalogProductWithVersion[]): void { memoryStaleCache = data; }
+export function getMemoryStaleCatalog(): CatalogProductWithVersion[] | null { return memoryStaleCache; }
+export function _resetMemoryCatalogCache(): void { memoryCache = null; memoryStaleCache = null; }
+export function _resetMemoryCatalogCacheForTests(): void { _resetMemoryCatalogCache(); }
 
 export async function getRedisCatalogCache(): Promise<CatalogProductWithVersion[] | null> {
   const redis = getRedis();
@@ -133,15 +119,26 @@ export async function getCachedCatalogProducts(): Promise<CatalogProductWithVers
     return redisData;
   }
 
+  try {
+    const snap = await pullSnapshot<CatalogProductWithVersion[]>("catalog", {
+      maxAgeMs: 12 * 60 * 60 * 1000,
+    });
+    if (snap && Array.isArray(snap) && snap.length > 0) {
+      setMemoryCatalogCache(snap);
+      await setRedisCatalogCache(snap);
+      return snap;
+    }
+  } catch {
+    // Proceed to breaker check on Supabase error/timeout
+  }
+
   // Breaker check when normal cache misses
   const breakerOpen = await isFirestoreBreakerOpen();
   if (breakerOpen) {
     const probeGranted = await tryAcquireBreakerProbe();
     if (!probeGranted) {
       const stale = await getStaleCatalogProducts();
-      if (stale && stale.length > 0) {
-        return stale;
-      }
+      if (stale && stale.length > 0) return stale;
       throw new CatalogUnavailableError("FIRESTORE_BREAKER_OPEN");
     }
   }

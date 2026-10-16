@@ -5,17 +5,15 @@ import { CatalogUnavailableError } from "./catalogErrors.js";
 import { resolveCategoryAlias } from "../../shared/categoryLabels.js";
 
 export type {
-  MediaAssetType, InsertMediaAsset, MediaAsset, InsertMarkerClickEvent, MarkerClickEvent, SceneOrderStatus,
-  InsertSceneProductOrder, SceneProductOrder, InsertCatalogTag, CatalogTag, InsertProduct, Product,
-  InsertProductRentalPlan, ProductRentalPlan, ProductPricingMeta, ViewportBreakpoint, InsertProductPosition,
-  ProductPosition, ProductI18nMap, DbCatalogProduct, CatalogProductWithVersion,
+  MediaAssetType, InsertMediaAsset, MediaAsset, InsertMarkerClickEvent, MarkerClickEvent, SceneOrderStatus, InsertSceneProductOrder, SceneProductOrder, InsertCatalogTag, CatalogTag, InsertProduct, Product, InsertProductRentalPlan, ProductRentalPlan, ProductPricingMeta, ViewportBreakpoint, InsertProductPosition, ProductPosition, ProductI18nMap, DbCatalogProduct, CatalogProductWithVersion,
 } from "./catalogTypes.js";
 
 export * from "./catalogStats.js";
 export * from "./catalogMediaAndTags.js";
 export * from "./catalogErrors.js";
 export { invalidateCatalogCache, CATALOG_CACHE_KEY, CATALOG_STALE_KEY, getStaleCatalogProducts } from "./catalogCache.js";
-import { getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache, getStaleCatalogProducts } from "./catalogCache.js";
+import { getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache, getStaleCatalogProducts, setMemoryCatalogCache, getMemoryCatalogCache } from "./catalogCache.js";
+import { withLoadLock } from "./loadLock.js";
 import { normalizeProductImage } from "./productImageFallback.server.js";
 import { buildCatalogMaps } from "./catalogMaps.js";
 import { isFirestoreOutageError, tripFirestoreBreaker } from "./firestoreBreaker.js";
@@ -62,21 +60,38 @@ export function mapDocToCatalogProduct(
   } as CatalogProductWithVersion;
 }
 
+let inFlightCatalog: Promise<CatalogProductWithVersion[]> | null = null;
+export function _resetCatalogInFlightForTests(): void { inFlightCatalog = null; }
+
 async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProductWithVersion[]> {
-  const cached = await getCachedCatalogProducts();
-  if (cached) return processProducts(cached, filterVisible);
+  const mem = getMemoryCatalogCache();
+  if (mem) return processProducts(mem, filterVisible);
+
+  if (!inFlightCatalog) {
+    inFlightCatalog = (async () => {
+      const cached = await getCachedCatalogProducts();
+      if (cached) return cached;
+
+      const loader = async () => {
+        const [productSnap, planSnap, posSnap] = await Promise.all([
+          firestore.collection("products").get(),
+          firestore.collection("productRentalPlans").get(),
+          firestore.collection("productPositions").get(),
+        ]);
+        const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
+        const list = productSnap.docs.map((doc) =>
+          mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct)
+        );
+        await setCachedCatalogProducts(list);
+        return list;
+      };
+      return withLoadLock("catalog", loader, getStaleCatalogProducts);
+    })().finally(() => { inFlightCatalog = null; });
+  }
 
   try {
-    const [productSnap, planSnap, posSnap] = await Promise.all([
-      firestore.collection("products").get(),
-      firestore.collection("productRentalPlans").get(),
-      firestore.collection("productPositions").get(),
-    ]);
-    const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
-    const list = productSnap.docs.map((doc) =>
-      mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct)
-    );
-    await setCachedCatalogProducts(list);
+    const list = await inFlightCatalog;
+    setMemoryCatalogCache(list);
     return processProducts(list, filterVisible);
   } catch (err) {
     if (isFirestoreOutageError(err)) await tripFirestoreBreaker();
