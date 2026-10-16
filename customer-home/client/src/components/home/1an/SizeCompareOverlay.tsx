@@ -18,12 +18,16 @@ const REF_OBJECTS: Record<RefType, { label: string; heightMm: number; icon: any 
   human: { label: "성인 실루엣 (170cm)", heightMm: 1700, icon: User },
 };
 
-export function SizeCompareOverlay({ product, selectedVariant, onClose }: Props) {
+export function SizeCompareOverlay(props: Props) {
   // 치수가 없거나 불완전하면 버튼 및 오버레이 자체를 렌더하지 않음 (규칙 3b)
-  if (!product || !isDimensionsValid(product.dimensions)) {
+  if (!props.product || !isDimensionsValid(props.product.dimensions)) {
     return null;
   }
 
+  return <SizeCompareOverlayBody {...props} />;
+}
+
+function SizeCompareOverlayBody({ product, selectedVariant, onClose }: Props) {
   const dims = product.dimensions;
   const [selectedRef, setSelectedRef] = useState<RefType>(
     dims.heightMm > 800 ? "human" : "water2l"
@@ -40,6 +44,7 @@ export function SizeCompareOverlay({ product, selectedVariant, onClose }: Props)
   const refScaleHeight = Math.round((refObj.heightMm / maxHeightMm) * 160);
 
   const imgUrl = selectedVariant?.productImage || product.image || "/products/coway_purifier.png";
+
 
   return (
     <div className="p-3.5 bg-card border rounded-xl space-y-3 text-xs shadow-sm">

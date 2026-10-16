@@ -53,4 +53,38 @@ describe("check-hooks-order gate tests", () => {
     const violations = findViolationsInSource(code, "helper.tsx");
     expect(violations.length).toBe(0);
   });
+
+  it("겉·속 분리 형태(겉은 조건 return + <Body/>, Body 는 훅만) → 위반 0", () => {
+    const code = `
+      export function OuterComponent(props) {
+        if (!props.valid) return null;
+        return <OuterComponentBody {...props} />;
+      }
+
+      function OuterComponentBody(props) {
+        const [state, setState] = useState(0);
+        useEffect(() => {}, []);
+        return <div>{state}</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "OuterComponent.tsx");
+    expect(violations.length).toBe(0);
+  });
+
+  it("if (x) { return <div/>; } 블록 반환 뒤 const u = trpc.useUtils();(멤버 호출 훅) → 위반 1", () => {
+    const code = `
+      function BlockReturnComponent(props) {
+        if (props.disabled) {
+          return <div>Disabled</div>;
+        }
+        const u = trpc.useUtils();
+        return <div>Enabled</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "BlockReturnComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].component).toBe("BlockReturnComponent");
+    expect(violations[0].hook).toBe("useUtils");
+  });
 });
+

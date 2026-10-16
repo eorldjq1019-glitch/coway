@@ -21,16 +21,19 @@ interface Props {
   onSuccess?: () => void;
 }
 
-export function AdminUserBranchPicker({
+export function AdminUserBranchPicker(props: Props) {
+  const isMaster = props.currentUserRole === "president" || props.currentUserRole === "super_admin";
+  if (!isMaster) return null;
+  if (!canSetUserBranch(props.currentUserRole, props.user.role)) return null;
+
+  return <AdminUserBranchPickerBody {...props} />;
+}
+
+function AdminUserBranchPickerBody({
   user,
-  currentUserRole,
   orgUnits = [],
   onSuccess,
 }: Props) {
-  const isMaster = currentUserRole === "president" || currentUserRole === "super_admin";
-  if (!isMaster) return null;
-  if (!canSetUserBranch(currentUserRole, user.role)) return null;
-
   const utils = trpc.useUtils();
   const currentBranchId = user.branchId ?? "";
   const [selectedBranch, setSelectedBranch] = useState<string>(currentBranchId);
@@ -105,3 +108,4 @@ export function AdminUserBranchPicker({
     </div>
   );
 }
+
