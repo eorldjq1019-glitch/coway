@@ -17,21 +17,71 @@ const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
 const mockActivities: any[] = [];
 
-vi.mock("./_core/firestore.js", () => ({
-  firestore: {
+vi.mock("./_core/firestore.js", () => {
+  const colMap: Record<string, any> = {
+    auditLogs: {
+      doc: (id: string) => ({
+        id,
+        path: `auditLogs/${id}`,
+        create: vi.fn().mockImplementation(async (d: any) => { mockAuditLogs.push(d); return { id }; }),
+        set: vi.fn().mockImplementation(async (d: any) => { mockAuditLogs.push(d); return { id }; }),
+      }),
+      add: vi.fn().mockImplementation(async (d: any) => { mockAuditLogs.push(d); return { id: `audit_${mockAuditLogs.length}` }; }),
+    },
+    consultationActivities: {
+      doc: (id: string) => ({
+        id,
+        path: `consultationActivities/${id}`,
+        create: vi.fn().mockImplementation(async (d: any) => { mockActivities.push(d); return { id }; }),
+        set: vi.fn().mockImplementation(async (d: any) => { mockActivities.push(d); return { id }; }),
+      }),
+      add: vi.fn().mockImplementation(async (d: any) => { mockActivities.push(d); return { id: `act_${mockActivities.length}` }; }),
+    },
+    retention_runs: {
+      add: vi.fn().mockImplementation(async (d: any) => ({ id: `run_1` })),
+    },
+  };
+
+  const firestoreObj = {
+    runTransaction: async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn().mockImplementation(async (ref: any) => {
+          if (ref.get) return ref.get();
+          const d = mockDocs[ref.id];
+          return { exists: !!d, id: ref.id, data: () => d };
+        }),
+        set: vi.fn().mockImplementation((ref: any, p: any, opts?: any) => {
+          if (ref.set) return ref.set(p, opts);
+          if (mockDocs[ref.id]) {
+            for (const k of Object.keys(p)) {
+              if (p[k] && (p[k].isDelete || p[k].constructor?.name === "DeleteTransform")) delete mockDocs[ref.id][k];
+              else mockDocs[ref.id][k] = p[k];
+            }
+          } else mockDocs[ref.id] = { id: ref.id, ...p };
+        }),
+        update: vi.fn().mockImplementation((ref: any, p: any) => {
+          if (ref.update) return ref.update(p);
+          if (mockDocs[ref.id]) {
+            for (const k of Object.keys(p)) {
+              if (p[k] && (p[k].isDelete || p[k].constructor?.name === "DeleteTransform")) delete mockDocs[ref.id][k];
+              else mockDocs[ref.id][k] = p[k];
+            }
+          }
+        }),
+        create: vi.fn().mockImplementation((ref: any, p: any) => {
+          if (ref.create) return ref.create(p);
+          if (ref.set) return ref.set(p);
+        }),
+      };
+      return cb(tx);
+    },
     collection: (col: string) => {
-      if (col === "auditLogs") {
-        return { add: vi.fn().mockImplementation(async (d: any) => { mockAuditLogs.push(d); return { id: `audit_${mockAuditLogs.length}` }; }) };
-      }
-      if (col === "consultationActivities") {
-        return { add: vi.fn().mockImplementation(async (d: any) => { mockActivities.push(d); return { id: `act_${mockActivities.length}` }; }) };
-      }
-      if (col === "retention_runs") {
-        return { add: vi.fn().mockImplementation(async (d: any) => ({ id: `run_1` })) };
-      }
+      if (colMap[col]) return colMap[col];
       if (col === "consultationRequests") {
         return {
           doc: (id: string) => ({
+            id,
+            path: `consultationRequests/${id}`,
             get: vi.fn().mockImplementation(async () => { const d = mockDocs[id]; return { exists: !!d, id, data: () => d }; }),
             update: vi.fn().mockImplementation(async (p: any) => {
               if (mockDocs[id]) {
@@ -65,10 +115,11 @@ vi.mock("./_core/firestore.js", () => ({
           }),
         };
       }
-      return { doc: vi.fn(), where: vi.fn(), get: vi.fn(), add: vi.fn() };
+      return { doc: vi.fn(() => ({ create: vi.fn(), set: vi.fn(), update: vi.fn(), get: vi.fn() })), where: vi.fn(), get: vi.fn(), add: vi.fn() };
     },
-  },
-}));
+  };
+  return { firestore: firestoreObj };
+});
 
 vi.mock("./db.js", () => ({
   createAuditLog: vi.fn().mockImplementation(async (log: any) => { mockAuditLogs.push(log); return { id: `audit_${mockAuditLogs.length}` }; }),

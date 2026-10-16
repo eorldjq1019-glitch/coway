@@ -8,6 +8,28 @@ vi.mock("./db.js", async (orig) => ({
   createAuditLog: vi.fn(async () => undefined),
 }));
 vi.mock("./leadAccessHelpers.js", async (orig) => ({ ...(await orig<any>()), assertLeadAccessById: vi.fn(async () => undefined) }));
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: (name: string) => ({
+      doc: (id: string) => ({
+        id,
+        path: `${name}/${id}`,
+        get: vi.fn(async () => ({ exists: true, id, data: () => ({ id }) })),
+      }),
+    }),
+    runTransaction: async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => ({ exists: true, id: ref.id, data: () => ({ id: ref.id }) })),
+        update: vi.fn((ref: any, patch: any) => {
+          mockUpdate(ref.id, patch);
+        }),
+        set: vi.fn(),
+        create: vi.fn(),
+      };
+      return cb(tx);
+    },
+  },
+}));
 
 import { adminOpsRouter } from "./routers/adminOps.js";
 

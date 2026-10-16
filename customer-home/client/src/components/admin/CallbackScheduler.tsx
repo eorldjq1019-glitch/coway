@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,12 +14,15 @@ export function CallbackScheduler({ consultationId, onDone }: CallbackSchedulerP
   const utils = trpc.useUtils();
   const [when, setWhen] = useState("");
   const [memo, setMemo] = useState("");
+  const requestKeyRef = useRef<{ key: string; uuid: string } | null>(null);
+
   const schedule = trpc.leadTimeline.scheduleCallback.useMutation({
     onSuccess: () => {
       toast.success(CALLBACK_TEXT.done);
       utils.adminOps.consultationRequests.invalidate();
       setWhen("");
       setMemo("");
+      requestKeyRef.current = null;
       onDone?.();
     },
     onError: (e: { message: string }) => toast.error(e.message),
@@ -32,7 +35,17 @@ export function CallbackScheduler({ consultationId, onDone }: CallbackSchedulerP
       toast.error(CALLBACK_TEXT.past);
       return;
     }
-    schedule.mutate({ consultationId, callbackAt, note: memo.trim() || undefined });
+    const note = memo.trim() || undefined;
+    const currentKey = `${callbackAt}:${note || ""}`;
+    if (!requestKeyRef.current || requestKeyRef.current.key !== currentKey) {
+      requestKeyRef.current = { key: currentKey, uuid: crypto.randomUUID() };
+    }
+    schedule.mutate({
+      consultationId,
+      callbackAt,
+      note,
+      requestId: requestKeyRef.current.uuid,
+    });
   };
 
   return (

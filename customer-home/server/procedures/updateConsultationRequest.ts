@@ -1,0 +1,127 @@
+import { firestore } from "../_core/firestore.js";
+import { Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
+import { assertLeadAccessById } from "../leadAccessHelpers.js";
+import { txAuditLog } from "../db/txAudit.js";
+import { toFirestoreDoc } from "../db/admin.shared.js";
+
+export type UpdateConsultationRequestInput = {
+  id: string;
+  status?: "new" | "contacted" | "scheduled" | "completed" | "cancelled";
+  leadStage?: "new" | "qualified" | "consulting" | "quote_sent" | "installation_review" | "won" | "lost" | "on_hold";
+  priority?: "low" | "normal" | "high" | "urgent";
+  assigneeId?: string | null;
+  assigneeName?: string | null;
+  nextActionAt?: string | null;
+  slaDueAt?: string | null;
+  preferredChannel?: "kakao" | "sms" | "email" | "phone";
+  operatorNote?: string | null;
+};
+
+export async function runUpdateConsultationRequest(
+  input: UpdateConsultationRequestInput,
+  ctx: { user?: any }
+): Promise<{ success: true }> {
+  await assertLeadAccessById(input.id, ctx.user);
+
+  const { id, nextActionAt, slaDueAt, leadStage, assigneeId, assigneeName, ...patch } = input;
+
+  const candidateUpdate: Record<string, any> = {
+    ...patch,
+    ...(leadStage ? { leadStage } : {}),
+    ...(assigneeId !== undefined ? { assigneeId, assignedToUserId: assigneeId } : {}),
+    ...(assigneeName !== undefined ? { assigneeName } : {}),
+    ...(nextActionAt !== undefined ? { nextActionAt: nextActionAt ? new Date(nextActionAt) : null } : {}),
+    ...(slaDueAt !== undefined ? { slaDueAt: slaDueAt ? new Date(slaDueAt) : null } : {}),
+  };
+
+  const docRef = firestore.collection("consultationRequests").doc(id);
+  const stageActRef = firestore.collection("consultationActivities").doc();
+  const assignActRef = firestore.collection("consultationActivities").doc();
+  const auditRef = firestore.collection("auditLogs").doc();
+
+  return await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef);
+    if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
+    const current = (snap.data() as Record<string, any>) || {};
+
+    const changedFields: Record<string, any> = {};
+
+    for (const [key, candVal] of Object.entries(candidateUpdate)) {
+      const curVal = current[key];
+      if (candVal instanceof Date) {
+        const curDate = curVal?.toDate
+          ? curVal.toDate()
+          : curVal instanceof Date
+          ? curVal
+          : curVal
+          ? new Date(curVal)
+          : null;
+        if (!curDate || curDate.getTime() !== candVal.getTime()) {
+          changedFields[key] = candVal;
+        }
+      } else if (curVal !== candVal) {
+        changedFields[key] = candVal;
+      }
+    }
+
+    if (Object.keys(changedFields).length === 0) {
+      return { success: true };
+    }
+
+    const now = new Date();
+    const updateDoc: Record<string, any> = {
+      ...changedFields,
+      updatedAt: Timestamp.fromDate(now),
+    };
+    tx.update(docRef, toFirestoreDoc(updateDoc));
+
+    const actorId = ctx.user?.openId ?? "firebase-admin";
+
+    if ("leadStage" in changedFields) {
+      tx.set(
+        stageActRef,
+        toFirestoreDoc({
+          consultationId: id,
+          type: "stage_changed",
+          channel: "internal",
+          actorId,
+          body: `리드 단계를 ${changedFields.leadStage}(으)로 변경했습니다.`,
+          metadataJson: { leadStage: changedFields.leadStage },
+          createdAt: now,
+        })
+      );
+    }
+
+    if ("assigneeId" in changedFields || "assignedToUserId" in changedFields || "assigneeName" in changedFields) {
+      const finalAssigneeName = candidateUpdate.assigneeName ?? current.assigneeName;
+      tx.set(
+        assignActRef,
+        toFirestoreDoc({
+          consultationId: id,
+          type: "assigned",
+          channel: "internal",
+          actorId,
+          body: finalAssigneeName ? `${finalAssigneeName}에게 담당 배정했습니다.` : "담당 배정을 변경했습니다.",
+          metadataJson: {
+            assigneeId: candidateUpdate.assigneeId ?? current.assigneeId ?? null,
+            assigneeName: finalAssigneeName ?? null,
+          },
+          createdAt: now,
+        })
+      );
+    }
+
+    txAuditLog(tx, auditRef.id, {
+      actorId,
+      actorEmail: ctx.user?.email ?? null,
+      action: "consultation.update",
+      entityType: "consultation_request",
+      entityId: String(id),
+      afterJson: changedFields,
+      createdAt: now,
+    });
+
+    return { success: true };
+  });
+}

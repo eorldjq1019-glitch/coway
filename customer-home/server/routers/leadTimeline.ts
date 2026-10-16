@@ -65,6 +65,7 @@ export const leadTimelineRouter = router({
         consultationId: z.string(),
         callbackAt: z.string().datetime(),
         note: z.string().max(500).optional(),
+        requestId: z.string().uuid().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -80,6 +81,7 @@ export const leadTimelineRouter = router({
         note: input.note,
         actorId: ctx.user!.openId,
         actorName: ctx.user!.name || "상담원",
+        requestId: input.requestId,
       });
 
       return { success: true, callbackAt: input.callbackAt };

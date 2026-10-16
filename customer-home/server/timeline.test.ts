@@ -30,27 +30,48 @@ vi.mock("./firebaseToken", async (importOriginal) => {
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: mockGetDoc,
+        set: mockSet,
+        create: vi.fn(async (_ref: any, data: any) => {
+          mockAdd(data);
+        }),
+        update: vi.fn(),
+      };
+      return cb(tx);
+    },
     collection: vi.fn((name: string) => {
       if (name === "consultationRequests") {
         return {
           doc: vi.fn((id: string) => ({
+            id,
             get: mockGetDoc,
             set: mockSet,
             collection: vi.fn((sub: string) => {
               if (sub === "activities") {
                 return {
+                  doc: vi.fn((actId?: string) => ({
+                    id: actId || "activity-new-001",
+                    create: vi.fn(async (d: any) => { mockAdd(d); }),
+                  })),
                   add: mockAdd,
                   orderBy: vi.fn().mockReturnThis(),
                   limit: vi.fn().mockReturnThis(),
                   get: mockActivitiesGet,
                 };
               }
-              return {};
+              return { doc: vi.fn(() => ({ create: vi.fn() })) };
             }),
           })),
         };
       }
       return {
+        doc: vi.fn((id?: string) => ({
+          id: id || "audit-1",
+          create: vi.fn(),
+          set: vi.fn(),
+        })),
         add: vi.fn().mockResolvedValue({ id: "audit-1" }),
       };
     }),

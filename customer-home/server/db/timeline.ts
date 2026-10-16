@@ -3,6 +3,9 @@ import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { assertTransition } from "../../shared/leadStage.js";
+import { txAuditLog } from "./txAudit.js";
+
+export { scheduleLeadCallback } from "./timelineCallback.js";
 
 export interface TimelineActivity {
   id: string;
@@ -25,6 +28,57 @@ export async function addTimelineActivity(params: {
   newStage?: string;
 }): Promise<string> {
   const now = new Date();
+
+  if (params.newStage) {
+    const consultDocRef = firestore
+      .collection("consultationRequests")
+      .doc(params.consultationId);
+    const actRef = consultDocRef.collection("activities").doc();
+
+    await firestore.runTransaction(async (tx) => {
+      const currentDoc = await tx.get(consultDocRef);
+      const fromStage = currentDoc?.data?.()?.leadStage || "new";
+      assertTransition(fromStage, params.newStage!);
+
+      tx.create(actRef, {
+        consultationId: params.consultationId,
+        type: params.type,
+        note: params.note,
+        actorId: params.actorId,
+        actorName: params.actorName || "상담원",
+        newStage: params.newStage,
+        metadata: params.metadata || null,
+        createdAt: Timestamp.fromDate(now),
+      });
+
+      tx.set(
+        consultDocRef,
+        {
+          leadStage: params.newStage,
+          updatedAt: Timestamp.fromDate(now),
+          lastActivityAt: Timestamp.fromDate(now),
+        },
+        { merge: true }
+      );
+
+      txAuditLog(tx, `${params.consultationId}_${actRef.id}_stage`, {
+        actorId: params.actorId,
+        action: "timeline.activity_added",
+        entityType: "consultation",
+        entityId: params.consultationId,
+        afterJson: {
+          type: params.type,
+          note: params.note,
+          stage: params.newStage,
+          timestamp: now.toISOString(),
+        },
+        createdAt: now,
+      });
+    });
+
+    return actRef.id;
+  }
+
   const docRef = await firestore
     .collection("consultationRequests")
     .doc(params.consultationId)
@@ -35,31 +89,10 @@ export async function addTimelineActivity(params: {
       note: params.note,
       actorId: params.actorId,
       actorName: params.actorName || "상담원",
-      newStage: params.newStage || null,
+      newStage: null,
       metadata: params.metadata || null,
       createdAt: Timestamp.fromDate(now),
     });
-
-  if (params.newStage) {
-    const currentDoc = await firestore
-      .collection("consultationRequests")
-      .doc(params.consultationId)
-      .get();
-    const fromStage = currentDoc?.data?.()?.leadStage || "new";
-    assertTransition(fromStage, params.newStage);
-
-    await firestore
-      .collection("consultationRequests")
-      .doc(params.consultationId)
-      .set(
-        {
-          leadStage: params.newStage,
-          updatedAt: Timestamp.fromDate(now),
-          lastActivityAt: Timestamp.fromDate(now),
-        },
-        { merge: true }
-      );
-  }
 
   await createAuditLog({
     actorId: params.actorId,
@@ -69,7 +102,7 @@ export async function addTimelineActivity(params: {
     afterJson: {
       type: params.type,
       note: params.note,
-      stage: params.newStage,
+      stage: null,
       timestamp: now.toISOString(),
     },
   }).catch((e) => {
@@ -108,48 +141,4 @@ export async function getTimelineActivities(consultationId: string): Promise<Tim
     captureServerError(e, { stage: "timeline.getActivities" });
     return [];
   }
-}
-
-export async function scheduleLeadCallback(params: {
-  consultationId: string;
-  callbackAt: Date;
-  note?: string;
-  actorId: string;
-  actorName?: string | null;
-}): Promise<void> {
-  const now = new Date();
-  await firestore
-    .collection("consultationRequests")
-    .doc(params.consultationId)
-    .set(
-      {
-        callbackAt: Timestamp.fromDate(params.callbackAt),
-        callbackNote: params.note || null,
-        updatedAt: Timestamp.fromDate(now),
-        leadStage: "consulting",
-      },
-      { merge: true }
-    );
-
-  await addTimelineActivity({
-    consultationId: params.consultationId,
-    type: "reminder",
-    note: `[재통화 예약] ${params.callbackAt.toLocaleString("ko-KR")} / 메모: ${params.note || "없음"}`,
-    actorId: params.actorId,
-    actorName: params.actorName,
-    metadata: { callbackAt: params.callbackAt.toISOString(), note: params.note },
-  });
-
-  await createAuditLog({
-    actorId: params.actorId,
-    action: "timeline.callback_scheduled",
-    entityType: "consultation",
-    entityId: params.consultationId,
-    afterJson: {
-      callbackAt: params.callbackAt.toISOString(),
-      note: params.note,
-    },
-  }).catch((e) => {
-    captureServerError(e, { stage: "timeline.callbackAudit" });
-  });
 }
