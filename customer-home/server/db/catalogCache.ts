@@ -1,11 +1,13 @@
 import { Redis } from "@upstash/redis";
 import { ENV } from "../_core/env.js";
 import type { CatalogProductWithVersion } from "./catalogTypes.js";
+import { pushSnapshot, pullSnapshot } from "./supabaseSnapshots.js";
 
 /**
  * 📦 Catalog Server-Side Dual-Layer Cache
  * Layer 1: In-memory process cache (TTL 5s)
  * Layer 2: Upstash Redis distributed cache (TTL 300s, key: "catalog:v1")
+ * Layer 3: Supabase snapshot fallback on complete staleness
  * 200-Line Single Responsibility Principle Compliant.
  */
 
@@ -54,7 +56,6 @@ export function _resetMemoryCatalogCacheForTests(): void {
   _resetMemoryCatalogCache();
 }
 
-
 export async function getRedisCatalogCache(): Promise<CatalogProductWithVersion[] | null> {
   const redis = getRedis();
   if (!redis) return null;
@@ -90,6 +91,18 @@ export async function getStaleCatalogProducts(): Promise<CatalogProductWithVersi
   } catch {
     // Redis error swallowed
   }
+
+  // Supabase snapshot fallback
+  try {
+    const snap = await pullSnapshot<CatalogProductWithVersion[]>("catalog");
+    if (snap && Array.isArray(snap) && snap.length > 0) {
+      setMemoryCatalogCache(snap);
+      return snap;
+    }
+  } catch {
+    // Supabase snapshot error swallowed
+  }
+
   return null;
 }
 
@@ -122,6 +135,7 @@ export async function getCachedCatalogProducts(): Promise<CatalogProductWithVers
 export async function setCachedCatalogProducts(data: CatalogProductWithVersion[]): Promise<void> {
   setMemoryCatalogCache(data);
   await setRedisCatalogCache(data);
+  void pushSnapshot("catalog", data);
 }
 
 export async function invalidateCatalogCache(): Promise<void> {
@@ -135,4 +149,3 @@ export async function invalidateCatalogCache(): Promise<void> {
     }
   }
 }
-

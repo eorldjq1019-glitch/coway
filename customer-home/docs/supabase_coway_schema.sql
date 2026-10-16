@@ -62,3 +62,14 @@ CREATE INDEX IF NOT EXISTS idx_analytics_sid ON public.analytics_events (sid);
 CREATE INDEX IF NOT EXISTS idx_analytics_name ON public.analytics_events (app, name);
 
 ALTER TABLE public.analytics_events ENABLE ROW LEVEL SECURITY;
+
+-- 4. Public Snapshots (SUP2 추가 — 이 블록만 다시 실행해도 된다)
+-- Disaster recovery cache for public catalogue, reviews, categories, banners, system config
+CREATE TABLE IF NOT EXISTS public.public_snapshots (
+  key TEXT PRIMARY KEY,
+  payload JSONB NOT NULL,
+  payload_hash TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.public_snapshots ENABLE ROW LEVEL SECURITY;

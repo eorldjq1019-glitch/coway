@@ -1,8 +1,9 @@
 import { Redis } from "@upstash/redis";
 import { ENV } from "../_core/env.js";
+import { pushSnapshot, pullSnapshot } from "./supabaseSnapshots.js";
 
 /**
- * 📦 Public Read Cache (Memory 60s + Redis 300s + Stale Fallback 24h)
+ * 📦 Public Read Cache (Memory 60s + Redis 300s + Stale Fallback 24h + Supabase Snapshot)
  * Dual-layer cache with in-flight request deduping and stale fallback on loader errors.
  * 200-Line Single Responsibility Principle Compliant.
  */
@@ -45,7 +46,6 @@ export async function cachedPublicRead<T>(
   loader: () => Promise<T>,
   opts?: { memoryMs?: number; redisSec?: number }
 ): Promise<T> {
-
   const memoryMs = opts?.memoryMs ?? 60_000;
   const redisSec = opts?.redisSec ?? 300;
 
@@ -78,11 +78,10 @@ export async function cachedPublicRead<T>(
     promise = (async () => {
       try {
         const fresh = await loader();
-        // Save to memory
         memoryCache.set(key, { data: fresh, timestamp: Date.now(), ttlMs: memoryMs });
         memoryStale.set(key, fresh);
+        void pushSnapshot(key, fresh);
 
-        // Save to Redis (fresh & stale & index)
         if (redis) {
           try {
             const serialized = JSON.stringify(fresh);
@@ -121,6 +120,14 @@ export async function cachedPublicRead<T>(
           }
         }
 
+        // 3) Supabase snapshot fallback
+        const snap = await pullSnapshot<T>(key);
+        if (snap !== null && snap !== undefined) {
+          memoryStale.set(key, snap);
+          console.warn("[publicReadCache] supabase snapshot", key);
+          return snap;
+        }
+
         throw loaderErr;
       } finally {
         inFlight.delete(key);
@@ -134,7 +141,6 @@ export async function cachedPublicRead<T>(
 }
 
 export async function invalidatePublicRead(prefix: string): Promise<void> {
-  // Clear memory cache keys starting with prefix
   for (const k of Array.from(memoryCache.keys())) {
     if (k.startsWith(prefix)) {
       memoryCache.delete(k);
@@ -158,23 +164,20 @@ export async function invalidatePublicRead(prefix: string): Promise<void> {
       }
     }
 
-    // Also include exact prefixed redis key just in case
     keysToDelete.push(`pub:v1:${prefix}`);
 
     const uniqueKeys = Array.from(new Set(keysToDelete));
     if (uniqueKeys.length > 0) {
       await Promise.allSettled(uniqueKeys.map((k) => redis.del(k)));
     }
-    // Delete the index key if whole tag invalidated or prefix matches indexTag
     if (prefix === indexTag) {
       try {
         await redis.del(indexKey);
-      } catch (e) {
+      } catch {
         // Non-blocking cleanup of index key
       }
     }
-  } catch (e) {
+  } catch {
     // Non-blocking on Redis error
   }
-
 }
