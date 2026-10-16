@@ -1,5 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { TRPCError } from "@trpc/server";
+import { requestHash } from "./requestHash.js";
 
 export interface EstimateRecord {
   id: string;
@@ -10,6 +12,7 @@ export interface EstimateRecord {
   notes?: string;
   createdBy: string;
   createdAt: Date;
+  requestHash?: string;
 }
 
 export async function saveEstimate(params: {
@@ -19,7 +22,66 @@ export async function saveEstimate(params: {
   pdfUrl?: string;
   notes?: string;
   createdBy: string;
+  requestId?: string;
 }): Promise<string> {
+  if (params.requestId) {
+    const { updatedAt: _discard, ...planWithoutUpdatedAt } = params.planJson;
+    const currentHash = requestHash({
+      planJson: planWithoutUpdatedAt,
+      monthlyTotal: params.monthlyTotal,
+      pdfUrl: params.pdfUrl,
+      notes: params.notes,
+    });
+
+    const estRef = firestore
+      .collection("consultationRequests")
+      .doc(String(params.consultationId))
+      .collection("estimates")
+      .doc(params.requestId);
+
+    const consultRef = firestore
+      .collection("consultationRequests")
+      .doc(String(params.consultationId));
+
+    return await firestore.runTransaction(async (tx) => {
+      const snap = await tx.get(estRef);
+      if (snap.exists) {
+        const data = snap.data();
+        if (data?.requestHash === currentHash) {
+          return params.requestId!;
+        }
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "CONFLICT: requestId 재시도의 견적 내용이 기존 견적과 일치하지 않습니다.",
+        });
+      }
+
+      const now = new Date();
+      tx.create(estRef, {
+        consultationId: String(params.consultationId),
+        planJson: params.planJson,
+        monthlyTotal: params.monthlyTotal,
+        pdfUrl: params.pdfUrl || null,
+        notes: params.notes || null,
+        createdBy: params.createdBy,
+        createdAt: Timestamp.fromDate(now),
+        requestHash: currentHash,
+      });
+
+      tx.set(
+        consultRef,
+        {
+          planJson: params.planJson,
+          latestEstimateId: params.requestId,
+          updatedAt: Timestamp.fromDate(now),
+        },
+        { merge: true }
+      );
+
+      return params.requestId!;
+    });
+  }
+
   const now = new Date();
   const ref = await firestore
     .collection("consultationRequests")

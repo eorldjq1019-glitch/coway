@@ -9,6 +9,7 @@ import { canPickLeadBranch, canPickReferralPartner } from "@/lib/adminUiPerms";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { toast } from "sonner";
 import { AdminPartnerPicker, type PickedPartner } from "./AdminPartnerPicker";
+import { useRequestKey } from "@/hooks/useRequestKey";
 import "./AdminManualLeadModal.css";
 
 interface Props {
@@ -30,6 +31,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
   const [partner, setPartner] = useState<PickedPartner | null>(null);
 
   const utils = trpc.useUtils();
+  const { keyFor, reset: resetKey } = useRequestKey();
   const meQuery = trpc.admin.me.useQuery(undefined, { retry: false });
   const canPick = canPickLeadBranch(meQuery.data?.role);
   const canPickPartner = canPickReferralPartner(meQuery.data?.role);
@@ -82,6 +84,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       utils.adminOps.consultationRequests.invalidate();
       utils.attendance.todayStatus.invalidate();
       utils.attendance.listAgentsWithStatus.invalidate();
+      resetKey();
       onClose();
       if (openDrawerAfter && onRegistered && res.id) onRegistered(res.id);
       setName(""); setPhone(""); setNote(""); setPartner(null);
@@ -111,7 +114,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
     if (!name.trim()) { toast.error("고객명을 입력해 주세요."); return; }
     if (!phone.trim() || phone.length < 9) { toast.error("올바른 연락처를 입력해 주세요."); return; }
 
-    createMutation.mutate({
+    const payload = {
       name: name.trim(),
       phone: phone.trim(),
       inboundChannel: channel,
@@ -123,7 +126,8 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
       assigneeName: targetAgent?.name || undefined,
       referralCode: canPickPartner ? partner?.code : undefined,
       ...(canPick ? { branchId: selectedBranchId || null } : {}),
-    });
+    };
+    createMutation.mutate({ ...payload, requestId: keyFor(JSON.stringify(payload)) });
   };
 
   return (

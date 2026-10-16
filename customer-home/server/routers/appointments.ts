@@ -21,6 +21,7 @@ export const appointmentsRouter = router({
       address: z.string().optional(), type: z.enum(["installation", "home_visit"]),
       startAt: z.string().datetime(), endAt: z.string().datetime(),
       agentId: z.string(), agentName: z.string().optional(), notes: z.string().optional(),
+      requestId: z.string().uuid().optional(),
     }).refine((v) => { const s = new Date(v.startAt).getTime(), e = new Date(v.endAt).getTime(); return !isNaN(s) && !isNaN(e) && e > s && e - s <= 24 * 60 * 60 * 1000; }, { message: "예약 종료가 시작보다 뒤여야 하고 24시간을 넘을 수 없습니다." }))
     .mutation(async ({ input, ctx }) => {
       input = await resolveAppointmentContact(input, ctx.user);
@@ -69,6 +70,7 @@ export const appointmentsRouter = router({
         agentId: input.agentId,
         agentName: (input.agentName || ctx.user?.name || null) as any,
         notes: input.notes ?? null as any,
+        requestId: input.requestId,
       });
       return { success: true, appointmentId: id };
     }),
@@ -118,6 +120,7 @@ export const appointmentsRouter = router({
         monthlyTotal: z.number(),
         pdfUrl: z.string().optional(),
         notes: z.string().optional(),
+        requestId: z.string().uuid().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -129,6 +132,7 @@ export const appointmentsRouter = router({
         pdfUrl: input.pdfUrl,
         notes: input.notes,
         createdBy: ctx.user?.openId || "agent",
+        requestId: input.requestId,
       });
       return { success: true, estimateId: id };
     }),

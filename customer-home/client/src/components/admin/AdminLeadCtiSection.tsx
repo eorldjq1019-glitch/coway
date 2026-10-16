@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, Zap } from "lucide-react";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { useRequestKey } from "@/hooks/useRequestKey";
 import { CompetitorBattleCardModal } from "./CompetitorBattleCardModal";
 import { CtiSalesCopilotWidget } from "./CtiSalesCopilotWidget";
 import { AdminLeadCallControls, CallResultType } from "./AdminLeadCallControls";
@@ -25,7 +26,7 @@ interface AdminLeadCtiSectionProps {
   setNote: (note: string | ((prev: string) => string)) => void;
   onSendSms: (templateType: "quote_schedule" | "missed_call" | "showroom_link") => void;
   isSmsPending: boolean;
-  onAddActivity: (params: { consultationId: string; type: "call"; note: string; metadata: any }) => void;
+  onAddActivity: (params: { consultationId: string; type: "call"; note: string; metadata: any; requestId?: string }) => void;
   isAddPending: boolean;
 }
 
@@ -53,6 +54,15 @@ export function AdminLeadCtiSection({
   const [callResult, setCallResult] = useState<CallResultType>(
     (propCallResult as CallResultType) || "completed"
   );
+  const { keyFor, reset: resetRequestKey } = useRequestKey();
+  const prevPendingRef = useRef(isAddPending);
+
+  useEffect(() => {
+    if (prevPendingRef.current && !isAddPending) {
+      resetRequestKey();
+    }
+    prevPendingRef.current = isAddPending;
+  }, [isAddPending, resetRequestKey]);
 
   return (
     <section className="admin-drawer-section">
@@ -137,6 +147,7 @@ export function AdminLeadCtiSection({
               type: "call",
               note: `[${callResult}] ${note.trim()}`,
               metadata: { callResult, callSeconds },
+              requestId: keyFor(note + "call"),
             });
           }
         }}

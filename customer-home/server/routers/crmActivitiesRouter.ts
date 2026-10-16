@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { Timestamp } from "firebase-admin/firestore";
 import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { addCrmActivity, listCrmActivities } from "../db/crmActivities.js";
+import { addCrmActivityOnce } from "../db/crmActivityOnce.js";
 import { consultationDoc } from "../db/collections.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -29,29 +30,56 @@ export const crmActivitiesRouter = router({
         type: z.enum(["call", "visit", "quote_sent", "status_change", "note"]),
         note: z.string().min(1),
         metadata: z.record(z.string(), z.unknown()).optional(),
+        requestId: z.string().uuid().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
       const lead = await assertLeadAccessById(input.consultationId, ctx.user);
       const actorId = ctx.user?.openId ?? "agent";
       const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
-      const id = await addCrmActivity({
-        consultationId: input.consultationId,
-        type: input.type,
-        actorId,
-        actorName,
-        note: input.note.trim(),
-        metadata: input.metadata ?? null,
-      });
 
-      if (input.type === "call") {
-        try { await incrementTodayCalls(actorId); } catch (e) { captureServerError(e, { stage: "crmActivities.incrementTodayCalls" }); }
-      }
+      let id: string;
+      if (input.requestId) {
+        const isOwner = (lead as any)?.lockedBy?.openId === actorId;
+        const lockUpdate = isOwner
+          ? { lockedBy: { ...(lead as any).lockedBy, lockedAt: Timestamp.fromMillis(Date.now()) } }
+          : null;
 
-      if ((lead as any)?.lockedBy?.openId === actorId) {
-        await consultationDoc(input.consultationId).update({
-          lockedBy: { ...(lead as any).lockedBy, lockedAt: Timestamp.fromMillis(Date.now()) },
+        const res = await addCrmActivityOnce(
+          {
+            consultationId: input.consultationId,
+            type: input.type,
+            actorId,
+            actorName,
+            note: input.note.trim(),
+            metadata: input.metadata ?? null,
+            requestId: input.requestId,
+          },
+          {
+            incrementCall: input.type === "call",
+            lockUpdate,
+          }
+        );
+        id = res.id;
+      } else {
+        id = await addCrmActivity({
+          consultationId: input.consultationId,
+          type: input.type,
+          actorId,
+          actorName,
+          note: input.note.trim(),
+          metadata: input.metadata ?? null,
         });
+
+        if (input.type === "call") {
+          try { await incrementTodayCalls(actorId); } catch (e) { captureServerError(e, { stage: "crmActivities.incrementTodayCalls" }); }
+        }
+
+        if ((lead as any)?.lockedBy?.openId === actorId) {
+          await consultationDoc(input.consultationId).update({
+            lockedBy: { ...(lead as any).lockedBy, lockedAt: Timestamp.fromMillis(Date.now()) },
+          });
+        }
       }
 
       if (input.type === "call" || input.type === "visit" || input.type === "quote_sent" || input.type === "note") {

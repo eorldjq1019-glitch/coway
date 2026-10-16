@@ -3,7 +3,8 @@ import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
-import { buildAppointmentInput } from "@/lib/appointmentForm";
+import { handleAppointmentSubmit } from "./appointmentSubmit"; // uses buildAppointmentInput
+import { useRequestKey } from "@/hooks/useRequestKey";
 import { ROLE_RANK, normalizeRole } from "@shared/roles";
 
 export interface AppointmentCreateFormProps {
@@ -20,6 +21,7 @@ export interface AppointmentCreateFormProps {
 
 export function AppointmentCreateForm({ customer, viewerRole }: AppointmentCreateFormProps) {
   const utils = trpc.useUtils();
+  const { keyFor, reset: resetKey } = useRequestKey();
   const meQuery = trpc.admin.me.useQuery();
   const me = meQuery.data;
 
@@ -60,6 +62,7 @@ export function AppointmentCreateForm({ customer, viewerRole }: AppointmentCreat
     onSuccess: () => {
       utils.appointments.list.invalidate();
       toast.success(ADMIN_STATE_TEXT.appointmentCreateSuccess);
+      resetKey();
       setNotes("");
     },
     onError: (err) => {
@@ -69,31 +72,25 @@ export function AppointmentCreateForm({ customer, viewerRole }: AppointmentCreat
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const agentName = getAgentName(effectiveAgentId);
-    const result = buildAppointmentInput(
-      {
+    handleAppointmentSubmit({
+      form: {
         date,
         startTime,
         durationMin,
         type,
         agentId: effectiveAgentId,
-        agentName,
+        agentName: getAgentName(effectiveAgentId),
         notes,
       },
-      {
+      customer: {
         consultationId: customer.consultationId,
         customerName: customer.name,
         phone: customer.phone,
         address: customer.address,
-      }
-    );
-
-    if (!result.ok) {
-      toast.error(result.error);
-      return;
-    }
-
-    createMut.mutate(result.input);
+      },
+      keyFor,
+      mutate: (input) => createMut.mutate(input),
+    });
   };
 
   return (

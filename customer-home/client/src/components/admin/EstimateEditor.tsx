@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { FileText, Save, Download, Loader2, Check } from "lucide-react";
 import { withFeedback } from "@/lib/adminMutationFeedback";
 import { fmtKst } from "@/lib/adminDate";
+import { useRequestKey } from "@/hooks/useRequestKey";
 
 export interface EstimateEditorProps {
   consultationId: string;
@@ -27,6 +28,7 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
   const [notes, setNotes] = useState("");
   const [isSaved, setIsSaved] = useState(false);
   const utils = trpc.useUtils();
+  const { keyFor, reset: resetKey } = useRequestKey();
 
   const saveMut = trpc.appointments.saveEstimate.useMutation(
     withFeedback(utils, {
@@ -34,6 +36,7 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
       invalidate: [() => utils.appointments.list.invalidate(), () => utils.consultations.invalidate()],
       onSuccess: () => {
         setIsSaved(true);
+        resetKey();
         setTimeout(() => setIsSaved(false), 3000);
         onSaved?.();
       },
@@ -46,20 +49,32 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
     e.preventDefault();
     if (!consultationId) return;
 
+    const planJsonPayload = {
+      term: `${term}개월`,
+      originalMonthly: monthlyTotal,
+      discountAmount,
+      finalMonthly,
+      monthlyTotal: finalMonthly,
+      termMonths: term,
+      notes: notes.trim() || undefined,
+    };
+    const fp = JSON.stringify({
+      consultationId,
+      monthlyTotal: finalMonthly,
+      planJson: planJsonPayload,
+      notes: notes.trim() || undefined,
+    });
+    const requestId = keyFor(fp);
+
     await saveMut.mutateAsync({
       consultationId,
       monthlyTotal: finalMonthly,
       planJson: {
-        term: `${term}개월`,
-        originalMonthly: monthlyTotal,
-        discountAmount,
-        finalMonthly,
-        monthlyTotal: finalMonthly,
-        termMonths: term,
-        notes: notes.trim() || undefined,
+        ...planJsonPayload,
         updatedAt: new Date().toISOString(),
       },
       notes: notes.trim() || undefined,
+      requestId,
     });
   };
 
