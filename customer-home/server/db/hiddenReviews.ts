@@ -55,18 +55,11 @@ async function reportError(err: unknown, id: string): Promise<void> {
 }
 
 async function fetchFreshSupabaseHiddenIds(): Promise<string[]> {
-  let timer: NodeJS.Timeout | undefined;
-  try {
-    const { pullSnapshot } = await import("./supabaseSnapshots.js");
-    const snap = await Promise.race([
-      pullSnapshot<string[]>(SNAPSHOT_KEY, { ignoreAge: true }),
-      new Promise<null>((_, reject) => { timer = setTimeout(() => reject(new Error("TIMEOUT")), 1000); }),
-    ]);
-    if (!Array.isArray(snap)) throw new Error("SUPABASE_SNAPSHOT_FETCH_FAILED");
-    return snap.filter((x): x is string => typeof x === "string");
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  const { pullSnapshotStrict } = await import("./supabaseSnapshots.js");
+  const res = await pullSnapshotStrict<string[]>(SNAPSHOT_KEY);
+  if (!res.found) return [];
+  if (!Array.isArray(res.payload)) throw new Error("SUPABASE_SNAPSHOT_FETCH_FAILED");
+  return res.payload.filter((x): x is string => typeof x === "string");
 }
 
 async function pushSnapshotWithTimeout(members: string[], opts?: { throwOnError?: boolean }): Promise<boolean> {
