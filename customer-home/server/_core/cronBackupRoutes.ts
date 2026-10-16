@@ -9,7 +9,15 @@ export function registerCronBackupRoutes(app: Express): void {
     if (!verifyCronAuth(req, res)) return;
     try {
       const result = await replayPendingLeads({ limit: 50 });
-      res.json({ ok: true, ...result });
+      let vault: any = null;
+      try {
+        const { backfillLeadVault } = await import("../db/leadVault.js");
+        vault = await backfillLeadVault({ max: 50 });
+      } catch (err) {
+        await captureServerError(err, { stage: "cron.replay-failover.vault" });
+        vault = { error: "VAULT_BACKFILL_FAILED" };
+      }
+      res.json({ ok: true, ...result, vault });
     } catch (e) {
       await captureServerError(e, { stage: "cron.replay-failover" });
       res.status(500).json({ error: "INTERNAL_ERROR" });
@@ -26,7 +34,15 @@ export function registerCronBackupRoutes(app: Express): void {
       }
       const reconcile = await reconcileConsultationMirror({ days: 3, max: 500 });
       const purge = await purgeExpiredFailoverLeads();
-      res.json({ ok: true, reconcile, purge, canary: true });
+      let vaultSweep: any = null;
+      try {
+        const { backfillLeadVault } = await import("../db/leadVault.js");
+        vaultSweep = await backfillLeadVault({ max: 100, sinceMs: 3 * 24 * 3600 * 1000 });
+      } catch (err) {
+        await captureServerError(err, { stage: "cron.reconcile-backups.vaultSweep" });
+        vaultSweep = { error: "VAULT_BACKFILL_FAILED" };
+      }
+      res.json({ ok: true, reconcile, purge, canary: true, vaultSweep });
     } catch (e) {
       await captureServerError(e, { stage: "cron.reconcile-backups" });
       res.status(500).json({ error: "INTERNAL_ERROR" });

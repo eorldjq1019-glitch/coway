@@ -5,6 +5,7 @@ import { ENV } from "../_core/env.js";
 import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { toIso } from "./leadVault.js";
 
 export interface ReconcileResult {
   checked: number;
@@ -14,25 +15,14 @@ export interface ReconcileResult {
   skipped?: string;
   cursor?: { createdAt: string; id: string } | null;
 }
+export interface HeartbeatResult { ok: boolean; }
+export interface PurgeResult { supabasePurged: number; firestorePurged: number; }
 
-export interface HeartbeatResult {
-  ok: boolean;
-}
-
-export interface PurgeResult {
-  supabasePurged: number;
-  firestorePurged: number;
-}
 
 function chunkArray<T>(arr: T[], size: number): T[][] {
   const chunks: T[][] = [];
   for (let i = 0; i < arr.length; i += size) chunks.push(arr.slice(i, i + size));
   return chunks;
-}
-
-function toIso(val: any): string {
-  if (val?.toDate) return val.toDate().toISOString();
-  return val ? new Date(val).toISOString() : new Date().toISOString();
 }
 
 export async function reconcileConsultationMirror(options: { days?: number; max?: number } = {}): Promise<ReconcileResult> {
@@ -47,12 +37,18 @@ export async function reconcileConsultationMirror(options: { days?: number; max?
 
   let cursor: { createdAt: string; id: string } | null = null;
   try {
-    const { data } = await sb.from("public_snapshots").select("payload");
-    const row = Array.isArray(data) ? (data.find((r: any) => r.key === "reconcile:cursor" || r.payload?.id) ?? null) : null;
-    if (row?.payload?.id) cursor = row.payload;
-  } catch {
-    // Cursor read fallback
-  }
+    const url = `${(ENV.supabaseUrl || "").replace(/\/+$/, "")}/rest/v1/public_snapshots?key=eq.reconcile:cursor&select=payload`;
+    const res = await fetch(url, { headers: { apikey: ENV.supabaseServiceRoleKey || "", Authorization: `Bearer ${ENV.supabaseServiceRoleKey || ""}` } }).catch(() => null);
+    if (res && res.ok) {
+      const rows = await res.json().catch(() => []);
+      if (Array.isArray(rows) && rows[0]?.payload?.id) cursor = rows[0].payload;
+    }
+    if (!cursor) {
+      const { data } = await sb.from("public_snapshots").select("payload").catch(() => ({ data: null }));
+      const row = Array.isArray(data) ? data.find((r: any) => r.key === "reconcile:cursor") : null;
+      if (row?.payload?.id) cursor = row.payload;
+    }
+  } catch (_e) { /* Cursor read fallback */ }
 
   let query: any = firestore.collection("consultationRequests");
   if (cursor?.createdAt) query = query.where("createdAt", ">=", Timestamp.fromDate(new Date(cursor.createdAt)));
@@ -101,6 +97,7 @@ export async function reconcileConsultationMirror(options: { days?: number; max?
       const docSnap = await firestore.collection("consultationRequests").doc(missingId).get();
       if (!docSnap.exists) continue;
       const data = docSnap.data() || {};
+      if (data.isPurged === true) continue;
       const rawName = data.name ? decryptLeadField(data.name, false) : "";
       const rawPhone = data.phone ? decryptLeadField(data.phone, false) : "";
       const rawEmail = typeof data.email === "string" ? decryptLeadField(data.email, false) : null;

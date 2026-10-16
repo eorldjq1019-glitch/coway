@@ -91,3 +91,25 @@ EXCEPTION
   WHEN OTHERS THEN NULL;
 END $$;
 
+-- 6. SUP5A lead_vault — 상담 원문 암호화 이중 저장(Firebase 와 같은 ID). 삭제(deleted_at)된 행은 원문으로 되돌릴 수 없다.
+CREATE TABLE IF NOT EXISTS public.lead_vault (
+  id TEXT PRIMARY KEY,
+  payload_enc TEXT NOT NULL DEFAULT '',
+  phone_hash TEXT,
+  source_path TEXT NOT NULL DEFAULT 'inline' CHECK (source_path IN ('inline', 'backfill', 'tombstone', 'too_large')),
+  created_at TIMESTAMPTZ,
+  synced_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deleted_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_lead_vault_phone_hash ON public.lead_vault (phone_hash);
+ALTER TABLE public.lead_vault ENABLE ROW LEVEL SECURITY;
+CREATE OR REPLACE FUNCTION public.lead_vault_keep_tombstone() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.deleted_at IS NOT NULL THEN RETURN OLD; END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS trg_lead_vault_keep_tombstone ON public.lead_vault;
+CREATE TRIGGER trg_lead_vault_keep_tombstone BEFORE UPDATE ON public.lead_vault
+  FOR EACH ROW EXECUTE FUNCTION public.lead_vault_keep_tombstone();
+
+

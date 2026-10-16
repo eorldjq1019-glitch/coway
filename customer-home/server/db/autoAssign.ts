@@ -68,7 +68,7 @@ export async function createConsultationAtomic(input: any): Promise<{
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000), legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo);
 
   const slaMinutes = await getSlaMinutes(input.priority);
-  return await firestore.runTransaction(async (tx) => {
+  const result = await firestore.runTransaction(async (tx) => {
     const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId);
     if (dup.isDuplicate && dup.docId) return { id: dup.docId, isDuplicate: true };
 
@@ -110,6 +110,10 @@ export async function createConsultationAtomic(input: any): Promise<{
     tx.create(consultRef, toFirestoreDoc(stripUndefined(docData)));
     return { id: consultationId, isDuplicate: false, portalToken, portalExpiresAt, confirmationToken };
   });
+  if (!result.isDuplicate) {
+    try { await (await import("./leadVault.js")).saveVaultForConsultation(result.id); } catch { /* import 실패 포함 — 10분 채우기가 맡는다 */ }
+  }
+  return result;
 }
 
 export async function autoAssignLead(params: {
