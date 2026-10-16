@@ -316,6 +316,13 @@ describe("SUP5C: 카탈로그 Supabase 사본 먼저 읽기, 서버 간 잠금, 
   it("6. 차단기 열림 → invalidate 0회 & ok false reason breaker", async () => {
     const invalidateSpy = vi.spyOn(prc, "invalidatePublicRead");
 
+    // Positive control: when breaker is closed, invalidatePublicRead is called
+    await closeFirestoreBreaker();
+    const okRes = await refreshAfterCatalogMutation();
+    expect(okRes.ok).toBe(true);
+    expect(invalidateSpy).toHaveBeenCalledTimes(1);
+
+    invalidateSpy.mockClear();
     await tripFirestoreBreaker("outage-test");
 
     const res = await refreshAfterCatalogMutation();
@@ -339,9 +346,11 @@ describe("SUP5C: 카탈로그 Supabase 사본 먼저 읽기, 서버 간 잠금, 
     const normalRes = await pubRef.refreshAllPublic();
     expect(normalRes.catalog).toBe(true);
 
-    // 8-2. 차단기 열렸을 시 catalog: false
+    // 8-2. 차단기 열렸을 시 catalog: false & breaker & degraded: true
     await tripFirestoreBreaker("outage-for-cron");
     const breakerRes = await pubRef.refreshAllPublic();
     expect(breakerRes.catalog).toBe(false);
+    expect(breakerRes.catalogReason).toBe("breaker");
+    expect(breakerRes.degraded).toBe(true);
   });
 });

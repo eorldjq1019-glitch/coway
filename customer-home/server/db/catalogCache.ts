@@ -40,10 +40,15 @@ export function setMemoryCatalogCache(data: CatalogProductWithVersion[]): void {
   memoryStaleCache = data;
 }
 
+let catalogGeneration = 0;
+export function getCatalogGeneration(): number { return catalogGeneration; }
+export function bumpCatalogGeneration(): number { return ++catalogGeneration; }
+export function _resetCatalogGenerationForTests(): void { catalogGeneration = 0; }
+
 export function setMemoryStaleCatalog(data: CatalogProductWithVersion[]): void { memoryStaleCache = data; }
 export function getMemoryStaleCatalog(): CatalogProductWithVersion[] | null { return memoryStaleCache; }
 export function _resetMemoryCatalogCache(): void { memoryCache = null; memoryStaleCache = null; }
-export function _resetMemoryCatalogCacheForTests(): void { _resetMemoryCatalogCache(); }
+export function _resetMemoryCatalogCacheForTests(): void { _resetMemoryCatalogCache(); _resetCatalogGenerationForTests(); }
 
 export async function getRedisCatalogCache(): Promise<CatalogProductWithVersion[] | null> {
   const redis = getRedis();
@@ -146,35 +151,49 @@ export async function getCachedCatalogProducts(): Promise<CatalogProductWithVers
   return null;
 }
 
-export async function setCachedCatalogProducts(data: CatalogProductWithVersion[]): Promise<void> {
+export async function setCachedCatalogProducts(
+  data: CatalogProductWithVersion[],
+  opts?: { throwOnError?: boolean }
+): Promise<void> {
   await closeFirestoreBreaker();
   setMemoryCatalogCache(data);
   await setRedisCatalogCache(data);
-  void pushSnapshot("catalog", data);
+  if (opts?.throwOnError) {
+    await pushSnapshot("catalog", data, { throwOnError: true });
+  } else {
+    void pushSnapshot("catalog", data).catch(() => { /* non-blocking */ });
+  }
 }
 
 export async function invalidateCatalogCache(): Promise<void> {
+  bumpCatalogGeneration();
   memoryCache = null;
   const redis = getRedis();
   if (redis) {
     try {
-      await redis.del(CATALOG_CACHE_KEY);
+      await Promise.allSettled([
+        redis.del(CATALOG_CACHE_KEY),
+        redis.del("pub:v1:catalog"),
+      ]);
     } catch {
-      // Non-blocking
+      /* non-blocking */
     }
   }
   try {
     const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
     await refreshAfterCatalogMutation();
   } catch {
-    // Non-blocking
+    /* non-blocking */
   }
   memoryCache = null;
   if (redis) {
     try {
-      await redis.del(CATALOG_CACHE_KEY);
+      await Promise.allSettled([
+        redis.del(CATALOG_CACHE_KEY),
+        redis.del("pub:v1:catalog"),
+      ]);
     } catch {
-      // Non-blocking
+      /* non-blocking */
     }
   }
 }

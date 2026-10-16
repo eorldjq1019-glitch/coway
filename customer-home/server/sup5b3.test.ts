@@ -155,7 +155,9 @@ describe("SUP5B3: dogpiling lock, single Supabase check, cron error status, and 
 
       spy.mockResolvedValueOnce({
         keys: { "categories:public": { ok: false, reason: "breaker" }, "banners:raw": { ok: false, reason: "breaker" } },
-        catalog: true,
+        catalog: false,
+        catalogReason: "breaker",
+        degraded: true,
       });
       const resBreaker = await fetch(`http://127.0.0.1:${port}/api/cron/refresh-public`, {
         method: "POST",

@@ -119,6 +119,8 @@ export async function refreshPublicPrefix(
 export async function refreshAllPublic(): Promise<{
   keys: Record<string, { ok: boolean; reason?: string }>;
   catalog: boolean;
+  catalogReason?: string;
+  degraded?: boolean;
   hidden?: boolean;
 }> {
   const startAt = Date.now();
@@ -134,13 +136,16 @@ export async function refreshAllPublic(): Promise<{
   }
 
   let catalogOk = false;
+  let catalogReason: string | undefined;
   if (Date.now() - startAt < ALL_TIMEOUT_MS) {
     try {
       const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
       const catRes = await refreshAfterCatalogMutation();
       catalogOk = Boolean(catRes?.ok);
-    } catch {
+      catalogReason = catRes?.reason;
+    } catch (err: any) {
       catalogOk = false;
+      catalogReason = err instanceof Error ? err.message : String(err);
     }
   }
 
@@ -154,5 +159,12 @@ export async function refreshAllPublic(): Promise<{
     }
   }
 
-  return { keys: keysResult, catalog: catalogOk, hidden: hiddenOk };
+  const isCatalogBreaker = catalogReason === "breaker";
+  return {
+    keys: keysResult,
+    catalog: catalogOk,
+    ...(catalogReason ? { catalogReason } : {}),
+    ...(isCatalogBreaker ? { degraded: true } : {}),
+    hidden: hiddenOk,
+  };
 }

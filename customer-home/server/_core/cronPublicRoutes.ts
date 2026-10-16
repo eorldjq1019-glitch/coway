@@ -18,10 +18,12 @@ export function registerCronPublicRoutes(app: Express): void {
       }
 
       const failedKeys = keyList.filter((k) => !k.ok);
+      const catalogFailed = !result.catalog;
+      const catalogBreaker = result.catalogReason === "breaker" || Boolean((result as any).degraded);
+
       const isBreakerOnly =
-        failedKeys.length > 0 &&
-        failedKeys.every((k) => k.reason === "breaker") &&
-        result.catalog;
+        (!catalogFailed || catalogBreaker) &&
+        failedKeys.every((k) => k.reason === "breaker");
 
       if (isBreakerOnly) {
         res.status(200).json({ ok: false, degraded: true, ...result });

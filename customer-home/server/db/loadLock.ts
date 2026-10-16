@@ -19,6 +19,7 @@ export function _resetLoadLockForTests(): void {
 export interface LoadLockOptions {
   pollIntervalMs?: number;
   maxWaitMs?: number;
+  shouldCache?: () => boolean;
 }
 
 export async function withLoadLock<T>(
@@ -47,13 +48,15 @@ export async function withLoadLock<T>(
   if (lockAcquired) {
     try {
       const result = await loader();
-      try {
-        const cur = await redis.get(dataKey);
-        if (cur === null || cur === undefined) {
-          await redis.set(dataKey, JSON.stringify(result), { ex: 21600 });
+      if (!opts?.shouldCache || opts.shouldCache()) {
+        try {
+          const cur = await redis.get(dataKey);
+          if (cur === null || cur === undefined) {
+            await redis.set(dataKey, JSON.stringify(result), { ex: 21600 });
+          }
+        } catch {
+          // ignore set error
         }
-      } catch {
-        // ignore set error
       }
       return result;
     } finally {
@@ -148,10 +151,11 @@ export async function checkSupabaseSnapshot<T>(key: string): Promise<{
       }
       const row = rows[0];
       const { snapshotAgeOk } = await import("./supabaseSnapshots.js");
-      if (row.updated_at && snapshotAgeOk(key, row.updated_at, 12 * 60 * 60 * 1000)) {
+      const isProductDetail = key.startsWith("product:");
+      if (!isProductDetail && row.updated_at && snapshotAgeOk(key, row.updated_at, 12 * 60 * 60 * 1000)) {
         return { fresh: row.payload, skipSupabase: false };
       }
-      if (!row.updated_at || snapshotAgeOk(key, row.updated_at, 7 * 24 * 60 * 60 * 1000)) {
+      if (snapshotAgeOk(key, row.updated_at) || (!row.updated_at && !isProductDetail)) {
         return { stale: row.payload, skipSupabase: true };
       }
       return { skipSupabase: true };

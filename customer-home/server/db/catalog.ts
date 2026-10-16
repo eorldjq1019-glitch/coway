@@ -12,7 +12,10 @@ export * from "./catalogStats.js";
 export * from "./catalogMediaAndTags.js";
 export * from "./catalogErrors.js";
 export { invalidateCatalogCache, CATALOG_CACHE_KEY, CATALOG_STALE_KEY, getStaleCatalogProducts } from "./catalogCache.js";
-import { getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache, getStaleCatalogProducts, setMemoryCatalogCache, getMemoryCatalogCache } from "./catalogCache.js";
+import {
+  getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache,
+  getStaleCatalogProducts, setMemoryCatalogCache, getMemoryCatalogCache, getCatalogGeneration,
+} from "./catalogCache.js";
 import { withLoadLock } from "./loadLock.js";
 import { normalizeProductImage } from "./productImageFallback.server.js";
 import { buildCatalogMaps } from "./catalogMaps.js";
@@ -30,12 +33,9 @@ export function mapDocToCatalogProduct(
 ): CatalogProductWithVersion {
   const fee = p.monthlyFee === null ? (null as unknown as number) : (p.monthlyFee !== undefined ? Number(p.monthlyFee) : 0);
   const plans = plansByProduct.get(id) ?? (fee === null ? {} : { "3년": fee, "5년": fee, "7년": fee, "9년": fee });
-  const positions = positionsByProduct.get(id) ?? {
-    desktop: { left: 50, top: 50 }, tablet: { left: 50, top: 50 }, mobile: { left: 50, top: 50 },
-  };
+  const positions = positionsByProduct.get(id) ?? { desktop: { left: 50, top: 50 }, tablet: { left: 50, top: 50 }, mobile: { left: 50, top: 50 } };
   const rawSpecs = p.specsJson ?? p.specs;
-  const specs: [string, string] = Array.isArray(rawSpecs) && rawSpecs.length >= 2
-    ? [String(rawSpecs[0]), String(rawSpecs[1])] : ["", ""];
+  const specs: [string, string] = Array.isArray(rawSpecs) && rawSpecs.length >= 2 ? [String(rawSpecs[0]), String(rawSpecs[1])] : ["", ""];
   const rawTags = p.tagsJson ?? p.tags;
   const tags = Array.isArray(rawTags) ? rawTags.map(String) : [];
 
@@ -49,57 +49,68 @@ export function mapDocToCatalogProduct(
     size: p.size ?? "clamp(130px, 17vw, 260px)", sizeScale: typeof p.sizeScale === "number" ? p.sizeScale : undefined,
     tags, visible: p.visible === 1 || p.visible === true,
     sortOrder: p.sortOrder ?? 0, positions, version: (p.version as number) ?? 0,
-    variants: p.variants || [],
-    source: p.source,
-    ...(p.priceTable && typeof p.priceTable === "object" ? { priceTable: p.priceTable } : {}),
-    ...(Array.isArray(p.promotions) ? { promotions: p.promotions } : {}),
-    ...(Array.isArray(p.detailImages) ? { detailImages: p.detailImages } : {}),
-    ...(Array.isArray(p.specsTable) ? { specsTable: p.specsTable } : {}),
-    ...(p.sceneImages && typeof p.sceneImages === "object" ? { sceneImages: p.sceneImages } : {}),
-    ...(p.dimensions && typeof p.dimensions === "object" ? { dimensions: p.dimensions } : {}),
+    variants: p.variants || [], source: p.source,
+    ...(p.priceTable && typeof p.priceTable === "object" ? { priceTable: p.priceTable } : {}), ...(Array.isArray(p.promotions) ? { promotions: p.promotions } : {}),
+    ...(Array.isArray(p.detailImages) ? { detailImages: p.detailImages } : {}), ...(Array.isArray(p.specsTable) ? { specsTable: p.specsTable } : {}),
+    ...(p.sceneImages && typeof p.sceneImages === "object" ? { sceneImages: p.sceneImages } : {}), ...(p.dimensions && typeof p.dimensions === "object" ? { dimensions: p.dimensions } : {}),
   } as CatalogProductWithVersion;
 }
 
 let inFlightCatalog: Promise<CatalogProductWithVersion[]> | null = null;
-export function _resetCatalogInFlightForTests(): void { inFlightCatalog = null; }
+let inFlightStartedAt = 0, inFlightGen = 0;
+export function _resetCatalogInFlightForTests(): void { inFlightCatalog = null; inFlightStartedAt = 0; inFlightGen = 0; }
+
+export async function loadCatalogFromFirestore(): Promise<CatalogProductWithVersion[]> {
+  const [productSnap, planSnap, posSnap] = await Promise.all([
+    firestore.collection("products").get(),
+    firestore.collection("productRentalPlans").get(),
+    firestore.collection("productPositions").get(),
+  ]);
+  const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
+  return productSnap.docs.map((doc) =>
+    mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct)
+  );
+}
 
 async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProductWithVersion[]> {
   const mem = getMemoryCatalogCache();
   if (mem) return processProducts(mem, filterVisible);
 
+  const now = Date.now();
+  if (inFlightCatalog && now - inFlightStartedAt > 20_000) {
+    inFlightCatalog = null;
+  }
+
   if (!inFlightCatalog) {
+    inFlightStartedAt = now;
+    inFlightGen = getCatalogGeneration();
+    const currentGen = inFlightGen;
     inFlightCatalog = (async () => {
       const cached = await getCachedCatalogProducts();
       if (cached) return cached;
 
       const loader = async () => {
-        const [productSnap, planSnap, posSnap] = await Promise.all([
-          firestore.collection("products").get(),
-          firestore.collection("productRentalPlans").get(),
-          firestore.collection("productPositions").get(),
-        ]);
-        const { plansByProduct, positionsByProduct } = buildCatalogMaps(planSnap, posSnap);
-        const list = productSnap.docs.map((doc) =>
-          mapDocToCatalogProduct(doc.id, doc.data(), plansByProduct, positionsByProduct)
-        );
-        await setCachedCatalogProducts(list);
+        const list = await loadCatalogFromFirestore();
+        if (getCatalogGeneration() === currentGen) {
+          await setCachedCatalogProducts(list);
+        }
         return list;
       };
-      return withLoadLock("catalog", loader, getStaleCatalogProducts);
+      return withLoadLock("catalog", loader, getStaleCatalogProducts, {
+        shouldCache: () => getCatalogGeneration() === currentGen,
+      });
     })().finally(() => { inFlightCatalog = null; });
   }
 
+  const startGen = inFlightGen;
   try {
     const list = await inFlightCatalog;
-    setMemoryCatalogCache(list);
+    if (getCatalogGeneration() === startGen) setMemoryCatalogCache(list);
     return processProducts(list, filterVisible);
   } catch (err) {
     if (isFirestoreOutageError(err)) await tripFirestoreBreaker();
     const stale = await getStaleCatalogProducts();
-    if (stale && stale.length > 0) {
-      console.warn("[catalog] stale fallback", err instanceof Error ? err.message : String(err));
-      return processProducts(stale, filterVisible);
-    }
+    if (stale && stale.length > 0) return processProducts(stale, filterVisible);
     if (err instanceof CatalogUnavailableError) throw err;
     throw new CatalogUnavailableError(err instanceof Error ? err.message : String(err));
   }
@@ -109,11 +120,11 @@ export async function getPublishedProducts(): Promise<CatalogProductWithVersion[
 export async function listAllAdminProducts(): Promise<CatalogProductWithVersion[]> { return fetchCatalogProducts(false); }
 
 export async function reorderProducts(items: Array<{ id: string; sortOrder: number }>): Promise<void> {
-  await firestore.runTransaction(async (transaction) => {
+  await firestore.runTransaction(async (tx) => {
     const refs = items.map((it) => firestore.collection("products").doc(it.id));
-    const snaps = await Promise.all(refs.map((r) => transaction.get(r)));
+    const snaps = await Promise.all(refs.map((r) => tx.get(r)));
     const now = Timestamp.fromDate(new Date());
-    items.forEach((it, i) => { if (snaps[i].exists) transaction.update(refs[i], { sortOrder: it.sortOrder, updatedAt: now }); });
+    items.forEach((it, i) => { if (snaps[i].exists) tx.update(refs[i], { sortOrder: it.sortOrder, updatedAt: now }); });
   });
   await invalidateCatalogCache();
 }
@@ -127,35 +138,27 @@ export async function upsertProductCatalogItem(
   const now = new Date();
   const { expectedVersion, ...restData } = productData;
 
-  const newVersion = await firestore.runTransaction(async (transaction) => {
+  const newVersion = await firestore.runTransaction(async (tx) => {
     const docRef = firestore.collection("products").doc(productId);
-    const snap = await transaction.get(docRef);
-
+    const snap = await tx.get(docRef);
     let nextVer = 1;
     if (snap.exists) {
-      const currentVer = (snap.data()?.version as number) ?? 0;
-      if (expectedVersion !== undefined && currentVer !== expectedVersion) {
-        throw new Error("CONFLICT_VERSION_MISMATCH");
-      }
-      nextVer = currentVer + 1;
+      const curVer = (snap.data()?.version as number) ?? 0;
+      if (expectedVersion !== undefined && curVer !== expectedVersion) throw new Error("CONFLICT_VERSION_MISMATCH");
+      nextVer = curVer + 1;
     }
-
-    const rawDocData: Record<string, unknown> = {
-      ...restData,
-      id: productId,
-      version: nextVer,
-      updatedAt: Timestamp.fromDate(now),
+    const raw: Record<string, unknown> = {
+      ...restData, id: productId, version: nextVer, updatedAt: Timestamp.fromDate(now),
       createdAt: restData.createdAt ? Timestamp.fromDate(restData.createdAt) : (snap.exists ? snap.data()?.createdAt : Timestamp.fromDate(now)),
     };
-    const productDocData = Object.fromEntries(Object.entries(rawDocData).filter(([, v]) => v !== undefined));
-    transaction.set(docRef, productDocData, { merge: true });
+    tx.set(docRef, Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined)), { merge: true });
     return nextVer;
   });
 
   if (rentalPlans) {
-    const existingPlans = await firestore.collection("productRentalPlans").where("productId", "==", productId).get();
+    const existing = await firestore.collection("productRentalPlans").where("productId", "==", productId).get();
     const batch = firestore.batch();
-    existingPlans.docs.forEach((d) => batch.delete(d.ref));
+    existing.docs.forEach((d) => batch.delete(d.ref));
     Object.entries(rentalPlans).forEach(([term, monthlyFee]) => {
       const ref = firestore.collection("productRentalPlans").doc();
       batch.set(ref, { id: ref.id, productId, term, monthlyFee, createdAt: FieldValue.serverTimestamp() });
@@ -164,11 +167,10 @@ export async function upsertProductCatalogItem(
   }
 
   if (positions) {
-    const existingPositions = await firestore.collection("productPositions").where("productId", "==", productId).get();
+    const existing = await firestore.collection("productPositions").where("productId", "==", productId).get();
     const batch = firestore.batch();
-    existingPositions.docs.forEach((d) => batch.delete(d.ref));
-    const breakpoints: Array<"desktop" | "tablet" | "mobile"> = ["desktop", "tablet", "mobile"];
-    breakpoints.forEach((bp) => {
+    existing.docs.forEach((d) => batch.delete(d.ref));
+    (["desktop", "tablet", "mobile"] as const).forEach((bp) => {
       const pos = positions[bp];
       if (pos) {
         const ref = firestore.collection("productPositions").doc();
