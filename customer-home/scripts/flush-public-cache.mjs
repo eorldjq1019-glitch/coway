@@ -17,11 +17,21 @@ export async function flushPublicCache(options = {}) {
 
   if (!url || !token) {
     console.warn("⚠️ Redis credentials missing (UPSTASH_REDIS_REST_URL / TOKEN).");
-    return { targetKeys: [], deletedCount: 0, preview: !apply };
+    return { targetKeys: [], deletedCount: 0, preview: !apply, hasError: false };
   }
+
+  let maskedHost = "unknown";
+  try {
+    const parsed = new URL(url);
+    maskedHost = (parsed.hostname || parsed.host || "").slice(0, 4) + "****";
+  } catch {
+    maskedHost = String(url).slice(0, 4) + "****";
+  }
+  console.log(`[flush-public-cache] Redis 호스트: ${maskedHost}`);
 
   const redis = options.redis || new Redis({ url, token });
   const keysToDelete = new Set();
+  let hasError = false;
 
   // 1. catalog:v1
   keysToDelete.add("catalog:v1");
@@ -39,8 +49,9 @@ export async function flushPublicCache(options = {}) {
         }
       }
       keysToDelete.add(indexKey);
-    } catch {
-      // Non-blocking lookup
+    } catch (err) {
+      console.error(`[flush-public-cache] 조회 실패 (${indexKey}):`, err);
+      hasError = true;
     }
   }
 
@@ -50,9 +61,12 @@ export async function flushPublicCache(options = {}) {
   if (apply) {
     if (targetList.length > 0) {
       const results = await Promise.allSettled(targetList.map((k) => redis.del(k)));
+      const rejected = results.filter((r) => r.status === "rejected");
+      if (rejected.length > 0) {
+        hasError = true;
+      }
       deletedCount = results.filter((r) => r.status === "fulfilled" && Number(r.value) > 0).length;
-      if (deletedCount === 0 && targetList.length > 0) {
-        // Fallback for mock or multi-del returning non-count
+      if (deletedCount === 0 && targetList.length > 0 && rejected.length === 0) {
         deletedCount = results.filter((r) => r.status === "fulfilled").length;
       }
     }
@@ -64,7 +78,7 @@ export async function flushPublicCache(options = {}) {
     }
   }
 
-  return { targetKeys: targetList, deletedCount: apply ? deletedCount : 0, preview: !apply };
+  return { targetKeys: targetList, deletedCount: apply ? deletedCount : 0, preview: !apply, hasError };
 }
 
 const isDirectRun =
@@ -78,12 +92,18 @@ if (isDirectRun) {
     console.log("Usage: node scripts/flush-public-cache.mjs [--apply]");
     console.log("  --apply   실제 Redis 공개 캐시 키 삭제 (지정하지 않으면 미리보기만 수행)");
     console.log("  --help    도움말 출력");
+    console.log("  Firestore 를 직접 고친 뒤에는 이 스크립트 대신 GitHub Actions 'Production Cron Scheduler' 를 refresh-public 으로 수동 실행하면 사본까지 새로 채워진다");
     process.exit(0);
   }
 
   const apply = args.includes("--apply");
   flushPublicCache({ apply })
-    .then(() => process.exit(0))
+    .then((res) => {
+      if (res && res.hasError) {
+        process.exit(1);
+      }
+      process.exit(0);
+    })
     .catch((err) => {
       console.error("[flush-public-cache] 실패:", err);
       process.exit(1);

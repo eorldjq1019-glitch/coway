@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
 
-
 interface PushMemo {
   hash: string;
   at: number;
@@ -31,45 +30,55 @@ export function pushSnapshot(key: string, payload: unknown): Promise<void> {
   pushMemo.set(key, { hash, at: now });
 
   return (async () => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3000);
     try {
       const { isSupabaseConfigured, getSupabaseClient } = await import("../_core/supabase.js");
       if (!isSupabaseConfigured()) return;
       const client = getSupabaseClient();
-      const res = await client.from("public_snapshots").upsert({
-        key,
-        payload: payload as any,
-        payload_hash: hash,
-        updated_at: new Date(now).toISOString(),
+      const upsertPromise = Promise.resolve(
+        client.from("public_snapshots").upsert({
+          key,
+          payload: payload as any,
+          payload_hash: hash,
+          updated_at: new Date(now).toISOString(),
+        })
+      );
+      const abortPromise = new Promise((_, reject) => {
+        controller.signal.addEventListener("abort", () => reject(new Error("PUSH_SNAPSHOT_TIMEOUT")));
       });
-      if (res.error) {
+      const res: any = await Promise.race([upsertPromise, abortPromise]);
+      if (res?.error) {
         throw res.error;
       }
     } catch (err) {
       try {
         const { captureServerError } = await import("../_core/monitoring.js");
         captureServerError(err, { stage: "supabaseSnapshots.push", key });
-      } catch {
-        // Ignore monitoring import or reporting failure
+      } catch (_e) {
+        /* non-blocking monitoring reporting */
       }
+    } finally {
+      clearTimeout(timeoutId);
     }
   })();
 }
 
-export async function deleteSnapshot(key: string): Promise<void> {
+export async function deleteSnapshot(key: string): Promise<boolean> {
   pushMemo.delete(key);
   let supabaseUrl: string | undefined;
   let serviceRoleKey: string | undefined;
 
   try {
     const { isSupabaseConfigured } = await import("../_core/supabase.js");
-    if (!isSupabaseConfigured()) return;
+    if (!isSupabaseConfigured()) return false;
 
     const { ENV } = await import("../_core/env.js");
     supabaseUrl = ENV?.supabaseUrl;
     serviceRoleKey = ENV?.supabaseServiceRoleKey;
-    if (!supabaseUrl || !serviceRoleKey) return;
-  } catch {
-    return;
+    if (!supabaseUrl || !serviceRoleKey) return false;
+  } catch (_e) {
+    return false;
   }
 
   const controller = new AbortController();
@@ -78,7 +87,7 @@ export async function deleteSnapshot(key: string): Promise<void> {
   try {
     const baseUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/public_snapshots`;
     const url = `${baseUrl}?key=eq.${encodeURIComponent(key)}`;
-    await fetch(url, {
+    const res = await fetch(url, {
       method: "DELETE",
       headers: {
         apikey: serviceRoleKey,
@@ -87,14 +96,34 @@ export async function deleteSnapshot(key: string): Promise<void> {
       },
       signal: controller.signal,
     });
-  } catch {
-    // failure swallowed
+    if (!res.ok) {
+      try {
+        const { captureServerError } = await import("../_core/monitoring.js");
+        captureServerError(new Error(`deleteSnapshot failed: HTTP ${res.status}`), {
+          stage: "supabaseSnapshots.delete",
+          key,
+          status: res.status,
+        });
+      } catch (_e) {
+        /* non-blocking monitoring reporting */
+      }
+      return false;
+    }
+    return true;
+  } catch (err) {
+    try {
+      const { captureServerError } = await import("../_core/monitoring.js");
+      captureServerError(err, { stage: "supabaseSnapshots.delete", key });
+    } catch (_e) {
+      /* non-blocking monitoring reporting */
+    }
+    return false;
   } finally {
     clearTimeout(timeoutId);
   }
 }
 
-export async function pullSnapshot<T>(key: string): Promise<T | null> {
+export async function pullSnapshot<T>(key: string, opts?: { maxAgeMs?: number }): Promise<T | null> {
   let supabaseUrl: string | undefined;
   let serviceRoleKey: string | undefined;
 
@@ -106,7 +135,7 @@ export async function pullSnapshot<T>(key: string): Promise<T | null> {
     supabaseUrl = ENV?.supabaseUrl;
     serviceRoleKey = ENV?.supabaseServiceRoleKey;
     if (!supabaseUrl || !serviceRoleKey) return null;
-  } catch {
+  } catch (_e) {
     return null;
   }
 
@@ -135,21 +164,31 @@ export async function pullSnapshot<T>(key: string): Promise<T | null> {
       const row = rows[0];
       if (row.updated_at) {
         const updatedAtMs = new Date(row.updated_at).getTime();
-        if (!isNaN(updatedAtMs)) {
-          const maxAgeMs =
-            key === "catalog" || key.startsWith("catalog") || key.startsWith("product:")
-              ? 2 * 24 * 60 * 60 * 1000
-              : 7 * 24 * 60 * 60 * 1000;
-
-          if (Date.now() - updatedAtMs > maxAgeMs) {
-            return null;
-          }
+        if (isNaN(updatedAtMs)) {
+          return null;
         }
+        const now = Date.now();
+        if (updatedAtMs > now + 5 * 60 * 1000) {
+          return null;
+        }
+        const maxAgeMs =
+          opts?.maxAgeMs ??
+          (key === "catalog" || key.startsWith("catalog") || key.startsWith("product:")
+            ? 2 * 24 * 60 * 60 * 1000
+            : 7 * 24 * 60 * 60 * 1000);
+
+        if (now - updatedAtMs > maxAgeMs) {
+          return null;
+        }
+        return row.payload;
+      }
+      if (opts?.maxAgeMs !== undefined) {
+        return null;
       }
       return row.payload;
     }
     return null;
-  } catch {
+  } catch (_e) {
     return null;
   } finally {
     clearTimeout(timeoutId);

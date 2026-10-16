@@ -8,6 +8,7 @@ import { createContext } from "./context.js";
 import { validateCoreEnv, ENV, getProcessEnv } from "./env.js";
 import { registerCronRoutes } from "./cronRoutes.js";
 import { registerCronBackupRoutes } from "./cronBackupRoutes.js";
+import { registerCronPublicRoutes } from "./cronPublicRoutes.js";
 import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
 import { registerStoreSeoRoutes } from "./storeSeoRoutes.js";
 import { registerClientErrorRoute } from "./clientErrorRoute.js";
@@ -136,6 +137,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   registerOAuthRoutes(app);
   registerCronRoutes(app);
   registerCronBackupRoutes(app);
+  registerCronPublicRoutes(app);
   registerAgentIntakeRoutes(app);
   registerStoreSeoRoutes(app);
   app.post("/api/track", handleTrackRequest);
@@ -164,8 +166,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
     res.setHeader("Content-Type", "text/calendar; charset=utf-8");
     res.setHeader("Content-Disposition", 'attachment; filename="appointments.ics"');
     res.setHeader("Cache-Control", "no-store, private");
-    res.setHeader("Referrer-Policy", "no-referrer");
-    res.send(ics);
+    res.setHeader("Referrer-Policy", "no-referrer").send(ics);
   });
 
   // tRPC API

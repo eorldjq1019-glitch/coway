@@ -6,6 +6,8 @@ on:
     - cron: '30 18 * * *'
     # 매 10분마다 예약 발행 틱 및 failover 재처리 실행
     - cron: '*/10 * * * *'
+    # 6시간마다 공개 데이터 캐시 갱신
+    - cron: '15 */6 * * *'
   workflow_dispatch:
     inputs:
       job:
@@ -18,6 +20,7 @@ on:
           - run-publications
           - replay-failover
           - reconcile-backups
+          - refresh-public
 
 jobs:
   cron:
@@ -58,3 +61,11 @@ jobs:
           curl --fail --max-time 60 -sS -X POST \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/cron/replay-failover
+
+      - name: Trigger Refresh Public Cron
+        if: github.event_name == 'schedule' && github.event.schedule == '15 */6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'refresh-public')
+        run: |
+          echo "Triggering /api/cron/refresh-public..."
+          curl --fail --max-time 120 -sS -X POST \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/cron/refresh-public

@@ -1,0 +1,125 @@
+export const PUBLIC_KEYS: Record<string, string> = {
+  "categories:public": "categories",
+  "banners:raw": "banners",
+  "reviews:all": "reviews",
+  "sysconf:public": "sysconf",
+  "growth:public": "growth",
+};
+
+export async function loaderFor(key: string): Promise<(() => Promise<any>) | null> {
+  const { getActiveLoader } = await import("./publicReadPrime.js");
+  const active = getActiveLoader(key);
+  if (active) return active;
+
+  switch (key) {
+    case "categories:public": {
+      const mod = await import("./storeCategories.js");
+      return mod.loadPublicCategories;
+    }
+    case "banners:raw": {
+      const mod = await import("./storeBanners.js");
+      return mod.loadPublicBanners;
+    }
+    case "reviews:all": {
+      const mod = await import("./storeReviews.js");
+      return mod.loadPublicReviews;
+    }
+    case "sysconf:public": {
+      const mod = await import("./admin.systemConfig.js");
+      return mod.loadPublicSysconf;
+    }
+    case "growth:public": {
+      const mod = await import("../routers/growthRules.js");
+      return mod.loadGrowthPublic;
+    }
+    default:
+      return null;
+  }
+}
+
+export async function refreshPublicKey(key: string): Promise<{ ok: boolean; reason?: string }> {
+  try {
+    const { isFirestoreBreakerOpen, tripFirestoreBreaker, isFirestoreOutageError } = await import(
+      "./firestoreBreaker.js"
+    );
+    if (await isFirestoreBreakerOpen()) {
+      return { ok: false, reason: "breaker" };
+    }
+
+    const loader = await loaderFor(key);
+    if (!loader) {
+      return { ok: false, reason: "unknown_key" };
+    }
+
+    try {
+      const fresh = await loader();
+      const { primePublicRead } = await import("./publicReadPrime.js");
+      await primePublicRead(key, fresh);
+      return { ok: true };
+    } catch (loaderErr: any) {
+      if (isFirestoreOutageError(loaderErr)) {
+        const msg = loaderErr instanceof Error ? loaderErr.message : String(loaderErr);
+        await tripFirestoreBreaker(msg);
+      }
+      const reason = loaderErr instanceof Error ? loaderErr.message : String(loaderErr);
+      return { ok: false, reason };
+    }
+  } catch (err: any) {
+    return { ok: false, reason: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export async function refreshPublicPrefix(
+  prefix: string,
+  timeoutMs = 5000
+): Promise<{ ok: boolean; reason?: string }> {
+  const targetKeys = Object.entries(PUBLIC_KEYS)
+    .filter(([k, tag]) => tag === prefix || k.startsWith(prefix))
+    .map(([k]) => k);
+
+  if (targetKeys.length === 0) {
+    return { ok: false, reason: "not_in_public_keys" };
+  }
+
+  const runRefresh = async (): Promise<{ ok: boolean; reason?: string }> => {
+    for (const key of targetKeys) {
+      const res = await refreshPublicKey(key);
+      if (!res.ok) {
+        return res;
+      }
+    }
+    return { ok: true };
+  };
+
+  let timer: NodeJS.Timeout | undefined;
+  const timeoutPromise = new Promise<{ ok: boolean; reason: string }>((resolve) => {
+    timer = setTimeout(() => resolve({ ok: false, reason: "timeout" }), timeoutMs);
+  });
+
+  try {
+    return await Promise.race([runRefresh(), timeoutPromise]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export async function refreshAllPublic(): Promise<{
+  keys: Record<string, { ok: boolean; reason?: string }>;
+  catalog: boolean;
+}> {
+  const keysResult: Record<string, { ok: boolean; reason?: string }> = {};
+  for (const key of Object.keys(PUBLIC_KEYS)) {
+    keysResult[key] = await refreshPublicKey(key);
+  }
+
+  let catalogOk = false;
+  try {
+    const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
+    await refreshAfterCatalogMutation();
+    catalogOk = true;
+  } catch {
+    catalogOk = false;
+  }
+
+  return { keys: keysResult, catalog: catalogOk };
+}

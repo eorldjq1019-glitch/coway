@@ -118,22 +118,24 @@ export async function setSystemConfig(input: {
   return values;
 }
 
+export async function loadPublicSysconf(): Promise<{ key: string; valueJson: any }[]> {
+  const snapshot = await firestore.collection("systemConfigurations").where("isSecret", "==", 0).get();
+  return snapshot.docs
+    .map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        key: (data.key as string | undefined) ?? doc.id,
+        valueJson: data.valueJson,
+        isSecret: (data.isSecret as number | undefined) ?? 0,
+      };
+    })
+    .filter((item) => PUBLIC_CONFIG_KEYS.has(item.id) && item.key === item.id && item.isSecret !== 1 && !isServerSecretKey(item.id))
+    .map(({ key, valueJson }) => ({ key, valueJson }));
+}
+
 export async function listPublicSystemConfigs(): Promise<{ key: string; valueJson: any }[]> {
-  return cachedPublicRead("sysconf:public", async () => {
-    const snapshot = await firestore.collection("systemConfigurations").where("isSecret", "==", 0).get();
-    return snapshot.docs
-      .map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          key: (data.key as string | undefined) ?? doc.id,
-          valueJson: data.valueJson,
-          isSecret: (data.isSecret as number | undefined) ?? 0,
-        };
-      })
-      .filter((item) => PUBLIC_CONFIG_KEYS.has(item.id) && item.key === item.id && item.isSecret !== 1 && !isServerSecretKey(item.id))
-      .map(({ key, valueJson }) => ({ key, valueJson }));
-  });
+  return cachedPublicRead("sysconf:public", loadPublicSysconf);
 }
 
 

@@ -12,34 +12,52 @@ const idInput = z.string().min(1).max(128);
 const audit = (ctx: { user?: { openId?: string; email?: string | null } | null }, action: string, entityType: string, entityId: string, afterJson: Record<string, unknown>) =>
   createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action, entityType, entityId, afterJson });
 
+export async function loadGrowthPublic(): Promise<{
+  promotions: Array<{
+    id: string;
+    name: string;
+    message: string;
+    productIds: string[];
+    priority: number;
+    startsAtMs: number | null;
+    endsAtMs: number | null;
+  }>;
+  combos: Array<{
+    id: string;
+    name: string;
+    message: string;
+    productIds: string[];
+  }>;
+}> {
+  const now = Date.now();
+  const promos = await listPromotionRules({ activeOnly: true });
+  const promotions = promos
+    .filter((p) => p.status === "active")
+    .map((p) => {
+      const benefit = p.benefitJson as { message?: string } | null;
+      const cond = p.conditionsJson as { productIds?: unknown } | null;
+      return {
+        id: p.id,
+        name: p.name,
+        message: benefit?.message ?? "",
+        productIds: Array.isArray(cond?.productIds) ? (cond.productIds as string[]) : [],
+        priority: p.priority ?? 100,
+        startsAtMs: p.startsAt ? p.startsAt.getTime() : null,
+        endsAtMs: p.endsAt ? p.endsAt.getTime() : null,
+      };
+    })
+    .filter((p) => p.endsAtMs === null || p.endsAtMs > now);
+  const rules = await listProductCompatibilityRules(true);
+  const combos = rules
+    .filter((r) => r.ruleType === "recommended" || r.ruleType === "compatible")
+    .slice(0, 50)
+    .map((r) => ({ id: r.id, name: r.name, message: r.message, productIds: r.productIds }));
+  return { promotions, combos };
+}
+
 export const growthRulesRouter = router({
   public: publicProcedure.query(async () => {
-    const cached = await cachedPublicRead("growth:public", async () => {
-      const now = Date.now();
-      const promos = await listPromotionRules({ activeOnly: true });
-      const promotions = promos
-        .filter((p) => p.status === "active")
-        .map((p) => {
-          const benefit = p.benefitJson as { message?: string } | null;
-          const cond = p.conditionsJson as { productIds?: unknown } | null;
-          return {
-            id: p.id,
-            name: p.name,
-            message: benefit?.message ?? "",
-            productIds: Array.isArray(cond?.productIds) ? (cond.productIds as string[]) : [],
-            priority: p.priority ?? 100,
-            startsAtMs: p.startsAt ? p.startsAt.getTime() : null,
-            endsAtMs: p.endsAt ? p.endsAt.getTime() : null,
-          };
-        })
-        .filter((p) => p.endsAtMs === null || p.endsAtMs > now);
-      const rules = await listProductCompatibilityRules(true);
-      const combos = rules
-        .filter((r) => r.ruleType === "recommended" || r.ruleType === "compatible")
-        .slice(0, 50)
-        .map((r) => ({ id: r.id, name: r.name, message: r.message, productIds: r.productIds }));
-      return { promotions, combos };
-    });
+    const cached = await cachedPublicRead("growth:public", loadGrowthPublic);
 
     const now = Date.now();
     const promotions = cached.promotions

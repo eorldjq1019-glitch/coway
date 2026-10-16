@@ -1,7 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import type { StoreReview } from "../../shared/storeTypes.js";
-import { cachedPublicRead, invalidatePublicRead, deletePublicReadStale } from "./publicReadCache.js";
-import { deleteSnapshot } from "./supabaseSnapshots.js";
+import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
+import { getHiddenReviewIds } from "./hiddenReviews.js";
 
 // ponytail: 공개 리뷰 1000건 상한 — 1000건 넘으면 createdAt DESC 정렬 질의 + 복합 색인으로 전환한다.
 
@@ -42,24 +42,26 @@ export function applyOfficialReplacement(list: StoreReview[]): StoreReview[] {
   return list.filter((r) => !excludedIds.has(r.id));
 }
 
+export async function loadPublicReviews(): Promise<StoreReview[]> {
+  const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(1000).get();
+  const raw = snap.docs
+    .map((d) => {
+      const data = d.data();
+      return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;
+    })
+    .filter((r) => r.isSample === false && r.visible === true);
+  return applyOfficialReplacement(raw);
+}
+
 export async function listPublicReviews(opts?: {
   category?: string;
   categories?: string[];
   productId?: string;
   cursor?: { createdAt: string; id: string };
 }): Promise<{ items: StoreReview[]; nextCursor: { createdAt: string; id: string } | null }> {
-  const baseList = await cachedPublicRead("reviews:all", async () => {
-    const snap = await firestore.collection("storeReviews").where("isSample", "==", false).limit(1000).get();
-    const raw = snap.docs
-      .map((d) => {
-        const data = d.data();
-        return { ...data, id: d.id, createdAt: toIsoString(data.createdAt) } as StoreReview;
-      })
-      .filter((r) => r.isSample === false && r.visible === true);
-    return applyOfficialReplacement(raw);
-  });
-
-  let list = [...baseList];
+  const baseList = await cachedPublicRead("reviews:all", loadPublicReviews);
+  const hidden = await getHiddenReviewIds();
+  let list = baseList.filter((r) => !hidden.has(r.id));
 
   if (opts?.productId) {
     list = list.filter((r) => r.productId === opts.productId);
@@ -121,9 +123,9 @@ export async function listAdminReviews(): Promise<StoreReview[]> {
 
 export async function deleteReview(id: string): Promise<{ success: true }> {
   await firestore.collection("storeReviews").doc(id).delete();
+  const { hideReviewEverywhere } = await import("./hiddenReviews.js");
+  await hideReviewEverywhere(id);
   await invalidatePublicRead("reviews");
-  await deletePublicReadStale("reviews");
-  await deleteSnapshot("reviews:all");
   return { success: true };
 }
 

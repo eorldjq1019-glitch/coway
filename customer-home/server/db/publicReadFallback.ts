@@ -5,8 +5,8 @@ import { pullSnapshot } from "./supabaseSnapshots.js";
 let redisClient: Redis | null = null;
 
 function getRedis(): Redis | null {
-  const url = ENV.upstashRedisRestUrl;
-  const token = ENV.upstashRedisRestToken;
+  const url = ENV?.upstashRedisRestUrl;
+  const token = ENV?.upstashRedisRestToken;
   if (!url || !token) return null;
   if (!redisClient) {
     redisClient = new Redis({ url, token });
@@ -22,10 +22,26 @@ export async function resolvePublicReadFallback<T>(
   key: string,
   memoryStale: Map<string, any>
 ): Promise<T | null> {
-  // 1) Memory stale
+  const now = Date.now();
+
+  // 1) Memory stale - 10분 이내만 유효
   if (memoryStale.has(key)) {
-    console.warn("[publicReadCache] stale", key);
-    return memoryStale.get(key) as T;
+    const entry = memoryStale.get(key);
+    let val: T | undefined;
+    let isValid = true;
+    if (entry && typeof entry === "object" && "timestamp" in entry && "data" in entry) {
+      if (now - entry.timestamp <= 10 * 60 * 1000) {
+        val = entry.data as T;
+      } else {
+        isValid = false;
+      }
+    } else {
+      val = entry as T;
+    }
+    if (isValid && val !== undefined) {
+      console.warn("[publicReadCache] stale", key);
+      return val;
+    }
   }
 
   // 2) Redis stale
@@ -35,7 +51,7 @@ export async function resolvePublicReadFallback<T>(
       const staleRaw = await redis.get<string | T>(`pub:v1:stale:${key}`);
       if (staleRaw !== null && staleRaw !== undefined) {
         const staleParsed: T = typeof staleRaw === "string" ? JSON.parse(staleRaw) : staleRaw;
-        memoryStale.set(key, staleParsed);
+        memoryStale.set(key, { data: staleParsed, timestamp: now });
         console.warn("[publicReadCache] stale", key);
         return staleParsed;
       }
@@ -48,7 +64,7 @@ export async function resolvePublicReadFallback<T>(
   try {
     const snap = await pullSnapshot<T>(key);
     if (snap !== null && snap !== undefined) {
-      memoryStale.set(key, snap);
+      memoryStale.set(key, { data: snap, timestamp: now });
       console.warn("[publicReadCache] supabase snapshot", key);
       return snap;
     }

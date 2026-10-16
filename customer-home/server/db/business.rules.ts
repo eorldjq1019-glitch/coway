@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { toDate, serialize } from "./business.shared.js";
-import { invalidatePublicRead, deletePublicReadStale } from "./publicReadCache.js";
+import { invalidatePublicRead } from "./publicReadCache.js";
 
 export type PromotionRule = {
   id: string;
@@ -95,7 +95,6 @@ export async function createPromotionRule(input: InsertPromotionRule): Promise<s
     updatedAt: Timestamp.now(),
   });
   await invalidatePublicRead("growth");
-  await deletePublicReadStale("growth:public");
   return docRef.id;
 }
 
@@ -105,7 +104,6 @@ export async function updatePromotionRule(id: string, patch: Partial<InsertPromo
     updatedAt: Timestamp.now(),
   });
   await invalidatePublicRead("growth");
-  await deletePublicReadStale("growth:public");
 }
 
 export async function listProductCompatibilityRules(activeOnly = false): Promise<ProductCompatibilityRule[]> {
@@ -135,7 +133,6 @@ export async function createProductCompatibilityRule(input: InsertProductCompati
     updatedAt: Timestamp.now(),
   });
   await invalidatePublicRead("growth");
-  await deletePublicReadStale("growth:public");
   return docRef.id;
 }
 
@@ -145,7 +142,6 @@ export async function updateProductCompatibilityRule(id: string, patch: Partial<
     updatedAt: Timestamp.now(),
   });
   await invalidatePublicRead("growth");
-  await deletePublicReadStale("growth:public");
 }
 
 export async function listConversionExperiments(): Promise<ConversionExperiment[]> {

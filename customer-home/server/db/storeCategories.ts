@@ -3,23 +3,25 @@ import { firestore } from "../_core/firestore.js";
 import type { StoreCategory, StoreCategoryNode } from "../../shared/storeTypes.js";
 import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
 
+export async function loadPublicCategories(): Promise<StoreCategoryNode[]> {
+  const snap = await firestore.collection("storeCategories").limit(200).get();
+  const list = snap.docs
+    .map((d) => ({ id: d.id, ...d.data() } as StoreCategory))
+    .filter((c) => c.visible === true);
+  list.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+
+  const roots = list.filter((c) => !c.parentId);
+  return roots.map((root) => {
+    const children = list
+      .filter((c) => c.parentId === root.id)
+      .map((c) => ({ ...c, children: [] }));
+    return { ...root, children };
+  });
+}
+
 export async function listCategoryTree(opts?: { includeHidden?: boolean }): Promise<StoreCategoryNode[]> {
   if (!opts?.includeHidden) {
-    return cachedPublicRead("categories:public", async () => {
-      const snap = await firestore.collection("storeCategories").limit(200).get();
-      const list = snap.docs
-        .map((d) => ({ id: d.id, ...d.data() } as StoreCategory))
-        .filter((c) => c.visible === true);
-      list.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
-
-      const roots = list.filter((c) => !c.parentId);
-      return roots.map((root) => {
-        const children = list
-          .filter((c) => c.parentId === root.id)
-          .map((c) => ({ ...c, children: [] }));
-        return { ...root, children };
-      });
-    });
+    return cachedPublicRead("categories:public", loadPublicCategories);
   }
 
   const snap = await firestore.collection("storeCategories").limit(200).get();

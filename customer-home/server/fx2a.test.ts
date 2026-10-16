@@ -37,6 +37,7 @@ const redisCalls = {
   set: [] as Array<{ key: string; value: any; opts?: any }>,
   del: [] as string[],
   sadd: [] as Array<{ key: string; member: any }>,
+  srem: [] as Array<{ key: string; member: any }>,
   smembers: [] as string[],
 };
 
@@ -61,6 +62,10 @@ vi.mock("@upstash/redis", () => {
         redisCalls.sadd.push({ key, member });
         return 1;
       }
+      async srem(key: string, member: any) {
+        redisCalls.srem.push({ key, member });
+        return 1;
+      }
       async smembers(key: string) {
         redisCalls.smembers.push(key);
         return ["item1", "item2"];
@@ -83,6 +88,7 @@ describe("FX2A Tests", () => {
     redisCalls.set = [];
     redisCalls.del = [];
     redisCalls.sadd = [];
+    redisCalls.srem = [];
     redisCalls.smembers = [];
 
     ENV.supabaseUrl = "https://mock.supabase.co";
@@ -155,7 +161,7 @@ describe("FX2A Tests", () => {
     mockCollection.mockRestore();
   });
 
-  it("4. moderateReview hide → 보관본 삭제 · Supabase DELETE 호출, approve → 호출 없음", async () => {
+  it("4. moderateReview hide → hideReviewEverywhere 호출, approve → unhideReview 호출", async () => {
     const fetchSpy = vi.fn().mockResolvedValue({ ok: true });
     globalThis.fetch = fetchSpy as any;
 
@@ -170,34 +176,33 @@ describe("FX2A Tests", () => {
       }),
     } as any);
 
-    // 1) hide 액션 실행
+    // 1) hide 액션 실행 -> hideReviewEverywhere
     await moderateReview("rev-1", "hide");
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ visible: false, moderation: "hidden" })
     );
 
-    // 보관본 삭제 (Redis del pub:v1:stale:reviews)
-    expect(redisCalls.del).toContain("pub:v1:stale:reviews");
-
-    // Supabase DELETE 호출 확인
-    const deleteCalls = fetchSpy.mock.calls.filter(
-      (c) => c[1]?.method === "DELETE" && String(c[0]).includes("public_snapshots?key=eq.reviews")
+    const hiddenSadd = redisCalls.sadd.find(
+      (c) => c.key === "pub:v1:hidden:reviews" && c.member === "rev-1"
     );
-    expect(deleteCalls.length).toBeGreaterThanOrEqual(1);
+    expect(hiddenSadd).toBeDefined();
 
-    // 2) approve 액션 실행
-    redisCalls.del = [];
+    // 2) approve 액션 실행 -> unhideReview
+    redisCalls.sadd = [];
+    redisCalls.srem = [];
     fetchSpy.mockClear();
 
     await moderateReview("rev-1", "approve");
     expect(mockUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ visible: true, moderation: "approved" })
     );
-    expect(redisCalls.del).not.toContain("pub:v1:stale:reviews");
-    expect(fetchSpy).not.toHaveBeenCalled();
+    const hiddenSrem = redisCalls.srem.find(
+      (c) => c.key === "pub:v1:hidden:reviews" && c.member === "rev-1"
+    );
+    expect(hiddenSrem).toBeDefined();
   });
 
-  it("5. deleteReview → 보관본 · 사본 삭제", async () => {
+  it("5. deleteReview → Firestore 삭제 및 hideReviewEverywhere 호출", async () => {
     const fetchSpy = vi.fn().mockResolvedValue({ ok: true });
     globalThis.fetch = fetchSpy as any;
 
@@ -211,14 +216,20 @@ describe("FX2A Tests", () => {
     await deleteReview("rev-del-1");
     expect(mockDelete).toHaveBeenCalledTimes(1);
 
-    // 보관본 삭제 확인
-    expect(redisCalls.del).toContain("pub:v1:stale:reviews");
-
-    // Supabase 사본 DELETE 호출 확인
-    const deleteCalls = fetchSpy.mock.calls.filter(
-      (c) => c[1]?.method === "DELETE" && String(c[0]).includes("public_snapshots?key=eq.reviews")
+    const hiddenSadd = redisCalls.sadd.find(
+      (c) => c.key === "pub:v1:hidden:reviews" && c.member === "rev-del-1"
     );
-    expect(deleteCalls.length).toBeGreaterThanOrEqual(1);
+    expect(hiddenSadd).toBeDefined();
+  });
+
+  it("5-1. deleteSnapshot: HTTP 200 → true, HTTP 500 → false", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 } as any);
+    const resOk = await deleteSnapshot("test-key");
+    expect(resOk).toBe(true);
+
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 } as any);
+    const resFail = await deleteSnapshot("test-key");
+    expect(resFail).toBe(false);
   });
 
   it("6. pullSnapshot: 8일 전 → null, 1일 전 → payload, catalog 3일 전 → null", async () => {

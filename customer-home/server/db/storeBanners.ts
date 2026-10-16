@@ -4,24 +4,26 @@ import type { StoreBanner, StoreBannerKind } from "../../shared/storeTypes.js";
 import { toIsoString, toOptionalIsoString } from "./storeReviews.js";
 import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
 
+export async function loadPublicBanners(): Promise<StoreBanner[]> {
+  const snap = await firestore.collection("storeBanners").limit(200).get();
+  return snap.docs.map((d) => {
+    const data = d.data();
+    return {
+      ...data,
+      id: d.id,
+      createdAt: toIsoString(data.createdAt),
+      updatedAt: toIsoString(data.updatedAt),
+      startAt: toOptionalIsoString(data.startAt),
+      endAt: toOptionalIsoString(data.endAt),
+    } as StoreBanner;
+  });
+}
+
 export async function listBanners(opts?: { includeHidden?: boolean; now?: Date }): Promise<StoreBanner[]> {
   let list: StoreBanner[];
 
   if (!opts?.includeHidden) {
-    const rawList = await cachedPublicRead("banners:raw", async () => {
-      const snap = await firestore.collection("storeBanners").limit(200).get();
-      return snap.docs.map((d) => {
-        const data = d.data();
-        return {
-          ...data,
-          id: d.id,
-          createdAt: toIsoString(data.createdAt),
-          updatedAt: toIsoString(data.updatedAt),
-          startAt: toOptionalIsoString(data.startAt),
-          endAt: toOptionalIsoString(data.endAt),
-        } as StoreBanner;
-      });
-    });
+    const rawList = await cachedPublicRead("banners:raw", loadPublicBanners);
 
     const now = opts?.now ?? new Date();
     list = rawList.filter((b) => {
