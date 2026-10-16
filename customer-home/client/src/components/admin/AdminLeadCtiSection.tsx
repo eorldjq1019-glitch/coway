@@ -155,7 +155,7 @@ export function AdminLeadCtiSection({
           placeholder="통화 요약 메모..."
           disabled={isLockedByOther}
         />
-        <Button type="submit" size="sm" disabled={!note.trim() || isAddPending || isLockedByOther}>
+        <Button type="submit" size="sm" disabled={!note.trim() || isAddPending || isLockedByOther || isCalling}>
           <Send size={13} className="mr-1" /> 저장
         </Button>
       </form>

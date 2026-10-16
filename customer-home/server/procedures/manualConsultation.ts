@@ -117,13 +117,16 @@ export const createManualConsultation = firebaseAgentProcedure
         const snap = await tx.get(docRef);
         if (snap.exists) {
           const data = snap.data();
+          if (data?.requestCreatedBy !== actorId) {
+            throw new TRPCError({ code: "CONFLICT", message: "CONFLICT: requestId 재시도의 본문 내용이 기존 상담 접수와 일치하지 않습니다." });
+          }
           if (data?.requestHash === currentHash) {
             return { success: true, id: docId, duplicate: true };
           }
           throw new TRPCError({ code: "CONFLICT", message: "CONFLICT: requestId 재시도의 본문 내용이 기존 상담 접수와 일치하지 않습니다." });
         }
 
-        tx.create(docRef, { ...baseData, idempotencyKey: docId, requestHash: currentHash });
+        tx.create(docRef, { ...baseData, idempotencyKey: docId, requestHash: currentHash, requestCreatedBy: actorId });
         tx.create(activitiesOf(docId).doc("created"), {
           consultationId: docId, type: "call", actorId, actorName,
           note: `[전화 상담 인입] ${initialMemo}`, createdAt: Timestamp.fromDate(now),
