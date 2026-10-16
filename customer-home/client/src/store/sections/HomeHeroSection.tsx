@@ -124,15 +124,15 @@ export function HomeHeroSection() {
         </div>
 
         {banners.length > 1 && (
-          <div className="flex items-center gap-1.5 absolute bottom-3 right-3 z-10 bg-black/85 rounded-full px-2.5 py-1 text-white text-xs">
-            <button type="button" onClick={() => { handleUserInteraction(); handlePrev(); }} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 hover:text-primary" aria-label={HOME_TOP_TEXT.prevBanner}>
+          <div className="flex items-center gap-0.5 absolute bottom-3 right-3 z-10 bg-black/85 rounded-full px-1.5 py-0.5 text-white text-xs">
+            <button type="button" onClick={() => { handleUserInteraction(); handlePrev(); }} className="w-7 h-7 relative before:absolute before:-inset-2 before:content-[''] flex items-center justify-center hover:text-primary" aria-label={HOME_TOP_TEXT.prevBanner}>
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <span className="font-mono text-[11px] px-1">{currentIndex + 1} / {banners.length}</span>
-            <button type="button" onClick={() => { handleUserInteraction(); handleNext(); }} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 hover:text-primary" aria-label={HOME_TOP_TEXT.nextBanner}>
+            <button type="button" onClick={() => { handleUserInteraction(); handleNext(); }} className="w-7 h-7 relative before:absolute before:-inset-2 before:content-[''] flex items-center justify-center hover:text-primary" aria-label={HOME_TOP_TEXT.nextBanner}>
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
-            <button type="button" onClick={togglePlay} className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center p-2 hover:text-primary border-l border-white/20" aria-label={isPlaying ? HOME_TOP_TEXT.pauseAutoplay : HOME_TOP_TEXT.playAutoplay}>
+            <button type="button" onClick={togglePlay} className="w-7 h-7 relative before:absolute before:-inset-2 before:content-[''] flex items-center justify-center hover:text-primary border-l border-white/20" aria-label={isPlaying ? HOME_TOP_TEXT.pauseAutoplay : HOME_TOP_TEXT.playAutoplay}>
               {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             </button>
           </div>

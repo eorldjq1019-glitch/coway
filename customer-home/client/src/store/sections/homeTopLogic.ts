@@ -1,6 +1,7 @@
 import type { PriceTable, TermMonths, CareType } from "@shared/pricing";
 import type { StoreCategoryNode } from "@shared/storeTypes";
 import { galleryImages } from "../storePageLogic";
+import { cardThumb } from "../storeTypeOptions";
 
 export interface MinMonthlyResult {
   monthlyFee: number;
@@ -109,8 +110,7 @@ function summarizeProducts(products: any[]) {
   let iconProduct = "";
   for (const prod of products) {
     if (!iconProduct) {
-      const imgs = galleryImages(prod);
-      if (imgs[0]) iconProduct = imgs[0];
+      iconProduct = cardThumb(prod) || galleryImages(prod)[0] || "";
     }
     const minInfo = minMonthlyFromTable(prod?.priceTable);
     if (minInfo && (minFee === null || minInfo.monthlyFee < minFee)) {
@@ -152,7 +152,6 @@ export function bestCardModel(product: any, rank: number): BestCardModel | null 
   if (!product) return null;
   const cell = selectDefaultPriceCell(product.priceTable);
   if (!cell) return null;
-  const imgs = galleryImages(product);
   const promo = typeof cell.promoFee === "number" && typeof cell.promoMonths === "number" && cell.promoFee > 0 && cell.promoMonths > 0 && cell.promoFee < cell.monthlyFee
     ? { fee: cell.promoFee, months: cell.promoMonths }
     : null;
@@ -161,7 +160,7 @@ export function bestCardModel(product: any, rank: number): BestCardModel | null 
     id: product.id,
     name: product.name,
     model: product.modelCode || product.model || "",
-    thumb: imgs[0] || "",
+    thumb: cardThumb(product) || galleryImages(product)[0] || "",
     listFee: cell.listFee,
     monthlyFee: cell.monthlyFee,
     term: cell.term,
