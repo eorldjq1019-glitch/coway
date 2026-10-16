@@ -25,6 +25,8 @@ function chunkArray<T>(arr: T[], size: number): T[][] {
   return chunks;
 }
 
+let memoryCursor: { createdAt: string; id: string } | null = null;
+
 export async function reconcileConsultationMirror(options: { days?: number; max?: number } = {}): Promise<ReconcileResult> {
   if (!isSupabaseConfigured()) {
     return { checked: 0, missing: 0, filled: 0, failed: 0, skipped: "disabled" };
@@ -42,10 +44,8 @@ export async function reconcileConsultationMirror(options: { days?: number; max?
     if (res?.ok) {
       const rows = await res.json().catch(() => []);
       if (Array.isArray(rows) && rows[0]?.payload?.id) cursor = rows[0].payload;
-    } else if (!res) {
-      const { data } = await sb.from("public_snapshots").select("payload").catch(() => ({ data: null }));
-      const row = Array.isArray(data) ? data.find((r: any) => r.key === "reconcile:cursor") : null;
-      if (row?.payload?.id) cursor = row.payload;
+    } else if (memoryCursor) {
+      cursor = memoryCursor;
     }
   } catch (_e) { /* Cursor read fallback */ }
 
@@ -124,6 +124,7 @@ export async function reconcileConsultationMirror(options: { days?: number; max?
 
   try {
     const nextCursor = checked >= max ? { createdAt: toIso(docs[docs.length - 1].data()?.createdAt), id: docs[docs.length - 1].id } : null;
+    memoryCursor = nextCursor;
     await sb.from("public_snapshots").upsert({ key: "reconcile:cursor", payload: nextCursor, payload_hash: nextCursor ? nextCursor.id : "none" });
   } catch {
     // Non-fatal cursor upsert

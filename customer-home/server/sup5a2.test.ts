@@ -80,7 +80,7 @@ describe("SUP5A2 strict verification", () => {
   it("saveVaultInline: timeout ~2s even if firestore get takes 10s (fake timer)", async () => {
     vi.useFakeTimers();
     mockDocGetImpl = () => new Promise((resolve) => setTimeout(() => resolve({ exists: true, data: () => ({}) }), 10000));
-    const p = saveVaultInline("slow-doc", 2000);
+    const p = saveVaultInline(saveVaultForConsultation("slow-doc"), 2000);
     await vi.advanceTimersByTimeAsync(2000);
     const res = await p;
     expect(res).toEqual({ ok: false, reason: "timeout" });
@@ -93,15 +93,27 @@ describe("SUP5A2 strict verification", () => {
     const res = await saveVaultForConsultation("fail-doc");
     expect(res.ok).toBe(false);
     expect(res.reason).toBe("http_500");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(mockCaptureServerError).toHaveBeenCalledTimes(1);
+    expect(mockCaptureServerError).toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({ stage: "leadVault.inline", id: "fail-doc", reason: "http_500" }),
+    );
+    mockCaptureNeverResolves = false;
   });
 
   it("createConsultationAtomic: succeeds even if dynamic import of leadVault rejects", async () => {
-    vi.doMock("./db/leadVault.js", () => { throw new Error("load fail"); });
-    const { createConsultationAtomic } = await import("./db/autoAssign.js");
-    const res = await createConsultationAtomic({ name: "김고객", phone: "010-9999-8888" });
-    expect(res.isDuplicate).toBe(false);
-    expect(res.id).toBeTruthy();
-    vi.doUnmock("./db/leadVault.js");
+    const mockFactory = vi.fn(() => { throw new Error("load fail"); });
+    vi.doMock("./db/leadVault.js", mockFactory);
+    try {
+      const { createConsultationAtomic } = await import("./db/autoAssign.js");
+      const res = await createConsultationAtomic({ name: "김고객", phone: "010-9999-8888" });
+      expect(res.isDuplicate).toBe(false);
+      expect(res.id).toBeTruthy();
+      expect(mockFactory).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.doUnmock("./db/leadVault.js");
+    }
   });
 
   it("backfill: records orderBy(createdAt, asc) then orderBy(documentId, asc) in sequence", async () => {
@@ -131,6 +143,12 @@ describe("SUP5A2 strict verification", () => {
     const resFail = await backfillLeadVault({ max: 10 });
     expect(resFail.cursorSaved).toBe(false);
     expect(resFail.cursor).toEqual(prevCursor);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(mockCaptureServerError).toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({ stage: "leadVault.cursor", status: 500 }),
+    );
+    mockCaptureServerError.mockClear();
 
     globalThis.fetch = vi.fn().mockImplementation(async (url: string, opts: any) => {
       if (url.includes("public_snapshots") && (!opts?.method || opts.method === "GET")) return { ok: true, json: async () => [{ payload: prevCursor }] };

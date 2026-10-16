@@ -74,14 +74,13 @@ export async function upsertVaultRows(rows: VaultRow[], timeoutMs = 2000): Promi
   } catch (_e) { return { ok: false, reason: "unknown" }; }
 }
 
-export async function saveVaultInline(this: any, id: string, capMs = 2000): Promise<{ ok: boolean; reason?: string }> {
+export async function saveVaultInline(task: Promise<{ ok: boolean; reason?: string }>, capMs = 2000): Promise<{ ok: boolean; reason?: string }> {
   let timer: any;
   const timeoutPromise = new Promise<{ ok: boolean; reason?: string }>((resolve) => {
     timer = setTimeout(() => resolve({ ok: false, reason: "timeout" }), capMs);
   });
   try {
-    const fn = this?.saveVaultForConsultation ?? saveVaultForConsultation;
-    return await Promise.race([fn(id), timeoutPromise]);
+    return await Promise.race([task, timeoutPromise]);
   } finally {
     if (timer) clearTimeout(timer);
   }
