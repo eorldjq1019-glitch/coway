@@ -1,12 +1,20 @@
 import { Redis } from "@upstash/redis";
 import { ENV } from "../_core/env.js";
 import { pushSnapshot, pullSnapshot } from "./supabaseSnapshots.js";
+import {
+  isFirestoreBreakerOpen,
+  tryAcquireBreakerProbe,
+  closeFirestoreBreaker,
+  tripFirestoreBreaker,
+} from "./firestoreBreaker.js";
+import { isFirestoreOutageError } from "./firestoreBreaker.js";
+import {
+  resolvePublicReadFallback,
+  deletePublicReadFallback,
+  _resetPublicReadFallbackForTests,
+} from "./publicReadFallback.js";
 
-/**
- * 📦 Public Read Cache (Memory 60s + Redis 300s + Stale Fallback 24h + Supabase Snapshot)
- * Dual-layer cache with in-flight request deduping and stale fallback on loader errors.
- * 200-Line Single Responsibility Principle Compliant.
- */
+export { resolvePublicReadFallback, deletePublicReadFallback };
 
 interface CacheEntry<T> {
   data: T;
@@ -34,11 +42,16 @@ export function _resetMemoryPublicReadCache(): void {
   memoryStale.clear();
   inFlight.clear();
   redisClient = null;
+  _resetPublicReadFallbackForTests();
 }
 
 function getIndexTag(key: string): string {
   const parts = key.split(":");
   return parts[0] || key;
+}
+
+export async function deletePublicReadStale(key: string): Promise<void> {
+  await deletePublicReadFallback(key, memoryStale);
 }
 
 export async function cachedPublicRead<T>(
@@ -77,58 +90,53 @@ export async function cachedPublicRead<T>(
   if (!promise) {
     promise = (async () => {
       try {
-        const fresh = await loader();
-        memoryCache.set(key, { data: fresh, timestamp: Date.now(), ttlMs: memoryMs });
-        memoryStale.set(key, fresh);
-        void pushSnapshot(key, fresh);
-
-        if (redis) {
-          try {
-            const serialized = JSON.stringify(fresh);
-            const staleKey = `pub:v1:stale:${key}`;
-            const indexKey = `pub:v1:index:${getIndexTag(key)}`;
-            await Promise.allSettled([
-              redis.set(redisKey, serialized, { ex: redisSec }),
-              redis.set(staleKey, serialized, { ex: 86400 }),
-              redis.sadd(indexKey, key),
-            ]);
-          } catch {
-            // Ignore Redis write error
-          }
-        }
-        return fresh;
-      } catch (loaderErr) {
-        // Loader failed: Check fallback
-        // 1) Memory stale
-        if (memoryStale.has(key)) {
-          console.warn("[publicReadCache] stale", key);
-          return memoryStale.get(key) as T;
-        }
-
-        // 2) Redis stale
-        if (redis) {
-          try {
-            const staleRaw = await redis.get<string | T>(`pub:v1:stale:${key}`);
-            if (staleRaw !== null && staleRaw !== undefined) {
-              const staleParsed: T = typeof staleRaw === "string" ? JSON.parse(staleRaw) : staleRaw;
-              memoryStale.set(key, staleParsed);
-              console.warn("[publicReadCache] stale", key);
-              return staleParsed;
+        const breakerOpen = await isFirestoreBreakerOpen();
+        let probeAcquired = false;
+        if (breakerOpen) {
+          probeAcquired = await tryAcquireBreakerProbe();
+          if (!probeAcquired) {
+            const fallback = await resolvePublicReadFallback<T>(key, memoryStale);
+            if (fallback !== null && fallback !== undefined) {
+              return fallback;
             }
-          } catch {
-            // Ignore Redis stale read error
+            throw new Error("FIRESTORE_BREAKER_OPEN");
           }
         }
 
-        // 3) Supabase snapshot fallback
-        const snap = await pullSnapshot<T>(key);
-        if (snap !== null && snap !== undefined) {
-          memoryStale.set(key, snap);
-          console.warn("[publicReadCache] supabase snapshot", key);
-          return snap;
-        }
+        try {
+          const fresh = await loader();
+          if (breakerOpen && probeAcquired) {
+            await closeFirestoreBreaker();
+          }
+          memoryCache.set(key, { data: fresh, timestamp: Date.now(), ttlMs: memoryMs });
+          memoryStale.set(key, fresh);
+          void pushSnapshot(key, fresh);
 
-        throw loaderErr;
+          if (redis) {
+            try {
+              const serialized = JSON.stringify(fresh);
+              const staleKey = `pub:v1:stale:${key}`;
+              const indexKey = `pub:v1:index:${getIndexTag(key)}`;
+              await Promise.allSettled([
+                redis.set(redisKey, serialized, { ex: redisSec }),
+                redis.set(staleKey, serialized, { ex: 86400 }),
+                redis.sadd(indexKey, key),
+              ]);
+            } catch {
+              // Ignore Redis write error
+            }
+          }
+          return fresh;
+        } catch (loaderErr) {
+          if (isFirestoreOutageError(loaderErr)) {
+            await tripFirestoreBreaker(loaderErr instanceof Error ? loaderErr.message : String(loaderErr));
+          }
+          const fallback = await resolvePublicReadFallback<T>(key, memoryStale);
+          if (fallback !== null && fallback !== undefined) {
+            return fallback;
+          }
+          throw loaderErr;
+        }
       } finally {
         inFlight.delete(key);
       }

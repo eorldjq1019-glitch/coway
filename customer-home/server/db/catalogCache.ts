@@ -2,14 +2,12 @@ import { Redis } from "@upstash/redis";
 import { ENV } from "../_core/env.js";
 import type { CatalogProductWithVersion } from "./catalogTypes.js";
 import { pushSnapshot, pullSnapshot } from "./supabaseSnapshots.js";
-
-/**
- * 📦 Catalog Server-Side Dual-Layer Cache
- * Layer 1: In-memory process cache (TTL 5s)
- * Layer 2: Upstash Redis distributed cache (TTL 300s, key: "catalog:v1")
- * Layer 3: Supabase snapshot fallback on complete staleness
- * 200-Line Single Responsibility Principle Compliant.
- */
+import {
+  isFirestoreBreakerOpen,
+  tryAcquireBreakerProbe,
+  closeFirestoreBreaker,
+} from "./firestoreBreaker.js";
+import { CatalogUnavailableError } from "./catalogErrors.js";
 
 export const CATALOG_CACHE_KEY = "catalog:v1";
 export const CATALOG_STALE_KEY = "catalog:v1:stale";
@@ -22,8 +20,8 @@ let memoryStaleCache: CatalogProductWithVersion[] | null = null;
 let redisClient: Redis | null = null;
 
 function getRedis(): Redis | null {
-  const url = ENV.upstashRedisRestUrl;
-  const token = ENV.upstashRedisRestToken;
+  const url = ENV?.upstashRedisRestUrl;
+  const token = ENV?.upstashRedisRestToken;
   if (!url || !token) return null;
   if (!redisClient) {
     redisClient = new Redis({ url, token });
@@ -40,6 +38,10 @@ export function getMemoryCatalogCache(): CatalogProductWithVersion[] | null {
 
 export function setMemoryCatalogCache(data: CatalogProductWithVersion[]): void {
   memoryCache = { data, timestamp: Date.now() };
+  memoryStaleCache = data;
+}
+
+export function setMemoryStaleCatalog(data: CatalogProductWithVersion[]): void {
   memoryStaleCache = data;
 }
 
@@ -96,7 +98,7 @@ export async function getStaleCatalogProducts(): Promise<CatalogProductWithVersi
   try {
     const snap = await pullSnapshot<CatalogProductWithVersion[]>("catalog");
     if (snap && Array.isArray(snap) && snap.length > 0) {
-      setMemoryCatalogCache(snap);
+      setMemoryStaleCatalog(snap);
       return snap;
     }
   } catch {
@@ -129,10 +131,25 @@ export async function getCachedCatalogProducts(): Promise<CatalogProductWithVers
     setMemoryCatalogCache(redisData);
     return redisData;
   }
+
+  // Breaker check when normal cache misses
+  const breakerOpen = await isFirestoreBreakerOpen();
+  if (breakerOpen) {
+    const probeGranted = await tryAcquireBreakerProbe();
+    if (!probeGranted) {
+      const stale = await getStaleCatalogProducts();
+      if (stale && stale.length > 0) {
+        return stale;
+      }
+      throw new CatalogUnavailableError("FIRESTORE_BREAKER_OPEN");
+    }
+  }
+
   return null;
 }
 
 export async function setCachedCatalogProducts(data: CatalogProductWithVersion[]): Promise<void> {
+  await closeFirestoreBreaker();
   setMemoryCatalogCache(data);
   await setRedisCatalogCache(data);
   void pushSnapshot("catalog", data);
@@ -141,6 +158,20 @@ export async function setCachedCatalogProducts(data: CatalogProductWithVersion[]
 export async function invalidateCatalogCache(): Promise<void> {
   memoryCache = null;
   const redis = getRedis();
+  if (redis) {
+    try {
+      await redis.del(CATALOG_CACHE_KEY);
+    } catch {
+      // Non-blocking
+    }
+  }
+  try {
+    const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
+    await refreshAfterCatalogMutation();
+  } catch {
+    // Non-blocking
+  }
+  memoryCache = null;
   if (redis) {
     try {
       await redis.del(CATALOG_CACHE_KEY);

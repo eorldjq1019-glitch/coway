@@ -15,14 +15,10 @@ export * from "./catalogStats.js";
 export * from "./catalogMediaAndTags.js";
 export * from "./catalogErrors.js";
 export { invalidateCatalogCache, CATALOG_CACHE_KEY, CATALOG_STALE_KEY, getStaleCatalogProducts } from "./catalogCache.js";
-import {
-  getCachedCatalogProducts,
-  setCachedCatalogProducts,
-  invalidateCatalogCache,
-  getStaleCatalogProducts,
-} from "./catalogCache.js";
+import { getCachedCatalogProducts, setCachedCatalogProducts, invalidateCatalogCache, getStaleCatalogProducts } from "./catalogCache.js";
 import { normalizeProductImage } from "./productImageFallback.server.js";
 import { buildCatalogMaps } from "./catalogMaps.js";
+import { isFirestoreOutageError, tripFirestoreBreaker } from "./firestoreBreaker.js";
 
 function processProducts(list: CatalogProductWithVersion[], filterVisible: boolean): CatalogProductWithVersion[] {
   const filtered = filterVisible ? list.filter((p) => p.visible) : list;
@@ -83,6 +79,7 @@ async function fetchCatalogProducts(filterVisible: boolean): Promise<CatalogProd
     await setCachedCatalogProducts(list);
     return processProducts(list, filterVisible);
   } catch (err) {
+    if (isFirestoreOutageError(err)) await tripFirestoreBreaker();
     const stale = await getStaleCatalogProducts();
     if (stale && stale.length > 0) {
       console.warn("[catalog] stale fallback", err instanceof Error ? err.message : String(err));

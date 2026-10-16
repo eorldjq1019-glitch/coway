@@ -102,7 +102,8 @@ export async function retrySyncFailures(limit = 50): Promise<{ retried: number; 
         }
 
         const sb = getSupabaseClient();
-        await sb.from("consultation_leads").upsert(syncResult.payload);
+        const { error: sbErr } = await sb.from("consultation_leads").upsert(syncResult.payload);
+        if (sbErr) throw sbErr;
 
         await doc.ref.delete();
         succeeded++;
