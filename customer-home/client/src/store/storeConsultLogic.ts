@@ -71,9 +71,10 @@ export interface BuildStorePayloadParams {
   path?: string;
   referralCode?: string;
   unknownPriceCount?: number;
+  idempotencyKey?: string;
 }
 
-function generateUuid(): string {
+export function generateUuid(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return crypto.randomUUID();
   }
@@ -82,6 +83,39 @@ function generateUuid(): string {
     const v = c === "x" ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
+}
+
+/**
+ * 상담 신청 폼의 고유 지문 생성 (전화 숫자·이름 trim·제품 ID 정렬·관심 분야 정렬)
+ */
+export function consultFingerprint(
+  values: { name?: string; phone?: string; interestCategories?: string[] },
+  items?: Array<{ productId: string; [key: string]: any }>
+): string {
+  const phone = (values.phone || "").replace(/\D/g, "");
+  const name = (values.name || "").trim();
+  const prodIds = (items || [])
+    .map((i) => i.productId)
+    .filter(Boolean)
+    .slice()
+    .sort()
+    .join(",");
+  const categories = (values.interestCategories || []).slice().sort().join(",");
+  return `${phone}|${name}|${prodIds}|${categories}`;
+}
+
+/**
+ * 이전 지문과 같으면 이전 키 재사용, 다르면 새 키 생성
+ */
+export function nextConsultKey(
+  prev: { key: string; fp: string } | null,
+  fp: string,
+  uuid: () => string = generateUuid
+): string {
+  if (prev && prev.fp === fp) {
+    return prev.key;
+  }
+  return uuid();
 }
 
 /**
@@ -95,12 +129,13 @@ export function buildStorePayload({
   path = "/",
   referralCode,
   unknownPriceCount,
+  idempotencyKey,
 }: BuildStorePayloadParams) {
   const cleanRef = referralCode ? referralCode.trim().toUpperCase() : undefined;
   const validRef = cleanRef && REFERRAL_REGEX.test(cleanRef) ? cleanRef : undefined;
 
   const payload: Record<string, any> = {
-    idempotencyKey: generateUuid(),
+    idempotencyKey: idempotencyKey || generateUuid(),
     name: values.name.trim(),
     phone: values.phone.trim(),
     preferredAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),

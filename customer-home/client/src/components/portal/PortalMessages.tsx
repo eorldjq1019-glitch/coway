@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { track } from "@/lib/track";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { useMessageKey } from "./useMessageKey";
 
 interface PortalMessagesProps {
   consultationId?: string;
@@ -22,6 +23,7 @@ export function PortalMessages({
   const { t } = useI18n();
   const [inputText, setInputText] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messageKey = useMessageKey();
 
   const utils = trpc.useUtils();
   const listQuery = trpc.portalMessages.list.useQuery(
@@ -32,6 +34,7 @@ export function PortalMessages({
   const markReadMut = trpc.portalMessages.markRead.useMutation();
   const sendMut = trpc.portalMessages.send.useMutation({
     onSuccess: () => {
+      messageKey.reset();
       setInputText("");
       utils.portalMessages.list.invalidate({ portalToken: portalToken || "" });
       track("step", "portal_message", { who: "customer" });
@@ -56,10 +59,13 @@ export function PortalMessages({
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputText.trim() || !portalToken) return;
+    const trimmed = inputText.trim();
+    if (!trimmed || !portalToken) return;
+    const clientMessageId = messageKey.keyFor(trimmed);
     sendMut.mutate({
       portalToken,
-      text: inputText.trim(),
+      text: trimmed,
+      clientMessageId,
     });
   };
 

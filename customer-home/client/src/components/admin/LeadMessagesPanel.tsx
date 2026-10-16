@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
+import { useMessageKey } from "../portal/useMessageKey";
 
 interface LeadMessagesPanelProps {
   consultationId: string;
@@ -24,6 +25,7 @@ export function LeadMessagesPanel({
 }: LeadMessagesPanelProps) {
   const [replyText, setReplyText] = useState("");
   const [copiedSms, setCopiedSms] = useState(false);
+  const messageKey = useMessageKey();
 
   const utils = trpc.useUtils();
   const listQuery = trpc.portalMessages.listByConsultationId.useQuery(
@@ -34,6 +36,7 @@ export function LeadMessagesPanel({
   const markReadMut = trpc.portalMessages.markReadByConsultationId.useMutation();
   const sendMut = trpc.portalMessages.sendByConsultationId.useMutation({
     onSuccess: () => {
+      messageKey.reset();
       setReplyText("");
       utils.portalMessages.listByConsultationId.invalidate({ consultationId });
       toast.success("고객 포털에 답변이 등록되었습니다.");
@@ -76,12 +79,15 @@ export function LeadMessagesPanel({
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!replyText.trim()) return;
+    const trimmed = replyText.trim();
+    if (!trimmed) return;
+    const clientMessageId = messageKey.keyFor(trimmed);
     sendMut.mutate({
       consultationId,
       sender: "agent",
       senderName: "담당 플래너",
-      text: replyText.trim(),
+      text: trimmed,
+      clientMessageId,
     });
   };
 

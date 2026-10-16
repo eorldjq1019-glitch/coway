@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { STORE_TEXT } from "../storeTexts";
-import { validateConsultForm, buildStorePayload, consultErrorMessage } from "../storeConsultLogic";
+import { validateConsultForm, buildStorePayload, consultErrorMessage, consultFingerprint } from "../storeConsultLogic";
+import { useConsultKey } from "../useConsultKey";
 import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 
 export function HomeQuickConsult() {
+  const consultKey = useConsultKey();
   const { data: tree } = trpc.store.categories.useQuery();
   const rootCategories = (tree || []).filter((c) => !c.parentId && c.visible !== false);
 
@@ -46,13 +48,17 @@ export function HomeQuickConsult() {
     setErrors({});
 
     try {
+      const fp = consultFingerprint(values);
+      const idempotencyKey = consultKey.keyFor(fp);
       const payload = buildStorePayload({
         values,
         intent: "consult",
         path: typeof window !== "undefined" ? window.location.pathname : "/",
         referralCode: getStoredReferralCode(),
+        idempotencyKey,
       });
       await createMutation.mutateAsync(payload as any);
+      consultKey.reset();
       setIsSuccess(true);
     } catch (err) {
       setServerError(consultErrorMessage(err));
@@ -63,12 +69,8 @@ export function HomeQuickConsult() {
     return (
       <section className="mb-12 p-8 rounded-xl border border-primary/20 bg-primary/5 text-center flex flex-col items-center gap-3">
         <CheckCircle2 className="w-10 h-10 text-primary" />
-        <h3 className="text-lg font-bold text-foreground">
-          {STORE_TEXT.consultCompleteTitle}
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {STORE_TEXT.consultCompleteDesc}
-        </p>
+        <h3 className="text-lg font-bold text-foreground">{STORE_TEXT.consultCompleteTitle}</h3>
+        <p className="text-xs text-muted-foreground">{STORE_TEXT.consultCompleteDesc}</p>
       </section>
     );
   }
@@ -76,12 +78,8 @@ export function HomeQuickConsult() {
   return (
     <section className="mb-12 p-6 md:p-8 rounded-xl border border-border bg-card shadow-sm">
       <div className="mb-6">
-        <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">
-          {STORE_TEXT.quickConsultTitle}
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          {STORE_TEXT.quickConsultSubtitle}
-        </p>
+        <h2 className="text-xl md:text-2xl font-bold text-foreground mb-1">{STORE_TEXT.quickConsultTitle}</h2>
+        <p className="text-xs text-muted-foreground">{STORE_TEXT.quickConsultSubtitle}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">

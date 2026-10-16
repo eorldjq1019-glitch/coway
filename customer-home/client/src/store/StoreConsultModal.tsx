@@ -2,12 +2,14 @@ import React, { useState, useEffect } from "react";
 import { X, CheckCircle, AlertCircle } from "lucide-react";
 import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
-import { validateConsultForm, buildStorePayload, consultErrorMessage } from "./storeConsultLogic";
+import { validateConsultForm, buildStorePayload, consultErrorMessage, consultFingerprint } from "./storeConsultLogic";
+import { useConsultKey } from "./useConsultKey";
 import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 import { trpc } from "@/lib/trpc";
 
 export function StoreConsultModal() {
   const { isConsultOpen, closeConsult, consultOptions, emptyCart } = useStoreUi();
+  const consultKey = useConsultKey();
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -68,6 +70,8 @@ export function StoreConsultModal() {
     setFormErrors({});
 
     try {
+      const fp = consultFingerprint(values, consultOptions?.items);
+      const idempotencyKey = consultKey.keyFor(fp);
       const payload = buildStorePayload({
         values,
         intent: consultOptions?.intent,
@@ -75,9 +79,11 @@ export function StoreConsultModal() {
         monthlyTotal: consultOptions?.monthlyTotal,
         path: typeof window !== "undefined" ? window.location.pathname : "/",
         referralCode: getStoredReferralCode(),
+        idempotencyKey,
       });
 
       await createConsultMutation.mutateAsync(payload as any);
+      consultKey.reset();
       setIsDone(true);
       if (consultOptions?.intent === "apply") {
         emptyCart();

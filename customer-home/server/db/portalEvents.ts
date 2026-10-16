@@ -12,10 +12,27 @@ export interface PortalEvent {
   createdAt: Date;
 }
 
+export function portalEventDocId(
+  consultationId: string,
+  eventType: PortalEventType,
+  now: Date = new Date()
+): string {
+  if (eventType === "quote_accepted") {
+    return `${consultationId}_quote_accepted`;
+  }
+  const kst = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const yyyy = kst.getUTCFullYear();
+  const mm = String(kst.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(kst.getUTCDate()).padStart(2, "0");
+  const hh = String(kst.getUTCHours()).padStart(2, "0");
+  return `${consultationId}_${eventType}_${yyyy}${mm}${dd}${hh}`;
+}
+
 export async function recordPortalEvent(
   consultationId: string,
   eventType: PortalEventType,
-  actorIp?: string
+  actorIp?: string,
+  now: Date = new Date()
 ): Promise<void> {
   const bodyMap: Record<PortalEventType, string> = {
     view_portal: "고객이 모바일 고객 포털을 열람했습니다.",
@@ -24,18 +41,26 @@ export async function recordPortalEvent(
     quote_accepted: "고객이 견적을 확인하고 진행을 승인(수락)했습니다.",
   };
 
+  const docId = portalEventDocId(consultationId, eventType, now);
+  const eventPayload = {
+    consultationId: String(consultationId),
+    type: `portal_${eventType}`,
+    channel: "customer_portal",
+    actorId: "customer",
+    body: bodyMap[eventType] || "포털 활동이 기록되었습니다.",
+    createdAt: Timestamp.fromDate(now),
+    metadataJson: { actorIp: actorIp || null, eventType },
+  };
+
   try {
-    await firestore.collection("consultationActivities").add({
-      consultationId: String(consultationId),
-      type: `portal_${eventType}`,
-      channel: "customer_portal",
-      actorId: "customer",
-      body: bodyMap[eventType] || "포털 활동이 기록되었습니다.",
-      createdAt: Timestamp.fromDate(new Date()),
-      metadataJson: { actorIp: actorIp || null, eventType },
-    });
+    const col = firestore.collection("consultationActivities") as any;
+    if (typeof col.doc === "function") {
+      await col.doc(docId).create(eventPayload);
+    } else if (typeof col.add === "function") {
+      await col.add(eventPayload);
+    }
   } catch {
-    // best-effort logging
+    // ALREADY_EXISTS 면 무시 (best-effort logging)
   }
 }
 

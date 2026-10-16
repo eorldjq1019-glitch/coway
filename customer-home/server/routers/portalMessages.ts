@@ -17,6 +17,7 @@ export const portalMessagesRouter = router({
       z.object({
         portalToken: z.string().min(24).max(48),
         text: z.string().trim().min(1).max(1000),
+        clientMessageId: z.string().uuid().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -27,11 +28,15 @@ export const portalMessagesRouter = router({
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });
       }
       await assertRateLimit(`portal_msg:${consultation.id}`, { maxRequests: 20, windowMs: 15 * 60 * 1000 });
-      return await sendPortalMessage(String(consultation.id), {
-        sender: "customer",
-        senderName: (consultation as any).name || (consultation as any).customerName || "고객",
-        text: input.text,
-      });
+      return await sendPortalMessage(
+        String(consultation.id),
+        {
+          sender: "customer",
+          senderName: (consultation as any).name || (consultation as any).customerName || "고객",
+          text: input.text,
+        },
+        input.clientMessageId
+      );
     }),
 
   list: publicProcedure
@@ -74,9 +79,10 @@ export const portalMessagesRouter = router({
     .input(
       z.object({
         consultationId: z.string().min(1),
-        sender: z.enum(["customer", "agent"]),
-        senderName: z.string().min(1).max(64).default("상담원"),
+        sender: z.enum(["customer", "agent"]).optional(),
+        senderName: z.string().min(1).max(64).optional(),
         text: z.string().trim().min(1).max(1000),
+        clientMessageId: z.string().uuid().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
@@ -90,7 +96,16 @@ export const portalMessagesRouter = router({
         leadAssigneeId: leadAssigneeOf(lead),
       });
       if (!check.allowed) throw new TRPCError({ code: "FORBIDDEN", message: check.reason });
-      return await sendPortalMessage(input.consultationId, input);
+      const agentSenderName = ctx.user?.name || ctx.user?.email || "상담원";
+      return await sendPortalMessage(
+        input.consultationId,
+        {
+          sender: "agent",
+          senderName: agentSenderName,
+          text: input.text,
+        },
+        input.clientMessageId
+      );
     }),
 
   listByConsultationId: agentProcedure

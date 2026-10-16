@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { track } from "@/lib/track";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "@/lib/trpc";
+import { useMessageKey } from "./useMessageKey";
 
 interface RemoteInstallRequestProps {
   consultationId?: string;
@@ -32,6 +33,7 @@ export function RemoteInstallRequest({
 
   const utils = trpc.useUtils();
   const sendMsgMut = trpc.portalMessages.send.useMutation();
+  const messageKey = useMessageKey();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,14 +42,17 @@ export function RemoteInstallRequest({
     if (!portalToken) return toast.error("접근 토큰이 유효하지 않습니다.");
 
     const summary = `[비대면 설치 요청서]\n- 주소: ${address}\n- 1희망일: ${date1}\n- 2희망일: ${date2 || "무관"}\n- 희망 색상: ${colorPref}\n- 결제 수단: ${paymentType === "card" ? "제휴카드 할인" : "일반 자동이체"}\n- 추가 요청: ${notes || "없음"}`;
+    const clientMessageId = messageKey.keyFor(summary);
 
     sendMsgMut.mutate(
       {
         portalToken,
         text: summary,
+        clientMessageId,
       },
       {
         onSuccess: () => {
+          messageKey.reset();
           setIsSuccess(true);
           track("step", "remote_request", { consultationId });
           toast.success(t("remoteInstall.successToast"));
@@ -124,14 +129,8 @@ export function RemoteInstallRequest({
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-              {t("remoteInstall.colorLabel")}
-            </label>
-            <select
-              value={colorPref}
-              onChange={(e) => setColorPref(e.target.value)}
-              className="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs"
-            >
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">{t("remoteInstall.colorLabel")}</label>
+            <select value={colorPref} onChange={(e) => setColorPref(e.target.value)} className="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs">
               <option value="화이트">화이트</option>
               <option value="실버/그레이">실버/그레이</option>
               <option value="베이지/오트밀">베이지/오트밀</option>
@@ -139,14 +138,8 @@ export function RemoteInstallRequest({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">
-              {t("remoteInstall.paymentLabel")}
-            </label>
-            <select
-              value={paymentType}
-              onChange={(e) => setPaymentType(e.target.value)}
-              className="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs"
-            >
+            <label className="block text-[11px] font-semibold text-muted-foreground mb-1">{t("remoteInstall.paymentLabel")}</label>
+            <select value={paymentType} onChange={(e) => setPaymentType(e.target.value)} className="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs">
               <option value="card">제휴카드 청구할인</option>
               <option value="bank">은행 계좌 자동이체</option>
             </select>
