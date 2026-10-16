@@ -14,15 +14,11 @@ const audit = (ctx: { user?: { openId?: string; email?: string | null } | null }
 
 export const growthRulesRouter = router({
   public: publicProcedure.query(async () => {
-    return cachedPublicRead("growth:public", async () => {
+    const cached = await cachedPublicRead("growth:public", async () => {
       const now = Date.now();
-      const promos = await listPromotionRules();
+      const promos = await listPromotionRules({ activeOnly: true });
       const promotions = promos
-        .filter((p) => p.status === "active"
-          && (!p.startsAt || p.startsAt.getTime() <= now)
-          && (!p.endsAt || p.endsAt.getTime() > now))
-        .sort((a, b) => a.priority - b.priority)
-        .slice(0, 5)
+        .filter((p) => p.status === "active")
         .map((p) => {
           const benefit = p.benefitJson as { message?: string } | null;
           const cond = p.conditionsJson as { productIds?: unknown } | null;
@@ -31,8 +27,12 @@ export const growthRulesRouter = router({
             name: p.name,
             message: benefit?.message ?? "",
             productIds: Array.isArray(cond?.productIds) ? (cond.productIds as string[]) : [],
+            priority: p.priority ?? 100,
+            startsAtMs: p.startsAt ? p.startsAt.getTime() : null,
+            endsAtMs: p.endsAt ? p.endsAt.getTime() : null,
           };
-        });
+        })
+        .filter((p) => p.endsAtMs === null || p.endsAtMs > now);
       const rules = await listProductCompatibilityRules(true);
       const combos = rules
         .filter((r) => r.ruleType === "recommended" || r.ruleType === "compatible")
@@ -40,6 +40,15 @@ export const growthRulesRouter = router({
         .map((r) => ({ id: r.id, name: r.name, message: r.message, productIds: r.productIds }));
       return { promotions, combos };
     });
+
+    const now = Date.now();
+    const promotions = cached.promotions
+      .filter((p) => (p.startsAtMs === null || p.startsAtMs <= now) && (p.endsAtMs === null || p.endsAtMs > now))
+      .sort((a, b) => a.priority - b.priority)
+      .slice(0, 5)
+      .map(({ id, name, message, productIds }) => ({ id, name, message, productIds }));
+
+    return { promotions, combos: cached.combos };
   }),
 
   setPromotionStatus: firebaseAdminProcedure
@@ -53,7 +62,7 @@ export const growthRulesRouter = router({
   setPromotionProducts: firebaseAdminProcedure
     .input(z.object({ id: idInput, productIds: z.array(z.string().min(1).max(96)).max(30) }))
     .mutation(async ({ input, ctx }) => {
-      const found = (await listPromotionRules()).find((p) => p.id === input.id);
+      const found = (await listPromotionRules({ id: input.id })).find((p) => p.id === input.id);
       if (!found) throw new TRPCError({ code: "NOT_FOUND" });
       const base = (found.conditionsJson ?? {}) as Record<string, unknown>;
       await updatePromotionRule(input.id, { conditionsJson: { ...base, productIds: input.productIds } });
