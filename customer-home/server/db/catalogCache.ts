@@ -11,8 +11,9 @@ import { CatalogUnavailableError } from "./catalogErrors.js";
 
 export const CATALOG_CACHE_KEY = "catalog:v1";
 export const CATALOG_STALE_KEY = "catalog:v1:stale";
-const MEMORY_CACHE_TTL_MS = 5_000;
-const REDIS_CACHE_TTL_SEC = 300;
+// 10-16 Firestore 한도 사고 — 변경은 무효화로 즉시 반영
+const MEMORY_CACHE_TTL_MS = 60_000;
+const REDIS_CACHE_TTL_SEC = 21600;
 const REDIS_STALE_TTL_SEC = 86400;
 
 let memoryCache: { data: CatalogProductWithVersion[]; timestamp: number } | null = null;

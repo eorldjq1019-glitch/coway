@@ -60,7 +60,8 @@ export async function cachedPublicRead<T>(
   opts?: { memoryMs?: number; redisSec?: number }
 ): Promise<T> {
   const memoryMs = opts?.memoryMs ?? 60_000;
-  const redisSec = opts?.redisSec ?? 300;
+  // 10-16 Firestore 한도 사고 — 변경은 무효화로 즉시 반영
+  const redisSec = opts?.redisSec ?? 21600;
 
   // 1. In-memory check
   const mem = memoryCache.get(key);

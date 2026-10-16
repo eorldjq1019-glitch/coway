@@ -1,6 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import type { StoreReview } from "../../shared/storeTypes.js";
-import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
+import { cachedPublicRead, invalidatePublicRead, deletePublicReadStale } from "./publicReadCache.js";
+import { deleteSnapshot } from "./supabaseSnapshots.js";
 
 // ponytail: 공개 리뷰 1000건 상한 — 1000건 넘으면 createdAt DESC 정렬 질의 + 복합 색인으로 전환한다.
 
@@ -121,6 +122,8 @@ export async function listAdminReviews(): Promise<StoreReview[]> {
 export async function deleteReview(id: string): Promise<{ success: true }> {
   await firestore.collection("storeReviews").doc(id).delete();
   await invalidatePublicRead("reviews");
+  await deletePublicReadStale("reviews");
+  await deleteSnapshot("reviews:all");
   return { success: true };
 }
 

@@ -49,6 +49,39 @@ export function resetSupabaseHealthCacheForTest(): void {
   cachedSupabaseStatus = null;
 }
 
+let cachedFirestoreStatus: { status: "ok" | "fail" | "timeout"; timestamp: number } | null = null;
+
+export async function checkFirestoreHealthCached(): Promise<"ok" | "fail" | "timeout"> {
+  const now = Date.now();
+  if (cachedFirestoreStatus && now - cachedFirestoreStatus.timestamp < 60_000) {
+    return cachedFirestoreStatus.status;
+  }
+
+  let firestoreStatus: "ok" | "fail" | "timeout" = "fail";
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("FIRESTORE_TIMEOUT")), 2000);
+    });
+    await Promise.race([
+      firestore.collection("systemConfigs").limit(1).get(),
+      timeoutPromise,
+    ]);
+    firestoreStatus = "ok";
+  } catch (err: unknown) {
+    firestoreStatus = (err instanceof Error && err.message === "FIRESTORE_TIMEOUT") ? "timeout" : "fail";
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+
+  cachedFirestoreStatus = { status: firestoreStatus, timestamp: now };
+  return firestoreStatus;
+}
+
+export function resetFirestoreHealthCacheForTest(): void {
+  cachedFirestoreStatus = null;
+}
+
 export function buildHealthHandler(
   configError: string | null,
   env: NodeJS.ProcessEnv = getProcessEnv()
@@ -59,27 +92,7 @@ export function buildHealthHandler(
 
   return async (req: Request, res: Response): Promise<void> => {
     const configStatus: "ok" | "fail" = configError ? "fail" : "ok";
-
-    let firestoreStatus: "ok" | "fail" | "timeout" = "fail";
-    let timer: NodeJS.Timeout | undefined;
-    try {
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("FIRESTORE_TIMEOUT")), 2000);
-      });
-      await Promise.race([
-        firestore.collection("systemConfigs").limit(1).get(),
-        timeoutPromise,
-      ]);
-      firestoreStatus = "ok";
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message === "FIRESTORE_TIMEOUT") {
-        firestoreStatus = "timeout";
-      } else {
-        firestoreStatus = "fail";
-      }
-    } finally {
-      if (timer) clearTimeout(timer);
-    }
+    const firestoreStatus = await checkFirestoreHealthCached();
 
     const isProduction = env.NODE_ENV === "production";
     const isHealthy = configStatus === "ok" && firestoreStatus === "ok";

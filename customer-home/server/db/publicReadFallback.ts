@@ -61,10 +61,27 @@ export async function resolvePublicReadFallback<T>(
 
 export async function deletePublicReadFallback(key: string, memoryStale: Map<string, any>): Promise<void> {
   memoryStale.delete(key);
+  for (const k of Array.from(memoryStale.keys())) {
+    if (k.startsWith(`${key}:`)) {
+      memoryStale.delete(k);
+    }
+  }
   const redis = getRedis();
   if (redis) {
     try {
-      await redis.del(`pub:v1:stale:${key}`);
+      const keysToDelete = [`pub:v1:stale:${key}`, `pub:v1:stale:${key}:all`];
+      try {
+        const members = await redis.smembers<string[]>(`pub:v1:index:${key}`);
+        if (Array.isArray(members)) {
+          for (const m of members) {
+            if (typeof m === "string") keysToDelete.push(`pub:v1:stale:${m}`);
+          }
+        }
+      } catch {
+        // Ignore index lookup error
+      }
+      const uniqueKeys = Array.from(new Set(keysToDelete));
+      await Promise.allSettled(uniqueKeys.map((k) => redis.del(k)));
     } catch {
       // Ignore Redis delete error
     }

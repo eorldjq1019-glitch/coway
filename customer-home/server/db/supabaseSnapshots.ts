@@ -55,6 +55,45 @@ export function pushSnapshot(key: string, payload: unknown): Promise<void> {
   })();
 }
 
+export async function deleteSnapshot(key: string): Promise<void> {
+  pushMemo.delete(key);
+  let supabaseUrl: string | undefined;
+  let serviceRoleKey: string | undefined;
+
+  try {
+    const { isSupabaseConfigured } = await import("../_core/supabase.js");
+    if (!isSupabaseConfigured()) return;
+
+    const { ENV } = await import("../_core/env.js");
+    supabaseUrl = ENV?.supabaseUrl;
+    serviceRoleKey = ENV?.supabaseServiceRoleKey;
+    if (!supabaseUrl || !serviceRoleKey) return;
+  } catch {
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+  try {
+    const baseUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/public_snapshots`;
+    const url = `${baseUrl}?key=eq.${encodeURIComponent(key)}`;
+    await fetch(url, {
+      method: "DELETE",
+      headers: {
+        apikey: serviceRoleKey,
+        Authorization: `Bearer ${serviceRoleKey}`,
+        "Content-Type": "application/json",
+      },
+      signal: controller.signal,
+    });
+  } catch {
+    // failure swallowed
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export async function pullSnapshot<T>(key: string): Promise<T | null> {
   let supabaseUrl: string | undefined;
   let serviceRoleKey: string | undefined;
@@ -76,7 +115,7 @@ export async function pullSnapshot<T>(key: string): Promise<T | null> {
 
   try {
     const baseUrl = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/public_snapshots`;
-    const url = `${baseUrl}?key=eq.${encodeURIComponent(key)}&select=payload`;
+    const url = `${baseUrl}?key=eq.${encodeURIComponent(key)}&select=payload,updated_at`;
     const res = await fetch(url, {
       method: "GET",
       headers: {
@@ -91,9 +130,23 @@ export async function pullSnapshot<T>(key: string): Promise<T | null> {
       return null;
     }
 
-    const rows = (await res.json()) as Array<{ payload: T }>;
+    const rows = (await res.json()) as Array<{ payload: T; updated_at?: string }>;
     if (Array.isArray(rows) && rows.length === 1 && rows[0]?.payload !== undefined) {
-      return rows[0].payload;
+      const row = rows[0];
+      if (row.updated_at) {
+        const updatedAtMs = new Date(row.updated_at).getTime();
+        if (!isNaN(updatedAtMs)) {
+          const maxAgeMs =
+            key === "catalog" || key.startsWith("catalog") || key.startsWith("product:")
+              ? 2 * 24 * 60 * 60 * 1000
+              : 7 * 24 * 60 * 60 * 1000;
+
+          if (Date.now() - updatedAtMs > maxAgeMs) {
+            return null;
+          }
+        }
+      }
+      return row.payload;
     }
     return null;
   } catch {

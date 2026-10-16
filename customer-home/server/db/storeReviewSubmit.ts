@@ -4,7 +4,8 @@ import { firestore } from "../_core/firestore.js";
 import { maskDisplayName } from "./leadCrypto.js";
 import { resolveCategoryAlias } from "../../shared/categoryLabels.js";
 import type { StoreReview } from "../../shared/storeTypes.js";
-import { invalidatePublicRead } from "./publicReadCache.js";
+import { invalidatePublicRead, deletePublicReadStale } from "./publicReadCache.js";
+import { deleteSnapshot } from "./supabaseSnapshots.js";
 
 export const MEDICAL_REVIEW_BLOCKED_CATEGORIES = ["안마베드"];
 
@@ -138,6 +139,10 @@ export async function moderateReview(
 
   await docRef.update(patch);
   await invalidatePublicRead("reviews");
+  if (action === "hide") {
+    await deletePublicReadStale("reviews");
+    await deleteSnapshot("reviews:all");
+  }
   return { success: true, id, action };
 }
 
