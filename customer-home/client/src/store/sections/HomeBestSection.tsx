@@ -1,14 +1,14 @@
 import React, { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { bestFive } from "../storePageLogic";
-import { STORE_TEXT } from "../storeTexts";
-import { StoreProductCard } from "../StoreProductCard";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { bestCardModel, BestCardModel } from "./homeTopLogic";
+import { HomeBestCard } from "./HomeBestCard";
+import { HOME_TOP_TEXT } from "./homeTopTexts";
 
 export function HomeBestSection() {
   const { data: tree, isLoading: isCatLoading, isError, refetch } = trpc.store.categories.useQuery();
   const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
-  const { data: pricingRules } = trpc.pricingRules.get.useQuery();
 
   const [selectedSlug, setSelectedSlug] = useState<string>("");
 
@@ -29,16 +29,22 @@ export function HomeBestSection() {
 
   const bestList = useMemo(() => {
     if (!activeCategory) return [];
-    return bestFive(activeCategory, productsById);
+    const prods = bestFive(activeCategory, productsById);
+    const models: BestCardModel[] = [];
+    prods.forEach((p, idx) => {
+      const model = bestCardModel(p, idx + 1);
+      if (model) models.push(model);
+    });
+    return models;
   }, [activeCategory, productsById]);
 
   if (isCatLoading || isProdLoading) {
     return (
       <section className="mb-12">
         <StoreSkeleton className="w-36 h-6 mb-4 rounded" />
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
+        <div className="flex flex-col gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <StoreSkeleton key={i} className="aspect-[3/4] rounded-lg" />
+            <StoreSkeleton key={i} className="h-40 rounded-xl" />
           ))}
         </div>
       </section>
@@ -47,13 +53,14 @@ export function HomeBestSection() {
 
   if (isError) {
     return (
-      <div className="w-full py-6 text-center border border-border rounded-lg mb-8">
+      <div className="w-full py-6 text-center border border-border rounded-lg mb-8 flex flex-col items-center gap-2">
+        <p className="text-xs text-muted-foreground">{HOME_TOP_TEXT.generalError}</p>
         <button
           type="button"
           onClick={() => refetch()}
           className="text-xs text-primary font-semibold hover:underline"
         >
-          {STORE_TEXT.retry}
+          {HOME_TOP_TEXT.retry}
         </button>
       </div>
     );
@@ -65,7 +72,7 @@ export function HomeBestSection() {
     <section className="mb-12">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <h2 className="text-xl md:text-2xl font-bold text-foreground">
-          {STORE_TEXT.bestSectionTitle}
+          {HOME_TOP_TEXT.bestSectionTitle}
         </h2>
 
         {rootCategories.length > 1 && (
@@ -77,7 +84,7 @@ export function HomeBestSection() {
                   key={cat.id}
                   type="button"
                   onClick={() => setSelectedSlug(cat.slug)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors min-h-[36px] ${
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted/60 text-muted-foreground hover:text-foreground"
@@ -91,9 +98,9 @@ export function HomeBestSection() {
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
-        {bestList.map((product) => (
-          <StoreProductCard key={product.id} product={product} rules={pricingRules} />
+      <div className="flex flex-col gap-4">
+        {bestList.map((item) => (
+          <HomeBestCard key={item.id} item={item} />
         ))}
       </div>
     </section>

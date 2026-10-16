@@ -1,79 +1,111 @@
 import React, { useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
-import { galleryImages, productsForCategory } from "../storePageLogic";
-import { STORE_TEXT } from "../storeTexts";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { fixedGroupCategoryTiles, formatTermCare } from "./homeTopLogic";
+import { HOME_TOP_TEXT } from "./homeTopTexts";
 
 export function HomeCategoryShortcuts() {
   const { data: tree, isLoading: isCatLoading, isError: isCatError, refetch } = trpc.store.categories.useQuery();
   const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
 
-  const productsById = useMemo(() => {
-    const map: Record<string, any> = {};
-    for (const p of published || []) map[p.id] = p;
-    return map;
-  }, [published]);
+  const tiles = useMemo(() => {
+    return fixedGroupCategoryTiles(tree || [], published || []);
+  }, [tree, published]);
 
   if (isCatLoading || isProdLoading) {
     return (
-      <div className="flex gap-4 overflow-x-auto pb-4 mb-8">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <StoreSkeleton key={i} className="w-20 md:w-24 h-24 rounded-lg shrink-0" />
-        ))}
-      </div>
+      <section className="mb-8">
+        <StoreSkeleton className="w-48 h-6 mb-4 rounded" />
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <StoreSkeleton key={i} className="min-h-[100px] h-28 rounded-xl" />
+          ))}
+        </div>
+      </section>
     );
   }
 
   if (isCatError) {
     return (
-      <div className="w-full py-4 text-center border border-border rounded-lg mb-8">
+      <div className="w-full py-6 text-center border border-border rounded-xl mb-8 flex flex-col items-center gap-2">
+        <p className="text-xs text-muted-foreground">{HOME_TOP_TEXT.generalError}</p>
         <button
           type="button"
           onClick={() => refetch()}
           className="text-xs text-primary font-semibold hover:underline"
         >
-          {STORE_TEXT.retry}
+          {HOME_TOP_TEXT.retry}
         </button>
       </div>
     );
   }
 
-  const rootCategories = (tree || []).filter((c) => !c.parentId && c.visible !== false);
-  if (rootCategories.length === 0) return null;
+  if (tiles.length === 0) return null;
 
   return (
-    <section className="mb-8">
-      <div className="flex gap-3 md:gap-4 overflow-x-auto pb-2 scrollbar-none md:grid md:grid-cols-5">
-        {rootCategories.map((cat) => {
-          const prods = productsForCategory(cat, productsById);
-          const firstProd = prods[0];
-          const images = firstProd ? galleryImages(firstProd) : [];
-          const thumb = images[0] || "";
+    <section className="mb-10">
+      <h2 className="text-lg md:text-xl font-bold text-foreground mb-4">
+        {HOME_TOP_TEXT.searchSectionTitle}
+      </h2>
+
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+        {tiles.map((tile) => {
+          const href = tile.slug.startsWith("/") ? tile.slug : `/c/${tile.slug}`;
+          const hasPrice = typeof tile.minFee === "number" && tile.minFee > 0;
+          const conditionText =
+            hasPrice && tile.minTerm && tile.minCare
+              ? formatTermCare(tile.minTerm, tile.minCare)
+              : null;
 
           return (
             <Link
-              key={cat.id}
-              href={`/c/${cat.slug}`}
-              className="flex flex-col items-center gap-2 p-3 rounded-lg border border-border bg-card hover:border-primary/60 transition-all shrink-0 w-24 md:w-auto text-center group"
+              key={tile.name}
+              href={href}
+              className="flex items-center gap-3 p-3 md:p-4 rounded-xl border border-border bg-card hover:border-primary/60 transition-all min-h-[100px] shadow-sm group"
             >
-              <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-muted/30 border border-border/60 overflow-hidden flex items-center justify-center">
-                {thumb ? (
+              <div className="w-14 h-14 md:w-16 md:h-16 rounded-lg bg-muted/40 border border-border/60 overflow-hidden flex items-center justify-center shrink-0">
+                {tile.iconProduct ? (
                   <img
-                    src={thumb}
-                    alt={cat.name}
+                    src={tile.iconProduct}
+                    alt={tile.name}
+                    width={64}
+                    height={64}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                    decoding="async"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
                   <span className="text-xs font-semibold text-muted-foreground">
-                    {cat.name.slice(0, 2)}
+                    {tile.name.slice(0, 2)}
                   </span>
                 )}
               </div>
-              <span className="text-xs md:text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                {cat.name}
-              </span>
+
+              <div className="flex-1 min-w-0 flex flex-col justify-center">
+                <span className="text-sm md:text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                  {tile.name}
+                </span>
+
+                {hasPrice ? (
+                  <div className="mt-1">
+                    <p className="text-xs md:text-sm font-extrabold text-foreground">
+                      {HOME_TOP_TEXT.perMonthPrefix}
+                      {tile.minFee ? tile.minFee.toLocaleString() : ""}
+                      {HOME_TOP_TEXT.perMonthSuffix}
+                    </p>
+                    {conditionText && (
+                      <p className="text-[11px] text-muted-foreground mt-0.5 font-medium truncate">
+                        {HOME_TOP_TEXT.conditionWrap(conditionText)}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground mt-1 font-medium">
+                    {HOME_TOP_TEXT.noPriceNotice}
+                  </p>
+                )}
+              </div>
             </Link>
           );
         })}
