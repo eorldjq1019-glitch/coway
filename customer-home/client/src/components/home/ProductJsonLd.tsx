@@ -27,8 +27,20 @@ export function buildProductJsonLd(products: any[]): Record<string, any>[] {
           price: minFee,
           priceCurrency: "KRW",
           availability: isSoldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-          priceValidUntil: "2099-12-31",
           itemCondition: "https://schema.org/NewCondition",
+          businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+          description: "월 렌탈료 기준(약정·관리 방식에 따라 다름)",
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
+            price: minFee,
+            priceCurrency: "KRW",
+            unitText: "월",
+            referenceQuantity: {
+              "@type": "QuantitativeValue",
+              value: 1,
+              unitCode: "MON",
+            },
+          },
         },
       };
     });

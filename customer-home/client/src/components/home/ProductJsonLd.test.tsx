@@ -55,4 +55,23 @@ describe("M53-C & M34e & HOTFIX9-D & HOTFIX9-F: ProductJsonLd 검증", () => {
     expect(scriptEl?.getAttribute("type")).toBe("application/ld+json");
     expect(scriptEl?.innerHTML).toContain("아이콘 정수기");
   });
+
+  it("4. 렌탈료 표기: 2099 삭제, unitCode MON, LeaseOut 포함", () => {
+    const products = [{ id: "p1", name: "아이콘 정수기", monthlyFee: 33900 }];
+    const jsonLd = buildProductJsonLd(products);
+    expect(jsonLd[0].offers.price).toBe(33900);
+    expect(jsonLd[0].offers.priceValidUntil).toBeUndefined();
+    expect(jsonLd[0].offers.businessFunction).toBe("http://purl.org/goodrelations/v1#LeaseOut");
+    expect(jsonLd[0].offers.priceSpecification).toEqual({
+      "@type": "UnitPriceSpecification",
+      price: 33900,
+      priceCurrency: "KRW",
+      unitText: "월",
+      referenceQuantity: {
+        "@type": "QuantitativeValue",
+        value: 1,
+        unitCode: "MON",
+      },
+    });
+  });
 });

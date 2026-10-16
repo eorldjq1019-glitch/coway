@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveSiteUrl } from "../vite/siteUrlPlugin.ts";
+import { resolveBizInfo, formatStaticBizFooter, buildOrganizationJsonLd } from "./staticBizInfo.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,25 +56,15 @@ function buildStaticShellHtml(lang, meta, dict, snapshot) {
   const notice = escapeHtml(dict["hqStatus.nextBusinessDay"] || "");
   const cats = [dict["product.category.waterPurifier"], dict["product.category.airPurifier"], dict["product.category.bidet"], dict["product.category.waterSoftener"], dict["product.category.mattress"], dict["product.category.massageChair"]].filter(Boolean).map(c => escapeHtml(c));
 
-  const orgName = snapshot?.organization?.name ? escapeHtml(snapshot.organization.name) : "";
-  const orgPhone = snapshot?.organization?.phone ? escapeHtml(snapshot.organization.phone) : "";
-  const biz = orgName ? `<footer class="static-biz"><span>${orgName}</span>${orgPhone ? ` · ${orgPhone}` : ""}</footer>` : "";
+  const biz = formatStaticBizFooter(snapshot?.organization, lang, dict, escapeHtml);
   const steps = lang === "ko" ? "" : `<ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul>`;
 
   return `<div id="root"><!--store-root:start--><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p>${steps}<div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section><!--store-root:end--></div>`;
 }
 
 function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
-  const baseUrl = siteUrl ? siteUrl.replace(/\/+$/, "") : "https://coway.com";
-  const orgName = snapshot?.organization?.name || dict["footer.company"] || "Coway";
-  const org = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: orgName,
-    url: baseUrl,
-    ...(snapshot?.organization?.phone ? { telephone: snapshot.organization.phone } : {}),
-    ...(snapshot?.organization?.address ? { address: snapshot.organization.address } : {}),
-  };
+  const baseUrl = siteUrl ? siteUrl.replace(/\/+$/, "") : "https://coway.cowaygoodlife.kr";
+  const org = buildOrganizationJsonLd(snapshot?.organization, baseUrl);
   const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -131,7 +122,7 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
 export async function buildI18nShells(options = {}) {
   const baseDir = options.rootDir || rootDir;
   const { SEO_META, LANGUAGES } = await loadI18nSource();
-  const siteUrl = resolveSiteUrl() || "https://coway.com";
+  const siteUrl = resolveSiteUrl() || "https://coway.cowaygoodlife.kr";
   const snapshot = options.snapshot !== undefined ? options.snapshot : loadSnapshot();
   const distTargets = [path.join(baseDir, "dist"), path.join(baseDir, "dist", "public")].filter(d => fs.existsSync(d));
 

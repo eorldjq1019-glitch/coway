@@ -26,7 +26,7 @@ export function renderStorePage(
     return null;
   }
 
-  const siteUrl = options.siteUrl.replace(/\/+$/, "") || "https://coway.com";
+  const siteUrl = options.siteUrl.replace(/\/+$/, "") || "https://coway.cowaygoodlife.kr";
   const title = truncate(data.title, 60);
   const description = truncate(data.description, 155);
   const canonicalUrl = `${siteUrl}${data.canonicalPath.startsWith("/") ? data.canonicalPath : "/" + data.canonicalPath}`;
@@ -120,25 +120,27 @@ export function renderStorePage(
       ...(data.product.image ? { image: [data.product.image] } : {}),
     };
     if (data.product.lowestMonthlyFee !== null && data.product.lowestMonthlyFee !== undefined) {
+      const minFee = data.product.lowestMonthlyFee;
       productJson.offers = {
-        "@type": "AggregateOffer",
+        "@type": "Offer",
+        price: minFee,
         priceCurrency: "KRW",
-        lowPrice: data.product.lowestMonthlyFee,
-        description: "월 렌탈료",
+        businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+        description: "월 렌탈료 기준(약정·관리 방식에 따라 다름)",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: minFee,
+          priceCurrency: "KRW",
+          unitText: "월",
+          referenceQuantity: {
+            "@type": "QuantitativeValue",
+            value: 1,
+            unitCode: "MON",
+          },
+        },
       };
     }
     scripts.push(formatJsonLd(productJson));
-    const terms = data.product.terms.length > 0 ? `${data.product.terms.join(", ")}개월` : "36개월, 60개월 등";
-    const care = data.product.careTypes.length > 0 ? data.product.careTypes.join(", ") : "방문관리, 자가관리";
-    scripts.push(formatJsonLd({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: [
-        { "@type": "Question", name: "약정 기간은 어떻게 되나요?", acceptedAnswer: { "@type": "Answer", text: `의무 약정 기간은 ${terms} 중 선택 가능하며 약정 기간에 따라 월 렌탈료가 달라집니다.` } },
-        { "@type": "Question", name: "관리 방식은 어떻게 선택하나요?", acceptedAnswer: { "@type": "Answer", text: `선택 가능한 관리 방식은 ${care} 방식이 있습니다.` } },
-        { "@type": "Question", name: "초기 설치비와 등록비가 있나요?", acceptedAnswer: { "@type": "Answer", text: "초기 등록비 및 기본 설치비는 프로모션 혜택에 따라 면제될 수 있으며 상세 상담 시 안내해 드립니다." } },
-      ],
-    }));
   } else {
     scripts.push(formatJsonLd({ "@context": "https://schema.org", "@type": "WebPage", name: title, url: canonicalUrl, description }));
   }
