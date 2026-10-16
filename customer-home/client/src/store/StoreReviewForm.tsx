@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
@@ -11,6 +11,7 @@ interface StoreReviewFormProps {
 }
 
 export function StoreReviewForm({ productId, onDone }: StoreReviewFormProps) {
+  const reqRef = useRef<{ key: string; fp: string } | null>(null);
   const [rating, setRating] = useState<number>(5);
   const [authorName, setAuthorName] = useState("");
   const [title, setTitle] = useState("");
@@ -23,6 +24,7 @@ export function StoreReviewForm({ productId, onDone }: StoreReviewFormProps) {
 
   const submitMutation = trpc.store.submitReview.useMutation({
     onSuccess: () => {
+      reqRef.current = null;
       setIsSuccess(true);
       setRating(5);
       setAuthorName("");
@@ -45,7 +47,12 @@ export function StoreReviewForm({ productId, onDone }: StoreReviewFormProps) {
       setErrorMessage(STORE_TEXT[errorKeys[0]]);
       return;
     }
+    const fp = `${productId}:${rating}:${title.trim()}:${body.trim()}`;
+    if (!reqRef.current || reqRef.current.fp !== fp) {
+      reqRef.current = { key: crypto.randomUUID(), fp };
+    }
     submitMutation.mutate({
+      requestId: reqRef.current.key,
       productId,
       rating,
       authorName: authorName.trim(),

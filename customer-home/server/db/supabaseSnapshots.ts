@@ -12,11 +12,25 @@ export function _resetSnapshotPushMemoForTests(): void {
   pushMemo.clear();
 }
 
-export function pushSnapshot(key: string, payload: unknown): Promise<void> {
+async function reportSnapError(err: unknown, stage: string, extra?: Record<string, unknown>): Promise<void> {
+  try {
+    const { captureServerError } = await import("../_core/monitoring.js");
+    captureServerError(err, { stage, ...extra });
+  } catch (_e) {
+    /* non-blocking monitoring reporting */
+  }
+}
+
+export function pushSnapshot(
+  key: string,
+  payload: unknown,
+  opts?: { throwOnError?: boolean }
+): Promise<void> {
   let serialized: string;
   try {
     serialized = JSON.stringify(payload);
-  } catch {
+  } catch (err) {
+    if (opts?.throwOnError) return Promise.reject(err);
     return Promise.resolve();
   }
 
@@ -27,14 +41,15 @@ export function pushSnapshot(key: string, payload: unknown): Promise<void> {
     return Promise.resolve();
   }
 
-  pushMemo.set(key, { hash, at: now });
-
   return (async () => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3000);
     try {
       const { isSupabaseConfigured, getSupabaseClient } = await import("../_core/supabase.js");
-      if (!isSupabaseConfigured()) return;
+      if (!isSupabaseConfigured()) {
+        if (opts?.throwOnError) throw new Error("SUPABASE_NOT_CONFIGURED");
+        return;
+      }
       const client = getSupabaseClient();
       const upsertPromise = Promise.resolve(
         client.from("public_snapshots").upsert({
@@ -51,13 +66,10 @@ export function pushSnapshot(key: string, payload: unknown): Promise<void> {
       if (res?.error) {
         throw res.error;
       }
+      pushMemo.set(key, { hash, at: Date.now() });
     } catch (err) {
-      try {
-        const { captureServerError } = await import("../_core/monitoring.js");
-        captureServerError(err, { stage: "supabaseSnapshots.push", key });
-      } catch (_e) {
-        /* non-blocking monitoring reporting */
-      }
+      await reportSnapError(err, "supabaseSnapshots.push", { key });
+      if (opts?.throwOnError) throw err;
     } finally {
       clearTimeout(timeoutId);
     }
@@ -72,12 +84,11 @@ export async function deleteSnapshot(key: string): Promise<boolean> {
   try {
     const { isSupabaseConfigured } = await import("../_core/supabase.js");
     if (!isSupabaseConfigured()) return false;
-
     const { ENV } = await import("../_core/env.js");
     supabaseUrl = ENV?.supabaseUrl;
     serviceRoleKey = ENV?.supabaseServiceRoleKey;
     if (!supabaseUrl || !serviceRoleKey) return false;
-  } catch (_e) {
+  } catch {
     return false;
   }
 
@@ -97,26 +108,15 @@ export async function deleteSnapshot(key: string): Promise<boolean> {
       signal: controller.signal,
     });
     if (!res.ok) {
-      try {
-        const { captureServerError } = await import("../_core/monitoring.js");
-        captureServerError(new Error(`deleteSnapshot failed: HTTP ${res.status}`), {
-          stage: "supabaseSnapshots.delete",
-          key,
-          status: res.status,
-        });
-      } catch (_e) {
-        /* non-blocking monitoring reporting */
-      }
+      await reportSnapError(new Error(`deleteSnapshot failed: HTTP ${res.status}`), "supabaseSnapshots.delete", {
+        key,
+        status: res.status,
+      });
       return false;
     }
     return true;
   } catch (err) {
-    try {
-      const { captureServerError } = await import("../_core/monitoring.js");
-      captureServerError(err, { stage: "supabaseSnapshots.delete", key });
-    } catch (_e) {
-      /* non-blocking monitoring reporting */
-    }
+    await reportSnapError(err, "supabaseSnapshots.delete", { key });
     return false;
   } finally {
     clearTimeout(timeoutId);
@@ -130,12 +130,11 @@ export async function pullSnapshot<T>(key: string, opts?: { maxAgeMs?: number })
   try {
     const { isSupabaseConfigured } = await import("../_core/supabase.js");
     if (!isSupabaseConfigured()) return null;
-
     const { ENV } = await import("../_core/env.js");
     supabaseUrl = ENV?.supabaseUrl;
     serviceRoleKey = ENV?.supabaseServiceRoleKey;
     if (!supabaseUrl || !serviceRoleKey) return null;
-  } catch (_e) {
+  } catch {
     return null;
   }
 

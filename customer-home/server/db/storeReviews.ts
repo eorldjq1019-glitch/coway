@@ -1,3 +1,4 @@
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import type { StoreReview } from "../../shared/storeTypes.js";
 import { cachedPublicRead, invalidatePublicRead } from "./publicReadCache.js";
@@ -124,7 +125,15 @@ export async function listAdminReviews(): Promise<StoreReview[]> {
 export async function deleteReview(id: string): Promise<{ success: true }> {
   await firestore.collection("storeReviews").doc(id).delete();
   const { hideReviewEverywhere } = await import("./hiddenReviews.js");
-  await hideReviewEverywhere(id);
+  try {
+    await hideReviewEverywhere(id);
+  } catch (err) {
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "숨김 목록 저장에 실패했습니다. 다시 시도해 주세요.",
+      cause: err,
+    });
+  }
   await invalidatePublicRead("reviews");
   return { success: true };
 }

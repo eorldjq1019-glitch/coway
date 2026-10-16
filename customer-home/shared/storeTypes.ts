@@ -146,6 +146,7 @@ export const reviewQuerySchema = z.object({
 });
 
 export const reviewSubmitSchema = z.object({
+  requestId: z.string().uuid().optional(),
   productId: z.string().min(1).max(96),
   rating: z.number().int().min(1).max(5),
   authorName: z.string().trim().min(1).max(20),

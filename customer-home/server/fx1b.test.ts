@@ -174,7 +174,7 @@ describe("FX1B: promotion & compatibility rules public cache corrections", () =>
     expect(invalidateCalls.filter((c) => c === "growth").length).toBe(2);
   });
 
-  it("4개 쓰기 함수 각각 deletePublicReadStale('growth:public') 1회", async () => {
+  it("4개 쓰기 함수 각각 deletePublicReadStale 0회 + invalidatePublicRead('growth') 1회", async () => {
     await createPromotionRule({
       name: "Promo 1",
       status: "active",
@@ -183,11 +183,12 @@ describe("FX1B: promotion & compatibility rules public cache corrections", () =>
       benefitJson: {},
       createdBy: "admin-1",
     });
-    expect(deleteStaleCalls).toContain("growth:public");
-    expect(deleteStaleCalls.length).toBe(1);
+    expect(deleteStaleCalls.length).toBe(0);
+    expect(invalidateCalls.filter((c) => c === "growth").length).toBe(1);
 
     await updatePromotionRule("promo-1", { status: "paused" });
-    expect(deleteStaleCalls.length).toBe(2);
+    expect(deleteStaleCalls.length).toBe(0);
+    expect(invalidateCalls.filter((c) => c === "growth").length).toBe(2);
 
     await createProductCompatibilityRule({
       name: "Rule 1",
@@ -197,11 +198,12 @@ describe("FX1B: promotion & compatibility rules public cache corrections", () =>
       active: 1,
       createdBy: "admin-1",
     });
-    expect(deleteStaleCalls.length).toBe(3);
+    expect(deleteStaleCalls.length).toBe(0);
+    expect(invalidateCalls.filter((c) => c === "growth").length).toBe(3);
 
     await updateProductCompatibilityRule("rule-1", { message: "수정" });
-    expect(deleteStaleCalls.length).toBe(4);
-    expect(deleteStaleCalls.every((k) => k === "growth:public")).toBe(true);
+    expect(deleteStaleCalls.length).toBe(0);
+    expect(invalidateCalls.filter((c) => c === "growth").length).toBe(4);
   });
 
   it("listPromotionRules({ activeOnly: true }) -> where('status','==','active') 와 limit 호출, orderBy 0회", async () => {

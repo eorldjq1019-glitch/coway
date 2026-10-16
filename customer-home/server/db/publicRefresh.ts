@@ -51,10 +51,21 @@ export async function refreshPublicKey(key: string): Promise<{ ok: boolean; reas
       return { ok: false, reason: "unknown_key" };
     }
 
+    let timer: NodeJS.Timeout | undefined;
+    const timeoutPromise = new Promise<{ timeout: true }>((resolve) => {
+      timer = setTimeout(() => resolve({ timeout: true }), 20_000);
+    });
+
     try {
-      const fresh = await loader();
+      const raceRes = await Promise.race([
+        loader().then((data) => ({ timeout: false as const, data })),
+        timeoutPromise,
+      ]);
+      if (raceRes.timeout) {
+        return { ok: false, reason: "timeout" };
+      }
       const { primePublicRead } = await import("./publicReadPrime.js");
-      await primePublicRead(key, fresh);
+      await primePublicRead(key, raceRes.data);
       return { ok: true };
     } catch (loaderErr: any) {
       if (isFirestoreOutageError(loaderErr)) {
@@ -63,6 +74,8 @@ export async function refreshPublicKey(key: string): Promise<{ ok: boolean; reas
       }
       const reason = loaderErr instanceof Error ? loaderErr.message : String(loaderErr);
       return { ok: false, reason };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   } catch (err: any) {
     return { ok: false, reason: err instanceof Error ? err.message : String(err) };
@@ -107,18 +120,27 @@ export async function refreshAllPublic(): Promise<{
   keys: Record<string, { ok: boolean; reason?: string }>;
   catalog: boolean;
 }> {
+  const startAt = Date.now();
+  const ALL_TIMEOUT_MS = 90_000;
   const keysResult: Record<string, { ok: boolean; reason?: string }> = {};
+
   for (const key of Object.keys(PUBLIC_KEYS)) {
-    keysResult[key] = await refreshPublicKey(key);
+    if (Date.now() - startAt >= ALL_TIMEOUT_MS) {
+      keysResult[key] = { ok: false, reason: "skipped" };
+    } else {
+      keysResult[key] = await refreshPublicKey(key);
+    }
   }
 
   let catalogOk = false;
-  try {
-    const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
-    await refreshAfterCatalogMutation();
-    catalogOk = true;
-  } catch {
-    catalogOk = false;
+  if (Date.now() - startAt < ALL_TIMEOUT_MS) {
+    try {
+      const { refreshAfterCatalogMutation } = await import("./catalogRefresh.js");
+      await refreshAfterCatalogMutation();
+      catalogOk = true;
+    } catch {
+      catalogOk = false;
+    }
   }
 
   return { keys: keysResult, catalog: catalogOk };

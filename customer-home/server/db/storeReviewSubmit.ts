@@ -24,6 +24,7 @@ export function hasLink(s: string): boolean {
 }
 
 export interface SubmitPendingReviewInput {
+  requestId?: string;
   productId: string;
   rating: number;
   authorName: string;
@@ -93,6 +94,39 @@ export async function submitPendingReview(
   if (cleanedTitle) docData.title = cleanedTitle;
   if (cleanedOption) docData.option = cleanedOption;
 
+  if (input.requestId) {
+    const docRef = firestore.collection("storeReviews").doc(input.requestId);
+    try {
+      await docRef.create(docData);
+      return { success: true, id: input.requestId };
+    } catch (err: any) {
+      const isAlreadyExists =
+        err?.code === 6 ||
+        err?.code === "ALREADY_EXISTS" ||
+        err?.code === "already-exists" ||
+        (typeof err?.message === "string" && /already exists|ALREADY_EXISTS/i.test(err.message));
+
+      if (isAlreadyExists) {
+        const existing = await docRef.get();
+        if (existing.exists) {
+          const ex = existing.data() || {};
+          if (
+            ex.productId === docData.productId &&
+            ex.body === docData.body &&
+            ex.ipHash === docData.ipHash
+          ) {
+            return { success: true, id: input.requestId };
+          }
+        }
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "이미 처리되었거나 중복된 요청입니다.",
+        });
+      }
+      throw err;
+    }
+  }
+
   const ref = await firestore.collection("storeReviews").add(docData);
   return { success: true, id: ref.id };
 }
@@ -137,15 +171,22 @@ export async function moderateReview(
   }
 
   await docRef.update(patch);
-  if (action === "hide") {
-    const { hideReviewEverywhere } = await import("./hiddenReviews.js");
-    await hideReviewEverywhere(id);
-    await invalidatePublicRead("reviews");
-  } else {
-    const { unhideReview } = await import("./hiddenReviews.js");
-    await unhideReview(id);
-    await invalidatePublicRead("reviews");
+  try {
+    if (action === "hide") {
+      const { hideReviewEverywhere } = await import("./hiddenReviews.js");
+      await hideReviewEverywhere(id);
+    } else {
+      const { unhideReview } = await import("./hiddenReviews.js");
+      await unhideReview(id);
+    }
+  } catch (err) {
+    throw new TRPCError({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "숨김 목록 저장에 실패했습니다. 다시 시도해 주세요.",
+      cause: err,
+    });
   }
+  await invalidatePublicRead("reviews");
   return { success: true, id, action };
 }
 

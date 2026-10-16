@@ -102,7 +102,7 @@ describe("M32: db.ts 모듈 서피스 무결성 검증 (moduleSurface.test.ts)",
       "createOperatorNotification", "createPublicationVersion", "createScheduledPublication", "getScheduledPublicationByTaskUid",
       "getSystemConfig", "getUserByOpenId", "isServerSecretKey", "listAllSystemConfigs", "listAgentSafeSystemConfigs", "listAssignees", "listAuditLogs", "listOperationNotes",
       "listOperatorNotifications", "listPublicSystemConfigs", "listPublicationVersions", "listScheduledPublicationRuns",
-      "listScheduledPublications", "listUsers", "markOperatorNotificationRead", "mergeDuplicateUsers", "purgeUser",
+      "listScheduledPublications", "listUsers", "loadPublicSysconf", "markOperatorNotificationRead", "mergeDuplicateUsers", "purgeUser",
       "setSystemConfig", "updatePublicationVersionStatus", "updateScheduledPublicationRun", "updateScheduledPublicationStatus",
       "updateUserRole", "upsertUser",
     ].sort();
