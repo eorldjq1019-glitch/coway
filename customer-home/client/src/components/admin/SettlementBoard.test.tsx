@@ -108,10 +108,14 @@ describe("SettlementBoard Component - Partner-Level Confirmation", () => {
     if (firstBtn) fireEvent.click(firstBtn);
     fireEvent.click(screen.getByTestId("confirm-action-ok"));
 
-    expect(mockConfirmMutate).toHaveBeenCalledWith({
-      yearMonth: "2026-08",
-      partnerId: "p1",
-    });
+    expect(mockConfirmMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        yearMonth: "2026-08",
+        partnerId: "p1",
+      })
+    );
+    expect(typeof mockConfirmMutate.mock.calls[0]?.[0]?.idempotencyKey).toBe("string");
+    expect(mockConfirmMutate.mock.calls[0]?.[0]?.idempotencyKey.length).toBeGreaterThan(0);
   });
 
   it("2. 로딩 중일 때 로딩 안내 문구가 표시된다", () => {
