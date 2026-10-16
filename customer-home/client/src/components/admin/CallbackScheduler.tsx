@@ -36,7 +36,7 @@ export function CallbackScheduler({ consultationId, onDone }: CallbackSchedulerP
       return;
     }
     const note = memo.trim() || undefined;
-    const currentKey = `${callbackAt}:${note || ""}`;
+    const currentKey = `${consultationId}:${callbackAt}:${note || ""}`;
     if (!requestKeyRef.current || requestKeyRef.current.key !== currentKey) {
       requestKeyRef.current = { key: currentKey, uuid: crypto.randomUUID() };
     }

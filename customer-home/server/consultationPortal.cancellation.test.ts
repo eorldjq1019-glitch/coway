@@ -18,6 +18,16 @@ const mockAuditLogs: any[] = [];
 const mockActivities: any[] = [];
 
 vi.mock("./_core/firestore.js", () => {
+  const emptyDocs = { empty: true, docs: [] as any[] };
+  const chainQuery: any = {
+    where: vi.fn(() => chainQuery),
+    orderBy: vi.fn(() => chainQuery),
+    limit: vi.fn(() => chainQuery),
+    startAfter: vi.fn(() => chainQuery),
+    get: vi.fn(async () => emptyDocs),
+    collection: vi.fn(() => chainQuery),
+  };
+
   const colMap: Record<string, any> = {
     auditLogs: {
       doc: (id: string) => ({
@@ -36,6 +46,11 @@ vi.mock("./_core/firestore.js", () => {
         set: vi.fn().mockImplementation(async (d: any) => { mockActivities.push(d); return { id }; }),
       }),
       add: vi.fn().mockImplementation(async (d: any) => { mockActivities.push(d); return { id: `act_${mockActivities.length}` }; }),
+      where: vi.fn(() => chainQuery),
+      orderBy: vi.fn(() => chainQuery),
+      limit: vi.fn(() => chainQuery),
+      startAfter: vi.fn(() => chainQuery),
+      get: vi.fn(async () => emptyDocs),
     },
     retention_runs: {
       add: vi.fn().mockImplementation(async (d: any) => ({ id: `run_1` })),
@@ -43,6 +58,12 @@ vi.mock("./_core/firestore.js", () => {
   };
 
   const firestoreObj = {
+    batch: () => ({
+      set: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+      commit: vi.fn(async () => {}),
+    }),
     runTransaction: async (cb: (tx: any) => Promise<any>) => {
       const tx = {
         get: vi.fn().mockImplementation(async (ref: any) => {
@@ -82,6 +103,7 @@ vi.mock("./_core/firestore.js", () => {
           doc: (id: string) => ({
             id,
             path: `consultationRequests/${id}`,
+            collection: vi.fn(() => chainQuery),
             get: vi.fn().mockImplementation(async () => { const d = mockDocs[id]; return { exists: !!d, id, data: () => d }; }),
             update: vi.fn().mockImplementation(async (p: any) => {
               if (mockDocs[id]) {
@@ -115,7 +137,22 @@ vi.mock("./_core/firestore.js", () => {
           }),
         };
       }
-      return { doc: vi.fn(() => ({ create: vi.fn(), set: vi.fn(), update: vi.fn(), get: vi.fn() })), where: vi.fn(), get: vi.fn(), add: vi.fn() };
+      return {
+        doc: vi.fn(() => ({
+          create: vi.fn(),
+          set: vi.fn(),
+          update: vi.fn(),
+          delete: vi.fn(),
+          get: vi.fn(async () => ({ exists: false, data: () => null })),
+          collection: vi.fn(() => chainQuery),
+        })),
+        where: vi.fn(() => chainQuery),
+        orderBy: vi.fn(() => chainQuery),
+        limit: vi.fn(() => chainQuery),
+        startAfter: vi.fn(() => chainQuery),
+        get: vi.fn(async () => emptyDocs),
+        add: vi.fn(),
+      };
     },
   };
   return { firestore: firestoreObj };

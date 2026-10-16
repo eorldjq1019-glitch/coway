@@ -64,6 +64,25 @@ export async function processConsultationCancel(id: string, actorId: string, act
   });
 }
 
+export async function ensureAuditOnce(id: string, input: Record<string, any>): Promise<void> {
+  const auditDocRef = firestore.collection("auditLogs").doc(id);
+  try {
+    await auditDocRef.create(toFirestoreDoc(input));
+  } catch (e: any) {
+    const isAlreadyExists =
+      e?.code === 6 ||
+      e?.code === "ALREADY_EXISTS" ||
+      (typeof e?.message === "string" && (
+        e.message.includes("ALREADY_EXISTS") ||
+        e.message.includes("already exists") ||
+        e.message.includes("Document already exists")
+      ));
+    if (!isAlreadyExists) {
+      throw e;
+    }
+  }
+}
+
 export async function processConsultationDeletion(id: string, actorId: string, actorEmail?: string | null) {
   const docRef = firestore.collection("consultationRequests").doc(id);
 
@@ -96,6 +115,16 @@ export async function processConsultationDeletion(id: string, actorId: string, a
   }
 
   if (claimResult.type === "alreadyDone") {
+    const completedAt = new Date();
+    await ensureAuditOnce(`${id}_deletion_completed`, {
+      actorId,
+      actorEmail: actorEmail ?? null,
+      action: "consultation.deletion_completed",
+      entityType: "consultation",
+      entityId: id,
+      afterJson: { deletedAt: completedAt, masked: true },
+      createdAt: completedAt,
+    });
     return { success: true, preserved: false, alreadyDone: true };
   }
 
@@ -103,27 +132,33 @@ export async function processConsultationDeletion(id: string, actorId: string, a
     const { purgeLeadImmediately } = await import("./retention.js");
     await purgeLeadImmediately(id, { reason: "customer_deletion_request" });
 
-    const completedAt = new Date();
-    const auditDocRef = firestore.collection("auditLogs").doc(`${id}_deletion_completed`);
-    try {
-      await auditDocRef.create(
-        toFirestoreDoc({
-          actorId,
-          actorEmail: actorEmail ?? null,
-          action: "consultation.deletion_completed",
-          entityType: "consultation",
-          entityId: id,
-          afterJson: { deletedAt: completedAt, masked: true },
-          createdAt: completedAt,
-        })
-      );
-    } catch (e: any) {
-      if (e?.code !== 6 && !e?.message?.includes("ALREADY_EXISTS") && !e?.message?.includes("already exists")) {
-        console.warn("[consultationGuards] deletion_completed audit log warning", e);
-      }
-    }
+    const reSnap = await docRef.get();
+    const reData = reSnap.data() as any;
 
-    return { success: true, preserved: false };
+    if (isPurgeCompleted(reData)) {
+      const completedAt = new Date();
+      await ensureAuditOnce(`${id}_deletion_completed`, {
+        actorId,
+        actorEmail: actorEmail ?? null,
+        action: "consultation.deletion_completed",
+        entityType: "consultation",
+        entityId: id,
+        afterJson: { deletedAt: completedAt, masked: true },
+        createdAt: completedAt,
+      });
+
+      await docRef.update({
+        purgeClaimedAt: FieldValue.delete(),
+      });
+
+      return { success: true, preserved: false };
+    } else {
+      await docRef.update({
+        purgeClaimedAt: FieldValue.delete(),
+      });
+
+      return { success: true, preserved: false, purgeIncomplete: true };
+    }
   } catch (err) {
     try {
       await docRef.update({
@@ -135,3 +170,4 @@ export async function processConsultationDeletion(id: string, actorId: string, a
     throw err;
   }
 }
+

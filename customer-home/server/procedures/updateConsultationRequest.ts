@@ -94,7 +94,7 @@ export async function runUpdateConsultationRequest(
     }
 
     if ("assigneeId" in changedFields || "assignedToUserId" in changedFields || "assigneeName" in changedFields) {
-      const finalAssigneeName = candidateUpdate.assigneeName ?? current.assigneeName;
+      const assigneeName = input.assigneeName;
       tx.set(
         assignActRef,
         toFirestoreDoc({
@@ -102,10 +102,10 @@ export async function runUpdateConsultationRequest(
           type: "assigned",
           channel: "internal",
           actorId,
-          body: finalAssigneeName ? `${finalAssigneeName}에게 담당 배정했습니다.` : "담당 배정을 변경했습니다.",
+          body: assigneeName ? `${assigneeName}에게 담당 배정했습니다.` : "담당 배정을 변경했습니다.",
           metadataJson: {
-            assigneeId: candidateUpdate.assigneeId ?? current.assigneeId ?? null,
-            assigneeName: finalAssigneeName ?? null,
+            assigneeId: input.assigneeId ?? null,
+            assigneeName: input.assigneeName ?? null,
           },
           createdAt: now,
         })

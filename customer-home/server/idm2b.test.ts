@@ -88,7 +88,14 @@ class MockTx {
 }
 
 const mockPortalTokens: Record<string, any> = {};
-const mockPurgeLeadImmediately = vi.fn().mockResolvedValue({ success: true });
+const mockPurgeLeadImmediately = vi.fn().mockImplementation(async (id: string) => {
+  const path = `consultationRequests/${id}`;
+  const existing = store.get(path) || {};
+  const updated = { ...existing, isPurged: true, relatedPurgedAt: new Date() };
+  delete updated.purgeIncomplete;
+  store.set(path, updated);
+  return { success: true };
+});
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {

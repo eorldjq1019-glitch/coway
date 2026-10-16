@@ -30,6 +30,7 @@ export async function addTimelineActivity(params: {
   const now = new Date();
 
   if (params.newStage) {
+    const newStage = params.newStage;
     const consultDocRef = firestore
       .collection("consultationRequests")
       .doc(params.consultationId);
@@ -38,7 +39,7 @@ export async function addTimelineActivity(params: {
     await firestore.runTransaction(async (tx) => {
       const currentDoc = await tx.get(consultDocRef);
       const fromStage = currentDoc?.data?.()?.leadStage || "new";
-      assertTransition(fromStage, params.newStage!);
+      assertTransition(fromStage, newStage);
 
       tx.create(actRef, {
         consultationId: params.consultationId,
@@ -46,7 +47,7 @@ export async function addTimelineActivity(params: {
         note: params.note,
         actorId: params.actorId,
         actorName: params.actorName || "상담원",
-        newStage: params.newStage,
+        newStage,
         metadata: params.metadata || null,
         createdAt: Timestamp.fromDate(now),
       });
@@ -54,7 +55,7 @@ export async function addTimelineActivity(params: {
       tx.set(
         consultDocRef,
         {
-          leadStage: params.newStage,
+          leadStage: newStage,
           updatedAt: Timestamp.fromDate(now),
           lastActivityAt: Timestamp.fromDate(now),
         },
