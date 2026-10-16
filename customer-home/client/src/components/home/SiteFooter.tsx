@@ -55,6 +55,21 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
               )}
               {email && <p>이메일: {email}</p>}
             </div>
+
+            {/* 결제 안내 상자 & 공식 파트너 배지 */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
+              <div className="rounded border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs text-slate-300 leading-relaxed max-w-md">
+                {t("footer.noPaymentNotice", { defaultValue: "본 쇼핑몰은 결제 시스템이 없으며, 모든 결제는 후불로 처리됩니다." })}
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-slate-900 px-3 py-1 text-xs font-medium text-slate-200 shrink-0">
+                <img
+                  src={brandAssets.cowayLogoCircle48 || brandAssets.cowayLogoCircle}
+                  alt="코웨이"
+                  className="w-4 h-4 object-contain shrink-0"
+                />
+                <span>{t("footer.officialPartnerBadge", { defaultValue: "공식 파트너" })}</span>
+              </div>
+            </div>
           </div>
 
           {/* 우측: 약관 링크 및 안전 고지 */}

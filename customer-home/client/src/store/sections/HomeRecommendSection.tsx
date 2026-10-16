@@ -5,6 +5,7 @@ import { formatFee } from "../storePrice";
 import { HOME_BOTTOM_TEXT } from "./homeBottomTexts";
 import { selectDefaultPriceCell } from "./homeTopLogic";
 import { HomeRibbon, RibbonItem } from "./HomeRibbon";
+import { cardThumb } from "../storeTypeOptions";
 
 export function HomeRecommendSection() {
   const { data: allBanners, isLoading: isBannerLoading } = trpc.store.banners.useQuery();
@@ -57,7 +58,7 @@ export function HomeRecommendSection() {
         if (!p || !p.id || usedProductIds.has(p.id)) continue;
         const cell = selectDefaultPriceCell(p.priceTable);
         const feeFormatted = cell ? formatFee(cell.monthlyFee) : null;
-        const img = p.galleryImages?.[0] || p.imageUrl || "";
+        const img = cardThumb(p);
         if (!img) continue;
 
         items.push({

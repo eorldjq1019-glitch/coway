@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { toDate, serialize } from "./business.shared.js";
+import { invalidatePublicRead } from "./publicReadCache.js";
 
 export type PromotionRule = {
   id: string;
@@ -46,7 +47,7 @@ export type ConversionExperiment = {
 export type InsertConversionExperiment = Omit<ConversionExperiment, "id" | "createdAt"> & { id?: string; createdAt?: Date };
 
 export async function listPromotionRules(): Promise<PromotionRule[]> {
-  const snap = await firestore.collection("promotionRules").orderBy("priority", "asc").orderBy("createdAt", "desc").get();
+  const snap = await firestore.collection("promotionRules").orderBy("priority", "asc").orderBy("createdAt", "desc").limit(200).get();
   return snap.docs.map((doc) => {
     const d = doc.data();
     return {
@@ -72,6 +73,7 @@ export async function createPromotionRule(input: InsertPromotionRule): Promise<s
     createdAt: Timestamp.now(),
     updatedAt: Timestamp.now(),
   });
+  await invalidatePublicRead("growth");
   return docRef.id;
 }
 
@@ -80,6 +82,7 @@ export async function updatePromotionRule(id: string, patch: Partial<InsertPromo
     ...serialize(patch as Record<string, unknown>),
     updatedAt: Timestamp.now(),
   });
+  await invalidatePublicRead("growth");
 }
 
 export async function listProductCompatibilityRules(activeOnly = false): Promise<ProductCompatibilityRule[]> {
