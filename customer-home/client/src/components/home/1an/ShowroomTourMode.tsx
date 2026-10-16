@@ -94,7 +94,7 @@ export function ShowroomTourMode({
       onTouchEnd={handleTouchEnd}
       className="fixed inset-x-0 bottom-6 z-40 flex flex-col items-center px-4 pointer-events-none"
     >
-      <div className="w-full max-w-lg bg-background/95 backdrop-blur-md border rounded-2xl shadow-2xl p-4 pointer-events-auto space-y-3">
+      <div className="w-full max-w-lg bg-background border rounded-2xl shadow-2xl p-4 pointer-events-auto space-y-3">
         {/* 상단 룸 탭 및 닫기 */}
         <div className="flex items-center justify-between border-b pb-2">
           <div className="flex items-center gap-1.5 font-bold text-xs text-foreground">

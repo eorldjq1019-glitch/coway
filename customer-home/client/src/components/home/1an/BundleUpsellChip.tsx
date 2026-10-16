@@ -27,7 +27,7 @@ export function BundleUpsellChip({ selectedProducts, onAddProduct }: BundleUpsel
       <div
         className="my-2 p-2.5 rounded-xl flex items-center justify-between gap-2 shadow-sm border"
         style={{
-          background: "linear-gradient(90deg, color-mix(in srgb, var(--accent-orange) 18%, var(--background)), var(--background), color-mix(in srgb, var(--accent-orange) 18%, var(--background)))",
+          background: "color-mix(in srgb, var(--accent-orange) 12%, var(--background))",
           borderColor: "color-mix(in srgb, var(--accent-orange) 45%, transparent)",
         }}
       >

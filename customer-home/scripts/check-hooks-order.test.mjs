@@ -86,5 +86,64 @@ describe("check-hooks-order gate tests", () => {
     expect(violations[0].component).toBe("BlockReturnComponent");
     expect(violations[0].hook).toBe("useUtils");
   });
-});
 
+  it("else 블록 return 뒤 훅 → 1", () => {
+    const code = `
+      function ElseComponent({ cond }) {
+        if (cond) {
+          console.log("ok");
+        } else {
+          return null;
+        }
+        const [state, setState] = useState(0);
+        return <div>{state}</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "ElseComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].component).toBe("ElseComponent");
+    expect(violations[0].hook).toBe("useState");
+  });
+
+  it("wrap(useState(0)) → 1", () => {
+    const code = `
+      function WrappedHookComponent({ loading }) {
+        if (loading) return null;
+        const state = wrap(useState(0));
+        return <div>{state}</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "WrappedHookComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].component).toBe("WrappedHookComponent");
+    expect(violations[0].hook).toBe("useState");
+  });
+
+  it("memo(forwardRef(() => {…})) 안 조기 반환 뒤 훅 → 1", () => {
+    const code = `
+      const MemoForwardComponent = memo(forwardRef((props, ref) => {
+        if (props.loading) return null;
+        const [state, setState] = useState(0);
+        return <div ref={ref}>{state}</div>;
+      }));
+    `;
+    const violations = findViolationsInSource(code, "MemoForwardComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].component).toBe("MemoForwardComponent");
+    expect(violations[0].hook).toBe("useState");
+  });
+
+  it("export default memo(function () {…}) → 1", () => {
+    const code = `
+      export default memo(function ({ loading }) {
+        if (loading) return null;
+        const [state, setState] = useState(0);
+        return <div>{state}</div>;
+      });
+    `;
+    const violations = findViolationsInSource(code, "DefaultMemoComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].component).toBe("default");
+    expect(violations[0].hook).toBe("useState");
+  });
+});

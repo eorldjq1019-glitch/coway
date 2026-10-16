@@ -4,6 +4,7 @@ import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
 import { validateConsultForm, buildStorePayload, consultErrorMessage, consultFingerprint } from "./storeConsultLogic";
 import { useConsultKey } from "./useConsultKey";
+import { useSheetFocusTrap } from "./useSheetFocusTrap";
 import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 import { trpc } from "@/lib/trpc";
 
@@ -23,7 +24,8 @@ export function StoreConsultModal() {
   const [isDone, setIsDone] = useState(false);
   const firstInputRef = useRef<HTMLInputElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
+
+  useSheetFocusTrap(isConsultOpen, sheetRef, closeConsult);
 
   const categoriesQuery = trpc.store.categories.useQuery(undefined, { staleTime: 60000 });
   const rootCategories = (categoriesQuery.data || []).filter((c: any) => !c.parentId);
@@ -31,40 +33,14 @@ export function StoreConsultModal() {
 
   useEffect(() => {
     if (isConsultOpen) {
-      triggerRef.current = document.activeElement as HTMLElement | null;
       setIsDone(false);
       setServerError(null);
       setFormErrors({});
       setSelectedCategories(consultOptions?.categorySlug ? [consultOptions.categorySlug] : []);
       const t = setTimeout(() => firstInputRef.current?.focus(), 50);
-      return () => { clearTimeout(t); triggerRef.current?.focus(); };
+      return () => clearTimeout(t);
     }
   }, [isConsultOpen, consultOptions]);
-
-  useEffect(() => {
-    if (!isConsultOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); closeConsult(); return; }
-      if (e.key === "Tab") {
-        const root = sheetRef.current;
-        if (!root) return;
-        const nodes = Array.from(root.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
-        if (nodes.length === 0) return;
-        const first = nodes[0], last = nodes[nodes.length - 1];
-        if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
-          e.preventDefault(); last.focus();
-        } else if (!e.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
-          e.preventDefault(); first.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", handleKeyDown); };
-  }, [isConsultOpen, closeConsult]);
 
   if (!isConsultOpen) return null;
 

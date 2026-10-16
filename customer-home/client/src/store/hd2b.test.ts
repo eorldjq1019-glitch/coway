@@ -26,15 +26,19 @@ describe("HD2B tests", () => {
     expect(useCallbackIdx).toBeLessThan(firstReturnIdx);
   });
 
-  it("StoreConsultModal 에 Escape 처리·포커스 순환·aria-pressed·44px", () => {
-    const code = fs.readFileSync(path.resolve(storeDir, "StoreConsultModal.tsx"), "utf8");
-    expect(code).toContain('"Escape"');
-    expect(code).toContain('"Tab"');
-    expect(code).toContain("shiftKey");
-    expect(code).toContain("focus()");
-    expect(code).toContain("aria-pressed");
-    expect(code).toContain("min-h-[44px]");
-    expect(code).toContain("w-11 h-11 min-w-[44px] min-h-[44px]");
+  it("useSheetFocusTrap 에 Escape·Tab 순환·defaultPrevented·[open] deps 및 StoreConsultModal aria-pressed·44px", () => {
+    const trapCode = fs.readFileSync(path.resolve(storeDir, "useSheetFocusTrap.ts"), "utf8");
+    expect(trapCode).toContain('"Escape"');
+    expect(trapCode).toContain('"Tab"');
+    expect(trapCode).toContain("shiftKey");
+    expect(trapCode).toContain("defaultPrevented");
+    expect(trapCode).toContain("[open]");
+
+    const modalCode = fs.readFileSync(path.resolve(storeDir, "StoreConsultModal.tsx"), "utf8");
+    expect(modalCode).toContain("focus()");
+    expect(modalCode).toContain("aria-pressed");
+    expect(modalCode).toContain("min-h-[44px]");
+    expect(modalCode).toContain("w-11 h-11 min-w-[44px] min-h-[44px]");
   });
 
   it("HomeHeroSection·ReferralBanner 에 backdrop-blur·animate-pulse 없음", () => {
@@ -91,17 +95,11 @@ describe("HD2B tests", () => {
     }
 
     const baseline = {
-      "backdrop-blur": [
-        "client/src/components/home/1an/ShowroomTourMode.tsx",
-        "client/src/store/product/ProductMobileBottomBar.tsx",
-      ],
+      "backdrop-blur": [],
       "animate-pulse": [
-        "client/src/components/home/1an/EmptyCatalogNotice.tsx",
-        "client/src/components/home/SpecialCodeEntry.tsx",
+        "client/src/components/home/1an/EmptyCatalogNotice.tsx", // 로딩 중에만 보이는 자리
       ],
-      "linear-gradient": [
-        "client/src/components/home/1an/BundleUpsellChip.tsx",
-      ],
+      "linear-gradient": [],
     };
 
     expect(occurrences["backdrop-blur"].sort()).toEqual(baseline["backdrop-blur"].sort());

@@ -49,7 +49,7 @@ export function LegalPage() {
     <div className="min-h-screen bg-background text-foreground font-sans">
       {isPendingDoc && <meta name="robots" content="noindex" />}
       {/* 상단 네비게이션 헤더 */}
-      <header className="sticky top-0 z-30 border-b border-border bg-card/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border bg-card">
         <div className="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ArrowLeft className="w-4 h-4" />
@@ -71,7 +71,7 @@ export function LegalPage() {
 
       {/* 메인 약관 컨테이너 */}
       <main className="max-w-4xl mx-auto px-4 py-8 md:py-12">
-        <div className="rounded-2xl border border-border bg-card/60 p-6 md:p-10 shadow-2xl backdrop-blur-sm">
+        <div className="rounded-2xl border border-border bg-card p-6 md:p-10 shadow-2xl">
           {isLoading ? (
             <div className="py-20 text-center text-muted-foreground">약관 문서를 불러오는 중입니다...</div>
           ) : error ? (

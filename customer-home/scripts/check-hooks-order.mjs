@@ -18,30 +18,50 @@ export function getHookName(node) {
   return null;
 }
 
+function isFunctionBoundary(node) {
+  return (
+    ts.isFunctionDeclaration(node) ||
+    ts.isFunctionExpression(node) ||
+    ts.isArrowFunction(node) ||
+    ts.isMethodDeclaration(node) ||
+    ts.isGetAccessor(node) ||
+    ts.isSetAccessor(node)
+  );
+}
+
 export function getTopLevelHookInStatement(stmt) {
-  if (ts.isVariableStatement(stmt)) {
-    for (const decl of stmt.declarationList.declarations) {
-      const h = getHookName(decl.initializer);
-      if (h) return h;
+  let hook = null;
+  function walk(node) {
+    if (hook) return;
+    if (node !== stmt && isFunctionBoundary(node)) return;
+    const h = getHookName(node);
+    if (h) {
+      hook = h;
+      return;
     }
-  } else if (ts.isExpressionStatement(stmt)) {
-    return getHookName(stmt.expression);
+    ts.forEachChild(node, walk);
   }
-  return null;
+  walk(stmt);
+  return hook;
 }
 
 export function hasReturn(stmt) {
-  if (ts.isReturnStatement(stmt)) return true;
-  if (ts.isIfStatement(stmt)) {
-    const then = stmt.thenStatement;
-    if (ts.isReturnStatement(then)) return true;
-    if (ts.isBlock(then) && then.statements.some((s) => ts.isReturnStatement(s))) return true;
+  let found = false;
+  function walk(node) {
+    if (found) return;
+    if (ts.isReturnStatement(node)) {
+      found = true;
+      return;
+    }
+    if (node !== stmt && isFunctionBoundary(node)) return;
+    ts.forEachChild(node, walk);
   }
-  return false;
+  walk(stmt);
+  return found;
 }
 
 export function checkComponentBlock(name, body, sf, fileRel = "") {
-  if (!body || !ts.isBlock(body) || !/^[A-Z]/.test(name)) return [];
+  if (!body || !ts.isBlock(body) || (!/^[A-Z]/.test(name) && name !== "default")) return [];
   const violations = [];
   let sawReturn = false;
   for (const stmt of body.statements) {
@@ -63,21 +83,39 @@ export function checkComponentBlock(name, body, sf, fileRel = "") {
   return violations;
 }
 
+function unwrapFunction(expr) {
+  let curr = expr;
+  while (curr && ts.isCallExpression(curr) && curr.arguments.length > 0) {
+    curr = curr.arguments[0];
+  }
+  if (curr && (ts.isArrowFunction(curr) || ts.isFunctionExpression(curr))) {
+    return curr;
+  }
+  return null;
+}
+
 export function findViolationsInSource(content, filePath = "anonymous.tsx", fileRel = filePath) {
   const sf = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
   const violations = [];
 
   function visit(node) {
-    if (ts.isFunctionDeclaration(node) && node.name && /^[A-Z]/.test(node.name.text)) {
-      violations.push(...checkComponentBlock(node.name.text, node.body, sf, fileRel));
-    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /^[A-Z]/.test(node.name.text)) {
-      let init = node.initializer;
-      if (init && ts.isCallExpression(init) && init.arguments.length > 0) {
-        const arg = init.arguments[0];
-        if (ts.isArrowFunction(arg) || ts.isFunctionExpression(arg)) init = arg;
+    if (ts.isFunctionDeclaration(node)) {
+      if (node.name && /^[A-Z]/.test(node.name.text)) {
+        violations.push(...checkComponentBlock(node.name.text, node.body, sf, fileRel));
+      } else if (node.modifiers?.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)) {
+        const compName = node.name && /^[A-Z]/.test(node.name.text) ? node.name.text : "default";
+        violations.push(...checkComponentBlock(compName, node.body, sf, fileRel));
       }
-      if (init && (ts.isArrowFunction(init) || ts.isFunctionExpression(init))) {
-        violations.push(...checkComponentBlock(node.name.text, init.body, sf, fileRel));
+    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && /^[A-Z]/.test(node.name.text)) {
+      const fn = unwrapFunction(node.initializer);
+      if (fn) {
+        violations.push(...checkComponentBlock(node.name.text, fn.body, sf, fileRel));
+      }
+    } else if (ts.isExportAssignment(node)) {
+      const fn = unwrapFunction(node.expression);
+      if (fn) {
+        const compName = fn.name && /^[A-Z]/.test(fn.name.text) ? fn.name.text : "default";
+        violations.push(...checkComponentBlock(compName, fn.body, sf, fileRel));
       }
     }
     ts.forEachChild(node, visit);

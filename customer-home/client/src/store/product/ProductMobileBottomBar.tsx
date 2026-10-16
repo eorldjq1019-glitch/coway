@@ -16,7 +16,7 @@ export function ProductMobileBottomBar({
   monthlyTotal,
 }: ProductMobileBottomBarProps) {
   return (
-    <div className="fixed bottom-0 inset-x-0 z-40 bg-background/95 backdrop-blur-md border-t border-border p-3 md:hidden flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+    <div className="fixed bottom-0 inset-x-0 z-40 bg-background border-t border-border p-3 md:hidden flex items-center gap-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
       {/* 담기 버튼 */}
       <button
         type="button"

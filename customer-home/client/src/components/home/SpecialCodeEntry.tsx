@@ -65,7 +65,7 @@ export function SpecialCodeEntry({ onSpecialCodeApplied }: Props) {
   if (current?.active) {
     return (
       <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-full text-xs text-primary font-medium">
-        <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse" />
+        <Sparkles className="w-3.5 h-3.5 text-primary" />
         <span>특판가 적용 중: {current.label} ({current.code})</span>
         <button
           onClick={handleClear}
