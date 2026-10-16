@@ -1,48 +1,88 @@
-import React from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { bannersByKind } from "../storePageLogic";
-import { STORE_TEXT } from "../storeTexts";
+import { formatFee } from "../storePrice";
+import { HOME_BOTTOM_TEXT } from "./homeBottomTexts";
+import { selectDefaultPriceCell } from "./homeTopLogic";
+import { HomeRibbon, RibbonItem } from "./HomeRibbon";
 
 export function HomeRecommendSection() {
-  const { data: allBanners, isLoading } = trpc.store.banners.useQuery();
-  const banners = bannersByKind(allBanners || [], "recommend");
+  const { data: allBanners, isLoading: isBannerLoading } = trpc.store.banners.useQuery();
+  const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
+  const [isMobile, setIsMobile] = useState(false);
 
-  if (isLoading || banners.length === 0) return null;
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  const ribbonItems = useMemo(() => {
+    const banners = bannersByKind(allBanners || [], "recommend");
+    const productsMap = new Map<string, any>();
+    for (const p of published || []) {
+      if (p?.id) productsMap.set(p.id, p);
+    }
+
+    const items: RibbonItem[] = [];
+    const usedProductIds = new Set<string>();
+
+    for (const b of banners) {
+      if (!b.linkUrl) continue;
+      const match = b.linkUrl.match(/^\/product\/([^/?#]+)$/);
+      if (!match) continue;
+      const productId = match[1];
+      const prod = productsMap.get(productId);
+      if (!prod) continue;
+
+      const cell = selectDefaultPriceCell(prod.priceTable);
+      const feeFormatted = cell ? formatFee(cell.monthlyFee) : null;
+
+      items.push({
+        id: b.id || productId,
+        name: prod.name || b.title || "",
+        imageUrl: b.imageUrl,
+        monthlyFeeFormatted: feeFormatted,
+        linkUrl: b.linkUrl,
+      });
+      usedProductIds.add(productId);
+    }
+
+    // 6장 미만이면 공개 제품 목록에서 채움 (최대 6장 또는 8장까지)
+    const maxTarget = isMobile ? 6 : 8;
+    if (items.length < 6) {
+      for (const p of published || []) {
+        if (!p || !p.id || usedProductIds.has(p.id)) continue;
+        const cell = selectDefaultPriceCell(p.priceTable);
+        const feeFormatted = cell ? formatFee(cell.monthlyFee) : null;
+        const img = p.galleryImages?.[0] || p.imageUrl || "";
+        if (!img) continue;
+
+        items.push({
+          id: p.id,
+          name: p.name,
+          imageUrl: img,
+          monthlyFeeFormatted: feeFormatted,
+          linkUrl: `/product/${p.id}`,
+        });
+        usedProductIds.add(p.id);
+        if (items.length >= maxTarget) break;
+      }
+    }
+
+    return items.slice(0, maxTarget);
+  }, [allBanners, published, isMobile]);
+
+  if (isBannerLoading || isProdLoading || ribbonItems.length === 0) return null;
 
   return (
     <section className="mb-12">
-      <h2 className="text-xl md:text-2xl font-bold text-foreground mb-6">
-        {STORE_TEXT.recommendSectionTitle}
+      <h2 className="text-xl md:text-2xl font-bold text-foreground mb-4">
+        {HOME_BOTTOM_TEXT.recommendSectionTitle}
       </h2>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {banners.map((b) => (
-          <a
-            key={b.id}
-            href={b.linkUrl}
-            className="group block rounded-xl overflow-hidden border border-border bg-card shadow-sm hover:border-primary/60 transition-colors"
-          >
-            <div className="aspect-[16/9] w-full overflow-hidden bg-muted/30">
-              <img
-                src={b.imageUrl}
-                alt={b.title}
-                loading="lazy"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            {(b.title || b.subtitle) && (
-              <div className="p-4">
-                {b.subtitle && (
-                  <p className="text-xs text-muted-foreground mb-1">{b.subtitle}</p>
-                )}
-                <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
-                  {b.title}
-                </h3>
-              </div>
-            )}
-          </a>
-        ))}
-      </div>
+      <HomeRibbon items={ribbonItems} />
     </section>
   );
 }
