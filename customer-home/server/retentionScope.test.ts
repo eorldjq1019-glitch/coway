@@ -274,6 +274,16 @@ vi.mock("./_core/firestore.js", () => {
     collection(colName: string) {
       return new MockCollectionRef(colName);
     },
+    async runTransaction(cb: (tx: any) => Promise<any>) {
+      const tx = {
+        async get(ref: MockDocRef) { return ref.get(); },
+        async set(ref: MockDocRef, data: any, opts?: any) { return ref.set(data, opts); },
+        async update(ref: MockDocRef, ...args: any[]) { return ref.update(...args); },
+        async create(ref: MockDocRef, data: any) { return ref.set(data); },
+        async delete(ref: MockDocRef) { return ref.delete(); },
+      };
+      return await cb(tx);
+    },
     batch() {
       const ops: (() => Promise<void>)[] = [];
       return {

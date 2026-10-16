@@ -14,11 +14,48 @@ vi.mock("./storage.js", () => ({
   storageGetObject: (...args: any[]) => mockStorageGetObject(...args),
 }));
 
+const mockDocSet = vi.fn().mockResolvedValue(undefined);
+const fix2LeaseMap = new Map<string, any>();
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    collection: vi.fn((name: string) => (name === "retention_runs"
-      ? { add: mockAdd, doc: vi.fn(() => ({ update: mockUpdate })) }
-      : { where: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), get: vi.fn(async () => ({ docs: mockDocs })) })),
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => ref.get()),
+        set: vi.fn(async (ref: any, data: any, opts?: any) => ref.set(data, opts)),
+        update: vi.fn(async (ref: any, data: any) => ref.update?.(data)),
+        create: vi.fn(async (ref: any, data: any) => ref.set(data)),
+        delete: vi.fn(async (ref: any) => ref.delete?.()),
+      };
+      return cb(tx);
+    }),
+    collection: vi.fn((name: string) => {
+      if (name === "cron_leases") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({ exists: fix2LeaseMap.has(docId), data: () => fix2LeaseMap.get(docId) })),
+            set: vi.fn(async (data: any) => { fix2LeaseMap.set(docId, data); }),
+            delete: vi.fn(async () => { fix2LeaseMap.delete(docId); }),
+          })),
+        };
+      }
+      if (name === "retention_runs") {
+        return {
+          add: mockAdd,
+          doc: vi.fn((id: string) => ({
+            id,
+            set: mockDocSet,
+            update: mockUpdate,
+          })),
+        };
+      }
+      return {
+        where: vi.fn().mockReturnThis(),
+        startAfter: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        get: vi.fn(async () => ({ docs: mockDocs })),
+      };
+    }),
     batch: vi.fn(() => ({ delete: mockBatchDelete, commit: mockBatchCommit })),
   },
 }));
@@ -26,6 +63,8 @@ vi.mock("./_core/firestore.js", () => ({
 describe("auditLogArchive: Cold Storage Migration Fix2 & Fix3 Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks(); mockDocs = [];
+    fix2LeaseMap.clear();
+    mockDocSet.mockResolvedValue(undefined);
     mockAdd.mockResolvedValue({ id: "run-archive-1", update: mockUpdate });
     mockBatchCommit.mockResolvedValue(undefined);
   });
@@ -67,23 +106,28 @@ describe("auditLogArchive: Cold Storage Migration Fix2 & Fix3 Tests", () => {
     const callOrder: string[] = [];
     const d1 = { id: "log-seq-1", ref: { id: "log-seq-1" }, data: () => ({ id: "log-seq-1", action: "export.read", createdAt: new Date("2024-08-01") }) };
     mockDocs = [d1];
+    mockDocSet.mockImplementation(async (data: any) => {
+      if (data.status) callOrder.push(`set:${data.status}`);
+    });
     mockAdd.mockImplementation(async (data: any) => {
       callOrder.push(`add:${data.status}`);
-      return { id: "run-seq-1", update: vi.fn(async (upData: any) => { callOrder.push(`update:${upData.status}`); }) };
+      return { id: "run-seq-1" };
     });
     mockBatchCommit.mockImplementation(async () => { callOrder.push("batch.commit"); });
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/obj.ndjson", url: "https://r2/obj" });
     mockStorageGetObject.mockResolvedValueOnce({ stream: serializeAuditLine({ id: "log-seq-1", action: "export.read", createdAt: new Date("2024-08-01") }) + "\n" });
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
     expect(res.deleted).toBe(1);
-    expect(callOrder).toEqual(["add:pending", "batch.commit", "update:done", "add:done_summary"]);
+    expect(callOrder).toEqual(["set:pending", "batch.commit", "set:done", "add:done_summary"]);
   });
 
   it("A-4-(e) 삭제 실패 시 delete_failed", async () => {
     const d1 = { id: "log-fail-1", ref: { id: "log-fail-1" }, data: () => ({ id: "log-fail-1", action: "a1", createdAt: new Date("2024-08-01") }) };
     mockDocs = [d1];
     let updateStatus = "";
-    mockAdd.mockImplementation(async () => ({ id: "run-fail-1", update: vi.fn(async (upData: any) => { updateStatus = upData.status; }) }));
+    mockDocSet.mockImplementation(async (data: any) => {
+      if (data.status) updateStatus = data.status;
+    });
     mockBatchCommit.mockRejectedValueOnce(new Error("Firestore Batch Commit Error"));
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/obj.ndjson", url: "https://r2/obj" });
     mockStorageGetObject.mockResolvedValueOnce({ stream: serializeAuditLine({ id: "log-fail-1", action: "a1", createdAt: new Date("2024-08-01") }) + "\n" });
@@ -125,15 +169,9 @@ describe("auditLogArchive: Cold Storage Migration Fix2 & Fix3 Tests", () => {
     const d1 = { id: "log-p2-3", ref: { id: "log-p2-3" }, data: () => ({ id: "log-p2-3", action: "lead.update", createdAt: new Date("2024-08-01") }) };
     mockDocs = [d1];
     let pendingRecord: any = null, doneUpdateRecord: any = null;
-    let addCallCount = 0;
-    mockAdd.mockImplementation(async (data: any) => {
-      addCallCount++;
-      if (addCallCount === 1) {
-        // 첫 번째 add = round pending 레코드
-        pendingRecord = data;
-      }
-      // 두 번째 add = 루프 후 요약 레코드 (summaryStatus)
-      return { id: `run-p2-3-${addCallCount}`, update: vi.fn(async (upData: any) => { if (upData.status === "done") doneUpdateRecord = upData; }) };
+    mockDocSet.mockImplementation(async (data: any) => {
+      if (data.status === "pending") pendingRecord = data;
+      if (data.status === "done") doneUpdateRecord = data;
     });
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/p2-3.ndjson", url: "https://r2/p2-3" });
     mockStorageGetObject.mockResolvedValueOnce({ stream: serializeAuditLine({ id: "log-p2-3", action: "lead.update", createdAt: new Date("2024-08-01") }) + "\n" });
@@ -157,13 +195,10 @@ describe("auditLogArchive: Cold Storage Migration Fix2 & Fix3 Tests", () => {
     const d1 = { id: "log-p2-2", ref: { id: "log-p2-2" }, data: () => ({ id: "log-p2-2", action: "lead.delete", createdAt: new Date("2024-08-01") }) };
     mockDocs = [d1];
     const updatedStatuses: string[] = [];
-    mockAdd.mockImplementation(async () => ({
-      id: "run-p2-2",
-      update: vi.fn(async (upData: any) => {
-        updatedStatuses.push(upData.status);
-        if (upData.status === "done") throw new Error("Simulated Firestore network error on done update");
-      }),
-    }));
+    mockDocSet.mockImplementation(async (upData: any) => {
+      if (upData.status) updatedStatuses.push(upData.status);
+      if (upData.status === "done") throw new Error("Simulated Firestore network error on done update");
+    });
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/p2-2.ndjson", url: "https://r2/p2-2" });
     mockStorageGetObject.mockResolvedValueOnce({ stream: serializeAuditLine({ id: "log-p2-2", action: "lead.delete", createdAt: new Date("2024-08-01") }) + "\n" });
     const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});

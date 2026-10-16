@@ -3,7 +3,10 @@ import { runDuePublications } from "./_core/scheduledTick.js";
 import { upsertSceneProductOrders, updateScheduledPublicationStatus } from "./db.js";
 
 let txStatus = "scheduled";
-const txUpdate = vi.fn();
+let capturedRunToken = "";
+const txUpdate = vi.fn((_targetRef: any, patch: any) => {
+  if (patch?.runToken) capturedRunToken = patch.runToken;
+});
 const ref = { id: "ref" };
 const doc = { id: "d1", data: () => ({ taskUid: "t1", sceneId: "living", productIds: ["a", "b"], publishAt: new Date("2026-01-01T00:00:00Z"), createdBy: "u" }) };
 
@@ -15,8 +18,11 @@ vi.mock("./_core/firestore.js", () => ({
         limit: () => ({ get: async () => ({ empty: false, docs: [{ ref }] }) }),
       })),
     })),
-    runTransaction: async (fn: (tx: unknown) => Promise<void>) =>
-      fn({ get: async () => ({ exists: true, data: () => ({ status: txStatus }) }), update: txUpdate }),
+    runTransaction: async (fn: (tx: any) => Promise<any>) =>
+      fn({
+        get: async () => ({ exists: true, data: () => ({ status: txStatus, runToken: capturedRunToken }) }),
+        update: txUpdate,
+      }),
   },
 }));
 
@@ -31,13 +37,14 @@ describe("runDuePublications - transaction claim", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     txStatus = "scheduled";
+    capturedRunToken = "";
   });
 
   it("executes once after claiming and does not stop at running", async () => {
     const r = await runDuePublications(new Date("2026-02-01T00:00:00Z"));
-    expect(txUpdate).toHaveBeenCalledWith(ref, { status: "running" });
+    expect(txUpdate).toHaveBeenCalledWith(ref, expect.objectContaining({ status: "running", runToken: expect.any(String) }));
     expect(upsertSceneProductOrders).toHaveBeenCalledTimes(1);
-    expect(updateScheduledPublicationStatus).toHaveBeenCalledWith("t1", "completed");
+    expect(txUpdate).toHaveBeenCalledWith(ref, expect.objectContaining({ status: "completed" }));
     expect(r.processed).toEqual(["living"]);
   });
 

@@ -5,6 +5,7 @@ import { isSupabaseConfigured, getSupabaseClient } from "../_core/supabase.js";
 import { buildConsultationSyncPayload } from "../../shared/syncPayload.js";
 import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
+import { acquireCronLease, releaseCronLease } from "./cronLease.js";
 
 export interface SyncFailureDoc {
   stage: string;
@@ -22,11 +23,31 @@ export async function recordSyncFailure(input: {
   message: string;
 }): Promise<void> {
   try {
-    await firestore.collection("sync_failures").add({
-      ...input,
-      attempts: 0,
-      nextRetryAt: new Date(Date.now() + 3600_000),
-      createdAt: new Date(),
+    const docId = `${input.stage}__${encodeURIComponent(input.consultationId)}`;
+    const ref = firestore.collection("sync_failures").doc(docId);
+    await firestore.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      const nextRetryAt = new Date(Date.now() + 3600_000);
+      if (!snap.exists) {
+        tx.create(ref, {
+          ...input,
+          attempts: 0,
+          nextRetryAt,
+          createdAt: new Date(),
+        });
+      } else {
+        const curData = snap.data() || {};
+        const curAttempts = curData.attempts ?? 0;
+        const updateData: Record<string, any> = {
+          message: input.message,
+          nextRetryAt,
+          lastAttemptAt: new Date(),
+        };
+        if (curAttempts >= 5) {
+          updateData.attempts = 0;
+        }
+        tx.update(ref, updateData);
+      }
     });
   } catch (err) {
     captureServerError(err, {
@@ -43,7 +64,17 @@ const BACKOFF_INTERVALS_MS = [
   24 * 3600 * 1000, // 24h
 ];
 
-export async function retrySyncFailures(limit = 50): Promise<{ retried: number; succeeded: number; failed: number }> {
+export async function retrySyncFailures(limit = 50): Promise<{
+  retried: number;
+  succeeded: number;
+  failed: number;
+  lockSkipped?: boolean;
+}> {
+  const lease = await acquireCronLease("retry-sync", 10 * 60 * 1000);
+  if (!lease.ok) {
+    return { retried: 0, succeeded: 0, failed: 0, lockSkipped: true };
+  }
+
   let retried = 0;
   let succeeded = 0;
   let failed = 0;
@@ -79,7 +110,8 @@ export async function retrySyncFailures(limit = 50): Promise<{ retried: number; 
 
         const consultDoc = await firestore.collection("consultationRequests").doc(data.consultationId).get();
         if (!consultDoc.exists) {
-          await doc.ref.delete();
+          const deletePrecondition = (doc as any).updateTime ? { lastUpdateTime: (doc as any).updateTime } : undefined;
+          await doc.ref.delete(deletePrecondition);
           succeeded++;
           continue;
         }
@@ -105,7 +137,8 @@ export async function retrySyncFailures(limit = 50): Promise<{ retried: number; 
         const { error: sbErr } = await sb.from("consultation_leads").upsert(syncResult.payload);
         if (sbErr) throw sbErr;
 
-        await doc.ref.delete();
+        const deletePrecondition = (doc as any).updateTime ? { lastUpdateTime: (doc as any).updateTime } : undefined;
+        await doc.ref.delete(deletePrecondition);
         succeeded++;
       } catch (err: any) {
         failed++;
@@ -122,6 +155,14 @@ export async function retrySyncFailures(limit = 50): Promise<{ retried: number; 
     }
   } catch (err: any) {
     captureServerError(err, { stage: "retrySyncFailures.batch" });
+  } finally {
+    if (lease.ok) {
+      try {
+        await releaseCronLease("retry-sync", lease.owner);
+      } catch (releaseErr) {
+        console.error("[syncFailures] releaseCronLease failed:", releaseErr);
+      }
+    }
   }
 
   return { retried, succeeded, failed };

@@ -48,8 +48,10 @@ export async function storagePut(
   relKey: string,
   data: Buffer | Uint8Array | string,
   contentType = "application/octet-stream",
+  opts?: { exactKey?: boolean },
 ): Promise<{ key: string; url: string; webpUrl?: string }> {
-  const key = appendHashSuffix(normalizeKey(relKey));
+  const normKey = normalizeKey(relKey);
+  const key = opts?.exactKey ? normKey : appendHashSuffix(normKey);
   const r2 = getR2Client();
 
   if (!r2) {

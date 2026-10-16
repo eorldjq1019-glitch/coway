@@ -19,6 +19,11 @@ register(`data:text/javascript;base64,${Buffer.from(loaderCode).toString("base64
 const { seedCatalogFromManifest } = await import("../server/db/catalogSeedFromManifest.ts");
 
 const args = process.argv.slice(2);
+if (args.includes("--help") || args.includes("-h")) {
+  console.log("Usage: node seed-catalog-from-manifest.mjs [--apply] [--allow-prod] [--project <id>]");
+  process.exit(0);
+}
+
 const isApply = args.includes("--apply");
 const allowProd = args.includes("--allow-prod");
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
@@ -44,16 +49,18 @@ try {
         });
         if (item.rentalPlans) {
           for (const [term, monthlyFee] of Object.entries(item.rentalPlans)) {
-            const ref = firestore.collection("productRentalPlans").doc();
-            batch.set(ref, { id: ref.id, productId: item.id, term, monthlyFee, createdAt: new Date() });
+            const planId = `${item.id}_${term}`;
+            const ref = firestore.collection("productRentalPlans").doc(planId);
+            batch.set(ref, { id: planId, productId: item.id, term, monthlyFee, createdAt: new Date() });
           }
         }
         if (item.positions) {
           for (const bp of ["desktop", "tablet", "mobile"]) {
             const pos = item.positions[bp];
             if (pos) {
-              const ref = firestore.collection("productPositions").doc();
-              batch.set(ref, { id: ref.id, productId: item.id, sceneId: item.sceneId, breakpoint: bp, leftPercent: String(pos.left), topPercent: String(pos.top), createdAt: new Date() });
+              const posId = `${item.id}_${item.sceneId}_${bp}`;
+              const ref = firestore.collection("productPositions").doc(posId);
+              batch.set(ref, { id: posId, productId: item.id, sceneId: item.sceneId, breakpoint: bp, leftPercent: String(pos.left), topPercent: String(pos.top), createdAt: new Date() });
             }
           }
         }

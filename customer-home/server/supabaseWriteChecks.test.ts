@@ -45,6 +45,14 @@ const mockFailDoc = {
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) =>
+      cb({
+        get: vi.fn(async () => ({ exists: false, data: () => null })),
+        set: vi.fn(),
+        update: vi.fn(),
+        delete: vi.fn(),
+      })
+    ),
     collection: (col: string) => {
       if (col === "sync_failures") {
         return {

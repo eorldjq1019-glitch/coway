@@ -6,9 +6,30 @@ const mockBatchSet = vi.fn(), mockBatchDelete = vi.fn(), mockBatchCommit = vi.fn
 let mockAuditLogDocs: any[] = [];
 vi.mock("./storage.js", () => ({ storagePut: (...args: any[]) => mockStoragePut(...args), storageGetObject: (...args: any[]) => mockStorageGetObject(...args) }));
 
+const retentionLeaseMap = new Map<string, any>();
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => ref.get()),
+        set: vi.fn(async (ref: any, data: any, opts?: any) => ref.set(data, opts)),
+        update: vi.fn(async (ref: any, data: any) => ref.update?.(data)),
+        create: vi.fn(async (ref: any, data: any) => ref.set(data)),
+        delete: vi.fn(async (ref: any) => ref.delete?.()),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((collName: string) => {
+      if (collName === "cron_leases") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({ exists: retentionLeaseMap.has(docId), data: () => retentionLeaseMap.get(docId) })),
+            set: vi.fn(async (data: any) => { retentionLeaseMap.set(docId, data); }),
+            delete: vi.fn(async () => { retentionLeaseMap.delete(docId); }),
+          })),
+        };
+      }
       const isAuditQuery = collName === "auditLogs";
       let filterCutoff: number | null = null;
       const colObj: any = {
@@ -52,6 +73,7 @@ vi.mock("./_core/firestore.js", () => ({
 describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    retentionLeaseMap.clear();
     mockAuditLogDocs = [];
   });
 
@@ -71,7 +93,7 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
 
   it("3. 보유기간 초과 일반 리드 파기: 마스킹 및 비식별화 처리", async () => {
     const expiredDoc = {
-      id: "lead-old", ref: { id: "lead-old" },
+      id: "lead-old", ref: { id: "lead-old", update: vi.fn().mockResolvedValue(undefined) },
       data: () => ({ name: "홍길동", phone: "01012345678", email: "h@c.test", createdAt: new Date(Date.now() - 1900 * 86400000), isPurged: false }),
     };
     mockGet.mockResolvedValueOnce({ docs: [expiredDoc] });
@@ -86,11 +108,11 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
 
   it("4. 5년 미만 계약 건은 제외, 5년 초과는 파기", async () => {
     const contractUnder5Years = {
-      id: "c-rec", ref: { id: "c-rec" },
+      id: "c-rec", ref: { id: "c-rec", update: vi.fn().mockResolvedValue(undefined) },
       data: () => ({ name: "고객1", status: "installed", createdAt: new Date(Date.now() - 400 * 86400000), isPurged: false }),
     };
     const contractOver5Years = {
-      id: "c-old", ref: { id: "c-old" },
+      id: "c-old", ref: { id: "c-old", update: vi.fn().mockResolvedValue(undefined) },
       data: () => ({ name: "고객2", status: "installed", createdAt: new Date(Date.now() - 2000 * 86400000), isPurged: false }),
     };
     mockGet.mockResolvedValueOnce({ docs: [contractUnder5Years, contractOver5Years] });
@@ -106,15 +128,15 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
 
   it("5. 커서 페이지네이션: 계약 건 120건 뒤 만료 비계약 리드 1건 정상 파기", async () => {
     const round1Docs = Array.from({ length: 100 }, (_, i) => ({
-      id: `contract-r1-${i}`, ref: { id: `contract-r1-${i}` },
+      id: `contract-r1-${i}`, ref: { id: `contract-r1-${i}`, update: vi.fn().mockResolvedValue(undefined) },
       data: () => ({ status: "installed", createdAt: new Date(Date.now() - 400 * 86400000), isPurged: false }),
     }));
     const round2Docs = [
       ...Array.from({ length: 20 }, (_, i) => ({
-        id: `contract-r2-${i}`, ref: { id: `contract-r2-${i}` },
+        id: `contract-r2-${i}`, ref: { id: `contract-r2-${i}`, update: vi.fn().mockResolvedValue(undefined) },
         data: () => ({ status: "installed", createdAt: new Date(Date.now() - 400 * 86400000), isPurged: false }),
       })),
-      { id: "lead-expired-target", ref: { id: "lead-expired-target" }, data: () => ({ status: "in-progress", createdAt: new Date(Date.now() - 2000 * 86400000), isPurged: false }) },
+      { id: "lead-expired-target", ref: { id: "lead-expired-target", update: vi.fn().mockResolvedValue(undefined) }, data: () => ({ status: "in-progress", createdAt: new Date(Date.now() - 2000 * 86400000), isPurged: false }) },
     ];
 
     mockGet.mockResolvedValueOnce({ docs: round1Docs }).mockResolvedValueOnce({ docs: round2Docs });
@@ -173,7 +195,7 @@ describe("HOTFIX13-A & C & D: Retention Policy & Pagination Tests", () => {
 
   it("8. 생성 1,827일 전 일반 건: 1826일 초과로 파기 및 마스킹", async () => {
     const expiredDoc = {
-      id: "lead-1827d", ref: { id: "lead-1827d" },
+      id: "lead-1827d", ref: { id: "lead-1827d", update: vi.fn().mockResolvedValue(undefined) },
       data: () => ({ name: "이영희", phone: "01098765432", status: "new", createdAt: new Date(Date.now() - 1827 * 86400000), isPurged: false }),
     };
     mockGet.mockResolvedValueOnce({ docs: [expiredDoc] });

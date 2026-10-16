@@ -15,22 +15,56 @@ vi.mock("./storage.js", () => ({
   storageGetObject: (...args: any[]) => mockStorageGetObject(...args),
 }));
 
+const mockDocSet = vi.fn().mockResolvedValue(undefined);
+const fix4LeaseMap = new Map<string, any>();
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    collection: vi.fn((name: string) => (name === "retention_runs"
-      ? { add: mockAdd, doc: vi.fn(() => ({ update: mockUpdate })) }
-      : { where: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), get: vi.fn(async () => ({ docs: mockDocs })) })),
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => ref.get()),
+        set: vi.fn(async (ref: any, data: any, opts?: any) => ref.set(data, opts)),
+        update: vi.fn(async (ref: any, data: any) => ref.update?.(data)),
+        create: vi.fn(async (ref: any, data: any) => ref.set(data)),
+        delete: vi.fn(async (ref: any) => ref.delete?.()),
+      };
+      return cb(tx);
+    }),
+    collection: vi.fn((name: string) => {
+      if (name === "cron_leases") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({ exists: fix4LeaseMap.has(docId), data: () => fix4LeaseMap.get(docId) })),
+            set: vi.fn(async (data: any) => { fix4LeaseMap.set(docId, data); }),
+            delete: vi.fn(async () => { fix4LeaseMap.delete(docId); }),
+          })),
+        };
+      }
+      if (name === "retention_runs") {
+        return { add: mockAdd, doc: vi.fn((id: string) => ({ id, set: mockDocSet, update: mockUpdate })) };
+      }
+      return { where: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), get: vi.fn(async () => ({ docs: mockDocs })) };
+    }),
     batch: vi.fn(() => ({ delete: mockBatchDelete, commit: mockBatchCommit })),
   },
 }));
 
-// collection mock 기본 구현(모듈 수준 mockDocs 참조)을 재적용하는 헬퍼
 function resetCollectionMock(firestore: any) {
-  (firestore.collection as ReturnType<typeof vi.fn>).mockImplementation((name: string) =>
-    name === "retention_runs"
-      ? { add: mockAdd, doc: vi.fn(() => ({ update: mockUpdate })) }
-      : { where: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), get: vi.fn(async () => ({ docs: mockDocs })) }
-  );
+  (firestore.collection as ReturnType<typeof vi.fn>).mockImplementation((name: string) => {
+    if (name === "cron_leases") {
+      return {
+        doc: vi.fn((docId: string) => ({
+          get: vi.fn(async () => ({ exists: fix4LeaseMap.has(docId), data: () => fix4LeaseMap.get(docId) })),
+          set: vi.fn(async (data: any) => { fix4LeaseMap.set(docId, data); }),
+          delete: vi.fn(async () => { fix4LeaseMap.delete(docId); }),
+        })),
+      };
+    }
+    if (name === "retention_runs") {
+      return { add: mockAdd, doc: vi.fn((id: string) => ({ id, set: mockDocSet, update: mockUpdate })) };
+    }
+    return { where: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), get: vi.fn(async () => ({ docs: mockDocs })) };
+  });
 }
 
 describe("auditLogArchive: fix4 — opus P2 3건", () => {
@@ -38,9 +72,10 @@ describe("auditLogArchive: fix4 — opus P2 3건", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks(); mockDocs = [];
+    fix4LeaseMap.clear();
+    mockDocSet.mockResolvedValue(undefined);
     mockAdd.mockResolvedValue({ id: "run-fix4-1", update: mockUpdate });
     mockBatchCommit.mockResolvedValue(undefined);
-    // 매 테스트마다 collection을 기본 구현으로 재설정
     const mod = await import("./_core/firestore.js");
     mockFirestore = mod.firestore;
     resetCollectionMock(mockFirestore);
@@ -65,8 +100,17 @@ describe("auditLogArchive: fix4 — opus P2 3건", () => {
       return { docs };
     });
     mockFirestore.collection.mockImplementation((name: string) => {
+      if (name === "cron_leases") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({ exists: fix4LeaseMap.has(docId), data: () => fix4LeaseMap.get(docId) })),
+            set: vi.fn(async (data: any) => { fix4LeaseMap.set(docId, data); }),
+            delete: vi.fn(async () => { fix4LeaseMap.delete(docId); }),
+          })),
+        };
+      }
       if (name === "retention_runs") {
-        return { add: mockAdd, doc: vi.fn(() => ({ update: mockUpdate })) };
+        return { add: mockAdd, doc: vi.fn((id: string) => ({ id, set: mockDocSet, update: mockUpdate })) };
       }
       return { where: vi.fn().mockReturnThis(), startAfter: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), get: getFn };
     });
@@ -149,7 +193,7 @@ describe("auditLogArchive: fix4 — opus P2 3건", () => {
     const payloadBuf = Buffer.from(line + "\n", "utf-8");
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/pfail.ndjson", url: "https://r2/pfail" });
     mockStorageGetObject.mockResolvedValueOnce({ stream: payloadBuf });
-    mockAdd.mockRejectedValueOnce(new Error("pending fail"));
+    mockDocSet.mockRejectedValueOnce(new Error("pending fail"));
     await expect(archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 })).rejects.toThrow("pending fail");
     expect(mockBatchDelete).not.toHaveBeenCalled();
     expect(mockBatchCommit).not.toHaveBeenCalled();
@@ -164,10 +208,8 @@ describe("auditLogArchive: fix4 — opus P2 3건", () => {
     mockStoragePut.mockResolvedValueOnce({ key: "auditLogs/2024-08/sfail.ndjson", url: "https://r2/sfail" });
     mockStorageGetObject.mockResolvedValueOnce({ stream: payloadBuf });
 
-    // 1st add() = pending record (resolves OK); 2nd add() = summary (rejects)
-    mockAdd
-      .mockResolvedValueOnce({ id: "run-pending-ok", update: vi.fn().mockResolvedValue(undefined) })
-      .mockRejectedValueOnce(new Error("summary write failed"));
+    // Pending record is written via doc.set; summary is written via add()
+    mockAdd.mockRejectedValueOnce(new Error("summary write failed"));
 
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 

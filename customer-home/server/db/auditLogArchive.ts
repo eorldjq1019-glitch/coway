@@ -1,13 +1,14 @@
-import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { storagePut, storageGetObject } from "../storage.js";
-
-function formatTimestampForFilename(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
-}
+import { acquireCronLease, releaseCronLease } from "./cronLease.js";
+import {
+  sha256Hex,
+  sha256HexBuf,
+  buildAuditArchiveRelKey,
+  auditArchiveRunDocId,
+} from "./auditArchiveKey.js";
 
 async function streamToBuffer(stream: any): Promise<Buffer> {
   if (!stream) return Buffer.alloc(0);
@@ -24,16 +25,6 @@ async function streamToBuffer(stream: any): Promise<Buffer> {
     });
   }
   throw new Error("unsupported stream");
-}
-
-function sha256HexBuf(buf: Buffer): string {
-  return crypto.createHash("sha256").update(buf).digest("hex");
-}
-
-function sha256Hex(content: string | Buffer): string {
-  return typeof content === "string"
-    ? crypto.createHash("sha256").update(content, "utf-8").digest("hex")
-    : sha256HexBuf(content);
 }
 
 export function serializeAuditLine(doc: any): string {
@@ -56,13 +47,20 @@ export interface ArchiveAuditLogsResult {
   deleted: number;
   skipped: number;
   objects: string[];
+  lockSkipped?: boolean;
 }
 
 export async function archiveAuditLogsOlderThan(
   days = 365,
   opts?: { maxRounds?: number; batchSize?: number; triggeredBy?: string }
 ): Promise<ArchiveAuditLogsResult> {
-  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const lease = await acquireCronLease("audit-archive", 10 * 60 * 1000);
+  if (!lease.ok) {
+    return { archived: 0, deleted: 0, skipped: 0, objects: [], lockSkipped: true };
+  }
+
+  try {
+    const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   const maxRounds = opts?.maxRounds ?? 20;
   const batchSize = opts?.batchSize ?? 500;
   let totalArchived = 0;
@@ -89,8 +87,6 @@ export async function archiveAuditLogsOlderThan(
     let roundValid = true;
     const roundUploadedKeys: string[] = [];
     const roundUploadedHashes: string[] = [];
-    const now = new Date();
-    const tsStr = formatTimestampForFilename(now);
 
     for (const [monthKey, groupDocs] of Array.from(monthGroups.entries())) {
       try {
@@ -102,8 +98,10 @@ export async function archiveAuditLogsOlderThan(
         });
         const payload = lines.join("\n") + "\n";
         const payloadBuf = Buffer.from(payload, "utf-8");
-        const relKey = `auditLogs/${monthKey}/${tsStr}-${round}.ndjson`;
-        const putRes = await storagePut(relKey, payloadBuf, "application/x-ndjson");
+        const firstId = groupDocs[0].id;
+        const lastId = groupDocs[groupDocs.length - 1].id;
+        const relKey = buildAuditArchiveRelKey(monthKey, firstId, lastId);
+        const putRes = await storagePut(relKey, payloadBuf, "application/x-ndjson", { exactKey: true });
         roundUploadedKeys.push(putRes.key);
         roundUploadedHashes.push(sha256Hex(payloadBuf));
 
@@ -134,17 +132,18 @@ export async function archiveAuditLogsOlderThan(
     }
 
     if (roundValid) {
-      const runRef = await firestore.collection("retention_runs").add({
+      const runDocId = auditArchiveRunDocId(roundUploadedKeys[0] || `auditLogs/${days}/${round}`);
+      const runRef = firestore.collection("retention_runs").doc(runDocId);
+      await runRef.set({
         runAt: Timestamp.now(), type: "audit_logs_archive", status: "pending", retentionDays: days,
         cutoffDate: Timestamp.fromDate(cutoff), objectKey: roundUploadedKeys[0] ?? "", objectKeys: roundUploadedKeys,
         objectSha256: roundUploadedHashes[0] ?? "", objectSha256s: roundUploadedHashes, ids: snap.docs.length,
         planned: snap.docs.length, skipped: totalSkipped,
         objectsCount: roundUploadedKeys.length, objects: roundUploadedKeys, triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs",
-      });
+      }, { merge: true });
 
       const updateRun = async (status: string, extra = {}) => {
-        if (typeof runRef?.update === "function") await runRef.update({ status, ...extra });
-        else if (runRef?.id) await firestore.collection("retention_runs").doc(runRef.id).update({ status, ...extra });
+        await runRef.set({ status, ...extra }, { merge: true });
       };
 
       const safeUpdate = async (status: string, extra = {}) => {
@@ -188,7 +187,10 @@ export async function archiveAuditLogsOlderThan(
   const summaryStatus = totalSkipped > 0
     ? (totalDeleted > 0 ? "partial" : "skipped")
     : (totalDeleted > 0 ? "done_summary" : "empty");
-  await firestore.collection("retention_runs").add({ scope: "summary", runAt: Timestamp.now(), type: "audit_logs_archive", status: summaryStatus, retentionDays: days, cutoffDate: Timestamp.fromDate(cutoff), archived: totalArchived, deleted: totalDeleted, skipped: totalSkipped, processedCount: totalDeleted, objectsCount: allObjects.length, objects: allObjects, triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs" }).catch((e) => console.error("[auditLogArchive] 요약 기록 실패(원본은 삭제됨)", e));
+  await firestore.collection("retention_runs").add({ scope: "summary", runAt: Timestamp.now(), type: "audit_logs_archive", status: summaryStatus, retentionDays: days, cutoffDate: Timestamp.fromDate(cutoff), archived: totalArchived, planned: totalArchived, deleted: totalDeleted, skipped: totalSkipped, processedCount: totalDeleted, objectsCount: allObjects.length, objects: allObjects, triggeredBy: opts?.triggeredBy ?? "cron:archive-audit-logs" }).catch((e) => console.error("[auditLogArchive] 요약 기록 실패(원본은 삭제됨)", e));
 
   return { archived: totalArchived, deleted: totalDeleted, skipped: totalSkipped, objects: allObjects };
+  } finally {
+    await releaseCronLease("audit-archive", lease.owner);
+  }
 }

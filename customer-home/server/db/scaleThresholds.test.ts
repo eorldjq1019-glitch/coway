@@ -17,9 +17,50 @@ vi.mock("./admin.notifications.js", () => ({
   }),
 }));
 
+const cronLeasesMap = new Map<string, any>();
+
 vi.mock("../_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (updateFn: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => ref.get()),
+        set: vi.fn(async (ref: any, data: any, opts?: any) => ref.set(data, opts)),
+        update: vi.fn(async (ref: any, data: any) => ref.update?.(data)),
+        create: vi.fn(async (ref: any, data: any) => (ref.create ? ref.create(data) : ref.set(data))),
+        delete: vi.fn(async (ref: any) => ref.delete?.()),
+      };
+      return await updateFn(tx);
+    }),
     collection: vi.fn((colName: string) => {
+      if (colName === "cron_leases") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({
+              exists: cronLeasesMap.has(docId),
+              data: () => cronLeasesMap.get(docId),
+            })),
+            set: vi.fn(async (data: any) => {
+              cronLeasesMap.set(docId, data);
+            }),
+            delete: vi.fn(async () => {
+              cronLeasesMap.delete(docId);
+            }),
+          })),
+        };
+      }
+      if (colName === "operatorNotifications") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({ exists: false })),
+            create: vi.fn(async (data: any) => {
+              mockNotifications.push(data);
+            }),
+            set: vi.fn(async (data: any) => {
+              mockNotifications.push(data);
+            }),
+          })),
+        };
+      }
       if (colName === "scaleAlerts") {
         return {
           doc: vi.fn((docId: string) => ({
@@ -29,7 +70,15 @@ vi.mock("../_core/firestore.js", () => ({
             })),
             set: vi.fn(async (data: any, options?: any) => {
               const prev = mockAlertDocs.get(docId) || {};
-              mockAlertDocs.set(docId, options?.merge ? { ...prev, ...data } : data);
+              if (options?.merge) {
+                const merged = { ...prev, ...data };
+                if (prev.alertsSent || data.alertsSent) {
+                  merged.alertsSent = { ...(prev.alertsSent || {}), ...(data.alertsSent || {}) };
+                }
+                mockAlertDocs.set(docId, merged);
+              } else {
+                mockAlertDocs.set(docId, data);
+              }
             }),
           })),
         };
@@ -109,6 +158,7 @@ import {
 describe("Scale Thresholds Alert Engine", () => {
   beforeEach(() => {
     clearMemo();
+    cronLeasesMap.clear();
     mockNotifications.length = 0;
     mockAlertDocs.clear();
     mockClientErrors = [];

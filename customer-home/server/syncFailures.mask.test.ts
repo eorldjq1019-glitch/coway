@@ -9,15 +9,40 @@ const mockUpdate = vi.fn().mockResolvedValue(undefined);
 let syncFailuresList: any[] = [];
 const consultationRequestsMap = new Map<string, any>();
 
+const leaseMap = new Map<string, any>();
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => ref.get()),
+        set: vi.fn(async (ref: any, data: any, opts?: any) => ref.set(data, opts)),
+        update: vi.fn(async (ref: any, data: any) => ref.update?.(data)),
+        create: vi.fn(async (ref: any, data: any) => ref.set(data)),
+        delete: vi.fn(async (ref: any) => ref.delete?.()),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((colName: string) => {
+      if (colName === "cron_leases") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({ exists: leaseMap.has(docId), data: () => leaseMap.get(docId) })),
+            set: vi.fn(async (data: any) => { leaseMap.set(docId, data); }),
+            delete: vi.fn(async () => { leaseMap.delete(docId); }),
+          })),
+        };
+      }
       if (colName === "sync_failures") {
         return {
           where: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(),
           get: vi.fn(async () => ({
             empty: syncFailuresList.length === 0,
-            docs: syncFailuresList.map((item) => ({ data: () => item, ref: { delete: mockDelete, update: mockUpdate } })),
+            docs: syncFailuresList.map((item) => ({
+              data: () => item,
+              updateTime: { nanoseconds: 0, seconds: 12345 },
+              ref: { delete: mockDelete, update: mockUpdate },
+            })),
           })),
         };
       }
@@ -48,6 +73,7 @@ import { retrySyncFailures } from "./db/syncFailures.js";
 describe("PH26: Supabase 재시도 경로 PII 마스킹 (syncFailures.mask.test.ts)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    leaseMap.clear();
     syncFailuresList = [];
     consultationRequestsMap.clear();
   });

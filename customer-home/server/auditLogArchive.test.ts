@@ -16,11 +16,40 @@ vi.mock("./storage.js", () => ({
   storageGetObject: (...args: any[]) => mockStorageGetObject(...args),
 }));
 
+const mockDocSet = vi.fn().mockResolvedValue(undefined);
+const archiveLeaseMap = new Map<string, any>();
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => ref.get()),
+        set: vi.fn(async (ref: any, data: any, opts?: any) => ref.set(data, opts)),
+        update: vi.fn(async (ref: any, data: any) => ref.update?.(data)),
+        create: vi.fn(async (ref: any, data: any) => ref.set(data)),
+        delete: vi.fn(async (ref: any) => ref.delete?.()),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((name: string) => {
+      if (name === "cron_leases") {
+        return {
+          doc: vi.fn((docId: string) => ({
+            get: vi.fn(async () => ({ exists: archiveLeaseMap.has(docId), data: () => archiveLeaseMap.get(docId) })),
+            set: vi.fn(async (data: any) => { archiveLeaseMap.set(docId, data); }),
+            delete: vi.fn(async () => { archiveLeaseMap.delete(docId); }),
+          })),
+        };
+      }
       if (name === "retention_runs") {
-        return { add: mockAdd, doc: vi.fn(() => ({ update: mockUpdate })) };
+        return {
+          add: mockAdd,
+          doc: vi.fn((id: string) => ({
+            id,
+            set: mockDocSet,
+            update: mockUpdate,
+          })),
+        };
       }
       return {
         where: vi.fn().mockReturnThis(),
@@ -36,6 +65,7 @@ vi.mock("./_core/firestore.js", () => ({
 describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    archiveLeaseMap.clear();
     mockDocs = [];
     mockAdd.mockResolvedValue({ id: "run-archive-1", update: mockUpdate });
     mockBatchCommit.mockResolvedValue(undefined);
@@ -146,7 +176,7 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
     const res = await archiveAuditLogsOlderThan(365, { maxRounds: 1, batchSize: 500 });
     expect(res.archived).toBe(1);
     expect(res.deleted).toBe(1);
-    expect(mockAdd).toHaveBeenCalledWith(
+    expect(mockDocSet).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "audit_logs_archive",
         retentionDays: 365,
@@ -154,7 +184,8 @@ describe("auditLogArchive: Cold Storage Migration to R2 Tests", () => {
         skipped: 0,
         objectsCount: 1,
         triggeredBy: "cron:archive-audit-logs",
-      })
+      }),
+      { merge: true }
     );
   });
 
