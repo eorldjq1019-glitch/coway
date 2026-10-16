@@ -33,6 +33,12 @@ if (isTest) {
   process.env.UPSTASH_REDIS_REST_URL = "";
   process.env.UPSTASH_REDIS_REST_TOKEN = "";
 
+  // 시험이 운영 Supabase 에 쓰지 않게(10-16 사고)
+  process.env.SUPABASE_URL = "";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "";
+  process.env.VITE_SUPABASE_ANON_KEY = "";
+  process.env.SUPABASE_DB_PASSWORD = "";
+
   // 자격증명이 없는 환경(클린 체크아웃·CI)에서 목이 걸리지 않은 Firestore 호출이
   // 처리되지 않은 거부로 남아, 테스트가 전부 통과해도 프로세스가 실패로 끝났다.
   // 테스트는 외부 서비스에 접속하지 않아야 하므로 에뮬레이터 주소로 고정한다.
