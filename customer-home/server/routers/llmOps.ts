@@ -5,8 +5,7 @@ import { createAuditLog, getSystemConfig } from "../db.js";
 import { maskSecretString } from "./systemConfigs.js";
 import { summarizeLlmUsage, recordLlmUsage } from "../db/llmUsage.js";
 import { computeTranslateHash, getTranslateCache, saveTranslateCache } from "../db/llmTranslateCache.js";
-import { claimAiJob, finishAiJob, failAiJob } from "../db/aiJobClaim.js";
-
+import { claimAiJob, failAiJob } from "../db/aiJobClaim.js";
 
 function extractRawKey(val: unknown): string {
   if (!val) return "";
@@ -23,12 +22,8 @@ function extractRawKey(val: unknown): string {
 export type LlmErrorCategory = "키 없음" | "인증 실패" | "할당량 초과" | "네트워크 오류" | "기타";
 
 export function classifyLlmError(status: number): { errorCategory: LlmErrorCategory; statusMsg: string; errorKind: string } {
-  if (status === 401 || status === 403) {
-    return { errorCategory: "인증 실패", statusMsg: "인증 실패", errorKind: "인증 실패" };
-  }
-  if (status === 429) {
-    return { errorCategory: "할당량 초과", statusMsg: "할당량 초과", errorKind: "할당량 초과" };
-  }
+  if (status === 401 || status === 403) return { errorCategory: "인증 실패", statusMsg: "인증 실패", errorKind: "인증 실패" };
+  if (status === 429) return { errorCategory: "할당량 초과", statusMsg: "할당량 초과", errorKind: "할당량 초과" };
   const msg = `기타 오류 (상태: ${status})`;
   return { errorCategory: "기타", statusMsg: msg, errorKind: msg };
 }
@@ -106,10 +101,6 @@ export const llmOpsRouter = router({
 
       const claim = await claimAiJob("translate", hash);
       if (claim.busy) throw new TRPCError({ code: "CONFLICT", message: "번역 작업이 진행 중입니다. 잠시 후 다시 시도해 주세요." });
-      if (!claim.claimed && claim.result) {
-        await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate.cached", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, cached: true } });
-        return claim.result;
-      }
 
       const prompt = `Translate the following Korean product specifications into target languages: ${allowedLangs.join(", ")}.
 Rules: 1. Keep precise product specs (no exaggeration/paraphrasing). 2. Keep brand/model names original (코웨이 -> Coway, model numbers intact). 3. Never change numbers or units (360°, 35m², 18,900원, etc., no currency conversion). 4. Return ONLY valid JSON mapping langCode -> { "name": "...", "spec1": "...", "spec2": "..." }.
@@ -147,14 +138,21 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
         const results: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
         const failedLangs: string[] = [];
         for (const lang of allowedLangs) {
-          if (parsed[lang] && typeof parsed[lang] === "object") {
-            results[lang] = { name: parsed[lang].name || undefined, spec1: parsed[lang].spec1 || undefined, spec2: parsed[lang].spec2 || undefined };
+          const item = parsed[lang];
+          if (item && typeof item === "object") {
+            const entry: { name?: string; spec1?: string; spec2?: string } = {};
+            if (item.name) entry.name = String(item.name);
+            if (item.spec1) entry.spec1 = String(item.spec1);
+            if (item.spec2) entry.spec2 = String(item.spec2);
+            results[lang] = entry;
           } else { failedLangs.push(lang); }
         }
 
-        await saveTranslateCache(hash, { results, failedLangs });
+        if (failedLangs.length === 0) {
+          await saveTranslateCache(hash, { results, failedLangs });
+        }
         const successRes = { ok: true, message: failedLangs.length > 0 ? `일부 언어 번역 실패: ${failedLangs.join(", ")}` : "번역 성공", results, failedLangs };
-        if (claim.owner) await finishAiJob("translate", hash, claim.owner, successRes);
+        if (claim.owner) await failAiJob("translate", hash, claim.owner);
 
         await recordLlmUsage({ provider: "gemini", model: "gemini-1.5-flash", inputTokens, outputTokens, callerType: "product-translate", actorId, success: true, isEstimatedTokens: isEstimated });
         await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "llm.translate", entityType: "product_translation", entityId: input.name, afterJson: { targetLangs: allowedLangs, success: true } });

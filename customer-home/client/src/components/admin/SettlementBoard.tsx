@@ -38,9 +38,10 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
     onError: (err) => toast.error(err.message || "마감 실패"),
   });
   const confirmMutation = trpc.partnerSettlement.confirm.useMutation({
-    onSuccess: () => {
-      Object.keys(idempotencyKeysRef.current).forEach((k) => { if (k.startsWith(`confirm:${yearMonth}`)) clearIdKey(k); });
-      query.refetch?.(); toast.success(`${yearMonth} 정산이 확정되었습니다.`);
+    onSuccess: (_data, variables) => {
+      const targetKey = variables?.partnerId ? `confirm:${variables.yearMonth}:${variables.partnerId}` : `confirm:${variables.yearMonth}:all`;
+      clearIdKey(targetKey);
+      query.refetch?.(); toast.success(`${variables?.yearMonth ?? yearMonth} 정산이 확정되었습니다.`);
     },
     onError: (err) => toast.error(err.message || "확정 실패"),
   });

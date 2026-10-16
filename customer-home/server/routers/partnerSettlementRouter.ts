@@ -80,13 +80,14 @@ export const partnerSettlementRouter = router({
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const r = await payAllRemaining({ yearMonth: input.yearMonth, actorId: ctx.user.openId });
-      const statusVal = r.failed.length === 0 ? "paid" : "partial_paid";
-      const auditId = `settle_markPaid_${input.yearMonth}_all_${input.idempotencyKey ?? statusVal}`;
-      await auditOnce(auditId, {
-        action: "settlement.mark_paid", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "settlement", entityId: input.yearMonth,
-        afterJson: { yearMonth: input.yearMonth, status: "paid", paidCount: r.paidCount, failedCount: r.failed.length },
-      });
+      if (r.paidCount > 0) {
+        const auditId = `settle_markPaid_${input.yearMonth}_${r.paidCount}_${input.idempotencyKey ?? "nokey"}`;
+        await auditOnce(auditId, {
+          action: "settlement.mark_paid", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
+          entityType: "settlement", entityId: input.yearMonth,
+          afterJson: { yearMonth: input.yearMonth, status: "paid", paidCount: r.paidCount, failedCount: r.failed.length },
+        });
+      }
       return { success: r.failed.length === 0, paidCount: r.paidCount, failed: r.failed };
     }),
 

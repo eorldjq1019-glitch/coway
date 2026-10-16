@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { firestore } from "../_core/firestore.js";
+import { toFirestoreDoc } from "./admin.shared.js";
 
 export function computeTranslateHash(name: string, spec1?: string, spec2?: string, targetLangs: string[] = []): string {
   const sorted = [...targetLangs].sort();
@@ -34,10 +35,10 @@ export async function saveTranslateCache(
   data: { results: Record<string, { name?: string; spec1?: string; spec2?: string }>; failedLangs: string[] }
 ): Promise<void> {
   const docRef = firestore.collection("llmCache").doc(`translate_${hash}`);
-  await docRef.set({
+  await docRef.set(toFirestoreDoc({
     results: data.results,
     failedLangs: data.failedLangs,
     status: "success",
     createdAt: new Date(),
-  });
+  }));
 }

@@ -32,6 +32,7 @@ vi.mock("./db/partnerSettlementExport.js", async (orig) => ({
   exportPartnerSettlementCsv: m.exportCsv,
 }));
 vi.mock("./db.js", async (orig) => ({ ...(await orig<any>()), createAuditLog: vi.fn() }));
+vi.mock("./db/settlementAudit.js", () => ({ auditOnce: vi.fn() }));
 
 import { partnerSettlementRouter } from "./routers/partnerSettlementRouter.js";
 import { partnerAdminRouter } from "./routers/partnerAdmin.js";

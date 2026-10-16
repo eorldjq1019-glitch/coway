@@ -4,6 +4,17 @@ import { TRPCError } from "@trpc/server";
 const store = new Map<string, any>();
 let failTx = false;
 
+function assertNoUndefined(obj: any, path = ""): void {
+  if (obj === undefined) {
+    throw new Error(`Cannot use "undefined" as a Firestore value (found in field ${path || "root"})`);
+  }
+  if (obj && typeof obj === "object" && !(obj instanceof Date)) {
+    for (const [key, val] of Object.entries(obj)) {
+      assertNoUndefined(val, path ? `${path}.${key}` : key);
+    }
+  }
+}
+
 function makeDocRef(path: string): any {
   const parts = path.split("/");
   const id = parts[parts.length - 1];
@@ -16,10 +27,12 @@ function makeDocRef(path: string): any {
       data: () => store.get(path),
     }),
     set: async (data: any, opts?: any) => {
+      assertNoUndefined(data);
       const existing = opts?.merge ? store.get(path) || {} : {};
       store.set(path, { ...existing, ...data });
     },
     update: async (data: any) => {
+      assertNoUndefined(data);
       const existing = store.get(path) || {};
       store.set(path, { ...existing, ...data });
     },
@@ -27,6 +40,7 @@ function makeDocRef(path: string): any {
       store.delete(path);
     },
     create: async (data: any) => {
+      assertNoUndefined(data);
       if (store.has(path)) {
         const err: any = new Error("ALREADY_EXISTS: document already exists");
         err.code = 6;
@@ -42,6 +56,7 @@ function makeColRef(colName: string): any {
     path: colName,
     doc: (id?: string) => makeDocRef(id ? `${colName}/${id}` : `${colName}/gen_${Math.random().toString(36).slice(2, 9)}`),
     add: async (data: any) => {
+      assertNoUndefined(data);
       const id = `gen_${Math.random().toString(36).slice(2, 9)}`;
       const docPath = `${colName}/${id}`;
       store.set(docPath, { ...data });
@@ -102,6 +117,7 @@ class MockTx {
     };
   }
   create(ref: any, data: any) {
+    assertNoUndefined(data);
     if (store.has(ref.path)) {
       const err: any = new Error("ALREADY_EXISTS: document already exists");
       err.code = 6;
@@ -112,12 +128,14 @@ class MockTx {
     });
   }
   set(ref: any, data: any, opts?: any) {
+    assertNoUndefined(data);
     this.writes.push(() => {
       const existing = opts?.merge ? store.get(ref.path) || {} : {};
       store.set(ref.path, { ...existing, ...data });
     });
   }
   update(ref: any, data: any) {
+    assertNoUndefined(data);
     this.writes.push(() => {
       const existing = store.get(ref.path) || {};
       store.set(ref.path, { ...existing, ...data });

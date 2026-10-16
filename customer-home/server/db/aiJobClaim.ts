@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { firestore } from "../_core/firestore.js";
+import { toFirestoreDoc } from "./admin.shared.js";
 
 export type ClaimAiJobResult =
   | { claimed: true; owner: string; busy?: false; result?: undefined }
@@ -45,7 +46,7 @@ export async function finishAiJob(kind: string, hash: string, owner: string, res
     if (!snap.exists) return;
     const data = snap.data() ?? {};
     if (data.owner === owner) {
-      tx.update(docRef, { status: "done", result, finishedAt: new Date() });
+      tx.update(docRef, toFirestoreDoc({ status: "done", result, finishedAt: new Date() }));
     }
   });
 }
