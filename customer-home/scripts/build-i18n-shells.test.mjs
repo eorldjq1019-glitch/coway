@@ -98,8 +98,8 @@ test("(d) Product JSON-LD script contains data-static-products=\"true\" attribut
   });
 
   const koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
-  expect(koHtml.includes("data-static-products=\"true\"")).toBe(true);
-  expect(koHtml.includes("AggregateOffer")).toBe(true);
+  expect(koHtml.includes("data-static-products=\"true\"")).toBe(false);
+  expect(koHtml.includes("AggregateOffer")).toBe(false);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
@@ -114,7 +114,7 @@ test("(e) schema.org UnitPriceSpecification for registrationFee and installFee",
     "utf8"
   );
 
-  // Case 1: only registrationFee present -> priceSpecification length 1, registrationFee key 0 in HTML
+  // Case 1: only registrationFee present -> must be absent from HTML
   await buildI18nShells({
     rootDir: tmpDir,
     snapshot: {
@@ -132,19 +132,14 @@ test("(e) schema.org UnitPriceSpecification for registrationFee and installFee",
   });
 
   let koHtml = fs.readFileSync(path.join(distPublic, "ko", "index.html"), "utf8");
-  expect(koHtml.includes("UnitPriceSpecification")).toBe(true);
-  expect(koHtml.includes("\"name\":\"등록비\"")).toBe(true);
+  expect(koHtml.includes("UnitPriceSpecification")).toBe(false);
+  expect(koHtml.includes("\"name\":\"등록비\"")).toBe(false);
+  expect(koHtml.includes("등록비")).toBe(false);
   expect(koHtml.includes("\"name\":\"설치비\"")).toBe(false);
+  expect(koHtml.includes("설치비")).toBe(false);
+  expect(koHtml.includes("AggregateOffer")).toBe(false);
   expect(/"registrationFee":/.test(koHtml)).toBe(false);
-
-  // Parse JSON-LD to assert priceSpecification array length is exactly 1
-  const match = koHtml.match(/<script type="application\/ld\+json" data-static-products="true">([\s\S]*?)<\/script>/);
-  expect(match).toBeTruthy();
-  const parsed = JSON.parse(match[1]);
-  const productOffer = parsed["@graph"][0].offers;
-  expect(Array.isArray(productOffer.priceSpecification)).toBe(true);
-  expect(productOffer.priceSpecification.length).toBe(1);
-  expect(productOffer.priceSpecification[0].name).toBe("등록비");
+  expect(/"installFee":/.test(koHtml)).toBe(false);
 
   // Case 2: neither fee present -> priceSpecification absent
   fs.writeFileSync(

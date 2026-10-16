@@ -35,11 +35,7 @@ export function buildProductJsonLd(products: any[]): Record<string, any>[] {
             price: minFee,
             priceCurrency: "KRW",
             unitText: "월",
-            referenceQuantity: {
-              "@type": "QuantitativeValue",
-              value: 1,
-              unitCode: "MON",
-            },
+            unitCode: "MON",
           },
         },
       };

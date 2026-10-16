@@ -85,7 +85,7 @@ describe("renderStorePage (순수 렌더러)", () => {
     expect(html).toContain("<footer>하단 푸터 보존</footer>");
   });
 
-  it("JSON-LD: 기존 2개 제거 후 Product 1개, BreadcrumbList 1개 생성 (FAQPage 삭제)", () => {
+  it("JSON-LD: Organization 보존, WebSite 제거 후 Product 1개, BreadcrumbList 1개 생성 (FAQPage 삭제)", () => {
     const data: StoreSeoPageData = {
       type: "product",
       title: "노블 인덕션 | 코웨이 공식대리점",
@@ -106,8 +106,8 @@ describe("renderStorePage (순수 렌더러)", () => {
     const rendered = renderStorePage(SAMPLE_TEMPLATE, data, { siteUrl: "https://coway.com" })!;
     const scripts = rendered.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi) || [];
 
-    // 기존 2개 제거 후 총 2개여야 함
-    expect(scripts.length).toBe(2);
+    // 기존 Organization 보존 + Product + BreadcrumbList = 총 3개
+    expect(scripts.length).toBe(3);
 
     const types = scripts.map((s) => {
       const content = s.replace(/<script\b[^>]*>|<\/script>/gi, "");
@@ -117,6 +117,7 @@ describe("renderStorePage (순수 렌더러)", () => {
 
     expect(types).toContain("BreadcrumbList");
     expect(types).toContain("Product");
+    expect(types).toContain("Organization");
     expect(types).not.toContain("FAQPage");
   });
 

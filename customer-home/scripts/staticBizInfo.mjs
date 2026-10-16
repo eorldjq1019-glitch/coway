@@ -22,8 +22,8 @@ export function resolveBizInfo(snapshotOrg) {
     candidate.csPhone = candidate.phone;
   }
 
-  const fields = ["companyName", "ceoName", "bizNumber", "address", "csPhone", "email"];
-  for (const f of fields) {
+  const requiredDefaults = ["companyName", "ceoName", "bizNumber", "address"];
+  for (const f of requiredDefaults) {
     const val = candidate[f];
     if (typeof val === "string") {
       const trimmed = val.trim();
@@ -33,10 +33,27 @@ export function resolveBizInfo(snapshotOrg) {
     }
   }
 
+  if (candidate.csPhone !== undefined) {
+    base.csPhone = typeof candidate.csPhone === "string" ? candidate.csPhone.trim() : "";
+  }
+  if (candidate.email !== undefined) {
+    base.email = typeof candidate.email === "string" ? candidate.email.trim() : "";
+  }
+
   return base;
 }
 
-export function formatStaticBizFooter(snapshotOrg, lang, dict = {}, escapeFn = (s) => s) {
+function defaultEscapeHtml(str) {
+  if (typeof str !== "string") return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export function formatStaticBizFooter(snapshotOrg, lang, dict = {}, escapeFn = defaultEscapeHtml) {
   const biz = resolveBizInfo(snapshotOrg);
   const lines = [
     `<p>상호: ${escapeFn(biz.companyName)}</p>`,
@@ -54,24 +71,33 @@ export function formatStaticBizFooter(snapshotOrg, lang, dict = {}, escapeFn = (
   if (notice) {
     lines.push(`<p>${escapeFn(notice)}</p>`);
   }
-  return `<footer class="static-biz">${lines.join("")}</footer>`;
+  return `<footer id="static-biz" class="static-biz">${lines.join("")}</footer>`;
 }
 
 export function buildOrganizationJsonLd(snapshotOrg, baseUrl) {
   const biz = resolveBizInfo(snapshotOrg);
-  return {
+  const org = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: biz.companyName || "코웨이 공식대리점",
-    legalName: biz.companyName,
     url: baseUrl,
-    taxID: biz.bizNumber,
     address: {
       "@type": "PostalAddress",
       streetAddress: biz.address,
       addressCountry: "KR",
     },
-    email: biz.email,
-    ...(biz.csPhone ? { telephone: biz.csPhone } : {}),
   };
+  if (biz.companyName && biz.companyName.trim() !== "") {
+    org.legalName = biz.companyName.trim();
+  }
+  if (biz.bizNumber && biz.bizNumber.trim() !== "") {
+    org.taxID = biz.bizNumber.trim();
+  }
+  if (biz.email && biz.email.trim() !== "") {
+    org.email = biz.email.trim();
+  }
+  if (biz.csPhone && biz.csPhone.trim() !== "") {
+    org.telephone = biz.csPhone.trim();
+  }
+  return org;
 }

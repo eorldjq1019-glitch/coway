@@ -59,7 +59,7 @@ function buildStaticShellHtml(lang, meta, dict, snapshot) {
   const biz = formatStaticBizFooter(snapshot?.organization, lang, dict, escapeHtml);
   const steps = lang === "ko" ? "" : `<ul class="static-steps"><li>${s1}</li><li>${s2}</li><li>${s3}</li></ul>`;
 
-  return `<div id="root"><!--store-root:start--><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p>${steps}<div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p>${biz}</section><!--store-root:end--></div>`;
+  return `<div id="root"><!--store-root:start--><section id="static-shell" class="static-shell-content"><h1>${title}</h1><p class="static-lead">${sub}</p>${steps}<div class="static-products"><h2>${escapeHtml(dict["productDetail.coreSpecs"] || "")}</h2><ul>${cats.map(c => `<li>${c}</li>`).join("")}</ul></div><p class="static-notice">${notice}</p></section><!--store-root:end-->${biz}</div>`;
 }
 
 function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
@@ -76,46 +76,6 @@ function buildJsonLdScripts(lang, meta, siteUrl, snapshot, dict) {
     `<script type="application/ld+json" data-seo="static">${JSON.stringify(org).replace(/</g, "\\u003c")}</script>`,
     `<script type="application/ld+json" data-seo="static">${JSON.stringify(website).replace(/</g, "\\u003c")}</script>`,
   ];
-  if (snapshot?.faq && Array.isArray(snapshot.faq) && snapshot.faq.length > 0) {
-    const faqPage = {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: snapshot.faq.map(f => ({
-        "@type": "Question",
-        name: f.question,
-        acceptedAnswer: { "@type": "Answer", text: f.answer },
-      })),
-    };
-    scripts.push(`<script type="application/ld+json" data-seo="static">${JSON.stringify(faqPage).replace(/</g, "\\u003c")}</script>`);
-  }
-  if (snapshot?.priceRanges && Array.isArray(snapshot.priceRanges) && snapshot.priceRanges.length > 0) {
-    const productsGraph = {
-      "@context": "https://schema.org",
-      "@graph": snapshot.priceRanges.map(pr => {
-        const priceSpecification = [];
-        if (pr.registrationFee !== undefined && pr.registrationFee !== null) {
-          priceSpecification.push({ "@type": "UnitPriceSpecification", name: "등록비", price: pr.registrationFee, priceCurrency: "KRW" });
-        }
-        if (pr.installFee !== undefined && pr.installFee !== null) {
-          priceSpecification.push({ "@type": "UnitPriceSpecification", name: "설치비", price: pr.installFee, priceCurrency: "KRW" });
-        }
-        return {
-          "@type": "Product",
-          name: pr.name || pr.category,
-          category: pr.category,
-          offers: {
-            "@type": "AggregateOffer",
-            priceCurrency: "KRW",
-            lowPrice: pr.minMonthlyFee,
-            highPrice: pr.maxMonthlyFee,
-            offerCount: 1,
-            ...(priceSpecification.length > 0 ? { priceSpecification } : {}),
-          },
-        };
-      }),
-    };
-    scripts.push(`<script type="application/ld+json" data-static-products="true">${JSON.stringify(productsGraph).replace(/</g, "\\u003c")}</script>`);
-  }
   return scripts.join("\n    ");
 }
 

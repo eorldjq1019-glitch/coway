@@ -2,6 +2,22 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import os from "node:os";
+import { register } from "node:module";
+
+const loaderCode = `
+export async function resolve(specifier, context, nextResolve) {
+  try { return await nextResolve(specifier, context); }
+  catch (err) {
+    if (specifier.endsWith(".js")) {
+      try { return await nextResolve(specifier.slice(0, -3) + ".ts", context); } catch {}
+    }
+    throw err;
+  }
+}
+`;
+try {
+  register(`data:text/javascript;base64,${Buffer.from(loaderCode).toString("base64")}`, import.meta.url);
+} catch {}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,69 +28,37 @@ const snapshotFile = path.join(sharedDir, "staticSnapshot.json");
 export async function exportStaticSnapshot(outputPath = snapshotFile) {
   let firestore = null;
   try {
-    const { firestore: fsInstance } = await import("../server/_core/firestore.js");
-    firestore = fsInstance;
+    const mod = await import("../server/_core/firestore.js");
+    firestore = mod.firestore;
+    if (!firestore) throw new Error("Firestore instance missing");
   } catch (err) {
-    // offline or without server context
+    console.error("[export-static-snapshot] Firestore import 실패:", err);
+    process.exit(1);
+    throw err;
   }
 
-  let faqList = [];
   let businessInfo = null;
-  let categoryPriceRanges = [];
-
-  if (firestore) {
-    try {
-      const faqSnap = await firestore.collection("systemConfigs").doc("faq").get();
-      if (faqSnap.exists && Array.isArray(faqSnap.data()?.items)) {
-        faqList = faqSnap.data().items;
+  try {
+    const bizSnap = await firestore.collection("systemConfigurations").doc("business_info").get();
+    if (bizSnap.exists) {
+      const d = bizSnap.data();
+      let v = d?.valueJson;
+      if (typeof v === "string") {
+        try { v = JSON.parse(v); } catch {}
       }
-    } catch {}
-
-    try {
-      const bizSnap = await firestore.collection("systemConfigs").doc("businessInfo").get();
-      if (bizSnap.exists && bizSnap.data()) {
-        businessInfo = bizSnap.data();
+      if (v && typeof v === "object") {
+        businessInfo = v;
       }
-    } catch {}
-
-    try {
-      const prodSnap = await firestore.collection("products").limit(100).get();
-      if (prodSnap && !prodSnap.empty) {
-        const catMap = new Map();
-        prodSnap.docs.forEach((doc) => {
-          const d = doc.data();
-          if (!d || d.status === "discontinued") return;
-          const cat = d.category || "etc";
-          const fee = d.monthlyFee || 0;
-          if (fee <= 0) return;
-          if (!catMap.has(cat)) {
-            const entry = {
-              category: cat,
-              name: d.categoryName || cat,
-              minMonthlyFee: fee,
-              maxMonthlyFee: fee,
-            };
-            if (typeof d.registrationFee === "number") entry.registrationFee = d.registrationFee;
-            if (typeof d.installFee === "number") entry.installFee = d.installFee;
-            catMap.set(cat, entry);
-          } else {
-            const cur = catMap.get(cat);
-            cur.minMonthlyFee = Math.min(cur.minMonthlyFee, fee);
-            cur.maxMonthlyFee = Math.max(cur.maxMonthlyFee, fee);
-          }
-        });
-        if (catMap.size > 0) {
-          categoryPriceRanges = Array.from(catMap.values());
-        }
-      }
-    } catch {}
+    }
+  } catch (err) {
+    console.error("[export-static-snapshot] Firestore business_info 읽기 실패:", err);
+    process.exit(1);
+    throw err;
   }
 
   const snapshotData = {
     updatedAt: new Date().toISOString(),
     organization: businessInfo,
-    faq: faqList,
-    priceRanges: categoryPriceRanges,
   };
 
   // 에뮬레이터(QA 레인) 시드 값이 공개 정적 셸에 굽히지 않도록, 에뮬레이터 연결 중에는 저장소 파일 대신 임시 경로에 쓴다(PH13).

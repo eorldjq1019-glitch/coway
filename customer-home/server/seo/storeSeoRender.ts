@@ -61,28 +61,35 @@ export function renderStorePage(
   html = html.replace(/<meta\s+property=["']og:[^"']*["'][^>]*>\s*/gi, "");
   html = html.replace(/<meta\s+name=["']twitter:[^"']*["'][^>]*>\s*/gi, "");
 
-  const ogTags = [
+  const metaTags = [
     `<meta property="og:title" content="${escapeHtml(title)}">`,
     `<meta property="og:description" content="${escapeHtml(description)}">`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}">`,
     `<meta property="og:type" content="${data.type === "product" ? "product" : "website"}">`,
     ...(data.ogImage ? [`<meta property="og:image" content="${escapeHtml(data.ogImage)}">`] : []),
-  ];
-  const twitterTags = [
     `<meta name="twitter:card" content="${data.ogImage ? "summary_large_image" : "summary"}">`,
     `<meta name="twitter:title" content="${escapeHtml(title)}">`,
     `<meta name="twitter:description" content="${escapeHtml(description)}">`,
     ...(data.ogImage ? [`<meta name="twitter:image" content="${escapeHtml(data.ogImage)}">`] : []),
   ];
-  html = html.replace("</head>", `  ${[...ogTags, ...twitterTags].join("\n  ")}\n</head>`);
+  html = html.replace("</head>", `  ${metaTags.join("\n  ")}\n</head>`);
 
-  // 5. Remove all existing JSON-LD scripts
-  html = html.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, "");
+  // 5. Remove existing JSON-LD scripts (preserve Organization)
+  let hasOrg = false;
+  html = html.replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, (tag) => {
+    if (tag.includes('"Organization"') || tag.includes('"@type":"Organization"') || tag.includes('"@type": "Organization"')) {
+      hasOrg = true;
+      return tag;
+    }
+    return "";
+  });
 
   // 6. Build new JSON-LD scripts
   const scripts: string[] = [];
   if (data.type === "home") {
-    scripts.push(formatJsonLd({ "@context": "https://schema.org", "@type": "Organization", name: "코웨이 공식대리점", url: siteUrl }));
+    if (!hasOrg) {
+      scripts.push(formatJsonLd({ "@context": "https://schema.org", "@type": "Organization", name: "코웨이 공식대리점", url: siteUrl }));
+    }
     scripts.push(formatJsonLd({ "@context": "https://schema.org", "@type": "WebSite", name: title, url: siteUrl, description }));
     scripts.push(formatJsonLd({
       "@context": "https://schema.org",
@@ -132,11 +139,7 @@ export function renderStorePage(
           price: minFee,
           priceCurrency: "KRW",
           unitText: "월",
-          referenceQuantity: {
-            "@type": "QuantitativeValue",
-            value: 1,
-            unitCode: "MON",
-          },
+          unitCode: "MON",
         },
       };
     }
@@ -182,18 +185,10 @@ export function renderFallbackPage(template: string, opts: { notFound: boolean }
   let html = template
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>\s*/gi, "")
     .replace(/<meta\s+[^>]*property=["']og:url["'][^>]*>\s*/gi, "");
-
-  if (!opts.notFound || !/<\/head>/i.test(html)) {
-    return html;
-  }
-
+  if (!opts.notFound || !/<\/head>/i.test(html)) return html;
   const notFoundTitle = "<title>페이지를 찾을 수 없습니다 | 코웨이</title>";
-  if (/<title\b[^>]*>[\s\S]*?<\/title>/i.test(html)) {
-    html = html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, notFoundTitle);
-  } else {
-    html = html.replace(/<\/head>/i, `  ${notFoundTitle}\n</head>`);
-  }
-
-  html = html.replace(/<meta\s+[^>]*name=["']robots["'][^>]*>\s*/gi, "");
-  return html.replace(/<\/head>/i, '  <meta name="robots" content="noindex">\n</head>');
+  html = /<title\b[^>]*>[\s\S]*?<\/title>/i.test(html)
+    ? html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, notFoundTitle)
+    : html.replace(/<\/head>/i, `  ${notFoundTitle}\n</head>`);
+  return html.replace(/<meta\s+[^>]*name=["']robots["'][^>]*>\s*/gi, "").replace(/<\/head>/i, '  <meta name="robots" content="noindex">\n</head>');
 }

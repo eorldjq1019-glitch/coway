@@ -96,11 +96,7 @@ describe("SEO1 종합 무결성 검증 (server/seo1.test.ts)", () => {
       price: 29900,
       priceCurrency: "KRW",
       unitText: "월",
-      referenceQuantity: {
-        "@type": "QuantitativeValue",
-        value: 1,
-        unitCode: "MON",
-      },
+      unitCode: "MON",
     });
   });
 

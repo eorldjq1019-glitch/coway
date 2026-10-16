@@ -52,12 +52,10 @@ async function main() {
     process.exit(1);
   }
 
-  const today = new Date().toISOString().split("T")[0];
-
   const urlEntries = LANGUAGES.map((lang) => {
     const loc = lang === "ko" ? `${siteUrl}/` : `${siteUrl}/${lang}/`;
     const priority = lang === "ko" ? "1.0" : "0.8";
-    return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+    return `  <url>\n    <loc>${loc}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
   });
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries.join(

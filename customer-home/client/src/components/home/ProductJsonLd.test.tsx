@@ -67,11 +67,7 @@ describe("M53-C & M34e & HOTFIX9-D & HOTFIX9-F: ProductJsonLd 검증", () => {
       price: 33900,
       priceCurrency: "KRW",
       unitText: "월",
-      referenceQuantity: {
-        "@type": "QuantitativeValue",
-        value: 1,
-        unitCode: "MON",
-      },
+      unitCode: "MON",
     });
   });
 });
