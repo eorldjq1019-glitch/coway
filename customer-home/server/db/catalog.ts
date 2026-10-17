@@ -43,6 +43,13 @@ export async function upsertProductCatalogItem(
   const newVersion = await firestore.runTransaction(async (tx) => {
     const docRef = firestore.collection("products").doc(productId);
     const snap = await tx.get(docRef);
+    const plansSnap = rentalPlans
+      ? await tx.get(firestore.collection("productRentalPlans").where("productId", "==", productId))
+      : null;
+    const posSnap = positions
+      ? await tx.get(firestore.collection("productPositions").where("productId", "==", productId))
+      : null;
+
     let nextVer = 1;
     if (snap.exists) {
       const curVer = (snap.data()?.version as number) ?? 0;
@@ -54,33 +61,38 @@ export async function upsertProductCatalogItem(
       createdAt: restData.createdAt ? Timestamp.fromDate(restData.createdAt) : (snap.exists ? snap.data()?.createdAt : Timestamp.fromDate(now)),
     };
     tx.set(docRef, Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined)), { merge: true });
+
+    if (rentalPlans && plansSnap) {
+      const targetPlanIds = new Set(Object.keys(rentalPlans).map((term) => `${productId}__${term}`));
+      plansSnap.docs.forEach((d) => {
+        if (!targetPlanIds.has(d.id)) tx.delete(d.ref);
+      });
+      Object.entries(rentalPlans).forEach(([term, monthlyFee]) => {
+        const ref = firestore.collection("productRentalPlans").doc(`${productId}__${term}`);
+        tx.set(ref, { id: ref.id, productId, term, monthlyFee, createdAt: FieldValue.serverTimestamp() });
+      });
+    }
+
+    if (positions && posSnap) {
+      const bps = ["desktop", "tablet", "mobile"] as const;
+      const validBps = bps.filter((bp) => positions[bp] !== undefined);
+      const targetPosIds = new Set(validBps.map((bp) => `${productId}__${bp}`));
+      posSnap.docs.forEach((d) => {
+        if (!targetPosIds.has(d.id)) tx.delete(d.ref);
+      });
+      validBps.forEach((bp) => {
+        const pos = positions[bp]!;
+        const ref = firestore.collection("productPositions").doc(`${productId}__${bp}`);
+        tx.set(ref, {
+          id: ref.id, productId, sceneId: restData.sceneId, breakpoint: bp,
+          leftPercent: String(pos.left), topPercent: String(pos.top), createdAt: FieldValue.serverTimestamp(),
+        });
+      });
+    }
+
     return nextVer;
   });
 
-  if (rentalPlans) {
-    const existing = await firestore.collection("productRentalPlans").where("productId", "==", productId).get();
-    const batch = firestore.batch();
-    existing.docs.forEach((d) => batch.delete(d.ref));
-    Object.entries(rentalPlans).forEach(([term, monthlyFee]) => {
-      const ref = firestore.collection("productRentalPlans").doc();
-      batch.set(ref, { id: ref.id, productId, term, monthlyFee, createdAt: FieldValue.serverTimestamp() });
-    });
-    await batch.commit();
-  }
-
-  if (positions) {
-    const existing = await firestore.collection("productPositions").where("productId", "==", productId).get();
-    const batch = firestore.batch();
-    existing.docs.forEach((d) => batch.delete(d.ref));
-    (["desktop", "tablet", "mobile"] as const).forEach((bp) => {
-      const pos = positions[bp];
-      if (pos) {
-        const ref = firestore.collection("productPositions").doc();
-        batch.set(ref, { id: ref.id, productId, sceneId: restData.sceneId, breakpoint: bp, leftPercent: String(pos.left), topPercent: String(pos.top), createdAt: FieldValue.serverTimestamp() });
-      }
-    });
-    await batch.commit();
-  }
   await invalidateCatalogCache();
   return { version: newVersion };
 }
