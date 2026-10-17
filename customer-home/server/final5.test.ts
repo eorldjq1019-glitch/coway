@@ -73,7 +73,7 @@ describe("FINAL5 — 숨긴 후기 사본 '행 없음' 은 빈 목록 검증", (
     _resetSnapshotPushMemoForTests();
 
     const { registerActiveLoader } = await import("./db/publicReadPrime.js");
-    for (const k of ["categories:public", "banners:raw", "reviews:all", "sysconf:public", "growth:public"]) {
+    for (const k of ["categories:public", "banners:raw", "reviews:all", "sysconf:public", "growth:public", "pricing:rules"]) {
       registerActiveLoader(k, async () => ({}));
     }
 

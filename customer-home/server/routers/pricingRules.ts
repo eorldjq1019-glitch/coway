@@ -11,6 +11,7 @@ import {
 import { GlobalPricingRulesSaveSchema } from "../../shared/pricingRulesGuard.js";
 import { savePricingRulesHistory } from "../db/pricingHistory.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { getPublicPricingRules } from "../db/pricingRulesRead.js";
 
 import { exportPriceTablesCsv, importPriceTablesCsv } from "../db/pricingBulk.js";
 import { expireDuePromotions } from "../db/pricingPromotions.js";
@@ -21,10 +22,7 @@ import { assertPublicIpLimit } from "../publicIpLimit.js";
 export const pricingRulesRouter = router({
   get: publicProcedure.query(async () => {
     try {
-      const doc = await firestore.collection("systemConfigs").doc("pricing_rules").get();
-      if (!doc.exists) return DEFAULT_PRICING_RULES;
-      const data = doc.data() as Partial<GlobalPricingRules>;
-      return { ...DEFAULT_PRICING_RULES, ...data, version: data?.version || 1 };
+      return await getPublicPricingRules();
     } catch (e) {
       captureServerError(e, { stage: "pricingRules.get" });
       return DEFAULT_PRICING_RULES;

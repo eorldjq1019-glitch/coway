@@ -2,6 +2,8 @@ import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { GlobalPricingRules, PriceTable } from "../../shared/pricing.js";
 import { checkOutdatedLeads } from "./quoteOutdated.js";
+import { invalidatePublicRead } from "./publicReadCache.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export async function savePricingRulesHistory(
   rules: GlobalPricingRules,
@@ -26,6 +28,12 @@ export async function savePricingRulesHistory(
     },
     { merge: true }
   );
+
+  try {
+    await invalidatePublicRead("pricing");
+  } catch (err) {
+    captureServerError(err, { stage: "savePricingRulesHistory.invalidatePublicRead" });
+  }
 
   // 2. pricing_rules_history WORM 버전 아카이빙
   await firestore

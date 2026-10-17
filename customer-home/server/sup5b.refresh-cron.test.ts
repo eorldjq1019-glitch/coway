@@ -57,7 +57,7 @@ describe("SUP5B public refresh & cron routes", () => {
     await closeFirestoreBreaker();
   });
 
-  it("1. loaderFor: 5개 키 모두 실제로 로드되어 함수 반환 (순환 import 없음)", async () => {
+  it("1. loaderFor: 6개 키 모두 실제로 로드되어 함수 반환 (순환 import 없음)", async () => {
     for (const key of Object.keys(PUBLIC_KEYS)) {
       const fn = await loaderFor(key);
       expect(typeof fn).toBe("function");
@@ -78,6 +78,7 @@ describe("SUP5B public refresh & cron routes", () => {
         where: vi.fn(() => q),
         orderBy: vi.fn(() => q),
         get: vi.fn().mockResolvedValue({ docs }),
+        doc: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ exists: false }) })),
       };
       return q;
     };
@@ -95,6 +96,7 @@ describe("SUP5B public refresh & cron routes", () => {
     expect(res.keys["reviews:all"].ok).toBe(true);
     expect(res.keys["sysconf:public"].ok).toBe(true);
     expect(res.keys["growth:public"].ok).toBe(true);
+    expect(res.keys["pricing:rules"].ok).toBe(true);
   });
 
   it("4. /api/cron/refresh-public: 인증 없음 → 거부 / 인증 성공 → 200", async () => {
@@ -104,6 +106,7 @@ describe("SUP5B public refresh & cron routes", () => {
         where: vi.fn(() => q),
         orderBy: vi.fn(() => q),
         get: vi.fn().mockResolvedValue({ docs: [] }),
+        doc: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ exists: false }) })),
       };
       return q;
     };

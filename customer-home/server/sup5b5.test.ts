@@ -52,7 +52,7 @@ describe("SUP5B5: lock strict OK, 800ms limit, Supabase union preservation, test
     _resetLoadLockForTests(); _resetMemoryPublicReadCache(); _resetHiddenReviewsForTests(); _resetSnapshotPushMemoForTests();
 
     const { registerActiveLoader } = await import("./db/publicReadPrime.js");
-    for (const k of ["categories:public", "banners:raw", "reviews:all", "sysconf:public", "growth:public"]) {
+    for (const k of ["categories:public", "banners:raw", "reviews:all", "sysconf:public", "growth:public", "pricing:rules"]) {
       registerActiveLoader(k, async () => ({}));
     }
 
