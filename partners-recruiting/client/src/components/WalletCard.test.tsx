@@ -133,23 +133,14 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const payout = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     const targetNet = payout ? payout.net : 0;
 
-    await act(async () => {
-      progress.set(0.5);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.5); await new Promise((r) => setTimeout(r, 20)); });
     const displaySpan = container.querySelector(".font-display");
     expect(displaySpan?.textContent?.trim()).toBe("");
 
-    await act(async () => {
-      progress.set(0.75);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.75); await new Promise((r) => setTimeout(r, 20)); });
     expect(displaySpan?.textContent).not.toBe("");
 
-    await act(async () => {
-      progress.set(0.9);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.9); await new Promise((r) => setTimeout(r, 20)); });
     expect(container.textContent).toContain(`${targetNet.toLocaleString()}원`);
     expect(nextBtn.hasAttribute("disabled")).toBe(false);
   });
@@ -162,18 +153,21 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
     const overlay = container.querySelector(".top-\\[52\\%\\]");
     expect(overlay).not.toBeNull();
 
-    await act(async () => {
-      progress.set(0.95);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(0.95); await new Promise((r) => setTimeout(r, 20)); });
     const payout = computePayout([{ category: "정수기", units: 3 }], TEST_COMMISSION);
     expect(container.textContent).toContain(`${payout?.net.toLocaleString()}원`);
 
-    await act(async () => {
-      progress.set(1.0);
-      await new Promise((r) => setTimeout(r, 20));
-    });
+    await act(async () => { progress.set(1.0); await new Promise((r) => setTimeout(r, 20)); });
     expect(container.textContent).toContain(`${payout?.net.toLocaleString()}원`);
+  });
+
+  it("계산 링크가 href=#income-simulator, text-base, min-h-[48px] 클래스를 갖는다 (PR1)", () => {
+    const { container } = render(<WalletCard sequenceDone={true} />);
+    const link = container.querySelector('a[href="#income-simulator"]');
+    expect(link).not.toBeNull();
+    expect(link?.getAttribute("href")).toBe("#income-simulator");
+    expect(link?.className).toContain("text-base");
+    expect(link?.className).toContain("min-h-[48px]");
   });
 
   it("(b) WalletCard isDone에서 시나리오 next 후 즉시 문자열이 최종값이 아니고 700ms 뒤 최종값(fake timers)", () => {

@@ -178,7 +178,10 @@ export function WalletCard({
       </div>
       <div className="mt-4 flex flex-col items-center gap-1.5 text-center max-w-[420px]">
         <p className="text-[11px] text-muted-foreground leading-relaxed">{caption}</p>
-        <a href="#income-simulator" className="text-xs font-semibold text-foreground hover:opacity-75 transition-opacity inline-flex items-center gap-1">
+        <a
+          href="#income-simulator"
+          className="mt-2 inline-flex items-center gap-1.5 px-5 min-h-[48px] rounded-full border border-foreground/20 bg-background text-base font-bold text-foreground no-underline active:scale-[.98] transition-transform"
+        >
           내 조건으로 계산해 보기 ↓
         </a>
       </div>
