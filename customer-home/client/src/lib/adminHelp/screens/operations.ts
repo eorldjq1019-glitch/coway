@@ -29,7 +29,7 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "고객 접수 양식 필드를 편집하고 세일즈 상담 도우미 문안을 개정합니다.", minRole: "president" },
       { text: "정적 셸 스냅샷 갱신으로 검색엔진 최적화용 사전 렌더링 자료를 내보냅니다.", minRole: "president" },
       { text: "홈 '코웨이 공식 판매처 혜택' 3칸의 제목·설명을 고치고 칸별로 홈 노출을 켜고 끕니다.", minRole: "president" },
-      { text: "구글 서치콘솔·네이버 서치어드바이저의 'HTML 파일' 확인 방식에서 받은 파일 이름을 저장해 사이트 소유를 확인합니다.", minRole: "president" },
+      { text: "구글 서치콘솔·네이버 서치어드바이저의 'HTML 파일' 확인 방식에서 받은 파일 이름을 저장하고, 각 검색엔진 화면으로 돌아가 '확인'을 눌러 소유 확인을 마칩니다.", minRole: "president" },
     ],
     cautions: [
       { text: "양식과 문안은 저장 즉시 반영되며 삭제된 주민번호는 복구할 수 없습니다.", minRole: "president" },
