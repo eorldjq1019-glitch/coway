@@ -147,11 +147,12 @@ describe("PRC2: 공개 가격 규칙 캐시 경로 및 무효화", () => {
     expect((loaded as any).internalNote).toBeUndefined();
   });
 
-  it("8. [PRC2B] 형식이 틀린 필드(예: autoDebitDiscount 가 문자열) → 기본값으로 폴백하고 오류 보고", async () => {
+  it("8. [PRC2C] 형식이 틀린 필드는 기본값, 정상 필드는 문서 값 유지, 오류 보고에 키 이름만 포함", async () => {
     mockState.docData = {
       exists: true,
       data: () => ({
         autoDebitDiscount: "invalid_not_a_number",
+        registrationFee: 200000,
         version: 7,
       }),
     };
@@ -159,8 +160,16 @@ describe("PRC2: 공개 가격 규칙 캐시 경로 및 무효화", () => {
     const loaded = await loadPublicPricingRules();
 
     expect(loaded.autoDebitDiscount).toBe(DEFAULT_PRICING_RULES.autoDebitDiscount);
+    expect(loaded.registrationFee).toBe(200000);
     expect(loaded.version).toBe(7);
-    expect(captureSpy).toHaveBeenCalled();
+    expect(captureSpy).toHaveBeenCalledTimes(1);
+
+    const [err, meta] = captureSpy.mock.calls[0] as [any, any];
+    expect(meta?.invalidKeys).toEqual(["autoDebitDiscount"]);
+    // 값(invalid_not_a_number)은 오류 메타데이터나 메시지에 원본 값으로 노출되지 않음을 확인
+    expect(meta).not.toHaveProperty("value");
+    expect(meta).not.toHaveProperty("values");
+    expect(JSON.stringify(meta)).not.toContain("invalid_not_a_number");
   });
 });
 

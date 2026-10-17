@@ -6,15 +6,34 @@ import { captureServerError } from "../_core/monitoring.js";
 export async function loadPublicPricingRules(): Promise<GlobalPricingRules> {
   const doc = await firestore.collection("systemConfigs").doc("pricing_rules").get();
   if (!doc.exists) return DEFAULT_PRICING_RULES;
-  const rawData = doc.data();
-  const parsed = GlobalPricingRulesSchema.partial().safeParse(rawData);
-  if (!parsed.success) {
-    captureServerError(parsed.error, { stage: "loadPublicPricingRules.safeParse" });
-    const fallbackVersion = typeof rawData?.version === "number" ? rawData.version : DEFAULT_PRICING_RULES.version || 1;
-    return { ...DEFAULT_PRICING_RULES, version: fallbackVersion };
+  const rawData = doc.data() || {};
+  const shape = GlobalPricingRulesSchema.shape;
+  const validFields: Record<string, any> = {};
+  const invalidKeys: string[] = [];
+
+  for (const key of Object.keys(shape) as (keyof typeof shape)[]) {
+    if (key in rawData && rawData[key] !== undefined) {
+      const parsed = shape[key].safeParse(rawData[key]);
+      if (parsed.success) {
+        validFields[key] = parsed.data;
+      } else {
+        invalidKeys.push(key);
+      }
+    }
   }
-  const data = parsed.data;
-  return { ...DEFAULT_PRICING_RULES, ...data, version: data.version || 1 };
+
+  if (invalidKeys.length > 0) {
+    captureServerError(new Error(`Invalid pricing rules fields: ${invalidKeys.join(", ")}`), {
+      stage: "loadPublicPricingRules.safeParse",
+      invalidKeys,
+    });
+  }
+
+  return {
+    ...DEFAULT_PRICING_RULES,
+    ...validFields,
+    version: validFields.version || 1,
+  };
 }
 
 export async function getPublicPricingRules(): Promise<GlobalPricingRules> {
