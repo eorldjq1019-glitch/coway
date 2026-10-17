@@ -6,6 +6,7 @@ import { createAuditLog, getSystemConfig, isServerSecretKey, listAgentSafeSystem
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 import { getEffectiveIntakeSchema } from "../db/intakeSchemaGate.js";
 import { scaleProcedures } from "../procedures/systemConfigsScale.js";
+import { HOME_BENEFITS_KEY, SITE_VERIFICATION_KEY, homeBenefitsSchema, siteVerificationSchema } from "../../shared/homeBenefits.js";
 
 export function maskSecretString(str: string | undefined | null): string {
   if (!str || typeof str !== "string") return "";
@@ -122,10 +123,18 @@ export const systemConfigsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       const role = ctx.user?.role;
-      // API 키·연동 비밀은 개발자 센터에서만 다룬다(사장님 결정 2026-09-08).
-      // 화면은 super_admin 전용인데 서버가 대표까지 통과시키면 API 직접 호출로 우회된다.
+      if (input.key === HOME_BENEFITS_KEY) {
+        if (!homeBenefitsSchema.safeParse(input.valueJson).success) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid home_benefits" });
+        }
+      } else if (input.key === SITE_VERIFICATION_KEY) {
+        if (!siteVerificationSchema.safeParse(input.valueJson).success) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid site_verification" });
+        }
+      }
+      const isPublicOverride = input.key === HOME_BENEFITS_KEY || input.key === SITE_VERIFICATION_KEY;
       const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
-      const isSecretConfig = isServerSecretKey(input.key, input.isSecret);
+      const isSecretConfig = isPublicOverride ? false : isServerSecretKey(input.key, input.isSecret);
 
       if (isSecretConfig && !isDeveloper) {
         throw new TRPCError({

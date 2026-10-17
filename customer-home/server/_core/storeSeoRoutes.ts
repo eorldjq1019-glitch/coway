@@ -6,6 +6,8 @@ import { renderStorePage, renderFallbackPage } from "../seo/storeSeoRender.js";
 import { generateStoreSitemap } from "../seo/storeSitemap.js";
 import { captureServerError } from "./monitoring.js";
 import { getProcessEnv } from "./env.js";
+import { listPublicSystemConfigs } from "../db.js";
+import { siteVerificationMetaTags } from "../seo/siteVerification.js";
 
 const MINIMAL_HTML = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>코웨이</title></head><body><div id="root"></div></body></html>';
 const DEFAULT_SITE_URL = "https://coway.cowaygoodlife.kr";
@@ -97,7 +99,23 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
     }
 
     const siteUrl = resolveSiteUrl() || DEFAULT_SITE_URL;
-    const rendered = renderStorePage(template, data, { siteUrl });
+    let siteVerificationHtml: string | undefined = undefined;
+    if (req.path === "/" || data.type === "home") {
+      try {
+        const fetchPromise = listPublicSystemConfigs();
+        const timeoutPromise = new Promise<{ key: string; valueJson: any }[]>((_, reject) =>
+          setTimeout(() => reject(new Error("Timeout")), 2000)
+        );
+        const configs = await Promise.race([fetchPromise, timeoutPromise]);
+        const siteVer = configs.find((c) => c.key === "site_verification");
+        if (siteVer?.valueJson) {
+          siteVerificationHtml = siteVerificationMetaTags(siteVer.valueJson);
+        }
+      } catch {
+        // 실패·지연 시 메타 없이 렌더 (2초 상한)
+      }
+    }
+    const rendered = renderStorePage(template, data, { siteUrl, siteVerificationHtml });
     if (rendered === null) {
       await captureServerError(new Error("Store marker missing"), { path: req.path, stage: "storeSeoRoutes" });
       res.setHeader("Cache-Control", "no-store");
@@ -115,7 +133,7 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
 }
 
 export function registerStoreSeoRoutes(app: Express) {
-  const routes = ["/c/:slug", "/product/:id", "/benefits", "/benefits/:tab", "/reviews"];
+  const routes = ["/", "/c/:slug", "/product/:id", "/benefits", "/benefits/:tab", "/reviews"];
   for (const route of routes) {
     app.get(route, handleSeoPage);
   }

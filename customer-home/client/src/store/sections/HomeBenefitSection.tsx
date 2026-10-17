@@ -2,34 +2,41 @@ import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { bannersByKind } from "../storePageLogic";
 import { STORE_TEXT } from "../storeTexts";
+import { parseHomeBenefits } from "@shared/homeBenefits";
+
+export function getDefaultHomeBenefits() {
+  return [
+    { title: STORE_TEXT.benefit1Title, desc: STORE_TEXT.benefit1Desc, enabled: false },
+    { title: STORE_TEXT.benefit2Title, desc: STORE_TEXT.benefit2Desc, enabled: true },
+    { title: STORE_TEXT.benefit3Title, desc: STORE_TEXT.benefit3Desc, enabled: true },
+  ];
+}
 
 export function HomeBenefitSection() {
   const { data: allBanners } = trpc.store.banners.useQuery();
   const benefitBanners = bannersByKind(allBanners || [], "benefit");
+  const { data: publicConfigs } = trpc.systemConfigs.public.useQuery(undefined, { staleTime: 300_000 });
 
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // 사장님 사실 확인 전까지 benefit1(부담 DOWN) 렌더 임시 중단 (확인 후 주석 해제)
-  const items = [
-    /* {
-      num: STORE_TEXT.benefit1Num,
-      title: STORE_TEXT.benefit1Title,
-      desc: STORE_TEXT.benefit1Desc,
-    }, */
-    {
-      num: STORE_TEXT.benefit2Num,
-      title: STORE_TEXT.benefit2Title,
-      desc: STORE_TEXT.benefit2Desc,
-    },
-    {
-      num: STORE_TEXT.benefit3Num,
-      title: STORE_TEXT.benefit3Title,
-      desc: STORE_TEXT.benefit3Desc,
-    },
-  ];
+  const homeBenefitsRaw = publicConfigs?.find((c) => c.key === "home_benefits")?.valueJson;
+  const parsedItems = parseHomeBenefits(homeBenefitsRaw);
+  const items = parsedItems || getDefaultHomeBenefits();
 
-  const currentItem = items[activeIndex] || items[0];
-  const currentBanner = benefitBanners[activeIndex + 1] || benefitBanners[activeIndex];
+  const visibleItems = items
+    .map((item, originalIndex) => ({ ...item, originalIndex }))
+    .filter((item) => item.enabled)
+    .map((item, visibleIdx) => ({
+      ...item,
+      num: String(visibleIdx + 1).padStart(2, "0"),
+    }));
+
+  if (visibleItems.length === 0) {
+    return null;
+  }
+
+  const currentItem = visibleItems[activeIndex] || visibleItems[0];
+  const currentBanner = benefitBanners[currentItem.originalIndex];
   const currentImg = currentBanner?.imageUrl || "";
 
   return (
@@ -39,10 +46,10 @@ export function HomeBenefitSection() {
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-card border border-border rounded-lg p-6 md:p-8 shadow-sm">
-        {/* 왼쪽 01·02·03 항목 목록 */}
+        {/* 항목 목록 */}
         <div className="flex flex-col justify-center gap-3">
-          {items.map((item, idx) => {
-            const isActive = idx === activeIndex;
+          {visibleItems.map((item, idx) => {
+            const isActive = idx === (visibleItems[activeIndex] ? activeIndex : 0);
             return (
               <div
                 key={idx}
@@ -70,7 +77,7 @@ export function HomeBenefitSection() {
           })}
         </div>
 
-        {/* 오른쪽 그림·설명 칸 */}
+        {/* 배너 이미지 및 설명 */}
         <div className="flex flex-col justify-center items-center rounded-lg border border-border/60 bg-muted/20 p-6 text-center overflow-hidden min-h-[220px]">
           {currentImg ? (
             <div className="w-full h-44 md:h-52 rounded-md overflow-hidden mb-4 border border-border/40">

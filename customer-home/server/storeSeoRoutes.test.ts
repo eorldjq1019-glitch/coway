@@ -6,6 +6,8 @@ import { registerStoreSeoRoutes, setTemplateOverrideForTest } from "./_core/stor
 import * as seoDataMod from "./seo/storeSeoData.js";
 import * as monitoringMod from "./_core/monitoring.js";
 import * as sitemapMod from "./seo/storeSitemap.js";
+import * as dbMod from "./db.js";
+import * as routesMod from "./_core/storeSeoRoutes.js";
 
 const VALID_TEMPLATE = `<!DOCTYPE html><html><head><title>기존</title></head><body><!--store-root:start--><h1>셸</h1><!--store-root:end--></body></html>`;
 const NO_MARKER_TEMPLATE = `<!DOCTYPE html><html><head><title>마커없음</title></head><body>내용</body></html>`;
@@ -20,6 +22,8 @@ describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
     process.env.NODE_ENV = "production";
     vi.restoreAllMocks();
     setTemplateOverrideForTest(() => VALID_TEMPLATE);
+    vi.spyOn(dbMod, "listPublicSystemConfigs").mockResolvedValue([]);
+    vi.spyOn(routesMod, "fetchStaticIndex").mockResolvedValue(null);
 
     app = express();
     registerStoreSeoRoutes(app);

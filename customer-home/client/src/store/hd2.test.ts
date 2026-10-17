@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { cardThumb } from "./storeTypeOptions";
+import { getDefaultHomeBenefits } from "./sections/HomeBenefitSection";
 
 describe("HD2 tests", () => {
   const storeDir = path.resolve(__dirname);
@@ -47,15 +48,11 @@ describe("HD2 tests", () => {
     }
   });
 
-  it("HomeBenefitSection 소스에 부담 DOWN 렌더 없음", () => {
-    const benefitPath = path.resolve(storeDir, "sections/HomeBenefitSection.tsx");
-    const benefitCode = fs.readFileSync(benefitPath, "utf8");
-    const uncommented = benefitCode
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/\/\/[^\n]*/g, "");
-    expect(uncommented).not.toContain("STORE_TEXT.benefit1Title");
-    expect(uncommented).not.toContain("STORE_TEXT.benefit1Desc");
-    expect(uncommented).not.toContain("부담 DOWN");
+  it("기본값에서 01 혜택(부담 DOWN)이 꺼져 있음을 단언", () => {
+    const defaults = getDefaultHomeBenefits();
+    expect(defaults[0].enabled).toBe(false);
+    expect(defaults[1].enabled).toBe(true);
+    expect(defaults[2].enabled).toBe(true);
   });
 
   it("칩 클래스에 min-h-[44px] 와 aria-pressed", () => {
