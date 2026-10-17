@@ -2,12 +2,13 @@ import { firestore } from "../_core/firestore.js";
 import { PriceTable, Channel, TermMonths, CareType } from "../../shared/pricing.js";
 import { saveProductPriceHistory } from "./pricingHistory.js";
 import { checkOutdatedLeads } from "./quoteOutdated.js";
+import { invalidateCatalogCache } from "./catalogCache.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface ImportPreviewRow {
   rowNum: number; productId: string; channel: Channel; term: TermMonths; careType: CareType;
   monthlyFee: number; autoDebitIncluded: boolean; version?: number; isNew: boolean; oldFee?: number; error?: string;
-  widthMm?: number; heightMm?: number; depthMm?: number;
-  firstPurchase?: number; bundle?: number;
+  widthMm?: number; heightMm?: number; depthMm?: number; firstPurchase?: number; bundle?: number;
 }
 
 export interface ImportResult {
@@ -35,9 +36,7 @@ export async function exportPriceTablesCsv(): Promise<string> {
       const [channel, term, careType] = parts;
       const fp = (cell as any).firstPurchase ?? (cell as any).firstPurchaseDiscount ?? "";
       const bd = (cell as any).bundle ?? (cell as any).bundleDiscount ?? "";
-      rows.push(
-        `${doc.id},"${pName}",${channel},${term},${careType},${cell.monthlyFee},${(cell as any).autoDebitIncluded ?? false},${pt.version || 1},${dims.widthMm ?? ""},${dims.heightMm ?? ""},${dims.depthMm ?? ""},${fp},${bd}`
-      );
+      rows.push(`${doc.id},"${pName}",${channel},${term},${careType},${cell.monthlyFee},${(cell as any).autoDebitIncluded ?? false},${pt.version || 1},${dims.widthMm ?? ""},${dims.heightMm ?? ""},${dims.depthMm ?? ""},${fp},${bd}`);
     }
   }
 
@@ -149,10 +148,7 @@ export async function importPriceTablesCsv(
   const affectedProducts = Array.from(affectedSet);
 
   if (dryRun || invalidRows.length > 0) {
-    return {
-      success: invalidRows.length === 0, dryRun: true, totalRows: lines.length - 1,
-      validCount: parsedRows.length, invalidRows, newCellsCount, changedCellsCount, affectedProducts,
-    };
+    return { success: invalidRows.length === 0, dryRun: true, totalRows: lines.length - 1, validCount: parsedRows.length, invalidRows, newCellsCount, changedCellsCount, affectedProducts };
   }
 
   const byProduct = new Map<string, ImportPreviewRow[]>();
@@ -185,15 +181,17 @@ export async function importPriceTablesCsv(
         ...(rowWithDims.depthMm ? { depthMm: rowWithDims.depthMm } : {}),
       },
     } : {};
-    await firestore.collection("products").doc(prodId).set(
-      { priceTable: { ...oldPt, cells: newCells, version: newVer }, ...dimsUpdate },
-      { merge: true }
-    );
+    await firestore.collection("products").doc(prodId).set({ priceTable: { ...oldPt, cells: newCells, version: newVer }, ...dimsUpdate }, { merge: true });
+  }
+
+  if (byProduct.size > 0) {
+    try {
+      await invalidateCatalogCache();
+    } catch (err) {
+      captureServerError(err, { stage: "pricingBulk.invalidateCatalogCache" });
+    }
   }
 
   await checkOutdatedLeads();
-  return {
-    success: true, dryRun: false, totalRows: lines.length - 1, validCount: parsedRows.length,
-    invalidRows: [], newCellsCount, changedCellsCount, affectedProducts,
-  };
+  return { success: true, dryRun: false, totalRows: lines.length - 1, validCount: parsedRows.length, invalidRows: [], newCellsCount, changedCellsCount, affectedProducts };
 }

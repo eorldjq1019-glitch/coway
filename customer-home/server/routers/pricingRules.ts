@@ -13,6 +13,7 @@ import { savePricingRulesHistory } from "../db/pricingHistory.js";
 import { captureServerError } from "../_core/monitoring.js";
 
 import { exportPriceTablesCsv, importPriceTablesCsv } from "../db/pricingBulk.js";
+import { expireDuePromotions } from "../db/pricingPromotions.js";
 import { applyScheduledPricing } from "../db/pricingSchedule.js";
 import { getSpecialCodeStats } from "../db/specialCodeStats.js";
 import { assertPublicIpLimit } from "../publicIpLimit.js";
@@ -110,37 +111,7 @@ export const pricingRulesRouter = router({
     }),
 
   expirePromotions: presidentProcedure.mutation(async ({ ctx }) => {
-    const snap = await firestore.collection("products").get();
-    const now = new Date();
-    let expiredCount = 0;
-    const sevenDaysLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-    let notifiedCount = 0;
-
-    for (const doc of snap.docs) {
-      const data = doc.data() as any;
-      if (!data.promotions || !Array.isArray(data.promotions)) continue;
-      let changed = false;
-      const updatedPromos = data.promotions.map((p: any) => {
-        if (p.to && new Date(p.to) < now && p.status !== "expired") {
-          expiredCount++;
-          changed = true;
-          return { ...p, status: "expired" };
-        }
-        if (p.to && new Date(p.to) <= sevenDaysLater && p.status !== "expired") notifiedCount++;
-        return p;
-      });
-      if (changed) await doc.ref.set({ promotions: updatedPromos }, { merge: true });
-    }
-
-    if (expiredCount > 0) {
-      await firestore.collection("auditLogs").add({
-        action: "promotions.auto_expire",
-        actor: ctx.user.openId,
-        detail: `기한 만료 프로모션 ${expiredCount}건 자동 만료`,
-        timestamp: new Date(),
-      });
-    }
-    return { expiredCount, notifiedCount };
+    return expireDuePromotions(new Date(), ctx.user.openId);
   }),
 
   exportPriceTables: presidentProcedure.query(async () => {

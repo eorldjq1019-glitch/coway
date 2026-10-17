@@ -1,5 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
+vi.mock("./db/catalogCache.js", () => ({
+  invalidateCatalogCache: vi.fn().mockResolvedValue(undefined),
+}));
+
 // Mock firestore
 const mockDocSet = vi.fn().mockResolvedValue(undefined);
 const mockDocDelete = vi.fn().mockResolvedValue(undefined);

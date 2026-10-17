@@ -1,6 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { splitCsvLine, importPriceTablesCsv } from "./db/pricingBulk.js";
 
+vi.mock("./db/catalogCache.js", () => ({
+  invalidateCatalogCache: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("./_core/firestore.js", () => {
   return {
     firestore: {

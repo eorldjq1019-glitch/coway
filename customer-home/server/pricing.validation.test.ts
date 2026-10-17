@@ -3,6 +3,10 @@ import { PriceTableCellKrwSchema, PriceTableKrwSchema } from "./db/productPricin
 import { splitCsvLine, importPriceTablesCsv } from "./db/pricingBulk.js";
 import { productUpsertInput } from "./routers/products.js";
 
+vi.mock("./db/catalogCache.js", () => ({
+  invalidateCatalogCache: vi.fn().mockResolvedValue(undefined),
+}));
+
 const mockProducts = [
   {
     id: "p1",
