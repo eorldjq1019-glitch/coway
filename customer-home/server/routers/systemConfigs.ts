@@ -15,9 +15,7 @@ export function maskSecretString(str: string | undefined | null): string {
   return `${trimmed.slice(0, 4)}••••${trimmed.slice(-4)}`;
 }
 
-export const NON_SECRET_FIELDS = new Set([
-  "senderPhone", "kakaoPfId", "optOutNumber", "endpoint", "region", "model", "baseUrl", "provider", "userId", "testMode",
-]);
+export const NON_SECRET_FIELDS = new Set(["senderPhone", "kakaoPfId", "optOutNumber", "endpoint", "region", "model", "baseUrl", "provider", "userId", "testMode"]);
 
 export function sanitizeSecretRecord(record: Record<string, unknown>): Record<string, unknown> {
   const sanitized: Record<string, unknown> = { masked: true };
@@ -60,18 +58,10 @@ export const systemConfigsRouter = router({
       },
     };
   }),
-  public: publicProcedure.query(async () => {
-    return listPublicSystemConfigs();
-  }),
-  listAgentSafe: firebaseAgentProcedure.query(async () => {
-    return listAgentSafeSystemConfigs();
-  }),
-  intakeSchema: publicProcedure.query(async () => {
-    return getIntakeSchema();
-  }),
-  portalIntakeSchema: publicProcedure.query(async () => {
-    return getEffectiveIntakeSchema();
-  }),
+  public: publicProcedure.query(async () => listPublicSystemConfigs()),
+  listAgentSafe: firebaseAgentProcedure.query(async () => listAgentSafeSystemConfigs()),
+  intakeSchema: publicProcedure.query(async () => getIntakeSchema()),
+  portalIntakeSchema: publicProcedure.query(async () => getEffectiveIntakeSchema()),
   saveIntakeSchema: presidentProcedure
     .input(
       z.object({
@@ -123,14 +113,26 @@ export const systemConfigsRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       const role = ctx.user?.role;
+      let finalValueJson = input.valueJson;
+
       if (input.key === HOME_BENEFITS_KEY) {
-        if (!homeBenefitsSchema.safeParse(input.valueJson).success) {
+        if (input.isSecret === 1) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "공개 설정은 비밀로 저장할 수 없습니다" });
+        }
+        const parsed = homeBenefitsSchema.safeParse(input.valueJson);
+        if (!parsed.success) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid home_benefits" });
         }
+        finalValueJson = parsed.data;
       } else if (input.key === SITE_VERIFICATION_KEY) {
-        if (!siteVerificationSchema.safeParse(input.valueJson).success) {
+        if (input.isSecret === 1) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "공개 설정은 비밀로 저장할 수 없습니다" });
+        }
+        const parsed = siteVerificationSchema.safeParse(input.valueJson);
+        if (!parsed.success) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid site_verification" });
         }
+        finalValueJson = parsed.data;
       }
       const isPublicOverride = input.key === HOME_BENEFITS_KEY || input.key === SITE_VERIFICATION_KEY;
       const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
@@ -144,8 +146,6 @@ export const systemConfigsRouter = router({
           message: "[보안 차단] API 키 및 비밀 설정은 개발자 기능 제어 센터에서만 수정할 수 있습니다.",
         });
       }
-
-      let finalValueJson = input.valueJson;
 
       if (isSecretConfig) {
         const existing = await getSystemConfig(input.key);

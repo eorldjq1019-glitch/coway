@@ -7,11 +7,11 @@ export const homeBenefitItemSchema = z.object({
   title: z.string().min(1).max(20),
   desc: z.string().min(1).max(60),
   enabled: z.boolean(),
-});
+}).strict();
 
 export const homeBenefitsSchema = z.object({
   items: z.array(homeBenefitItemSchema).length(3),
-});
+}).strict();
 
 export type HomeBenefitItem = z.infer<typeof homeBenefitItemSchema>;
 export type HomeBenefitsConfig = z.infer<typeof homeBenefitsSchema>;
@@ -28,7 +28,7 @@ export const NAVER_VERIFICATION_FILE_REGEX = /^naver[0-9a-f]{8,64}\.html$/;
 export const siteVerificationSchema = z.object({
   google: z.string().regex(GOOGLE_VERIFICATION_FILE_REGEX).optional(),
   naver: z.string().regex(NAVER_VERIFICATION_FILE_REGEX).optional(),
-});
+}).strict();
 
 export type SiteVerificationConfig = z.infer<typeof siteVerificationSchema>;
 
