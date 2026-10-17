@@ -21,21 +21,24 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
   },
   "/system": {
     route: "/system",
-    summary: "상담 처리 기준·자동 배정, 주민번호 보관 기간, 접수 양식, 상담 문안을 정하는 곳입니다.",
+    summary: "상담 처리 기준·자동 배정, 주민번호 보관 기간, 접수 양식, 상담 문안, 홈 혜택 문구·검색엔진 소유 확인을 정하는 곳입니다.",
     tasks: [
       { text: "긴급 경보 시간, 일반 처리 한도, 자동 배정 켬/끔 및 출근자 전용 배정을 설정합니다.", minRole: "president" },
       { text: "주민등록번호 보관 기간(30~90일)을 지정하여 만료 시 야간 배치로 자동 삭제합니다.", minRole: "president" },
       { text: "오류 및 방문자 규모 알림 기준을 설정하여 초과 시 알림을 수신합니다.", minRole: "president" },
       { text: "고객 접수 양식 필드를 편집하고 세일즈 상담 도우미 문안을 개정합니다.", minRole: "president" },
       { text: "정적 셸 스냅샷 갱신으로 검색엔진 최적화용 사전 렌더링 자료를 내보냅니다.", minRole: "president" },
+      { text: "홈 '코웨이 공식 판매처 혜택' 3칸의 제목·설명을 고치고 칸별로 홈 노출을 켜고 끕니다.", minRole: "president" },
+      { text: "구글 서치콘솔·네이버 서치어드바이저의 'HTML 파일' 확인 방식에서 받은 파일 이름을 저장해 사이트 소유를 확인합니다.", minRole: "president" },
     ],
     cautions: [
       { text: "양식과 문안은 저장 즉시 반영되며 삭제된 주민번호는 복구할 수 없습니다.", minRole: "president" },
       { text: "배정 시작/마감 시각은 보관용 값이며 실제 배정은 출근 기록을 기준으로 판정합니다.", minRole: "president" },
+      { text: "사실과 다른 혜택은 켜지 마세요(표시광고법). 저장 후 홈 반영까지 몇 분 걸릴 수 있습니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminSystem.tsx"],
-    sourceHash: "be3986a1eafb",
-    reviewedAt: "2026-10-14",
+    sourceHash: "f5b6e553945d",
+    reviewedAt: "2026-10-17",
   },
   "/branches": {
     route: "/branches",
@@ -120,7 +123,7 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 고객 번호 열람 이력은 번호 마스킹 해제 동작으로 확인합니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminAuditLogs.tsx"],
-    sourceHash: "5d0a60e262c0",
-    reviewedAt: "2026-10-14",
+    sourceHash: "24233dfab50f",
+    reviewedAt: "2026-10-17",
   },
 };
