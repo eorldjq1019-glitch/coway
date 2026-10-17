@@ -36,6 +36,12 @@ export async function upsertProductCatalogItem(
   rentalPlans?: Record<string, number>,
   positions?: { desktop?: { left: number; top: number }; tablet?: { left: number; top: number }; mobile?: { left: number; top: number } }
 ): Promise<{ version: number }> {
+  if (rentalPlans) {
+    const terms = Object.keys(rentalPlans);
+    if (terms.length > 12 || terms.some((t) => !/^\d{1,2}년$/.test(t))) {
+      throw new Error("INVALID_RENTAL_PLAN_TERM");
+    }
+  }
   const productId = productData.id;
   const now = new Date();
   const { expectedVersion, ...restData } = productData;

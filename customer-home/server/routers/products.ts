@@ -35,7 +35,7 @@ export const productUpsertInput = z.object({
   specs: z.tuple([z.string(), z.string()]),
   description: z.string().max(2000).optional(),
   monthlyFee: z.number().int().min(0).max(99_999_999),
-  rentalPlans: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  rentalPlans: z.record(z.string().regex(/^\d{1,2}년$/), z.number().int().nonnegative()).refine((r) => Object.keys(r).length <= 12, "요금표는 12개까지").optional(),
   placementLabel: z.string().max(160).optional(),
   size: z.string().max(128).default("clamp(130px, 17vw, 260px)"),
   // 누끼 여백 편차 보정용 제품별 배율. 위치는 장면 앵커가 담당한다.

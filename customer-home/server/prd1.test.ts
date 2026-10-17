@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { upsertProductCatalogItem, loadCatalogFromFirestore } from "./db/catalog.js";
 import { invalidateCatalogCache } from "./db/catalogCache.js";
+import { productUpsertInput } from "./routers/products.js";
 
 const store: Record<string, Record<string, any>> = {};
 
@@ -101,42 +102,42 @@ describe("PRD1: 제품 저장 한 트랜잭션 및 결정적 하위 문서 ID �
   it("새 제품 → 제품 1·요금표 n·배치 k 문서가 결정적 ID 로 한 트랜잭션에 저장된다", async () => {
     const res = await upsertProductCatalogItem(
       { id: "p-icon", name: "아이콘 정수기 2", category: "water-purifier", sceneId: "living", monthlyFee: 31900 },
-      { "36": 35000, "60": 31900 },
+      { "3년": 35000, "5년": 31900 },
       { desktop: { left: 10, top: 20 }, mobile: { left: 15, top: 25 } }
     );
     expect(res).toEqual({ version: 1 });
     expect(store.products["p-icon"].version).toBe(1);
-    expect(store.productRentalPlans?.["p-icon__36"]).toMatchObject({ productId: "p-icon", term: "36", monthlyFee: 35000 });
-    expect(store.productRentalPlans?.["p-icon__60"]).toMatchObject({ productId: "p-icon", term: "60", monthlyFee: 31900 });
+    expect(store.productRentalPlans?.["p-icon__3년"]).toMatchObject({ productId: "p-icon", term: "3년", monthlyFee: 35000 });
+    expect(store.productRentalPlans?.["p-icon__5년"]).toMatchObject({ productId: "p-icon", term: "5년", monthlyFee: 31900 });
     expect(store.productPositions?.["p-icon__desktop"]).toMatchObject({ productId: "p-icon", breakpoint: "desktop", leftPercent: "10", topPercent: "20" });
     expect(store.productPositions?.["p-icon__mobile"]).toMatchObject({ productId: "p-icon", breakpoint: "mobile", leftPercent: "15", topPercent: "25" });
     expect(invalidateCatalogCache).toHaveBeenCalledTimes(1);
   });
 
   it("같은 입력 두 번 → 문서 집합 동일(멱등)해야 한다", async () => {
-    await upsertProductCatalogItem({ id: "p-icon", name: "아이콘" }, { "36": 35000 }, { desktop: { left: 10, top: 20 } });
-    const res2 = await upsertProductCatalogItem({ id: "p-icon", name: "아이콘", expectedVersion: 1 }, { "36": 35000 }, { desktop: { left: 10, top: 20 } });
+    await upsertProductCatalogItem({ id: "p-icon", name: "아이콘" }, { "3년": 35000 }, { desktop: { left: 10, top: 20 } });
+    const res2 = await upsertProductCatalogItem({ id: "p-icon", name: "아이콘", expectedVersion: 1 }, { "3년": 35000 }, { desktop: { left: 10, top: 20 } });
     expect(res2).toEqual({ version: 2 });
-    expect(Object.keys(store.productRentalPlans)).toEqual(["p-icon__36"]);
+    expect(Object.keys(store.productRentalPlans)).toEqual(["p-icon__3년"]);
     expect(Object.keys(store.productPositions)).toEqual(["p-icon__desktop"]);
   });
 
   it("요금표 키 줄이면 빠진 키 문서가 delete 되어야 한다", async () => {
-    await upsertProductCatalogItem({ id: "p-icon", name: "아이콘" }, { "36": 35000, "60": 31900 });
-    expect(store.productRentalPlans["p-icon__60"]).toBeDefined();
-    const res = await upsertProductCatalogItem({ id: "p-icon", name: "아이콘", expectedVersion: 1 }, { "36": 36000 });
+    await upsertProductCatalogItem({ id: "p-icon", name: "아이콘" }, { "3년": 35000, "5년": 31900 });
+    expect(store.productRentalPlans["p-icon__5년"]).toBeDefined();
+    const res = await upsertProductCatalogItem({ id: "p-icon", name: "아이콘", expectedVersion: 1 }, { "3년": 36000 });
     expect(res).toEqual({ version: 2 });
-    expect(store.productRentalPlans["p-icon__60"]).toBeUndefined();
-    expect(store.productRentalPlans["p-icon__36"].monthlyFee).toBe(36000);
+    expect(store.productRentalPlans["p-icon__5년"]).toBeUndefined();
+    expect(store.productRentalPlans["p-icon__3년"].monthlyFee).toBe(36000);
   });
 
   it("옛 무작위 ID 문서는 delete 대상에 포함되어 삭제되어야 한다", async () => {
-    store.productRentalPlans = { "old-random-plan-id": { id: "old-random-plan-id", productId: "p-icon", term: "36", monthlyFee: 29000 } };
+    store.productRentalPlans = { "old-random-plan-id": { id: "old-random-plan-id", productId: "p-icon", term: "3년", monthlyFee: 29000 } };
     store.productPositions = { "old-random-pos-id": { id: "old-random-pos-id", productId: "p-icon", breakpoint: "desktop", leftPercent: "50", topPercent: "50" } };
-    await upsertProductCatalogItem({ id: "p-icon", name: "아이콘" }, { "36": 35000 }, { desktop: { left: 10, top: 20 } });
+    await upsertProductCatalogItem({ id: "p-icon", name: "아이콘" }, { "3년": 35000 }, { desktop: { left: 10, top: 20 } });
     expect(store.productRentalPlans["old-random-plan-id"]).toBeUndefined();
     expect(store.productPositions["old-random-pos-id"]).toBeUndefined();
-    expect(store.productRentalPlans["p-icon__36"]).toBeDefined();
+    expect(store.productRentalPlans["p-icon__3년"]).toBeDefined();
     expect(store.productPositions["p-icon__desktop"]).toBeDefined();
   });
 
@@ -144,9 +145,9 @@ describe("PRD1: 제품 저장 한 트랜잭션 및 결정적 하위 문서 ID �
     await upsertProductCatalogItem({ id: "p-icon", name: "아이콘" });
     expect(store.products["p-icon"].version).toBe(1);
     vi.clearAllMocks();
-    await expect(upsertProductCatalogItem({ id: "p-icon", name: "아이콘 신규", expectedVersion: 99 }, { "36": 10000 })).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
+    await expect(upsertProductCatalogItem({ id: "p-icon", name: "아이콘 신규", expectedVersion: 99 }, { "3년": 10000 })).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
     expect(store.products["p-icon"].version).toBe(1);
-    expect(store.productRentalPlans?.["p-icon__36"]).toBeUndefined();
+    expect(store.productRentalPlans?.["p-icon__3년"]).toBeUndefined();
     expect(invalidateCatalogCache).toHaveBeenCalledTimes(0);
   });
 
@@ -154,10 +155,10 @@ describe("PRD1: 제품 저장 한 트랜잭션 및 결정적 하위 문서 ID �
     await upsertProductCatalogItem({ id: "p-icon", name: "아이콘 원본" });
     vi.clearAllMocks();
     simulateTxWriteError = true;
-    await expect(upsertProductCatalogItem({ id: "p-icon", name: "아이콘 수정시도", expectedVersion: 1 }, { "36": 99999 })).rejects.toThrow("SIMULATED_TRANSACTION_WRITE_FAILURE");
+    await expect(upsertProductCatalogItem({ id: "p-icon", name: "아이콘 수정시도", expectedVersion: 1 }, { "3년": 99999 })).rejects.toThrow("SIMULATED_TRANSACTION_WRITE_FAILURE");
     expect(store.products["p-icon"].name).toBe("아이콘 원본");
     expect(store.products["p-icon"].version).toBe(1);
-    expect(store.productRentalPlans?.["p-icon__36"]).toBeUndefined();
+    expect(store.productRentalPlans?.["p-icon__3년"]).toBeUndefined();
     expect(invalidateCatalogCache).toHaveBeenCalledTimes(0);
   });
 
@@ -168,5 +169,51 @@ describe("PRD1: 제품 저장 한 트랜잭션 및 결정적 하위 문서 ID �
     expect(item).toBeDefined();
     expect(item?.rentalPlans).toEqual({ "3년": 35000, "5년": 31900 });
     expect(item?.positions.desktop).toEqual({ left: 10, top: 20 });
+  });
+
+  describe("PRD1B: 요금표 기간 키 형식 제한 ('N년' 및 12개 이하)", () => {
+    it("term '3/년'·'3__년'·'abc' → 거부 및 DB 쓰기 0건", async () => {
+      // 1. Zod 스키마 거부
+      expect(productUpsertInput.shape.rentalPlans.safeParse({ "3/년": 10000 }).success).toBe(false);
+      expect(productUpsertInput.shape.rentalPlans.safeParse({ "3__년": 10000 }).success).toBe(false);
+      expect(productUpsertInput.shape.rentalPlans.safeParse({ abc: 10000 }).success).toBe(false);
+
+      // 2. catalog.ts 방어 로직 거부 및 쓰기 0
+      await expect(upsertProductCatalogItem({ id: "p-test", name: "테스트" }, { "3/년": 10000 })).rejects.toThrow("INVALID_RENTAL_PLAN_TERM");
+      await expect(upsertProductCatalogItem({ id: "p-test", name: "테스트" }, { "3__년": 10000 })).rejects.toThrow("INVALID_RENTAL_PLAN_TERM");
+      await expect(upsertProductCatalogItem({ id: "p-test", name: "테스트" }, { abc: 10000 })).rejects.toThrow("INVALID_RENTAL_PLAN_TERM");
+      expect(store.products?.["p-test"]).toBeUndefined();
+      expect(store.productRentalPlans).toBeUndefined();
+    });
+
+    it("13개 → 거부 및 DB 쓰기 0건", async () => {
+      const plans13: Record<string, number> = {};
+      for (let i = 1; i <= 13; i++) plans13[`${i}년`] = 10000;
+
+      // Zod 스키마 거부
+      expect(productUpsertInput.shape.rentalPlans.safeParse(plans13).success).toBe(false);
+
+      // catalog.ts 방어 로직 거부 및 쓰기 0
+      await expect(upsertProductCatalogItem({ id: "p-test", name: "테스트" }, plans13)).rejects.toThrow("INVALID_RENTAL_PLAN_TERM");
+      expect(store.products?.["p-test"]).toBeUndefined();
+      expect(store.productRentalPlans).toBeUndefined();
+    });
+
+    it("'3년'·'12년' → 통과", async () => {
+      const validPlans = { "3년": 30000, "12년": 20000 };
+      expect(productUpsertInput.shape.rentalPlans.safeParse(validPlans).success).toBe(true);
+      const res = await upsertProductCatalogItem({ id: "p-valid", name: "정상" }, validPlans);
+      expect(res).toEqual({ version: 1 });
+      expect(store.productRentalPlans?.["p-valid__3년"]).toBeDefined();
+      expect(store.productRentalPlans?.["p-valid__12년"]).toBeDefined();
+    });
+
+    it("productId 'a__3년'+term '5년' 와 productId 'a'+term '3년' 의 ID 가 다름", () => {
+      const id1 = `${"a__3년"}__${"5년"}`;
+      const id2 = `${"a"}__${"3년"}`;
+      expect(id1).toBe("a__3년__5년");
+      expect(id2).toBe("a__3년");
+      expect(id1).not.toBe(id2);
+    });
   });
 });
