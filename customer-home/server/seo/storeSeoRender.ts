@@ -20,7 +20,7 @@ function formatJsonLd(obj: any): string {
 export function renderStorePage(
   template: string,
   data: StoreSeoPageData,
-  options: { siteUrl: string; siteVerificationHtml?: string }
+  options: { siteUrl: string }
 ): string | null {
   if (!template.includes(START_MARKER) || !template.includes(END_MARKER)) {
     return null;
@@ -72,7 +72,6 @@ export function renderStorePage(
     `<meta name="twitter:description" content="${escapeHtml(description)}">`,
     ...(data.ogImage ? [`<meta name="twitter:image" content="${escapeHtml(data.ogImage)}">`] : []),
   ];
-  if (options.siteVerificationHtml) metaTags.push(options.siteVerificationHtml);
   html = html.replace("</head>", `  ${metaTags.join("\n  ")}\n</head>`);
 
   // 5. Remove existing JSON-LD scripts (preserve Organization)

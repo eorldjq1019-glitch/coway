@@ -184,6 +184,14 @@
       "destination": "/promo/index.html"
     },
     {
+      "source": "/(google[0-9a-f]+\\.html)",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/(naver[0-9a-f]+\\.html)",
+      "destination": "/api/index.ts"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

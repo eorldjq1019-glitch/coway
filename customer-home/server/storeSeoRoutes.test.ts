@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import express from "express";
 import http from "http";
 import type { AddressInfo } from "net";
-import { registerStoreSeoRoutes, setTemplateOverrideForTest } from "./_core/storeSeoRoutes.js";
+import { registerStoreSeoRoutes, setTemplateOverrideForTest, setFetchStaticIndexOverrideForTest } from "./_core/storeSeoRoutes.js";
 import * as seoDataMod from "./seo/storeSeoData.js";
 import * as monitoringMod from "./_core/monitoring.js";
 import * as sitemapMod from "./seo/storeSitemap.js";
@@ -22,6 +22,7 @@ describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
     process.env.NODE_ENV = "production";
     vi.restoreAllMocks();
     setTemplateOverrideForTest(() => VALID_TEMPLATE);
+    setFetchStaticIndexOverrideForTest(async () => null);
     vi.spyOn(dbMod, "listPublicSystemConfigs").mockResolvedValue([]);
     vi.spyOn(routesMod, "fetchStaticIndex").mockResolvedValue(null);
 
@@ -40,6 +41,7 @@ describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
   afterEach(async () => {
     process.env.NODE_ENV = originalEnv;
     setTemplateOverrideForTest(null);
+    setFetchStaticIndexOverrideForTest(null);
     if (server) {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }

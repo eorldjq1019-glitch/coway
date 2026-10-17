@@ -134,6 +134,8 @@ export const systemConfigsRouter = router({
       }
       const isPublicOverride = input.key === HOME_BENEFITS_KEY || input.key === SITE_VERIFICATION_KEY;
       const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
+      // API 키·연동 비밀은 개발자 센터에서만 다룬다(사장님 결정 2026-09-08).
+      // 화면은 super_admin 전용인데 서버가 대표까지 통과시키면 API 직접 호출로 우회된다.
       const isSecretConfig = isPublicOverride ? false : isServerSecretKey(input.key, input.isSecret);
 
       if (isSecretConfig && !isDeveloper) {

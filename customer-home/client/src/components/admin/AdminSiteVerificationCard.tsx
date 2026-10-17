@@ -3,7 +3,12 @@ import { Search, Check, Loader2, Info } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { SITE_VERIFICATION_KEY, extractVerificationCode, VERIFICATION_CODE_REGEX } from "@shared/homeBenefits";
+import {
+  SITE_VERIFICATION_KEY,
+  extractVerificationFileName,
+  GOOGLE_VERIFICATION_FILE_REGEX,
+  NAVER_VERIFICATION_FILE_REGEX,
+} from "@shared/homeBenefits";
 
 export function AdminSiteVerificationCard({ isPresident = true }: { isPresident?: boolean }) {
   const { t } = useI18n();
@@ -13,6 +18,8 @@ export function AdminSiteVerificationCard({ isPresident = true }: { isPresident?
 
   const [google, setGoogle] = useState("");
   const [naver, setNaver] = useState("");
+  const [savedGoogle, setSavedGoogle] = useState("");
+  const [savedNaver, setSavedNaver] = useState("");
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {
@@ -20,18 +27,22 @@ export function AdminSiteVerificationCard({ isPresident = true }: { isPresident?
     const found = configsQuery.data.find((c: any) => c.key === SITE_VERIFICATION_KEY);
     if (found?.valueJson && typeof found.valueJson === "object") {
       const v = found.valueJson as Record<string, unknown>;
-      if (typeof v.google === "string") setGoogle(v.google);
-      if (typeof v.naver === "string") setNaver(v.naver);
+      const g = typeof v.google === "string" ? v.google : "";
+      const n = typeof v.naver === "string" ? v.naver : "";
+      setGoogle(g);
+      setNaver(n);
+      setSavedGoogle(g);
+      setSavedNaver(n);
     }
   }, [configsQuery.data]);
 
   const handleGoogleBlur = () => {
-    const extracted = extractVerificationCode(google);
+    const extracted = extractVerificationFileName(google);
     if (extracted !== google) setGoogle(extracted);
   };
 
   const handleNaverBlur = () => {
-    const extracted = extractVerificationCode(naver);
+    const extracted = extractVerificationFileName(naver);
     if (extracted !== naver) setNaver(extracted);
   };
 
@@ -39,26 +50,32 @@ export function AdminSiteVerificationCard({ isPresident = true }: { isPresident?
     e.preventDefault();
     if (!isPresident || saveMut.isPending) return;
 
-    const cleanGoogle = extractVerificationCode(google);
-    const cleanNaver = extractVerificationCode(naver);
+    const cleanGoogle = extractVerificationFileName(google);
+    const cleanNaver = extractVerificationFileName(naver);
 
-    if (cleanGoogle && !VERIFICATION_CODE_REGEX.test(cleanGoogle)) {
+    if (cleanGoogle && !GOOGLE_VERIFICATION_FILE_REGEX.test(cleanGoogle)) {
       toast.error(t("admin.siteVerification.invalidCode"));
       return;
     }
-    if (cleanNaver && !VERIFICATION_CODE_REGEX.test(cleanNaver)) {
+    if (cleanNaver && !NAVER_VERIFICATION_FILE_REGEX.test(cleanNaver)) {
       toast.error(t("admin.siteVerification.invalidCode"));
       return;
     }
+
+    const payload: { google?: string; naver?: string } = {};
+    if (cleanGoogle) payload.google = cleanGoogle;
+    if (cleanNaver) payload.naver = cleanNaver;
 
     try {
       await saveMut.mutateAsync({
         key: SITE_VERIFICATION_KEY,
-        valueJson: { google: cleanGoogle, naver: cleanNaver },
+        valueJson: payload,
         isSecret: 0,
       });
       setGoogle(cleanGoogle);
       setNaver(cleanNaver);
+      setSavedGoogle(cleanGoogle);
+      setSavedNaver(cleanNaver);
       utils.systemConfigs.invalidate();
       if ((utils.systemConfigs as any).public?.invalidate) {
         (utils.systemConfigs as any).public.invalidate();
@@ -98,7 +115,8 @@ export function AdminSiteVerificationCard({ isPresident = true }: { isPresident?
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("admin.siteVerification.googleLabel")}</label>
+          <label className="mb-1 block text-xs font-semibold text-[var(--admin-text-main)]">{t("admin.siteVerification.googleLabel")}</label>
+          <p className="mb-1 text-[11px] text-[var(--admin-text-muted)]">{t("admin.siteVerification.googleGuide")}</p>
           <input
             type="text"
             value={google}
@@ -107,9 +125,23 @@ export function AdminSiteVerificationCard({ isPresident = true }: { isPresident?
             onBlur={handleGoogleBlur}
             className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_70%,transparent)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none font-mono"
           />
+          {savedGoogle && GOOGLE_VERIFICATION_FILE_REGEX.test(savedGoogle) && (
+            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[var(--admin-text-muted)]">
+              <span>{t("admin.siteVerification.verifyUrlLabel")}:</span>
+              <a
+                href={`https://coway.cowaygoodlife.kr/${savedGoogle}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline text-[var(--admin-accent-text)] hover:opacity-80"
+              >
+                {`https://coway.cowaygoodlife.kr/${savedGoogle}`}
+              </a>
+            </div>
+          )}
         </div>
         <div>
-          <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("admin.siteVerification.naverLabel")}</label>
+          <label className="mb-1 block text-xs font-semibold text-[var(--admin-text-main)]">{t("admin.siteVerification.naverLabel")}</label>
+          <p className="mb-1 text-[11px] text-[var(--admin-text-muted)]">{t("admin.siteVerification.naverGuide")}</p>
           <input
             type="text"
             value={naver}
@@ -118,6 +150,19 @@ export function AdminSiteVerificationCard({ isPresident = true }: { isPresident?
             onBlur={handleNaverBlur}
             className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_70%,transparent)] p-2 text-xs text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none font-mono"
           />
+          {savedNaver && NAVER_VERIFICATION_FILE_REGEX.test(savedNaver) && (
+            <div className="mt-1.5 flex items-center gap-1 text-[11px] text-[var(--admin-text-muted)]">
+              <span>{t("admin.siteVerification.verifyUrlLabel")}:</span>
+              <a
+                href={`https://coway.cowaygoodlife.kr/${savedNaver}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline text-[var(--admin-accent-text)] hover:opacity-80"
+              >
+                {`https://coway.cowaygoodlife.kr/${savedNaver}`}
+              </a>
+            </div>
+          )}
         </div>
       </div>
     </form>

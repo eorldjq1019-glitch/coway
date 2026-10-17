@@ -10,6 +10,7 @@ import { registerCronRoutes } from "./cronRoutes.js";
 import { registerCronBackupRoutes } from "./cronBackupRoutes.js";
 import { registerCronPublicRoutes } from "./cronPublicRoutes.js";
 import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
+import { registerSiteVerificationRoutes } from "./siteVerificationRoutes.js";
 import { registerStoreSeoRoutes } from "./storeSeoRoutes.js";
 import { registerClientErrorRoute } from "./clientErrorRoute.js";
 import { captureServerError } from "./monitoring.js";
@@ -139,6 +140,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   registerCronBackupRoutes(app);
   registerCronPublicRoutes(app);
   registerAgentIntakeRoutes(app);
+  registerSiteVerificationRoutes(app);
   registerStoreSeoRoutes(app);
   app.post("/api/track", handleTrackRequest);
 

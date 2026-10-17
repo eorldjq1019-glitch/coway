@@ -22,31 +22,22 @@ export function parseHomeBenefits(valueJson: unknown): HomeBenefitItem[] | null 
   return result.data.items;
 }
 
-export const VERIFICATION_CODE_REGEX = /^[A-Za-z0-9_-]{10,100}$/;
-
-export const siteVerificationCodeSchema = z
-  .string()
-  .trim()
-  .refine((val) => val === "" || VERIFICATION_CODE_REGEX.test(val), {
-    message: "10~100자의 영문, 숫자, _, - 만 허용됩니다.",
-  })
-  .optional();
+export const GOOGLE_VERIFICATION_FILE_REGEX = /^google[0-9a-f]{8,64}\.html$/;
+export const NAVER_VERIFICATION_FILE_REGEX = /^naver[0-9a-f]{8,64}\.html$/;
 
 export const siteVerificationSchema = z.object({
-  google: siteVerificationCodeSchema,
-  naver: siteVerificationCodeSchema,
+  google: z.string().regex(GOOGLE_VERIFICATION_FILE_REGEX).optional(),
+  naver: z.string().regex(NAVER_VERIFICATION_FILE_REGEX).optional(),
 });
 
 export type SiteVerificationConfig = z.infer<typeof siteVerificationSchema>;
 
-export function extractVerificationCode(input: string): string {
+export function extractVerificationFileName(input: string): string {
   if (!input || typeof input !== "string") return "";
   const trimmed = input.trim();
-  const match = trimmed.match(/content=["']([^"']+)["']/i);
-  if (match && match[1]) {
-    return match[1].trim();
-  }
-  return trimmed;
+  const withoutQuery = trimmed.replace(/[?#].*$/, "");
+  const parts = withoutQuery.split(/[/\\]/).filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : "";
 }
 
 export const DEFAULT_HOME_BENEFITS: HomeBenefitsConfig = {

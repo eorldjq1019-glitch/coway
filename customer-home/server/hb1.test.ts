@@ -1,16 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   parseHomeBenefits,
-  extractVerificationCode,
   DEFAULT_HOME_BENEFITS,
   HOME_BENEFITS_KEY,
   SITE_VERIFICATION_KEY,
 } from "../shared/homeBenefits.js";
-import { siteVerificationMetaTags } from "./seo/siteVerification.js";
-import { renderStorePage } from "./seo/storeSeoRender.js";
 import { systemConfigsRouter } from "./routers/systemConfigs.js";
 import * as dbMod from "./db.js";
-import type { StoreSeoPageData } from "./seo/storeSeoData.js";
 
 describe("HB1 — 홈 혜택 및 검색엔진 소유 확인 검증", () => {
   beforeEach(() => {
@@ -99,68 +95,6 @@ describe("HB1 — 홈 혜택 및 검색엔진 소유 확인 검증", () => {
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
 
     expect(setConfigSpy).not.toHaveBeenCalled();
-  });
-
-  it("extractVerificationCode: 메타 태그 붙여 넣기에서 content 추출", () => {
-    expect(
-      extractVerificationCode('<meta name="google-site-verification" content="abcdef1234567890">')
-    ).toBe("abcdef1234567890");
-    expect(
-      extractVerificationCode("<meta content='xyz9876543210' name=\"naver-site-verification\" />")
-    ).toBe("xyz9876543210");
-    expect(extractVerificationCode("rawCode1234567890")).toBe("rawCode1234567890");
-    expect(extractVerificationCode("")).toBe("");
-  });
-
-  it("siteVerificationMetaTags: 정상 코드 출력 및 빈 값이면 빈 문자열", () => {
-    const tags = siteVerificationMetaTags({
-      google: "google_verification_code_123",
-      naver: "naver_verification_code_456",
-    });
-    expect(tags).toContain('<meta name="google-site-verification" content="google_verification_code_123">');
-    expect(tags).toContain('<meta name="naver-site-verification" content="naver_verification_code_456">');
-
-    expect(siteVerificationMetaTags({})).toBe("");
-    expect(siteVerificationMetaTags({ google: "", naver: "" })).toBe("");
-    expect(siteVerificationMetaTags(null)).toBe("");
-    expect(siteVerificationMetaTags({ google: "invalid<tag>" })).toBe("");
-  });
-
-  it("홈 렌더에 두 메타 포함, 제품 페이지 렌더엔 없음", () => {
-    const TEMPLATE = `<!DOCTYPE html><html><head><title>기존</title></head><body><!--store-root:start--><h1>셸</h1><!--store-root:end--></body></html>`;
-    const homeData: StoreSeoPageData = {
-      type: "home",
-      title: "홈",
-      description: "설명",
-      canonicalPath: "/",
-      categories: [],
-    };
-    const productData: StoreSeoPageData = {
-      type: "product",
-      title: "제품",
-      description: "설명",
-      canonicalPath: "/product/p1",
-      categories: [],
-      product: { id: "p1", name: "제품", lowestMonthlyFee: null, specsTable: [], terms: [], careTypes: [] },
-    };
-
-    const tagsHtml = siteVerificationMetaTags({
-      google: "google_verification_code_123",
-      naver: "naver_verification_code_456",
-    });
-
-    const homeRendered = renderStorePage(TEMPLATE, homeData, {
-      siteUrl: "https://coway.com",
-      siteVerificationHtml: tagsHtml,
-    });
-    expect(homeRendered).toContain('<meta name="google-site-verification" content="google_verification_code_123">');
-    expect(homeRendered).toContain('<meta name="naver-site-verification" content="naver_verification_code_456">');
-
-    const productRendered = renderStorePage(TEMPLATE, productData, {
-      siteUrl: "https://coway.com",
-    });
-    expect(productRendered).not.toContain("google-site-verification");
-    expect(productRendered).not.toContain("naver-site-verification");
   });
 
   it("기본값(설정 없음)일 때 혜택 칸 enabled = [false,true,true]", () => {
