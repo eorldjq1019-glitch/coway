@@ -129,6 +129,14 @@ vi.mock("../lib/trpc.js", () => ({
       settings: { useQuery: () => ({ data: null, isLoading: false, refetch: vi.fn() }) },
       saveCommission: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
+    intake: {
+      getSensitiveRetentionDays: {
+        useQuery: () => ({ data: { days: 60 }, isLoading: false }),
+      },
+      updateSensitiveRetentionDays: {
+        useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
+      },
+    },
   },
 }));
 

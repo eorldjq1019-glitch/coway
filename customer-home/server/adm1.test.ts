@@ -27,9 +27,9 @@ function collectSourceFiles(dir: string, out: string[] = []): string[] {
 }
 
 describe("ADM1 — 관리자 화면 훅 존재 확인 분기 정리 및 훅 순서 검사", () => {
-  it("client/src 의 모든 .ts/.tsx(.test. 제외) 소스에서 /trpc(\\.[A-Za-z]+)+\\?\\./ 매치 0건", () => {
+  it("client/src 의 모든 .ts/.tsx(.test. 제외) 소스에서 (trpc as any) 및 trpc optional chaining 매치 0건", () => {
     const files = collectSourceFiles(path.join(rootDir, "client/src"));
-    const regex = /trpc(\.[A-Za-z]+)+\?\./;
+    const regex = /\(trpc(\.[A-Za-z]+)*\s+as\s+any\)|trpc(\.[A-Za-z]+)+\?\./;
     const matches: string[] = [];
 
     for (const file of files) {
@@ -45,8 +45,16 @@ describe("ADM1 — 관리자 화면 훅 존재 확인 분기 정리 및 훅 순�
 
     expect(
       matches,
-      `trpc optional chaining matches found:\n${matches.join("\n")}`
+      `trpc optional chaining / (trpc as any) matches found:\n${matches.join("\n")}`
     ).toEqual([]);
+  });
+
+  it("정규식이 (trpc as any) 및 (trpc.x as any) 및 trpc.a?.b 옛 형태를 올바르게 매칭함", () => {
+    const regex = /\(trpc(\.[A-Za-z]+)*\s+as\s+any\)|trpc(\.[A-Za-z]+)+\?\./;
+    expect(regex.test("const x = (trpc as any).intake;")).toBe(true);
+    expect(regex.test("const y = (trpc.intake as any);")).toBe(true);
+    expect(regex.test("const z = trpc.intake?.getSensitiveRetentionDays;")).toBe(true);
+    expect(regex.test("const safe = trpc.intake.getSensitiveRetentionDays.useQuery();")).toBe(false);
   });
 
   it("AdminInbox.tsx 에 role: \"president\" 문자열 없음", () => {

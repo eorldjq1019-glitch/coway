@@ -10,10 +10,8 @@ export interface AdminRetentionCardProps {
 
 export function AdminRetentionCard({ isPresident }: AdminRetentionCardProps) {
   const { t } = useI18n();
-  const intakeTrpc = (trpc as any).intake;
-  // Hook rule: parent only mounts AdminRetentionCard when procedures exist. No fake no-op fallbacks!
-  const query = intakeTrpc.getSensitiveRetentionDays.useQuery();
-  const updateMut = intakeTrpc.updateSensitiveRetentionDays.useMutation();
+  const query = trpc.intake.getSensitiveRetentionDays.useQuery();
+  const updateMut = trpc.intake.updateSensitiveRetentionDays.useMutation();
   const [days, setDays] = useState<number>(60);
   const [saving, setSaving] = useState(false);
 

@@ -115,11 +115,6 @@ export function AdminSystem() {
   const isPresident = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
   const exportSnapshotMut = trpc.systemConfigs.exportStaticSnapshot.useMutation();
 
-  const hasRetentionProcedure = Boolean(
-    (trpc as any).intake?.getSensitiveRetentionDays?.useQuery &&
-    (trpc as any).intake?.updateSensitiveRetentionDays?.useMutation
-  );
-
   const handleRefreshSnapshot = async () => {
     setSnapshotLoading(true);
     try {
@@ -142,7 +137,7 @@ export function AdminSystem() {
           </div>
         </header>
 
-        {hasRetentionProcedure && <AdminRetentionCard isPresident={isPresident} />}
+        <AdminRetentionCard isPresident={isPresident} />
         <ScaleThresholdsCard isPresident={isPresident} />
         {isPresident && <AdminIntakeSchemaEditor />}
         {isPresident && <AdminSalesCopyEditor isPresident={isPresident} />}
