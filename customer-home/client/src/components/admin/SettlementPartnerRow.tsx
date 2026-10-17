@@ -39,10 +39,10 @@ export const SettlementPartnerRow: React.FC<SettlementPartnerRowProps> = ({
   const [showCancelPaid, setShowCancelPaid] = useState(false);
   const [reason, setReason] = useState("");
 
-  const utils = trpc.useUtils?.();
-  const setPartnerPaidMutation = trpc.rewardSettlement?.setPartnerPaid?.useMutation?.({
+  const utils = trpc.useUtils();
+  const setPartnerPaidMutation = trpc.rewardSettlement.setPartnerPaid.useMutation({
     onSuccess: () => {
-      utils?.partnerSettlement?.listForMonth?.invalidate?.();
+      utils.partnerSettlement.listForMonth.invalidate();
       toast.success(SETTLEMENT_REWARD_TEXT.paidComplete);
     },
     onError: (err: any) => toast.error(err?.message || SETTLEMENT_REWARD_TEXT.paidFail),

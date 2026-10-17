@@ -44,7 +44,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
       navigator.clipboard.writeText(portalUrl);
       setCopied(true);
       toast.success(t("partnerPortal.linkCopied", { defaultValue: "포털 접속 링크가 복사되었습니다." }));
-      tokensQuery?.refetch?.();
+      tokensQuery.refetch();
       setTimeout(() => setCopied(false), 2500);
     },
     onError: (err) => {
@@ -52,15 +52,15 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
     },
   });
 
-  const tokensQuery = (trpc.partnerAdmin as any)?.activePortalTokens?.useQuery?.(
+  const tokensQuery = trpc.partnerAdmin.activePortalTokens.useQuery(
     { partnerId: consultationId || partnerId },
     { enabled: Boolean(consultationId || partnerId) }
   );
 
-  const revokeMutation = (trpc.partnerAdmin as any)?.revokePortalToken?.useMutation?.({
+  const revokeMutation = trpc.partnerAdmin.revokePortalToken.useMutation({
     onSuccess: () => {
       toast.success(t("partnerPortal.tokenRevoked"));
-      tokensQuery?.refetch?.();
+      tokensQuery.refetch();
     },
     onError: (err: any) => {
       toast.error(err?.message || t("partnerPortal.revokeFailed"));
@@ -70,7 +70,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
   const handleRevoke = (jti: string) => {
     const ok = window.confirm(t("partnerPortal.revokeConfirm"));
     if (!ok) return;
-    revokeMutation?.mutate?.({ jti, reason: "admin_manual_revoke" });
+    revokeMutation.mutate({ jti, reason: "admin_manual_revoke" });
   };
 
   const markSentMutation = trpc.partnerAdmin.markPortalLinkSent.useMutation({
@@ -179,7 +179,7 @@ export const PartnerTokenIssuer: React.FC<PartnerTokenIssuerProps> = ({
                 <button
                   type="button"
                   onClick={() => handleRevoke(tok.jti)}
-                  disabled={Boolean(revokeMutation?.isPending)}
+                  disabled={Boolean(revokeMutation.isPending)}
                   className="rounded border border-[var(--admin-danger-border)] bg-[var(--admin-danger-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--admin-danger-text)] hover:opacity-90 disabled:opacity-50"
                 >
                   {t("partnerPortal.revokeBtn")}

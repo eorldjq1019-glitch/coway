@@ -28,6 +28,11 @@ const mockListUseQuery = vi.fn();
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
+    admin: {
+      me: {
+        useQuery: () => ({ data: { role: "president" }, isLoading: false, isError: false }),
+      },
+    },
     leadInbox: {
       list: {
         useQuery: (...args: any[]) => mockListUseQuery(...args),

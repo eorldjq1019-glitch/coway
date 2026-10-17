@@ -63,6 +63,11 @@ vi.mock("@/lib/trpc", () => ({
         }),
       },
     },
+    partnerCampaign: {
+      leaderboard: {
+        useQuery: () => ({ data: null, isLoading: false }),
+      },
+    },
     admin: {
       me: {
         useQuery: () => ({

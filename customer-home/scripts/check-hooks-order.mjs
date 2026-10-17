@@ -23,10 +23,6 @@ function isFunctionBoundary(node) {
     ts.isMethodDeclaration(node) || ts.isGetAccessor(node) || ts.isSetAccessor(node);
 }
 
-function normalizeExpr(s) {
-  return s.replace(/\s+/g, "").replace(/^\(+/, "").replace(/\)+$/, "").replace(/\?\./g, ".");
-}
-
 export function getTopLevelHookInStatement(stmt) {
   let hook = null;
   function walk(node) {
@@ -57,20 +53,14 @@ export function checkComponentBlock(name, body, sf, fileRel = "") {
   const violations = [];
   let sawReturn = false;
 
-  function walk(node, inCond, guarded = []) {
+  function walk(node, inCond) {
     if (!node || isFunctionBoundary(node)) return;
 
     const hook = getHookName(node);
     if (hook) {
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-      let effectiveCond = inCond;
-      if (effectiveCond && ts.isCallExpression(node) && guarded.length > 0) {
-        const callee = normalizeExpr(node.expression.getText(sf));
-        if (guarded.some((g) => callee === g || callee.startsWith(g + "."))) {
-          effectiveCond = false;
-        }
-      }
-      if (effectiveCond) {
+      const isConditional = inCond || (ts.isCallExpression(node) && !!node.questionDotToken);
+      if (isConditional) {
         violations.push({ file: fileRel, component: name, hook, line: line + 1, kind: "conditional" });
         return;
       }
@@ -81,52 +71,45 @@ export function checkComponentBlock(name, body, sf, fileRel = "") {
     }
 
     if (ts.isIfStatement(node)) {
-      walk(node.expression, inCond, guarded);
-      walk(node.thenStatement, true, []);
-      if (node.elseStatement) walk(node.elseStatement, true, []);
+      walk(node.expression, inCond);
+      walk(node.thenStatement, true);
+      if (node.elseStatement) walk(node.elseStatement, true);
       return;
     }
     if (ts.isSwitchStatement(node)) {
-      walk(node.expression, inCond, guarded);
-      walk(node.caseBlock, true, []);
+      walk(node.expression, inCond);
+      walk(node.caseBlock, true);
       return;
     }
     if (ts.isTryStatement(node)) {
-      walk(node.tryBlock, true, []);
-      if (node.catchClause) walk(node.catchClause, true, []);
-      if (node.finallyBlock) walk(node.finallyBlock, true, []);
+      walk(node.tryBlock, true);
+      if (node.catchClause) walk(node.catchClause, true);
+      if (node.finallyBlock) walk(node.finallyBlock, true);
       return;
     }
     if (ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node) || ts.isWhileStatement(node) || ts.isDoStatement(node)) {
-      ts.forEachChild(node, (child) => walk(child, true, []));
+      ts.forEachChild(node, (child) => walk(child, true));
       return;
     }
     if (ts.isConditionalExpression(node)) {
-      walk(node.condition, inCond, guarded);
-      const condStr = normalizeExpr(node.condition.getText(sf));
-      walk(node.whenTrue, true, inCond ? [] : [condStr, ...guarded]);
-      walk(node.whenFalse, true, []);
+      walk(node.condition, inCond);
+      walk(node.whenTrue, true);
+      walk(node.whenFalse, true);
       return;
     }
     if (ts.isBinaryExpression(node)) {
       const op = node.operatorToken.kind;
-      if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
-        walk(node.left, inCond, guarded);
-        const leftStr = normalizeExpr(node.left.getText(sf));
-        walk(node.right, true, inCond ? [] : [leftStr, ...guarded]);
-        return;
-      }
-      if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
-        walk(node.left, inCond, guarded);
-        walk(node.right, true, []);
+      if (op === ts.SyntaxKind.AmpersandAmpersandToken || op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+        walk(node.left, inCond);
+        walk(node.right, true);
         return;
       }
     }
-    ts.forEachChild(node, (child) => walk(child, inCond, guarded));
+    ts.forEachChild(node, (child) => walk(child, inCond));
   }
 
   for (const stmt of body.statements) {
-    walk(stmt, false, []);
+    walk(stmt, false);
     if (!sawReturn && hasReturn(stmt)) sawReturn = true;
   }
   return violations;

@@ -47,12 +47,10 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
     return () => clearTimeout(timer);
   }, [cleanPhone]);
 
-  const findByPhoneQuery = trpc.adminOps?.findByPhone?.useQuery
-    ? trpc.adminOps.findByPhone.useQuery(
-        { phone: debouncedPhone },
-        { enabled: debouncedPhone.length >= 10 && debouncedPhone.length <= 11 }
-      )
-    : { data: null };
+  const findByPhoneQuery = trpc.adminOps.findByPhone.useQuery(
+    { phone: debouncedPhone },
+    { enabled: debouncedPhone.length >= 10 && debouncedPhone.length <= 11 }
+  );
   const duplicateLead = findByPhoneQuery.data;
 
   const branches = useMemo(() => {

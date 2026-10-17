@@ -30,7 +30,7 @@ export interface PiiWatermarkProps {
 
 export function PiiWatermark({ intensity = "ambient" }: PiiWatermarkProps = {}) {
   const { t } = useI18n();
-  const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: null } as any);
+  const meQuery = trpc.admin.me.useQuery();
   const [timeStr, setTimeStr] = useState(() => formatKstTime(new Date()));
 
   useEffect(() => {

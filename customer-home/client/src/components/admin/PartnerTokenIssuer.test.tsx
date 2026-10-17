@@ -57,6 +57,19 @@ vi.mock("@/lib/trpc", () => ({
           isPending: false,
         }),
       },
+      activePortalTokens: {
+        useQuery: () => ({
+          data: [],
+          isLoading: false,
+          refetch: vi.fn(),
+        }),
+      },
+      revokePortalToken: {
+        useMutation: () => ({
+          mutate: vi.fn(),
+          isPending: false,
+        }),
+      },
     },
   },
 }));

@@ -21,7 +21,7 @@ export interface RewardAdjustmentsPanelProps {
 }
 
 export const RewardAdjustmentsPanel: React.FC<RewardAdjustmentsPanelProps> = ({ className = "" }) => {
-  const meQuery = trpc.admin?.me?.useQuery?.() ?? { data: null };
+  const meQuery = trpc.admin.me.useQuery();
   const role = meQuery.data?.role;
   const isTeam = isTeamLeaderOrAbove(role);
   const isRep = isRepresentativeRole(role);
@@ -33,13 +33,13 @@ export const RewardAdjustmentsPanel: React.FC<RewardAdjustmentsPanelProps> = ({ 
   const [waiveTarget, setWaiveTarget] = useState<any | null>(null);
   const [waiveReason, setWaiveReason] = useState("");
 
-  const utils = trpc.useUtils?.();
-  const adjustmentsQuery = trpc.rewardSettlement?.listAdjustments?.useQuery?.({ status: "candidate" }) ?? { data: [] };
+  const utils = trpc.useUtils();
+  const adjustmentsQuery = trpc.rewardSettlement.listAdjustments.useQuery({ status: "candidate" });
   const items: any[] = adjustmentsQuery.data ?? [];
 
-  const resolveMutation = trpc.rewardSettlement?.resolveAdjustment?.useMutation?.({
+  const resolveMutation = trpc.rewardSettlement.resolveAdjustment.useMutation({
     onSuccess: (_, vars: any) => {
-      utils?.rewardSettlement?.listAdjustments?.invalidate?.();
+      utils.rewardSettlement.listAdjustments.invalidate();
       toast.success(vars.action === "apply" ? SETTLEMENT_REWARD_TEXT.applySuccess : SETTLEMENT_REWARD_TEXT.waiveSuccess);
     },
     onError: (err: any) => toast.error(err?.message || SETTLEMENT_REWARD_TEXT.reason),

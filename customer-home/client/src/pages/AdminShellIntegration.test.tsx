@@ -71,6 +71,19 @@ vi.mock("../lib/trpc.js", () => ({
       mySessions: { useQuery: () => ({ data: [], isLoading: false }) },
       revokeSession: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
+    adminOps: {
+      organizationUnits: { useQuery: () => ({ data: [] }) },
+    },
+    consultationsExport: {
+      exportCsv: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
+    hqReportExport: {
+      create: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
     systemConfigs: {
       list: { useQuery: () => ({ data: [], isLoading: false }) },
       save: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },

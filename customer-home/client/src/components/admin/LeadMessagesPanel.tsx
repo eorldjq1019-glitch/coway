@@ -44,22 +44,21 @@ export function LeadMessagesPanel({
     onError: (err) => toast.error(err.message || "답변 전송 실패"),
   });
 
-  const reissueQuery = trpc.consultationPortal?.getReissueStatus
-    ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId }, { refetchInterval: 60000, refetchIntervalInBackground: false })
-    : { data: null };
-  const confirmReissueMut = trpc.consultationPortal?.confirmReissue
-    ? trpc.consultationPortal.confirmReissue.useMutation({
-        onSuccess: (res) => {
-          const link = `${window.location.origin}/my-consultation/${res.portalToken}`;
-          if (typeof navigator !== "undefined" && navigator.clipboard) {
-            navigator.clipboard.writeText(link).catch(() => {});
-          }
-          utils.consultationPortal?.getReissueStatus?.invalidate({ consultationId });
-          toast.success("새 포털 링크가 복사되었습니다. (이전 링크 무효화 완료)");
-        },
-        onError: (err) => toast.error(err.message || "링크 복사 처리 실패"),
-      })
-    : ({ mutate: () => {}, isPending: false } as any);
+  const reissueQuery = trpc.consultationPortal.getReissueStatus.useQuery(
+    { consultationId },
+    { refetchInterval: 60000, refetchIntervalInBackground: false }
+  );
+  const confirmReissueMut = trpc.consultationPortal.confirmReissue.useMutation({
+    onSuccess: (res) => {
+      const link = `${window.location.origin}/my-consultation/${res.portalToken}`;
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        navigator.clipboard.writeText(link).catch(() => {});
+      }
+      utils.consultationPortal.getReissueStatus.invalidate({ consultationId });
+      toast.success("새 포털 링크가 복사되었습니다. (이전 링크 무효화 완료)");
+    },
+    onError: (err) => toast.error(err.message || "링크 복사 처리 실패"),
+  });
 
   const messages = listQuery.data || [];
 

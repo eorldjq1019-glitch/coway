@@ -18,7 +18,7 @@ export function CompetitorBattleCardModal({
   customerName = "고객",
   onSendSmsSnippet,
 }: CompetitorBattleCardModalProps) {
-  const configQuery = trpc.systemConfigs?.listAgentSafe?.useQuery ? trpc.systemConfigs.listAgentSafe.useQuery() : ({ data: null } as any);
+  const configQuery = trpc.systemConfigs.listAgentSafe.useQuery();
   const salesCopy = (configQuery.data as any)?.find((c: any) => c.key === "salesCopy")?.valueJson;
   const comparisonData: Array<{ spec: string; coway: string; cowayWin?: boolean; competitor: string; impact: string }> =
     salesCopy?.battleCard || [];

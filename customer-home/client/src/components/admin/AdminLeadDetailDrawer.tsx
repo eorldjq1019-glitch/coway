@@ -27,7 +27,7 @@ interface LeadDetailDrawerProps {
 
 export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawerProps) {
   const { t } = useI18n();
-  const detailQuery = trpc.adminOps?.leadDetail?.useQuery ? trpc.adminOps.leadDetail.useQuery({ consultationId: consultation.id }) : { data: null };
+  const detailQuery = trpc.adminOps.leadDetail.useQuery({ consultationId: consultation.id });
   const lead = { ...consultation, ...(detailQuery.data ?? {}) };
   const [activeTab, setActiveTab] = useState<"intake" | "estimate" | "appointment">("intake"), [unmaskedPhone, setUnmaskedPhone] = useState<string | null>(null);
   const [note, setNote] = useState(""), [selectedAssignee, setSelectedAssignee] = useState(consultation.assigneeId || "");
@@ -45,7 +45,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
 
   const utils = trpc.useUtils(), meQuery = trpc.admin.me.useQuery(), usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false });
   const refreshLeads = () => { utils.leadInbox.list.invalidate(); utils.adminOps.consultationRequests.invalidate(); utils.consultations.invalidate(); };
-  const reissueQuery = trpc.consultationPortal?.getReissueStatus ? trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 60000, refetchIntervalInBackground: false }) : { data: null };
+  const reissueQuery = trpc.consultationPortal.getReissueStatus.useQuery({ consultationId: consultation.id }, { refetchInterval: 60000, refetchIntervalInBackground: false });
   const lockMut = trpc.consultationLocks.lockConsultation.useMutation({ onSuccess: (res) => setLockInfo(res), onError: (err) => { if ((err as any)?.data?.code === "CONFLICT") setLockInfo({ isLocked: true, lockedBy: { name: (err.message.match(/\(([^)]+)\)/)?.[1]) } }); else toast.error(err.message); } });
   const unlockMut = trpc.consultationLocks.unlockConsultation.useMutation(), heartbeatMut = trpc.consultationLocks.heartbeatLock.useMutation();
   const releaseLockMut = trpc.crmActivities.releaseLock.useMutation();

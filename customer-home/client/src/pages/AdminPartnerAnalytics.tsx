@@ -18,7 +18,7 @@ const metrics = [
 function AnalyticsContent() {
   const analytics = trpc.partnerAdmin.analytics.useQuery({ days: 30 });
   const notifications = trpc.partnerAdmin.notifications.useQuery();
-  const leaderboard = trpc.partnerCampaign?.leaderboard?.useQuery ? trpc.partnerCampaign.leaderboard.useQuery() : ({ data: null } as any);
+  const leaderboard = trpc.partnerCampaign.leaderboard.useQuery();
   const utils = trpc.useUtils();
   const readNotification = trpc.partnerAdmin.readNotification.useMutation({
     onSuccess: () => utils.partnerAdmin.notifications.invalidate(),

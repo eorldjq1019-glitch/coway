@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 
 export const HqReportExportButton: React.FC = () => {
   const { t } = useI18n();
-  const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : null;
+  const meQuery = trpc.admin.me.useQuery();
   const userRole = meQuery?.data?.role;
 
   const [open, setOpen] = useState(false);
@@ -16,12 +16,10 @@ export const HqReportExportButton: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [exportResult, setExportResult] = useState<{ url: string; password: string; count: number } | null>(null);
 
-  const exportMutation = trpc.hqReportExport?.create?.useMutation
-    ? trpc.hqReportExport.create.useMutation({
-        onSuccess: (data: any) => { setExportResult(data); setError(null); },
-        onError: (err: any) => setError(err.message || "오류가 발생했습니다"),
-      })
-    : null;
+  const exportMutation = trpc.hqReportExport.create.useMutation({
+    onSuccess: (data: any) => { setExportResult(data); setError(null); },
+    onError: (err: any) => setError(err.message || "오류가 발생했습니다"),
+  });
 
   // RBAC: manager and agent accounts must not see this button (HOTFIX15-C)
   if (userRole === "manager" || userRole === "agent") return null;

@@ -220,16 +220,30 @@ describe("check-hooks-order gate tests", () => {
     expect(violations.length).toBe(0);
   });
 
-  it("조건부 훅 예외 ①: 훅 함수 자체 존재 확인 삼항/&& → 0", () => {
+  it("조건부 훅: 훅 함수 자체 존재 확인 삼항 → 위반 1", () => {
     const code = `
       function HookCheckComponent() {
         const q1 = trpc.a?.b?.useQuery ? trpc.a.b.useQuery() : null;
-        const q2 = trpc.x?.useMutation && trpc.x.useMutation();
         return <div>test</div>;
       }
     `;
     const violations = findViolationsInSource(code, "HookCheckComponent.tsx");
-    expect(violations.length).toBe(0);
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useQuery");
+    expect(violations[0].kind).toBe("conditional");
+  });
+
+  it("조건부 훅: 옵셔널 호출 trpc.a?.useQuery?.() → 위반 1", () => {
+    const code = `
+      function OptionalCallComponent() {
+        const q = trpc.a?.useQuery?.();
+        return <div>test</div>;
+      }
+    `;
+    const violations = findViolationsInSource(code, "OptionalCallComponent.tsx");
+    expect(violations.length).toBe(1);
+    expect(violations[0].hook).toBe("useQuery");
+    expect(violations[0].kind).toBe("conditional");
   });
 
   it("try 블록 안의 훅 호출 → 위반 1", () => {

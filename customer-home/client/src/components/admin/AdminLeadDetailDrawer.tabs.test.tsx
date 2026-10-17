@@ -31,6 +31,13 @@ vi.mock("@/lib/trpc", () => ({
     },
     consultationPortal: {
       getReissueStatus: { useQuery: () => ({ data: null }) },
+      confirmReissue: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+    },
+    systemConfigs: {
+      listAgentSafe: { useQuery: () => ({ data: null }) },
+    },
+    pricingRules: {
+      get: { useQuery: () => ({ data: null }) },
     },
     consultationLocks: {
       lockConsultation: { useMutation: () => ({ mutate: vi.fn() }) },
@@ -44,6 +51,7 @@ vi.mock("@/lib/trpc", () => ({
       list: { useQuery: () => ({ data: [] }) },
     },
     adminOps: {
+      leadDetail: { useQuery: () => ({ data: null }) },
       unmaskConsultationPhone: { useMutation: () => ({ mutate: vi.fn() }) },
       updateConsultationRequest: { useMutation: () => ({ mutate: vi.fn() }) },
     },
@@ -81,6 +89,8 @@ vi.mock("@/lib/trpc", () => ({
       getWeeklyTrend: { useQuery: () => ({ data: {} }) },
     },
     intake: {
+      getSensitiveRetentionDays: { useQuery: () => ({ data: { days: 60 } }) },
+      logSensitiveCopy: { useMutation: () => ({ mutate: vi.fn() }) },
       getPacketByConsultationId: { useQuery: () => ({ data: null, isLoading: false }) },
       updateStatus: { useMutation: () => ({ mutate: vi.fn() }) },
       revealSensitive: { useMutation: () => ({ mutate: vi.fn() }) },

@@ -24,21 +24,21 @@ export const PartnerRewardHistory: React.FC<PartnerRewardHistoryProps> = ({
   partnerId,
   className = "",
 }) => {
-  const meQuery = trpc.admin?.me?.useQuery?.() ?? { data: null };
+  const meQuery = trpc.admin.me.useQuery();
   const isTeam = isTeamLeaderOrAbove(meQuery.data?.role);
 
   const [expandedMonths, setExpandedMonths] = useState<Record<string, boolean>>({});
   const [cancelTarget, setCancelTarget] = useState<{ consultationId: string } | null>(null);
   const [cancelReason, setCancelReason] = useState("");
 
-  const utils = trpc.useUtils?.();
+  const utils = trpc.useUtils();
   const months = recentMonths(new Date(), 6);
-  const historyQuery = trpc.rewardSettlement?.partnerHistory?.useQuery?.({ partnerId, months }) ?? { data: [] };
+  const historyQuery = trpc.rewardSettlement.partnerHistory.useQuery({ partnerId, months });
   const historyList: any[] = historyQuery.data ?? [];
 
-  const cancelMutation = trpc.rewardSettlement?.cancelConfirmed?.useMutation?.({
+  const cancelMutation = trpc.rewardSettlement.cancelConfirmed.useMutation({
     onSuccess: () => {
-      utils?.rewardSettlement?.partnerHistory?.invalidate?.();
+      utils.rewardSettlement.partnerHistory.invalidate();
       toast.success(SETTLEMENT_REWARD_TEXT.cancelConfirmedSuccess);
     },
     onError: (err: any) => toast.error(err?.message || SETTLEMENT_REWARD_TEXT.reason),

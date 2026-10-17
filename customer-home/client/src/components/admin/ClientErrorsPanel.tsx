@@ -34,8 +34,7 @@ export const ClientErrorsPanel: React.FC = () => {
   const [hasAccessError, setHasAccessError] = useState(false);
   const [fetchFailed, setFetchFailed] = useState(false);
 
-  const opsTrpc = (trpc as any).operations;
-  const alertsQuery = opsTrpc?.scaleAlerts?.list?.useQuery ? opsTrpc.scaleAlerts.list.useQuery() : { data: [] };
+  const alertsQuery = trpc.operations.scaleAlerts.list.useQuery();
   const alertHistory = alertsQuery.data || [];
 
   const fetchSummary = useCallback(async () => {

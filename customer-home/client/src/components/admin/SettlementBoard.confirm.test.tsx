@@ -53,6 +53,19 @@ vi.mock("@/lib/i18n/useI18n", () => ({
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
+    useUtils: () => ({
+      partnerSettlement: { listForMonth: { invalidate: vi.fn() } },
+    }),
+    admin: {
+      me: {
+        useQuery: () => ({ data: { role: "president" } }),
+      },
+    },
+    rewardSettlement: {
+      setPartnerPaid: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
     partnerSettlement: {
       listForMonth: {
         useQuery: () => ({ data: mockQueryData, isLoading: mockIsLoading, refetch: vi.fn() }),

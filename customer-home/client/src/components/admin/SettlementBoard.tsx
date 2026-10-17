@@ -25,7 +25,7 @@ export const SettlementBoard: React.FC<SettlementBoardProps> = ({ className = ""
   const getIdKey = (k: string) => (idempotencyKeysRef.current[k] ??= `${k}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
   const clearIdKey = (k: string) => { delete idempotencyKeysRef.current[k]; };
 
-  const meQuery = trpc.admin?.me?.useQuery?.() ?? { data: null };
+  const meQuery = trpc.admin.me.useQuery();
   const role = meQuery.data?.role;
 
   const query = trpc.partnerSettlement.listForMonth.useQuery({ yearMonth });

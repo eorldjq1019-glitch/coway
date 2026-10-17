@@ -19,9 +19,7 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
   const [selectedBranch, setSelectedBranch] = useState("all");
   const isMaster = userRole === "president" || userRole === "super_admin";
 
-  const unitsQuery = trpc.adminOps?.organizationUnits?.useQuery
-    ? trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: isMaster })
-    : { data: [] };
+  const unitsQuery = trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: isMaster });
 
   const units = (unitsQuery as { data?: Array<{ id: string; name: string; active?: number | boolean }> }).data ?? [];
 

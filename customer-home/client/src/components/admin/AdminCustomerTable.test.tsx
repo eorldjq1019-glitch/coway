@@ -63,6 +63,17 @@ vi.mock("@/lib/trpc", () => ({
         }),
       },
     },
+    leadSearch: {
+      searchLeads: {
+        useQuery: () => ({
+          data: null,
+          isLoading: false,
+          isError: false,
+          isFetching: false,
+          refetch: vi.fn(),
+        }),
+      },
+    },
   },
 }));
 

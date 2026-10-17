@@ -37,6 +37,9 @@ vi.mock("@/lib/trpc", () => ({
   trpc: {
     useUtils: () => ({ leadInbox: { list: { invalidate: vi.fn() } } }),
     admin: {
+      me: {
+        useQuery: () => ({ data: { role: "president" }, isLoading: false }),
+      },
       purgeLeadPii: {
         useMutation: () => ({ mutate: vi.fn(), isPending: false }),
       },
@@ -47,6 +50,16 @@ vi.mock("@/lib/trpc", () => ({
           data: { isEmergency: false, flags: [] },
           isLoading: false,
         }),
+      },
+    },
+    consultationsExport: {
+      exportCsv: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
+    hqReportExport: {
+      create: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
       },
     },
     leadInbox: {

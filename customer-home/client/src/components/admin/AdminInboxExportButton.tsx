@@ -8,7 +8,7 @@ import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 
 export const AdminInboxExportButton: React.FC = () => {
   const { t } = useI18n();
-  const meQuery = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: null } as any);
+  const meQuery = trpc.admin.me.useQuery();
   const userRole = meQuery.data?.role ?? "";
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState("");
@@ -19,23 +19,21 @@ export const AdminInboxExportButton: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const exportMutation = trpc.consultationsExport?.exportCsv?.useMutation
-    ? trpc.consultationsExport.exportCsv.useMutation({
-        onSuccess: (data: any) => {
-          if (data.truncated) {
-            toast.warning(t("admin.inbox.exportTruncatedWarning"));
-          }
-          const blob = new Blob([data.csv || data.csvContent], { type: "text/csv;charset=utf-8;" });
-          const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: data.fileName || "consultations.csv" });
-          a.click();
-          URL.revokeObjectURL(a.href);
-          setOpen(false);
-          setError(null);
-          setReason("");
-        },
-        onError: (err: any) => setError(err.message || t("admin.inbox.exportError")),
-      })
-    : ({ mutate: () => {}, isPending: false } as any);
+  const exportMutation = trpc.consultationsExport.exportCsv.useMutation({
+    onSuccess: (data: any) => {
+      if (data.truncated) {
+        toast.warning(t("admin.inbox.exportTruncatedWarning"));
+      }
+      const blob = new Blob([data.csv || data.csvContent], { type: "text/csv;charset=utf-8;" });
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: data.fileName || "consultations.csv" });
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setOpen(false);
+      setError(null);
+      setReason("");
+    },
+    onError: (err: any) => setError(err.message || t("admin.inbox.exportError")),
+  });
 
   if (userRole !== "president" && userRole !== "super_admin") return null;
 

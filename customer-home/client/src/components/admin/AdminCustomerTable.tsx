@@ -70,12 +70,10 @@ export function AdminCustomerTable({
   }, [trimmedQ]);
 
   const listQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { enabled: !debouncedQ });
-  const searchQuery = trpc.leadSearch?.searchLeads?.useQuery
-    ? trpc.leadSearch.searchLeads.useQuery(
-        { q: debouncedQ, status: stages.length ? stages : undefined, limit: 200 },
-        { enabled: Boolean(debouncedQ && debouncedQ.length >= 2) }
-      )
-    : { data: null, isLoading: false, isError: false, isFetching: false, refetch: () => {} };
+  const searchQuery = trpc.leadSearch.searchLeads.useQuery(
+    { q: debouncedQ, status: stages.length ? stages : undefined, limit: 200 },
+    { enabled: Boolean(debouncedQ && debouncedQ.length >= 2) }
+  );
 
   const activeQuery = debouncedQ && searchQuery.data?.items ? searchQuery : listQuery;
   const isTruncated = Boolean(debouncedQ && searchQuery.data?.truncated);

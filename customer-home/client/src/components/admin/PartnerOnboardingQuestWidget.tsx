@@ -19,9 +19,7 @@ export function PartnerOnboardingQuestWidget() {
   const [currentStep, setCurrentStep] = useState(1); // 1: 공유, 2: 상담, 3: 계약
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const settingsQuery = trpc.partnerAdmin.settings.useQuery();
-  const updateSettingsMut = (trpc.partnerAdmin as any)?.updateSettings?.useMutation
-    ? (trpc.partnerAdmin as any).updateSettings.useMutation()
-    : { mutateAsync: async () => {} };
+  const updateSettingsMut = trpc.partnerAdmin.updateSettings.useMutation();
   const [saving, setSaving] = useState(false);
 
   const siteRewards = (settingsQuery.data as any)?.questRewards as QuestConfig | undefined;
@@ -121,7 +119,7 @@ export function PartnerOnboardingQuestWidget() {
               onClick={async () => {
                 setSaving(true);
                 try {
-                  await (updateSettingsMut as any).mutateAsync({
+                  await updateSettingsMut.mutateAsync({
                     ...((settingsQuery.data as any) || {}),
                     questRewards: customConfig || questConfig,
                   });

@@ -21,7 +21,7 @@ interface LeadIntakePanelProps { consultationId: string; onStatusChanged?: () =>
 export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakePanelProps) {
   const { t } = useI18n(), utils = trpc.useUtils();
   const { data: packet, isLoading } = trpc.intake.getPacketByConsultationId.useQuery({ consultationId });
-  const retentionQuery = trpc.intake?.getSensitiveRetentionDays?.useQuery ? trpc.intake.getSensitiveRetentionDays.useQuery() : ({ data: { days: 60 } } as any);
+  const retentionQuery = trpc.intake.getSensitiveRetentionDays.useQuery();
   const sensitiveDays = retentionQuery.data?.days ?? 60;
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [allCopied, setAllCopied] = useState(false);
@@ -84,7 +84,7 @@ export function LeadIntakePanel({ consultationId, onStatusChanged }: LeadIntakeP
     if (cacheTimerRef.current) clearTimeout(cacheTimerRef.current);
   }, []);
 
-  const logCopyMutation = trpc.intake?.logSensitiveCopy?.useMutation ? trpc.intake.logSensitiveCopy.useMutation() : ({ mutate: () => {} } as any);
+  const logCopyMutation = trpc.intake.logSensitiveCopy.useMutation();
   const submitHqMutation = trpc.intake.submitToHq.useMutation({
     onSuccess: () => { toast.success("코웨이 본사 전산 접수가 완료되었습니다."); utils.intake.getPacketByConsultationId.invalidate({ consultationId }); onStatusChanged?.(); },
     onError: (err) => toast.error(err.message || "본사 접수 실패"),

@@ -26,8 +26,8 @@ export const AdminInbox: React.FC = () => {
   const [selectedLead, setSelectedLead] = useState<any | null>(null);
   const [realtimeMode, setRealtimeMode] = useState(false);
 
-  const me = trpc.admin?.me?.useQuery ? trpc.admin.me.useQuery() : ({ data: { role: "president" } } as any);
-  const role = me.data?.role ?? "president";
+  const me = trpc.admin.me.useQuery();
+  const role = me.data?.role ?? "";
   const canViewUnassignedScope = role === "president" || role === "super_admin";
 
   const {
