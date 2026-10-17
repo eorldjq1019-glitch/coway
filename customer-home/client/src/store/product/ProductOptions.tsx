@@ -130,6 +130,13 @@ export function ProductOptions({
               );
             })}
           </div>
+          {availableCareList.length === 1 && (
+            <p className="text-xs text-muted-foreground">
+              {STORE_TEXT.careOnlyNotice(
+                availableCareList[0] === "visit" ? STORE_TEXT.careTypeVisit : STORE_TEXT.careTypeSelf
+              )}
+            </p>
+          )}
         </div>
       )}
 

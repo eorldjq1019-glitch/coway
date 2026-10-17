@@ -19,6 +19,8 @@ export const STORE_TEXT = {
   callNumberUnavailable: "상담 안내",
   scrollTop: "맨 위로",
   addToCart: "담기",
+  addToCartLabel: "장바구니 담기",
+  addToCartShort: "담기",
   cartAdded: "담김",
   cart: "장바구니",
   total: "합계",
@@ -33,6 +35,7 @@ export const STORE_TEXT = {
   managerBanner: (name: string) => `${name} 매니저가 안내합니다`,
   termMonths: (term: number) => `${term}개월`,
   cartCountLabel: (count: number) => `장바구니 (${count})`,
+  careOnlyNotice: (care: string) => `이 제품은 ${care}만 가능합니다`,
 
   // 가격 및 상담 관련 문구
   consultNotice: "상담 시 안내",

@@ -169,8 +169,9 @@ export function StoreProductBody() {
 
           <div className="hidden md:flex flex-col gap-2.5 pt-2">
             <div className="flex items-center gap-2">
-              <button type="button" onClick={handleAddToCart} className="px-4 py-3 rounded-lg border border-border flex items-center justify-center hover:bg-muted/40 min-h-[44px]" aria-label={STORE_TEXT.addToCart}>
+              <button type="button" onClick={handleAddToCart} className="px-4 py-3 rounded-lg border border-border flex items-center justify-center gap-1.5 text-sm font-semibold hover:bg-muted/40 min-h-[44px]" aria-label={STORE_TEXT.addToCart}>
                 <ShoppingBag className="w-5 h-5 text-foreground" />
+                <span>{STORE_TEXT.addToCartLabel}</span>
               </button>
               <button type="button" onClick={handleConsult} className="flex-1 py-3 px-4 rounded-lg border border-primary text-primary font-bold text-sm hover:bg-primary/5 min-h-[44px]">
                 {STORE_TEXT.btnConsult}

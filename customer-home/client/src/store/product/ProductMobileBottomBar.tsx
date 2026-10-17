@@ -21,10 +21,11 @@ export function ProductMobileBottomBar({
       <button
         type="button"
         onClick={onAddToCart}
-        className="w-11 h-11 shrink-0 rounded-lg border border-border flex items-center justify-center text-foreground hover:bg-muted/50"
+        className="min-w-[44px] min-h-[44px] px-2 py-1 shrink-0 rounded-lg border border-border flex flex-col items-center justify-center text-foreground hover:bg-muted/50 gap-0.5"
         aria-label={STORE_TEXT.addToCart}
       >
-        <ShoppingBag className="w-5 h-5" />
+        <ShoppingBag className="w-4 h-4" />
+        <span className="text-[11px] font-medium leading-none">{STORE_TEXT.addToCartShort}</span>
       </button>
 
       {/* 제품 상담 문의 */}
