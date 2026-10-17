@@ -1,5 +1,6 @@
 import { firestore } from "../_core/firestore.js";
 import { invalidateCatalogCache } from "./catalogCache.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export async function expireDuePromotions(
   now: Date = new Date(),
@@ -42,7 +43,11 @@ export async function expireDuePromotions(
   }
 
   if (changedProducts > 0) {
-    await invalidateCatalogCache();
+    try {
+      await invalidateCatalogCache();
+    } catch (err) {
+      captureServerError(err, { stage: "pricingPromotions.invalidateCatalogCache" });
+    }
   }
 
   return { expiredCount, notifiedCount };

@@ -126,11 +126,11 @@ export async function importPriceTablesCsv(
     const isNew = !oldCell;
     const oldFee = oldCell?.monthlyFee;
 
-    const widthMm = widthStr && parseInt(widthStr, 10) > 0 ? parseInt(widthStr, 10) : undefined,
-      heightMm = heightStr && parseInt(heightStr, 10) > 0 ? parseInt(heightStr, 10) : undefined,
-      depthMm = depthStr && parseInt(depthStr, 10) > 0 ? parseInt(depthStr, 10) : undefined,
-      firstPurchase = fpStr && !isNaN(parseInt(fpStr, 10)) ? parseInt(fpStr, 10) : undefined,
-      bundle = bdStr && !isNaN(parseInt(bdStr, 10)) ? parseInt(bdStr, 10) : undefined;
+    const widthMm = widthStr && parseInt(widthStr, 10) > 0 ? parseInt(widthStr, 10) : undefined;
+    const heightMm = heightStr && parseInt(heightStr, 10) > 0 ? parseInt(heightStr, 10) : undefined;
+    const depthMm = depthStr && parseInt(depthStr, 10) > 0 ? parseInt(depthStr, 10) : undefined;
+    const firstPurchase = fpStr && !isNaN(parseInt(fpStr, 10)) ? parseInt(fpStr, 10) : undefined;
+    const bundle = bdStr && !isNaN(parseInt(bdStr, 10)) ? parseInt(bdStr, 10) : undefined;
 
     parsedRows.push({
       rowNum, productId, channel: channel as Channel, term, careType: careType as CareType,
@@ -158,37 +158,40 @@ export async function importPriceTablesCsv(
     byProduct.set(r.productId, list);
   }
 
-  for (const [prodId, pRows] of Array.from(byProduct.entries())) {
-    const existing = productMap.get(prodId);
-    const oldPt: PriceTable = existing?.priceTable || { version: 1, cells: {} };
-    const newCells = { ...oldPt.cells };
+  let wrote = 0;
+  try {
+    for (const [prodId, pRows] of Array.from(byProduct.entries())) {
+      const existing = productMap.get(prodId);
+      const oldPt: PriceTable = existing?.priceTable || { version: 1, cells: {} };
+      const newCells = { ...oldPt.cells };
 
-    for (const r of pRows) {
-      newCells[`${r.channel}:${r.term}:${r.careType}`] = {
-        monthlyFee: r.monthlyFee,
-        ...(r.firstPurchase !== undefined ? { firstPurchase: r.firstPurchase } : {}),
-        ...(r.bundle !== undefined ? { bundle: r.bundle } : {}),
-      } as any;
+      for (const r of pRows) {
+        newCells[`${r.channel}:${r.term}:${r.careType}`] = {
+          monthlyFee: r.monthlyFee,
+          ...(r.firstPurchase !== undefined ? { firstPurchase: r.firstPurchase } : {}),
+          ...(r.bundle !== undefined ? { bundle: r.bundle } : {}),
+        } as any;
+      }
+      const newVer = await saveProductPriceHistory(prodId, { ...oldPt, cells: newCells }, actor);
+      const rowWithDims = pRows.find((r) => r.widthMm || r.heightMm || r.depthMm);
+      const dimsUpdate = rowWithDims ? {
+        dimensions: {
+          ...(existing?.dimensions || {}),
+          ...(rowWithDims.widthMm ? { widthMm: rowWithDims.widthMm } : {}),
+          ...(rowWithDims.heightMm ? { heightMm: rowWithDims.heightMm } : {}),
+          ...(rowWithDims.depthMm ? { depthMm: rowWithDims.depthMm } : {}),
+        },
+      } : {};
+      await firestore.collection("products").doc(prodId).set({ priceTable: { ...oldPt, cells: newCells, version: newVer }, ...dimsUpdate }, { merge: true });
+      wrote++;
     }
-
-    const newVer = await saveProductPriceHistory(prodId, { ...oldPt, cells: newCells }, actor);
-    const rowWithDims = pRows.find((r) => r.widthMm || r.heightMm || r.depthMm);
-    const dimsUpdate = rowWithDims ? {
-      dimensions: {
-        ...(existing?.dimensions || {}),
-        ...(rowWithDims.widthMm ? { widthMm: rowWithDims.widthMm } : {}),
-        ...(rowWithDims.heightMm ? { heightMm: rowWithDims.heightMm } : {}),
-        ...(rowWithDims.depthMm ? { depthMm: rowWithDims.depthMm } : {}),
-      },
-    } : {};
-    await firestore.collection("products").doc(prodId).set({ priceTable: { ...oldPt, cells: newCells, version: newVer }, ...dimsUpdate }, { merge: true });
-  }
-
-  if (byProduct.size > 0) {
-    try {
-      await invalidateCatalogCache();
-    } catch (err) {
-      captureServerError(err, { stage: "pricingBulk.invalidateCatalogCache" });
+  } finally {
+    if (wrote > 0) {
+      try {
+        await invalidateCatalogCache();
+      } catch (err) {
+        captureServerError(err, { stage: "pricingBulk.invalidateCatalogCache" });
+      }
     }
   }
 

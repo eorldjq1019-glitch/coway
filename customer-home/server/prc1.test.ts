@@ -172,4 +172,68 @@ describe("PRC1: 가격 일괄·프로모션 만료 뒤 공개 캐시 무효화 �
     expect(mockDocSet).not.toHaveBeenCalled();
     expect(mockInvalidateCatalogCache).toHaveBeenCalledTimes(0);
   });
+
+  describe("PRC1B: 부분 실패 시 무효화 및 프로모션 무효화 비차단 검증", () => {
+    const multiCsv = [
+      "productId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version",
+      "p1,제품1,general,60,visit,31000,true,1",
+      "p2,제품2,general,60,visit,32000,true,1",
+      "p3,제품3,general,60,visit,33000,true,1",
+    ].join("\n");
+
+    beforeEach(() => {
+      mockProductsList = [
+        { id: "p1", name: "제품1", priceTable: { version: 1, cells: {} } },
+        { id: "p2", name: "제품2", priceTable: { version: 1, cells: {} } },
+        { id: "p3", name: "제품3", priceTable: { version: 1, cells: {} } },
+      ];
+    });
+
+    it("6-a. 3제품 중 2번째 set 이 throw → 무효화 1회 + 원래 오류가 그대로 throw", async () => {
+      let callCount = 0;
+      mockDocSet.mockImplementation(async () => {
+        callCount++;
+        if (callCount === 2) {
+          throw new Error("Firestore set failure on p2");
+        }
+      });
+
+      await expect(importPriceTablesCsv(multiCsv, false, "admin")).rejects.toThrow(
+        "Firestore set failure on p2"
+      );
+      expect(mockInvalidateCatalogCache).toHaveBeenCalledTimes(1);
+    });
+
+    it("6-b. 첫 set 부터 throw → 무효화 0회 + 원래 오류 throw", async () => {
+      mockDocSet.mockRejectedValueOnce(new Error("Firestore set failure on p1"));
+
+      await expect(importPriceTablesCsv(multiCsv, false, "admin")).rejects.toThrow(
+        "Firestore set failure on p1"
+      );
+      expect(mockInvalidateCatalogCache).toHaveBeenCalledTimes(0);
+    });
+
+    it("7. 프로모션 무효화 reject → 결과 정상 반환 & captureServerError 1회", async () => {
+      mockProductsList = [
+        {
+          id: "p1",
+          name: "아이콘",
+          promotions: [
+            { id: "promo-1", name: "지난 할인", to: "2026-01-01T00:00:00.000Z", status: "active" },
+          ],
+        },
+      ];
+      mockInvalidateCatalogCache.mockRejectedValueOnce(new Error("CatalogCache Redis timeout"));
+
+      const res = await expireDuePromotions(new Date("2026-10-17T00:00:00.000Z"), "admin");
+      expect(res.expiredCount).toBe(1);
+      expect(mockInvalidateCatalogCache).toHaveBeenCalledTimes(1);
+      expect(mockCaptureServerError).toHaveBeenCalledTimes(1);
+      expect(mockCaptureServerError).toHaveBeenCalledWith(
+        expect.any(Error),
+        { stage: "pricingPromotions.invalidateCatalogCache" }
+      );
+    });
+  });
 });
+
