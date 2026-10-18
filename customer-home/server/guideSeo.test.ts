@@ -137,5 +137,24 @@ describe("guideSeo 서버 렌더 검증", () => {
     expect(list).toEqual([mockGuide]);
     expect(list.some((g) => !g.published)).toBe(false);
   });
+
+  it("renderGuidePage: 출처 url이 비었거나 https://가 아니면 a 태그 없이 글자만 렌더링", () => {
+    const guideWithNoUrl: Guide = {
+      ...mockGuide,
+      sources: [
+        { label: "한국소비자원", url: "" },
+        { label: "먹는물관리법", url: "http://insecure.example.com" },
+        { label: "코웨이 공식 출처", url: "https://coway.cowaygoodlife.kr/source" },
+      ],
+    };
+    const rendered = renderGuidePage(SAMPLE_TEMPLATE, guideWithNoUrl, "https://coway.cowaygoodlife.kr");
+    expect(rendered).not.toBeNull();
+    const html = rendered ?? "";
+    expect(html).toContain("<li>한국소비자원</li>");
+    expect(html).toContain("<li>먹는물관리법</li>");
+    expect(html).toContain("<li><a href=\"https://coway.cowaygoodlife.kr/source\" target=\"_blank\" rel=\"noopener noreferrer\">코웨이 공식 출처</a></li>");
+    expect(html).not.toContain("href=\"\"");
+    expect(html).not.toContain("insecure.example.com");
+  });
 });
 

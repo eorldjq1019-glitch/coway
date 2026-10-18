@@ -97,6 +97,7 @@ describe("SEO2B: IndexNow 캐시 전용·25초 마감·분할·제한·허용 �
   });
 
   it("2. 10001 개 → fetch 2회", async () => {
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([]);
     mockCategories = [];
     mockCatalog = Array.from({ length: 10001 }, (_, i) => ({ id: `p${i}`, visible: true, updatedAt: "2026-10-16T00:00:00.000Z" }));
     const res = await pingIndexNow({ manual: false });

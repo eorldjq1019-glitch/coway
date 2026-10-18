@@ -159,6 +159,8 @@ describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
 
   it("/guide 및 /guide/:slug: 게시 전 또는 없을 때 404 및 noindex, DB 조회 0건", async () => {
     const seoDataSpy = vi.spyOn(seoDataMod, "getStoreSeoData");
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([]);
+    vi.spyOn(guidesMod, "getPublishedGuide").mockReturnValue(null);
 
     const resList = await fetch(`${baseUrl}/guide`);
     expect(resList.status).toBe(404);
@@ -173,6 +175,26 @@ describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
     expect(htmlDetail).toContain('content="noindex"');
 
     // DB 조회(getStoreSeoData) 호출 없어야 함
+    expect(seoDataSpy).not.toHaveBeenCalled();
+  });
+
+  it("실제 등록부 기준 /guide 및 /guide/hot-cold-ice 200, 본문 첫 문단 및 JSON-LD Article", async () => {
+    const seoDataSpy = vi.spyOn(seoDataMod, "getStoreSeoData");
+
+    const resList = await fetch(`${baseUrl}/guide`);
+    expect(resList.status).toBe(200);
+    expect(resList.headers.get("cache-control")).toBe("public, s-maxage=600, stale-while-revalidate=3600");
+    const htmlList = await resList.text();
+    expect(htmlList).toContain("렌탈 안내");
+    expect(htmlList).toContain("/guide/hot-cold-ice");
+
+    const resDetail = await fetch(`${baseUrl}/guide/hot-cold-ice`);
+    expect(resDetail.status).toBe(200);
+    expect(resDetail.headers.get("cache-control")).toBe("public, s-maxage=600, stale-while-revalidate=3600");
+    const htmlDetail = await resDetail.text();
+    expect(htmlDetail).toContain("정수기 기능은 크게 정수(실온), 냉수, 온수, 얼음으로 나뉩니다.");
+    expect(htmlDetail).toContain('"@type":"Article"');
+
     expect(seoDataSpy).not.toHaveBeenCalled();
   });
 

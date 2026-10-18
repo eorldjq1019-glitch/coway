@@ -101,7 +101,12 @@ export function renderGuidePage(template: string, guide: Guide, siteUrl: string)
   const faqSection = faqItems ? `<section class="guide-faq"><h2>자주 묻는 질문</h2><dl>${faqItems}</dl></section>` : "";
 
   const sourceItems = (guide.sources || [])
-    .map((s) => `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a></li>`)
+    .map((s) => {
+      const isHttps = typeof s.url === "string" && s.url.startsWith("https://");
+      return isHttps
+        ? `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a></li>`
+        : `<li>${escapeHtml(s.label)}</li>`;
+    })
     .join("");
   const sourcesSection = sourceItems ? `<section class="guide-sources"><h2>참고자료 및 출처</h2><ul>${sourceItems}</ul></section>` : "";
 

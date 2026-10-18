@@ -113,4 +113,21 @@ describe("StoreGuide 컴포넌트 렌더 검증", () => {
     expect(html).toContain("href=\"/guide/rental-vs-buy\"");
     expect(html).toContain("렌탈과 구매 차이점 비교 가이드");
   });
+
+  it("출처 url이 비었거나 https://가 아니면 a 태그 없이 글자만 렌더", () => {
+    mockRouteParams = { slug: "rental-vs-buy" };
+    mockPublishedGuide = {
+      ...publishedSample,
+      sources: [
+        { label: "한국소비자원", url: "" },
+        { label: "공식 사이트", url: "https://coway.cowaygoodlife.kr" },
+      ],
+    };
+    mockPublishedGuides = [mockPublishedGuide];
+
+    const html = renderToString(<StoreGuide />);
+    expect(html).toContain("<span>한국소비자원</span>");
+    expect(html).toContain("<a href=\"https://coway.cowaygoodlife.kr\"");
+    expect(html).not.toContain("<a href=\"\"");
+  });
 });

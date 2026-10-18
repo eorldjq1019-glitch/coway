@@ -118,7 +118,11 @@ export function StoreGuide() {
             <ul className="list-disc list-inside space-y-1 text-xs text-muted-foreground">
               {guideItem.sources.map((s, idx) => (
                 <li key={idx}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{s.label}</a>
+                  {s.url && s.url.startsWith("https://") ? (
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{s.label}</a>
+                  ) : (
+                    <span>{s.label}</span>
+                  )}
                 </li>
               ))}
             </ul>
