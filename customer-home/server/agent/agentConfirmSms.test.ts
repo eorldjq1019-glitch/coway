@@ -190,4 +190,18 @@ describe("agentConfirmSms Test Suite (AGT1b)", () => {
     expect((await sendAgentConfirmSms({ consultationId: "c_s5", phone: "010-1111-0005", rawToken: "ts5" })).status).toBe("sent");
     expect(mockSendCalls).toHaveLength(3);
   });
+
+  it("11. 정상 발송 감사 afterJson 에 번호(하이픈 유무)·토큰 원문 없음, 해시 있음", async () => {
+    const res = await sendAgentConfirmSms({ consultationId: "c_audit", phone: "010-1234-5678", rawToken: "secret_token_123" });
+    expect(res.status).toBe("sent");
+    expect(mockAuditLogs.length).toBeGreaterThan(0);
+    for (const log of mockAuditLogs) {
+      const jsonStr = JSON.stringify(log.afterJson);
+      expect(jsonStr).not.toContain("010-1234-5678");
+      expect(jsonStr).not.toContain("01012345678");
+      expect(jsonStr).not.toContain("secret_token_123");
+      expect(log.afterJson.phoneHash).toBeDefined();
+      expect(log.afterJson.bodyHash).toBeDefined();
+    }
+  });
 });
