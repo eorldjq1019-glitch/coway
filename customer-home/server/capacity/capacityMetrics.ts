@@ -59,7 +59,7 @@ export function evaluateThresholdStatus(percent: number, warnPercent: number, cr
 
 export async function collectVercelSpendMetric(limits: CapacityLimits, measuredAt: string): Promise<CapacityMetric> {
   try {
-    const snap = await firestore.collection("systemConfigs").doc("capacity_vercel_spend").get();
+    const snap = await firestore.collection("capacityState").doc("vercel_spend").get();
     if (snap?.exists) {
       const d = snap.data();
       const currentSpend = typeof d?.currentSpend === "number" ? d.currentSpend : 0;

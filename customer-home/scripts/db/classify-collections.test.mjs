@@ -10,13 +10,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const expectedPath = path.join(__dirname, "collections.expected.json");
 
 describe("SU2 - classify-collections & tx-ledger", () => {
-  it("classify 결과가 expected 와 같음 (정석 52, 단순 56, 총 108)", () => {
+  it("classify 결과가 expected 와 같음", () => {
     const expected = JSON.parse(fs.readFileSync(expectedPath, "utf8"));
     const result = classifyCollections();
 
-    expect(result.proper.length).toBe(52);
-    expect(result.simple.length).toBe(56);
-    expect(result.proper.length + result.simple.length).toBe(108);
+    expect(result.proper.length).toBe(expected.proper.length);
+    expect(result.simple.length).toBe(expected.simple.length);
+    expect(result.proper.length + result.simple.length).toBe(expected.total);
 
     expect(result.proper).toEqual(expected.proper);
     expect(result.simple).toEqual(expected.simple);
@@ -51,15 +51,16 @@ describe("SU2 - classify-collections & tx-ledger", () => {
     }
   });
 
-  it("ledger 74 일치 확인 및 줄 하나 빼면 FAIL", () => {
+  it("ledger 일치 확인 및 줄 하나 빼면 FAIL", () => {
     const customerHomeDir = path.resolve(__dirname, "../..");
-    const validRes = checkTxLedger(customerHomeDir);
-    expect(validRes.pass).toBe(true);
-    expect(validRes.count).toBe(74);
-
-    // 1개 누락된 가짜 ledger 테스트
     const ledgerPath = path.join(customerHomeDir, "server/repo/tx-ledger.json");
     const raw = JSON.parse(fs.readFileSync(ledgerPath, "utf8"));
+
+    const validRes = checkTxLedger(customerHomeDir);
+    expect(validRes.pass).toBe(true);
+    expect(validRes.count).toBe(raw.entries.length);
+
+    // 1개 누락된 가짜 ledger 테스트
     const removedOne = { ...raw, entries: raw.entries.slice(1) };
 
     const invalidRes = checkTxLedger(customerHomeDir, { customLedger: removedOne });

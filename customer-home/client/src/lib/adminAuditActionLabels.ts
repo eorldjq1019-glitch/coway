@@ -1,3 +1,5 @@
+import { OPS_AUDIT_ACTION_MAP } from "./adminAuditActionLabelsOps";
+
 export const AUDIT_ACTION_MAP: Record<string, string> = {
   "admin.export": "관리자 내보내기",
   agent_intake_confirmed: "접수 확인 완료",
@@ -112,9 +114,6 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "special_code.create": "특판 프로모션 코드 생성",
   "special_code.delete": "특판 프로모션 코드 삭제",
   "special_code.update": "특판 프로모션 코드 수정",
-  "systemConfig.updateScaleThresholds": "시스템 앵커 임계치 변경",
-  "system_config.save": "시스템 설정 저장",
-  "system_config.sensitive_retention_update": "민감정보 보존 기한 갱신",
   "tag.create": "운영 태그 생성",
   "tag.update": "운영 태그 수정",
   "timeline.activity_added": "상담 타임라인 활동 추가",
@@ -133,16 +132,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "auth.logout": "로그아웃",
   "lock.steal": "락 강제 해제",
   phone_unmasked: "전화번호 원문 열람",
-  "growth.promotion_status": "성장 운영 프로모션 켜기/끄기",
-  "growth.promotion_products": "성장 운영 프로모션 대상 제품",
-  "growth.compat_toggle": "성장 운영 결합 추천 켜기/끄기",
-  "store.category_upsert": "메뉴 카테고리 저장",
-  "store.category_delete": "메뉴 카테고리 삭제",
-  "store.category_reorder": "메뉴 카테고리 순서 변경",
-  "store.banner_upsert": "배너 저장",
-  "store.banner_delete": "배너 삭제",
-  "store.banner_reorder": "배너 순서 변경",
-  "store.review_delete": "리뷰 삭제",
+  ...OPS_AUDIT_ACTION_MAP,
 };
 
 export const AUDIT_ENTITY_MAP: Record<string, string> = {

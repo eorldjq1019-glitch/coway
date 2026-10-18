@@ -32,6 +32,46 @@
       "raceTest": null
     },
     {
+      "site": "server/capacity/capacityAlerts.ts#dispatchCapacityAlert#1",
+      "line": 36,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/capacity/capacityAlerts.ts#processSmsSend#1",
+      "line": 79,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/capacity/capacityAlerts.ts#runCapacityCheck#1",
+      "line": 137,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/capacity/vercelSpendWebhook.ts#handleVercelSpendWebhook#1",
+      "line": 72,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/admin.userDocs.ts#removeDuplicateUserDoc#1",
       "line": 9,
       "domain": "R3",

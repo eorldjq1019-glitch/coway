@@ -164,7 +164,13 @@ describe("IDM3D: 추가 적대 검증 시험 (idm3d.test.ts)", () => {
     const monthKey = "2026-10";
     getColMap("systemConfigs").set("scaleThresholds", { errorsWarn: 100, visitorsWarn: 200, errorsMax: 500, visitorsMax: 1000 });
     getColMap("clientErrors").set("err-1", { lastSeenAt: new Date("2026-10-05T00:00:00+09:00"), count: 150 });
-    getColMap("dailyStats").set("2026-10-05", { date: "2026-10-05", uniqueVisitors: 50 });
+    // 상담 건수가 있어도 방문자로 대체되지 않음 확인용 픽스처
+    getColMap("consultationRequests").set("c-fallback", { createdAt: new Date("2026-10-05T00:00:00+09:00") });
+    // dailyStats 픽스처 (5일에 50명, 나머지 0명)
+    for (let d = 1; d <= 31; d++) {
+      const dateStr = `${monthKey}-${String(d).padStart(2, "0")}`;
+      getColMap("dailyStats").set(dateStr, { date: dateStr, uniqueVisitors: d === 5 ? 50 : 0 });
+    }
 
     const res = await runScaleThresholdChecks(monthKey);
     expect(res.alertsSent.length).toBeGreaterThan(0);

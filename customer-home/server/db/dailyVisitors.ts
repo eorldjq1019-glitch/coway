@@ -113,8 +113,9 @@ export async function getMonthVisitorsStatus(
     return { totalVisitors: null, status: "ok", missingOrCappedDates: [] };
   }
 
-  const refs = checkDates.map((d) => firestore.collection("dailyStats").doc(d));
-  const snaps = await firestore.getAll(...refs);
+  const snaps = await Promise.all(
+    checkDates.map((d) => firestore.collection("dailyStats").doc(d).get())
+  );
 
   let totalVisitors = 0;
   let hasAnyData = false;

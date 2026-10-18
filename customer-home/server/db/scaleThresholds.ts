@@ -91,7 +91,7 @@ export async function getMonthVisitorCount(monthKey: string, now: Date = new Dat
       firestore.collection("dailyStats").doc(`${monthKey}-${String(i + 1).padStart(2, "0")}`)
     );
     try {
-      const snaps = await firestore.getAll(...refs);
+      const snaps = await Promise.all(refs.map((ref) => ref.get()));
       const todayKst = ymdKst(now), missingDays: string[] = [];
       let totalVisitors = 0;
       for (let i = 0; i < daysInMonth; i++) {

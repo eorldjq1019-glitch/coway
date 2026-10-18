@@ -23,7 +23,7 @@
 ## 1. 저장 계층·요금제
 | 저장소 | 역할 | 무료 구간 | 실사용(Pro) |
 |---|---|---|---|
-| Supabase Postgres | 주 DB — 정석 표 51 + 단순 문서 표 `fs.docs` | DB 500MB·1주 무활동 일시정지·자동 백업 없음·작은 컴퓨트 | Pro + 컴퓨트는 부록 A 로 Micro/Small 결정, 일일 백업 7일 |
+| Supabase Postgres | 주 DB — 정석 표 54 + 단순 문서 표 `fs.docs` | DB 500MB·1주 무활동 일시정지·자동 백업 없음·작은 컴퓨트 | Pro + 컴퓨트는 부록 A 로 Micro/Small 결정, 일일 백업 7일 |
 | Redis(Upstash) | 공개 화면 캐시·분산 락·레이트리밋(기존) | 그대로 | 그대로 |
 | R2 | 암호화 일일 전체 덤프 + 주기 복원 검증 + 보관 수명 규칙 + 파기 원장 사본(§9) | **유일한 백업** | Supabase 백업과 이중 |
 | Firebase | Auth + 비상 큐 `degradedLeads` 만 | Spark(쓰기 2만/일) | 비상 큐 한도 해제 위해 Blaze(종량) 권장 |
@@ -36,8 +36,8 @@
 - 도구: TypeScript AST 로 함수 단위 분석 → 기능이 걸린 대상 컬렉션을 호출 사슬·지역 변수·문장으로 정밀 귀속, 실패 시 함수 전체에 보수적으로 귀속. 상수(`CONSULTATIONS` 등)·참조 도우미(`consultationDoc`·`activitiesOf`)·경로 템플릿을 해석한다.
   동적 이름 6곳은 손으로 풀었다: `linkRevokeRunner.ts:65·142`(consultationRequests·partnerPortalTokens, 커서), `retentionScope.ts:86`(intakePackets·sensitiveEnvelopes), `storeSeed.ts:95·112`(storeCategories·storeReviews, create), `metrics.ts:44`(기능 없음).
   수동 정정 1건: `retention_runs` 는 `retention.ts:80` FieldValue.delete 가 같은 함수의 consultationRequests 에 걸린 것이라 단순.
-- 결과: 런타임 컬렉션 **108개 = 루트 97 + 하위 11**(ⁿ). 이전 "107" 은 하위 ID 리터럴이 섞인 grep 수였다. 시험 전용 `_qa_lane`(integration.setup) 은 제외. ᴾ = 파트너스도 쓴다(19개).
-- **정석 52**(그중 `degradedLeads` 는 Firebase 비상 큐로 남아 Supabase 정석 표는 51) / **단순 56**. 코덱스가 짚은 storeCategories·storeBanners·operatorNotifications(notifications)·auditLogs·aiJobs·appointments 는 모두 정석.
+- 결과: 런타임 컬렉션 **111개 = 루트 100 + 하위 11**(ⁿ). (10-18 CAP1 추가: capacityAlerts·capacityState·capacityWebhookSeen). 이전 "107" 은 하위 ID 리터럴이 섞인 grep 수였다. 시험 전용 `_qa_lane`(integration.setup) 은 제외. ᴾ = 파트너스도 쓴다(19개).
+- **정석 55**(그중 `degradedLeads` 는 Firebase 비상 큐로 남아 Supabase 정석 표는 54) / **단순 56**. 코덱스가 짚은 storeCategories·storeBanners·operatorNotifications(notifications)·auditLogs·aiJobs·appointments 는 모두 정석.
 - 이 분류는 하네스 게이트 `fs-classify` 가 매번 다시 계산한다: 단순 컬렉션에 정석 기능이 생기면 FAIL(정석으로 올리라는 뜻), 표와 결과가 다르면 FAIL.
 
 | 정석 | 근거(기능 파일:줄) | 정석 | 근거(기능 파일:줄) |
@@ -45,7 +45,8 @@
 | activitiesⁿ | TX procedures/manualConsultation.ts:116 · create crmActivityOnce.ts:53 · FV.delete retentionScope.ts:123 | agentAttendances | TX crmActivityOnce.ts:39 · inc agentDailyStats.ts:10 |
 | aiJobs | TX aiJobClaim.ts:13 | appNotificationsᴾ | TX partnerOnboarding.ts:58 · create partnerOnboarding.ts:70 |
 | appointments | TX appointments.ts:67 · create appointments.ts:102 · FV.delete retentionScope.ts:104 | auditLogs | TX procedures/updateConsultationRequest.ts:43 · create consultationGuards.ts:70 · cursor auditLogArchive.ts:70 |
-| clientErrors | inc clientErrors.ts:65 | consultationActivities | TX consultations.ts:44 · create portalEvents.ts:56 · FV.delete retentionScope.ts:67 |
+| capacityAlerts | TX capacityAlerts.ts:36 | capacityState | TX vercelSpendWebhook.ts:72 |
+| capacityWebhookSeen | create vercelSpendWebhook.ts:60 | clientErrors | inc clientErrors.ts:65 |
 | consultationEventsᴾ | FV.delete retentionScope.ts:146 | consultationNotesᴾ | FV.delete retentionScope.ts:141 |
 | consultationRequestsᴾ | TX crmActivityOnce.ts:39 · create autoAssign.ts:110 · inc autoAssign.dedup.ts:47 외 5 | cron_leases | TX cronLease.ts:27 |
 | degradedLeads(Firebase 유지) | create degradedLeads.ts:101 · serverTs degradedLeads.ts:97 | docCounters | TX counters.ts:26 · serverTs counters.ts:33 |

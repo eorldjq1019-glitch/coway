@@ -67,7 +67,7 @@ export async function handleVercelSpendWebhook(req: Request, res: Response): Pro
   }
 
   const now = Date.now();
-  const spendRef = firestore.collection("systemConfigs").doc("capacity_vercel_spend");
+  const spendRef = firestore.collection("capacityState").doc("vercel_spend");
 
   const txResult = await firestore.runTransaction(async (tx) => {
     const snap = await tx.get(spendRef);

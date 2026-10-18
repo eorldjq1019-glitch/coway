@@ -75,17 +75,17 @@ vi.mock("../_core/firestore.js", () => {
             }),
           };
         }
-        if (colName === "systemConfigs") {
+        if (colName === "systemConfigs" || colName === "capacityState") {
           return {
             doc: vi.fn((docId: string) => ({
               id: docId,
               get: vi.fn(async () => {
-                const val = mockConfigs.get(`systemConfigs/${docId}`);
+                const val = mockConfigs.get(`${colName}/${docId}`);
                 return { exists: Boolean(val), data: () => val };
               }),
               set: vi.fn(async (val: any, opts?: any) => {
-                const prev = mockConfigs.get(`systemConfigs/${docId}`) || {};
-                mockConfigs.set(`systemConfigs/${docId}`, opts?.merge ? { ...prev, ...val } : val);
+                const prev = mockConfigs.get(`${colName}/${docId}`) || {};
+                mockConfigs.set(`${colName}/${docId}`, opts?.merge ? { ...prev, ...val } : val);
               }),
             })),
           };
@@ -373,18 +373,36 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       fetchSpy.mockRestore();
     });
 
-    it("월 합산이 다른 달 문서를 안 읽음 (getAll 인자 단언)", async () => {
+    it("월 합산이 다른 달 문서를 안 읽음 (doc.get 인자 단언)", async () => {
       const { firestore } = await import("../_core/firestore.js");
-      const getAllSpy = vi.spyOn(firestore, "getAll");
+      const requestedDocs: string[] = [];
+      const origCol = firestore.collection;
+      const colSpy = vi.spyOn(firestore, "collection").mockImplementation((colName: string) => {
+        if (colName === "dailyStats") {
+          return {
+            doc: (docId: string) => {
+              requestedDocs.push(docId);
+              return {
+                id: docId,
+                get: async () => {
+                  const val = mockConfigs.get(`dailyStats/${docId}`);
+                  return { exists: Boolean(val), data: () => val };
+                },
+              } as any;
+            },
+          } as any;
+        }
+        return origCol(colName);
+      });
 
       // 2026-10월은 31일
       await getMonthVisitorCount("2026-10");
-      expect(getAllSpy).toHaveBeenCalled();
-      const calledRefs = getAllSpy.mock.calls[0];
-      expect(calledRefs).toHaveLength(31);
+      colSpy.mockRestore();
+
+      expect(requestedDocs).toHaveLength(31);
       for (let i = 0; i < 31; i++) {
         const expectedDocId = `2026-10-${String(i + 1).padStart(2, "0")}`;
-        expect(calledRefs[i].id).toBe(expectedDocId);
+        expect(requestedDocs[i]).toBe(expectedDocId);
       }
     });
 
@@ -590,7 +608,7 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       vi.spyOn(firestore, "runTransaction").mockRejectedValueOnce(new Error("Nightly alert tx failure"));
 
       // Set spend metric that triggers warn/critical
-      mockConfigs.set("systemConfigs/capacity_vercel_spend", {
+      mockConfigs.set("capacityState/vercel_spend", {
         currentSpend: 80,
         budgetAmount: 100,
         billingCycleId: "cycle_1",
@@ -677,7 +695,7 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       await handleVercelSpendWebhook(req, res);
       expect(res.statusCode).toBe(200);
 
-      const saved = mockConfigs.get("systemConfigs/capacity_vercel_spend");
+        const saved = mockConfigs.get("capacityState/vercel_spend");
       expect(saved).toBeDefined();
       expect(saved.currentSpend).toBe(75);
       expect(mockNotifications).toHaveLength(1);
@@ -706,13 +724,13 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       await handleVercelSpendWebhook(req2, res2);
       expect(res2.bodyData.ignored).toBe(true);
 
-      const saved = mockConfigs.get("systemConfigs/capacity_vercel_spend");
+      const saved = mockConfigs.get("capacityState/vercel_spend");
       expect(saved.currentSpend).toBe(80);
     });
 
     it("절반 미만 & 25일 이상 경과 → 새 주기로 받아 75% 알림이 다시 1회 발송", async () => {
       // 1. 이전 주기: 80달러 지출, 30일 전 시작
-      mockConfigs.set("systemConfigs/capacity_vercel_spend", {
+      mockConfigs.set("capacityState/vercel_spend", {
         currentSpend: 80,
         budgetAmount: 100,
         billingCycleId: "cycle_1",
@@ -726,7 +744,7 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       await handleVercelSpendWebhook(req, res);
       expect(res.statusCode).toBe(200);
 
-      const saved = mockConfigs.get("systemConfigs/capacity_vercel_spend");
+      const saved = mockConfigs.get("capacityState/vercel_spend");
       expect(saved.billingCycleId).toBe("cycle_2");
       expect(saved.cycleNumber).toBe(2);
     });
@@ -768,25 +786,25 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
 
     it("동시 웹훅 두 개(큰 값·작은 값 순서 바꿔 두 번)에서 최종값이 큰 값", async () => {
       // 1) 순서 1: 80과 60을 동시 실행
-      mockConfigs.delete("systemConfigs/capacity_vercel_spend");
+      mockConfigs.delete("capacityState/vercel_spend");
       mockSeenWebhooks.clear();
 
       const { req: reqA1, res: resA1 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 80, nonce: "order1_a" });
       const { req: reqA2, res: resA2 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 60, nonce: "order1_b" });
       await Promise.all([handleVercelSpendWebhook(reqA1, resA1), handleVercelSpendWebhook(reqA2, resA2)]);
 
-      const saved1 = mockConfigs.get("systemConfigs/capacity_vercel_spend");
+      const saved1 = mockConfigs.get("capacityState/vercel_spend");
       expect(saved1.currentSpend).toBe(80);
 
       // 2) 순서 2: 60과 80을 동시 실행 (반대 순서)
-      mockConfigs.delete("systemConfigs/capacity_vercel_spend");
+      mockConfigs.delete("capacityState/vercel_spend");
       mockSeenWebhooks.clear();
 
       const { req: reqB1, res: resB1 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 60, nonce: "order2_a" });
       const { req: reqB2, res: resB2 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 80, nonce: "order2_b" });
       await Promise.all([handleVercelSpendWebhook(reqB1, resB1), handleVercelSpendWebhook(reqB2, resB2)]);
 
-      const saved2 = mockConfigs.get("systemConfigs/capacity_vercel_spend");
+      const saved2 = mockConfigs.get("capacityState/vercel_spend");
       expect(saved2.currentSpend).toBe(80);
     });
   });

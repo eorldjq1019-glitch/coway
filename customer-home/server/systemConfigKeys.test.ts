@@ -68,7 +68,7 @@ describe("systemConfigKeys & Developer Key Security Guards", () => {
     "sms_provider",
     "capacityLimits",
     "capacityAlertPhone",
-    "capacity_vercel_spend",
+    "capacity_vercel_spend", // capacityState/vercel_spend 로 이관됨 (옛 systemConfigs 보호용)
   ] as const;
 
   it("고정 기대 목록의 모든 키가 DEVELOPER_ONLY_CONFIG_KEYS에 포함됨 (삭제 감지)", () => {
