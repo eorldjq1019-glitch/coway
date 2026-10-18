@@ -94,7 +94,7 @@ export function evaluateCssContent(cssContent, filePath, themes) {
         rawBg = findAncestorBackground(activeRule.selector, rules);
       }
 
-      if (activeRule.selector.includes("sidebar") || activeRule.selector.includes("admin-shell-logo") || filePath.includes("AdminNavAccordion")) {
+      if (activeRule.selector.includes("sidebar") || activeRule.selector.includes("admin-shell-logo") || filePath.includes("AdminNavAccordion") || filePath.includes("adminNavGroups")) {
         if (!rawBg) rawBg = "#071f18";
       }
 

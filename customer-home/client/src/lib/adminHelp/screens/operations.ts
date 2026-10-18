@@ -3,32 +3,34 @@ import type { ScreenHelp } from "../types";
 export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
   "/operations": {
     route: "/operations",
-    summary: "교대 인계 메모, 태그 일괄 부여, 진열 예약을 다루는 곳입니다.",
+    summary: "교대 인계 메모, 태그 일괄 부여, 진열 예약 및 자동화 스케줄을 다루는 곳입니다.",
     tasks: [
-      { text: "교대 인계 및 비상 공지 메모를 등록하고 확인 여부를 기록합니다.", minRole: "manager" },
-      { text: "대상 제품을 다중 선택하여 태그 일괄 부여 또는 제거를 즉시 실행합니다.", minRole: "manager" },
-      { text: "공간별 제품 노출 순서와 공개 일시를 지정하여 진열 예약을 등록·취소합니다.", minRole: "manager" },
+      { text: "지점 교대 인계 & 비상 공지 허브에서 메모를 등록하고 확인 여부를 기록합니다.", minRole: "manager" },
+      { text: "제품 태그 일괄 배치 관리자에서 제품을 다중 선택해 태그를 부여하거나 해제합니다.", minRole: "manager" },
+      { text: "진열 예약 등록 폼과 자동화 예약 게시 스케줄러에서 장면 배포를 예약·취소합니다.", minRole: "manager" },
     ],
     cautions: [
       { text: "태그 변경은 즉시 반영되며 예약 취소는 되돌릴 수 없습니다.", minRole: "manager" },
+      { text: "보안 점검, 시스템 상태, 오류 관제는 개발자 › 관제·로그 메뉴로 이동했습니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminOperationsMonitor.tsx"],
-    sourceHash: "c5826e80b06b",
+    sourceHash: "a367fe2d5e79",
     reviewedAt: "2026-10-18",
   },
   "/system": {
     route: "/system",
-    summary: "고객 접수 양식, 상담 문안, 홈 혜택 문구를 정하는 곳입니다.",
+    summary: "고객 접수 양식, 세일즈 상담 문안, 홈 판매처 혜택 3칸을 설정하는 곳입니다.",
     tasks: [
-      { text: "고객 접수 양식 필드를 편집하고 세일즈 상담 도우미 문안을 개정합니다.", minRole: "president" },
-      { text: "홈 '코웨이 공식 판매처 혜택' 3칸의 제목·설명을 고치고 칸별로 홈 노출을 켜고 끕니다.", minRole: "president" },
+      { text: "고객 접수 양식 카드에서 신청 폼 필드 항목과 필수 여부를 설정합니다.", minRole: "president" },
+      { text: "세일즈 상담 도우미 문안 카드에서 추천 멘트 및 상담 스크립트를 개정합니다.", minRole: "president" },
+      { text: "홈 혜택 카드에서 '코웨이 공식 판매처 혜택' 3칸의 제목·설명을 고치고 홈 노출을 켭니다.", minRole: "president" },
     ],
     cautions: [
-      { text: "양식과 문안은 저장 즉시 반영됩니다.", minRole: "president" },
+      { text: "접수 양식과 세일즈 문안은 저장 즉시 고객 화면 및 상담창에 반영됩니다.", minRole: "president" },
       { text: "사실과 다른 혜택은 켜지 마세요(표시광고법). 저장 후 홈 반영까지 몇 분 걸릴 수 있습니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminSystem.tsx"],
-    sourceHash: "f5b6e553945d",
+    sourceHash: "76d155025abc",
     reviewedAt: "2026-10-18",
   },
   "/branches": {

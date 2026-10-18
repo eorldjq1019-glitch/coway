@@ -148,8 +148,7 @@ describe("Admin Pages Shell & Sidebar Integration (M55-A)", () => {
   it("AdminSystem 렌더 시 AdminShell 및 사이드바 내비게이션(AdminNavAccordion)이 정상 렌더된다", () => {
     render(<AdminSystem />);
     expect(screen.getAllByText(/우리집 운영센터/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("시스템 운영 설정")).toBeDefined();
-    expect(screen.getAllByText("시스템 설정").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("고객 문구·운영 기준").length).toBeGreaterThanOrEqual(1);
   });
 
   it("AdminInbox 렌더 시 AdminShell, 내비게이션 및 상태 탭(대리접수 대기 배지)이 렌더된다", () => {

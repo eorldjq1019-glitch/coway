@@ -40,9 +40,9 @@ describe("check-rbac-parity", () => {
     ]);
   });
 
-  it("실제 AdminApp.tsx 및 AdminNavAccordion.tsx 에서 각각 10개 이상 추출", () => {
+  it("실제 AdminApp.tsx 및 adminNavGroups.ts 에서 각각 10개 이상 추출", () => {
     const appFile = path.join(baseDir, "client/src/AdminApp.tsx");
-    const navFile = path.join(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+    const navFile = path.join(baseDir, "client/src/lib/adminNavGroups.ts");
 
     const appContent = fs.readFileSync(appFile, "utf-8");
     const navContent = fs.readFileSync(navFile, "utf-8");

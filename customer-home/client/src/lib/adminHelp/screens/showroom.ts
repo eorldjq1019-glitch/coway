@@ -10,7 +10,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "상세 정보 탭에서 상세 설명 이미지·스펙표를 고칩니다(새 고객 사이트 제품 상세에 나갑니다).", minRole: "manager" },
       { text: "새 제품은 기본 비공개이며 체크 후 저장해야 쇼룸에 공개됩니다.", minRole: "manager" },
       { text: "가격표 입력 시 최저 월 요금이 자동 산정되며 기본 렌탈료 칸이 잠깁니다.", minRole: "manager" },
-      { text: "제품 영구 삭제, R2 이미지 점검 및 R2 전량 동기화를 실행합니다.", minRole: "president" },
+      { text: "제품 영구 삭제 및 R2 이미지 점검을 실행합니다.", minRole: "president" },
     ],
     cautions: [
       { text: "공개 상태 저장은 즉시 노출되며 되돌리기 버튼이 없으니 숨기려면 공개를 끄세요.", minRole: "manager" },
@@ -18,8 +18,8 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 가격표 예약일이 미래면 당일 0시부터 자동 적용됩니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminProductCatalog.tsx"],
-    sourceHash: "2c0acc08d8c6",
-    reviewedAt: "2026-10-15",
+    sourceHash: "d9b9417a5a62",
+    reviewedAt: "2026-10-18",
   },
   "/store-site": {
     route: "/store-site",

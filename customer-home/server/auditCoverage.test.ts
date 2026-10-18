@@ -116,7 +116,7 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
     // (5) intake.updateSensitiveRetentionDays -> system_config.sensitive_retention_update
     const { intakeRouter } = await import("./routers/intake.js");
     const intakeCaller = intakeRouter.createCaller({
-      user: { id: "p-1", openId: "p-1", role: "president", email: "pres@coway.test" },
+      user: { id: "dev-1", openId: "dev-1", role: "super_admin", email: "admin@coway.test" },
     } as any);
     await intakeCaller.updateSensitiveRetentionDays({ days: 45 });
     expect(mockAuditLogs.some((l) => l.action === "system_config.sensitive_retention_update")).toBe(true);

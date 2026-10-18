@@ -9,6 +9,17 @@ import { appRouter } from "../routers.js";
 import { ENV } from "../_core/env.js";
 import { applyOfficialItems } from "./applyOfficial.js";
 
+vi.mock("../_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({
+        get: vi.fn().mockResolvedValue({ exists: false }),
+        set: vi.fn().mockResolvedValue(undefined),
+      })),
+    })),
+  },
+}));
+
 // Mock applyOfficialItems inside router tests if needed
 vi.mock("./applyOfficial.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./applyOfficial.js")>();

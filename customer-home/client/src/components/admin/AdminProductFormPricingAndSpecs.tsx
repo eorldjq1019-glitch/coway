@@ -4,6 +4,7 @@ import type { ProductFormData } from "./AdminProductFormTypes";
 import { hasPriceCells, resolveMonthlyFee, deriveRentalPlans } from "@/lib/productFormFee";
 import { AdminProductTagPicker } from "./AdminProductTagPicker";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { formatWon } from "@/lib/formatMoney";
 
 interface Props {
   formData: ProductFormData;
@@ -50,7 +51,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   key={term}
                   className="px-2.5 py-1 bg-background border rounded text-xs font-medium text-foreground"
                 >
-                  {term}: {fee.toLocaleString()}원/월
+                  {term}: {formatWon(fee)}
                 </span>
               ))}
             </div>

@@ -5,10 +5,8 @@ import { fileURLToPath } from "node:url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultBaseDir = path.resolve(__dirname, "..");
-
 import { ROLE_RANK } from "../shared/roles.ts";
 export { ROLE_RANK };
-
 // Route -> Primary tRPC procedures defining access control
 export const ROUTE_PROCEDURE_MAP = {
   "/admin": ["admin.me"],
@@ -18,6 +16,7 @@ export const ROUTE_PROCEDURE_MAP = {
   "/admin/audit": ["auditLogs.list"],
   "/admin/audit-logs": ["auditLogs.list"],
   "/admin/developer-console": ["developer.getSettings"],
+  "/admin/developer/:section": ["developer.getSettings"],
   "/admin/tags": ["adminOps.tags"],
   "/admin/approvals": ["admin.setUserRole", "admin.updateUserRole", "admin.approveUser"],
   "/admin/staff-approvals": ["admin.listUsers"],
@@ -127,7 +126,9 @@ export function checkRbacParity(baseDir = defaultBaseDir, overrides = null) {
     navRoutes = overrides.navRoutes ?? [];
   } else {
     const appFile = path.join(baseDir, "client/src/AdminApp.tsx");
-    const navFile = path.join(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+    const newNav = path.join(baseDir, "client/src/lib/adminNavGroups.ts");
+    const oldNav = path.join(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+    const navFile = fs.existsSync(newNav) ? newNav : oldNav;
     if (!fs.existsSync(appFile) || !fs.existsSync(navFile)) {
       return [{ rule: "FILES_EXIST", error: "Required source files for RBAC check not found" }];
     }

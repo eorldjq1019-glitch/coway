@@ -11,21 +11,15 @@ const LONG_ENGLISH_REGEX = /[A-Za-z]{12,}/;
 
 export function extractNavRoutesFromAccordion(content) {
   const routes = [];
-  const lines = content.split("\n");
-  for (const line of lines) {
-    if (line.includes("href:") && line.includes("ADMIN_BASE")) {
-      routes.push("/");
-    } else {
+  for (const line of content.split("\n")) {
+    if (line.includes("href:") && line.includes("ADMIN_BASE")) routes.push("/");
+    else {
       const match = line.match(/href:\s*adminPath\(\s*["']([^"']*)["']\s*\)/);
-      if (match) {
-        routes.push(match[1]);
-      }
+      if (match) routes.push(match[1]);
     }
   }
   const uniqueRoutes = [...new Set(routes)];
-  if (uniqueRoutes.length !== 23) {
-    throw new Error(`메뉴 경로 추출 실패: ${uniqueRoutes.length}개`);
-  }
+  if (uniqueRoutes.length !== 27) throw new Error(`메뉴 경로 추출 실패: ${uniqueRoutes.length}개`);
   return uniqueRoutes;
 }
 
@@ -51,6 +45,25 @@ export function scanTsxHelpIds(dirPath) {
   }
   walk(dirPath);
   return helpIds;
+}
+
+function checkSourceFiles(item, id, label, errors, fileReader) {
+  if (!Array.isArray(item.sourceFiles) || item.sourceFiles.length === 0) {
+    errors.push(`${label} sourceFiles 1개 이상 필수: ${id}`);
+    return;
+  }
+  let filesExist = true;
+  for (const sf of item.sourceFiles) {
+    try { fileReader(sf); } catch {
+      filesExist = false;
+      errors.push(`${label} sourceFile 존재하지 않음: ${id} -> ${sf}`);
+    }
+  }
+  if (filesExist && computeFilesHash(item.sourceFiles, undefined, fileReader) !== item.sourceHash) {
+    errors.push(
+      `도움말 낡음: ${id} — ${item.sourceFiles.join(", ")} 이 바뀌었습니다. 화면을 확인하고 문구를 고친 뒤 node scripts/admin-help-hash.mjs ${id} 로 나온 값으로 sourceHash·reviewedAt 갱신`
+    );
+  }
 }
 
 export function judgeAdminHelp({
@@ -82,107 +95,45 @@ export function judgeAdminHelp({
 
   // (c), (d) screens 항목 검사
   for (const [route, item] of Object.entries(screens || {})) {
-    if (!item.summary || !item.summary.trim()) {
-      errors.push(`화면 summary 비어 있음: ${route}`);
-    } else if (LONG_ENGLISH_REGEX.test(item.summary)) {
-      errors.push(`화면 summary에 12자 이상 연속 영문 포함: ${route}`);
-    }
+    if (!item.summary || !item.summary.trim()) errors.push(`화면 summary 비어 있음: ${route}`);
+    else if (LONG_ENGLISH_REGEX.test(item.summary)) errors.push(`화면 summary에 12자 이상 연속 영문 포함: ${route}`);
 
     if (!Array.isArray(item.tasks) || item.tasks.length === 0) {
       errors.push(`화면 tasks 1개 이상 필수: ${route}`);
     } else {
       for (const t of item.tasks) {
-        if (!t.text || !t.text.trim()) {
-          errors.push(`화면 task 텍스트 비어 있음: ${route}`);
-        } else if (LONG_ENGLISH_REGEX.test(t.text)) {
-          errors.push(`화면 task에 12자 이상 연속 영문 포함: ${route}`);
-        }
+        if (!t.text || !t.text.trim()) errors.push(`화면 task 텍스트 비어 있음: ${route}`);
+        else if (LONG_ENGLISH_REGEX.test(t.text)) errors.push(`화면 task에 12자 이상 연속 영문 포함: ${route}`);
       }
     }
-
     if (item.cautions) {
       for (const c of item.cautions) {
-        if (c.text && LONG_ENGLISH_REGEX.test(c.text)) {
-          errors.push(`화면 caution에 12자 이상 연속 영문 포함: ${route}`);
-        }
+        if (c.text && LONG_ENGLISH_REGEX.test(c.text)) errors.push(`화면 caution에 12자 이상 연속 영문 포함: ${route}`);
       }
     }
-
-    if (!Array.isArray(item.sourceFiles) || item.sourceFiles.length === 0) {
-      errors.push(`화면 sourceFiles 1개 이상 필수: ${route}`);
-    } else {
-      let filesExist = true;
-      for (const sf of item.sourceFiles) {
-        try {
-          fileReader(sf);
-        } catch {
-          filesExist = false;
-          errors.push(`화면 sourceFile 존재하지 않음: ${route} -> ${sf}`);
-        }
-      }
-      if (filesExist) {
-        const computedHash = computeFilesHash(item.sourceFiles, undefined, fileReader);
-        if (computedHash !== item.sourceHash) {
-          errors.push(
-            `도움말 낡음: ${route} — ${item.sourceFiles.join(", ")} 이 바뀌었습니다. 화면을 확인하고 문구를 고친 뒤 node scripts/admin-help-hash.mjs ${route} 로 나온 값으로 sourceHash·reviewedAt 갱신`
-          );
-        }
-      }
-    }
+    checkSourceFiles(item, route, "화면", errors, fileReader);
   }
 
   // (c), (d) actions 항목 검사
   const actionKeys = Object.keys(actions || {});
   for (const [id, item] of Object.entries(actions || {})) {
-    if (!item.title || !item.title.trim()) {
-      errors.push(`액션 title 비어 있음: ${id}`);
-    } else if (LONG_ENGLISH_REGEX.test(item.title)) {
-      errors.push(`액션 title에 12자 이상 연속 영문 포함: ${id}`);
-    }
+    if (!item.title || !item.title.trim()) errors.push(`액션 title 비어 있음: ${id}`);
+    else if (LONG_ENGLISH_REGEX.test(item.title)) errors.push(`액션 title에 12자 이상 연속 영문 포함: ${id}`);
 
-    if (!item.result || !item.result.trim()) {
-      errors.push(`액션 result 비어 있음: ${id}`);
-    } else if (LONG_ENGLISH_REGEX.test(item.result)) {
-      errors.push(`액션 result에 12자 이상 연속 영문 포함: ${id}`);
-    }
+    if (!item.result || !item.result.trim()) errors.push(`액션 result 비어 있음: ${id}`);
+    else if (LONG_ENGLISH_REGEX.test(item.result)) errors.push(`액션 result에 12자 이상 연속 영문 포함: ${id}`);
 
-    if (typeof item.reversible !== "boolean") {
-      errors.push(`액션 reversible 불리언 필수: ${id}`);
-    }
+    if (typeof item.reversible !== "boolean") errors.push(`액션 reversible 불리언 필수: ${id}`);
 
-    if (!Array.isArray(item.sourceFiles) || item.sourceFiles.length === 0) {
-      errors.push(`액션 sourceFiles 1개 이상 필수: ${id}`);
-    } else {
-      let filesExist = true;
-      for (const sf of item.sourceFiles) {
-        try {
-          fileReader(sf);
-        } catch {
-          filesExist = false;
-          errors.push(`액션 sourceFile 존재하지 않음: ${id} -> ${sf}`);
-        }
-      }
-      if (filesExist) {
-        const computedHash = computeFilesHash(item.sourceFiles, undefined, fileReader);
-        if (computedHash !== item.sourceHash) {
-          errors.push(
-            `도움말 낡음: ${id} — ${item.sourceFiles.join(", ")} 이 바뀌었습니다. 화면을 확인하고 문구를 고친 뒤 node scripts/admin-help-hash.mjs ${id} 로 나온 값으로 sourceHash·reviewedAt 갱신`
-          );
-        }
-      }
-    }
+    checkSourceFiles(item, id, "액션", errors, fileReader);
 
     // (e) ACTION_HELP의 각 id가 client/src의 어떤 .tsx에 helpId="<id>"로 쓰였는지 (안 쓰였으면 실패)
-    if (!tsxHelpIds.has(id)) {
-      errors.push(`ACTION_HELP id가 사용되지 않음: ${id}`);
-    }
+    if (!tsxHelpIds.has(id)) errors.push(`ACTION_HELP id가 사용되지 않음: ${id}`);
   }
 
   // 반대로 TSX의 helpId="..."가 ACTION_HELP에 없으면 실패
   for (const usedId of tsxHelpIds) {
-    if (!actions || !actions[usedId]) {
-      errors.push(`TSX에서 사용된 helpId가 ACTION_HELP에 없음: ${usedId}`);
-    }
+    if (!actions || !actions[usedId]) errors.push(`TSX에서 사용된 helpId가 ACTION_HELP에 없음: ${usedId}`);
   }
 
   return {
@@ -201,7 +152,9 @@ export async function checkAdminHelpGate(baseDir = defaultBaseDir) {
     const screensMod = await tsImport(screensPath, import.meta.url);
     const actionsMod = await tsImport(actionsPath, import.meta.url);
 
-    const navFile = path.resolve(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+    const newNav = path.resolve(baseDir, "client/src/lib/adminNavGroups.ts");
+    const oldNav = path.resolve(baseDir, "client/src/components/admin/AdminNavAccordion.tsx");
+    const navFile = fs.existsSync(newNav) ? newNav : oldNav;
     const navContent = fs.readFileSync(navFile, "utf-8");
     const navRoutes = extractNavRoutesFromAccordion(navContent);
 
@@ -218,24 +171,14 @@ export async function checkAdminHelpGate(baseDir = defaultBaseDir) {
       tsxHelpIds,
     });
 
-    if (result.pass) {
-      return {
-        name: "관리자 도움말 원장·낡음 (check-admin-help)",
-        pass: true,
-      };
-    }
-
+    if (result.pass) return { name: "관리자 도움말 원장·낡음 (check-admin-help)", pass: true };
     return {
       name: "관리자 도움말 원장·낡음 (check-admin-help)",
       pass: false,
       error: `총 ${result.errors.length}건 위반:\n` + result.errors.map((e) => `  - ${e}`).join("\n"),
     };
   } catch (err) {
-    return {
-      name: "관리자 도움말 원장·낡음 (check-admin-help)",
-      pass: false,
-      error: `게이트 실행 실패: ${err.message}`,
-    };
+    return { name: "관리자 도움말 원장·낡음 (check-admin-help)", pass: false, error: `게이트 실행 실패: ${err.message}` };
   }
 }
 
