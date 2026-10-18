@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import ts from "typescript";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { classifyCollections } from "./classify-collections.mjs";
 import { checkTxLedger } from "./tx-ledger-check.mjs";
@@ -23,27 +23,32 @@ describe("SU2 - classify-collections & tx-ledger", () => {
   });
 
   it("가짜 소스로 단순→정석 승격 시 탐지 (단순 컬렉션에 정석 기능 사용 시 proper로 이동)", () => {
-    // 가짜 소스: 단순 컬렉션 'systemConfigs'에서 runTransaction을 사용하는 코드
-    const fakeCode = `
-      import { firestore } from "./firebase";
-      export async function updateConfig(key: string, val: any) {
-        await firestore.runTransaction(async (tx) => {
-          const ref = firestore.collection("systemConfigs").doc(key);
-          tx.set(ref, { val });
-        });
-      }
-    `;
-    const sf = ts.createSourceFile("fake/service.ts", fakeCode, ts.ScriptTarget.Latest, true);
-    const customSources = [{ app: "C", file: "fake/service.ts", rel: "C:fake/service.ts", sf }];
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "classify-fake-"));
+    try {
+      const serverDir = path.join(tmpDir, "server");
+      fs.mkdirSync(serverDir, { recursive: true });
+      const fakeCode = `
+        import { firestore } from "./firebase";
+        export async function updateConfig(key: string, val: any) {
+          await firestore.runTransaction(async (tx) => {
+            const ref = firestore.collection("systemConfigs").doc(key);
+            tx.set(ref, { val });
+          });
+        }
+      `;
+      fs.writeFileSync(path.join(serverDir, "service.ts"), fakeCode, "utf8");
 
-    const result = classifyCollections({ customSources });
-    expect(result.proper).toContain("systemConfigs");
+      const result = classifyCollections({ root: tmpDir });
+      expect(result.proper).toContain("systemConfigs");
 
-    // expected의 simple에 있던 것이 proper로 승격되었는지 대조
-    const expected = JSON.parse(fs.readFileSync(expectedPath, "utf8"));
-    const expSimpleSet = new Set(expected.simple);
-    const elevated = result.proper.filter((c) => expSimpleSet.has(c));
-    expect(elevated).toContain("systemConfigs");
+      // expected의 simple에 있던 것이 proper로 승격되었는지 대조
+      const expected = JSON.parse(fs.readFileSync(expectedPath, "utf8"));
+      const expSimpleSet = new Set(expected.simple);
+      const elevated = result.proper.filter((c) => expSimpleSet.has(c));
+      expect(elevated).toContain("systemConfigs");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it("ledger 74 일치 확인 및 줄 하나 빼면 FAIL", () => {

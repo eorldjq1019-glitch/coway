@@ -21,8 +21,8 @@ const db = getFirestore(app);
 function getFirebaseToolsVersion() {
   try {
     return execSync("firebase --version", { encoding: "utf8", timeout: 5000 }).trim();
-  } catch {
-    return "15.29.0";
+  } catch (err) {
+    throw new Error(`[FATAL] Failed to read firebase-tools version: ${err?.message || String(err)}`);
   }
 }
 

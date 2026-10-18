@@ -76,7 +76,17 @@ describe("SU3: Firestore Emulator Golden Recording Validation", () => {
     const defaultOrderDocs = map.get("orderby_default_doc_id")?.docs;
     expect(defaultOrderDocs?.map((d) => d.id)).toEqual(["a_doc", "m_doc", "z_doc"]);
 
-    expect(map.get("update_nonexistent_doc_error")?.error).toBeDefined();
+    const updateErr = map.get("update_nonexistent_doc_error")?.error;
+    expect(updateErr?.code).toBe(5);
+
+    const setMergeNestedData = map.get("set_merge_nested")?.data;
+    expect(setMergeNestedData?.profile?.name).toBe("Kim");
+    expect(setMergeNestedData?.profile?.meta?.established).toBe(1989);
+    expect(setMergeNestedData?.profile?.meta?.city).toBe("Guro");
+    expect(setMergeNestedData?.profile?.lead).toBe("Lee");
+    expect(setMergeNestedData?.count).toBe(10);
+    expect(setMergeNestedData?.status).toBe("active");
+
     expect(map.get("delete_then_get")?.exists).toBe(false);
 
     const addRes = map.get("add_auto_id_format");

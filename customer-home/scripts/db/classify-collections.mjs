@@ -1,7 +1,7 @@
 import ts from "typescript"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url)), REPO_ROOT = path.resolve(__dirname, "../../..");
-const ROOTS = [{ app: "C", dir: path.join(REPO_ROOT, "customer-home"), subs: ["server", "shared", "api"] }, { app: "P", dir: path.join(REPO_ROOT, "partners-recruiting"), subs: ["server", "shared", "api"] }];
+const getRoots = (b) => fs.existsSync(path.join(b, "customer-home")) ? [{ app: "C", dir: path.join(b, "customer-home"), subs: ["server", "shared", "api"] }, { app: "P", dir: path.join(b, "partners-recruiting"), subs: ["server", "shared", "api"] }] : [{ app: "C", dir: b, subs: ["server", "shared", "api"] }];
 const SKIP = new Set(["node_modules", "dist", "server-dist", "_prod_batches", "__mocks__"]), SUBS = new Set(["activities", "messages", "estimates", "quotes", "statusHistory", "sessions", "savedFilters", "priceHistory", "pendingPricing", "rows", "history"]);
 const ORDER = ["TX", "TXOP", "CREATE", "FV:increment", "FV:arrayUnion", "FV:arrayRemove", "FV:delete", "FV:serverTimestamp", "CURSOR", "CG", "GETALL", "COUNT"], FVN = new Set(["increment", "arrayUnion", "arrayRemove", "delete", "serverTimestamp"]);
 const TXID = /^(tx|t|trx|txn|transaction)$/, BATCHID = /^(batch|b|wb|writer|batchWriter|bw)$/;
@@ -18,12 +18,10 @@ const strLit = (n) => !n ? null : (ts.isAsExpression(n) || ts.isSatisfiesExpress
 const isFn = (n) => ts.isFunctionDeclaration(n) || ts.isFunctionExpression(n) || ts.isArrowFunction(n) || ts.isMethodDeclaration(n) || ts.isGetAccessor(n) || ts.isSetAccessor(n);
 
 export function classifyCollections(opts = {}) {
-  const sources = (opts.customSources || []).slice();
-  if (!opts.customSources) {
-    const files = [];
-    for (const r of ROOTS) for (const s of r.subs) { const arr = []; walk(path.join(r.dir, s), arr); for (const f of arr) files.push({ app: r.app, file: f, rel: (r.app === "C" ? "C:" : "P:") + path.relative(r.dir, f).replace(/\\/g, "/") }); }
-    for (const f of files) sources.push({ ...f, sf: ts.createSourceFile(f.file, fs.readFileSync(f.file, "utf8").replace(/^\uFEFF/, ""), ts.ScriptTarget.Latest, true) });
-  }
+  const cliRootIdx = process.argv.indexOf("--root"), cliRoot = cliRootIdx !== -1 ? process.argv[cliRootIdx + 1] : null;
+  const repoRoot = opts.root || cliRoot || REPO_ROOT, roots = getRoots(repoRoot), files = [];
+  for (const r of roots) for (const s of r.subs) { const arr = []; walk(path.join(r.dir, s), arr); for (const f of arr) files.push({ app: r.app, file: f, rel: (r.app === "C" ? "C:" : "P:") + path.relative(r.dir, f).replace(/\\/g, "/") }); }
+  const sources = files.map((f) => ({ ...f, sf: ts.createSourceFile(f.file, fs.readFileSync(f.file, "utf8").replace(/^\uFEFF/, ""), ts.ScriptTarget.Latest, true) }));
 
   const constMap = new Map(), objMap = new Map();
   for (const s of sources) s.sf.forEachChild((node) => {
@@ -160,7 +158,7 @@ export function classifyCollections(opts = {}) {
     }
   }
 
-  if (!opts.customSources) {
+  if (coll.has("partnerPortalTokens")) {
     const c = getC("partnerPortalTokens"); c.apps.add("C");
     if (!c.feats.has("CURSOR")) c.feats.set("CURSOR", []);
     c.feats.get("CURSOR").push("C:server/db/linkRevokeRunner.ts:73(동적)");

@@ -2,7 +2,8 @@
   "strict": false,
   "entries": [
     {
-      "site": "server/_core/publicationRecovery.ts:51",
+      "site": "server/_core/publicationRecovery.ts#recoverStaleRunningPublications#1",
+      "line": 51,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -11,7 +12,8 @@
       "raceTest": null
     },
     {
-      "site": "server/_core/scheduledTick.ts:140",
+      "site": "server/_core/scheduledTick.ts#runDuePublications#1",
+      "line": 140,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -20,7 +22,8 @@
       "raceTest": null
     },
     {
-      "site": "server/_core/scheduledTick.ts:25",
+      "site": "server/_core/scheduledTick.ts#updatePublicationStatusWithRunToken#1",
+      "line": 25,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -29,7 +32,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/admin.userDocs.ts:9",
+      "site": "server/db/admin.userDocs.ts#removeDuplicateUserDoc#1",
+      "line": 9,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -38,7 +42,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/aiJobClaim.ts:13",
+      "site": "server/db/aiJobClaim.ts#claimAiJob#1",
+      "line": 13,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -47,7 +52,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/aiJobClaim.ts:44",
+      "site": "server/db/aiJobClaim.ts#failAiJob#1",
+      "line": 57,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -56,7 +62,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/aiJobClaim.ts:57",
+      "site": "server/db/aiJobClaim.ts#finishAiJob#1",
+      "line": 44,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -65,7 +72,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/appointments.ts:67",
+      "site": "server/db/appointments.ts#createAppointment#1",
+      "line": 67,
       "domain": "R2",
       "newFn": null,
       "invariant": null,
@@ -74,7 +82,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/approvalRequest.ts:17",
+      "site": "server/db/approvalRequest.ts#requestApprovalOnce#1",
+      "line": 17,
       "domain": "R6",
       "newFn": null,
       "invariant": null,
@@ -83,7 +92,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/autoAssign.dedup.ts:104",
+      "site": "server/db/autoAssign.dedup.ts#checkDuplicateLead#1",
+      "line": 104,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -92,7 +102,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/autoAssign.ts:170",
+      "site": "server/db/autoAssign.ts#autoAssignLead#1",
+      "line": 170,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -101,7 +112,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/autoAssign.ts:71",
+      "site": "server/db/autoAssign.ts#createConsultationAtomic#1",
+      "line": 71,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -110,7 +122,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/catalog.ts:25",
+      "site": "server/db/catalog.ts#reorderProducts#1",
+      "line": 25,
       "domain": "R5a",
       "newFn": null,
       "invariant": null,
@@ -119,7 +132,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/catalog.ts:49",
+      "site": "server/db/catalog.ts#upsertProductCatalogItem#1",
+      "line": 49,
       "domain": "R5a",
       "newFn": null,
       "invariant": null,
@@ -128,7 +142,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultationGuards.ts:32",
+      "site": "server/db/consultationGuards.ts#processConsultationCancel#1",
+      "line": 32,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -137,7 +152,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultationGuards.ts:89",
+      "site": "server/db/consultationGuards.ts#processConsultationDeletion#1",
+      "line": 89,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -146,7 +162,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultationLocks.ts:123",
+      "site": "server/db/consultationLocks.ts#acquireConsultationLock#1",
+      "line": 41,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -155,7 +172,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultationLocks.ts:143",
+      "site": "server/db/consultationLocks.ts#forceUnlockConsultation#1",
+      "line": 143,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -164,7 +182,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultationLocks.ts:41",
+      "site": "server/db/consultationLocks.ts#heartbeatConsultationLock#1",
+      "line": 91,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -173,7 +192,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultationLocks.ts:91",
+      "site": "server/db/consultationLocks.ts#unlockConsultation#1",
+      "line": 123,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -182,7 +202,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultations.ts:100",
+      "site": "server/db/consultations.ts#requestConsultationCancel#1",
+      "line": 44,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -191,7 +212,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/consultations.ts:44",
+      "site": "server/db/consultations.ts#requestConsultationDeletion#1",
+      "line": 100,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -200,7 +222,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/counters.ts:26",
+      "site": "server/db/counters.ts#getNextConsultationQuoteNumber#1",
+      "line": 81,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -209,7 +232,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/counters.ts:81",
+      "site": "server/db/counters.ts#getNextSequenceNumber#1",
+      "line": 26,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -218,7 +242,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/crmActivityOnce.ts:39",
+      "site": "server/db/crmActivityOnce.ts#addCrmActivityOnce#1",
+      "line": 39,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -227,7 +252,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/crmDispatcher.ts:54",
+      "site": "server/db/crmDispatcher.ts#dispatchNextAvailableAgent#1",
+      "line": 54,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -236,7 +262,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/cronLease.ts:27",
+      "site": "server/db/cronLease.ts#acquireCronLease#1",
+      "line": 27,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -245,7 +272,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/cronLease.ts:55",
+      "site": "server/db/cronLease.ts#releaseCronLease#1",
+      "line": 55,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -254,7 +282,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/estimates.ts:51",
+      "site": "server/db/estimates.ts#saveEstimate#1",
+      "line": 51,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -263,7 +292,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/failoverReplayState.ts:104",
+      "site": "server/db/failoverReplayState.ts#acquireLeadLock#1",
+      "line": 104,
       "domain": "manual",
       "newFn": null,
       "invariant": null,
@@ -272,7 +302,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/firstContact.ts:7",
+      "site": "server/db/firstContact.ts#markFirstContact#1",
+      "line": 7,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -281,7 +312,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/hqReportBlob.ts:47",
+      "site": "server/db/hqReportBlob.ts#takeHqReportBlob#1",
+      "line": 47,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -290,7 +322,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/intakePackets.ts:102",
+      "site": "server/db/intakePackets.ts#buildOrUpdateIntakePacket#1",
+      "line": 102,
       "domain": "R2",
       "newFn": null,
       "invariant": null,
@@ -299,7 +332,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerOnboarding.ts:58",
+      "site": "server/db/partnerOnboarding.ts#submitPartnerReview#1",
+      "line": 58,
       "domain": "R6",
       "newFn": null,
       "invariant": null,
@@ -308,7 +342,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerReferrals.ts:55",
+      "site": "server/db/partnerReferrals.ts#approveConsultationAsPartner#1",
+      "line": 55,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -317,7 +352,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSettlements.ts:100",
+      "site": "server/db/partnerSettlements.ts#closeMonth#1",
+      "line": 68,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -326,7 +362,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSettlements.ts:120",
+      "site": "server/db/partnerSettlements.ts#confirmSettlement#1",
+      "line": 100,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -335,7 +372,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSettlements.ts:138",
+      "site": "server/db/partnerSettlements.ts#confirmSettlement#2",
+      "line": 120,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -344,7 +382,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSettlements.ts:150",
+      "site": "server/db/partnerSettlements.ts#markPaid#1",
+      "line": 138,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -353,7 +392,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSettlements.ts:157",
+      "site": "server/db/partnerSettlements.ts#markPaid#2",
+      "line": 150,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -362,7 +402,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSettlements.ts:159",
+      "site": "server/db/partnerSettlements.ts#markPaid#3",
+      "line": 157,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -371,7 +412,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSettlements.ts:68",
+      "site": "server/db/partnerSettlements.ts#markPaid#4",
+      "line": 159,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -380,7 +422,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/partnerSurveys.ts:14",
+      "site": "server/db/partnerSurveys.ts#createLeadSurvey#1",
+      "line": 14,
       "domain": "R6",
       "newFn": null,
       "invariant": null,
@@ -389,7 +432,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rateGuard.ts:66",
+      "site": "server/db/rateGuard.ts#checkPhoneRateGuard#1",
+      "line": 66,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -398,7 +442,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rateGuard.ts:97",
+      "site": "server/db/rateGuard.ts#checkRateGuardLimit#1",
+      "line": 97,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -407,7 +452,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardAdjustments.ts:49",
+      "site": "server/db/rewardAdjustments.ts#resolveAdjustment#1",
+      "line": 49,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -416,7 +462,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardLedger.ts:138",
+      "site": "server/db/rewardLedger.ts#approveReward#1",
+      "line": 98,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -425,7 +472,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardLedger.ts:55",
+      "site": "server/db/rewardLedger.ts#requestReward#1",
+      "line": 55,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -434,7 +482,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardLedger.ts:98",
+      "site": "server/db/rewardLedger.ts#voidReward#1",
+      "line": 138,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -443,7 +492,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardPayout.ts:120",
+      "site": "server/db/rewardPayout.ts#cancelConfirmedReward#1",
+      "line": 120,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -452,7 +502,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardPayout.ts:32",
+      "site": "server/db/rewardPayout.ts#payAllRemaining#1",
+      "line": 93,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -461,7 +512,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardPayout.ts:93",
+      "site": "server/db/rewardPayout.ts#setPartnerPaid#1",
+      "line": 32,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -470,7 +522,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardSettlement.ts:136",
+      "site": "server/db/rewardSettlement.ts#closeMonthRewards#1",
+      "line": 24,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -479,7 +532,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardSettlement.ts:24",
+      "site": "server/db/rewardSettlement.ts#confirmMonthRewards#1",
+      "line": 136,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -488,7 +542,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/rewardSettlement.ts:54",
+      "site": "server/db/rewardSettlement.ts#confirmPartnerRewards#1",
+      "line": 54,
       "domain": "R4",
       "newFn": null,
       "invariant": null,
@@ -497,7 +552,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/scaleAlertClaim.ts:24",
+      "site": "server/db/scaleAlertClaim.ts#claimScaleAlert#1",
+      "line": 24,
       "domain": "R6",
       "newFn": null,
       "invariant": null,
@@ -506,7 +562,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/storeBanners.ts:130",
+      "site": "server/db/storeBanners.ts#reorderBanners#1",
+      "line": 130,
       "domain": "R5b",
       "newFn": null,
       "invariant": null,
@@ -515,7 +572,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/storeCategories.ts:124",
+      "site": "server/db/storeCategories.ts#reorderCategories#1",
+      "line": 163,
       "domain": "R5b",
       "newFn": null,
       "invariant": null,
@@ -524,7 +582,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/storeCategories.ts:163",
+      "site": "server/db/storeCategories.ts#upsertCategory#1",
+      "line": 124,
       "domain": "R5b",
       "newFn": null,
       "invariant": null,
@@ -533,7 +592,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/syncFailures.ts:28",
+      "site": "server/db/syncFailures.ts#recordSyncFailure#1",
+      "line": 28,
       "domain": "R7",
       "newFn": null,
       "invariant": null,
@@ -542,7 +602,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/timeline.ts:39",
+      "site": "server/db/timeline.ts#addTimelineActivity#1",
+      "line": 39,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -551,7 +612,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/timelineCallback.ts:22",
+      "site": "server/db/timelineCallback.ts#scheduleLeadCallback#1",
+      "line": 22,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -560,7 +622,8 @@
       "raceTest": null
     },
     {
-      "site": "server/db/userMfa.ts:162",
+      "site": "server/db/userMfa.ts#verifyAndConsumeMfaTokenAtomic#1",
+      "line": 162,
       "domain": "R3",
       "newFn": null,
       "invariant": null,
@@ -569,7 +632,8 @@
       "raceTest": null
     },
     {
-      "site": "server/procedures/manualConsultation.ts:116",
+      "site": "server/procedures/manualConsultation.ts#createManualConsultation.mutation@0#1",
+      "line": 116,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -578,7 +642,8 @@
       "raceTest": null
     },
     {
-      "site": "server/procedures/updateConsultationRequest.ts:43",
+      "site": "server/procedures/updateConsultationRequest.ts#runUpdateConsultationRequest#1",
+      "line": 43,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -587,7 +652,8 @@
       "raceTest": null
     },
     {
-      "site": "server/routers/consultationLocks.ts:118",
+      "site": "server/routers/consultationLocks.ts#forceUnlockConsultation.mutation@0#1",
+      "line": 118,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -596,7 +662,8 @@
       "raceTest": null
     },
     {
-      "site": "server/routers/consultationLocks.ts:23",
+      "site": "server/routers/consultationLocks.ts#heartbeatLock.mutation@0#1",
+      "line": 58,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -605,7 +672,8 @@
       "raceTest": null
     },
     {
-      "site": "server/routers/consultationLocks.ts:58",
+      "site": "server/routers/consultationLocks.ts#lockConsultation.mutation@0#1",
+      "line": 23,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -614,7 +682,8 @@
       "raceTest": null
     },
     {
-      "site": "server/routers/consultationLocks.ts:88",
+      "site": "server/routers/consultationLocks.ts#unlockConsultation.mutation@0#1",
+      "line": 88,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -623,7 +692,8 @@
       "raceTest": null
     },
     {
-      "site": "server/routers/consultationPortal.ts:71",
+      "site": "server/routers/consultationPortal.ts#reschedule.mutation@0#1",
+      "line": 71,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -632,7 +702,8 @@
       "raceTest": null
     },
     {
-      "site": "server/routers/leadInbox.ts:164",
+      "site": "server/routers/leadInbox.ts#claimLead.mutation@0#1",
+      "line": 164,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -641,7 +712,8 @@
       "raceTest": null
     },
     {
-      "site": "server/routers/leadSearch.ts:70",
+      "site": "server/routers/leadSearch.ts#bulkUpdate.mutation@0#1",
+      "line": 70,
       "domain": "R1",
       "newFn": null,
       "invariant": null,
@@ -650,7 +722,8 @@
       "raceTest": null
     },
     {
-      "site": "server/sms/smsSendService.ts:134",
+      "site": "server/sms/smsSendService.ts#sendLeadSms#1",
+      "line": 61,
       "domain": "R6",
       "newFn": null,
       "invariant": null,
@@ -659,7 +732,8 @@
       "raceTest": null
     },
     {
-      "site": "server/sms/smsSendService.ts:61",
+      "site": "server/sms/smsSendService.ts#sendLeadSms#2",
+      "line": 134,
       "domain": "R6",
       "newFn": null,
       "invariant": null,
