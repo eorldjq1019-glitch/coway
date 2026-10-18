@@ -83,7 +83,7 @@ describe("HB1 — 홈 혜택 및 검색엔진 소유 확인 검증", () => {
   it("save: site_verification 에 \"><script> 값 → BAD_REQUEST", async () => {
     const setConfigSpy = vi.spyOn(dbMod, "setSystemConfig").mockResolvedValue(undefined as any);
     const caller = systemConfigsRouter.createCaller({
-      user: { role: "president", openId: "pres-1", email: "pres@coway.kr" } as any,
+      user: { role: "super_admin", openId: "pres-1", email: "pres@coway.kr" } as any,
     } as any);
 
     await expect(
@@ -93,6 +93,23 @@ describe("HB1 — 홈 혜택 및 검색엔진 소유 확인 검증", () => {
         isSecret: 0,
       })
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    expect(setConfigSpy).not.toHaveBeenCalled();
+  });
+
+  it("save: site_verification 을 president 로 save → FORBIDDEN 및 setSystemConfig 0회", async () => {
+    const setConfigSpy = vi.spyOn(dbMod, "setSystemConfig").mockResolvedValue(undefined as any);
+    const caller = systemConfigsRouter.createCaller({
+      user: { role: "president", openId: "pres-1", email: "pres@coway.kr" } as any,
+    } as any);
+
+    await expect(
+      caller.save({
+        key: SITE_VERIFICATION_KEY,
+        valueJson: { google: '"><script>alert(1)</script>' },
+        isSecret: 0,
+      })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
     expect(setConfigSpy).not.toHaveBeenCalled();
   });
