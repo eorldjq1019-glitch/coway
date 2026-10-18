@@ -21,6 +21,17 @@ const cronLeasesMap = new Map<string, any>();
 
 vi.mock("../_core/firestore.js", () => ({
   firestore: {
+    getAll: vi.fn(async (...refs: any[]) => {
+      return refs.map((ref) => {
+        const docId = ref.id;
+        const found = mockDailyStats.find((d) => d.date === docId);
+        return {
+          exists: Boolean(found),
+          id: docId,
+          data: () => found,
+        };
+      });
+    }),
     runTransaction: vi.fn(async (updateFn: (tx: any) => Promise<any>) => {
       const tx = {
         get: vi.fn(async (ref: any) => ref.get()),
@@ -116,9 +127,16 @@ vi.mock("../_core/firestore.js", () => ({
       if (colName === "dailyStats") {
         const q: any = {
           get: vi.fn(async () => ({
-            docs: mockDailyStats.map((d) => ({ data: () => d })),
+            docs: mockDailyStats.map((d) => ({ id: d.date, data: () => d })),
           })),
           limit: vi.fn(() => q),
+          doc: vi.fn((docId: string) => ({
+            id: docId,
+            get: vi.fn(async () => {
+              const found = mockDailyStats.find((d) => d.date === docId);
+              return { exists: Boolean(found), id: docId, data: () => found };
+            }),
+          })),
         };
         return q;
       }
@@ -231,8 +249,8 @@ describe("Scale Thresholds Alert Engine", () => {
     expect(sentryNotif.title).toContain("Sentry 전환 검토");
   });
 
-  it("6. 방문자 8,000 도달 시 scale.visitors_warn 발송 및 consultationRequests 대체 검증", async () => {
-    // dailyStats에 uniqueVisitors가 없는 경우 consultationRequests 개수로 대체
+  it("6. uniqueVisitors 없으면 null 반환 및 상담 건수 대체 없음 (알림 건너뜀), 8000 도달 시 scale.visitors_warn 발송", async () => {
+    // dailyStats에 uniqueVisitors가 없는 경우 null 반환 및 상담 건수로 대체하지 않음
     mockDailyStats = [{ date: "2026-09-01" }]; // no uniqueVisitors
     mockConsultations = Array.from({ length: 8000 }, (_, i) => ({
       id: `c-${i}`,
@@ -240,8 +258,16 @@ describe("Scale Thresholds Alert Engine", () => {
     }));
 
     const result = await runScaleThresholdChecks("2026-09");
-    expect(result.visitors).toBe(8000);
-    expect(result.alertsSent).toContain(SCALE_KEYS.VISITORS_WARN);
+    expect(result.visitors).toBe(0);
+    expect(result.alertsSent).not.toContain(SCALE_KEYS.VISITORS_WARN);
+    expect(mockNotifications).toHaveLength(0);
+
+    // uniqueVisitors가 8,000명 존재 시 scale.visitors_warn 정상 발송
+    clearMemo();
+    mockDailyStats = [{ date: "2026-09-01", uniqueVisitors: 8000 }];
+    const warnResult = await runScaleThresholdChecks("2026-09");
+    expect(warnResult.visitors).toBe(8000);
+    expect(warnResult.alertsSent).toContain(SCALE_KEYS.VISITORS_WARN);
     expect(mockNotifications).toHaveLength(1);
     expect(mockNotifications[0].title).toContain("8,000");
   });

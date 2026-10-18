@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { systemConfigsRouter } from "./routers/systemConfigs.js";
-import { isDeveloperOnlyKey, isClosedFromPresidentList } from "./systemConfigKeys.js";
+import { isDeveloperOnlyKey, isClosedFromPresidentList, DEVELOPER_ONLY_CONFIG_KEYS } from "./systemConfigKeys.js";
 
 const mockConfigStore = new Map<string, any>();
 const mockSetSystemConfig = vi.fn(async (payload: any) => {
@@ -119,5 +119,24 @@ describe("systemConfigKeys & Developer Key Security Guards", () => {
     expect(adminKeys).toContain("site_verification");
     expect(adminKeys).toContain("sla");
     expect(adminKeys).toContain("general_copy");
+  });
+
+  it("저장 차단 목록의 모든 키가 president 목록 조회에서 안 보임 (목록 전체 순회 단언)", async () => {
+    mockConfigStore.clear();
+    for (const key of DEVELOPER_ONLY_CONFIG_KEYS) {
+      mockConfigStore.set(key, { key, valueJson: { v: 1 } });
+    }
+    mockConfigStore.set("general_allowed_setting", { key: "general_allowed_setting", valueJson: { text: "ok" } });
+
+    const presCaller = systemConfigsRouter.createCaller(presidentCtx);
+    const presList = await presCaller.list();
+    const presKeys = presList.map((c: any) => c.key);
+
+    for (const key of DEVELOPER_ONLY_CONFIG_KEYS) {
+      expect(presKeys).not.toContain(key);
+      expect(isClosedFromPresidentList(key)).toBe(true);
+      expect(isDeveloperOnlyKey(key)).toBe(true);
+    }
+    expect(presKeys).toContain("general_allowed_setting");
   });
 });

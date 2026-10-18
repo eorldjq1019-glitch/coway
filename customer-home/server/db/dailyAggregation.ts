@@ -2,6 +2,7 @@ import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "./collections.js";
 import { ymdKst } from "../../shared/kst.js";
+import { countDailyVisitors } from "./dailyVisitors.js";
 
 /**
  * 📊 Daily Stats Precomputation Engine
@@ -20,6 +21,8 @@ export interface DailyAggregatedStats {
   leadsByBranch: Record<string, number>;
   totalProducts: number;
   publishedProducts: number;
+  uniqueVisitors?: number;
+  uniqueVisitorsCapped?: boolean;
   computedAt: string;
 }
 
@@ -32,7 +35,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
   const startOfDay = new Date(`${dateStr}T00:00:00+09:00`);
   const endOfDay = new Date(`${dateStr}T23:59:59.999+09:00`);
 
-  const [leadsSnap, productsSnap] = await Promise.all([
+  const [leadsSnap, productsSnap, visitorRes] = await Promise.all([
     firestore
       .collection(CONSULTATIONS)
       .where("createdAt", ">=", Timestamp.fromDate(startOfDay))
@@ -40,6 +43,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
       .limit(500)
       .get(),
     firestore.collection("products").limit(200).get(),
+    countDailyVisitors(dateStr).catch(() => ({ visitors: 0, capped: false, source: "firestore" as const })),
   ]);
 
   let totalLeads = leadsSnap.size;
@@ -79,6 +83,8 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     leadsByBranch,
     totalProducts,
     publishedProducts,
+    uniqueVisitors: visitorRes.visitors,
+    uniqueVisitorsCapped: visitorRes.capped,
     computedAt: new Date().toISOString(),
   };
 

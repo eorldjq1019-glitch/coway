@@ -3,9 +3,11 @@ import { verifyCronAuth } from "./cronRoutes.js";
 import { captureServerError } from "./monitoring.js";
 import { refreshAllPublic } from "../db/publicRefresh.js";
 import { registerCronOfficialPriceRoutes } from "./cronOfficialPriceRoutes.js";
+import { handleVercelSpendWebhook } from "../capacity/vercelSpendWebhook.js";
 
 export function registerCronPublicRoutes(app: Express): void {
   registerCronOfficialPriceRoutes(app);
+  app.post("/api/webhooks/vercel-spend", (req, res) => { void handleVercelSpendWebhook(req, res); });
   app.all("/api/cron/refresh-public", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {

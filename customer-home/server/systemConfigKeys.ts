@@ -3,11 +3,9 @@ export const DEVELOPER_ONLY_CONFIG_KEYS = [
   "sla",
   "autoAssign",
   "sms_provider",
-  "llm.gemini",
-  "llm.openai",
-  "llm.anthropic",
-  "solapi_sms",
-  "aligo_sms",
+  "capacityLimits",
+  "capacityAlertPhone",
+  "capacity_vercel_spend",
 ] as const;
 
 export type DeveloperOnlyConfigKey = (typeof DEVELOPER_ONLY_CONFIG_KEYS)[number];
@@ -22,15 +20,8 @@ export function isDeveloperOnlyKey(key?: string | null): boolean {
   return DEVELOPER_ONLY_KEYS_LOWER.has(key.trim().toLowerCase());
 }
 
-// 10-18 사장님 승인: 대표 계정의 목록 조회(list)에서 폐쇄되는 기술 설정 키
-const CLOSED_FOR_PRESIDENT_KEYS = new Set<string>([
-  "site_verification",
-  "sla",
-  "autoassign",
-  "sms_provider",
-]);
-
+// 10-18 사장님 승인 / IA1 후속: 저장 차단 키 = 목록 숨김 키로 단일 목록 통일
 export function isClosedFromPresidentList(key?: string | null): boolean {
-  if (!key || typeof key !== "string") return false;
-  return CLOSED_FOR_PRESIDENT_KEYS.has(key.trim().toLowerCase());
+  return isDeveloperOnlyKey(key);
 }
+

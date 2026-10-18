@@ -9,6 +9,7 @@ import { validateCoreEnv, ENV, getProcessEnv } from "./env.js";
 import { registerCronRoutes } from "./cronRoutes.js";
 import { registerCronBackupRoutes } from "./cronBackupRoutes.js";
 import { registerCronPublicRoutes } from "./cronPublicRoutes.js";
+import { verifyVercelSpendRawBody } from "../capacity/vercelSpendWebhook.js";
 import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
 import { registerSiteVerificationRoutes } from "./siteVerificationRoutes.js";
 import { registerStoreSeoRoutes } from "./storeSeoRoutes.js";
@@ -98,13 +99,12 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
       }
     }
   );
-
   // Client Error Collector (16kb limit, rate limited)
   registerClientErrorRoute(app);
 
   // Configure body parser with strict 1mb limit
   app.use(["/api/trpc/adminAssets.upload", "/api/trpc/partnerAdmin.uploadImage"], express.json({ limit: "5mb" }));
-  app.use(express.json({ limit: "1mb" }));
+  app.use(express.json({ limit: "1mb", verify: verifyVercelSpendRawBody }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
   // 413 Payload Too Large handler

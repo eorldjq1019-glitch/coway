@@ -46,6 +46,8 @@ export const ENV = {
   ipHashSecret: process.env.IP_HASH_SECRET ?? "",
   cronSecret: process.env.CRON_SECRET ?? "",
   mfaSetupGraceUntil: process.env.MFA_SETUP_GRACE_UNTIL ?? "",
+  vercelSpendWebhookSecret: process.env.VERCEL_SPEND_WEBHOOK_SECRET ?? "",
+  vercelTeamId: process.env.VERCEL_TEAM_ID ?? "",
 };
 
 export function isTest(env: NodeJS.ProcessEnv = process.env): boolean {

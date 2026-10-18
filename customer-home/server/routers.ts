@@ -50,8 +50,10 @@ import { storeAdminRouter } from "./routers/storeAdminRouter.js";
 import { homeVideoRouter } from "./routers/homeVideo.js";
 import { seoAdminRouter } from "./routers/seoAdmin.js";
 import { officialPriceAdminRouter } from "./routers/officialPriceAdmin.js";
+import { capacityRouter } from "./routers/capacity.js";
 
 export const appRouter = router({
+  capacity: capacityRouter,
   smsSend: smsSendRouter,
   marketingConsents: marketingConsentsRouter,
   hqReportExport: hqReportExportRouter,

@@ -35,6 +35,7 @@ function makeDocRef(colName: string, id: string) {
   if (docRefCache.has(cacheKey)) return docRefCache.get(cacheKey);
   const ref: any = {
     id,
+    _colName: colName,
     delete: vi.fn(async () => { getColMap(colName).delete(id); }),
     update: vi.fn(async (patch: any) => {
       const cur = { ...(getColMap(colName).get(id) || {}) };
@@ -89,6 +90,17 @@ function makeQuery(colName: string, filters: any[] = []) {
 let txHook: ((tx: any, docRef: any) => Promise<void>) | null = null;
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    getAll: vi.fn(async (...refs: any[]) => {
+      return refs.map((ref: any) => {
+        const col = getColMap(ref._colName || "dailyStats");
+        const data = col.get(ref.id);
+        return {
+          exists: col.has(ref.id),
+          id: ref.id,
+          data: () => data,
+        };
+      });
+    }),
     runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
       const tx = {
         get: vi.fn(async (docRef: any) => {
@@ -152,7 +164,7 @@ describe("IDM3D: 추가 적대 검증 시험 (idm3d.test.ts)", () => {
     const monthKey = "2026-10";
     getColMap("systemConfigs").set("scaleThresholds", { errorsWarn: 100, visitorsWarn: 200, errorsMax: 500, visitorsMax: 1000 });
     getColMap("clientErrors").set("err-1", { lastSeenAt: new Date("2026-10-05T00:00:00+09:00"), count: 150 });
-    getColMap("dailyStats").set("stat-1", { date: "2026-10-05", uniqueVisitors: 50 });
+    getColMap("dailyStats").set("2026-10-05", { date: "2026-10-05", uniqueVisitors: 50 });
 
     const res = await runScaleThresholdChecks(monthKey);
     expect(res.alertsSent.length).toBeGreaterThan(0);

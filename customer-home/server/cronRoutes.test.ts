@@ -13,6 +13,7 @@ const mockCleanupEnvelopes = vi.fn(), mockRetrySync = vi.fn(), mockDailyAggregat
 const mockExpireAgentPending = vi.fn(), mockStorageDeleteStale = vi.fn(), mockPurgeClientErrors = vi.fn();
 const mockPurgeAnalyticsEvents = vi.fn();
 const mockScaleThresholds = vi.fn(), mockResolveFirebaseUser = vi.fn(), mockCreateAuditLog = vi.fn().mockResolvedValue(undefined);
+const mockCapacityCheck = vi.fn().mockResolvedValue({ ok: true });
 const callOrder: string[] = [];
 const mockCaptureServerError = vi.fn(async (..._args: any[]) => {
   callOrder.push("captureServerError:start");
@@ -30,6 +31,7 @@ vi.mock("./db/sensitiveEnvelopes.js", () => ({ cleanupStaleSensitiveEnvelopes: (
 vi.mock("./db/syncFailures.js", () => ({ retrySyncFailures: (limit: number) => mockRetrySync(limit) }));
 vi.mock("./db/dailyAggregation.js", () => ({ runDailyAggregation: (d?: string) => mockDailyAggregation(d) }));
 vi.mock("./db/agentIntake.js", () => ({ expireUnconfirmedAgentIntakes: () => mockExpireAgentPending() }));
+vi.mock("./capacity/capacityAlerts.js", () => ({ runCapacityCheck: (...args: any[]) => mockCapacityCheck(...args) }));
 vi.mock("./_core/firebaseAuth.js", () => ({ resolveFirebaseUser: (req: any) => mockResolveFirebaseUser(req) }));
 vi.mock("./db/admin.users.js", () => ({ createAuditLog: (data: any) => mockCreateAuditLog(data) }));
 vi.mock("./storage.js", () => ({ storageDeleteStale: (...args: any[]) => mockStorageDeleteStale(...args), storageDelete: vi.fn(async () => true), storageGetObject: vi.fn(async () => null) }));
@@ -119,6 +121,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     mockDailyAggregation.mockResolvedValue({ date: "2026-09-05", aggregatedCount: 5 });
     mockScaleThresholds.mockResolvedValue({ alertsSent: [] }); mockRunPublications.mockResolvedValue({ processed: ["p1"], failed: [] });
     mockRetrySync.mockResolvedValue({ retried: 1, succeeded: 1, failed: 0 }); mockStorageDeleteStale.mockResolvedValue(2);
+    mockCapacityCheck.mockResolvedValue({ ok: true });
     hqReportTokens.clear();
     consumedBlobs.clear();
     callOrder.length = 0;
@@ -145,7 +148,7 @@ describe("cronRoutes and vercelConfig tests", () => {
     })).status).toBe(401);
   });
 
-  it("3. nightly 11단계 순서 및 scale-thresholds 포함 확인", async () => {
+  it("3. nightly 12단계 순서 및 scale-thresholds·capacity-check 포함 확인", async () => {
     mockPurgeAuditLogs.mockResolvedValueOnce({ deleted: 3, archived: 3 });
     const port = await getPort();
     const res = await fetch(`http://127.0.0.1:${port}/api/cron/nightly`, {
@@ -154,10 +157,10 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.ok).toBe(true);
-    expect(body.steps).toHaveLength(11);
+    expect(body.steps).toHaveLength(12);
     expect(body.steps.map((s: any) => s.step)).toEqual([
       "retention-purge", "purge-envelopes", "purge-audit-logs", "purge-client-errors", "purge-analytics-events", "expire-agent-pending",
-      "aggregate-daily", "scale-thresholds", "run-publications", "retry-sync", "purge-hq-reports",
+      "aggregate-daily", "scale-thresholds", "run-publications", "retry-sync", "purge-hq-reports", "capacity-check",
     ]);
     expect(body.steps.find((s: any) => s.step === "purge-audit-logs")?.count).toBe(3);
     expect(mockStorageDeleteStale).toHaveBeenCalledWith("hq-reports/", 86400000);
@@ -172,9 +175,10 @@ describe("cronRoutes and vercelConfig tests", () => {
     });
     expect(res.status).toBe(500);
     const body = (await res.json()) as any;
-    expect(body.steps).toHaveLength(11);
+    expect(body.steps).toHaveLength(12);
     expect(body.steps.find((s: any) => s.step === "purge-envelopes")?.ok).toBe(false);
     expect(body.steps.find((s: any) => s.step === "purge-hq-reports")?.ok).toBe(true);
+    expect(body.steps.find((s: any) => s.step === "capacity-check")?.ok).toBe(true);
   });
 
   it("5. vercel.json에 crons 키가 완전히 제거되어 있어야 한다", () => {

@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { managerProcedure, presidentProcedure, router } from "../_core/trpc.js";
+import { developerProcedure, router } from "../_core/trpc.js";
 import { getScaleThresholds, saveScaleThresholds } from "../db/scaleThresholds.js";
 import { createAuditLog } from "../db/auditLogs.js";
 
 export const scaleProcedures = {
-  getScaleThresholds: managerProcedure.query(async () => {
+  getScaleThresholds: developerProcedure.query(async () => {
     return getScaleThresholds();
   }),
-  updateScaleThresholds: presidentProcedure
+  updateScaleThresholds: developerProcedure
     .input(
       z.object({
         errorsWarn: z.number().int().min(0),

@@ -63,7 +63,7 @@ export function registerCronRoutes(app: Express): void {
 
   app.all("/api/cron/nightly", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
-    const steps: Array<{ step: string; ok: boolean; count?: number; ms: number }> = [];
+    const nightlyStartMs = Date.now(), steps: Array<{ step: string; ok: boolean; count?: number; ms: number }> = [];
 
     const runStep = async (step: string, fn: () => Promise<number | void | unknown>) => {
       const t0 = Date.now();
@@ -93,6 +93,7 @@ export function registerCronRoutes(app: Express): void {
       await (await import("../db/hqReportBlob.js")).purgeExpiredHqReportBlobs(new Date());
       return c;
     });
+    await runStep("capacity-check", async () => (await import("../capacity/capacityAlerts.js")).runCapacityCheck(nightlyStartMs));
 
     const hasFailure = steps.some((s) => !s.ok);
     if (hasFailure) {

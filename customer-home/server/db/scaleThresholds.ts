@@ -40,6 +40,7 @@ export function getKstNextResetDays(refDate: Date = new Date()): number {
   const diffMs = nextReset.getTime() - d.getTime();
   return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
+
 export async function getScaleThresholds(): Promise<ScaleThresholds> {
   try {
     const snap = await firestore.collection("systemConfigs").doc("scaleThresholds").get();
@@ -80,38 +81,28 @@ export async function getMonthErrorCount(monthKey: string): Promise<number> {
   });
 }
 
-export async function getMonthVisitorCount(monthKey: string): Promise<number> {
+export async function getMonthVisitorCount(monthKey: string): Promise<number | null> {
   return memo(`scaleThresholds:visitors:${monthKey}`, 60000, async () => {
     const [y, m] = monthKey.split("-").map(Number);
-    const start = new Date(`${monthKey}-01T00:00:00+09:00`);
-    const end = m === 12 ? new Date(`${y + 1}-01-01T00:00:00+09:00`) : new Date(`${y}-${String(m + 1).padStart(2, "0")}-01T00:00:00+09:00`);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const refs = Array.from({ length: daysInMonth }, (_, i) =>
+      firestore.collection("dailyStats").doc(`${monthKey}-${String(i + 1).padStart(2, "0")}`)
+    );
     try {
-      const dailyStatsSnap = await firestore.collection("dailyStats").limit(100).get();
+      const snaps = await firestore.getAll(...refs);
       let hasUniqueVisitors = false, totalVisitors = 0;
-      for (const doc of dailyStatsSnap.docs || []) {
-        const d = doc.data();
-        if (String(d.date || "").startsWith(monthKey) && typeof d.uniqueVisitors === "number") {
-          hasUniqueVisitors = true;
-          totalVisitors += d.uniqueVisitors;
+      for (const snap of snaps) {
+        if (snap?.exists) {
+          const d = snap.data();
+          if (typeof d?.uniqueVisitors === "number") {
+            hasUniqueVisitors = true;
+            totalVisitors += d.uniqueVisitors;
+          }
         }
       }
       if (hasUniqueVisitors) return totalVisitors;
     } catch (err) { captureServerError(err, { stage: "scaleThresholds.dailyStats" }); }
-
-    let totalLeads = 0;
-    try {
-      const consultSnap = await firestore.collection("consultationRequests").limit(10000).get();
-      for (const doc of consultSnap.docs || []) {
-        const dt = doc.data().createdAt?.toDate ? doc.data().createdAt.toDate() : null;
-        if (!dt || (dt >= start && dt < end)) totalLeads++;
-      }
-      const partnerSnap = await firestore.collection("partnerLeads").limit(10000).get();
-      for (const doc of partnerSnap.docs || []) {
-        const dt = doc.data().createdAt?.toDate ? doc.data().createdAt.toDate() : null;
-        if (!dt || (dt >= start && dt < end)) totalLeads++;
-      }
-    } catch (err) { captureServerError(err, { stage: "scaleThresholds.leads" }); }
-    return totalLeads;
+    return null;
   });
 }
 
@@ -150,21 +141,22 @@ export async function runScaleThresholdChecks(targetMonth?: string): Promise<{
       if (claimed) newlySent.push(SCALE_KEYS.ERRORS_SENTRY_REVIEW);
     }
 
-    if (visitors >= thresholds.visitorsWarn) {
+    if (visitors !== null && visitors >= thresholds.visitorsWarn) {
       const claimed = await claimScaleAlert(monthKey, SCALE_KEYS.VISITORS_WARN, {
         recipientId: "president", type: SCALE_KEYS.VISITORS_WARN,
         title: `[규모 알림] 방문자 ${thresholds.visitorsWarn.toLocaleString()}명 한도 도달 (${visitors.toLocaleString()}/${thresholds.visitorsWarn.toLocaleString()})`,
-        message: `이번 달 방문자(또는 접수 리드)가 누적 ${visitors.toLocaleString()}명에 도달했습니다. (주의 임계치: ${thresholds.visitorsWarn.toLocaleString()}명)`,
+        message: `이번 달 방문자가 누적 ${visitors.toLocaleString()}명에 도달했습니다. (주의 임계치: ${thresholds.visitorsWarn.toLocaleString()}명)`,
         entityType: "scale_alert", entityId: monthKey,
       });
       if (claimed) newlySent.push(SCALE_KEYS.VISITORS_WARN);
     }
 
+    const visitorsNum = visitors ?? 0;
     await firestore.collection("scaleAlerts").doc(monthKey).set({
-      month: monthKey, errorCount: errors, visitorCount: visitors, updatedAt: Timestamp.fromDate(new Date()),
+      month: monthKey, errorCount: errors, visitorCount: visitorsNum, updatedAt: Timestamp.fromDate(new Date()),
     }, { merge: true });
 
-    return { month: monthKey, errors, visitors, alertsSent: newlySent };
+    return { month: monthKey, errors, visitors: visitorsNum, alertsSent: newlySent };
   } finally {
     try { await releaseCronLease("scale-thresholds", lease.owner); } catch (e) {
       await captureServerError(e, { stage: "scaleThresholds.releaseCronLease" });
@@ -183,7 +175,7 @@ export async function getScaleStatus(targetMonth?: string): Promise<{
   const thresholds = await getScaleThresholds();
 
   const monthErrors = typeof data?.errorCount === "number" ? data.errorCount : await getMonthErrorCount(monthKey);
-  const monthVisitors = typeof data?.visitorCount === "number" ? data.visitorCount : await getMonthVisitorCount(monthKey);
+  const monthVisitors = typeof data?.visitorCount === "number" ? data.visitorCount : ((await getMonthVisitorCount(monthKey)) ?? 0);
   const lastNotifiedAt = data?.lastNotifiedAt?.toDate
     ? data.lastNotifiedAt.toDate().toISOString()
     : (data?.lastNotifiedAt instanceof Date ? data.lastNotifiedAt.toISOString() : (typeof data?.lastNotifiedAt === "string" ? data.lastNotifiedAt : null));
