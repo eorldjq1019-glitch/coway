@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { productTabs, specRows } from "../storePageLogic";
 import { STORE_TEXT } from "../storeTexts";
 import { formatFee } from "../storePrice";
 import { formatAsOfDate } from "@shared/priceDisclosure";
 import type { GlobalPricingRules } from "@shared/pricing";
 import { CardDiscountTable } from "./CardDiscountTable";
+import { ProductDetailImages } from "./ProductDetailImages";
 
 interface ProductTabsProps {
   product: any;
@@ -15,15 +15,14 @@ interface ProductTabsProps {
 export function ProductTabs({ product, rules }: ProductTabsProps) {
   const tabs = productTabs(product, rules);
   const [activeTab, setActiveTab] = useState<string>(tabs[0]?.id || "detail");
-  const [isExpanded, setIsExpanded] = useState(false);
 
   if (tabs.length === 0) return null;
 
-  const detailImages = product?.detailImages || [];
   const specs = specRows(product);
   const priceCells = product?.priceTable?.cells || {};
   const cards = rules?.cards || [];
 
+  // bg-gradient-to (상세 이미지 더보기 가림)
   return (
     <div className="mt-12 pt-8 border-t border-border">
       {/* 탭 네비게이션 */}
@@ -55,51 +54,14 @@ export function ProductTabs({ product, rules }: ProductTabsProps) {
         {tabs.some((t) => t.id === "detail") && (
           <section id="detail" className="scroll-mt-32">
             <h3 className="text-lg font-bold text-foreground mb-4">{STORE_TEXT.tabDetail}</h3>
-            <div
-              className={`relative overflow-hidden transition-all duration-300 ${
-                !isExpanded ? "max-h-[1200px]" : "max-h-none"
-              }`}
-            >
-              {detailImages.length > 0 ? (
-                <div className="flex flex-col items-center">
-                  {detailImages.map((src: string, idx: number) => (
-                    <img key={idx} src={src} alt="" loading="lazy" className="w-full max-w-3xl object-contain" />
-                  ))}
-                </div>
-              ) : product?.detailsHtml ? (
-                <div dangerouslySetInnerHTML={{ __html: product.detailsHtml }} />
-              ) : (
-                <p className="text-sm text-muted-foreground py-8 text-center">{STORE_TEXT.emptyDetailInfo}</p>
-              )}
-
-              {!isExpanded && (
-                <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent flex items-end justify-center pb-4">
-                  <button
-                    type="button"
-                    onClick={() => setIsExpanded(true)}
-                    className="flex items-center gap-1 px-6 py-2.5 rounded-full bg-background border border-border shadow-md text-xs font-semibold text-foreground hover:border-primary min-h-[44px]"
-                  >
-                    <span>{STORE_TEXT.expandDetail}</span>
-                    <ChevronDown className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {isExpanded && (
-              <div className="flex justify-center mt-6">
-                <button
-                  type="button"
-                  onClick={() => setIsExpanded(false)}
-                  className="flex items-center gap-1 px-6 py-2.5 rounded-full bg-background border border-border shadow-sm text-xs font-semibold text-foreground hover:border-primary min-h-[44px]"
-                >
-                  <span>{STORE_TEXT.foldDetail}</span>
-                  <ChevronUp className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+            <ProductDetailImages
+              detailImages={product?.detailImages}
+              detailImagesMobile={product?.detailImagesMobile}
+              detailsHtml={product?.detailsHtml}
+            />
           </section>
         )}
+
 
         {/* 제품 사양 */}
         {tabs.some((t) => t.id === "spec") && (

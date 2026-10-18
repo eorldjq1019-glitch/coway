@@ -8,48 +8,60 @@ import {
 
 describe("storeDetailsApply", () => {
   describe("planProduct", () => {
-    it("planProduct 31장 → 30장·http 제외·중복 제외·키 형식", () => {
-      const urls: string[] = [];
-      // 31 unique https urls
-      for (let i = 1; i <= 31; i++) {
-        urls.push(`https://mall.cowaystatic.com/image_${String(i).padStart(2, "0")}.png`);
+    it("planProduct 85장 → 80장·http 제외·중복 제외·pc 및 m 키 형식", () => {
+      const pcUrls: string[] = [];
+      for (let i = 1; i <= 85; i++) {
+        pcUrls.push(`https://mall.cowaystatic.com/pc_${String(i).padStart(2, "0")}.png`);
       }
-      // Add duplicates and http urls
+      const mobileUrls: string[] = [];
+      for (let i = 1; i <= 85; i++) {
+        mobileUrls.push(`https://mall.cowaystatic.com/m_${String(i).padStart(2, "0")}.png`);
+      }
+
       const detailImages = [
         "http://insecure.cowaystatic.com/ignored.png",
-        urls[0], // duplicate
-        ...urls,
+        pcUrls[0], // duplicate
+        ...pcUrls,
         "http://another-insecure.com/test.jpg",
-        urls[1], // duplicate
+        pcUrls[1], // duplicate
+      ];
+      const detailImagesMobile = [
+        "http://insecure.cowaystatic.com/m-ignored.png",
+        mobileUrls[0], // duplicate
+        ...mobileUrls,
+        mobileUrls[1], // duplicate
       ];
 
       const plan = planProduct("test-prod-1", {
         prdno: 1234,
         detailImages,
+        detailImagesMobile,
       }, { collectedAt: "2026-10-15T00:00:00.000Z" });
 
       expect(plan.productId).toBe("test-prod-1");
       expect(plan.prdno).toBe(1234);
       expect(plan.collectedAt).toBe("2026-10-15T00:00:00.000Z");
 
-      // Exactly 30 images
-      expect(plan.images).toHaveLength(30);
+      // Exactly 80 PC + 80 Mobile = 160 images
+      expect(plan.images).toHaveLength(160);
 
       // No http URLs
       for (const img of plan.images) {
         expect(img.sourceUrl.startsWith("https://")).toBe(true);
       }
 
-      // Check key format: products-detail/<productId>/<nn 2자리>.webp
-      expect(plan.images[0].key).toBe("products-detail/test-prod-1/01.webp");
+      // Check key formats
+      expect(plan.images[0].key).toBe("products-detail/test-prod-1/pc/01.webp");
       expect(plan.images[0].index).toBe(0);
-      expect(plan.images[29].key).toBe("products-detail/test-prod-1/30.webp");
-      expect(plan.images[29].index).toBe(29);
+      expect(plan.images[79].key).toBe("products-detail/test-prod-1/pc/80.webp");
+      expect(plan.images[79].index).toBe(79);
 
-      for (const img of plan.images) {
-        expect(img.key).toMatch(/^products-detail\/test-prod-1\/\d{2}\.webp$/);
-      }
+      expect(plan.images[80].key).toBe("products-detail/test-prod-1/m/01.webp");
+      expect(plan.images[80].index).toBe(80);
+      expect(plan.images[159].key).toBe("products-detail/test-prod-1/m/80.webp");
+      expect(plan.images[159].index).toBe(159);
     });
+
 
     it("specs 61행 → 60·긴 label 자름", () => {
       const longLabel = "A".repeat(50);
@@ -165,7 +177,7 @@ describe("storeDetailsApply", () => {
   });
 
   describe("applyProduct", () => {
-    it("applyProduct 가 update 만 호출(set 0회)·실패 이미지는 목록에서 빠지고 순서 유지", async () => {
+    it("applyProduct 가 update 만 호출(set 0회)·실패 이미지는 목록에서 빠지고 순서 유지 및 detailImagesMobile 저장", async () => {
       const updateProduct = vi.fn().mockResolvedValue(undefined);
       const setProduct = vi.fn();
 
@@ -176,13 +188,17 @@ describe("storeDetailsApply", () => {
           "https://mall.cowaystatic.com/2.png",
           "https://mall.cowaystatic.com/3.png",
         ],
+        detailImagesMobile: [
+          "https://mall.cowaystatic.com/m1.png",
+        ],
         specsTable: [{ label: "색상", value: "화이트" }],
       }, { collectedAt: "2026-10-15T01:00:00.000Z" });
 
       const results = [
-        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/01.webp", index: 0 },
-        { ok: false, reason: "HTTP_404", index: 1 }, // failed image
-        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/03.webp", index: 2 },
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/pc/01.webp", key: "products-detail/test-prod-3/pc/01.webp", index: 0 },
+        { ok: false, reason: "HTTP_404", key: "products-detail/test-prod-3/pc/02.webp", index: 1 }, // failed image
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/pc/03.webp", key: "products-detail/test-prod-3/pc/03.webp", index: 2 },
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/m/01.webp", key: "products-detail/test-prod-3/m/01.webp", index: 3 },
       ];
 
       await applyProduct(plan, results, {
@@ -196,8 +212,11 @@ describe("storeDetailsApply", () => {
       expect(updateProduct).toHaveBeenCalledTimes(1);
       expect(updateProduct).toHaveBeenCalledWith("test-prod-3", {
         detailImages: [
-          "https://pub-r2.coway.com/products-detail/test-prod-3/01.webp",
-          "https://pub-r2.coway.com/products-detail/test-prod-3/03.webp",
+          "https://pub-r2.coway.com/products-detail/test-prod-3/pc/01.webp",
+          "https://pub-r2.coway.com/products-detail/test-prod-3/pc/03.webp",
+        ],
+        detailImagesMobile: [
+          "https://pub-r2.coway.com/products-detail/test-prod-3/m/01.webp",
         ],
         specsTable: [{ label: "색상", value: "화이트" }],
         detailSource: {
@@ -208,6 +227,7 @@ describe("storeDetailsApply", () => {
       });
     });
   });
+
 
   describe("R2 config validation", () => {
     it("스크립트 인자: R2 미설정이면 실패(가짜 R2 env 없이 함수 단위로)", () => {

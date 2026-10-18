@@ -23,92 +23,120 @@ export function getButtonPrefix(base) {
   return prefix || null;
 }
 
+function checkJunk(item, allBases, nonButtonBases) {
+  const { filename, base } = item;
+  // 1. 화살표
+  if (
+    base === "prev" ||
+    base === "next" ||
+    filename.includes("slide-prev") ||
+    filename.includes("slide-next") ||
+    filename.includes("arrow")
+  ) {
+    return "화살표";
+  }
+
+  // 2. 버튼
+  const btnPrefix = getButtonPrefix(base);
+  if (btnPrefix && nonButtonBases.some((b) => b.startsWith(btnPrefix))) {
+    return "버튼";
+  }
+
+  // 3. 앱 배지
+  if (
+    filename.includes("appstore") ||
+    filename.includes("googleplay") ||
+    filename.includes("app-store") ||
+    filename.includes("play-store")
+  ) {
+    return "앱 배지";
+  }
+
+  // 4. 미리보기
+  const thumbMatch = /^(.*?)(?:[-_]thumb?)$/i.exec(base);
+  if (thumbMatch && thumbMatch[1] && allBases.has(thumbMatch[1])) {
+    return "작은 미리보기";
+  }
+
+  // 5. 아이콘
+  if (
+    filename.includes("icon") ||
+    filename.includes("ico_") ||
+    filename.includes("ico-")
+  ) {
+    return "아이콘";
+  }
+
+  return null;
+}
+
 export function filterDetailImages(urls) {
   if (!Array.isArray(urls) || urls.length === 0) {
     return { kept: [], removed: [] };
   }
 
-  const parsedList = urls.map((url) => ({
-    url,
-    ...parseImageFilename(url),
-  }));
-
+  const parsedList = urls.map((url) => ({ url, ...parseImageFilename(url) }));
   const allBases = new Set(parsedList.map((p) => p.base));
-  const nonButtonBases = parsedList
-    .filter((p) => !getButtonPrefix(p.base))
-    .map((p) => p.base);
+  const nonButtonBases = parsedList.filter((p) => !getButtonPrefix(p.base)).map((p) => p.base);
   const kept = [];
   const removed = [];
 
   for (const item of parsedList) {
-    const { url, filename, base } = item;
-
-    // 1. 화살표: 이름이 prev·next 이거나 slide-prev·slide-next·arrow 포함
-    const isArrow =
-      base === "prev" ||
-      base === "next" ||
-      filename.includes("slide-prev") ||
-      filename.includes("slide-next") ||
-      filename.includes("arrow");
-    if (isArrow) {
-      removed.push({ url, reason: "화살표" });
+    const junkReason = checkJunk(item, allBases, nonButtonBases);
+    if (junkReason) {
+      removed.push({ url: item.url, reason: junkReason });
       continue;
     }
-
-    // 2. 버튼: 파일 이름(base)에서 버튼 표지(-btn·_btn·btn 뒤 숫자)를 떼어 낸 앞부분(prefix)을 구하고,
-    // 같은 목록에 버튼이 아닌 다른 이미지 중 base 가 그 prefix 로 시작하는 것이 있을 때만 제외. 없으면 남김.
-    const btnPrefix = getButtonPrefix(base);
-    if (btnPrefix) {
-      const hasOriginal = nonButtonBases.some((b) => b.startsWith(btnPrefix));
-      if (hasOriginal) {
-        removed.push({ url, reason: "버튼" });
-        continue;
-      }
-    }
-
-    // 3. 앱 배지: appstore·googleplay·app-store·play-store
-    const isAppBadge =
-      filename.includes("appstore") ||
-      filename.includes("googleplay") ||
-      filename.includes("app-store") ||
-      filename.includes("play-store");
-    if (isAppBadge) {
-      removed.push({ url, reason: "앱 배지" });
-      continue;
-    }
-
-    // 4. 미리보기: -thum·-thumb·_thum (단 같은 이름의 큰 판이 목록에 있을 때만)
-    const thumbMatch = /^(.*?)(?:[-_]thumb?)$/i.exec(base);
-    if (thumbMatch && thumbMatch[1] && allBases.has(thumbMatch[1])) {
-      removed.push({ url, reason: "작은 미리보기" });
-      continue;
-    }
-
-    // 5. 모바일판: X-m.ext·X_m.ext 이고 같은 목록에 X.ext(확장자 무관)가 있으면
-    const mMatch = /^(.*?)[-_]m$/i.exec(base);
+    const mMatch = /^(.*?)[-_]m$/i.exec(item.base);
     if (mMatch && mMatch[1] && allBases.has(mMatch[1])) {
-      removed.push({ url, reason: "모바일 중복" });
+      removed.push({ url: item.url, reason: "모바일 중복" });
       continue;
     }
-
-    // 6. 아이콘: icon·ico_·ico-
-    const isIcon =
-      filename.includes("icon") ||
-      filename.includes("ico_") ||
-      filename.includes("ico-");
-    if (isIcon) {
-      removed.push({ url, reason: "아이콘" });
-      continue;
-    }
-
-    kept.push(url);
+    kept.push(item.url);
   }
 
-  // 0장 보호: 남는 게 0장이면 원래 목록 유지하고 경고(제품 상세가 비지 않게)
   if (kept.length === 0 && urls.length > 0) {
     console.warn(`[detailImageFilter] 경고: 필터 후 이미지가 0장이어서 원래 목록(${urls.length}장)을 유지합니다.`);
     return { kept: [...urls], removed: [] };
   }
-
   return { kept, removed };
 }
+
+export function splitDetailImages(urls) {
+  if (!Array.isArray(urls) || urls.length === 0) {
+    return { pc: [], mobile: [], removed: [] };
+  }
+
+  const parsedList = urls.map((url) => ({ url, ...parseImageFilename(url) }));
+  const allBases = new Set(parsedList.map((p) => p.base));
+  const nonButtonBases = parsedList.filter((p) => !getButtonPrefix(p.base)).map((p) => p.base);
+  const pc = [];
+  const mobile = [];
+  const removed = [];
+
+  for (const item of parsedList) {
+    const junkReason = checkJunk(item, allBases, nonButtonBases);
+    if (junkReason) {
+      removed.push({ url: item.url, reason: junkReason });
+      continue;
+    }
+    const mMatch = /^(.*?)[-_]m$/i.exec(item.base);
+    if (mMatch) {
+      mobile.push(item.url);
+    } else {
+      pc.push(item.url);
+    }
+  }
+
+  if (pc.length === 0 && mobile.length === 0 && urls.length > 0) {
+    console.warn(`[detailImageFilter] 경고: 필터 후 이미지가 0장이어서 원래 목록(${urls.length}장)을 유지합니다.`);
+    return { pc: [...urls], mobile: [], removed: [] };
+  }
+
+  if (pc.length === 0 && mobile.length > 0) {
+    return { pc: [...mobile], mobile, removed };
+  }
+
+  return { pc, mobile, removed };
+}
+

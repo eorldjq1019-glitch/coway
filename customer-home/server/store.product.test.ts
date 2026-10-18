@@ -40,10 +40,11 @@ describe("storeProduct", () => {
     },
   ];
 
-  it("공개 제품 단건 조회 시 published 가공 값에 detailImages, specsTable, priceTable, promotions가 병합된다", async () => {
+  it("공개 제품 단건 조회 시 published 가공 값에 detailImages, detailImagesMobile, specsTable, priceTable, promotions가 병합된다", async () => {
     store.products = {
       "prod-1": {
         detailImages: ["https://cdn.coway.test/img1.jpg", "https://cdn.coway.test/img2.jpg"],
+        detailImagesMobile: ["https://cdn.coway.test/img1-m.jpg"],
         specsTable: [
           { label: "정수 방식", value: "나노트랩" },
           { label: "크기", value: "180 x 340 x 385 mm" },
@@ -60,6 +61,9 @@ describe("storeProduct", () => {
       "https://cdn.coway.test/img1.jpg",
       "https://cdn.coway.test/img2.jpg",
     ]);
+    expect(result.detailImagesMobile).toEqual([
+      "https://cdn.coway.test/img1-m.jpg",
+    ]);
     expect(result.specsTable).toEqual([
       { label: "정수 방식", value: "나노트랩" },
       { label: "크기", value: "180 x 340 x 385 mm" },
@@ -68,10 +72,14 @@ describe("storeProduct", () => {
     expect(result.promotions).toEqual([{ id: "promo-1", name: "봄맞이 할인" }]);
   });
 
-  it("http 이미지는 제외되고, 31개째 이미지는 잘려 최대 30개까지만 유지된다", async () => {
+  it("http 이미지는 제외되고, 81개째 이미지는 잘려 최대 80개까지만 유지된다 (PC 및 모바일)", () => {
     const rawImages = [
       "http://insecure.test/insecure.jpg",
-      ...Array.from({ length: 35 }, (_, i) => `https://cdn.coway.test/img-${i + 1}.jpg`),
+      ...Array.from({ length: 85 }, (_, i) => `https://cdn.coway.test/img-${i + 1}.jpg`),
+    ];
+    const rawMobileImages = [
+      "http://insecure.test/insecure-m.jpg",
+      ...Array.from({ length: 85 }, (_, i) => `https://cdn.coway.test/m-${i + 1}.jpg`),
     ];
 
     const rawSpecs = Array.from({ length: 70 }, (_, i) => ({
@@ -82,20 +90,28 @@ describe("storeProduct", () => {
     store.products = {
       "prod-1": {
         detailImages: rawImages,
+        detailImagesMobile: rawMobileImages,
         specsTable: rawSpecs,
       },
     };
 
-    const result = await getPublicProduct("prod-1", samplePublishedList);
-    expect(result.detailImages).toHaveLength(30);
-    expect(result.detailImages.every((img) => img.startsWith("https://"))).toBe(true);
-    expect(result.detailImages).not.toContain("http://insecure.test/insecure.jpg");
-    expect(result.detailImages[29]).toBe("https://cdn.coway.test/img-30.jpg");
+    return getPublicProduct("prod-1", samplePublishedList).then((result) => {
+      expect(result.detailImages).toHaveLength(80);
+      expect(result.detailImages.every((img) => img.startsWith("https://"))).toBe(true);
+      expect(result.detailImages).not.toContain("http://insecure.test/insecure.jpg");
+      expect(result.detailImages[79]).toBe("https://cdn.coway.test/img-80.jpg");
 
-    expect(result.specsTable).toHaveLength(60);
-    expect(result.specsTable[0].label).toHaveLength(40);
-    expect(result.specsTable[0].value).toHaveLength(200);
+      expect(result.detailImagesMobile).toHaveLength(80);
+      expect(result.detailImagesMobile?.every((img) => img.startsWith("https://"))).toBe(true);
+      expect(result.detailImagesMobile).not.toContain("http://insecure.test/insecure-m.jpg");
+      expect(result.detailImagesMobile?.[79]).toBe("https://cdn.coway.test/m-80.jpg");
+
+      expect(result.specsTable).toHaveLength(60);
+      expect(result.specsTable[0].label).toHaveLength(40);
+      expect(result.specsTable[0].value).toHaveLength(200);
+    });
   });
+
 
   it("published 목록에 없는 id는 NOT_FOUND 에러를 던진다", async () => {
     store.products = {

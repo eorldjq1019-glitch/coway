@@ -59,13 +59,14 @@ describe("productDetailForm.logic", () => {
       ]);
     });
 
-    it("최대 30개로 개수를 제한한다", () => {
-      const input = Array.from({ length: 45 }, (_, i) => `https://cdn.coway.com/img${i}.jpg`);
+    it("최대 80개로 개수를 제한한다", () => {
+      const input = Array.from({ length: 95 }, (_, i) => `https://cdn.coway.com/img${i}.jpg`);
       const result = clampDetailImages(input);
       expect(result).toHaveLength(MAX_DETAIL_IMAGES);
       expect(result[0]).toBe("https://cdn.coway.com/img0.jpg");
       expect(result[MAX_DETAIL_IMAGES - 1]).toBe(`https://cdn.coway.com/img${MAX_DETAIL_IMAGES - 1}.jpg`);
     });
+
 
     it("빈 배열 또는 비배열 처리", () => {
       expect(clampDetailImages([])).toEqual([]);

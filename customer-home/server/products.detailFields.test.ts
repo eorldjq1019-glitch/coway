@@ -163,23 +163,25 @@ describe("products.upsert detailImages 및 specsTable 필드 검증", () => {
     await expect(caller.upsert(excessiveInput as any)).rejects.toThrow();
   });
 
-  it("4. 입력에 두 필드가 없으면 기존 값 보존: merge 저장 시 기존 detailImages와 specsTable이 유지된다", async () => {
+  it("4. 입력에 두 필드가 없으면 기존 값 보존: merge 저장 시 기존 detailImages, detailImagesMobile, specsTable이 유지된다", async () => {
     const caller = productsRouter.createCaller(adminCtx);
     const targetId = "prod-preserve-1";
 
-    // 1단계: 기존 데이터(detailImages, specsTable 포함) 저장
+    // 1단계: 기존 데이터(detailImages, specsTable 포함) 저장 후 detailImagesMobile 추가
     await caller.upsert({
       ...baseInput,
       id: targetId,
       detailImages: ["https://cdn.coway.com/existing.png"],
       specsTable: [{ label: "기존항목", value: "기존값" }],
     });
+    docStore.get(`products/${targetId}`).detailImagesMobile = ["https://cdn.coway.com/existing-m.png"];
 
     const firstSave = docStore.get(`products/${targetId}`);
     expect(firstSave.detailImages).toEqual(["https://cdn.coway.com/existing.png"]);
+    expect(firstSave.detailImagesMobile).toEqual(["https://cdn.coway.com/existing-m.png"]);
     expect(firstSave.specsTable).toEqual([{ label: "기존항목", value: "기존값" }]);
 
-    // 2단계: detailImages와 specsTable을 전달하지 않고 upsert 호출 (두 필드 생략)
+    // 2단계: detailImages와 specsTable을 전달하지 않고 upsert 호출 (생략)
     await caller.upsert({
       ...baseInput,
       id: targetId,
@@ -188,8 +190,9 @@ describe("products.upsert detailImages 및 specsTable 필드 검증", () => {
 
     const secondSave = docStore.get(`products/${targetId}`);
     expect(secondSave.name).toBe("수정된 정수기 이름");
-    // 두 필드가 입력에 없어도 기존 값이 그대로 보존되어야 함
     expect(secondSave.detailImages).toEqual(["https://cdn.coway.com/existing.png"]);
+    expect(secondSave.detailImagesMobile).toEqual(["https://cdn.coway.com/existing-m.png"]);
     expect(secondSave.specsTable).toEqual([{ label: "기존항목", value: "기존값" }]);
   });
+
 });

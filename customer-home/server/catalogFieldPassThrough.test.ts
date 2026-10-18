@@ -40,12 +40,13 @@ describe("catalogFieldPassThrough (HOT3)", () => {
     priceTable: { terms: [36, 60], cells: [{ term: 36, monthlyFee: 49900 }] },
     promotions: [{ id: "promo-1", name: "신규 렌탈 프로모션" }],
     detailImages: ["https://cdn.coway.test/detail1.jpg", "https://cdn.coway.test/detail2.jpg"],
+    detailImagesMobile: ["https://cdn.coway.test/detail-m.jpg"],
     specsTable: [{ label: "정수방식", value: "RO 멤브레인" }],
     sceneImages: { living: "https://cdn.coway.test/scene1.jpg" },
     dimensions: { widthMm: 240, heightMm: 470, depthMm: 480 },
   };
 
-  it("1. 제품 문서에 6개 필드가 있으면 listAllAdminProducts 결과에 6개 모두 같은 값으로 전달된다", async () => {
+  it("1. 제품 문서에 7개 필드가 있으면 listAllAdminProducts 결과에 7개 모두 같은 값으로 전달된다", async () => {
     mockProductsDb["prod-full"] = { ...fullFields };
 
     const adminList = await listAllAdminProducts();
@@ -55,12 +56,13 @@ describe("catalogFieldPassThrough (HOT3)", () => {
     expect(target?.priceTable).toEqual(fullFields.priceTable);
     expect(target?.promotions).toEqual(fullFields.promotions);
     expect(target?.detailImages).toEqual(fullFields.detailImages);
+    expect(target?.detailImagesMobile).toEqual(fullFields.detailImagesMobile);
     expect(target?.specsTable).toEqual(fullFields.specsTable);
     expect(target?.sceneImages).toEqual(fullFields.sceneImages);
     expect(target?.dimensions).toEqual(fullFields.dimensions);
   });
 
-  it("2. 제품 문서에 6개 필드가 없으면 결과에 해당 키가 존재하지 않는다 (undefined 키 없음)", async () => {
+  it("2. 제품 문서에 필드가 없으면 결과에 해당 키가 존재하지 않는다 (undefined 키 없음)", async () => {
     mockProductsDb["prod-minimal"] = {
       name: "기본 정수기",
       category: "정수기",
@@ -77,6 +79,7 @@ describe("catalogFieldPassThrough (HOT3)", () => {
     expect(Object.prototype.hasOwnProperty.call(target, "priceTable")).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(target, "promotions")).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(target, "detailImages")).toBe(false);
+    expect(Object.prototype.hasOwnProperty.call(target, "detailImagesMobile")).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(target, "specsTable")).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(target, "sceneImages")).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(target, "dimensions")).toBe(false);
@@ -104,4 +107,6 @@ describe("catalogFieldPassThrough (HOT3)", () => {
     expect(Object.prototype.hasOwnProperty.call(target, "specsTable")).toBe(false);
     expect(Object.prototype.hasOwnProperty.call(target, "sceneImages")).toBe(false);
   });
+
+
 });

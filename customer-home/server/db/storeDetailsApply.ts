@@ -1,67 +1,36 @@
 import sharp from "sharp";
 
-export interface SpecItem {
-  label: string;
-  value: string;
-}
-
-export interface ImagePlanItem {
-  index: number;
-  sourceUrl: string;
-  key: string;
-}
-
+export interface SpecItem { label: string; value: string; }
+export interface ImagePlanItem { index: number; sourceUrl: string; key: string; }
 export interface ProductPlan {
-  productId: string;
-  prdno?: string | number;
-  collectedAt?: string;
-  images: ImagePlanItem[];
-  specsTable: SpecItem[];
+  productId: string; prdno?: string | number; collectedAt?: string;
+  images: ImagePlanItem[]; specsTable: SpecItem[];
 }
-
 export interface MatchedProductInput {
-  prdno?: string | number;
-  url?: string;
-  officialName?: string;
-  officialModels?: string[];
-  matchedBy?: string;
-  specsTable?: Array<{ label?: string; value?: string } | null | undefined>;
-  detailImages?: string[];
-  mainImage?: string;
-  collectedAt?: string;
+  prdno?: string | number; url?: string; officialName?: string; officialModels?: string[];
+  matchedBy?: string; specsTable?: Array<{ label?: string; value?: string } | null | undefined>;
+  detailImages?: string[]; detailImagesMobile?: string[]; mainImage?: string; collectedAt?: string;
 }
-
 export interface ProcessImageDeps {
   head: (key: string) => Promise<boolean>;
   fetch: (url: string) => Promise<{ status: number; ok?: boolean; arrayBuffer: () => Promise<ArrayBuffer> }>;
   put: (key: string, buffer: Buffer, contentType: string) => Promise<void>;
-  publicUrl: string;
-  transform?: (buf: Buffer) => Promise<Buffer>;
+  publicUrl: string; transform?: (buf: Buffer) => Promise<Buffer>;
 }
-
 export interface ProcessImageResult {
-  ok: boolean;
-  url?: string;
-  reason?: string;
-  index?: number;
-  key?: string;
+  ok: boolean; url?: string; reason?: string; index?: number; key?: string;
 }
-
 export interface ApplyProductDeps {
   updateProduct: (
     productId: string,
     data: {
-      detailImages: string[];
-      specsTable: SpecItem[];
-      detailSource: {
-        prdno?: string | number;
-        collectedAt?: string;
-        appliedAt: string;
-      };
+      detailImages: string[]; detailImagesMobile: string[]; specsTable: SpecItem[];
+      detailSource: { prdno?: string | number; collectedAt?: string; appliedAt: string; };
     },
   ) => Promise<void>;
   appliedAt?: string;
 }
+
 
 export function validateR2Config(env: Record<string, string | undefined> = process.env): {
   accountId: string;
@@ -92,21 +61,37 @@ export function planProduct(
   matched: MatchedProductInput,
   meta?: { collectedAt?: string },
 ): ProductPlan {
-  const seen = new Set<string>();
-  const uniqueUrls: string[] = [];
-
+  const seenPc = new Set<string>();
+  const uniquePc: string[] = [];
   for (const rawUrl of matched?.detailImages || []) {
-    if (typeof rawUrl === "string" && rawUrl.startsWith("https://") && !seen.has(rawUrl)) {
-      seen.add(rawUrl);
-      uniqueUrls.push(rawUrl);
+    if (typeof rawUrl === "string" && rawUrl.startsWith("https://") && !seenPc.has(rawUrl)) {
+      seenPc.add(rawUrl);
+      uniquePc.push(rawUrl);
     }
   }
 
-  const images: ImagePlanItem[] = uniqueUrls.slice(0, 30).map((sourceUrl, index) => ({
+  const seenM = new Set<string>();
+  const uniqueMobile: string[] = [];
+  for (const rawUrl of matched?.detailImagesMobile || []) {
+    if (typeof rawUrl === "string" && rawUrl.startsWith("https://") && !seenM.has(rawUrl)) {
+      seenM.add(rawUrl);
+      uniqueMobile.push(rawUrl);
+    }
+  }
+
+  const pcImages: ImagePlanItem[] = uniquePc.slice(0, 80).map((sourceUrl, index) => ({
     index,
     sourceUrl,
-    key: `products-detail/${productId}/${String(index + 1).padStart(2, "0")}.webp`,
+    key: `products-detail/${productId}/pc/${String(index + 1).padStart(2, "0")}.webp`,
   }));
+
+  const mobileImages: ImagePlanItem[] = uniqueMobile.slice(0, 80).map((sourceUrl, index) => ({
+    index: pcImages.length + index,
+    sourceUrl,
+    key: `products-detail/${productId}/m/${String(index + 1).padStart(2, "0")}.webp`,
+  }));
+
+  const images = [...pcImages, ...mobileImages];
 
   const specsTable: SpecItem[] = [];
   for (const item of matched?.specsTable || []) {
@@ -114,10 +99,7 @@ export function planProduct(
     const label = (typeof item.label === "string" ? item.label : "").trim();
     const value = (typeof item.value === "string" ? item.value : (item.value != null ? String(item.value) : "")).trim();
     if (!label || !value) continue;
-    specsTable.push({
-      label: label.slice(0, 40),
-      value: value.slice(0, 200),
-    });
+    specsTable.push({ label: label.slice(0, 40), value: value.slice(0, 200) });
     if (specsTable.length >= 60) break;
   }
 
@@ -170,13 +152,18 @@ export async function applyProduct(
   if (sorted.some(r => typeof r.index === "number")) {
     sorted.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   }
-  const detailImages = sorted
-    .filter((r): r is ProcessImageResult & { url: string } => Boolean(r && r.ok && r.url))
+  const valid = sorted.filter((r): r is ProcessImageResult & { url: string; key: string } => Boolean(r && r.ok && r.url && r.key));
+  const detailImages = valid
+    .filter(r => r.key.includes("/pc/") || (!r.key.includes("/m/") && !r.key.includes("/pc/")))
+    .map(r => r.url);
+  const detailImagesMobile = valid
+    .filter(r => r.key.includes("/m/"))
     .map(r => r.url);
 
   const appliedAt = deps.appliedAt || new Date().toISOString();
   await deps.updateProduct(plan.productId, {
     detailImages,
+    detailImagesMobile,
     specsTable: plan.specsTable,
     detailSource: {
       prdno: plan.prdno != null ? plan.prdno : "",
@@ -185,3 +172,4 @@ export async function applyProduct(
     },
   });
 }
+

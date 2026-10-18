@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
-import { filterDetailImages, parseImageFilename } from "./detailImageFilter.mjs";
+import { filterDetailImages, splitDetailImages, parseImageFilename } from "./detailImageFilter.mjs";
 
 describe("detailImageFilter - 개별 규칙 및 사례", () => {
   it("화살표(prev, next, slide-prev, slide-next, arrow)를 제거한다", () => {
@@ -178,6 +178,113 @@ describe("detailImageFilter - 개별 규칙 및 사례", () => {
   it("빈 배열 입력 시 빈 결과를 안전하게 반환한다", () => {
     expect(filterDetailImages([])).toEqual({ kept: [], removed: [] });
     expect(filterDetailImages(null)).toEqual({ kept: [], removed: [] });
+  });
+});
+
+describe("splitDetailImages - PC·모바일 분리 및 잡이미지 제거", () => {
+  it("PC·모바일 짝: 데스크톱 이미지는 pc로, 모바일 이미지(-m, _m)는 mobile로 분리된다", () => {
+    const urls = [
+      "https://example.com/point1.webp",
+      "https://example.com/point1-m.webp",
+      "https://example.com/point2.png",
+      "https://example.com/point2_m.png",
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toEqual(["https://example.com/point1.webp", "https://example.com/point2.png"]);
+    expect(res.mobile).toEqual(["https://example.com/point1-m.webp", "https://example.com/point2_m.png"]);
+    expect(res.removed).toEqual([]);
+  });
+
+  it("짝 없는 모바일 전용 그림 보존: PC판이 없어도 모바일 이미지는 mobile에 남긴다", () => {
+    const urls = [
+      "https://example.com/desktop-only.webp",
+      "https://example.com/mobile-solo-m.webp",
+      "https://example.com/another-m.png",
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toEqual(["https://example.com/desktop-only.webp"]);
+    expect(res.mobile).toEqual([
+      "https://example.com/mobile-solo-m.webp",
+      "https://example.com/another-m.png",
+    ]);
+    expect(res.removed).toEqual([]);
+  });
+
+  it("잡이미지 사유별 제외: 화살표·버튼·앱배지·작은미리보기·아이콘이 removed로 분류된다", () => {
+    const urls = [
+      "https://example.com/prev.png", // 화살표
+      "https://example.com/hero.png",
+      "https://example.com/hero-btn.png", // 버튼
+      "https://example.com/appstore.png", // 앱 배지
+      "https://example.com/hero-thumb.png", // 작은 미리보기
+      "https://example.com/icon-check.png", // 아이콘
+      "https://example.com/hero-m.png", // 모바일
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toEqual(["https://example.com/hero.png"]);
+    expect(res.mobile).toEqual(["https://example.com/hero-m.png"]);
+    expect(res.removed).toHaveLength(5);
+    const reasons = res.removed.map((r) => r.reason);
+    expect(reasons).toContain("화살표");
+    expect(reasons).toContain("버튼");
+    expect(reasons).toContain("앱 배지");
+    expect(reasons).toContain("작은 미리보기");
+    expect(reasons).toContain("아이콘");
+  });
+
+  it("순서 유지: 원래 목록에서의 순서가 pc와 mobile 각각 보존된다", () => {
+    const urls = [
+      "https://example.com/pc-1.jpg",
+      "https://example.com/m-1-m.jpg",
+      "https://example.com/pc-2.jpg",
+      "https://example.com/m-2-m.jpg",
+      "https://example.com/pc-3.jpg",
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toEqual([
+      "https://example.com/pc-1.jpg",
+      "https://example.com/pc-2.jpg",
+      "https://example.com/pc-3.jpg",
+    ]);
+    expect(res.mobile).toEqual([
+      "https://example.com/m-1-m.jpg",
+      "https://example.com/m-2-m.jpg",
+    ]);
+  });
+
+  it("pc 빈 경우: 모바일 이미지만 있으면 pc = mobile로 대체(PC 화면이 비지 않게)", () => {
+    const urls = [
+      "https://example.com/point1-m.webp",
+      "https://example.com/point2-m.webp",
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toEqual([
+      "https://example.com/point1-m.webp",
+      "https://example.com/point2-m.webp",
+    ]);
+    expect(res.mobile).toEqual([
+      "https://example.com/point1-m.webp",
+      "https://example.com/point2-m.webp",
+    ]);
+    expect(res.removed).toEqual([]);
+  });
+
+  it("mobile 빈 경우: 모바일 이미지가 없으면 mobile은 빈 배열 반환", () => {
+    const urls = [
+      "https://example.com/point1.webp",
+      "https://example.com/point2.webp",
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toEqual([
+      "https://example.com/point1.webp",
+      "https://example.com/point2.webp",
+    ]);
+    expect(res.mobile).toEqual([]);
+  });
+
+  it("빈 배열 및 null 안전 반환", () => {
+    expect(splitDetailImages([])).toEqual({ pc: [], mobile: [], removed: [] });
+    expect(splitDetailImages(null)).toEqual({ pc: [], mobile: [], removed: [] });
   });
 });
 

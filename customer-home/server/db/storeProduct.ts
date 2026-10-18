@@ -9,6 +9,7 @@ export type StoreProductDetail = {
   model: string;
   monthlyFee: number | null;
   detailImages: string[];
+  detailImagesMobile?: string[];
   specsTable: Array<{ label: string; value: string }>;
   priceTable?: any;
   promotions?: any;
@@ -61,7 +62,11 @@ export async function getPublicProduct(id: string, publishedList: any[]): Promis
       const raw = snap.exists ? snap.data() || {} : {};
 
       const detailImages: string[] = Array.isArray(raw.detailImages)
-        ? raw.detailImages.filter((img: any) => typeof img === "string" && img.startsWith("https://")).slice(0, 30)
+        ? raw.detailImages.filter((img: any) => typeof img === "string" && img.startsWith("https://")).slice(0, 80)
+        : [];
+
+      const detailImagesMobile: string[] = Array.isArray(raw.detailImagesMobile)
+        ? raw.detailImagesMobile.filter((img: any) => typeof img === "string" && img.startsWith("https://")).slice(0, 80)
         : [];
 
       const rawSpecs = Array.isArray(raw.specsTable) ? raw.specsTable : [];
@@ -104,6 +109,7 @@ export async function getPublicProduct(id: string, publishedList: any[]): Promis
 
       return {
         detailImages,
+        detailImagesMobile,
         specsTable,
         priceTable: raw.priceTable ?? null,
         promotions: raw.promotions ?? [],
@@ -120,7 +126,9 @@ export async function getPublicProduct(id: string, publishedList: any[]): Promis
   const result: StoreProductDetail = {
     ...found,
     detailImages: rawFields.detailImages,
+    detailImagesMobile: rawFields.detailImagesMobile,
     specsTable: rawFields.specsTable,
+
     priceTable: rawFields.priceTable ?? found.priceTable ?? null,
     promotions: rawFields.promotions ?? found.promotions ?? [],
     typeOptions: rawFields.typeOptions,

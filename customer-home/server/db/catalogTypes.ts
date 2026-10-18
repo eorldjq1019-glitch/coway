@@ -52,6 +52,7 @@ export type InsertProduct = {
   variants?: Variant[];
   sceneImages?: SceneImages;
   detailImages?: string[];
+  detailImagesMobile?: string[];
   specsTable?: { label: string; value: string }[];
   dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
   createdAt?: Date;
@@ -85,11 +86,13 @@ export type Product = {
   variants?: Variant[];
   sceneImages?: SceneImages;
   detailImages?: string[];
+  detailImagesMobile?: string[];
   specsTable?: { label: string; value: string }[];
   dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
   createdAt: Date;
   updatedAt: Date;
 };
+
 
 export type InsertProductRentalPlan = import("./catalogPricingTypes.js").InsertProductRentalPlan;
 export type ProductRentalPlan = import("./catalogPricingTypes.js").ProductRentalPlan;
@@ -149,6 +152,9 @@ export type DbCatalogProduct = {
   };
   i18n?: ProductI18nMap;
   dimensions?: { widthMm?: number; heightMm?: number; depthMm?: number };
+  detailImages?: string[];
+  detailImagesMobile?: string[];
 };
+
 
 export type CatalogProductWithVersion = DbCatalogProduct & { version: number };

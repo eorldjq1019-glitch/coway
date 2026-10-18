@@ -1,4 +1,4 @@
-export const MAX_DETAIL_IMAGES = 30;
+export const MAX_DETAIL_IMAGES = 80;
 export const MAX_SPEC_ROWS = 60;
 export const SPEC_LABEL_MAX = 40;
 export const SPEC_VALUE_MAX = 200;
