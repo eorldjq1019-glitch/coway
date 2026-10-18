@@ -21,9 +21,9 @@ import { ProductOptions } from "../product/ProductOptions";
 import { ProductPriceBox } from "../product/ProductPriceBox";
 import { ProductTabs } from "../product/ProductTabs";
 import { ProductManuals } from "../product/ProductManuals";
-import { ProductReviews } from "../product/ProductReviews";
-import { ProductCombos } from "../product/ProductCombos";
+import { ProductReviews } from "../product/ProductReviews"; import { ProductCombos } from "../product/ProductCombos";
 import { ProductMobileBottomBar } from "../product/ProductMobileBottomBar";
+import { formatAsOfDate } from "@shared/priceDisclosure";
 import type { TermMonths, CareType } from "@shared/pricing";
 
 export function StoreProductBody() {
@@ -145,7 +145,7 @@ export function StoreProductBody() {
             quote={quote}
             selectedCardIssuer={selectedCardIssuer}
             extras={extras}
-            termMonths={selectedTerm}
+            termMonths={selectedTerm} careType={selectedCareType} asOf={formatAsOfDate(product?.priceTable?.updatedAt ?? product?.updatedAt)}
           />
 
           <ProductOptions

@@ -10,6 +10,7 @@ interface ProductPriceBoxProps {
   extras?: CellExtras | null;
   termMonths?: number;
   careType?: string;
+  asOf?: string | null;
 }
 
 export function ProductPriceBox({
@@ -18,6 +19,7 @@ export function ProductPriceBox({
   extras,
   termMonths,
   careType,
+  asOf,
 }: ProductPriceBoxProps) {
   if (!quote || typeof quote.monthlyFee !== "number" || quote.monthlyFee <= 0) {
     return (
@@ -27,15 +29,7 @@ export function ProductPriceBox({
     );
   }
 
-  let resolvedCare = careType || quote?.careType;
-  if (!resolvedCare && typeof document !== "undefined") {
-    const activeBtn = Array.from(document.querySelectorAll("button")).find(
-      (b) => (b.textContent === "방문관리" || b.textContent === "자가관리") && b.className.includes("bg-primary")
-    );
-    if (activeBtn?.textContent) {
-      resolvedCare = activeBtn.textContent;
-    }
-  }
+  const resolvedCare = careType || quote?.careType;
   const careLabel = resolvedCare === "self" || resolvedCare === "자가관리" ? "자가관리" : "방문관리";
   const resolvedTerm = termMonths || quote?.term || quote?.ownershipTransferMonth || 60;
   const totalRental = typeof quote.totalPayable === "number" && quote.totalPayable > 0
@@ -47,7 +41,7 @@ export function ProductPriceBox({
     termMonths: resolvedTerm,
     careType: careLabel,
     totalRental,
-    asOf: null,
+    asOf: asOf ?? null,
   };
 
   const hasStrikethrough = Boolean(

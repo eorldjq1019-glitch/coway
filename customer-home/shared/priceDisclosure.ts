@@ -1,3 +1,5 @@
+import { ymdKst } from "./kst.js";
+
 export interface PriceDisclosure {
   monthlyFee: number;
   termMonths: number;
@@ -13,21 +15,19 @@ export interface PriceDisclosureOptions {
 }
 
 export function formatAsOfDate(val?: string | number | Date | null): string | null {
-  if (!val) return null;
+  if (val === null || val === undefined || val === "") return null;
   if (typeof val === "string") {
     const trimmed = val.trim();
     if (!trimmed) return null;
     if (/^\d{4}\.\d{2}\.\d{2}$/.test(trimmed)) return trimmed;
-    if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
-      return trimmed.slice(0, 10).replace(/-/g, ".");
-    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed.replace(/-/g, ".");
+    const d = new Date(trimmed);
+    if (Number.isNaN(d.getTime())) return null;
+    return ymdKst(d).replace(/-/g, ".");
   }
   const d = val instanceof Date ? val : new Date(val);
   if (Number.isNaN(d.getTime())) return null;
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}.${month}.${day}`;
+  return ymdKst(d).replace(/-/g, ".");
 }
 
 export function formatCareTypeLabel(careType: string): string {

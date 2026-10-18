@@ -138,5 +138,11 @@ describe("shared/priceDisclosure", () => {
     expect(formatAsOfDate("2026-10-18T12:00:00.000Z")).toBe("2026.10.18");
     expect(formatAsOfDate(null)).toBeNull();
     expect(formatAsOfDate("invalid-date")).toBeNull();
+    expect(formatAsOfDate("2026-10-18T15:30:00Z")).toBe("2026.10.19");
+    expect(formatAsOfDate("2026-10-18T14:59:59Z")).toBe("2026.10.18");
+    expect(formatAsOfDate(new Date("2026-10-18T15:30:00Z"))).toBe("2026.10.19");
+    expect(formatAsOfDate(undefined)).toBeNull();
+    expect(formatAsOfDate("")).toBeNull();
+    expect(formatAsOfDate(Number.NaN)).toBeNull();
   });
 });

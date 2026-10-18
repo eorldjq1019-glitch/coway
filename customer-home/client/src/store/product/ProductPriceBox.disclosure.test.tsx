@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import React from "react";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { ProductPriceBox } from "./ProductPriceBox";
+
+afterEach(() => {
+  cleanup();
+  document.body.innerHTML = "";
+});
+
+describe("ProductPriceBox.disclosure", () => {
+  it("careType 'self' 를 넘기면 '자가관리'로 고지된다", () => {
+    const quote = { monthlyFee: 29900, term: 60 };
+    render(<ProductPriceBox quote={quote} careType="self" />);
+
+    expect(screen.getByText(/자가관리 기준/)).toBeTruthy();
+    expect(screen.queryByText(/방문관리 기준/)).toBeNull();
+  });
+
+  it("document에 방문관리 활성 버튼이 있어도 careType prop('self')을 우선하여 '자가관리'로 고지된다", () => {
+    const dummyBtn = document.createElement("button");
+    dummyBtn.className = "bg-primary text-white";
+    dummyBtn.textContent = "방문관리";
+    document.body.appendChild(dummyBtn);
+
+    const quote = { monthlyFee: 29900, term: 60 };
+    render(<ProductPriceBox quote={quote} careType="self" />);
+
+    expect(screen.getByText(/자가관리 기준/)).toBeTruthy();
+    expect(screen.queryByText(/방문관리 기준/)).toBeNull();
+  });
+
+  it("asOf prop을 넘기면 가격 기준일이 올바르게 표시된다", () => {
+    const quote = { monthlyFee: 29900, term: 60 };
+    render(<ProductPriceBox quote={quote} careType="self" asOf="2026.10.19" />);
+
+    expect(screen.getByText(/2026\.10\.19 기준/)).toBeTruthy();
+  });
+});
