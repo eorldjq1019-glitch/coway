@@ -159,6 +159,12 @@ export const STORE_TEXT = {
   cardDiscountCol: "할인 금액",
   cardMinSpendDesc: (spend: number) => `${spend.toLocaleString()}원 이상`,
   cardDiscountDesc: (discount: number) => `${discount.toLocaleString()}원 할인`,
+  cardSummary: (count: number, maxDiscount: number) =>
+    `제휴카드 ${count}종 · 전월 실적에 따라 월 최대 ${(maxDiscount || 0).toLocaleString()}원 할인`,
+  cardToggleExpand: "카드별 보기 ▾",
+  cardToggleCollapse: "카드별 접기 ▴",
+  cardFootnote: "전월 카드 이용 실적 기준 월 할인 금액",
+  cardEmpty: "등록된 제휴카드가 없습니다.",
 
   // 404 및 안내
   notFoundTitle: "페이지를 찾을 수 없습니다",
@@ -188,5 +194,3 @@ export const STORE_TEXT = {
   reviewBodyMaxLength: "후기 내용은 최대 1,000자까지 작성할 수 있습니다.",
   reviewConsentRequired: "안내 사항 확인 및 동의가 필요합니다.",
 } as const;
-
-

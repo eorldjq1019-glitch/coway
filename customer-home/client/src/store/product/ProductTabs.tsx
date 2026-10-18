@@ -4,6 +4,7 @@ import { productTabs, specRows } from "../storePageLogic";
 import { STORE_TEXT } from "../storeTexts";
 import { formatFee } from "../storePrice";
 import type { GlobalPricingRules } from "@shared/pricing";
+import { CardDiscountTable } from "./CardDiscountTable";
 
 interface ProductTabsProps {
   product: any;
@@ -165,23 +166,7 @@ export function ProductTabs({ product, rules }: ProductTabsProps) {
         {tabs.some((t) => t.id === "card") && (
           <section id="card" className="scroll-mt-32">
             <h3 className="text-lg font-bold text-foreground mb-4">{STORE_TEXT.cardTableTitle}</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {cards.map((c: any) => (
-                <div key={c.issuer} className="border border-border rounded-lg p-4 bg-card shadow-sm">
-                  <h4 className="font-bold text-sm text-foreground mb-2">{c.issuer}</h4>
-                  <div className="space-y-1.5 text-xs text-muted-foreground">
-                    {c.tiers?.map((t: any, i: number) => (
-                      <div key={i} className="flex justify-between border-b border-border/30 pb-1">
-                        <span>{STORE_TEXT.cardMinSpendDesc(t.minSpend || 0)}</span>
-                        <span className="font-semibold text-primary">
-                          {STORE_TEXT.cardDiscountDesc(t.discount || 0)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <CardDiscountTable cards={cards} collapsible={true} defaultExpanded={false} />
           </section>
         )}
       </div>

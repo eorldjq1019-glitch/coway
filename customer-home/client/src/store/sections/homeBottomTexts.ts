@@ -16,7 +16,7 @@ export const HOME_BOTTOM_TEXT = {
   needLabel: "주요 고민",
   detailView: "자세히",
   allChipsSelected: "맞춤 추천",
-  noProductMatched: "선택한 조건에 맞는 제품이 없어 베스트 제품을 안내합니다.",
+  noProductMatched: "조건에 맞는 제품이 없습니다 — 다른 조합을 골라 보세요.",
 
   // 가구 인원 칩 라벨
   household1: "1인 가구",
@@ -35,6 +35,7 @@ export const HOME_BOTTOM_TEXT = {
   needHygieneVal: "위생",
   needSleepVal: "수면",
   needCookVal: "요리",
+  needRestVal: "휴식",
 
   // 후기 요약
   reviewSummaryPrefix: "최근 공개 후기 ",

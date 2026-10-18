@@ -7,6 +7,7 @@ import { STORE_TEXT } from "../storeTexts";
 import { StoreLayout } from "../StoreLayout";
 import { StoreSkeleton } from "../StoreSkeleton";
 import { useStoreTitle } from "../useStoreTitle";
+import { CardDiscountTable } from "../product/CardDiscountTable";
 
 type BenefitTab = "promotion" | "card" | "gift";
 
@@ -108,25 +109,9 @@ export function StoreBenefits() {
           )
         ) : (
           /* 카드 혜택 표 */
-          <div className="space-y-6 max-w-4xl">
+          <div className="space-y-4 max-w-4xl">
             <h2 className="text-lg font-bold text-foreground mb-4">{STORE_TEXT.cardTableTitle}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {cards.map((c: any) => (
-                <div key={c.issuer} className="border border-border rounded-xl p-5 bg-card shadow-sm">
-                  <h3 className="font-bold text-base text-foreground mb-3">{c.issuer}</h3>
-                  <div className="space-y-2 text-xs">
-                    {c.tiers?.map((t: any, idx: number) => (
-                      <div key={idx} className="flex justify-between items-center py-1.5 border-b border-border/40 text-muted-foreground">
-                        <span>{STORE_TEXT.cardMinSpendDesc(t.minSpend || 0)}</span>
-                        <span className="font-bold text-[#c2410c] text-sm">
-                          {STORE_TEXT.cardDiscountDesc(t.discount || 0)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+            <CardDiscountTable cards={cards} collapsible={false} defaultExpanded={true} />
           </div>
         )}
       </div>
