@@ -3,7 +3,7 @@ import { X, UserPlus, AlertTriangle, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
-import { formatWon } from "@/lib/formatMoney";
+import { AdminProductSearchSelect } from "./AdminProductSearchSelect";
 import { formatPhoneInput } from "@/lib/phone";
 import { canPickLeadBranch, canPickReferralPartner } from "@/lib/adminUiPerms";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
@@ -158,10 +158,7 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
                 </select>
               </div>
               <div className="admin-form-group"><label>관심 제품군</label>
-                <select className="admin-form-select" value={selectedProductId} onChange={(e) => setSelectedProductId(e.target.value)}>
-                  <option value="">관심 제품 선택 (선택 안 함)</option>
-                  {products.map((p) => (<option key={p.id} value={p.id}>{p.name} ({formatWon(p.monthlyFee)})</option>))}
-                </select>
+                <AdminProductSearchSelect products={products} value={selectedProductId} onChange={setSelectedProductId} />
               </div>
             </div>
             {canPick && (

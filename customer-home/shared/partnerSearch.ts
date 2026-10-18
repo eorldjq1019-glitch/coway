@@ -34,11 +34,12 @@ export function searchPartnerRows(
   opts: { includeDisabled?: boolean; limit?: number } = {},
 ): PartnerSearchResult[] {
   const q = norm(query);
-  if (!q) return [];
-  const limit = opts.limit ?? 20;
+  const limit = opts.limit ?? (q ? 20 : 10);
 
   const pool = opts.includeDisabled ? rows : rows.filter((r) => r.enabled);
-  const matched = pool.filter((r) => norm(r.ownerName).includes(q) || norm(r.code).includes(q));
+  const matched = q
+    ? pool.filter((r) => norm(r.ownerName).includes(q) || norm(r.code).includes(q))
+    : pool;
 
   // 이름이 겹치는지는 검색 결과 안이 아니라 **전체 목록** 기준으로 본다.
   // 결과에 한 명만 나왔어도 같은 이름이 또 있으면 코드를 보여 줘야 한다.
@@ -51,10 +52,12 @@ export function searchPartnerRows(
 
   return matched
     .sort((a, b) => {
-      // 코드가 정확히 일치하면 맨 위로.
-      const aExact = norm(a.code) === q ? 0 : 1;
-      const bExact = norm(b.code) === q ? 0 : 1;
-      if (aExact !== bExact) return aExact - bExact;
+      if (q) {
+        // 코드가 정확히 일치하면 맨 위로.
+        const aExact = norm(a.code) === q ? 0 : 1;
+        const bExact = norm(b.code) === q ? 0 : 1;
+        if (aExact !== bExact) return aExact - bExact;
+      }
       return (a.ownerName ?? a.code).localeCompare(b.ownerName ?? b.code, "ko");
     })
     .slice(0, limit)

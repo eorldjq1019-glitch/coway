@@ -13,7 +13,7 @@ import { resolveBranchScope } from "../leadAccessHelpers.js";
  * 그 폴더의 파일은 전부 routers.ts에 등록된 라우터여야 한다(하네스 게이트).
  */
 export const searchPartners = firebaseAgentProcedure
-  .input(z.object({ query: z.string().trim().min(1).max(40), includeDisabled: z.boolean().optional() }))
+  .input(z.object({ query: z.string().trim().min(0).max(40), includeDisabled: z.boolean().optional() }))
   .query(async ({ input, ctx }) => {
     const scope = resolveBranchScope(ctx.user);
     const codes = scope.kind === "only"

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { searchPartnerRows, type PartnerSearchRow } from "./partnerSearch";
+import { searchPartnerRows, type PartnerSearchRow } from "./partnerSearch.js";
 
 const rows: PartnerSearchRow[] = [
   { code: "CWAAA111", ownerName: "김철수", label: "강남", enabled: true },
@@ -52,9 +52,24 @@ describe("수기등록 추천인 파트너 검색", () => {
     expect(searchPartnerRows(many, "ABC")[0].code).toBe("ABC");
   });
 
-  it("8. 빈 검색어는 아무것도 돌려주지 않는다", () => {
-    expect(searchPartnerRows(rows, "")).toEqual([]);
-    expect(searchPartnerRows(rows, "   ")).toEqual([]);
+  it("8. 빈 검색어는 활성 파트너만 이름순으로 최대 10명 반환하고 비활성은 제외한다", () => {
+    const found = searchPartnerRows(rows, "");
+    expect(found).toHaveLength(4);
+    // 비활성 박민수(CWDDD444)는 제외
+    expect(found.some((r) => r.code === "CWDDD444")).toBe(false);
+    expect(found.map((r) => r.code)).toEqual(["CWAAA111", "CWBBB222", "CWCCC333", "CWEEE555"]);
+
+    // 공백만 있는 검색어도 동일
+    expect(searchPartnerRows(rows, "   ")).toEqual(found);
+
+    // 15명 활성 파트너가 있을 때 빈 검색어 기본 limit 10명 적용
+    const fifteen = Array.from({ length: 15 }, (_, i) => ({
+      code: `CODE${String(i).padStart(2, "0")}`,
+      ownerName: `파트너${String(i).padStart(2, "0")}`,
+      label: null,
+      enabled: true,
+    }));
+    expect(searchPartnerRows(fifteen, "")).toHaveLength(10);
   });
 
   it("9. 대소문자와 공백은 무시한다", () => {

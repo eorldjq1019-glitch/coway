@@ -74,3 +74,33 @@
 .admin-shell-dark .admin-form-group label { color: var(--admin-text-muted, #8ba396); }
 .admin-shell-dark .admin-form-select { background: #061811; border-color: var(--admin-card-border, #143527); color: var(--admin-text-main, #f0fdf4); }
 
+.admin-prod-search-wrap { position: relative; width: 100%; }
+.admin-prod-search-selected { position: relative; display: flex; align-items: center; }
+.admin-prod-search-clear {
+  position: absolute; right: 6px; display: inline-flex; align-items: center; gap: 2px;
+  padding: 4px 8px; font-size: 11px; font-weight: 600; border: 1px solid var(--admin-card-border, #d1d5db);
+  border-radius: 4px; background: var(--admin-card, #ffffff); color: var(--admin-text-main, #374151);
+  cursor: pointer; min-height: 32px;
+}
+.admin-prod-search-icon {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--admin-text-muted, #9ca3af); pointer-events: none;
+}
+.admin-prod-search-listbox {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1000;
+  max-height: 200px; overflow-y: auto; background: var(--admin-card, #ffffff);
+  border: 1px solid var(--admin-card-border, #d4c5b6); border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12); padding: 4px; display: flex; flex-direction: column; gap: 2px;
+}
+.admin-prod-search-item {
+  display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
+  min-height: 44px; border-radius: 4px; cursor: pointer; font-size: 12px;
+  background: transparent; color: var(--admin-text-main, #1f2937); box-sizing: border-box;
+}
+.admin-prod-search-item:hover, .admin-prod-search-item.is-active { background: var(--admin-success-soft, #f0fdf4); }
+.admin-prod-search-item-info { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.admin-prod-search-item-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-prod-search-item-model { font-size: 11px; color: var(--admin-text-muted, #6b7280); }
+.admin-prod-search-item-fee { font-size: 11px; font-weight: 700; color: var(--admin-accent-text, #059669); flex-shrink: 0; margin-left: 8px; }
+.admin-prod-search-empty { padding: 12px; text-align: center; font-size: 12px; color: var(--admin-text-muted, #6b7280); }
+
