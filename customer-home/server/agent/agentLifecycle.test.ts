@@ -58,6 +58,9 @@ function createDocRef(colName: string, id: string) {
     _colName: colName,
     id,
     get: async () => {
+      if (colName === "agentConfirmEffects" && markerGetOutsideTxThrow && !inTx) {
+        throw new Error("Simulated marker get failure outside tx");
+      }
       const data = getCol(colName)[id];
       return {
         exists: data !== undefined,
@@ -132,6 +135,8 @@ function createQuery(colName: string, filters: Array<{ field: string; op: string
 
 let txPostCommitSimulateMode: "throw_unavailable_once" | "throw_unavailable_exhausted" | null = null;
 let txPostCommitSimulateCount = 0;
+let markerGetOutsideTxThrow = false;
+let inTx = false;
 
 vi.mock("../_core/firestore.js", () => ({
   firestore: {
@@ -235,7 +240,13 @@ vi.mock("../_core/firestore.js", () => ({
         };
 
         try {
-          const result = await cb(tx);
+          inTx = true;
+          let result: any;
+          try {
+            result = await cb(tx);
+          } finally {
+            inTx = false;
+          }
           for (const [key, ver] of readVersions.entries()) {
             if ((docVersions[key] || 0) !== ver) {
               const err: any = new Error("Transaction aborted due to contention");
@@ -341,6 +352,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     vi.clearAllMocks();
     txPostCommitSimulateMode = null;
     txPostCommitSimulateCount = 0;
+    markerGetOutsideTxThrow = false;
     postEffectsSpy = vi.spyOn(postCreateMod, "runPostCreateEffects");
   });
 
@@ -798,5 +810,38 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
       (log) => log.action === "agent_intake_confirmed" && log.consultationId === agentRes.id
     );
     expect(auditLogs.length).toBe(1);
+  });
+
+  it("17. 뒤 처리 직전 마커 get 이 throw 해도(목) 뒤 처리 1회", async () => {
+    const res = await createConsultationCore({
+      name: "마커오류고객",
+      phone: "010-7777-5555",
+      source: "agent",
+      status: "agent_pending_confirmation",
+      idempotencyKey: "77777777-7777-4777-8777-999999999999",
+    });
+
+    const rawToken = res.confirmationToken;
+    postEffectsSpy.mockClear();
+    mockAutoAssign.mockClear();
+
+    markerGetOutsideTxThrow = true;
+    try {
+      const confirmRes = await confirmAgentConsultation(rawToken);
+
+      expect(confirmRes.transitioned).toBe(true);
+      expect(confirmRes.status).toBe("confirmed");
+      expect(confirmRes.alreadyConfirmed).toBe(false);
+
+      expect(postEffectsSpy).toHaveBeenCalledTimes(1);
+      expect(mockAutoAssign).toHaveBeenCalledTimes(1);
+
+      const auditLogs = Object.values(mockStore.auditLogs).filter(
+        (log) => log.action === "agent_intake_confirmed" && log.consultationId === res.id
+      );
+      expect(auditLogs.length).toBe(1);
+    } finally {
+      markerGetOutsideTxThrow = false;
+    }
   });
 });

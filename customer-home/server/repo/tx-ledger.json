@@ -82,6 +82,26 @@
       "raceTest": null
     },
     {
+      "site": "server/db/agentIntake.ts#confirmAgentConsultation#1",
+      "line": 62,
+      "domain": "R1",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/agentIntake.ts#confirmAgentConsultation#2",
+      "line": 128,
+      "domain": "R1",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/aiJobClaim.ts#claimAiJob#1",
       "line": 13,
       "domain": "R3",

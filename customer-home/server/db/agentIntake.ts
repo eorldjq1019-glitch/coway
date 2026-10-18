@@ -133,16 +133,13 @@ export async function confirmAgentConsultation(token: string, options?: any): Pr
           agentConfirmExpiresAt: FieldValue.delete(), expiredAt: Timestamp.fromDate(expNow), expiredReason: "72시간 고객 미확인에 따른 자동 파기", updatedAt: Timestamp.fromDate(expNow),
         });
       }
-    }).catch(() => {});
+    }).catch((e) => handleFailure("agentIntake.expireOnConfirm", docId, e));
     throw statusErr("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.", "EXPIRED", 410);
   }
 
   if (result.transitioned) await recordAgentIntakeConfirmed({ consultationId: docId }).catch((e) => handleFailure("agentIntake.recordConfirmed", docId, e));
   if (result.effectsInput) {
-    const markerSnap = await markerRef.get();
-    if (markerSnap?.exists && markerSnap.data()?.callId === callId) {
-      try { await runPostCreateEffects(docId, result.effectsInput); } catch (e) { await handleFailure("agentIntake.postCreateEffects", docId, e); }
-    }
+    try { await runPostCreateEffects(docId, result.effectsInput); } catch (e) { await handleFailure("agentIntake.postCreateEffects", docId, e); }
   }
   return { id: result.id, status: result.status, alreadyConfirmed: result.alreadyConfirmed, transitioned: result.transitioned };
 }
