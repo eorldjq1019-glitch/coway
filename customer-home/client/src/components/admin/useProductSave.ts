@@ -4,7 +4,12 @@ import { toast } from "sonner";
 import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { hasPriceCells, resolveMonthlyFee, deriveRentalPlans } from "@/lib/productFormFee";
-import { diffProductForm } from "@/lib/productFormDiff";
+import {
+  createInitialProductSaveFlowState,
+  onSubmit as flowOnSubmit, onConfirm as flowOnConfirm,
+  onSettled as flowOnSettled, onCancel as flowOnCancel,
+  type ProductSaveFlowState,
+} from "@/lib/productSaveFlow";
 import { clampDetailImages, normalizeSpecs } from "./productDetailForm.logic";
 import type { ProductFormData } from "./AdminProductFormTypes";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
@@ -55,14 +60,12 @@ export function buildProductUpsertPayload(
   const priced = hasPriceCells(formData.priceTable);
   const calcFee = resolveMonthlyFee(formData.priceTable, formData.monthlyFee);
 
-  const derivedPlans = priced
-    ? deriveRentalPlans(formData.priceTable)
-    : {
-        ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}),
-        ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}),
-        ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}),
-        ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}),
-      };
+  const derivedPlans = priced ? deriveRentalPlans(formData.priceTable) : {
+    ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}),
+    ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}),
+    ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}),
+    ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}),
+  };
 
   const initialVersion = (initialProduct as { version?: number } | null)?.version;
 
@@ -126,9 +129,9 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
   const utils = trpc.useUtils();
   const isEditing = Boolean(initialProduct);
 
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [pendingChanges, setPendingChanges] = useState<string[]>([]);
-  const [pendingSnapshot, setPendingSnapshot] = useState<ReturnType<typeof buildProductUpsertPayload> | null>(null);
+  const [flowState, setFlowState] = useState<
+    ProductSaveFlowState<ReturnType<typeof buildProductUpsertPayload>>
+  >(createInitialProductSaveFlowState);
 
   const upsertMutation = trpc.products.upsert.useMutation({
     onSuccess: () => {
@@ -144,52 +147,50 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
         toast.error(err.message || "제품 저장에 실패했습니다.");
       }
     },
+    onSettled: () => setFlowState(flowOnSettled),
   });
 
   const requestSave = (currentFormData: ProductFormData) => {
-    if (isConfirmOpen) return;
     if (!currentFormData.id.trim()) { toast.error("제품 ID를 입력하세요."); return; }
     if (!currentFormData.name.trim()) { toast.error("제품명을 입력하세요."); return; }
     if (!currentFormData.model.trim()) { toast.error("모델명을 입력하세요."); return; }
     if (!currentFormData.image.trim()) { toast.error("제품 이미지를 등록하세요."); return; }
 
-    const snapshot = buildProductUpsertPayload(currentFormData, initialProduct);
+    const currentPayload = buildProductUpsertPayload(currentFormData, initialProduct);
+    const initialPayload = isEditing ? buildProductUpsertPayload(initialFormData, initialProduct) : null;
     const needConfirm = shouldShowSaveConfirm(initialProduct, currentFormData);
 
-    if (needConfirm) {
-      const changes = diffProductForm(initialFormData, currentFormData);
-      if (changes.length === 0) {
-        toast.info(t("admin.productForm.noChanges") || "바뀐 내용이 없습니다");
-        return;
-      }
-      setPendingSnapshot(snapshot);
-      setPendingChanges(changes);
-      setIsConfirmOpen(true);
+    const result = flowOnSubmit(flowState, { isEditing, needConfirm, currentPayload, initialPayload });
+    if (result.action === "no_changes") {
+      toast.info(t("admin.productForm.noChanges") || "바뀐 내용이 없습니다");
       return;
     }
-
-    upsertMutation.mutate(snapshot);
+    if (result.action === "confirm") {
+      setFlowState(result.nextState);
+      return;
+    }
+    if (result.action === "save" && result.snapshot) {
+      setFlowState(result.nextState);
+      upsertMutation.mutate(result.snapshot);
+    }
   };
 
   const handleConfirm = () => {
-    if (pendingSnapshot) {
-      upsertMutation.mutate(pendingSnapshot);
+    const result = flowOnConfirm(flowState);
+    if (result.snapshot) {
+      setFlowState(result.nextState);
+      upsertMutation.mutate(result.snapshot);
     }
-    setIsConfirmOpen(false);
-    setPendingSnapshot(null);
   };
 
-  const handleCancel = () => {
-    setIsConfirmOpen(false);
-    setPendingSnapshot(null);
-  };
+  const handleCancel = () => setFlowState(flowOnCancel);
 
   return {
     requestSave,
     handleConfirm,
     handleCancel,
-    isConfirmOpen,
-    pendingChanges,
-    isSaving: upsertMutation.isPending,
+    isConfirmOpen: flowState.status === "confirming",
+    pendingChanges: flowState.status === "confirming" ? flowState.changes : [],
+    isSaving: upsertMutation.isPending || flowState.status === "saving",
   };
 }
