@@ -6,6 +6,7 @@ import { ENV } from "./_core/env.js";
 const redisStore = new Map<string, any>();
 let firestoreCallCount = 0, mockCatalogProducts: any[] | null = null, mockCategoryTree: any[] | null = null;
 let indexNowPayloads: any[] = [], fetchStatus = 200, fetchCalls = 0;
+let mockGuides: any[] = [];
 
 vi.mock("@upstash/redis", () => ({
   Redis: class {
@@ -54,6 +55,9 @@ vi.mock("./db/publicReadPrime.js", async (importOriginal) => {
   const actual = (await importOriginal()) as any;
   return { ...actual, getActiveLoader: vi.fn(() => async () => ({})) };
 });
+vi.mock("../shared/guides/index.js", () => ({
+  getPublishedGuides: vi.fn(() => mockGuides),
+}));
 
 describe("SEO2: IndexNow ping and status", () => {
   const originalFetch = globalThis.fetch, originalVercelEnv = process.env.VERCEL_ENV;
@@ -62,6 +66,7 @@ describe("SEO2: IndexNow ping and status", () => {
     vi.clearAllMocks();
     redisStore.clear();
     indexNowPayloads = [];
+    mockGuides = [];
     fetchCalls = 0;
     fetchStatus = 200;
     firestoreCallCount = 0;
@@ -177,4 +182,17 @@ describe("SEO2: IndexNow ping and status", () => {
     expect(res.keys["categories:public"].ok).toBe(true);
     expect(res.indexNow).toBeDefined();
   });
+
+  it("10. 등록부에 게시 글 1편을 목으로 넣으면 첫 실행 전송 목록에 /guide·/guide/{slug} 가 포함", async () => {
+    mockGuides = [{ slug: "water-purifier-guide", updatedAt: "2026-10-19T00:00:00.000Z" } as any];
+    const res = await pingIndexNow({ manual: false });
+    expect(res.ok).toBe(true);
+    expect(fetchCalls).toBe(1);
+    const sent = indexNowPayloads[0].urlList;
+    expect(sent).toContain(`${SITE}/guide`);
+    expect(sent).toContain(`${SITE}/guide/water-purifier-guide`);
+    expect(sent).toHaveLength(7);
+    expect(res.sent).toBe(7);
+  });
 });
+
