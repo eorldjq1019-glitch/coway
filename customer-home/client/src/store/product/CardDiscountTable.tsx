@@ -4,6 +4,7 @@ import {
   buildCardDiscountView,
   formatSpendWan,
   formatDiscountWon,
+  getMaxTierCount,
 } from "./cardDiscountView";
 
 export interface CardDiscountTableProps {
@@ -18,6 +19,10 @@ export function CardDiscountTable({
   defaultExpanded,
 }: CardDiscountTableProps) {
   const view = useMemo(() => buildCardDiscountView(cards), [cards]);
+  const maxTierCount = useMemo(
+    () => Math.max(3, getMaxTierCount(view.rows)),
+    [view.rows]
+  );
   const [isExpanded, setIsExpanded] = useState<boolean>(
     defaultExpanded ?? !collapsible
   );
@@ -57,24 +62,33 @@ export function CardDiscountTable({
               {view.rows.map((row) => (
                 <div
                   key={row.issuer}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 min-h-[44px] hover:bg-muted/10 transition-colors"
+                  className="grid items-center px-2.5 sm:px-3 min-h-[46px] py-1 hover:bg-muted/10 transition-colors"
+                  style={{
+                    gridTemplateColumns: `64px repeat(${maxTierCount}, minmax(0, 1fr))`,
+                  }}
                 >
-                  <span className="text-xs sm:text-sm font-semibold text-foreground shrink-0">
+                  <span className="text-xs sm:text-sm font-semibold text-foreground whitespace-nowrap shrink-0">
                     {row.issuer}
                   </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {row.tiers.map((t, idx) => (
-                      <span
+                  {Array.from({ length: maxTierCount }).map((_, idx) => {
+                    const t = row.tiers[idx];
+                    if (!t) {
+                      return <div key={idx} aria-hidden="true" />;
+                    }
+                    return (
+                      <div
                         key={idx}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-muted/40 border border-border/50 text-xs text-muted-foreground whitespace-nowrap"
+                        className="flex flex-col items-center justify-center text-center px-1"
                       >
-                        <span>{formatSpendWan(t.minSpend)}</span>
-                        <strong className="font-bold text-[#c2410c] dark:text-[#ea580c]">
+                        <span className="text-[11px] sm:text-xs text-muted-foreground leading-tight">
+                          {formatSpendWan(t.minSpend)}
+                        </span>
+                        <strong className="text-[13px] sm:text-sm font-bold text-[#c2410c] dark:text-[#ea580c] leading-tight">
                           {formatDiscountWon(t.discount)}
                         </strong>
-                      </span>
-                    ))}
-                  </div>
+                      </div>
+                    );
+                  })}
                 </div>
               ))}
             </div>

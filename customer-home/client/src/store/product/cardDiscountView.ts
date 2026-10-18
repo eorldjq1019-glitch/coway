@@ -29,6 +29,21 @@ export function formatDiscountWon(discount: number): string {
   return `${discount.toLocaleString()}원`;
 }
 
+export function getMaxTierCount(
+  rows: CardDiscountRow[] | CardDiscountView | any[] | null | undefined
+): number {
+  if (!rows) return 0;
+  const list = Array.isArray(rows)
+    ? rows
+    : Array.isArray((rows as CardDiscountView).rows)
+      ? (rows as CardDiscountView).rows
+      : [];
+  return list.reduce((max, r) => {
+    const len = Array.isArray(r?.tiers) ? r.tiers.length : 0;
+    return Math.max(max, len);
+  }, 0);
+}
+
 export function buildCardDiscountView(cards: any[] | null | undefined): CardDiscountView {
   if (!Array.isArray(cards) || cards.length === 0) {
     return { cardCount: 0, maxDiscount: 0, rows: [] };

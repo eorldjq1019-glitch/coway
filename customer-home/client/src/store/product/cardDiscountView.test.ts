@@ -3,6 +3,7 @@ import {
   buildCardDiscountView,
   formatSpendWan,
   formatDiscountWon,
+  getMaxTierCount,
 } from "./cardDiscountView";
 
 describe("cardDiscountView", () => {
@@ -70,5 +71,41 @@ describe("cardDiscountView", () => {
 
     expect(formatDiscountWon(13000)).toBe("13,000원");
     expect(formatDiscountWon(30000)).toBe("30,000원");
+  });
+
+  it("최대 구간 개수(maxTierCount)를 안전하게 계산", () => {
+    expect(getMaxTierCount([])).toBe(0);
+    expect(getMaxTierCount(null)).toBe(0);
+    expect(getMaxTierCount(undefined)).toBe(0);
+    expect(getMaxTierCount({ cardCount: 0, maxDiscount: 0, rows: [] })).toBe(0);
+
+    const rows = [
+      {
+        issuer: "KB국민카드",
+        maxDiscount: 17000,
+        tiers: [
+          { minSpend: 300000, discount: 12000 },
+          { minSpend: 700000, discount: 17000 },
+        ],
+      },
+      {
+        issuer: "현대카드",
+        maxDiscount: 30000,
+        tiers: [
+          { minSpend: 300000, discount: 13000 },
+          { minSpend: 700000, discount: 17000 },
+          { minSpend: 1500000, discount: 30000 },
+        ],
+      },
+    ];
+
+    expect(getMaxTierCount(rows)).toBe(3);
+
+    const view = buildCardDiscountView(rows);
+    expect(getMaxTierCount(view)).toBe(3);
+
+    // 구간 2개만 있는 경우
+    const twoTiersOnly = [rows[0]];
+    expect(getMaxTierCount(twoTiersOnly)).toBe(2);
   });
 });
