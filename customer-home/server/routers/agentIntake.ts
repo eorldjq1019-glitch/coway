@@ -82,7 +82,7 @@ export async function handleAgentConsultationPost(req: Request, res: Response) {
     origin: "agent",
     agent: input.agent,
     contactPreference: { mode: "call", channels: ["sms", "phone"], note: input.preferredTime || input.housingType || "" },
-    consent: true,
+    consent: false,
   } as any);
 
   if ((created as any).isDuplicate) {

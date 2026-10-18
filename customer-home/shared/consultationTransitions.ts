@@ -9,7 +9,7 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<ConsultationStatus, readonly Con
   "contract-sent": ["completed", "cancelled"],
   completed: [],
   cancelled: [],
-  agent_pending_confirmation: ["confirmed", "expired"],
+  agent_pending_confirmation: ["expired"],
   "remote-request": ["new"],
   confirmed: ["new"],
   expired: [],

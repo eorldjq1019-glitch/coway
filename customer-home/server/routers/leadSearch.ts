@@ -82,6 +82,9 @@ export const leadSearchRouter = router({
               }
             } else {
               const currentStatus = snap.data()?.status || "new";
+              if (currentStatus === "agent_pending_confirmation" && input.status === "confirmed") {
+                throw new TRPCError({ code: "CONFLICT", message: "고객 확인 대기 건은 고객 본인 확인을 통해서만 확정할 수 있습니다." });
+              }
               if (!canStatusTransition(currentStatus, input.status)) throw new TRPCError({ code: "CONFLICT", message: `상태를 '${currentStatus}'에서 '${input.status}'(으)로 변경할 수 없습니다.` });
             }
           }

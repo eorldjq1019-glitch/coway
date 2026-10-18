@@ -65,11 +65,12 @@ export async function createConsultationAtomic(input: any): Promise<{
   const phoneHash = computePhoneHash(phoneNorm);
   const dateKey = ymdKst(now), guardRef = firestore.collection("leadGuards").doc(`${phoneHash}_${dateKey}`);
   const consultationId = input.idempotencyKey || crypto.randomUUID(), consultRef = firestore.collection("consultationRequests").doc(consultationId);
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000), legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo);
+  const isAgent = input.source === "agent";
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000), legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo, !isAgent);
 
   const slaMinutes = await getSlaMinutes(input.priority);
   const result = await firestore.runTransaction(async (tx) => {
-    const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId);
+    const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId, input.source);
     if (dup.isDuplicate && dup.docId) return { id: dup.docId, isDuplicate: true };
 
     const rateRes = await checkPhoneRateGuard(phone, now.getTime(), undefined, tx);
@@ -97,7 +98,7 @@ export async function createConsultationAtomic(input: any): Promise<{
       referralCode: input.referralCode ?? null, issuedReferralCode: null, ipHash: input.ipHash ?? null, intakeIntent: input.intakeIntent ?? null,
       utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
       assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null, noResponseCount: 0,
-      consentAgreedAt: now, consentAt: now, consentVersion: input.consentVersion ?? null, consentTextHash: input.consentTextHash ?? null,
+      ...(isAgent ? { consent: false, consentState: "agent_asserted", agentConfirmExpiresAt: new Date(now.getTime() + 72 * 3600000), consentAgreedAt: null, consentAt: null, consentVersion: null, consentTextHash: null } : { consentAgreedAt: now, consentAt: now, consentVersion: input.consentVersion ?? null, consentTextHash: input.consentTextHash ?? null }),
       marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: input.nightConsent ? now : null,
       planJson: input.planJson || { productIds: [], monthlyTotal: 0 }, sourceToken: input.sourceToken ?? null, agent: input.agent ?? null,
       origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"), contractReadiness: "consultation", timezone: input.timezone || "Asia/Seoul",
@@ -106,7 +107,8 @@ export async function createConsultationAtomic(input: any): Promise<{
     if (input.quoteSnapshot != null) docData.quoteSnapshot = input.quoteSnapshot;
     if (input.specialCode != null && input.specialCode.trim().length > 0) docData.specialCode = input.specialCode.trim();
 
-    tx.create(guardRef, { consultationId, phoneHash, dateKey, createdAt: now });
+    if (dup.guardFiltered) tx.set(guardRef, { consultationId, phoneHash, dateKey, createdAt: now });
+    else tx.create(guardRef, { consultationId, phoneHash, dateKey, createdAt: now });
     tx.create(consultRef, toFirestoreDoc(stripUndefined(docData)));
     return { id: consultationId, isDuplicate: false, portalToken, portalExpiresAt, confirmationToken };
   });

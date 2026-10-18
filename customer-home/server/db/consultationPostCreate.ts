@@ -1,0 +1,77 @@
+import { createHash } from "node:crypto";
+import { firestore } from "../_core/firestore.js";
+import { captureServerError } from "../_core/monitoring.js";
+import { createOperatorNotification, listUsers, queueLeadAutomations } from "../db.js";
+import { autoAssignLead } from "./autoAssign.js";
+import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
+import { getEffectiveLegalDoc } from "./legalDocs.js";
+import { recordSyncFailure } from "./syncFailures.js";
+
+export async function handleFailure(stage: string, consultationId: string, err: unknown) {
+  captureServerError(err, { stage, consultationId });
+  await recordSyncFailure({ stage, consultationId, message: err instanceof Error ? err.message : String(err) }).catch((e) => {
+    captureServerError(e, { stage: "consultations.recordSyncFailure" });
+  });
+}
+
+export async function getConsentLegalMeta(): Promise<{ consentVersion: string | null; consentTextHash: string | null }> {
+  let consentVersion: string | null = null;
+  let consentTextHash: string | null = null;
+  try {
+    const doc = await getEffectiveLegalDoc("privacy_policy");
+    if (doc?.version != null) consentVersion = String(doc.version);
+    if (doc?.contentMd) consentTextHash = createHash("sha256").update(doc.contentMd).digest("hex");
+  } catch (e) {
+    console.warn("[consultations.getConsentLegalMeta] Failed to read legal_docs/privacy_policy:", e);
+  }
+  return { consentVersion, consentTextHash };
+}
+
+export async function runPostCreateEffects(
+  id: string,
+  input: { name?: string; branchId?: string | null; [key: string]: any }
+): Promise<void> {
+  const customerName = input.name ? decryptLeadField(input.name, false) : "고객";
+
+  try {
+    const assignResult = await autoAssignLead({ consultationId: id, customerName, branchId: input.branchId });
+    let resolvedBranchId: string | null = null;
+    if (assignResult?.assigned && assignResult?.assigneeId) {
+      const allUsers = await listUsers();
+      resolvedBranchId = ((Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId) as any)?.branchId || null;
+    }
+    await firestore.collection("consultationRequests").doc(id).update({
+      branchId: resolvedBranchId,
+      branchUnassigned: resolvedBranchId ? false : true,
+    });
+  } catch (e) {
+    await handleFailure("autoAssign", id, e);
+  }
+
+  try {
+    await queueLeadAutomations(id);
+  } catch (e) {
+    await handleFailure("leadAutomations", id, e);
+  }
+
+  try {
+    const users = await listUsers();
+    const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
+    await Promise.all(
+      ops.map((op) =>
+        Promise.resolve(
+          createOperatorNotification({
+            recipientId: op.openId,
+            type: "new_consultation",
+            title: "새 상담 신청",
+            message: `${maskDisplayName(customerName)}님이 상담을 신청했습니다.`,
+            entityType: "consultation",
+            entityId: String(id),
+          })
+        ).catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))
+      )
+    );
+  } catch (e) {
+    await handleFailure("operatorNotify", id, e);
+  }
+}

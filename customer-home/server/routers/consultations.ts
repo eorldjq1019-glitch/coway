@@ -1,17 +1,22 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc.js";
-import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js"; import { captureServerError } from "../_core/monitoring.js";
-import { recordSyncFailure } from "../db/syncFailures.js";
+import { getSupabaseClient, isSupabaseConfigured } from "../_core/supabase.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { normalizePhone } from "../../shared/phone.js";
-import { createHash } from "node:crypto";
-import { createConsultationActivity, createConsultationRequest, createOperatorNotification, getConsultationRequestById, listUsers, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
-import { assertRateLimit } from "../rateLimit.js"; import { firestore } from "../_core/firestore.js"; import { withDegradedIntake } from "../db/degradedLeads.js";
-import { autoAssignLead, createConsultationAtomic } from "../db/autoAssign.js";
-import { normalizePhoneKr } from "../../shared/phoneNormalize.js"; import { getEffectiveLegalDoc } from "../db/legalDocs.js";
+import { createConsultationActivity, getConsultationRequestById, queueLeadAutomations, recordReferralUsage, validateReferralCode } from "../db.js";
+import { assertRateLimit } from "../rateLimit.js";
+import { firestore } from "../_core/firestore.js";
+import { withDegradedIntake } from "../db/degradedLeads.js";
+import { createConsultationAtomic } from "../db/autoAssign.js";
+import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { computePhoneHash, decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
-import { openLeadToken } from "../db/leadTokenSeal.js"; import { hashLeadToken } from "../../shared/tokenHash.js";
-import { maskPhoneNumber, maskEmail } from "../../shared/pii.js"; import { hashIp } from "../db/partnerCompliance.js"; import { onDuplicateConsultation, onReferralConsultation } from "../db/referralGuards.js";
+import { openLeadToken } from "../db/leadTokenSeal.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
+import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
+import { hashIp } from "../db/partnerCompliance.js";
+import { onDuplicateConsultation, onReferralConsultation } from "../db/referralGuards.js";
+import { runPostCreateEffects, handleFailure, getConsentLegalMeta } from "../db/consultationPostCreate.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -21,13 +26,6 @@ export const QuoteSnapshotSchema = z.object({
   ownershipTransferMonth: z.number().int().positive().optional(), validUntil: z.string().optional(),
   items: z.array(z.record(z.string(), z.unknown())).optional(), summary: z.record(z.string(), z.unknown()).optional(),
 });
-
-async function handleFailure(stage: string, consultationId: string, err: unknown) {
-  captureServerError(err, { stage, consultationId });
-  await recordSyncFailure({ stage, consultationId, message: err instanceof Error ? err.message : String(err) }).catch((e) => {
-    captureServerError(e, { stage: "consultations.recordSyncFailure" });
-  });
-}
 
 export async function createConsultationCore(input: any) {
   if (input.website && input.website.trim().length > 0) {
@@ -58,12 +56,7 @@ export async function createConsultationCore(input: any) {
   }
 
   let id: string; let portalToken: string; let portalExpiresAt: Date; let confirmationToken: string;
-  let consentVersion: string | null = null, consentTextHash: string | null = null;
-  try {
-    const doc = await getEffectiveLegalDoc("privacy_policy");
-    if (doc?.version != null) consentVersion = String(doc.version);
-    if (doc?.contentMd) consentTextHash = createHash("sha256").update(doc.contentMd).digest("hex");
-  } catch (e) { console.warn("[consultations.create] Failed to read legal_docs/privacy_policy for consent version/hash:", e); }
+  const { consentVersion, consentTextHash } = await getConsentLegalMeta();
 
   let effectiveReferralCode: string | undefined = undefined;
   let isReferralValid = false;
@@ -123,23 +116,9 @@ export async function createConsultationCore(input: any) {
     });
   } catch (e) { console.warn("[consultations.createActivity error]", e); }
 
-  try {
-    const assignResult = await autoAssignLead({ consultationId: id, customerName: input.name });
-    let resolvedBranchId: string | null = null;
-    if (assignResult?.assigned && assignResult?.assigneeId) {
-      const allUsers = await listUsers();
-      resolvedBranchId = ((Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId) as any)?.branchId || null;
-    }
-    await firestore.collection("consultationRequests").doc(id).update({ branchId: resolvedBranchId, branchUnassigned: resolvedBranchId ? false : true });
-  } catch (e) { await handleFailure("autoAssign", id, e); }
-  try {
-    await queueLeadAutomations(id);
-  } catch (e) { await handleFailure("leadAutomations", id, e); }
-  try {
-    const users = await listUsers();
-    const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
-    await Promise.all(ops.map((op) => Promise.resolve(createOperatorNotification({ recipientId: op.openId, type: "new_consultation", title: "새 상담 신청", message: `${maskDisplayName(input.name)}님이 상담을 신청했습니다.`, entityType: "consultation", entityId: String(id) })).catch((e) => captureServerError(e, { stage: "consultations.notifyOp", opId: op.openId }))));
-  } catch (e) { await handleFailure("operatorNotify", id, e); }
+  if (input.source !== "agent") {
+    await runPostCreateEffects(id, { name: input.name, branchId: input.branchId });
+  }
 
   if (effectiveReferralCode && isReferralValid) {
     try {

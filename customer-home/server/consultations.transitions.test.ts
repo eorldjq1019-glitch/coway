@@ -47,5 +47,11 @@ describe("COWAY-FIX-A2 (5) 상태 기계 (consultationTransitions.ts)", () => {
       expect(ALLOWED_STATUS_TRANSITIONS.new).toContain("cancelled");
       expect(ALLOWED_STATUS_TRANSITIONS.new).toContain("submitted-to-hq");
     });
+
+    it("agent_pending_confirmation 상태는 만료(expired)만 허용되고 일반 확정(confirmed)은 거부된다", () => {
+      expect(ALLOWED_STATUS_TRANSITIONS.agent_pending_confirmation).toEqual(["expired"]);
+      expect(canTransition("agent_pending_confirmation", "confirmed")).toBe(false);
+      expect(canTransition("agent_pending_confirmation", "expired")).toBe(true);
+    });
   });
 });

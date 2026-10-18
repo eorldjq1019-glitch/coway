@@ -1,8 +1,11 @@
 import crypto from "node:crypto";
-import { Timestamp } from "firebase-admin/firestore";
+import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
 import { hashLeadToken } from "../../shared/tokenHash.js";
+import { decryptLeadField, computePhoneHash } from "./leadCrypto.js";
+import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
+import { runPostCreateEffects, getConsentLegalMeta, handleFailure } from "./consultationPostCreate.js";
 
 export function hashIp(ip: string): string {
   const secret = (ENV.ipHashSecret || ENV.cookieSecret || "coway_default_ip_hash_salt_secret_32b").trim();
@@ -10,52 +13,37 @@ export function hashIp(ip: string): string {
 }
 
 export async function recordAgentIntakeReceived(params: {
-  consultationId: string;
-  agent: { name: string; version?: string; contact?: string };
-  ip: string;
-  submittedFields: string[];
-  idempotencyKey: string;
+  consultationId: string; agent: { name: string; version?: string; contact?: string }; ip: string; submittedFields: string[]; idempotencyKey: string;
 }): Promise<string> {
   const now = new Date();
   const docRef = await firestore.collection("auditLogs").add({
-    action: "agent_intake_received",
-    consultationId: params.consultationId,
-    agent: params.agent,
-    ipHash: hashIp(params.ip),
-    submittedFields: params.submittedFields,
-    idempotencyKey: params.idempotencyKey,
-    createdAt: Timestamp.fromDate(now),
-    timestamp: now.toISOString(),
+    action: "agent_intake_received", consultationId: params.consultationId, agent: params.agent,
+    ipHash: hashIp(params.ip), submittedFields: params.submittedFields, idempotencyKey: params.idempotencyKey,
+    createdAt: Timestamp.fromDate(now), timestamp: now.toISOString(),
   });
   return docRef.id;
 }
 
-export async function recordAgentIntakeConfirmed(params: {
-  consultationId: string;
-  confirmedAt?: Date;
-}): Promise<string> {
+export async function recordAgentIntakeConfirmed(params: { consultationId: string; confirmedAt?: Date }): Promise<string> {
   const now = params.confirmedAt || new Date();
   const docRef = await firestore.collection("auditLogs").add({
-    action: "agent_intake_confirmed",
-    consultationId: params.consultationId,
-    confirmedAt: Timestamp.fromDate(now),
-    timestamp: now.toISOString(),
+    action: "agent_intake_confirmed", consultationId: params.consultationId,
+    confirmedAt: Timestamp.fromDate(now), timestamp: now.toISOString(),
   });
   return docRef.id;
-}export async function isTokenFailBlocked(ip: string): Promise<boolean> {
+}
+
+export async function isTokenFailBlocked(ip: string): Promise<boolean> {
   try {
     const key = `agentconfirm:fail:ip:${ip}`;
     const keyHash = crypto.createHash("sha256").update(key).digest("hex").slice(0, 32);
     const snap = await firestore.collection("rate_guard").doc(`limit_${keyHash}`).get();
-    if (snap && snap.exists) {
-      const data = snap.data();
-      const raw = Array.isArray(data?.timestamps) ? data.timestamps : [];
+    if (snap?.exists) {
+      const raw = Array.isArray(snap.data()?.timestamps) ? snap.data()!.timestamps : [];
       const now = Date.now();
       return raw.filter((t: number) => now - t < 3600_000).length >= 5;
     }
-  } catch (err) {
-    return false;
-  }
+  } catch { return false; }
   return false;
 }
 
@@ -70,96 +58,133 @@ export async function getAgentConsultationByToken(token: string): Promise<any> {
   return null;
 }
 
-export async function confirmAgentConsultation(token: string): Promise<{ id: string; status: string; alreadyConfirmed: boolean }> {
-  const record = await getAgentConsultationByToken(token);
-  if (!record) {
-    const err: any = new Error("유효하지 않은 확인 링크이거나 만료되었습니다.");
-    err.statusCode = 404;
-    err.code = "NOT_FOUND";
-    throw err;
-  }
+const statusErr = (msg: string, code: string, statusCode: number) => {
+  const e: any = new Error(msg); e.code = code; e.statusCode = statusCode; return e;
+};
 
-  if (record.source !== "agent" || record.status !== "agent_pending_confirmation") {
-    if (record.source === "agent" && record.status === "confirmed") {
-      return { id: record.id, status: "confirmed", alreadyConfirmed: true };
+export async function confirmAgentConsultation(token: string, options?: any): Promise<{
+  id: string; status: string; alreadyConfirmed: boolean; transitioned?: boolean;
+}> {
+  const initial = await getAgentConsultationByToken(token);
+  if (!initial) throw statusErr("유효하지 않은 확인 링크이거나 만료되었습니다.", "NOT_FOUND", 404);
+  const docId = initial.id, docRef = firestore.collection("consultationRequests").doc(docId);
+  const { consentVersion, consentTextHash } = await getConsentLegalMeta();
+  let shouldRunEffects = false, effectsInput: any = null;
+
+  const result = await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef);
+    if (!snap?.exists) throw statusErr("유효하지 않은 확인 링크이거나 만료되었습니다.", "NOT_FOUND", 404);
+    const record = snap.data() || {};
+    if (record.source !== "agent") throw statusErr(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`, "INVALID_STATUS", 409);
+    if (record.status !== "agent_pending_confirmation") {
+      if (record.status === "confirmed" || record.status === "new") {
+        return { id: docId, status: "confirmed", alreadyConfirmed: true, transitioned: false };
+      }
+      throw statusErr(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`, "INVALID_STATUS", 409);
     }
-    const err: any = new Error(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`);
-    err.statusCode = 409;
-    err.code = "INVALID_STATUS";
-    throw err;
-  }
 
-  const now = new Date();
-  const createdAt = record.createdAt?.toDate
-    ? record.createdAt.toDate()
-    : record.createdAt
-    ? new Date(record.createdAt)
-    : now;
+    const now = new Date();
+    const createdAt = record.createdAt?.toDate ? record.createdAt.toDate() : (record.createdAt ? new Date(record.createdAt) : now);
+    if (now.getTime() - createdAt.getTime() > 72 * 3600_000 || record.status === "expired") {
+      tx.update(docRef, {
+        status: "expired", leadStage: "expired", phone: "010-****-****",
+        confirmationToken: null, confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(),
+        expiredAt: Timestamp.fromDate(now), expiredReason: "72시간 고객 미확인에 따른 자동 파기", updatedAt: Timestamp.fromDate(now),
+      });
+      throw statusErr("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.", "EXPIRED", 410);
+    }
 
-  if (now.getTime() - createdAt.getTime() > 72 * 3600_000 || record.status === "expired") {
-    await firestore.collection("consultationRequests").doc(record.id).update({
-      status: "expired",
-      leadStage: "expired",
-      phone: "010-****-****",
-      confirmationToken: null,
-      confirmationTokenHash: null,
-      expiredAt: Timestamp.fromDate(now),
-      expiredReason: "72시간 고객 미확인에 따른 자동 파기",
-      updatedAt: Timestamp.fromDate(now),
-    });
-    const err: any = new Error("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.");
-    err.statusCode = 410;
-    err.code = "EXPIRED";
-    throw err;
-  }
+    const phoneHash = record.phoneHash || (record.phone ? computePhoneHash(normalizePhoneKr(decryptLeadField(record.phone, false)) || "") : null);
+    const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
+    let matchedHumanId: string | null = null;
+    if (phoneHash) {
+      const dupSnap = await tx.get(firestore.collection("consultationRequests").where("phoneHash", "==", phoneHash).limit(20));
+      for (const d of dupSnap?.docs || []) {
+        if (d.id === docId) continue;
+        const dData = d.data();
+        if (dData?.source === "agent") continue;
+        const cTime = dData?.createdAt?.toDate ? dData.createdAt.toDate() : (dData?.createdAt ? new Date(dData.createdAt) : null);
+        if (cTime && cTime >= thirtyDaysAgo) { matchedHumanId = d.id; break; }
+      }
+    }
 
-  await firestore.collection("consultationRequests").doc(record.id).update({
-    status: "confirmed",
-    leadStage: "confirmed",
-    consentConfirmedAt: Timestamp.fromDate(now),
-    confirmationToken: null,
-    confirmationTokenHash: null,
-    updatedAt: Timestamp.fromDate(now),
+    const patch: Record<string, any> = {
+      status: "new", leadStage: "new", consent: true, consentState: "customer_confirmed",
+      consentAgreedAt: now, consentAt: now, consentVersion, consentTextHash,
+      consentConfirmedAt: Timestamp.fromDate(now), confirmationToken: null, confirmationTokenHash: null,
+      agentConfirmExpiresAt: FieldValue.delete(), updatedAt: Timestamp.fromDate(now),
+    };
+    if (matchedHumanId) patch.duplicateOf = matchedHumanId;
+    tx.update(docRef, patch);
+
+    if (!matchedHumanId) {
+      shouldRunEffects = true;
+      const rawName = record.name ? decryptLeadField(record.name, false) : undefined;
+      effectsInput = { name: rawName, branchId: record.branchId ?? null };
+    }
+    return { id: docId, status: "confirmed", alreadyConfirmed: false, transitioned: true };
   });
-  await recordAgentIntakeConfirmed({ consultationId: record.id, confirmedAt: now });
-  return { id: record.id, status: "confirmed", alreadyConfirmed: false };
+
+  if (result.transitioned) {
+    await recordAgentIntakeConfirmed({ consultationId: docId }).catch((e) => handleFailure("agentIntake.recordConfirmed", docId, e));
+  }
+  if (shouldRunEffects && effectsInput) {
+    try { await runPostCreateEffects(docId, effectsInput); } catch (e) { await handleFailure("agentIntake.postCreateEffects", docId, e); }
+  }
+  return result;
 }
 
 export async function expireUnconfirmedAgentIntakes(): Promise<{ expiredCount: number }> {
-  const cutoff = new Date(Date.now() - 72 * 60 * 60 * 1000);
+  const now = new Date();
   let totalExpired = 0;
   for (let i = 0; i < 10; i++) {
-    const snap = await firestore
-      .collection("consultationRequests")
-      .where("status", "==", "agent_pending_confirmation")
-      .limit(100)
-      .get();
-
+    const snap = await firestore.collection("consultationRequests").where("agentConfirmExpiresAt", "<=", now).limit(100).get();
     if (!snap || snap.empty) break;
     const batch = firestore.batch();
-    const now = new Date();
     let batchCount = 0;
     for (const doc of snap.docs) {
       const data = doc.data();
+      if (data.status === "agent_pending_confirmation") {
+        batch.update(doc.ref, {
+          status: "expired", leadStage: "expired", phone: "010-****-****",
+          expiredAt: Timestamp.fromDate(now), expiredReason: "72시간 고객 미확인에 따른 자동 파기 및 비식별화",
+          confirmationToken: null, confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(),
+        });
+        totalExpired++; batchCount++;
+      } else {
+        batch.update(doc.ref, { agentConfirmExpiresAt: FieldValue.delete() });
+        batchCount++;
+      }
+    }
+    if (batchCount > 0) await batch.commit();
+    if (snap.docs.length < 100) break;
+  }
+
+  const cutoff = new Date(now.getTime() - 72 * 60 * 60 * 1000);
+  let lastLegacyDoc: any = null;
+  for (let i = 0; i < 10; i++) {
+    let q: any = firestore.collection("consultationRequests").where("status", "==", "agent_pending_confirmation");
+    if (lastLegacyDoc && typeof q.startAfter === "function") q = q.startAfter(lastLegacyDoc);
+    const snap = await q.limit(100).get();
+    if (!snap || snap.empty) break;
+    const batch = firestore.batch();
+    let batchCount = 0;
+    for (const doc of snap.docs) {
+      const data = doc.data();
+      if (data.agentConfirmExpiresAt !== undefined && data.agentConfirmExpiresAt !== null) continue;
       if (data.source !== "agent") continue;
       const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : (data.createdAt ? new Date(data.createdAt) : null);
       if (!createdAt || createdAt > cutoff) continue;
       batch.update(doc.ref, {
-        status: "expired",
-        leadStage: "expired",
-        phone: "010-****-****",
-        expiredAt: Timestamp.fromDate(now),
-        expiredReason: "72시간 고객 미확인에 따른 자동 파기 및 비식별화",
-        confirmationToken: null,
-        confirmationTokenHash: null,
+        status: "expired", leadStage: "expired", phone: "010-****-****",
+        expiredAt: Timestamp.fromDate(now), expiredReason: "72시간 고객 미확인에 따른 자동 파기 및 비식별화",
+        confirmationToken: null, confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(),
       });
-      batchCount++;
+      totalExpired++; batchCount++;
     }
-    if (batchCount > 0) {
-      await batch.commit();
-      totalExpired += batchCount;
-    }
-    if (snap.docs.length < 100 || batchCount === 0) break;
+    if (batchCount > 0) await batch.commit();
+    lastLegacyDoc = snap.docs[snap.docs.length - 1];
+    if (snap.docs.length < 100) break;
   }
   return { expiredCount: totalExpired };
 }
