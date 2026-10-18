@@ -26,3 +26,10 @@ export function storeSearchTitle(q?: string | null): string {
 }
 
 export const STORE_NOT_FOUND_TITLE = truncateTitle("페이지를 찾을 수 없습니다 | 코웨이");
+
+export const STORE_GUIDE_LIST_TITLE = truncateTitle("렌탈 안내 | 코웨이 공식대리점");
+
+export function storeGuideTitle(title: string): string {
+  return truncateTitle(`${title} | 코웨이 공식대리점`);
+}
+

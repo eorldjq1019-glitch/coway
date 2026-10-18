@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { pingIndexNow, _resetIndexNowForTests, buildPublicUrlList, SITE } from "./seo/indexNow.js";
 import { refreshAllPublic } from "./db/publicRefresh.js";
 import { ENV } from "./_core/env.js";
+import * as guidesMod from "../shared/guides/index.js";
 
 const redisStore = new Map<string, any>();
 let firestoreCallCount = 0, mockCatalog: any[] | null = null, mockCategories: any[] | null = null;
@@ -177,6 +178,40 @@ describe("SEO2B: IndexNow 캐시 전용·25초 마감·분할·제한·허용 �
       expect(u.includes("/admin") || u.includes("/consult") || u.includes("/portal") || u.includes("/r/") || u.includes("?")).toBe(false);
     }
   });
+
+  it("8-1. IndexNow: 게시 0개면 /guide 없음, 게시 글 있을 때만 /guide 및 /guide/{slug} 서명 포함", () => {
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([]);
+    const entriesEmpty = buildPublicUrlList([], []);
+    expect(entriesEmpty.map((e) => e.url)).not.toContain(`${SITE}/guide`);
+
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([
+      {
+        slug: "guide-sample",
+        title: "안내",
+        description: "설명",
+        published: true,
+        publishedAt: "2026-10-19",
+        updatedAt: "2026-10-19T00:00:00.000Z",
+        author: "코웨이 공식대리점",
+        reviewer: "코웨이 공식대리점",
+        sources: [],
+        bodyMd: "내용",
+        faq: [],
+        relatedCategorySlugs: [],
+        relatedProductIds: [],
+      },
+    ]);
+
+    const entriesPopulated = buildPublicUrlList([], []);
+    const guideListEntry = entriesPopulated.find((e) => e.url === `${SITE}/guide`);
+    expect(guideListEntry).toBeDefined();
+    expect(guideListEntry?.sig).toBe("static");
+
+    const guideItemEntry = entriesPopulated.find((e) => e.url === `${SITE}/guide/guide-sample`);
+    expect(guideItemEntry).toBeDefined();
+    expect(guideItemEntry?.sig).toBe("guide-sample+2026-10-19T00:00:00.000Z");
+  });
+
 
   it("9. refreshAllPublic 이 키 하나가 30초 걸려도 약 25초에 반환·ok 판정 degraded(가짜 타이머)", async () => {
     vi.useFakeTimers();

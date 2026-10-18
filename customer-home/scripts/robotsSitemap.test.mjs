@@ -58,4 +58,35 @@ describe("rewriteRobotsSitemaps", () => {
       .filter((line) => line.trim().toLowerCase().startsWith("sitemap:"));
     expect(sitemapLines.length).toBe(2);
   });
+
+  it("검색봇·학습봇 각각 명시 블록 존재 및 관리자/API/상담 경로 Disallow 유지", () => {
+    const raw = fs.readFileSync(realRobotsPath, "utf8");
+    const expectedAgents = [
+      "Googlebot",
+      "Yeti",
+      "Bingbot",
+      "OAI-SearchBot",
+      "PerplexityBot",
+      "Claude-SearchBot",
+      "GPTBot",
+      "ClaudeBot",
+      "Google-Extended",
+      "*",
+    ];
+
+    for (const agent of expectedAgents) {
+      expect(raw).toContain(`User-agent: ${agent}`);
+    }
+
+    const blocks = raw.split(/(?=User-agent:)/g);
+    for (const block of blocks) {
+      if (!block.trim()) continue;
+      expect(block).toContain("Disallow: /api");
+      expect(block).toContain("Disallow: /my-consultation/");
+      expect(block).toContain("Disallow: /partner/p/");
+      expect(block).toContain("Disallow: /plan/");
+      expect(block).toContain("Disallow: /confirm/");
+    }
+  });
 });
+

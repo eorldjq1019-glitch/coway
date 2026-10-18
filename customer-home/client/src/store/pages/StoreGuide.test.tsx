@@ -1,0 +1,108 @@
+import React from "react";
+(globalThis as unknown as { React: typeof React }).React = React;
+import { renderToString } from "react-dom/server";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { Guide } from "@shared/guides/index";
+
+let mockRouteParams: { slug?: string } | null = null;
+let mockPublishedGuides: Guide[] = [];
+let mockPublishedGuide: Guide | null = null;
+
+vi.mock("wouter", () => ({
+  useRoute: (pattern: string) => {
+    if (pattern === "/guide/:slug") {
+      return [Boolean(mockRouteParams?.slug), mockRouteParams];
+    }
+    return [true, {}];
+  },
+  Link: ({ children, href, className }: { children: React.ReactNode; href: string; className?: string }) => (
+    <a href={href} className={className}>{children}</a>
+  ),
+}));
+
+vi.mock("../StoreLayout", () => ({
+  StoreLayout: ({ children }: { children: React.ReactNode }) => <div data-testid="store-layout">{children}</div>,
+}));
+
+vi.mock("../StoreNotFound", () => ({
+  StoreNotFound: () => <div data-testid="store-not-found">404 Not Found</div>,
+}));
+
+vi.mock("../StoreUiContext", () => ({
+  useStoreUi: () => ({ openConsult: vi.fn() }),
+}));
+
+vi.mock("../useStoreTitle", () => ({
+  useStoreTitle: vi.fn(),
+}));
+
+vi.mock("@shared/guides/index", () => ({
+  getPublishedGuides: () => mockPublishedGuides,
+  getPublishedGuide: (slug: string) => (mockPublishedGuide?.slug === slug ? mockPublishedGuide : null),
+}));
+
+import { StoreGuide } from "./StoreGuide";
+
+describe("StoreGuide 컴포넌트 렌더 검증", () => {
+  const publishedSample: Guide = {
+    slug: "rental-vs-buy",
+    title: "렌탈과 구매 차이점 비교 가이드",
+    description: "환경가전 렌탈과 일시불 구매 상세 비교",
+    published: true,
+    publishedAt: "2026-10-19",
+    updatedAt: "2026-10-19T00:00:00.000Z",
+    author: "코웨이 공식대리점",
+    reviewer: "코웨이 공식대리점",
+    sources: [{ label: "공식 안내", url: "https://coway.cowaygoodlife.kr" }],
+    bodyMd: "## 비교 핵심\n\n렌탈 이용 시 정기적인 필터 교체가 제공됩니다.",
+    faq: [{ q: "필터 교체는 무료인가요?", a: "네, 무상 관리됩니다." }],
+    relatedCategorySlugs: ["water"],
+    relatedProductIds: ["icon2"],
+  };
+
+  beforeEach(() => {
+    mockRouteParams = null;
+    mockPublishedGuides = [];
+    mockPublishedGuide = null;
+  });
+
+  it("게시 글 상세: 게시된 글 요청 시 제목, 본문, FAQ, 출처, 상담 버튼 렌더", () => {
+    mockRouteParams = { slug: "rental-vs-buy" };
+    mockPublishedGuide = publishedSample;
+    mockPublishedGuides = [publishedSample];
+
+    const html = renderToString(<StoreGuide />);
+    expect(html).toContain("렌탈과 구매 차이점 비교 가이드");
+    expect(html).toContain("비교 핵심");
+    expect(html).toContain("필터 교체는 무료인가요?");
+    expect(html).toContain("공식 안내");
+    expect(html).not.toContain("data-testid=\"store-not-found\"");
+  });
+
+  it("게시 전 글 또는 없는 slug: 404 화면 렌더", () => {
+    mockRouteParams = { slug: "unpublished-guide" };
+    mockPublishedGuide = null; // 게시 전이므로 null 반환
+
+    const html = renderToString(<StoreGuide />);
+    expect(html).toContain("data-testid=\"store-not-found\"");
+    expect(html).not.toContain("비교 핵심");
+  });
+
+  it("목록 페이지: 게시 글 0개일 때 404 화면 렌더", () => {
+    mockRouteParams = {};
+    mockPublishedGuides = [];
+
+    const html = renderToString(<StoreGuide />);
+    expect(html).toContain("data-testid=\"store-not-found\"");
+  });
+
+  it("목록 페이지: 게시 글이 있을 때 목록 카드 및 링크 렌더", () => {
+    mockRouteParams = {};
+    mockPublishedGuides = [publishedSample];
+
+    const html = renderToString(<StoreGuide />);
+    expect(html).not.toContain("data-testid=\"store-not-found\"");
+    expect(html).toContain("href=\"/guide/rental-vs-buy\"");
+    expect(html).toContain("렌탈과 구매 차이점 비교 가이드");
+  });
+});

@@ -1,3 +1,51 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /api
+Disallow: /my-consultation/
+Disallow: /partner/p/
+Disallow: /plan/
+Disallow: /confirm/
+
+User-agent: Yeti
+Allow: /
+Disallow: /api
+Disallow: /my-consultation/
+Disallow: /partner/p/
+Disallow: /plan/
+Disallow: /confirm/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /api
+Disallow: /my-consultation/
+Disallow: /partner/p/
+Disallow: /plan/
+Disallow: /confirm/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api
+Disallow: /my-consultation/
+Disallow: /partner/p/
+Disallow: /plan/
+Disallow: /confirm/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api
+Disallow: /my-consultation/
+Disallow: /partner/p/
+Disallow: /plan/
+Disallow: /confirm/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api
+Disallow: /my-consultation/
+Disallow: /partner/p/
+Disallow: /plan/
+Disallow: /confirm/
+
 User-agent: GPTBot
 Allow: /
 Disallow: /api
@@ -30,4 +78,4 @@ Disallow: /plan/
 Disallow: /confirm/
 
 Sitemap: /sitemap.xml
-Sitemap: /sitemap-store.xml
+Sitemap: /sitemap-store.xml

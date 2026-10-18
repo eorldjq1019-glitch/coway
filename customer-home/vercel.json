@@ -156,6 +156,14 @@
       "destination": "/api/index.ts"
     },
     {
+      "source": "/guide",
+      "destination": "/api/index.ts"
+    },
+    {
+      "source": "/guide/(.*)",
+      "destination": "/api/index.ts"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index.ts"
     },

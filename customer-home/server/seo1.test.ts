@@ -5,6 +5,7 @@ import { buildProductJsonLd } from "../client/src/components/home/ProductJsonLd"
 import { renderStorePage } from "./seo/storeSeoRender.js";
 import type { StoreSeoPageData } from "./seo/storeSeoData.js";
 import { generateStoreSitemap } from "./seo/storeSitemap.js";
+import * as guidesMod from "../shared/guides/index.js";
 
 vi.mock("./db/storeCategories.js", () => ({
   listCategoryTree: vi.fn().mockResolvedValue([
@@ -158,4 +159,36 @@ describe("SEO1 종합 무결성 검증 (server/seo1.test.ts)", () => {
     const sitemap = await generateStoreSitemap("");
     expect(sitemap).not.toContain("파트너스");
   });
+
+  it("8. 사이트맵: 게시 글 0개면 /guide 없음, 게시 글 있을 때만 /guide 및 /guide/{slug} 포함", async () => {
+    // 8-1. 게시 글 0개
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([]);
+    const emptySitemap = await generateStoreSitemap("");
+    expect(emptySitemap).not.toContain("/guide");
+
+    // 8-2. 게시 글 1개
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([
+      {
+        slug: "guide-sample",
+        title: "안내 샘플",
+        description: "설명",
+        published: true,
+        publishedAt: "2026-10-19",
+        updatedAt: "2026-10-19T10:00:00.000Z",
+        author: "코웨이 공식대리점",
+        reviewer: "코웨이 공식대리점",
+        sources: [],
+        bodyMd: "본문",
+        faq: [],
+        relatedCategorySlugs: [],
+        relatedProductIds: [],
+      },
+    ]);
+
+    const populatedSitemap = await generateStoreSitemap("https://coway.cowaygoodlife.kr");
+    expect(populatedSitemap).toContain("<loc>https://coway.cowaygoodlife.kr/guide</loc>");
+    expect(populatedSitemap).toContain("<loc>https://coway.cowaygoodlife.kr/guide/guide-sample</loc>");
+    expect(populatedSitemap).toContain("<lastmod>2026-10-19T10:00:00.000Z</lastmod>");
+  });
 });
+

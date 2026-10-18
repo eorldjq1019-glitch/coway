@@ -1,5 +1,6 @@
 import { listCategoryTree } from "../db/storeCategories.js";
 import { productsRouter } from "../routers/products.js";
+import { getPublishedGuides } from "../../shared/guides/index.js";
 
 function formatUrlXml(loc: string, lastmod?: string, changefreq: string = "weekly", priority: string = "0.8"): string {
   const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
@@ -14,6 +15,15 @@ export async function generateStoreSitemap(siteUrl: string): Promise<string> {
     formatUrlXml(`${base}/benefits`, undefined, "weekly", "0.8"),
     formatUrlXml(`${base}/reviews`, undefined, "daily", "0.8"),
   ];
+
+  const publishedGuides = getPublishedGuides();
+  const guideUrls: string[] = [];
+  if (publishedGuides.length > 0) {
+    guideUrls.push(formatUrlXml(`${base}/guide`, undefined, "weekly", "0.8"));
+    for (const g of publishedGuides) {
+      guideUrls.push(formatUrlXml(`${base}/guide/${g.slug}`, g.updatedAt, "weekly", "0.8"));
+    }
+  }
 
   const tree = await listCategoryTree({ includeHidden: false });
   const categoryUrls: string[] = [];
@@ -42,6 +52,6 @@ export async function generateStoreSitemap(siteUrl: string): Promise<string> {
     return formatUrlXml(`${base}/product/${p.id}`, lastmod, "weekly", "0.9");
   });
 
-  const allUrls = [...staticUrls, ...categoryUrls, ...productUrls];
+  const allUrls = [...staticUrls, ...guideUrls, ...categoryUrls, ...productUrls];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.join("\n")}\n</urlset>\n`;
 }

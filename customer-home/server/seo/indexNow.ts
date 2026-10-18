@@ -5,6 +5,7 @@ import { REDIS_COMMON_OPTS } from "../db/publicReadCache.js";
 import type { StoreCategoryNode } from "../../shared/storeTypes.js";
 import { getCachedCatalogProducts } from "../db/catalogCache.js";
 import { getCachedCategoryTree } from "../db/storeCategories.js";
+import { getPublishedGuides } from "../../shared/guides/index.js";
 
 export const INDEXNOW_KEY = "55b26238a04d6da04a87e65e606f12b8";
 export const SITE = "https://coway.cowaygoodlife.kr";
@@ -26,6 +27,14 @@ function getKstDateString(date: Date): string {
 export function buildPublicUrlList(products: any[], categoryTree: StoreCategoryNode[]): { url: string; sig: string }[] {
   const isAllowed = (u: string) => !u.includes("/admin") && !u.includes("/consult") && !u.includes("/portal") && !u.includes("/r/") && !u.includes("?");
   const staticEntries = [{ url: `${SITE}/`, sig: "static" }, { url: `${SITE}/benefits`, sig: "static" }, { url: `${SITE}/reviews`, sig: "static" }];
+  const publishedGuides = getPublishedGuides();
+  if (publishedGuides.length > 0) {
+    staticEntries.push({ url: `${SITE}/guide`, sig: "static" });
+    for (const g of publishedGuides) {
+      staticEntries.push({ url: `${SITE}/guide/${g.slug}`, sig: `${g.slug}+${g.updatedAt}` });
+    }
+  }
+
   const catEntries: { url: string; sig: string }[] = [];
   for (const root of categoryTree) {
     if (root.visible === true) {

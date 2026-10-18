@@ -8,6 +8,7 @@ import * as monitoringMod from "./_core/monitoring.js";
 import * as sitemapMod from "./seo/storeSitemap.js";
 import * as dbMod from "./db.js";
 import * as routesMod from "./_core/storeSeoRoutes.js";
+import * as guidesMod from "../shared/guides/index.js";
 
 const VALID_TEMPLATE = `<!DOCTYPE html><html><head><title>기존</title></head><body><!--store-root:start--><h1>셸</h1><!--store-root:end--></body></html>`;
 const NO_MARKER_TEMPLATE = `<!DOCTYPE html><html><head><title>마커없음</title></head><body>내용</body></html>`;
@@ -155,4 +156,61 @@ describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
     expect(text).toContain("<loc>https://coway.com/product/icon2</loc>");
     expect(text).not.toContain("hidden");
   });
+
+  it("/guide 및 /guide/:slug: 게시 전 또는 없을 때 404 및 noindex, DB 조회 0건", async () => {
+    const seoDataSpy = vi.spyOn(seoDataMod, "getStoreSeoData");
+
+    const resList = await fetch(`${baseUrl}/guide`);
+    expect(resList.status).toBe(404);
+    expect(resList.headers.get("cache-control")).toBe("public, s-maxage=60");
+    const htmlList = await resList.text();
+    expect(htmlList).toContain('content="noindex"');
+
+    const resDetail = await fetch(`${baseUrl}/guide/rental-vs-buy`);
+    expect(resDetail.status).toBe(404);
+    expect(resDetail.headers.get("cache-control")).toBe("public, s-maxage=60");
+    const htmlDetail = await resDetail.text();
+    expect(htmlDetail).toContain('content="noindex"');
+
+    // DB 조회(getStoreSeoData) 호출 없어야 함
+    expect(seoDataSpy).not.toHaveBeenCalled();
+  });
+
+  it("/guide 및 /guide/:slug: 게시 글 존재 시 200, 캐시 600, 내용 렌더링, DB 조회 0건", async () => {
+    const seoDataSpy = vi.spyOn(seoDataMod, "getStoreSeoData");
+    const mockGuide: guidesMod.Guide = {
+      slug: "rental-vs-buy",
+      title: "렌탈과 구매 차이점 비교 가이드",
+      description: "설명",
+      published: true,
+      publishedAt: "2026-10-19",
+      updatedAt: "2026-10-19T00:00:00.000Z",
+      author: "코웨이 공식대리점",
+      reviewer: "코웨이 공식대리점",
+      sources: [],
+      bodyMd: "## 비교 본문\n내용입니다.",
+      faq: [],
+      relatedCategorySlugs: [],
+      relatedProductIds: [],
+    };
+
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([mockGuide]);
+    vi.spyOn(guidesMod, "getPublishedGuide").mockReturnValue(mockGuide);
+
+    const resList = await fetch(`${baseUrl}/guide`);
+    expect(resList.status).toBe(200);
+    expect(resList.headers.get("cache-control")).toBe("public, s-maxage=600, stale-while-revalidate=3600");
+    const htmlList = await resList.text();
+    expect(htmlList).toContain("렌탈 안내");
+    expect(htmlList).toContain("렌탈과 구매 차이점 비교 가이드");
+
+    const resDetail = await fetch(`${baseUrl}/guide/rental-vs-buy`);
+    expect(resDetail.status).toBe(200);
+    expect(resDetail.headers.get("cache-control")).toBe("public, s-maxage=600, stale-while-revalidate=3600");
+    const htmlDetail = await resDetail.text();
+    expect(htmlDetail).toContain("비교 본문");
+
+    expect(seoDataSpy).not.toHaveBeenCalled();
+  });
 });
+

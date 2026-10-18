@@ -51,4 +51,20 @@ describe("storeRoutes in CustomerApp.tsx", () => {
     expect(notFoundIndex).toBeGreaterThan(0);
     expect(notFoundIndex).toBeLessThan(langIndex);
   });
+
+  it("/guide 및 /guide/:slug 경로가 CustomerApp.tsx에 선언되어 있고 /:lang 앞에 위치함", () => {
+    expect(content).toContain(`path={"/guide"}`);
+    expect(content).toContain(`path={"/guide/:slug"}`);
+    expect(content).toContain(`component={StoreGuide}`);
+
+    const langIndex = content.indexOf(`path={"/:lang"}`);
+    const guideIndex = content.indexOf(`path={"/guide"}`);
+    const guideDetailIndex = content.indexOf(`path={"/guide/:slug"}`);
+
+    expect(guideIndex).toBeGreaterThan(0);
+    expect(guideIndex).toBeLessThan(langIndex);
+    expect(guideDetailIndex).toBeGreaterThan(0);
+    expect(guideDetailIndex).toBeLessThan(langIndex);
+  });
 });
+

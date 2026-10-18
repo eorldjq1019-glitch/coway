@@ -6,6 +6,8 @@ import { renderStorePage, renderFallbackPage } from "../seo/storeSeoRender.js";
 import { generateStoreSitemap } from "../seo/storeSitemap.js";
 import { captureServerError } from "./monitoring.js";
 import { getProcessEnv } from "./env.js";
+import { getPublishedGuides, getPublishedGuide } from "../../shared/guides/index.js";
+import { renderGuideList, renderGuidePage } from "../seo/guideSeo.js";
 
 
 const MINIMAL_HTML = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>코웨이</title></head><body><div id="root"></div></body></html>';
@@ -97,13 +99,47 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
       return res.status(200).type("html").send(MINIMAL_HTML);
     }
 
+    const siteUrl = resolveSiteUrl() || DEFAULT_SITE_URL;
+
+    if (req.path === "/guide") {
+      const guides = getPublishedGuides();
+      if (guides.length === 0) {
+        res.setHeader("Cache-Control", "public, s-maxage=60");
+        return res.status(404).type("html").send(renderFallbackPage(template, { notFound: true }));
+      }
+      const rendered = renderGuideList(template, siteUrl);
+      if (rendered === null) {
+        await captureServerError(new Error("Guide marker missing"), { path: req.path, stage: "storeSeoRoutes" });
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(200).type("html").send(renderFallbackPage(template, { notFound: false }));
+      }
+      res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+      return res.status(200).type("html").send(rendered);
+    }
+
+    if (req.path.startsWith("/guide/")) {
+      const slug = req.params.slug;
+      const guide = slug ? getPublishedGuide(slug) : null;
+      if (!guide) {
+        res.setHeader("Cache-Control", "public, s-maxage=60");
+        return res.status(404).type("html").send(renderFallbackPage(template, { notFound: true }));
+      }
+      const rendered = renderGuidePage(template, guide, siteUrl);
+      if (rendered === null) {
+        await captureServerError(new Error("Guide marker missing"), { path: req.path, stage: "storeSeoRoutes" });
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(200).type("html").send(renderFallbackPage(template, { notFound: false }));
+      }
+      res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+      return res.status(200).type("html").send(rendered);
+    }
+
     const data = await getStoreSeoData(req.path, req.params);
     if (!data || data.notFound) {
       res.setHeader("Cache-Control", "public, s-maxage=60");
       return res.status(404).type("html").send(renderFallbackPage(template, { notFound: true }));
     }
 
-    const siteUrl = resolveSiteUrl() || DEFAULT_SITE_URL;
     const rendered = renderStorePage(template, data, { siteUrl });
     if (rendered === null) {
       await captureServerError(new Error("Store marker missing"), { path: req.path, stage: "storeSeoRoutes" });
@@ -122,7 +158,7 @@ async function handleSeoPage(req: Request, res: Response, next: NextFunction) {
 }
 
 export function registerStoreSeoRoutes(app: Express) {
-  const routes = ["/c/:slug", "/product/:id", "/benefits", "/benefits/:tab", "/reviews"];
+  const routes = ["/c/:slug", "/product/:id", "/benefits", "/benefits/:tab", "/reviews", "/guide", "/guide/:slug"];
   for (const route of routes) {
     app.get(route, handleSeoPage);
   }

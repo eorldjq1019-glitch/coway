@@ -29,6 +29,7 @@ const StoreBenefits = lazy(() => import("./store/pages/StoreBenefits"));
 const StoreReviews = lazy(() => import("./store/pages/StoreReviews"));
 const StoreSearch = lazy(() => import("./store/pages/StoreSearch"));
 const StoreMemberLanding = lazy(() => import("./store/pages/StoreMemberLanding"));
+const StoreGuide = lazy(() => import("./store/pages/StoreGuide"));
 
 function PageLoading() {
   const { t } = useI18n();
@@ -69,6 +70,8 @@ function Router() {
         <Route path={"/reviews"} component={StoreReviews} />
         <Route path={"/search"} component={StoreSearch} />
         <Route path={"/m/:code"} component={StoreMemberLanding} />
+        <Route path={"/guide/:slug"} component={StoreGuide} />
+        <Route path={"/guide"} component={StoreGuide} />
         <Route path={LEGACY_SHOWROOM_PATH} component={Home} />
         <Route path={"/:lang/privacy"} component={LegalPage} />
         <Route path={"/:lang/terms"} component={LegalPage} />
