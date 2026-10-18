@@ -1,96 +1,21 @@
 import { useState } from "react";
-import {
-  ChevronDown, ChevronRight, Search, LayoutDashboard, Package, Boxes, UserRound, Timer, Sparkles,
-  UserCheck, Award, BookOpen, Megaphone, MessageSquare, BarChart3, Sliders, ShieldCheck,
-  ClipboardList, KeyRound, ShieldAlert, Inbox, Network, Layers, Image, Tags, BadgePercent, Settings,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ROLE_RANK, type UserRole } from "@shared/roles";
+import { normalizeRole } from "@shared/roles";
 import { isNavVisible } from "@shared/adminNavFlags";
 import { useFeatureFlags } from "@/hooks/useFeatureFlags";
-import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
+import { ADMIN_BASE } from "@/lib/adminPath";
+import {
+  ROLE_RANK,
+  type NavItem,
+  type NavGroup,
+  matchesNavSearch,
+  NAV_GROUPS,
+} from "@/lib/adminNavGroups";
 import { AdminNavSearchNotice } from "./AdminNavSearchNotice";
 import "./AdminNavAccordion.css";
 
-export { ROLE_RANK };
-export interface NavItem {
-  href: string;
-  label: string;
-  icon: any;
-  minRole: "agent" | "manager" | "president" | "super_admin";
-  live?: boolean;
-  keywords?: string;
-}
-
-export interface NavGroup {
-  id: string;
-  title: string;
-  icon: any;
-  minRole: "agent" | "manager" | "president" | "super_admin";
-  items: NavItem[];
-}
-
-export function matchesNavSearch(item: NavItem, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  return item.label.toLowerCase().includes(q) || Boolean(item.keywords?.toLowerCase().includes(q));
-}
-
-export const NAV_GROUPS: NavGroup[] = [
-  {
-    id: "today", title: "오늘 업무", icon: LayoutDashboard, minRole: "agent",
-    items: [
-      { href: ADMIN_BASE, label: "지점 총괄 관제", icon: LayoutDashboard, minRole: "agent", live: true },
-      { href: adminPath("/inbox"), label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
-      { href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent" },
-    ],
-  },
-  {
-    id: "marketing", title: "고객·마케팅", icon: BarChart3, minRole: "manager",
-    items: [
-      { href: adminPath("/reports"), label: "성과 리포트", icon: ClipboardList, minRole: "manager" },
-      { href: adminPath("/visitors"), label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },
-      { href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "manager" },
-      { href: adminPath("/growth"), label: "성장 운영(프로모션·결합)", icon: Sparkles, minRole: "manager" },
-    ],
-  },
-  {
-    id: "showroom", title: "제품·쇼룸", icon: Boxes, minRole: "manager",
-    items: [
-      { href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
-      { href: adminPath("/store-site"), label: "고객 사이트 관리", icon: Sliders, minRole: "manager" },
-      { href: adminPath("/assets"), label: "이미지 자산 라이브러리", icon: Image, minRole: "manager" },
-      { href: adminPath("/tags"), label: "태그 사전", icon: Tags, minRole: "manager" },
-    ],
-  },
-  {
-    id: "partners", title: "세컨드잡", icon: Megaphone, minRole: "agent",
-    items: [
-      { href: adminPath("/partner-leads"), label: "세컨드잡 리드", icon: UserCheck, minRole: "agent" },
-      { href: adminPath("/partner-referrals"), label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
-      { href: adminPath("/partner-hub"), label: "세컨드잡 운영", icon: Sliders, minRole: "manager", keywords: "운영 분석 콘텐츠 홈 화면 추천 캠페인 발송 준비 목록 사이트 설정" },
-    ],
-  },
-  {
-    id: "operations", title: "운영·설정", icon: Settings, minRole: "manager",
-    items: [
-      { href: adminPath("/operations"), label: "운영 관제·자동화", icon: Timer, minRole: "manager" },
-      { href: adminPath("/system"), label: "시스템 설정", icon: Settings, minRole: "president", live: true },
-      { href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president" },
-      { href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president" },
-      { href: adminPath("/pricing-rules"), label: "가격 규칙", icon: BadgePercent, minRole: "president" },
-      { href: adminPath("/legal"), label: "약관 관리", icon: BookOpen, minRole: "president" },
-      { href: adminPath("/audit-logs"), label: "감사 로그", icon: ShieldAlert, minRole: "president" },
-    ],
-  },
-  {
-    id: "super_admin", title: "개발자", icon: KeyRound, minRole: "super_admin",
-    items: [
-      { href: adminPath("/developer-console"), label: "개발자 기능 제어 센터", icon: Sliders, minRole: "super_admin", live: true },
-      { href: adminPath("/callcenter"), label: "AI 콜센터 (데모)", icon: MessageSquare, minRole: "super_admin" },
-    ],
-  },
-];
+export { ROLE_RANK, type NavItem, type NavGroup, matchesNavSearch, NAV_GROUPS };
 
 interface AdminNavAccordionProps {
   currentPath: string;
@@ -101,7 +26,8 @@ interface AdminNavAccordionProps {
 export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNavAccordionProps) {
   const [search, setSearch] = useState("");
   const { flagRecord } = useFeatureFlags();
-  const userRank = ROLE_RANK[userRole as UserRole] ?? 0;
+  const normalized = normalizeRole(userRole);
+  const userRank = ROLE_RANK[normalized] ?? 0;
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};

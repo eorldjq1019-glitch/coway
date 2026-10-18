@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { presidentProcedure, superAdminProcedure, router } from "../_core/trpc.js";
+import { presidentProcedure, superAdminProcedure, developerProcedure, router } from "../_core/trpc.js";
 import { listAuditLogs } from "../db/admin.js";
 import { listAuditLogsSince } from "../db/auditLogs.js";
 import { createAuditLog } from "../db.js";
@@ -133,7 +133,7 @@ export const auditLogsRouter = router({
       };
     }),
 
-  securityAlerts: presidentProcedure.query(async () => {
+  securityAlerts: developerProcedure.query(async () => {
     const limit = 2000;
     const logs = await listAuditLogsSince(new Date(Date.now() - 24 * 3600 * 1000), limit);
     return summarizeSecurity(logs, limit);

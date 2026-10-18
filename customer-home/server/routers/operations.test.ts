@@ -38,12 +38,12 @@ describe("operationsRouter — Scale Alerts History", () => {
     vi.clearAllMocks();
   });
 
-  const managerCtx: any = {
-    user: { id: "m-1", openId: "mgr-1", role: "manager", email: "mgr@coway.test" },
+  const superAdminCtx: any = {
+    user: { id: "sa-1", openId: "sa-1", role: "super_admin", email: "dev@coway.test" },
   };
 
   it("1. 빈 컬렉션일 때 빈 배열 반환", async () => {
-    const caller = operationsRouter.createCaller(managerCtx);
+    const caller = operationsRouter.createCaller(superAdminCtx);
     const res = await caller.scaleAlerts.list();
     expect(res).toEqual([]);
   });
@@ -95,7 +95,7 @@ describe("operationsRouter — Scale Alerts History", () => {
       }
     );
 
-    const caller = operationsRouter.createCaller(managerCtx);
+    const caller = operationsRouter.createCaller(superAdminCtx);
     const res = await caller.scaleAlerts.list();
 
     // 7개월 전 데이터(month7)는 제외되어야 함
@@ -118,11 +118,31 @@ describe("operationsRouter — Scale Alerts History", () => {
 
   it("3. Firestore 조회 실패 시 TRPCError(INTERNAL_SERVER_ERROR)를 throw한다", async () => {
     mockFirestoreError = new Error("Firestore connection timeout");
-    const caller = operationsRouter.createCaller(managerCtx);
+    const caller = operationsRouter.createCaller(superAdminCtx);
     await expect(caller.scaleAlerts.list()).rejects.toThrow(TRPCError);
     await expect(caller.scaleAlerts.list()).rejects.toMatchObject({
       code: "INTERNAL_SERVER_ERROR",
       message: "Failed to fetch scale alerts",
+    });
+  });
+
+  it("4. 비개발자(manager, president) 역할은 FORBIDDEN으로 거부된다", async () => {
+    const mgrCaller = operationsRouter.createCaller({
+      user: { id: "m-1", openId: "mgr-1", role: "manager", email: "mgr@coway.test" },
+    } as any);
+    await expect(mgrCaller.scaleAlerts.list()).rejects.toThrow(TRPCError);
+    await expect(mgrCaller.scaleAlerts.list()).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "개발자(시스템 총괄) 권한이 필요합니다.",
+    });
+
+    const presCaller = operationsRouter.createCaller({
+      user: { id: "p-1", openId: "pres-1", role: "president", email: "pres@coway.test" },
+    } as any);
+    await expect(presCaller.scaleAlerts.list()).rejects.toThrow(TRPCError);
+    await expect(presCaller.scaleAlerts.list()).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "개발자(시스템 총괄) 권한이 필요합니다.",
     });
   });
 });

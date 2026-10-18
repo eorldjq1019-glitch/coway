@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { agentProcedure, managerProcedure, router } from "../_core/trpc.js";
+import { agentProcedure, managerProcedure, developerProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { normalizePhone } from "../../shared/phone.js";
 import { createAuditLog, getUserByOpenId } from "../db.js";
@@ -129,7 +129,7 @@ export const leadSearchRouter = router({
       return { success: true };
     }),
 
-  systemStatus: agentProcedure.query(async () => {
+  systemStatus: developerProcedure.query(async () => {
     let backupData: any = null, syncFailures: any[] = [], syncCount: number | null = 0, statusError = false;
     try {
       const [backupDoc, syncFailuresSnap, countSnap] = await Promise.all([firestore.collection("system_meta").doc("backups").get(), firestore.collection("sync_failures").orderBy("createdAt", "desc").limit(5).get(), firestore.collection("sync_failures").count().get()]);

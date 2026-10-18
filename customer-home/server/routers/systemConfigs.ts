@@ -1,12 +1,14 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { ENV } from "../_core/env.js";
-import { firebaseAgentProcedure, managerProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAgentProcedure, managerProcedure, presidentProcedure, developerProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { normalizeRole } from "../_core/roles.js";
 import { createAuditLog, getSystemConfig, isServerSecretKey, listAgentSafeSystemConfigs, listAllSystemConfigs, listPublicSystemConfigs, setSystemConfig } from "../db.js";
 import { getIntakeSchema, saveIntakeSchema } from "../db/intakePackets.js";
 import { getEffectiveIntakeSchema } from "../db/intakeSchemaGate.js";
 import { scaleProcedures } from "../procedures/systemConfigsScale.js";
 import { HOME_BENEFITS_KEY, SITE_VERIFICATION_KEY, homeBenefitsSchema, siteVerificationSchema } from "../../shared/homeBenefits.js";
+import { isDeveloperOnlyKey, isClosedFromPresidentList } from "../systemConfigKeys.js";
 
 export function maskSecretString(str: string | undefined | null): string {
   if (!str || typeof str !== "string") return "";
@@ -38,7 +40,7 @@ export function sanitizeSecretRecord(record: Record<string, unknown>): Record<st
 
 export const systemConfigsRouter = router({
   ...scaleProcedures,
-  health: managerProcedure.query(async () => {
+  health: developerProcedure.query(async () => {
     const isR2Configured = Boolean(ENV.r2AccountId && ENV.r2AccessKeyId && ENV.r2SecretAccessKey && ENV.r2PublicUrl);
     const isRedisConfigured = Boolean(ENV.upstashRedisRestUrl && ENV.upstashRedisRestToken);
     const { getRecentCspViolationCount } = await import("../db/cspReports.js");
@@ -85,13 +87,17 @@ export const systemConfigsRouter = router({
       const actorName = ctx.user?.name ?? "운영자";
       return saveIntakeSchema(input, { id: actorId, name: actorName });
     }),
-  list: presidentProcedure.query(async () => {
+  list: presidentProcedure.query(async ({ ctx }) => {
     const allConfigs = await listAllSystemConfigs();
-    return allConfigs.map((cfg) => {
+    const role = normalizeRole(ctx.user?.role);
+    const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
+    const filtered = isDeveloper
+      ? allConfigs
+      : allConfigs.filter((c) => !isClosedFromPresidentList(c.key ?? c.id));
+    return filtered.map((cfg) => {
       if (cfg.isSecret === 1 || isServerSecretKey(cfg.key) || isServerSecretKey(cfg.id ?? "")) {
         const rawVal = cfg.valueJson;
         let maskedVal: Record<string, unknown> = { masked: true, hasValue: false };
-
         if (typeof rawVal === "string") {
           const str = rawVal.trim();
           maskedVal = { masked: true, hasValue: str.length > 0, maskedPreview: maskSecretString(str) };
@@ -104,52 +110,37 @@ export const systemConfigsRouter = router({
     });
   }),
   save: presidentProcedure
-    .input(
-      z.object({
-        key: z.string().min(1).max(64),
-        valueJson: z.unknown(),
-        isSecret: z.number().int().default(0),
-      })
-    )
+    .input(z.object({ key: z.string().min(1), valueJson: z.unknown(), isSecret: z.number().int().default(0) }))
     .mutation(async ({ input, ctx }) => {
-      const role = ctx.user?.role;
-      let finalValueJson = input.valueJson;
-
-      if (input.key === HOME_BENEFITS_KEY) {
-        if (input.isSecret === 1) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "공개 설정은 비밀로 저장할 수 없습니다" });
-        }
-        const parsed = homeBenefitsSchema.safeParse(input.valueJson);
-        if (!parsed.success) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid home_benefits" });
-        }
-        finalValueJson = parsed.data;
-      } else if (input.key === SITE_VERIFICATION_KEY) {
-        if (input.isSecret === 1) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "공개 설정은 비밀로 저장할 수 없습니다" });
-        }
-        const parsed = siteVerificationSchema.safeParse(input.valueJson);
-        if (!parsed.success) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid site_verification" });
-        }
-        finalValueJson = parsed.data;
+      const trimmedKey = input.key.trim();
+      if (!/^[A-Za-z0-9_.:-]{1,64}$/.test(trimmedKey)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "잘못된 설정 키 형식입니다." });
       }
-      const isPublicOverride = input.key === HOME_BENEFITS_KEY || input.key === SITE_VERIFICATION_KEY;
+      const role = normalizeRole(ctx.user?.role);
       const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
-      // API 키·연동 비밀은 개발자 센터에서만 다룬다(사장님 결정 2026-09-08).
-      // 화면은 super_admin 전용인데 서버가 대표까지 통과시키면 API 직접 호출로 우회된다.
-      const isSecretConfig = isPublicOverride ? false : isServerSecretKey(input.key, input.isSecret);
-
-      if (isSecretConfig && !isDeveloper) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "[보안 차단] API 키 및 비밀 설정은 개발자 기능 제어 센터에서만 수정할 수 있습니다.",
-        });
+      if (isDeveloperOnlyKey(trimmedKey) && !isDeveloper) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "[보안 차단] 개발자 전용 설정 키는 개발자 권한이 필요합니다." });
       }
-
+      let finalValueJson = input.valueJson;
+      if (trimmedKey === HOME_BENEFITS_KEY) {
+        if (input.isSecret === 1) throw new TRPCError({ code: "BAD_REQUEST", message: "공개 설정은 비밀로 저장할 수 없습니다" });
+        const parsed = homeBenefitsSchema.safeParse(input.valueJson);
+        if (!parsed.success) throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid home_benefits" });
+        finalValueJson = parsed.data;
+      } else if (trimmedKey === SITE_VERIFICATION_KEY) {
+        if (input.isSecret === 1) throw new TRPCError({ code: "BAD_REQUEST", message: "공개 설정은 비밀로 저장할 수 없습니다" });
+        const parsed = siteVerificationSchema.safeParse(input.valueJson);
+        if (!parsed.success) throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid site_verification" });
+        finalValueJson = parsed.data;
+      }
+      const isPublicOverride = trimmedKey === HOME_BENEFITS_KEY || trimmedKey === SITE_VERIFICATION_KEY;
+      const isSecretConfig = isPublicOverride ? false : isServerSecretKey(trimmedKey, input.isSecret);
+      if (isSecretConfig && !isDeveloper) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "[보안 차단] API 키 및 비밀 설정은 개발자 센터에서만 수정할 수 있습니다." });
+      }
       if (isSecretConfig) {
-        const existing = await getSystemConfig(input.key);
-        if (existing && existing.valueJson) {
+        const existing = await getSystemConfig(trimmedKey);
+        if (existing?.valueJson) {
           const existingVal = existing.valueJson;
           if (typeof input.valueJson === "string") {
             if (input.valueJson.trim() === "" && typeof existingVal === "string" && existingVal.trim() !== "") {
@@ -167,30 +158,22 @@ export const systemConfigsRouter = router({
           }
         }
       }
-
       const actorId = ctx.user?.openId ?? "firebase-admin";
       const finalIsSecret = isSecretConfig ? 1 : 0;
-      await setSystemConfig({
-        key: input.key,
-        valueJson: finalValueJson,
-        isSecret: finalIsSecret,
-        updatedBy: actorId,
-      });
+      await setSystemConfig({ key: trimmedKey, valueJson: finalValueJson, isSecret: finalIsSecret, updatedBy: actorId });
       await createAuditLog({
         actorId,
         actorEmail: ctx.user?.email ?? null,
         action: "system_config.save",
         entityType: "system_configuration",
-        entityId: input.key,
-        afterJson: { isSecret: finalIsSecret, key: input.key },
+        entityId: trimmedKey,
+        afterJson: { isSecret: finalIsSecret, key: trimmedKey },
       });
       return { success: true };
     }),
-  exportStaticSnapshot: managerProcedure.mutation(async () => {
+  exportStaticSnapshot: developerProcedure.mutation(async () => {
     const scriptPath = "../../scripts/export-static-snapshot.mjs";
-    const mod = (await import(scriptPath)) as {
-      exportStaticSnapshot: () => Promise<{ success: boolean; itemCount?: number }>;
-    };
+    const mod = (await import(scriptPath)) as { exportStaticSnapshot: () => Promise<{ success: boolean; itemCount?: number }> };
     return mod.exportStaticSnapshot();
   }),
 });

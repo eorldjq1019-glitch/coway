@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from "react";
-import { Sliders, RefreshCw, Layers, Check, Loader2 } from "lucide-react";
+import { Sliders, Check, Loader2 } from "lucide-react";
 import AdminShell from "./AdminShell";
-import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
-import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
 import { AdminIntakeSchemaEditor } from "@/components/admin/AdminIntakeSchemaEditor";
 import { AdminSalesCopyEditor } from "@/components/admin/AdminSalesCopyEditor";
 import { AdminHomeBenefitsCard } from "@/components/admin/AdminHomeBenefitsCard";
-import { AdminSiteVerificationCard } from "@/components/admin/AdminSiteVerificationCard";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 
-function SystemOperationsForm() {
+export function SystemOperationsForm() {
   const { t } = useI18n();
   const utils = trpc.useUtils();
   const configsQuery = trpc.systemConfigs.list.useQuery();
@@ -109,55 +106,24 @@ function SystemOperationsForm() {
 }
 
 export function AdminSystem() {
-  const { t } = useI18n();
-  const [snapshotLoading, setSnapshotLoading] = useState(false);
   const meQuery = trpc.admin.me.useQuery();
   const isPresident = meQuery.data?.role === "president" || meQuery.data?.role === "super_admin";
-  const exportSnapshotMut = trpc.systemConfigs.exportStaticSnapshot.useMutation();
-
-  const handleRefreshSnapshot = async () => {
-    setSnapshotLoading(true);
-    try {
-      await exportSnapshotMut.mutateAsync();
-      toast.success(t("systemConfig.staticShellRefreshed", { defaultValue: "정적 셸 스냅샷이 갱신되었습니다." }));
-    } catch (err: any) {
-      toast.error(err?.message || t("systemConfig.staticShellFailed", { defaultValue: "정적 셸 스냅샷 갱신 실패" }));
-    } finally { setSnapshotLoading(false); }
-  };
 
   return (
-    <AdminShell eyebrow="SYSTEM CONFIG" title="시스템 설정">
+    <AdminShell eyebrow="SYSTEM CONFIG" title="고객 문구·운영 기준">
       <div className="space-y-6 max-w-5xl mx-auto p-4 md:p-6 text-[var(--admin-text-main)] font-sans">
         <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--admin-card-border)] pb-4">
           <div>
             <h1 className="text-xl font-extrabold text-[var(--admin-text-main)] sm:text-2xl flex items-center gap-2">
-              <Sliders className="h-6 w-6 text-[var(--admin-accent-text)]" /><span>시스템 운영 설정</span>
+              <Sliders className="h-6 w-6 text-[var(--admin-accent-text)]" /><span>고객 문구·운영 기준</span>
             </h1>
-            <p className="text-xs text-[var(--admin-text-muted)] mt-1">상담 SLA 기준, 자동 배정 정책, 리마인드 주기 및 SEO 정적 셸 설정을 관리합니다.</p>
+            <p className="text-xs text-[var(--admin-text-muted)] mt-1">고객 접수 양식, 상담 문안 및 공식 판매처 혜택 문구를 관리합니다.</p>
           </div>
         </header>
 
-        <AdminRetentionCard isPresident={isPresident} />
-        <ScaleThresholdsCard isPresident={isPresident} />
         {isPresident && <AdminIntakeSchemaEditor />}
         {isPresident && <AdminSalesCopyEditor isPresident={isPresident} />}
         <AdminHomeBenefitsCard isPresident={isPresident} />
-        <AdminSiteVerificationCard isPresident={isPresident} />
-
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
-          <div>
-            <h3 className="text-sm font-bold text-[var(--admin-text-main)] flex items-center gap-1.5">
-              <Layers className="h-4 w-4 text-[var(--admin-accent-text)]" /><span>{t("systemConfig.staticShellTitle", { defaultValue: "SEO 정적 셸 스냅샷" })}</span>
-            </h3>
-            <p className="text-xs text-[var(--admin-text-muted)] mt-1">{t("systemConfig.staticShellDesc", { defaultValue: "카테고리별 요금 및 FAQ 정보를 정적 HTML 셸로 내보냅니다." })}</p>
-          </div>
-          <button type="button" onClick={handleRefreshSnapshot} disabled={snapshotLoading} className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-accent)] hover:opacity-90 px-3.5 py-2 text-xs font-semibold text-[var(--admin-on-accent)] disabled:opacity-50 transition-colors">
-            <RefreshCw size={14} className={snapshotLoading ? "animate-spin" : ""} />
-            <span>{t("systemConfig.refreshStaticShellButton", { defaultValue: "정적 셸 스냅샷 갱신" })}</span>
-          </button>
-        </div>
-
-        <SystemOperationsForm />
       </div>
     </AdminShell>
   );

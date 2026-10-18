@@ -3,42 +3,33 @@ import type { ScreenHelp } from "../types";
 export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
   "/operations": {
     route: "/operations",
-    summary: "시스템 상태, 오류 현황, 교대 인계 메모, 태그 일괄 부여, 진열 예약을 다루는 곳입니다.",
+    summary: "교대 인계 메모, 태그 일괄 부여, 진열 예약을 다루는 곳입니다.",
     tasks: [
-      { text: "최근 24시간 보안 점검 카드에서 빈번 열람자 및 심야 시간대 민감 조회를 집계합니다.", minRole: "president" },
-      { text: "시스템 백업·동기화 상태와 고객 브라우저 오류 순위를 모니터링합니다.", minRole: "manager" },
       { text: "교대 인계 및 비상 공지 메모를 등록하고 확인 여부를 기록합니다.", minRole: "manager" },
       { text: "대상 제품을 다중 선택하여 태그 일괄 부여 또는 제거를 즉시 실행합니다.", minRole: "manager" },
       { text: "공간별 제품 노출 순서와 공개 일시를 지정하여 진열 예약을 등록·취소합니다.", minRole: "manager" },
     ],
     cautions: [
       { text: "태그 변경은 즉시 반영되며 예약 취소는 되돌릴 수 없습니다.", minRole: "manager" },
-      { text: "자주 묻는 것: 오류 0건 표시 시 조회 실패인 경우 별도 안내 문구가 나타납니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminOperationsMonitor.tsx"],
     sourceHash: "c5826e80b06b",
-    reviewedAt: "2026-10-14",
+    reviewedAt: "2026-10-18",
   },
   "/system": {
     route: "/system",
-    summary: "상담 처리 기준·자동 배정, 주민번호 보관 기간, 접수 양식, 상담 문안, 홈 혜택 문구·검색엔진 소유 확인을 정하는 곳입니다.",
+    summary: "고객 접수 양식, 상담 문안, 홈 혜택 문구를 정하는 곳입니다.",
     tasks: [
-      { text: "긴급 경보 시간, 일반 처리 한도, 자동 배정 켬/끔 및 출근자 전용 배정을 설정합니다.", minRole: "president" },
-      { text: "주민등록번호 보관 기간(30~90일)을 지정하여 만료 시 야간 배치로 자동 삭제합니다.", minRole: "president" },
-      { text: "오류 및 방문자 규모 알림 기준을 설정하여 초과 시 알림을 수신합니다.", minRole: "president" },
       { text: "고객 접수 양식 필드를 편집하고 세일즈 상담 도우미 문안을 개정합니다.", minRole: "president" },
-      { text: "정적 셸 스냅샷 갱신으로 검색엔진 최적화용 사전 렌더링 자료를 내보냅니다.", minRole: "president" },
       { text: "홈 '코웨이 공식 판매처 혜택' 3칸의 제목·설명을 고치고 칸별로 홈 노출을 켜고 끕니다.", minRole: "president" },
-      { text: "구글 서치콘솔·네이버 서치어드바이저의 'HTML 파일' 확인 방식에서 받은 파일 이름을 저장하고, 각 검색엔진 화면으로 돌아가 '확인'을 눌러 소유 확인을 마칩니다.", minRole: "president" },
     ],
     cautions: [
-      { text: "양식과 문안은 저장 즉시 반영되며 삭제된 주민번호는 복구할 수 없습니다.", minRole: "president" },
-      { text: "배정 시작/마감 시각은 보관용 값이며 실제 배정은 출근 기록을 기준으로 판정합니다.", minRole: "president" },
+      { text: "양식과 문안은 저장 즉시 반영됩니다.", minRole: "president" },
       { text: "사실과 다른 혜택은 켜지 마세요(표시광고법). 저장 후 홈 반영까지 몇 분 걸릴 수 있습니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminSystem.tsx"],
     sourceHash: "f5b6e553945d",
-    reviewedAt: "2026-10-17",
+    reviewedAt: "2026-10-18",
   },
   "/branches": {
     route: "/branches",

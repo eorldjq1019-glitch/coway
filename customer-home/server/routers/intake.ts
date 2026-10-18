@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { publicProcedure, firebaseAgentProcedure, presidentProcedure, router } from "../_core/trpc.js";
+import { publicProcedure, firebaseAgentProcedure, presidentProcedure, developerProcedure, router } from "../_core/trpc.js";
 import { getIntakePacket, buildOrUpdateIntakePacket, submitIntakeToHq, confirmHqTransferred, updateLeadHqStage } from "../db/intakePackets.js";
 import { storeSensitiveEnvelope, revealSensitiveEnvelope, getSensitiveRetentionDays } from "../db/sensitiveEnvelopes.js";
 import { getConsultationRequestByPortalToken } from "../db/crm.js";
@@ -154,7 +154,7 @@ export const intakeRouter = router({
     return { days: await getSensitiveRetentionDays() };
   }),
 
-  updateSensitiveRetentionDays: presidentProcedure
+  updateSensitiveRetentionDays: developerProcedure
     .input(z.object({ days: z.number().int().min(30).max(90) }))
     .mutation(async ({ input, ctx }) => {
       await firestore.collection("systemConfigs").doc("retention").set({ sensitiveEnvelopeDays: input.days }, { merge: true });

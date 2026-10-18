@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { NAV_GROUPS, matchesNavSearch, ROLE_RANK } from "@/components/admin/AdminNavAccordion";
+import { NAV_GROUPS, matchesNavSearch, ROLE_RANK } from "@/lib/adminNavGroups";
+import { normalizeRole } from "@shared/roles";
+import { DEVELOPER_SECTIONS } from "./developerSections";
+import { ADMIN_BASE, adminPath } from "./adminPath";
 
-describe("Admin Navigation Groups (FX-R3)", () => {
+describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
   it("그룹 순서 id가 [today, marketing, showroom, partners, operations, super_admin] 이어야 한다", () => {
     const groupIds = NAV_GROUPS.map((g) => g.id);
     expect(groupIds).toEqual(["today", "marketing", "showroom", "partners", "operations", "super_admin"]);
@@ -48,5 +51,49 @@ describe("Admin Navigation Groups (FX-R3)", () => {
     if (!partnerHubItem) throw new Error("partnerHubItem not found");
     expect(matchesNavSearch(partnerHubItem, "캠페인")).toBe(true);
     expect(matchesNavSearch(partnerHubItem, "존재하지않는검색어")).toBe(false);
+  });
+
+  it("개발자 그룹 항목이 6개이고 href가 /developer/:section 패턴에 매칭되며 셸 섹션과 일치해야 한다", () => {
+    const devGroup = NAV_GROUPS.find((g) => g.id === "super_admin");
+    expect(devGroup).toBeDefined();
+    expect(devGroup?.items.length).toBe(6);
+
+    const devPattern = new RegExp(`^${ADMIN_BASE}/developer/([a-zA-Z0-9_-]+)$`);
+    const matchedSections: string[] = [];
+
+    for (const item of devGroup!.items) {
+      const match = item.href.match(devPattern);
+      expect(match, `Item href ${item.href} must match /developer/:section pattern`).not.toBeNull();
+      const sectionName = match![1];
+      expect(DEVELOPER_SECTIONS).toContain(sectionName);
+      matchedSections.push(sectionName);
+    }
+
+    expect(matchedSections).toEqual([...DEVELOPER_SECTIONS]);
+  });
+
+  it("president 계정에는 개발자 그룹이 노출되지 않아야 한다", () => {
+    const presidentRank = ROLE_RANK[normalizeRole("president")] ?? 0;
+    const devGroup = NAV_GROUPS.find((g) => g.id === "super_admin");
+    expect(devGroup).toBeDefined();
+    const devRank = ROLE_RANK[devGroup!.minRole] ?? 0;
+    expect(presidentRank < devRank).toBe(true);
+  });
+
+  it("role 'developer' 계정은 super_admin으로 정규화되어 개발자 그룹이 노출되어야 한다", () => {
+    const normalizedRole = normalizeRole("developer");
+    expect(normalizedRole).toBe("super_admin");
+    const devRank = ROLE_RANK[normalizedRole] ?? 0;
+    const devGroup = NAV_GROUPS.find((g) => g.id === "super_admin");
+    expect(devGroup).toBeDefined();
+    expect(devRank >= (ROLE_RANK[devGroup!.minRole] ?? 0)).toBe(true);
+  });
+
+  it("운영·설정 그룹의 시스템 설정 이름이 '고객 문구·운영 기준'이어야 한다", () => {
+    const opsGroup = NAV_GROUPS.find((g) => g.id === "operations");
+    expect(opsGroup).toBeDefined();
+    const systemItem = opsGroup?.items.find((i) => i.href === adminPath("/system"));
+    expect(systemItem).toBeDefined();
+    expect(systemItem?.label).toBe("고객 문구·운영 기준");
   });
 });

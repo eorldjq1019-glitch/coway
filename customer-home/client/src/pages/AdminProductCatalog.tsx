@@ -11,7 +11,6 @@ import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { AdminProductList } from "@/components/admin/AdminProductList";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
-import { CatalogSeedButton } from "@/components/admin/CatalogSeedButton";
 import { AssetsGalleryContent } from "./AdminAssetsGallery";
 import { TagManagerContent } from "./AdminTagManager";
 import type { DbCatalogProduct } from "../../../server/db/catalogTypes";
@@ -120,7 +119,6 @@ function CatalogContent() {
                 </p>
               </div>
               <div className="admin-catalog-hero-actions">
-                {canDelete && <CatalogSeedButton onComplete={() => productsQuery.refetch()} />}
                 <Button
                   variant="outline"
                   size="sm"

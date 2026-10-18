@@ -30,7 +30,7 @@ const AdminPartnerMessages = lazy(() => import("./pages/AdminPartnerMessages"));
 const AdminPartnerAnalytics = lazy(() => import("./pages/AdminPartnerAnalytics"));
 const AdminPartnerSiteSettings = lazy(() => import("./pages/AdminPartnerSiteSettings"));
 const AdminCallCenter = lazy(() => import("./pages/AdminCallCenter"));
-const AdminDeveloperConsole = lazy(() => import("./pages/AdminDeveloperConsole"));
+const AdminDeveloper = lazy(() => import("./pages/AdminDeveloper"));
 const AdminVisitorAnalytics = lazy(() => import("./pages/AdminVisitorAnalytics"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminReports = lazy(() => import("./pages/AdminReports"));
@@ -63,7 +63,8 @@ function Router() {
         <Route path={adminPath("/assets")} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
         <Route path={adminPath("/audit")} component={() => <Redirect to={adminPath("/audit-logs")} replace />} />
         <Route path={adminPath("/audit-logs")} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
-        <Route path={adminPath("/developer-console")} component={() => <AdminProtected minRole="super_admin"><AdminDeveloperConsole /></AdminProtected>} />
+        <Route path={adminPath("/developer-console")} component={() => <Redirect to={adminPath("/developer/home")} replace />} />
+        <Route path={adminPath("/developer/:section")} component={() => <AdminProtected minRole="super_admin"><AdminDeveloper /></AdminProtected>} />
         <Route path={adminPath("/tags")} component={() => <AdminProtected minRole="manager"><AdminTagManager /></AdminProtected>} />
         <Route path={adminPath("/approvals")} component={() => <AdminProtected minRole="president"><AdminUserApproval /></AdminProtected>} />
         <Route

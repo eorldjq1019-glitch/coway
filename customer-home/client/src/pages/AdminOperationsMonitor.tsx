@@ -5,9 +5,6 @@ import AdminShell from "./AdminShell";
 import { Button } from "@/components/ui/button";
 import { AdminHandoverNotes } from "@/components/admin/AdminHandoverNotes";
 import { AdminBulkTagManager } from "@/components/admin/AdminBulkTagManager";
-import { SystemStatusWidget } from "@/components/admin/SystemStatusWidget";
-import { SecurityAlerts } from "@/components/admin/SecurityAlerts";
-import { ClientErrorsPanel } from "@/components/admin/ClientErrorsPanel";
 import { SchedulePublicationForm } from "@/components/admin/SchedulePublicationForm";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
@@ -43,15 +40,6 @@ export default function AdminOperationsMonitor() {
             <RefreshCw size={14} className="mr-1" /> 실시간 새로고침
           </Button>
         </header>
-
-        {/* -1. 보안 위협 및 이상 징후 관제 위젯 */}
-        <SecurityAlerts />
-
-        {/* 0. 시스템 백업 및 동기화 무결성 위젯 */}
-        <SystemStatusWidget />
-
-        {/* 0.5. 자체 클라이언트 브라우저 오류 관제 */}
-        <ClientErrorsPanel />
 
         {/* 1. 지점 교대 인계 & 비상 공지 허브 */}
         <AdminHandoverNotes />

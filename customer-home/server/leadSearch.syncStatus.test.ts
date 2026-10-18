@@ -5,7 +5,7 @@ let mode: "ok" | "fail" = "ok";
 vi.mock("./_core/trpc.js", async () => {
   const { initTRPC } = await import("@trpc/server");
   const t = initTRPC.context<any>().create();
-  return { router: t.router, agentProcedure: t.procedure, managerProcedure: t.procedure };
+  return { router: t.router, agentProcedure: t.procedure, managerProcedure: t.procedure, developerProcedure: t.procedure };
 });
 vi.mock("./_core/firestore.js", () => ({
   firestore: {

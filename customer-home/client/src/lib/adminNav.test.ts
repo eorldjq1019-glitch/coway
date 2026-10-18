@@ -22,8 +22,12 @@ describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
     const allHrefs = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href));
 
     for (const href of allHrefs) {
+      const isDevRoute = href.startsWith(adminPath("/developer/"));
+      const isCovered =
+        registeredPaths.has(href) ||
+        (isDevRoute && registeredPaths.has(adminPath("/developer/:section")));
       expect(
-        registeredPaths.has(href),
+        isCovered,
         `Route for menu href ${href} must be registered in App.tsx`
       ).toBe(true);
     }
@@ -91,6 +95,9 @@ describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
       adminPath("/partner-messages"),
       adminPath("/partner-analytics"),
       adminPath("/partner-settings"),
+      adminPath("/developer-console"),
+      adminPath("/developer/:section"),
+      adminPath("/callcenter"),
     ]);
 
     for (const route of adminRoutes) {

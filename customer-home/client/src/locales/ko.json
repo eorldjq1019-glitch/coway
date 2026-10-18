@@ -1707,5 +1707,12 @@
   "admin.productForm.saving": "저장 중...",
   "admin.productForm.priceSummary": "가격표 기준 최저 {fee}원/월 · 약정 {termCount}종 · 관리 방식 {careCount}종",
   "admin.productForm.editInPriceTable": "가격표 탭에서 수정",
-  "admin.productForm.feePerMonth": "{fee}원/월"
+  "admin.productForm.feePerMonth": "{fee}원/월",
+  "admin.developer.title": "개발자 제어 센터",
+  "admin.developer.home": "개발자 홈",
+  "admin.developer.integrations": "연동·API",
+  "admin.developer.seo": "검색·SEO",
+  "admin.developer.safety": "운영 규칙·안전",
+  "admin.developer.features": "기능 스위치",
+  "admin.developer.monitoring": "관제·로그"
 }

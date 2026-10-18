@@ -1,4 +1,4 @@
-import { managerProcedure, router } from "../_core/trpc.js";
+import { developerProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { TRPCError } from "@trpc/server";
@@ -56,7 +56,7 @@ export async function listRecentScaleAlerts(limitMonths: number = 6): Promise<Sc
 
 export const operationsRouter = router({
   scaleAlerts: router({
-    list: managerProcedure.query(async (): Promise<ScaleAlertHistoryItem[]> => {
+    list: developerProcedure.query(async (): Promise<ScaleAlertHistoryItem[]> => {
       try {
         return await listRecentScaleAlerts(6);
       } catch (err: any) {

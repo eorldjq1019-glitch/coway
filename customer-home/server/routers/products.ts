@@ -5,7 +5,7 @@ import { saveProductPriceHistory } from "../db/pricingHistory.js";
 import { autoMatchProductImages, invalidateCatalogCache } from "../db/catalogMutations.js";
 import { seedCatalogFromManifest } from "../db/catalogSeedFromManifest.js";
 import { getPublishedSceneProductOrders } from "../db/catalogMediaAndTags.js";
-import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, developerProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { deduplicatePublishedProducts, resolveCategoryAlias } from "../../shared/categoryLabels.js";
 import { maskName } from "../../shared/pii.js";
@@ -144,7 +144,7 @@ export const productsRouter = router({
   sceneOrders: publicProcedure
     .input(z.object({ sceneId: z.string().max(64).optional() }).optional())
     .query(({ input }) => getPublishedSceneProductOrders(input?.sceneId)),
-  seedManifest: presidentProcedure
+  seedManifest: developerProcedure
     .input(z.object({ reason: z.string().min(1).max(255), apply: z.boolean().default(false) }))
     .mutation(async ({ input, ctx }) => {
       const apply = Boolean(input.apply);
