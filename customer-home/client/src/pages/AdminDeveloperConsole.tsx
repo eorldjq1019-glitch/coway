@@ -105,7 +105,7 @@ export function DeveloperFeaturesControl() {
             <p className="text-xs text-[var(--admin-text-muted)]">가상 고객 음성 응대 및 상담 시나리오 시뮬레이터를 독립 실행합니다.</p>
           </div>
         </div>
-        <Link href={adminPath("/callcenter")} className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-card-border)] hover:bg-[var(--admin-card-hover)] px-3.5 py-2 text-xs font-semibold text-[var(--admin-text-main)] transition-colors">
+        <Link href={adminPath("/callcenter")} className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-card-border)] hover:bg-[var(--admin-hover-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--admin-text-main)] transition-colors">
           체험하기 <ArrowRight size={14} />
         </Link>
       </div>

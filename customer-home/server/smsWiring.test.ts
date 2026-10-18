@@ -37,8 +37,8 @@ describe("FX-SMS2 Wiring Integrity Verification", () => {
     expect(content).toContain("enabled");
   });
 
-  it("AdminDeveloperConsole includes AdminAligoPanel component", () => {
-    const consolePath = path.resolve(__dirname, "../client/src/pages/AdminDeveloperConsole.tsx");
+  it("개발자 섹션에 알리고 카드가 있다", () => {
+    const consolePath = path.resolve(__dirname, "../client/src/pages/AdminDeveloperSections.tsx");
     const content = fs.readFileSync(consolePath, "utf-8");
     expect(content).toContain("<AdminAligoPanel");
   });
