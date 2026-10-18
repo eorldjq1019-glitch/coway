@@ -16,33 +16,55 @@ const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
 const mockRateGuard: Record<string, any> = {};
 const mockConfirmEffects: Record<string, any> = {};
+let confirmTestTxSimulateMode: "throw_unavailable_once" | "throw_unavailable_exhausted" | null = null;
+let confirmTestTxSimulateCount = 0;
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
-      const pendingWrites: Array<() => Promise<void> | void> = [];
-      const tx = {
-        get: async (ref: any) => ref.get(),
-        set: (ref: any, val: any, opts?: any) => {
-          pendingWrites.push(() => ref.set(val, opts));
-        },
-        update: (ref: any, val: any) => {
-          pendingWrites.push(() => ref.update(val));
-        },
-        create: (ref: any, val: any) => {
-          pendingWrites.push(async () => {
-            if (typeof ref.create === "function") await ref.create(val);
-            else {
-              const snap = await ref.get();
-              if (snap?.exists) { const err: any = new Error("Document already exists: " + ref.id); err.code = 6; throw err; }
-              await ref.set(val);
-            }
-          });
-        },
-      };
-      const result = await cb(tx);
-      for (const op of pendingWrites) await op();
-      return result;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const pendingWrites: Array<() => Promise<void> | void> = [];
+        const tx = {
+          get: async (ref: any) => ref.get(),
+          set: (ref: any, val: any, opts?: any) => {
+            pendingWrites.push(() => ref.set(val, opts));
+          },
+          update: (ref: any, val: any) => {
+            pendingWrites.push(() => ref.update(val));
+          },
+          create: (ref: any, val: any) => {
+            pendingWrites.push(async () => {
+              if (typeof ref.create === "function") await ref.create(val);
+              else {
+                const snap = await ref.get();
+                if (snap?.exists) { const err: any = new Error("Document already exists: " + ref.id); err.code = 6; throw err; }
+                await ref.set(val);
+              }
+            });
+          },
+        };
+        try {
+          const result = await cb(tx);
+          for (const op of pendingWrites) await op();
+          if (confirmTestTxSimulateMode === "throw_unavailable_once" && confirmTestTxSimulateCount === 0) {
+            confirmTestTxSimulateCount++;
+            const err: any = new Error("UNAVAILABLE");
+            err.code = 14; err.status = "UNAVAILABLE";
+            throw err;
+          }
+          if (confirmTestTxSimulateMode === "throw_unavailable_exhausted") {
+            const err: any = new Error("UNAVAILABLE (exhausted)");
+            err.code = 14; err.status = "UNAVAILABLE";
+            throw err;
+          }
+          return result;
+        } catch (err: any) {
+          if ((err?.code === 14 || err?.status === "UNAVAILABLE") && confirmTestTxSimulateMode === "throw_unavailable_once" && attempt < 4) {
+            continue;
+          }
+          throw err;
+        }
+      }
     }),
     collection: (col: string) => {
       if (col === "agentConfirmEffects") {
@@ -122,6 +144,8 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
     for (const k of Object.keys(mockRateGuard)) delete mockRateGuard[k];
     for (const k of Object.keys(mockConfirmEffects)) delete mockConfirmEffects[k];
     mockAuditLogs.length = 0;
+    confirmTestTxSimulateMode = null;
+    confirmTestTxSimulateCount = 0;
   });
 
   it("(a) 응답 id로 confirm 시 404, confirmationToken으로 confirm 시 200 confirmed", async () => {
@@ -293,5 +317,41 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
     // 문서의 phone·status 불변(unchanged) 단언
     expect(mockDocs["lead-web-stale"].phone).toBe("010-1234-5678");
     expect(mockDocs["lead-web-stale"].status).toBe("new");
+  });
+
+  it("(j) 커밋 반영 후 UNAVAILABLE(code 14) 오류 발생 시 재시도로 confirm 성공 및 transitioned: true", async () => {
+    mockDocs["lead-retry-01"] = {
+      id: "lead-retry-01",
+      confirmationToken: sealLeadToken("retry_tok_01"),
+      confirmationTokenHash: hashLeadToken("retry_tok_01"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+      phone: "010-1111-2222",
+    };
+    confirmTestTxSimulateMode = "throw_unavailable_once";
+    const confirmRes = await confirmAgentConsultation("retry_tok_01");
+    expect(confirmRes.status).toBe("confirmed");
+    expect(confirmRes.transitioned).toBe(true);
+    expect(mockDocs["lead-retry-01"].status).toBe("new");
+    expect(mockConfirmEffects["lead-retry-01"]).toBeDefined();
+    expect(mockConfirmEffects["lead-retry-01"].callId).toBeDefined();
+  });
+
+  it("(k) 커밋 반영 후 재시도 소진으로 throw 되어도 catch에서 callId 마커 복구로 confirm 성공", async () => {
+    mockDocs["lead-catch-01"] = {
+      id: "lead-catch-01",
+      confirmationToken: sealLeadToken("catch_tok_01"),
+      confirmationTokenHash: hashLeadToken("catch_tok_01"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+      phone: "010-1111-3333",
+    };
+    confirmTestTxSimulateMode = "throw_unavailable_exhausted";
+    const confirmRes = await confirmAgentConsultation("catch_tok_01");
+    expect(confirmRes.status).toBe("confirmed");
+    expect(confirmRes.transitioned).toBe(true);
+    expect(mockDocs["lead-catch-01"].status).toBe("new");
+    expect(mockConfirmEffects["lead-catch-01"]).toBeDefined();
+    expect(mockConfirmEffects["lead-catch-01"].callId).toBeDefined();
   });
 });

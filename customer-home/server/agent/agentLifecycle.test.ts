@@ -130,6 +130,9 @@ function createQuery(colName: string, filters: Array<{ field: string; op: string
   };
 }
 
+let txPostCommitSimulateMode: "throw_unavailable_once" | "throw_unavailable_exhausted" | null = null;
+let txPostCommitSimulateCount = 0;
+
 vi.mock("../_core/firestore.js", () => ({
   firestore: {
     collection: (name: string) => ({
@@ -244,9 +247,28 @@ vi.mock("../_core/firestore.js", () => ({
           for (const write of pendingWrites) {
             write();
           }
+
+          if (txPostCommitSimulateMode === "throw_unavailable_once" && txPostCommitSimulateCount === 0) {
+            txPostCommitSimulateCount++;
+            const err: any = new Error("The service is currently unavailable");
+            err.code = 14;
+            err.status = "UNAVAILABLE";
+            throw err;
+          }
+
+          if (txPostCommitSimulateMode === "throw_unavailable_exhausted") {
+            const err: any = new Error("The service is currently unavailable (retries exhausted)");
+            err.code = 14;
+            err.status = "UNAVAILABLE";
+            throw err;
+          }
+
           return result;
         } catch (err: any) {
           if ((err?.code === 10 || err?.status === "ABORTED") && attempt < maxAttempts - 1) {
+            continue;
+          }
+          if ((err?.code === 14 || err?.status === "UNAVAILABLE") && txPostCommitSimulateMode === "throw_unavailable_once" && attempt < maxAttempts - 1) {
             continue;
           }
           throw err;
@@ -317,6 +339,8 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
       delete docVersions[k];
     }
     vi.clearAllMocks();
+    txPostCommitSimulateMode = null;
+    txPostCommitSimulateCount = 0;
     postEffectsSpy = vi.spyOn(postCreateMod, "runPostCreateEffects");
   });
 
@@ -550,6 +574,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
 
     const [r1, r2] = await Promise.all([call1, call2]);
     expect(r1.transitioned).toBe(true);
+    expect(r2.alreadyConfirmed).toBe(true);
     expect(postEffectsSpy).toHaveBeenCalledTimes(1);
     expect(mockAutoAssign).toHaveBeenCalledTimes(1);
   });
@@ -683,5 +708,95 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     expect(doc.confirmationTokenHash).toBeNull();
     expect(doc.agentConfirmExpiresAt).toBeUndefined();
     expect(postEffectsSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it("14. 반영 뒤 오류 재실행(UNAVAILABLE 1회 throw 후 재실행) → 뒤 처리 정확히 1회·감사로그 1회·응답 transitioned", async () => {
+    const res = await createConsultationCore({
+      name: "재실행고객",
+      phone: "010-7777-1111",
+      source: "agent",
+      status: "agent_pending_confirmation",
+      idempotencyKey: "77777777-7777-4777-8777-777777777777",
+    });
+
+    const rawToken = res.confirmationToken;
+    txPostCommitSimulateMode = "throw_unavailable_once";
+    const confirmRes = await confirmAgentConsultation(rawToken);
+
+    expect(confirmRes.transitioned).toBe(true);
+    expect(confirmRes.status).toBe("confirmed");
+    expect(confirmRes.alreadyConfirmed).toBe(false);
+
+    expect(postEffectsSpy).toHaveBeenCalledTimes(1);
+    expect(mockAutoAssign).toHaveBeenCalledTimes(1);
+
+    const auditLogs = Object.values(mockStore.auditLogs).filter(
+      (log) => log.action === "agent_intake_confirmed" && log.consultationId === res.id
+    );
+    expect(auditLogs.length).toBe(1);
+  });
+
+  it("15. 반영 뒤 끝내 throw(재시도 소진) → 마커 callId 일치로 catch 복구 → 뒤 처리 1회·감사로그 1회·응답 transitioned", async () => {
+    const res = await createConsultationCore({
+      name: "재시도소진고객",
+      phone: "010-7777-2222",
+      source: "agent",
+      status: "agent_pending_confirmation",
+      idempotencyKey: "77777777-7777-4777-8777-888888888888",
+    });
+
+    const rawToken = res.confirmationToken;
+    txPostCommitSimulateMode = "throw_unavailable_exhausted";
+    const confirmRes = await confirmAgentConsultation(rawToken);
+
+    expect(confirmRes.transitioned).toBe(true);
+    expect(confirmRes.status).toBe("confirmed");
+    expect(confirmRes.alreadyConfirmed).toBe(false);
+
+    expect(postEffectsSpy).toHaveBeenCalledTimes(1);
+    expect(mockAutoAssign).toHaveBeenCalledTimes(1);
+
+    const auditLogs = Object.values(mockStore.auditLogs).filter(
+      (log) => log.action === "agent_intake_confirmed" && log.consultationId === res.id
+    );
+    expect(auditLogs.length).toBe(1);
+  });
+
+  it("16. 병합 건 반영 뒤 오류 → 뒤 처리 0회·감사로그 1회", async () => {
+    const phone = "010-7777-3333";
+    const humanRes = await createConsultationCore({
+      idempotencyKey: "human-dup-test-idemp-key-16",
+      name: "기존사람고객",
+      phone,
+      source: "home_tour",
+      status: "new",
+      consent: true,
+      preferredAt: new Date(Date.now() + 24 * 3600000).toISOString(),
+    });
+    postEffectsSpy.mockClear();
+    mockAutoAssign.mockClear();
+
+    const agentRes = await createConsultationAtomic({
+      idempotencyKey: "agent-dup-test-idemp-key-16",
+      name: "병합에이전트고객",
+      phone,
+      source: "agent",
+      status: "agent_pending_confirmation",
+    });
+
+    txPostCommitSimulateMode = "throw_unavailable_once";
+    const confirmRes = await confirmAgentConsultation(agentRes.confirmationToken!);
+
+    expect(confirmRes.transitioned).toBe(true);
+    expect(postEffectsSpy).toHaveBeenCalledTimes(0);
+    expect(mockAutoAssign).toHaveBeenCalledTimes(0);
+
+    const doc = mockStore.consultationRequests[agentRes.id];
+    expect(doc.duplicateOf).toBe(humanRes.id);
+
+    const auditLogs = Object.values(mockStore.auditLogs).filter(
+      (log) => log.action === "agent_intake_confirmed" && log.consultationId === agentRes.id
+    );
+    expect(auditLogs.length).toBe(1);
   });
 });

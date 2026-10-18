@@ -24,19 +24,15 @@ export async function recordAgentIntakeReceived(params: {
 
 export async function recordAgentIntakeConfirmed(params: { consultationId: string; confirmedAt?: Date }): Promise<string> {
   const now = params.confirmedAt || new Date();
-  return (await firestore.collection("auditLogs").add({
-    action: "agent_intake_confirmed", consultationId: params.consultationId, confirmedAt: Timestamp.fromDate(now), timestamp: now.toISOString(),
-  })).id;
+  return (await firestore.collection("auditLogs").add({ action: "agent_intake_confirmed", consultationId: params.consultationId, confirmedAt: Timestamp.fromDate(now), timestamp: now.toISOString() })).id;
 }
 
 export async function isTokenFailBlocked(ip: string): Promise<boolean> {
   try {
-    const key = `agentconfirm:fail:ip:${ip}`;
-    const keyHash = crypto.createHash("sha256").update(key).digest("hex").slice(0, 32);
+    const keyHash = crypto.createHash("sha256").update(`agentconfirm:fail:ip:${ip}`).digest("hex").slice(0, 32);
     const snap = await firestore.collection("rate_guard").doc(`limit_${keyHash}`).get();
     if (snap?.exists) {
-      const raw = Array.isArray(snap.data()?.timestamps) ? snap.data()!.timestamps : [];
-      const now = Date.now();
+      const raw = Array.isArray(snap.data()?.timestamps) ? snap.data()!.timestamps : [], now = Date.now();
       return raw.filter((t: number) => now - t < 3600_000).length >= 5;
     }
   } catch { return false; }
@@ -45,14 +41,11 @@ export async function isTokenFailBlocked(ip: string): Promise<boolean> {
 
 export async function getAgentConsultationByToken(token: string): Promise<any> {
   if (!token) return null;
-  const hash = hashLeadToken(token);
-  const snap = await firestore.collection("consultationRequests").where("confirmationTokenHash", "==", hash).limit(1).get();
+  const snap = await firestore.collection("consultationRequests").where("confirmationTokenHash", "==", hashLeadToken(token)).limit(1).get();
   return snap.empty ? null : { id: snap.docs[0].id, ...snap.docs[0].data() };
 }
 
-const statusErr = (msg: string, code: string, statusCode: number) => {
-  const e: any = new Error(msg); e.code = code; e.statusCode = statusCode; return e;
-};
+const statusErr = (msg: string, code: string, statusCode: number) => Object.assign(new Error(msg), { code, statusCode });
 
 export async function confirmAgentConsultation(token: string, options?: any): Promise<{
   id: string; status: string; alreadyConfirmed: boolean; transitioned?: boolean;
@@ -60,62 +53,75 @@ export async function confirmAgentConsultation(token: string, options?: any): Pr
   const initial = await getAgentConsultationByToken(token);
   if (!initial) throw statusErr("유효하지 않은 확인 링크이거나 만료되었습니다.", "NOT_FOUND", 404);
   const docId = initial.id, docRef = firestore.collection("consultationRequests").doc(docId);
-  const tokenHash = hashLeadToken(token);
+  const markerRef = firestore.collection("agentConfirmEffects").doc(docId);
+  const tokenHash = hashLeadToken(token), callId = crypto.randomUUID();
   const { consentVersion, consentTextHash } = await getConsentLegalMeta();
 
-  const result = await firestore.runTransaction(async (tx) => {
-    const snap = await tx.get(docRef);
-    if (!snap?.exists) throw statusErr("유효하지 않은 확인 링크이거나 만료되었습니다.", "NOT_FOUND", 404);
-    const record = snap.data() || {};
-    if (record.source !== "agent") throw statusErr(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`, "INVALID_STATUS", 409);
-    if (record.status !== "agent_pending_confirmation") {
-      if (record.status === "confirmed" || record.status === "new") {
-        return { id: docId, status: "confirmed", alreadyConfirmed: true, transitioned: false, merged: false, effectsInput: null, expired: false };
+  let result: any;
+  try {
+    result = await firestore.runTransaction(async (tx) => {
+      const snap = await tx.get(docRef);
+      if (!snap?.exists) throw statusErr("유효하지 않은 확인 링크이거나 만료되었습니다.", "NOT_FOUND", 404);
+      const record = snap.data() || {};
+      if (record.source !== "agent") throw statusErr(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`, "INVALID_STATUS", 409);
+
+      const markerSnap = await tx.get(markerRef), markerData = markerSnap?.exists ? markerSnap.data() : null;
+      if (record.status !== "agent_pending_confirmation") {
+        if (markerData?.callId === callId) {
+          const isMerged = !!markerData.merged, rawName = record.name ? decryptLeadField(record.name, false) : undefined;
+          return { id: docId, status: "confirmed", alreadyConfirmed: false, transitioned: true, merged: isMerged, effectsInput: !isMerged ? { name: rawName, branchId: record.branchId ?? null } : null, expired: false };
+        }
+        if (record.status === "confirmed" || record.status === "new") {
+          return { id: docId, status: "confirmed", alreadyConfirmed: true, transitioned: false, merged: false, effectsInput: null, expired: false };
+        }
+        throw statusErr(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`, "INVALID_STATUS", 409);
       }
-      throw statusErr(`확인할 수 없는 상담 상태이거나 대상이 아닙니다: ${record.status}`, "INVALID_STATUS", 409);
-    }
 
-    const now = new Date();
-    const createdAt = record.createdAt?.toDate ? record.createdAt.toDate() : (record.createdAt ? new Date(record.createdAt) : now);
-    if (now.getTime() - createdAt.getTime() > 72 * 3600_000 || record.status === "expired") {
-      return { id: docId, status: "expired", alreadyConfirmed: false, transitioned: false, merged: false, effectsInput: null, expired: true };
-    }
-
-    const phoneHash = record.phoneHash || (record.phone ? computePhoneHash(normalizePhoneKr(decryptLeadField(record.phone, false)) || "") : null);
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
-    let matchedHumanId: string | null = null;
-    if (phoneHash) {
-      const dupSnap = await tx.get(firestore.collection("consultationRequests").where("phoneHash", "==", phoneHash).limit(20));
-      for (const d of dupSnap?.docs || []) {
-        if (d.id === docId) continue;
-        const dData = d.data();
-        if (dData?.source === "agent") continue;
-        const cTime = dData?.createdAt?.toDate ? dData.createdAt.toDate() : (dData?.createdAt ? new Date(dData.createdAt) : null);
-        if (cTime && cTime >= thirtyDaysAgo) { matchedHumanId = d.id; break; }
+      const now = new Date();
+      const createdAt = record.createdAt?.toDate ? record.createdAt.toDate() : (record.createdAt ? new Date(record.createdAt) : now);
+      if (now.getTime() - createdAt.getTime() > 72 * 3600_000 || record.status === "expired") {
+        return { id: docId, status: "expired", alreadyConfirmed: false, transitioned: false, merged: false, effectsInput: null, expired: true };
       }
-    }
 
-    const markerRef = firestore.collection("agentConfirmEffects").doc(docId), markerSnap = await tx.get(markerRef);
-    let markerCreated = false;
-    if (!markerSnap?.exists) {
-      try { tx.create(markerRef, { tokenHash, createdAt: Timestamp.fromDate(now) }); markerCreated = true; }
-      catch (e: any) { if (e?.code === 6 || /already exists/i.test(e?.message)) markerCreated = false; else throw e; }
-    }
+      const phoneHash = record.phoneHash || (record.phone ? computePhoneHash(normalizePhoneKr(decryptLeadField(record.phone, false)) || "") : null);
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
+      let matchedHumanId: string | null = null;
+      if (phoneHash) {
+        const dupSnap = await tx.get(firestore.collection("consultationRequests").where("phoneHash", "==", phoneHash).limit(20));
+        for (const d of dupSnap?.docs || []) {
+          if (d.id === docId || d.data()?.source === "agent") continue;
+          const cTime = d.data()?.createdAt?.toDate ? d.data().createdAt.toDate() : (d.data()?.createdAt ? new Date(d.data().createdAt) : null);
+          if (cTime && cTime >= thirtyDaysAgo) { matchedHumanId = d.id; break; }
+        }
+      }
 
-    const patch: Record<string, any> = {
-      status: "new", leadStage: "new", consent: true, consentState: "customer_confirmed", consentAgreedAt: now, consentAt: now,
-      consentVersion, consentTextHash, consentConfirmedAt: Timestamp.fromDate(now), confirmationToken: null,
-      confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(), updatedAt: Timestamp.fromDate(now),
-      ...(matchedHumanId ? { duplicateOf: matchedHumanId } : {}),
-    };
-    tx.update(docRef, patch);
+      const isMerged = !!matchedHumanId;
+      let markerCreated = false;
+      if (!markerSnap?.exists) {
+        try { tx.create(markerRef, { callId, tokenHash, merged: isMerged, createdAt: Timestamp.fromDate(now) }); markerCreated = true; }
+        catch (e: any) { if (e?.code === 6 || /already exists/i.test(e?.message)) markerCreated = false; else throw e; }
+      }
 
-    const isMerged = !!matchedHumanId, shouldRunEffects = !isMerged && markerCreated;
-    const rawName = record.name ? decryptLeadField(record.name, false) : undefined;
-    const effectsInput = shouldRunEffects ? { name: rawName, branchId: record.branchId ?? null } : null;
+      tx.update(docRef, {
+        status: "new", leadStage: "new", consent: true, consentState: "customer_confirmed", consentAgreedAt: now, consentAt: now,
+        consentVersion, consentTextHash, consentConfirmedAt: Timestamp.fromDate(now), confirmationToken: null,
+        confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(), updatedAt: Timestamp.fromDate(now),
+        ...(matchedHumanId ? { duplicateOf: matchedHumanId } : {}),
+      });
 
-    return { id: docId, status: "confirmed", alreadyConfirmed: false, transitioned: true, merged: isMerged, effectsInput, expired: false };
-  });
+      const rawName = record.name ? decryptLeadField(record.name, false) : undefined;
+      const effectsInput = (!isMerged && markerCreated) ? { name: rawName, branchId: record.branchId ?? null } : null;
+      return { id: docId, status: "confirmed", alreadyConfirmed: false, transitioned: true, merged: isMerged, effectsInput, expired: false };
+    });
+  } catch (err: any) {
+    if (err?.code === "NOT_FOUND" || err?.code === "INVALID_STATUS" || err?.statusCode === 404 || err?.statusCode === 409 || err?.statusCode === 410) throw err;
+    const markerSnap = await markerRef.get().catch(() => null), markerData = markerSnap?.exists ? markerSnap.data() : null;
+    if (markerData?.callId === callId) {
+      const docSnap = await docRef.get().catch(() => null), record = docSnap?.exists ? (docSnap.data() || {}) : {};
+      const isMerged = !!markerData.merged, rawName = record.name ? decryptLeadField(record.name, false) : undefined;
+      result = { id: docId, status: "confirmed", alreadyConfirmed: false, transitioned: true, merged: isMerged, effectsInput: !isMerged ? { name: rawName, branchId: record.branchId ?? null } : null, expired: false };
+    } else throw err;
+  }
 
   if (result.expired) {
     const expNow = new Date();
@@ -131,12 +137,10 @@ export async function confirmAgentConsultation(token: string, options?: any): Pr
     throw statusErr("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.", "EXPIRED", 410);
   }
 
-  if (result.transitioned) {
-    await recordAgentIntakeConfirmed({ consultationId: docId }).catch((e) => handleFailure("agentIntake.recordConfirmed", docId, e));
-  }
+  if (result.transitioned) await recordAgentIntakeConfirmed({ consultationId: docId }).catch((e) => handleFailure("agentIntake.recordConfirmed", docId, e));
   if (result.effectsInput) {
-    const markerSnap = await firestore.collection("agentConfirmEffects").doc(docId).get();
-    if (markerSnap?.exists && markerSnap.data()?.tokenHash === tokenHash) {
+    const markerSnap = await markerRef.get();
+    if (markerSnap?.exists && markerSnap.data()?.callId === callId) {
       try { await runPostCreateEffects(docId, result.effectsInput); } catch (e) { await handleFailure("agentIntake.postCreateEffects", docId, e); }
     }
   }
@@ -144,7 +148,7 @@ export async function confirmAgentConsultation(token: string, options?: any): Pr
 }
 
 export async function expireUnconfirmedAgentIntakes(): Promise<{ expiredCount: number }> {
-  const now = new Date();
+  const now = new Date(), cutoff = new Date(now.getTime() - 72 * 3600_000);
   let totalExpired = 0;
   for (let i = 0; i < 10; i++) {
     const snap = await firestore.collection("consultationRequests").where("agentConfirmExpiresAt", "<=", now).limit(100).get();
@@ -152,23 +156,19 @@ export async function expireUnconfirmedAgentIntakes(): Promise<{ expiredCount: n
     const batch = firestore.batch();
     let batchCount = 0;
     for (const doc of snap.docs) {
-      const data = doc.data();
-      if (data.status === "agent_pending_confirmation") {
+      if (doc.data().status === "agent_pending_confirmation") {
         batch.update(doc.ref, {
           status: "expired", leadStage: "expired", phone: "010-****-****", expiredAt: Timestamp.fromDate(now),
           expiredReason: "72시간 고객 미확인에 따른 자동 파기 및 비식별화", confirmationToken: null, confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(),
         });
-        totalExpired++; batchCount++;
-      } else {
-        batch.update(doc.ref, { agentConfirmExpiresAt: FieldValue.delete() });
-        batchCount++;
-      }
+        totalExpired++;
+      } else { batch.update(doc.ref, { agentConfirmExpiresAt: FieldValue.delete() }); }
+      batchCount++;
     }
     if (batchCount > 0) await batch.commit();
     if (snap.docs.length < 100) break;
   }
 
-  const cutoff = new Date(now.getTime() - 72 * 60 * 60 * 1000);
   let lastLegacyDoc: any = null;
   for (let i = 0; i < 10; i++) {
     let q: any = firestore.collection("consultationRequests").where("status", "==", "agent_pending_confirmation");
