@@ -157,17 +157,16 @@ export async function importPriceTablesCsv(
     list.push(r);
     byProduct.set(r.productId, list);
   }
-
   let wrote = 0;
   try {
     for (const [prodId, pRows] of Array.from(byProduct.entries())) {
       const existing = productMap.get(prodId);
       const oldPt: PriceTable = existing?.priceTable || { version: 1, cells: {} };
       const newCells = { ...oldPt.cells };
-
       for (const r of pRows) {
-        newCells[`${r.channel}:${r.term}:${r.careType}`] = {
-          monthlyFee: r.monthlyFee,
+        const key = `${r.channel}:${r.term}:${r.careType}`;
+        newCells[key] = {
+          ...newCells[key], monthlyFee: r.monthlyFee,
           ...(r.firstPurchase !== undefined ? { firstPurchase: r.firstPurchase } : {}),
           ...(r.bundle !== undefined ? { bundle: r.bundle } : {}),
         } as any;
