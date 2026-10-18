@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
 import { useMessageKey } from "../portal/useMessageKey";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 
 interface LeadMessagesPanelProps {
   consultationId: string;
@@ -30,7 +31,10 @@ export function LeadMessagesPanel({
   const utils = trpc.useUtils();
   const listQuery = trpc.portalMessages.listByConsultationId.useQuery(
     { consultationId },
-    { refetchInterval: 60000, refetchIntervalInBackground: false }
+    {
+      refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.PORTAL_MESSAGES),
+      refetchIntervalInBackground: false,
+    }
   );
 
   const markReadMut = trpc.portalMessages.markReadByConsultationId.useMutation();
@@ -46,7 +50,10 @@ export function LeadMessagesPanel({
 
   const reissueQuery = trpc.consultationPortal.getReissueStatus.useQuery(
     { consultationId },
-    { refetchInterval: 60000, refetchIntervalInBackground: false }
+    {
+      refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.PORTAL_REISSUE),
+      refetchIntervalInBackground: false,
+    }
   );
   const confirmReissueMut = trpc.consultationPortal.confirmReissue.useMutation({
     onSuccess: (res) => {

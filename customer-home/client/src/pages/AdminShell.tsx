@@ -12,6 +12,8 @@ import { NotificationBell } from "@/components/admin/NotificationBell";
 import { OnboardingChecklist } from "@/components/admin/OnboardingChecklist";
 import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { AdminHelpButton } from "@/components/admin/AdminHelpButton";
+import { AdminIdleBanner } from "@/components/admin/AdminIdleBanner";
+import { useAdminIdle } from "@/lib/adminIdle";
 import { adminPath } from "@/lib/adminPath";
 import { resolveAdminTheme, nextAdminTheme, AdminTheme } from "./adminTheme.logic";
 import "./adminTokens.css";
@@ -35,6 +37,12 @@ export default function AdminShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const meQuery = trpc.admin.me.useQuery();
+  const utils = trpc.useUtils();
+  const { isIdle, resetIdle } = useAdminIdle({
+    onWake: () => {
+      utils.invalidate();
+    },
+  });
 
   const userRole = meQuery.data?.role ?? "agent";
   const roleLabel =
@@ -128,6 +136,7 @@ export default function AdminShell({
         </header>
 
         <main className="admin-shell-content">
+          {isIdle && <AdminIdleBanner onResume={resetIdle} />}
           {meQuery.data && !(meQuery.data as any).onboardingDone && userRole === "agent" && (
             <OnboardingChecklist />
           )}

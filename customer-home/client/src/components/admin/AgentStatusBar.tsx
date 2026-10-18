@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 import "./AgentStatusBar.css";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -12,7 +13,11 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function AgentStatusBar() {
   const utils = trpc.useUtils();
-  const todayQuery = trpc.attendance.todayStatus.useQuery(undefined, { retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
+  const todayQuery = trpc.attendance.todayStatus.useQuery(undefined, {
+    retry: false,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.AGENT_STATUS),
+    refetchIntervalInBackground: false,
+  });
   const [currentStatus, setCurrentStatus] = useState<string>("off_duty");
 
   useEffect(() => {

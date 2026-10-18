@@ -4,15 +4,16 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
 import { OPS_MONITOR_TEXT } from "@/lib/opsMonitorText";
 import { Database, AlertOctagon, Server, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 
 export const SystemStatusWidget: React.FC = () => {
   const { t } = useI18n();
   const statusQuery = trpc.leadSearch.systemStatus.useQuery(undefined, {
-    refetchInterval: 30000,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.SYSTEM_STATUS),
     refetchIntervalInBackground: false,
   });
   const healthQuery = trpc.systemConfigs.health.useQuery(undefined, {
-    refetchInterval: 30000,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.SYSTEM_STATUS),
     refetchIntervalInBackground: false,
   });
 

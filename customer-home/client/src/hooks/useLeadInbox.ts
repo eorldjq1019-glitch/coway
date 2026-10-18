@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 
 export interface UseLeadInboxOptions {
   source?: string;
@@ -10,14 +11,14 @@ export interface UseLeadInboxOptions {
 }
 
 export function useLeadInbox(options: UseLeadInboxOptions = {}) {
-  const { source, scope = "all", refetchInterval = 60000, onNewLeads } = options;
+  const { source, scope = "all", refetchInterval = ADMIN_POLL_INTERVALS.LEAD_INBOX_LIST, onNewLeads } = options;
 
   const utils = trpc.useUtils();
 
   const query = trpc.leadInbox.list.useQuery(
     { source, scope },
     {
-      refetchInterval,
+      refetchInterval: usePollInterval(refetchInterval, { essential: true }),
       refetchIntervalInBackground: false,
       staleTime: 5000,
     }

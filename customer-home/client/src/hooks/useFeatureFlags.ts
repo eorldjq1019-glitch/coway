@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { isEmergencyExempt } from "@shared/featureFlagWiring";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 
 interface FlagItem {
   key: string;
@@ -10,7 +11,7 @@ interface FlagItem {
 
 export function useFeatureFlags() {
   const query = trpc.featureFlags.publicFlags.useQuery(undefined, {
-    refetchInterval: 300000,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.FEATURE_FLAGS),
     refetchIntervalInBackground: false,
     staleTime: 60000,
   });

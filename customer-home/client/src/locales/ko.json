@@ -1714,5 +1714,7 @@
   "admin.developer.seo": "검색·SEO",
   "admin.developer.safety": "운영 규칙·안전",
   "admin.developer.features": "기능 스위치",
-  "admin.developer.monitoring": "관제·로그"
+  "admin.developer.monitoring": "관제·로그",
+  "admin.idleBanner": "오래 조작이 없어 자동 새로고침을 일부 멈췄습니다 — 아무 데나 누르면 다시 시작",
+  "admin.idleBanner.resume": "다시 시작"
 }

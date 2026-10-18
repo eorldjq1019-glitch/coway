@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useContext, useMemo } from "react";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { normalizeRole } from "@shared/roles";
-import { isNavVisible } from "@shared/adminNavFlags";
-import { useFeatureFlags } from "@/hooks/useFeatureFlags";
+import { isNavVisible, NAV_FLAG_MAP } from "@shared/adminNavFlags";
+import { FlagContext } from "@/contexts/FlagContext";
 import { ADMIN_BASE } from "@/lib/adminPath";
 import {
   ROLE_RANK,
@@ -25,7 +25,14 @@ interface AdminNavAccordionProps {
 
 export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNavAccordionProps) {
   const [search, setSearch] = useState("");
-  const { flagRecord } = useFeatureFlags();
+  const isFlagEnabled = useContext(FlagContext);
+  const flagRecord = useMemo(() => {
+    const rec: Record<string, boolean> = {};
+    for (const key of Object.values(NAV_FLAG_MAP)) {
+      rec[key] = isFlagEnabled(key);
+    }
+    return rec;
+  }, [isFlagEnabled]);
   const normalized = normalizeRole(userRole);
   const userRank = ROLE_RANK[normalized] ?? 0;
 

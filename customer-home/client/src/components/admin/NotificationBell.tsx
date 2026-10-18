@@ -5,6 +5,7 @@ import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
 import { toast } from "sonner";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { fmtKst, fmtRelativeKst } from "@/lib/adminDate";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 
 export function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
@@ -13,7 +14,8 @@ export function NotificationBell() {
 
   const utils = trpc.useContext();
   const notificationsQuery = trpc.leadInbox.notifications.useQuery(undefined, {
-    refetchInterval: 60000, refetchIntervalInBackground: false,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.NOTIFICATION_BELL, { essential: true }),
+    refetchIntervalInBackground: false,
   });
 
   const readMutation = trpc.leadInbox.readNotification.useMutation({

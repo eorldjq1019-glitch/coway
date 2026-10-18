@@ -18,19 +18,37 @@ import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { adminPath } from "@/lib/adminPath";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 import "./AdminDashboard.css";
 
 function DashboardContent() {
   const { t } = useI18n();
-  const [autoPolling, setAutoPolling] = useState(true);
+  const [autoPolling, setAutoPolling] = useState(() => {
+    if (typeof window === "undefined") return true;
+    try {
+      const saved = window.localStorage.getItem("adminDashboardAutoPolling");
+      return saved !== null ? saved === "true" : true;
+    } catch {
+      return true;
+    }
+  });
   const [manualModalOpen, setManualModalOpen] = useState(false);
   const [activeNewLead, setActiveNewLead] = useState<any | null>(null);
 
   const metricsQuery = trpc.adminOpsMetrics.getLiveMetrics.useQuery(undefined, {
-    refetchInterval: autoPolling ? 30000 : false, refetchIntervalInBackground: false,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_METRICS, { enabled: autoPolling, userEnabled: autoPolling }),
+    refetchIntervalInBackground: false,
   });
-  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, { retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
-  const usersQuery = trpc.admin.listAssignees.useQuery(undefined, { retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
+  const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, {
+    retry: false,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_REQUESTS, { essential: true }),
+    refetchIntervalInBackground: false,
+  });
+  const usersQuery = trpc.admin.listAssignees.useQuery(undefined, {
+    retry: false,
+    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_USERS),
+    refetchIntervalInBackground: false,
+  });
   const meQuery = trpc.admin.me.useQuery();
 
   const metrics = metricsQuery.data;
@@ -93,8 +111,15 @@ function DashboardContent() {
               + 신규 고객 등록
             </Button>
             <div className="flex items-center gap-2 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-main)]">
-              <span className="text-[11px] text-[var(--admin-text-muted)]">30초 자동 폴링</span>
-              <button onClick={() => setAutoPolling(!autoPolling)} className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${autoPolling ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" : "bg-[var(--admin-bg)] text-[var(--admin-text-muted)]"}`}>
+              <span className="text-[11px] text-[var(--admin-text-muted)]">2분 자동 폴링</span>
+              <button
+                onClick={() => setAutoPolling((prev) => {
+                  const next = !prev;
+                  try { window.localStorage.setItem("adminDashboardAutoPolling", String(next)); } catch {}
+                  return next;
+                })}
+                className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${autoPolling ? "bg-[var(--admin-accent-glow)] text-[var(--admin-accent-text)]" : "bg-[var(--admin-bg)] text-[var(--admin-text-muted)]"}`}
+              >
                 {autoPolling ? "ON" : "OFF"}
               </button>
             </div>

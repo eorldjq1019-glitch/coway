@@ -1,6 +1,7 @@
 import { trpc } from "@/lib/trpc";
 import { Users, PhoneCall, Award, Clock } from "lucide-react";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 import "./AdminAgentRadarBoard.css";
 
 interface Props {
@@ -20,7 +21,12 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
 
   const agentsQuery = trpc.attendance.listAgentsWithStatus.useQuery(
     branchId ? { branchId } : undefined,
-    { enabled: meQuery.isSuccess, retry: false, refetchInterval: 60000, refetchIntervalInBackground: false }
+    {
+      enabled: meQuery.isSuccess,
+      retry: false,
+      refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.RADAR_BOARD),
+      refetchIntervalInBackground: false,
+    }
   );
 
   // 응답이 배열이 아닐 때(에러 페이로드·빈 객체) 대시보드가 죽지 않도록 방어한다.

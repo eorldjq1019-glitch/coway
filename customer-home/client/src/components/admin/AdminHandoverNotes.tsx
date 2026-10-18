@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 import "./AdminHandoverNotes.css";
 
 interface Props {
@@ -27,7 +28,12 @@ export function AdminHandoverNotes({ branchId: branchIdProp }: Props) {
   const utils = trpc.useUtils();
   const notesQuery = trpc.adminOps.operationNotes.useQuery(
     { entityType: "branch", entityId: branchId ?? "" },
-    { retry: false, refetchInterval: 60000, refetchIntervalInBackground: false, enabled: Boolean(branchId) }
+    {
+      retry: false,
+      refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.HANDOVER_NOTES),
+      refetchIntervalInBackground: false,
+      enabled: Boolean(branchId),
+    }
   );
 
   const addNote = trpc.adminOps.addOperationNote.useMutation({

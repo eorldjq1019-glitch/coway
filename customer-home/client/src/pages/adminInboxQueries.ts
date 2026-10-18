@@ -1,5 +1,6 @@
 import { trpc } from "@/lib/trpc";
 import { sortByDateDesc } from "@/lib/listSort";
+import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 
 export type AdminInboxTabType = "all" | "agent_pending_confirmation" | "unassigned" | "in_progress";
 
@@ -33,7 +34,10 @@ export function useAdminInboxQueries({
       : { scope, status: statusTab, ...filterParams };
 
   const queryOpts = {
-    refetchInterval: realtimeMode ? 15000 : 60000,
+    refetchInterval: usePollInterval(
+      realtimeMode ? ADMIN_POLL_INTERVALS.LEAD_INBOX_LIVE : ADMIN_POLL_INTERVALS.LEAD_INBOX_LIST,
+      { essential: true, userEnabled: realtimeMode }
+    ),
     refetchIntervalInBackground: false,
   };
 

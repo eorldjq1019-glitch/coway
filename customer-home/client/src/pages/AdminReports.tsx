@@ -18,6 +18,7 @@ function ReportsContent() {
   const { t } = useI18n();
   const me = trpc.admin.me.useQuery();
   const [range, setRange] = useState<"7d" | "30d" | "all">("30d");
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<Date>(() => new Date());
 
   const { fromDate, visitWin } = useMemo(() => {
     const days = range === "7d" ? 7 : range === "30d" ? 30 : 365;
@@ -29,11 +30,10 @@ function ReportsContent() {
 
   const reportsQuery = trpc.leadReports.getReports.useQuery(
     fromDate ? { from: fromDate } : undefined,
-    { refetchInterval: 30000, refetchIntervalInBackground: false }
+    { refetchIntervalInBackground: false }
   );
 
   const trendQuery = trpc.leadReports.getWeeklyTrend.useQuery(undefined, {
-    refetchInterval: 30000,
     refetchIntervalInBackground: false,
   });
 
@@ -73,14 +73,10 @@ function ReportsContent() {
               ))}
             </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                reportsQuery.refetch();
-                trendQuery.refetch();
-              }}
-            >
+            <span className="text-[11px] text-[var(--admin-text-muted)]">
+              {lastRefreshedAt.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
+            </span>
+            <Button variant="outline" size="sm" onClick={() => { setLastRefreshedAt(new Date()); reportsQuery.refetch(); trendQuery.refetch(); }}>
               <RefreshCw size={14} className={`mr-1 ${reportsQuery.isFetching ? "animate-spin" : ""}`} />
               {t("reports.refresh")}
             </Button>
