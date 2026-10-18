@@ -5,7 +5,7 @@ import { ENV } from "../_core/env.js";
 import { hashLeadToken } from "../../shared/tokenHash.js";
 import { decryptLeadField, computePhoneHash } from "./leadCrypto.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
-import { runPostCreateEffects, getConsentLegalMeta, handleFailure } from "./consultationPostCreate.js";
+import { runPostCreateEffects, getConsentLegalMeta, getTermsLegalMeta, handleFailure } from "./consultationPostCreate.js";
 
 export function hashIp(ip: string): string {
   const secret = (ENV.ipHashSecret || ENV.cookieSecret || "coway_default_ip_hash_salt_secret_32b").trim();
@@ -22,9 +22,11 @@ export async function recordAgentIntakeReceived(params: {
   })).id;
 }
 
-export async function recordAgentIntakeConfirmed(params: { consultationId: string; confirmedAt?: Date }): Promise<string> {
+export async function recordAgentIntakeConfirmed(params: {
+  consultationId: string; confirmedAt?: Date; privacyAgreed?: boolean; termsAgreed?: boolean; consentVersion?: string | null; termsVersion?: string | null;
+}): Promise<string> {
   const now = params.confirmedAt || new Date();
-  return (await firestore.collection("auditLogs").add({ action: "agent_intake_confirmed", consultationId: params.consultationId, confirmedAt: Timestamp.fromDate(now), timestamp: now.toISOString() })).id;
+  return (await firestore.collection("auditLogs").add({ action: "agent_intake_confirmed", consultationId: params.consultationId, confirmedAt: Timestamp.fromDate(now), timestamp: now.toISOString(), privacyAgreed: params.privacyAgreed ?? true, termsAgreed: params.termsAgreed ?? true, consentVersion: params.consentVersion ?? null, termsVersion: params.termsVersion ?? null })).id;
 }
 
 export async function isTokenFailBlocked(ip: string): Promise<boolean> {
@@ -56,6 +58,7 @@ export async function confirmAgentConsultation(token: string, options?: any): Pr
   const markerRef = firestore.collection("agentConfirmEffects").doc(docId);
   const tokenHash = hashLeadToken(token), callId = crypto.randomUUID();
   const { consentVersion, consentTextHash } = await getConsentLegalMeta();
+  const { termsVersion, termsTextHash } = options?.termsMeta || await getTermsLegalMeta();
 
   let result: any;
   try {
@@ -104,8 +107,9 @@ export async function confirmAgentConsultation(token: string, options?: any): Pr
 
       tx.update(docRef, {
         status: "new", leadStage: "new", consent: true, consentState: "customer_confirmed", consentAgreedAt: now, consentAt: now,
-        consentVersion, consentTextHash, consentConfirmedAt: Timestamp.fromDate(now), confirmationToken: null,
-        confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(), updatedAt: Timestamp.fromDate(now),
+        consentVersion, consentTextHash, consentConfirmedAt: Timestamp.fromDate(now),
+        termsVersion, termsTextHash, termsAgreedAt: now,
+        confirmationToken: null, confirmationTokenHash: null, agentConfirmExpiresAt: FieldValue.delete(), updatedAt: Timestamp.fromDate(now),
         ...(matchedHumanId ? { duplicateOf: matchedHumanId } : {}),
       });
 
@@ -137,7 +141,7 @@ export async function confirmAgentConsultation(token: string, options?: any): Pr
     throw statusErr("72시간이 경과하여 만료된 신청 건입니다. 다시 신청해 주세요.", "EXPIRED", 410);
   }
 
-  if (result.transitioned) await recordAgentIntakeConfirmed({ consultationId: docId }).catch((e) => handleFailure("agentIntake.recordConfirmed", docId, e));
+  if (result.transitioned) await recordAgentIntakeConfirmed({ consultationId: docId, consentVersion, termsVersion }).catch((e) => handleFailure("agentIntake.recordConfirmed", docId, e));
   if (result.effectsInput) {
     try { await runPostCreateEffects(docId, result.effectsInput); } catch (e) { await handleFailure("agentIntake.postCreateEffects", docId, e); }
   }

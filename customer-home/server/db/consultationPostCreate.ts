@@ -27,6 +27,19 @@ export async function getConsentLegalMeta(): Promise<{ consentVersion: string | 
   return { consentVersion, consentTextHash };
 }
 
+export async function getTermsLegalMeta(): Promise<{ termsVersion: string | null; termsTextHash: string | null }> {
+  let termsVersion: string | null = null;
+  let termsTextHash: string | null = null;
+  try {
+    const doc = await getEffectiveLegalDoc("terms_of_service");
+    if (doc?.version != null) termsVersion = String(doc.version);
+    if (doc?.contentMd) termsTextHash = createHash("sha256").update(doc.contentMd).digest("hex");
+  } catch (e) {
+    console.warn("[consultations.getTermsLegalMeta] Failed to read legal_docs/terms_of_service:", e);
+  }
+  return { termsVersion, termsTextHash };
+}
+
 export async function runPostCreateEffects(
   id: string,
   input: { name?: string; branchId?: string | null; [key: string]: any }

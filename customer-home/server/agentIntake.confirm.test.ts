@@ -157,11 +157,11 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       source: "agent",
       phone: "010-9876-5432",
     };
-    const attack = mockReqRes({ token: "lead-uuid-101" }, {}, "1.1.1.1");
+    const attack = mockReqRes({ token: "lead-uuid-101", privacyAgreed: true, termsAgreed: true }, {}, "1.1.1.1");
     await handleAgentConfirmPost(attack.req, attack.res);
     expect(attack.getStatus()).toBe(404);
 
-    const normal = mockReqRes({ token: "secret_tok_101" }, {}, "1.1.1.2");
+    const normal = mockReqRes({ token: "secret_tok_101", privacyAgreed: true, termsAgreed: true }, {}, "1.1.1.2");
     await handleAgentConfirmPost(normal.req, normal.res);
     expect(normal.getStatus()).toBe(200);
     expect(normal.getJson().status).toBe("confirmed");
@@ -175,7 +175,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       status: "new",
       source: "web",
     };
-    const call = mockReqRes({ token: "web_tok_01" });
+    const call = mockReqRes({ token: "web_tok_01", privacyAgreed: true, termsAgreed: true });
     await handleAgentConfirmPost(call.req, call.res);
     expect(call.getStatus()).toBe(409);
   });
@@ -189,7 +189,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       source: "agent",
       createdAt: new Date(Date.now() - 73 * 3600_000),
     };
-    const call = mockReqRes({ token: "stale_tok_01" });
+    const call = mockReqRes({ token: "stale_tok_01", privacyAgreed: true, termsAgreed: true });
     await handleAgentConfirmPost(call.req, call.res);
     expect(call.getStatus()).toBe(410);
     expect(mockDocs["lead-stale-01"].status).toBe("expired");
@@ -203,11 +203,11 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       status: "agent_pending_confirmation",
       source: "agent",
     };
-    const first = mockReqRes({ token: "once_tok_01" }, {}, "10.0.0.1");
+    const first = mockReqRes({ token: "once_tok_01", privacyAgreed: true, termsAgreed: true }, {}, "10.0.0.1");
     await handleAgentConfirmPost(first.req, first.res);
     expect(first.getStatus()).toBe(200);
 
-    const second = mockReqRes({ token: "once_tok_01" }, {}, "10.0.0.2");
+    const second = mockReqRes({ token: "once_tok_01", privacyAgreed: true, termsAgreed: true }, {}, "10.0.0.2");
     await handleAgentConfirmPost(second.req, second.res);
     expect(second.getStatus()).toBe(404);
   });
@@ -248,7 +248,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       // 실패 한도 카운터는 mock으로 0 유지 (토큰 실패 누적 방지)
       delete mockRateGuard[`limit_${failKeyHash}`];
 
-      const call = mockReqRes({ token: "rate_tok_01" }, {}, fixedIp);
+      const call = mockReqRes({ token: "rate_tok_01", privacyAgreed: true, termsAgreed: true }, {}, fixedIp);
       await handleAgentConfirmPost(call.req, call.res);
       lastStatus = call.getStatus();
       lastJson = call.getJson();
@@ -273,7 +273,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       source: "agent",
     };
     const otherIp = "192.168.10.100";
-    const otherCall = mockReqRes({ token: "rate_tok_01" }, {}, otherIp);
+    const otherCall = mockReqRes({ token: "rate_tok_01", privacyAgreed: true, termsAgreed: true }, {}, otherIp);
     await handleAgentConfirmPost(otherCall.req, otherCall.res);
     expect(otherCall.getStatus()).toBe(200);
 
@@ -295,7 +295,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       phone: "010-9999-8888",
     };
     (firestore as any).runTransaction.mockRejectedValueOnce(new Error("boom"));
-    const call = mockReqRes({ token: "failclosed_tok" });
+    const call = mockReqRes({ token: "failclosed_tok", privacyAgreed: true, termsAgreed: true });
     await expect(handleAgentConfirmPost(call.req, call.res)).rejects.toThrow();
     expect(mockDocs["lead-failclosed"].confirmationToken).toBe(sealedTok);
     expect(mockDocs["lead-failclosed"].status).toBe("agent_pending_confirmation");
@@ -311,7 +311,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       phone: "010-1234-5678",
       createdAt: new Date(Date.now() - 73 * 3600_000),
     };
-    const call = mockReqRes({ token: "web_stale_tok" });
+    const call = mockReqRes({ token: "web_stale_tok", privacyAgreed: true, termsAgreed: true });
     await handleAgentConfirmPost(call.req, call.res);
     expect(call.getStatus()).toBe(409);
     // 문서의 phone·status 불변(unchanged) 단언
@@ -353,5 +353,77 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
     expect(mockDocs["lead-catch-01"].status).toBe("new");
     expect(mockConfirmEffects["lead-catch-01"]).toBeDefined();
     expect(mockConfirmEffects["lead-catch-01"].callId).toBeDefined();
+  });
+
+  it("(l) 동의 없이 POST 시 400 CONSENT_REQUIRED, 문서 변경 0, IP fail 카운트 0", async () => {
+    mockDocs["lead-consent-01"] = {
+      id: "lead-consent-01",
+      confirmationToken: sealLeadToken("consent_tok_01"),
+      confirmationTokenHash: hashLeadToken("consent_tok_01"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+      phone: "010-5555-6666",
+    };
+    const ip = "192.168.1.50";
+    const failKeyHash = crypto.createHash("sha256").update(`agentconfirm:fail:ip:${ip}`).digest("hex").slice(0, 32);
+
+    const call = mockReqRes({ token: "consent_tok_01" }, {}, ip);
+    await handleAgentConfirmPost(call.req, call.res);
+
+    expect(call.getStatus()).toBe(400);
+    expect(call.getJson().error).toBe("CONSENT_REQUIRED");
+    // 문서 상태 변경 0회
+    expect(mockDocs["lead-consent-01"].status).toBe("agent_pending_confirmation");
+    // IP fail 카운트 0 (미생성)
+    expect(mockRateGuard[`limit_${failKeyHash}`]).toBeUndefined();
+  });
+
+  it("(m) 동의 플래그 중 하나만 true일 경우 400 CONSENT_REQUIRED", async () => {
+    mockDocs["lead-consent-02"] = {
+      id: "lead-consent-02",
+      confirmationToken: sealLeadToken("consent_tok_02"),
+      confirmationTokenHash: hashLeadToken("consent_tok_02"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+    };
+
+    const callPrivacyOnly = mockReqRes({ token: "consent_tok_02", privacyAgreed: true });
+    await handleAgentConfirmPost(callPrivacyOnly.req, callPrivacyOnly.res);
+    expect(callPrivacyOnly.getStatus()).toBe(400);
+    expect(callPrivacyOnly.getJson().error).toBe("CONSENT_REQUIRED");
+
+    const callTermsOnly = mockReqRes({ token: "consent_tok_02", termsAgreed: true });
+    await handleAgentConfirmPost(callTermsOnly.req, callTermsOnly.res);
+    expect(callTermsOnly.getStatus()).toBe(400);
+    expect(callTermsOnly.getJson().error).toBe("CONSENT_REQUIRED");
+  });
+
+  it("(n) 둘 다 true일 경우 확정 처리 및 terms 3필드 (termsVersion, termsTextHash, termsAgreedAt) 저장", async () => {
+    mockDocs["lead-consent-03"] = {
+      id: "lead-consent-03",
+      confirmationToken: sealLeadToken("consent_tok_03"),
+      confirmationTokenHash: hashLeadToken("consent_tok_03"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+      phone: "010-7777-8888",
+    };
+
+    const call = mockReqRes({ token: "consent_tok_03", privacyAgreed: true, termsAgreed: true });
+    await handleAgentConfirmPost(call.req, call.res);
+
+    expect(call.getStatus()).toBe(200);
+    const updated = mockDocs["lead-consent-03"];
+    expect(updated.status).toBe("new");
+    expect(updated.consentState).toBe("customer_confirmed");
+    expect(updated.termsVersion).toBeDefined();
+    expect(updated.termsTextHash).toBeDefined();
+    expect(updated.termsAgreedAt).toBeDefined();
+
+    const auditLog = mockAuditLogs.find((l) => l.action === "agent_intake_confirmed" && l.consultationId === "lead-consent-03");
+    expect(auditLog).toBeDefined();
+    expect(auditLog.privacyAgreed).toBe(true);
+    expect(auditLog.termsAgreed).toBe(true);
+    expect(auditLog.consentVersion).toBeDefined();
+    expect(auditLog.termsVersion).toBeDefined();
   });
 });
