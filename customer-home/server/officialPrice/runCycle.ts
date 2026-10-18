@@ -4,7 +4,7 @@ import { ENV } from "../_core/env.js";
 import { firestore as defaultFirestore } from "../_core/firestore.js";
 import { fetchOfficialPackage } from "./fetchOfficial.js";
 import { parseOfficial } from "./parseOfficial.js";
-import { diffPrices, OfficialDiffItem } from "./diffPrices.js";
+import { diffPrices, type OfficialDiffItem } from "./diffPrices.js";
 import prdnoMapJson from "../../shared/officialPrdnoMap.json" with { type: "json" };
 
 let globalRedis: Redis | null = null;
@@ -23,6 +23,7 @@ export interface RunCycleDependencies {
   sleepFn?: (ms: number) => Promise<void>;
   firestore?: any;
   map?: Record<string, { prdno: number; models: string[] }>;
+  budgetMs?: number;
 }
 
 export async function runOfficialPriceCycle(deps?: RunCycleDependencies): Promise<any> {
@@ -40,75 +41,87 @@ export async function runOfficialPriceCycle(deps?: RunCycleDependencies): Promis
   const db = deps?.firestore ?? defaultFirestore;
   const map = deps?.map ?? prdnoMapJson;
 
+  const cycleStartTime = nowFn();
+  const totalTimeout = deps?.budgetMs ?? 30000;
+  const withBudget = <T>(op: () => Promise<T>): Promise<T> => {
+    const elapsed = nowFn() - cycleStartTime;
+    const timeoutMs = Math.max(1000, totalTimeout - elapsed - 1000);
+    let timer: any;
+    const timeoutPromise = new Promise<{ __timedOut: true }>((resolve) => {
+      timer = setTimeout(() => resolve({ __timedOut: true }), timeoutMs);
+    });
+    return Promise.race([op(), timeoutPromise])
+      .then((res: any) => {
+        if (res && typeof res === "object" && res.__timedOut) throw new Error("DEADLINE_EXCEEDED");
+        return res as T;
+      })
+      .finally(() => { if (timer) clearTimeout(timer); });
+  };
+
+  const lockToken = crypto.randomUUID();
   let lockAcquired = false;
   try {
-    const lockRes = await redis.set("officialPrice:lock", "1", { nx: true, ex: 40 });
+    const lockRes = await withBudget(() =>
+      redis.set("officialPrice:lock", lockToken, { nx: true, ex: 40 })
+    );
     if (!lockRes) return { skipped: "locked" };
     lockAcquired = true;
   } catch (err: any) {
+    if (err?.message === "DEADLINE_EXCEEDED") return { partial: true, reason: "deadline" };
     return { error: err?.message || "REDIS_ERROR" };
   }
 
+  let currIndex = 0;
+  const accumulatedItems: OfficialDiffItem[] = [];
+  const accumulatedErrors: string[] = [];
+
   try {
-    const rawCursor = await redis.get("officialPrice:cursor");
+    const rawCursor = await withBudget(() => redis.get("officialPrice:cursor"));
     const cursor = Number(rawCursor) || 0;
+    currIndex = cursor;
     let cycleId: string;
 
     if (cursor === 0) {
-      const lastCycleAt = await redis.get("officialPrice:lastCycleAt");
+      const lastCycleAt = await withBudget(() => redis.get("officialPrice:lastCycleAt"));
       if (lastCycleAt) {
         const diffDays = (nowFn() - new Date(String(lastCycleAt)).getTime()) / (1000 * 86400);
-        if (diffDays < 6) {
-          return { done: true, skipped: "recent" };
-        }
+        if (diffDays < 6) return { done: true, skipped: "recent" };
       }
       cycleId = new Date(nowFn()).toISOString();
-      await redis.set("officialPrice:cycleId", cycleId);
-      await redis.del("officialPrice:cursor");
-      await redis.del("officialPrice:partial");
+      await withBudget(() => redis.set("officialPrice:cycleId", cycleId));
+      await withBudget(() => redis.del("officialPrice:cursor"));
+      await withBudget(() => redis.del("officialPrice:partial"));
     } else {
-      const existingCycleId = await redis.get("officialPrice:cycleId");
+      const existingCycleId = await withBudget(() => redis.get("officialPrice:cycleId"));
       cycleId = existingCycleId ? String(existingCycleId) : new Date(nowFn()).toISOString();
     }
 
-    const partialRaw = await redis.get("officialPrice:partial");
+    const partialRaw = await withBudget(() => redis.get("officialPrice:partial"));
     const parsedPartial =
       typeof partialRaw === "string" ? JSON.parse(partialRaw) : partialRaw || {};
-    const accumulatedItems: OfficialDiffItem[] = Array.isArray(parsedPartial.items)
-      ? [...parsedPartial.items]
-      : [];
-    const accumulatedErrors: string[] = Array.isArray(parsedPartial.fetchErrors)
-      ? [...parsedPartial.fetchErrors]
-      : [];
+    if (Array.isArray(parsedPartial.items)) accumulatedItems.push(...parsedPartial.items);
+    if (Array.isArray(parsedPartial.fetchErrors)) accumulatedErrors.push(...parsedPartial.fetchErrors);
 
     const entries = Object.entries(map)
       .map(([productId, val]) => ({ productId, prdno: val.prdno, models: val.models }))
       .sort((a, b) => a.productId.localeCompare(b.productId));
 
-    const startTime = nowFn();
     let requestsMade = 0;
-    let currIndex = cursor;
     const TOTAL_BUDGET_MS = 22000;
     const REQUIRED_PER_REQ_MS = 4000 + 1200 + 3000; // 8200ms
 
     while (currIndex < entries.length && requestsMade < 15) {
-      if (nowFn() - startTime > TOTAL_BUDGET_MS - REQUIRED_PER_REQ_MS) {
-        break;
-      }
+      if (nowFn() - cycleStartTime > TOTAL_BUDGET_MS - REQUIRED_PER_REQ_MS) break;
 
       const reqCountKey = `officialPrice:reqcount:${cycleId}`;
-      const reqCount = Number(await redis.incr(reqCountKey));
-      if (reqCount === 1) {
-        await redis.expire(reqCountKey, 14 * 86400);
-      }
+      const reqCount = Number(await withBudget(() => redis.incr(reqCountKey)));
+      if (reqCount === 1) await withBudget(() => redis.expire(reqCountKey, 14 * 86400));
       if (reqCount > 800) {
         accumulatedErrors.push("요청 상한 800회 초과");
         break;
       }
 
-      if (requestsMade > 0) {
-        await sleepFn(1200);
-      }
+      if (requestsMade > 0) await sleepFn(1200);
 
       const entry = entries[currIndex];
       requestsMade++;
@@ -118,7 +131,7 @@ export async function runOfficialPriceCycle(deps?: RunCycleDependencies): Promis
         accumulatedErrors.push(`[${entry.productId}] fetch 실패: ${fetchRes.error}`);
       } else {
         const parsed = parseOfficial(fetchRes.vipList);
-        const prodDoc = await db.collection("products").doc(entry.productId).get();
+        const prodDoc: any = await withBudget(() => db.collection("products").doc(entry.productId).get());
         if (!prodDoc.exists) {
           accumulatedErrors.push(`[${entry.productId}] 제품 없음`);
         } else {
@@ -132,42 +145,48 @@ export async function runOfficialPriceCycle(deps?: RunCycleDependencies): Promis
 
     if (currIndex >= entries.length) {
       const cycleAt = new Date(nowFn()).toISOString();
-      await db.collection("systemConfigs").doc("official_price_pending").set({
+      await withBudget(() => db.collection("systemConfigs").doc("official_price_pending").set({
         cycleAt,
         items: accumulatedItems,
         fetchErrors: accumulatedErrors,
-      });
-      await redis.set("officialPrice:lastCycleAt", cycleAt);
-      await redis.del("officialPrice:cursor");
-      await redis.del("officialPrice:partial");
-      await redis.del("officialPrice:cycleId");
-      return {
-        done: true,
-        cycleAt,
-        itemsCount: accumulatedItems.length,
-        errorsCount: accumulatedErrors.length,
-      };
+      }));
+      await withBudget(() => redis.set("officialPrice:lastCycleAt", cycleAt));
+      await withBudget(() => redis.del("officialPrice:cursor"));
+      await withBudget(() => redis.del("officialPrice:partial"));
+      await withBudget(() => redis.del("officialPrice:cycleId"));
+      return { done: true, cycleAt, itemsCount: accumulatedItems.length, errorsCount: accumulatedErrors.length };
     } else {
-      await redis.set("officialPrice:cursor", String(currIndex));
-      await redis.set(
+      await withBudget(() => redis.set("officialPrice:cursor", String(currIndex)));
+      await withBudget(() => redis.set(
         "officialPrice:partial",
         JSON.stringify({ items: accumulatedItems, fetchErrors: accumulatedErrors })
-      );
-      return {
-        done: false,
-        cursor: currIndex,
-        total: entries.length,
-        itemsCount: accumulatedItems.length,
-        requestsMade,
-      };
+      ));
+      return { done: false, cursor: currIndex, total: entries.length, itemsCount: accumulatedItems.length, requestsMade };
     }
   } catch (err: any) {
+    if (err?.message === "DEADLINE_EXCEEDED") {
+      try {
+        await redis.set("officialPrice:cursor", String(currIndex));
+        await redis.set(
+          "officialPrice:partial",
+          JSON.stringify({ items: accumulatedItems, fetchErrors: accumulatedErrors })
+        );
+      } catch {
+        // 커서 저장 실패 무시
+      }
+      return { partial: true, reason: "deadline" };
+    }
     return { error: err?.message || "RUN_CYCLE_FAILED" };
   } finally {
     if (lockAcquired) {
-      await redis.del("officialPrice:lock").catch((err: any) => {
-        console.error("[officialPrice:lock] release error:", err);
-      });
+      try {
+        const cur = await redis.get("officialPrice:lock");
+        if (cur === lockToken) {
+          await redis.del("officialPrice:lock");
+        }
+      } catch {
+        // 잠금 해제 무시
+      }
     }
   }
 }

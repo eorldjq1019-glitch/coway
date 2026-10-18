@@ -159,13 +159,19 @@ describe("3. runCycle", () => {
   class MockRedis {
     store = new Map<string, any>();
     incrCounts = new Map<string, number>();
+    delCounts = new Map<string, number>();
     async get(k: string) { return this.store.get(k) ?? null; }
     async set(k: string, v: any, opts?: any) {
       if (opts?.nx && this.store.has(k)) return null;
       this.store.set(k, v);
       return "OK";
     }
-    async del(k: string) { this.store.delete(k); return 1; }
+    async del(k: string) {
+      const c = (this.delCounts.get(k) ?? 0) + 1;
+      this.delCounts.set(k, c);
+      this.store.delete(k);
+      return 1;
+    }
     async incr(k: string) {
       const c = (this.incrCounts.get(k) ?? 0) + 1;
       this.incrCounts.set(k, c);
@@ -248,7 +254,7 @@ describe("3. runCycle", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
-  it("15개 상한 및 요청 사이 1.2초 간격", async () => {
+  it("15개 상한 (20개 중 15개만 요청)", async () => {
     const redis = new MockRedis();
     const map: any = {};
     for (let i = 1; i <= 20; i++) {
@@ -277,7 +283,47 @@ describe("3. runCycle", () => {
     expect(sleepFn).toHaveBeenCalledWith(1200);
   });
 
-  it("남은 시간 부족 시 요청 전 멈춤 (요청 시작 시각 단언)", async () => {
+  it("연속 fetch 시작 시각 간격 ≥ 1200ms 를 시각 배열로 단언", async () => {
+    const redis = new MockRedis();
+    const map: any = {};
+    for (let i = 1; i <= 8; i++) {
+      map[`prod-${i}`] = { prdno: i, models: [`M${i}`] };
+    }
+
+    let currentTime = 1700000000000;
+    const nowFn = () => currentTime;
+    const sleepFn = vi.fn().mockImplementation(async (ms: number) => {
+      currentTime += ms;
+    });
+
+    const fetchStartTimes: number[] = [];
+    const fetchFn = vi.fn().mockImplementation(async () => {
+      fetchStartTimes.push(currentTime);
+      return {
+        ok: true,
+        vipList: [{ contractid: "2", usedutymonth: "72", orgmonthamt: "50000", modelno: "M", usetp: "B" }],
+      };
+    });
+
+    const res = await runOfficialPriceCycle({
+      redis,
+      fetchFn: fetchFn as any,
+      sleepFn,
+      map,
+      firestore: makeMockDb() as any,
+      nowFn,
+    });
+
+    expect(fetchFn).toHaveBeenCalledTimes(8);
+    expect(fetchStartTimes).toHaveLength(8);
+    for (let i = 1; i < fetchStartTimes.length; i++) {
+      expect(fetchStartTimes[i] - fetchStartTimes[i - 1]).toBeGreaterThanOrEqual(1200);
+    }
+    expect(sleepFn).toHaveBeenCalledTimes(7);
+    expect(sleepFn).toHaveBeenCalledWith(1200);
+  });
+
+  it("22초 예산 근처에서 다음 fetch 를 시작하지 않음 (시작 시각 단언)", async () => {
     const redis = new MockRedis();
     const map: any = {
       p1: { prdno: 1, models: ["M1"] },
@@ -287,8 +333,13 @@ describe("3. runCycle", () => {
 
     let currentTime = 1000;
     const nowFn = () => currentTime;
+    const sleepFn = vi.fn().mockImplementation(async (ms: number) => {
+      currentTime += ms;
+    });
+
+    const fetchStartTimes: number[] = [];
     const fetchFn = vi.fn().mockImplementation(async () => {
-      // simulate 1st request finishes and time advances such that remaining budget < 8200
+      fetchStartTimes.push(currentTime);
       currentTime += 15000; // elapsed = 15000, remaining = 22000 - 15000 = 7000 < 8200
       return { ok: true, vipList: [] };
     });
@@ -296,14 +347,77 @@ describe("3. runCycle", () => {
     const res = await runOfficialPriceCycle({
       redis,
       fetchFn: fetchFn as any,
+      sleepFn,
       nowFn,
       map,
       firestore: makeMockDb() as any,
     });
 
     expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchStartTimes).toEqual([1000]); // 1번째 시작 시각은 1000, 2번째는 시작되지 않음
     expect(res.done).toBe(false);
     expect(res.cursor).toBe(1);
+  });
+
+  it("Firestore get 이 끝나지 않을 때 시한으로 끝남 ({ partial: true, reason: 'deadline' })", async () => {
+    vi.useFakeTimers();
+    try {
+      const redis = new MockRedis();
+      const map: any = { p1: { prdno: 1, models: ["M1"] } };
+      const hangingDb = {
+        collection: () => ({
+          doc: () => ({
+            get: () => new Promise(() => {}), // never resolves
+            set: async () => {},
+          }),
+        }),
+      };
+      const fetchFn = vi.fn().mockResolvedValue({
+        ok: true,
+        vipList: [{ contractid: "2", usedutymonth: "72", orgmonthamt: "50000", modelno: "M1", usetp: "B" }],
+      });
+
+      const cyclePromise = runOfficialPriceCycle({
+        redis,
+        fetchFn: fetchFn as any,
+        firestore: hangingDb as any,
+        map,
+      });
+
+      await vi.advanceTimersByTimeAsync(31000);
+      const res = await cyclePromise;
+      expect(res).toEqual({ partial: true, reason: "deadline" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("잠금: 남의 토큰이 있으면 DEL 0회·자기 토큰이면 1회", async () => {
+    // 1) 자기 토큰이면 DEL 1회
+    const redisMine = new MockRedis();
+    const fetchFn = vi.fn().mockResolvedValue({ ok: true, vipList: [] });
+    await runOfficialPriceCycle({
+      redis: redisMine,
+      fetchFn: fetchFn as any,
+      map: { p1: { prdno: 1, models: ["M1"] } },
+      firestore: makeMockDb() as any,
+    });
+    expect(redisMine.delCounts.get("officialPrice:lock")).toBe(1);
+
+    // 2) 남의 토큰이 있으면 DEL 0회
+    const redisOthers = new MockRedis();
+    const fetchFnHijack = vi.fn().mockImplementation(async () => {
+      redisOthers.store.set("officialPrice:lock", "other-token-hijacked");
+      return { ok: true, vipList: [] };
+    });
+    await runOfficialPriceCycle({
+      redis: redisOthers,
+      fetchFn: fetchFnHijack as any,
+      map: { p1: { prdno: 1, models: ["M1"] } },
+      firestore: makeMockDb() as any,
+    });
+    expect(redisOthers.delCounts.get("officialPrice:lock") ?? 0).toBe(0);
+    expect(redisOthers.store.get("officialPrice:lock")).toBe("other-token-hijacked");
   });
 
   it("800 상한 (실패 포함) 초과 시 중단", async () => {
@@ -313,7 +427,6 @@ describe("3. runCycle", () => {
       p2: { prdno: 2, models: ["M2"] },
     };
 
-    // Simulate reqcount already at 800
     redis.incrCounts.set("officialPrice:reqcount:" + new Date(1000).toISOString(), 800);
     const fetchFn = vi.fn().mockResolvedValue({ ok: true, vipList: [] });
 
@@ -325,7 +438,6 @@ describe("3. runCycle", () => {
       firestore: makeMockDb() as any,
     });
 
-    // incr turns it into 801 > 800, so it stops before fetch
     expect(fetchFn).toHaveBeenCalledTimes(0);
   });
 });
@@ -408,7 +520,7 @@ describe("5. officialPriceAdmin router 권한 및 kind 필터링", () => {
 
   it("manager 권한은 officialPriceAdmin 접근 거부 (FORBIDDEN)", async () => {
     await expect(callerManager.officialPriceAdmin.pending()).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
-    await expect(callerManager.officialPriceAdmin.applyPrices({ dryRun: true })).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+    await expect(callerManager.officialPriceAdmin.applyItems({ dryRun: true })).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
     await expect(callerManager.officialPriceAdmin.dismiss({ productId: "p1" })).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
   });
 
@@ -445,7 +557,7 @@ describe("5. officialPriceAdmin router 권한 및 kind 필터링", () => {
     applyMock.mockClear();
     applyMock.mockResolvedValue({ p1: { status: "applied" } } as any);
 
-    await callerPres.officialPriceAdmin.applyPrices({ dryRun: true });
+    await callerPres.officialPriceAdmin.applyItems({ dryRun: true });
 
     expect(applyMock).toHaveBeenCalledTimes(1);
     const passedItems = applyMock.mock.calls[0][0];

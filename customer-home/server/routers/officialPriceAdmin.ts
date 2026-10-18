@@ -5,6 +5,8 @@ import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db.js";
 import { applyOfficialItems } from "../officialPrice/applyOfficial.js";
 
+import type { OfficialDiffItem } from "../officialPrice/diffPrices.js";
+
 const applyProcedure = presidentProcedure
   .input(
     z.object({
@@ -42,7 +44,7 @@ const applyProcedure = presidentProcedure
     return { results, count: filtered.length };
   });
 
-const baseRouter = router({
+export const officialPriceAdminRouter = router({
   pending: presidentProcedure.query(async () => {
     const doc = await firestore
       .collection("systemConfigs")
@@ -50,15 +52,22 @@ const baseRouter = router({
       .get();
 
     if (!doc.exists) {
-      return { cycleAt: null, items: [], fetchErrors: [] };
+      return {
+        cycleAt: null as string | null,
+        items: [] as OfficialDiffItem[],
+        fetchErrors: [] as string[],
+      };
     }
     const data = doc.data() || {};
     return {
-      cycleAt: data.cycleAt ?? null,
-      items: Array.isArray(data.items) ? data.items : [],
-      fetchErrors: Array.isArray(data.fetchErrors) ? data.fetchErrors : [],
+      cycleAt: (data.cycleAt as string | null) ?? null,
+      items: (Array.isArray(data.items) ? data.items : []) as OfficialDiffItem[],
+      fetchErrors: (Array.isArray(data.fetchErrors) ? data.fetchErrors : []) as string[],
     };
   }),
+
+  applyItems: applyProcedure,
+  applyPrices: applyProcedure,
 
   dismiss: presidentProcedure
     .input(z.object({ productId: z.string().min(1) }))
@@ -89,15 +98,3 @@ const baseRouter = router({
       return { success: true };
     }),
 });
-
-(baseRouter as any)._def.procedures["apply"] = applyProcedure;
-(baseRouter as any)._def.procedures["applyPrices"] = applyProcedure;
-(baseRouter as any)._def.record["apply"] = applyProcedure;
-(baseRouter as any)._def.record["applyPrices"] = applyProcedure;
-(baseRouter as any)["apply"] = applyProcedure;
-(baseRouter as any)["applyPrices"] = applyProcedure;
-
-export const officialPriceAdminRouter = baseRouter as typeof baseRouter & {
-  apply: typeof applyProcedure;
-  applyPrices: typeof applyProcedure;
-};

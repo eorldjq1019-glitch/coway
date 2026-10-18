@@ -12,12 +12,12 @@ export function AdminOfficialPriceCard() {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const pendingQuery = trpc.officialPriceAdmin.pending.useQuery();
-  const applyMutation = (trpc.officialPriceAdmin as any).apply.useMutation();
+  const applyMutation = trpc.officialPriceAdmin.applyItems.useMutation();
   const dismissMutation = trpc.officialPriceAdmin.dismiss.useMutation();
 
   const data = pendingQuery.data;
-  const items: any[] = data?.items || [];
-  const errors: string[] = data?.fetchErrors || [];
+  const items = data?.items || [];
+  const errors = data?.fetchErrors || [];
   const cycleAt = data?.cycleAt ? new Date(data.cycleAt).toLocaleString() : "-";
 
   const applicable = items.filter((i) => i.kind === "changed" || i.kind === "new");
@@ -27,20 +27,20 @@ export function AdminOfficialPriceCard() {
     try {
       const res = await applyMutation.mutateAsync({ dryRun: true });
       toast.info(t("admin.officialPrice.previewToast", { count: res.count }));
-    } catch (e: any) {
-      toast.error(e?.message || "미리보기 실패");
+    } catch (e) {
+      toast.error((e as Error)?.message || "미리보기 실패");
     }
   };
 
   const handleApply = async () => {
     try {
       const res = await applyMutation.mutateAsync({ dryRun: false });
-      const appliedCount = Object.values(res.results).filter((r: any) => r.status === "applied").length;
+      const appliedCount = Object.values(res.results).filter((r) => r.status === "applied").length;
       toast.success(t("admin.officialPrice.applySuccess", { count: appliedCount }));
       setConfirmOpen(false);
       void pendingQuery.refetch();
-    } catch (e: any) {
-      toast.error(e?.message || "적용 실패");
+    } catch (e) {
+      toast.error((e as Error)?.message || "적용 실패");
     }
   };
 
@@ -49,8 +49,8 @@ export function AdminOfficialPriceCard() {
       await dismissMutation.mutateAsync({ productId });
       toast.success(t("admin.officialPrice.dismissSuccess"));
       void pendingQuery.refetch();
-    } catch (e: any) {
-      toast.error(e?.message || "무시 실패");
+    } catch (e) {
+      toast.error((e as Error)?.message || "무시 실패");
     }
   };
 

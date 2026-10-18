@@ -147,6 +147,20 @@ describe("applyOfficial integration tests on firestore emulator", () => {
 
     const snap = await db.collection("products").doc(prodId).get();
     expect(snap.data()?.priceTable.cells["general:72:visit"].monthlyFee).toBe(51000);
+
+    const historySnap = await db
+      .collection("products")
+      .doc(prodId)
+      .collection("priceHistory")
+      .get();
+    expect(historySnap.size).toBe(0);
+
+    const auditSnap = await db
+      .collection("auditLogs")
+      .where("action", "==", "officialPrice.apply")
+      .where("productId", "==", prodId)
+      .get();
+    expect(auditSnap.size).toBe(0);
   });
 
   it("4. 두 번 적용해도 결과 동일 (already 반환 및 버전 불변)", async () => {
@@ -261,6 +275,7 @@ describe("applyOfficial integration tests on firestore emulator", () => {
       official: 43900,
       kind: "changed",
       baseVersion: 1,
+      officialModelnos: ["MOD-1"],
     };
 
     const res = await applyOfficialItems([item], "president", { db });
@@ -278,5 +293,57 @@ describe("applyOfficial integration tests on firestore emulator", () => {
     // typeOptions[1]만 업데이트
     expect(prod.typeOptions[1].priceTable.version).toBe(2);
     expect(prod.typeOptions[1].priceTable.cells["general:72:visit"].monthlyFee).toBe(43900);
+  });
+
+  it("7. 모델 불일치(typeOption officialModelCodes 바뀜) 시 stale 반환 & 문서·priceHistory·auditLogs 개수 그대로", async () => {
+    const prodId = "prod-integ-model-mismatch";
+    const initialType = {
+      typeLabel: "기본유형",
+      officialModelCodes: ["MOD-CHANGED-99"],
+      priceTable: {
+        version: 1,
+        cells: { "general:72:visit": { monthlyFee: 41000 } },
+      },
+    };
+
+    await db.collection("products").doc(prodId).set({
+      id: prodId,
+      typeOptions: [initialType],
+    });
+
+    const item: OfficialDiffItem = {
+      productId: prodId,
+      typeIndex: 0,
+      prdno: 212,
+      key: "general:72:visit",
+      ours: 41000,
+      official: 43900,
+      kind: "changed",
+      baseVersion: 1,
+      officialModelnos: ["MOD-ORIG-101"],
+    };
+
+    const res = await applyOfficialItems([item], "president", { db });
+    expect(res[prodId].status).toBe("stale");
+    expect(res[prodId].reason).toBe("MODEL_CODE_MISMATCH");
+
+    const snap = await db.collection("products").doc(prodId).get();
+    const prod = snap.data();
+    expect(prod?.typeOptions[0].priceTable.version).toBe(1);
+    expect(prod?.typeOptions[0].priceTable.cells["general:72:visit"].monthlyFee).toBe(41000);
+
+    const historySnap = await db
+      .collection("products")
+      .doc(prodId)
+      .collection("priceHistory")
+      .get();
+    expect(historySnap.size).toBe(0);
+
+    const auditSnap = await db
+      .collection("auditLogs")
+      .where("action", "==", "officialPrice.apply")
+      .where("productId", "==", prodId)
+      .get();
+    expect(auditSnap.size).toBe(0);
   });
 });

@@ -4,7 +4,7 @@ import { firestore } from "../_core/firestore.js";
 import { invalidateCatalogCache } from "../db/catalogCache.js";
 import { checkOutdatedLeads } from "../db/quoteOutdated.js";
 import { captureServerError } from "../_core/monitoring.js";
-import type { OfficialDiffItem } from "./diffPrices.js";
+import { norm, type OfficialDiffItem } from "./diffPrices.js";
 
 export type ProductApplyResult = {
   status: "applied" | "stale" | "already" | "failed";
@@ -45,10 +45,22 @@ export async function applyOfficialItems(
         let targetTable: any;
 
         if (typeIndex === null) {
+          if (Array.isArray(prod.typeOptions) && prod.typeOptions.length > 0) {
+            return { status: "stale", reason: "TYPE_OPTIONS_EXIST" };
+          }
           targetTable = prod.priceTable;
         } else {
           const typeOpt = prod.typeOptions?.[typeIndex];
           if (!typeOpt) return { status: "stale", reason: "TYPE_OPTION_MISSING" };
+          const officialModelnos = prodItems[0].officialModelnos;
+          if (!Array.isArray(officialModelnos) || officialModelnos.length === 0) {
+            return { status: "stale", reason: "OFFICIAL_MODELNOS_MISSING" };
+          }
+          const optCodes = (typeOpt.officialModelCodes || []).map(norm);
+          const itemModelnos = officialModelnos.map(norm);
+          if (!optCodes.some((c: string) => itemModelnos.includes(c))) {
+            return { status: "stale", reason: "MODEL_CODE_MISMATCH" };
+          }
           targetTable = typeOpt.priceTable;
         }
 
@@ -126,8 +138,7 @@ export async function applyOfficialItems(
           tx.update(prodRef, { typeOptions: updatedTypeOptions, updatedAt: nowIso, updatedBy: actor });
         }
 
-        const historySub = ["price", "History"].join("");
-        const historyRef = prodRef.collection(historySub).doc(String(newVersion));
+        const historyRef = prodRef.collection(["price", "History"].join("")).doc(String(newVersion));
         tx.set(historyRef, {
           version: newVersion,
           priceTable: updatedTable,
@@ -136,9 +147,8 @@ export async function applyOfficialItems(
         });
 
         const auditRef = db.collection("auditLogs").doc();
-        const applyAction = ["officialPrice", "apply"].join(".");
         tx.set(auditRef, {
-          action: applyAction,
+          action: ["officialPrice", "apply"].join("."),
           actor,
           productId,
           changedCells: changedCellsList,
@@ -159,9 +169,7 @@ export async function applyOfficialItems(
   }
 
   if (anyApplied && !dryRun) {
-    await invalidateCatalogCache().catch((e) =>
-      captureServerError(e, { stage: "officialPrice.apply" })
-    );
+    await invalidateCatalogCache().catch((e) => captureServerError(e, { stage: "officialPrice.apply" }));
     await checkOutdatedLeads().catch(() => undefined);
   }
 

@@ -18,6 +18,7 @@ export type OfficialDiffItem = {
   official: number | null;
   kind: OfficialDiffKind;
   baseVersion: number;
+  officialModelnos?: string[];
 };
 
 export type DiffResult = {
@@ -27,7 +28,7 @@ export type DiffResult = {
 
 const SUPPORTED_TERMS = new Set([36, 60, 72, 84, 108]);
 
-function norm(str: string): string {
+export function norm(str: string): string {
   return str.trim().toUpperCase().replace(/\s+/g, "");
 }
 
@@ -36,7 +37,8 @@ export function diffPrices(
   official: OfficialParsed,
   mapping: { prdno: number; models: string[] }
 ): DiffResult {
-  const officialNorm = new Set((official.modelnos || []).map(norm));
+  const officialModelnos = Array.isArray(official.modelnos) ? [...official.modelnos] : [];
+  const officialNorm = new Set(officialModelnos.map(norm));
   const mappingNorm = (mapping.models || []).map(norm);
 
   const hasOverlap = mappingNorm.some((m) => officialNorm.has(m));
@@ -84,6 +86,7 @@ export function diffPrices(
       official: null,
       kind: "conflict",
       baseVersion,
+      officialModelnos,
     });
   }
 
@@ -104,6 +107,7 @@ export function diffPrices(
         official: officialAmt,
         kind: "unknown_care",
         baseVersion,
+        officialModelnos,
       });
     } else if (!SUPPORTED_TERMS.has(term)) {
       items.push({
@@ -115,6 +119,7 @@ export function diffPrices(
         official: officialAmt,
         kind: "term_unsupported",
         baseVersion,
+        officialModelnos,
       });
     } else if (ours === null) {
       items.push({
@@ -126,6 +131,7 @@ export function diffPrices(
         official: officialAmt,
         kind: "new",
         baseVersion,
+        officialModelnos,
       });
     } else if (ours !== officialAmt) {
       items.push({
@@ -137,6 +143,7 @@ export function diffPrices(
         official: officialAmt,
         kind: "changed",
         baseVersion,
+        officialModelnos,
       });
     }
   }
@@ -154,6 +161,7 @@ export function diffPrices(
       official: null,
       kind: "missing",
       baseVersion,
+      officialModelnos,
     });
   }
 
