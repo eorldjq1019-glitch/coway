@@ -20,6 +20,11 @@ function parseNum(raw: any, def: number): number {
   return typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.floor(n) : def;
 }
 
+function cleanErrorCode(raw: unknown): string | undefined {
+  const c = typeof raw === "string" ? raw.trim() : "";
+  return /^[A-Za-z0-9_.-]{1,40}$/.test(c) && /[A-Za-z]/.test(c) && !/\d{7,}/.test(c) ? c : undefined;
+}
+
 export async function sendAgentConfirmSms(
   params: SendAgentConfirmSmsParams,
   deps: SmsSendDeps = {}
@@ -85,8 +90,9 @@ export async function sendAgentConfirmSms(
     // 3. 잠금 확인 — 급증 잠금 시각 전에는 held("surge_locked")(한도 소모 없이 바로)
     const todayKey = ymdKst();
     const budgetRef = firestore.collection("agentSmsBudget").doc(todayKey);
+    const surgeRef = firestore.collection("agentSmsBudget").doc("_surge");
     try {
-      const lockSnap = await budgetRef.get();
+      const lockSnap = await surgeRef.get();
       if (lockSnap.exists) {
         const rawUntil = lockSnap.data()?.surgeLockedUntil;
         const until = rawUntil?.toDate ? rawUntil.toDate() : rawUntil ? new Date(rawUntil) : null;
@@ -123,17 +129,17 @@ export async function sendAgentConfirmSms(
     }
 
     const budgetRes = await firestore.runTransaction(async (tx) => {
-      const snap = await tx.get(budgetRef);
-      const d = snap.exists ? snap.data() : null;
+      const [snap, surgeSnap] = await Promise.all([tx.get(budgetRef), tx.get(surgeRef)]);
+      const d = snap.exists ? snap.data() : null, sd = surgeSnap.exists ? surgeSnap.data() : null;
       let prevUntil: Date | null = null;
-      if (d?.surgeLockedUntil) {
-        prevUntil = d.surgeLockedUntil?.toDate ? d.surgeLockedUntil.toDate() : new Date(d.surgeLockedUntil);
+      if (sd?.surgeLockedUntil) {
+        prevUntil = sd.surgeLockedUntil?.toDate ? sd.surgeLockedUntil.toDate() : new Date(sd.surgeLockedUntil);
       }
       const isCurrentlyLocked = Boolean(prevUntil && prevUntil.getTime() > Date.now());
 
       if (isSurge) {
         const surgeLockedUntil = new Date(Date.now() + 30 * 60 * 1000);
-        tx.set(budgetRef, { surgeLockedUntil, updatedAt: new Date() }, { merge: true });
+        tx.set(surgeRef, { surgeLockedUntil, alertedAt: new Date(), updatedAt: new Date() }, { merge: true });
         return { allowed: false, isSurge: true, shouldAlertSurge: !isCurrentlyLocked, shouldAlertBudget: false };
       }
 
@@ -174,16 +180,14 @@ export async function sendAgentConfirmSms(
         status = "sent"; messageId = sendRes.messageId;
       } else {
         status = "failed"; reason = "provider_error";
-        const code = sendRes.error?.trim();
-        errorCode = code && /^[A-Za-z0-9_.-]{1,40}$/.test(code) ? code : undefined;
+        errorCode = cleanErrorCode(sendRes.error);
         captureServerError(new Error(sendRes.error || "provider_send_failed"), {
           stage: "agentConfirmSms.send", provider: providerName, errorCode,
         });
       }
     } catch (err: any) {
       status = "failed"; reason = "provider_error";
-      const code = typeof err?.code === "string" ? err.code.trim() : undefined;
-      errorCode = code && /^[A-Za-z0-9_.-]{1,40}$/.test(code) ? code : undefined;
+      errorCode = cleanErrorCode(err?.code);
       captureServerError(err, { stage: "agentConfirmSms.sendException", provider: providerName, errorCode });
     }
     return await finish();

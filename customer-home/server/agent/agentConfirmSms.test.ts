@@ -183,6 +183,8 @@ describe("agentConfirmSms Test Suite (AGT1b)", () => {
     const p4Hash = crypto.createHash("sha256").update("010-1111-0004").digest("hex").slice(0, 32);
     expect(rateGuardCounts.get(`agentsms:phone:${p4Hash}`)).toBeUndefined();
 
+    const surgeDoc = mockDocs.get("agentSmsBudget/_surge");
+    if (surgeDoc) surgeDoc.surgeLockedUntil = new Date(Date.now() - 1000);
     const todayDoc = mockDocs.get(`agentSmsBudget/${ymdKst()}`);
     if (todayDoc) todayDoc.surgeLockedUntil = new Date(Date.now() - 1000);
     rateGuardCounts.delete("agentsms:site:hour");
@@ -203,5 +205,67 @@ describe("agentConfirmSms Test Suite (AGT1b)", () => {
       expect(log.afterJson.phoneHash).toBeDefined();
       expect(log.afterJson.bodyHash).toBeDefined();
     }
+  });
+
+  it("12. 23:50 KST 에 잠금 -> 00:05 KST(다음 날)에도 surge_locked·0통, 00:21 이후 발송 재개", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-10-18T23:50:00+09:00"));
+      mockSystemConfigHourlyMax = 1;
+      expect((await sendAgentConfirmSms({ consultationId: "c_m1", phone: "010-2222-0001", rawToken: "tm1" })).status).toBe("sent");
+      expect(mockSendCalls).toHaveLength(1);
+
+      const rSurge = await sendAgentConfirmSms({ consultationId: "c_m2", phone: "010-2222-0002", rawToken: "tm2" });
+      expect(rSurge.status).toBe("held");
+      expect(rSurge.reason).toBe("surge");
+      expect(mockSendCalls).toHaveLength(1);
+
+      vi.setSystemTime(new Date("2026-10-19T00:05:00+09:00"));
+      expect(ymdKst()).toBe("2026-10-19");
+      const rLocked = await sendAgentConfirmSms({ consultationId: "c_m3", phone: "010-2222-0003", rawToken: "tm3" });
+      expect(rLocked.status).toBe("held");
+      expect(rLocked.reason).toBe("surge_locked");
+      expect(mockSendCalls).toHaveLength(1);
+
+      vi.setSystemTime(new Date("2026-10-19T00:21:00+09:00"));
+      rateGuardCounts.delete("agentsms:site:hour");
+      const rResumed = await sendAgentConfirmSms({ consultationId: "c_m4", phone: "010-2222-0004", rawToken: "tm4" });
+      expect(rResumed.status).toBe("sent");
+      expect(mockSendCalls).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("13. 공급자 error '01012345678' -> 문서·감사에 그 문자열 없음·errorCode 없음, error 'AUTH_FAILED' -> errorCode 저장", async () => {
+    mockSendResult = { ok: false, error: "01012345678" };
+    const res1 = await sendAgentConfirmSms({ consultationId: "c_num_err", phone: "010-8888-0001", rawToken: "t_ne" });
+    expect(res1.status).toBe("failed");
+    expect(res1.reason).toBe("provider_error");
+    expect(res1.errorCode).toBeUndefined();
+
+    const doc1 = mockDocs.get("consultationRequests/c_num_err");
+    expect(doc1?.confirmSmsReason).toBe("provider_error");
+    expect(doc1?.confirmSmsErrorCode).toBeUndefined();
+    expect(JSON.stringify(doc1)).not.toContain("01012345678");
+
+    const audit1 = mockAuditLogs.find((l) => l.entityId === "c_num_err");
+    expect(audit1).toBeDefined();
+    expect(audit1.afterJson.errorCode).toBeUndefined();
+    expect(JSON.stringify(audit1.afterJson)).not.toContain("01012345678");
+
+    mockSendResult = { ok: false, error: "AUTH_FAILED" };
+    const res2 = await sendAgentConfirmSms({ consultationId: "c_auth_err", phone: "010-8888-0002", rawToken: "t_ae" });
+    expect(res2.status).toBe("failed");
+    expect(res2.reason).toBe("provider_error");
+    expect(res2.errorCode).toBe("AUTH_FAILED");
+
+    const doc2 = mockDocs.get("consultationRequests/c_auth_err");
+    expect(doc2?.confirmSmsReason).toBe("provider_error");
+    expect(doc2?.confirmSmsErrorCode).toBe("AUTH_FAILED");
+
+    const audit2 = mockAuditLogs.find((l) => l.entityId === "c_auth_err");
+    expect(audit2).toBeDefined();
+    expect(audit2.afterJson.errorCode).toBe("AUTH_FAILED");
   });
 });
