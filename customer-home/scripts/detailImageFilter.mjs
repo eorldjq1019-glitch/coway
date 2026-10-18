@@ -15,6 +15,14 @@ export function parseImageFilename(url) {
   }
 }
 
+export function getButtonPrefix(base) {
+  if (typeof base !== "string" || !base) return null;
+  const match = /^(.*?)(?:[-_]btn(?:[-_]?\d+)?|btn0\d+|btn\d+)$/i.exec(base);
+  if (!match) return null;
+  const prefix = match[1].replace(/[-_]+$/, "");
+  return prefix || null;
+}
+
 export function filterDetailImages(urls) {
   if (!Array.isArray(urls) || urls.length === 0) {
     return { kept: [], removed: [] };
@@ -26,6 +34,9 @@ export function filterDetailImages(urls) {
   }));
 
   const allBases = new Set(parsedList.map((p) => p.base));
+  const nonButtonBases = parsedList
+    .filter((p) => !getButtonPrefix(p.base))
+    .map((p) => p.base);
   const kept = [];
   const removed = [];
 
@@ -44,15 +55,15 @@ export function filterDetailImages(urls) {
       continue;
     }
 
-    // 2. 버튼: -btn·_btn·btn0N·modal-btn
-    const isBtn =
-      filename.includes("-btn") ||
-      filename.includes("_btn") ||
-      filename.includes("modal-btn") ||
-      /btn0\d/i.test(filename);
-    if (isBtn) {
-      removed.push({ url, reason: "버튼" });
-      continue;
+    // 2. 버튼: 파일 이름(base)에서 버튼 표지(-btn·_btn·btn 뒤 숫자)를 떼어 낸 앞부분(prefix)을 구하고,
+    // 같은 목록에 버튼이 아닌 다른 이미지 중 base 가 그 prefix 로 시작하는 것이 있을 때만 제외. 없으면 남김.
+    const btnPrefix = getButtonPrefix(base);
+    if (btnPrefix) {
+      const hasOriginal = nonButtonBases.some((b) => b.startsWith(btnPrefix));
+      if (hasOriginal) {
+        removed.push({ url, reason: "버튼" });
+        continue;
+      }
     }
 
     // 3. 앱 배지: appstore·googleplay·app-store·play-store

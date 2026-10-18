@@ -18,16 +18,22 @@ describe("detailImageFilter - 개별 규칙 및 사례", () => {
     expect(removed.map((r) => r.reason)).toEqual(["화살표", "화살표", "화살표", "화살표"]);
   });
 
-  it("버튼(-btn, _btn, btn0N, modal-btn)을 제거한다", () => {
+  it("버튼(-btn, _btn, btn0N, modal-btn)을 제거한다 (원본이 목록에 있을 때)", () => {
     const urls = [
-      "https://example.com/info-colorDesign-slide01-btn.png",
-      "https://example.com/close_btn.png",
-      "https://example.com/modal-btn.png",
-      "https://example.com/slide01-btn01.png",
+      "https://example.com/info-colorDesign-slide01.png", "https://example.com/info-colorDesign-slide01-btn.png",
+      "https://example.com/close.png", "https://example.com/close_btn.png",
+      "https://example.com/modal-img.png", "https://example.com/modal-btn.png",
+      "https://example.com/slide01.png", "https://example.com/slide01-btn01.png",
       "https://example.com/normal-image.jpg",
     ];
     const { kept, removed } = filterDetailImages(urls);
-    expect(kept).toEqual(["https://example.com/normal-image.jpg"]);
+    expect(kept).toEqual([
+      "https://example.com/info-colorDesign-slide01.png",
+      "https://example.com/close.png",
+      "https://example.com/modal-img.png",
+      "https://example.com/slide01.png",
+      "https://example.com/normal-image.jpg",
+    ]);
     expect(removed).toHaveLength(4);
     removed.forEach((r) => expect(r.reason).toBe("버튼"));
   });
@@ -106,6 +112,7 @@ describe("detailImageFilter - 개별 규칙 및 사례", () => {
       "https://example.com/photo1.jpg",
       "https://example.com/prev.png",
       "https://example.com/info-slimDesign-slide01.jpg",
+      "https://example.com/info-colorDesign-slide01.jpg",
       "https://example.com/info-colorDesign-slide01-btn.png",
       "https://example.com/photo2.jpg",
     ];
@@ -113,9 +120,49 @@ describe("detailImageFilter - 개별 규칙 및 사례", () => {
     expect(kept).toEqual([
       "https://example.com/photo1.jpg",
       "https://example.com/info-slimDesign-slide01.jpg",
+      "https://example.com/info-colorDesign-slide01.jpg",
       "https://example.com/photo2.jpg",
     ]);
     expect(removed).toHaveLength(2);
+  });
+
+  it("버튼(IMG1 2차): 원본이 있을 때만 제외하고 원본 없으면 보존한다", () => {
+    // 1) single-filterImage-modal-btn01 -> prefix single-filterImage-modal -> modal-img01 있음 -> 제외
+    const ex1 = filterDetailImages([
+      "https://example.com/single-filterImage-modal-img01.png",
+      "https://example.com/single-filterImage-modal-btn01.png",
+    ]);
+    expect(ex1.kept).toEqual(["https://example.com/single-filterImage-modal-img01.png"]);
+    expect(ex1.removed).toEqual([{ url: "https://example.com/single-filterImage-modal-btn01.png", reason: "버튼" }]);
+
+    // 2) info-colorDesign-slide01-btn -> prefix info-colorDesign-slide01 -> slide01 있음 -> 제외
+    const ex2 = filterDetailImages([
+      "https://example.com/info-colorDesign-slide01.jpg",
+      "https://example.com/info-colorDesign-slide01-btn.png",
+    ]);
+    expect(ex2.kept).toEqual(["https://example.com/info-colorDesign-slide01.jpg"]);
+    expect(ex2.removed).toEqual([{ url: "https://example.com/info-colorDesign-slide01-btn.png", reason: "버튼" }]);
+
+    // 3) article-circleLight-intro01-btn -> prefix article-circleLight-intro01 -> 없음 -> 남김
+    const ex3 = filterDetailImages([
+      "https://example.com/article-circleLight-intro01-btn.png",
+      "https://example.com/article-puritymode-clean1.jpg",
+    ]);
+    expect(ex3.kept).toEqual([
+      "https://example.com/article-circleLight-intro01-btn.png",
+      "https://example.com/article-puritymode-clean1.jpg",
+    ]);
+    expect(ex3.removed).toEqual([]);
+
+    // 4) 버튼만 있고 원본 없는 목록은 0장 제외
+    const buttonsOnlyNoOriginals = [
+      "https://example.com/article-circleLight-intro01-btn.png",
+      "https://example.com/article-circleLight-intro02-btn.png",
+      "https://example.com/article-circleLight-intro03-btn.png",
+    ];
+    const ex4 = filterDetailImages(buttonsOnlyNoOriginals);
+    expect(ex4.kept).toEqual(buttonsOnlyNoOriginals);
+    expect(ex4.removed).toEqual([]);
   });
 
   it("0장 보호: 모든 이미지가 제거 대상이면 원래 목록을 유지하고 경고한다", () => {
