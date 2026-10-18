@@ -1,21 +1,25 @@
 export {
   DbError,
   mapPgError,
+  isConnectionError,
   DB_ERR_DEADLINE_EXCEEDED,
   DB_ERR_ALREADY_EXISTS,
   DB_ERR_ABORTED,
   DB_ERR_UNAVAILABLE,
   type DbErrorCode,
-} from './errors';
+} from './errors.js';
 
 export {
   getPool,
   setPoolForTest,
   closePool,
+  getTestPoolStats,
+  resetTestPoolStats,
   type DbPoolLike,
   type DbClientLike,
   type QueryResultLike,
-} from './pool';
+  type TestPoolStats,
+} from './pool.js';
 
 export {
   runWithDeadline,
@@ -25,14 +29,14 @@ export {
   MIN_REMAINING_FOR_STATEMENT_MS,
   MIN_REMAINING_FOR_RETRY_MS,
   type DeadlineContext,
-} from './deadline';
+} from './deadline.js';
 
 export {
   MIGRATION_EPOCH,
   getMigrationEpoch,
   assertWritable,
   type EpochMetaValue,
-} from './epoch';
+} from './epoch.js';
 
 export {
   getCurrentTx,
@@ -40,13 +44,13 @@ export {
   onTxHttp,
   installTxTripwire,
   type TxContext,
-} from './txContext';
+} from './txContext.js';
 
 export {
   withTx,
   withRead,
   type TxOptions,
-} from './withTx';
+} from './withTx.js';
 
 export {
   encodeDoc,
@@ -55,4 +59,4 @@ export {
   docHash,
   type TimestampLike,
   type DocForHash,
-} from './codec';
+} from './codec.js';

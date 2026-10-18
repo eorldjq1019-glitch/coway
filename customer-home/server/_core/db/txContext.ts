@@ -1,10 +1,12 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { DbClientLike } from './pool';
+import type { DbClientLike } from './pool.js';
+import { ENV } from '../env.js';
 
 export interface TxContext {
   client: DbClientLike;
   depth: number;
   readonly?: boolean;
+  epochChecked?: boolean;
   startedAt: number;
 }
 
@@ -31,9 +33,9 @@ export function onTxHttp(url?: string): void {
   }
 
   const isTestOrQa =
-    process.env.NODE_ENV !== 'production' ||
-    process.env.QA_LANE === 'true' ||
-    Boolean(process.env.VITEST);
+    !ENV.isProduction ||
+    ENV.qaLane === 'true' ||
+    ENV.isTestEnv;
 
   const message = `External side-effect tripwire: HTTP call (${target}) is forbidden inside transaction`;
 

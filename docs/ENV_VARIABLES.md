@@ -1,8 +1,8 @@
 # 코웨이 시스템 환경변수 통합 분류표 (customer-home & partners-recruiting)
 
 ## 1. 3줄 요약
-- **전체 현황**: 총 53개 변수 (필수 11개 / 선택 33개 / 레거시 9개)
-- **customer-home**: 총 50개 변수 (필수 11개 / 선택 31개 / 레거시 8개)
+- **전체 현황**: 총 58개 변수 (필수 11개 / 선택 38개 / 레거시 9개)
+- **customer-home**: 총 55개 변수 (필수 11개 / 선택 36개 / 레거시 8개)
 - **partners-recruiting**: 총 19개 변수 (필수 5개 / 선택 6개 / 레거시 8개)
 
 ---
@@ -63,18 +63,23 @@
 | `FIREBASE_PRIVATE_KEY` | customer | 선택 | Firebase Admin 서비스 계정 비공개 키 (분임 폴백) | JSON 파싱 값 사용 | customer-home/server/_core/env.ts:9 |
 | `FIREBASE_PROJECT_ID` | 공통 | 선택 | Firebase 프로젝트 식별자 (서버 폴백) | VITE_FIREBASE_PROJECT_ID 또는 JSON 값 사용 | customer-home/server/_core/env.ts:10 |
 | `FIREBASE_SERVICE_ACCOUNT_KEY` | customer | 선택 | Firebase 서비스 계정 키 파일 경로 또는 내용 폴백 | JSON 파싱 값 사용 | customer-home/server/_core/env.ts:7 |
+| `FSDB_POOL_MAX` | customer | 선택 | Firestore 호환 Supabase 풀 최대 연결 수 (기본값 1) | 기본값 1 적용 | customer-home/server/_core/env.ts:33 |
 | `FIRESTORE_EMULATOR_HOST` | customer | 선택 | 로컬 Firestore 에뮬레이터 주소 (관리자 QA 레인 전용, 예: 127.0.0.1:8080). Firestore 트래픽만 에뮬레이터로 감 — Auth·R2·Supabase는 실서비스 | 프로덕션 Firestore 사용 | customer-home/server/_core/env.ts:18 |
 | `GCLOUD_PROJECT` | customer | 선택 | Google Cloud 플랫폼 프로젝트 ID 폴백 | FIREBASE_PROJECT_ID 값 사용 | customer-home/server/_core/env.ts:10 |
+| `MIGRATION_EPOCH` | customer | 선택 | Supabase 마이그레이션 펜싱 에포크 번호 (기본값 2) | 기본값 2 적용 | customer-home/server/_core/env.ts:34 |
 | `MFA_ENFORCE` | customer | 선택 | 관리자 2단계 인증(MFA) 강제 여부 | 프로덕션 기본 강제 적용 | customer-home/server/_core/env.ts:19 |
 | `MFA_SETUP_GRACE_UNTIL` | customer | 선택 | 관리자 MFA 설정 유예 마감일 (YYYY-MM-DD) | 유예 없이 즉시 강제 | customer-home/server/_core/env.ts:41 |
 | `NODE_ENV` | 공통 | 선택 | 런타임 환경 모드 (production / development / test) | development 모드로 동작 | customer-home/server/_core/env.ts:14 |
 | `OWNER_EMAILS` | customer | 선택 | 시스템 총괄 관리자 이메일 목록 (쉼표 구분) | 기본 등록 관리자만 권한 부여 | customer-home/server/_core/env.ts:13 |
 | `PORT` | 공통 | 선택 | HTTP 서버 수신 포트 | 기본 포트 3000 사용 | customer-home/server/_core/env.ts:16 |
+| `QA_LANE` | customer | 선택 | QA 격리 레인 모드 활성화 플래그 (기본값 false) | 프로덕션 표준 모드로 동작 | customer-home/server/_core/env.ts:35 |
 | `R2_ACCESS_KEY_ID` | customer | 선택 | Cloudflare R2 스토리지 Access Key ID | 기동 경고 출력, 관리자 이미지 업로드 비활성 | customer-home/server/_core/env.ts:22 |
 | `R2_ACCOUNT_ID` | customer | 선택 | Cloudflare R2 스토리지 계정 ID | 기동 경고 출력, 관리자 이미지 업로드 비활성 | customer-home/server/_core/env.ts:21 |
 | `R2_BUCKET_NAME` | customer | 선택 | Cloudflare R2 버킷명 | 기본값 `coway-assets` 사용 | customer-home/server/_core/env.ts:24 |
 | `R2_PUBLIC_URL` | customer | 선택 | Cloudflare R2 CDN 퍼블릭 서빙 도메인 URL | 내부 스토리지 프록시(/manus-storage) 폴백 | customer-home/server/_core/env.ts:25 |
 | `R2_SECRET_ACCESS_KEY` | customer | 선택 | Cloudflare R2 스토리지 Secret Access Key | 기동 경고 출력, 관리자 이미지 업로드 비활성 | customer-home/server/_core/env.ts:23 |
+| `SUPABASE_DB_CA` | customer | 선택 | Supabase PostgreSQL 연결용 CA 인증서 PEM (비밀, 기본값 없음) | 프로덕션 기본 CA 또는 시스템 CA 사용 | customer-home/server/_core/env.ts:32 |
+| `SUPABASE_DB_URL` | customer | 선택 | Supabase PostgreSQL 연결 문자열 (비밀, 기본값 없음) | 미설정 시 getPool 호출 시 UNAVAILABLE 오류 발생 | customer-home/server/_core/env.ts:31 |
 | `VITE_APP_ID` | 공통 | 선택 | 클라이언트 애플리케이션 식별자 | 기본 앱 설정 사용 | customer-home/server/_core/env.ts:4 |
 | `VITE_BUILD_ID` | customer | 선택 | 빌드 고유 식별자 (클라이언트 모니터링/캐시용) | "dev" 문자열 사용 | customer-home/client/src/lib/monitoring.ts:115 |
 | `VITE_CUSTOMER_SITE_URL` | partners | 선택 | 고객용 사이트 URL (파트너 레거시 링크 301 리다이렉트용) | "http://localhost:5173" 사용 | partners-recruiting/server/index.ts:19 |

@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
+import { Timestamp } from 'firebase-admin/firestore';
 import {
   encodeDoc,
   decodeDoc,
   canonicalJson,
   docHash,
   type TimestampLike,
-} from './codec';
+} from './codec.js';
 
 describe('codec: encodeDoc & decodeDoc', () => {
   it('preserves microsecond precision on round-trip', () => {
@@ -60,6 +61,45 @@ describe('codec: encodeDoc & decodeDoc', () => {
     expect(() => encodeDoc({ nested: { $badKey: 'value' } })).toThrow(
       /Forbidden key starting with \$/
     );
+  });
+
+  it('throws on object with extra keys starting with $ (e.g. {seconds, nanoseconds, $evil})', () => {
+    expect(() => encodeDoc({ seconds: 1, nanoseconds: 0, $evil: 1 })).toThrow(
+      /Forbidden key starting with \$/
+    );
+  });
+
+  it('treats timestamp-like with extra non-$ keys as plain map and round-trips', () => {
+    const input = { seconds: 1, nanoseconds: 0, extra: 2 };
+    const encoded = encodeDoc(input);
+    expect(encoded).toEqual({ seconds: 1, nanoseconds: 0, extra: 2 });
+    const decoded = decodeDoc(encoded);
+    expect(decoded).toEqual({ seconds: 1, nanoseconds: 0, extra: 2 });
+  });
+
+  it('throws in decodeDoc when $ts is outside safe integer range', () => {
+    expect(() => decodeDoc({ $ts: 2 ** 53 })).toThrow(/safe integer/);
+    expect(() => decodeDoc({ $ts: -(2 ** 53) })).toThrow(/safe integer/);
+  });
+
+  it('throws in decodeDoc when object has $ts along with other keys', () => {
+    expect(() => decodeDoc({ $ts: 1, x: 1 })).toThrow(/cannot have other keys/);
+  });
+
+  it('preserves microseconds from firebase Timestamp(1, 123456789)', () => {
+    const ts = new Timestamp(1, 123456789);
+    const encoded = encodeDoc(ts) as { $ts: number };
+    // 1 second = 1,000,000 µs; 123456789 ns = 123,456 µs -> total 1123456 µs
+    expect(encoded).toEqual({ $ts: 1123456 });
+  });
+
+  it('decodes negative $ts (before 1970) with normalized positive nanoseconds and round-trips', () => {
+    // $ts = -1 µs -> seconds = -1, nanoseconds = 999999000
+    const decoded = decodeDoc({ $ts: -1 }) as TimestampLike;
+    expect(decoded.seconds).toBe(-1);
+    expect(decoded.nanoseconds).toBe(999999000);
+    const reEncoded = encodeDoc(decoded);
+    expect(reEncoded).toEqual({ $ts: -1 });
   });
 });
 

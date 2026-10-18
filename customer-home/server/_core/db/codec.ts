@@ -16,12 +16,48 @@ const B_MILLION = BigInt(1000000);
 const MIN_SAFE_BIG = BigInt(Number.MIN_SAFE_INTEGER);
 const MAX_SAFE_BIG = BigInt(Number.MAX_SAFE_INTEGER);
 
-function isTimestampLike(val: unknown): boolean {
-  if (typeof val !== 'object' || val === null) return false;
+class Timestamp implements TimestampLike {
+  constructor(
+    readonly seconds: number,
+    readonly nanoseconds: number,
+    private readonly millis: number
+  ) {}
+  get _seconds(): number { return this.seconds; }
+  get _nanoseconds(): number { return this.nanoseconds; }
+  toDate(): Date { return new Date(this.millis); }
+  toMillis(): number { return this.millis; }
+  isEqual(other: unknown): boolean {
+    const o = other as { seconds?: number; nanoseconds?: number; toMillis?: () => number } | null;
+    if (o && typeof o.seconds === 'number' && typeof o.nanoseconds === 'number') {
+      return o.seconds === this.seconds && o.nanoseconds === this.nanoseconds;
+    }
+    return typeof o?.toMillis === 'function' && o.toMillis() === this.millis;
+  }
+}
+
+function isTimestampInstance(val: unknown): boolean {
+  if (!val || typeof val !== 'object') return false;
   const v = val as Record<string, unknown>;
-  if (typeof v._seconds === 'number' && typeof v._nanoseconds === 'number') return true;
-  if (typeof v.seconds === 'number' && typeof v.nanoseconds === 'number') return true;
-  return typeof v.toMillis === 'function';
+  return (
+    val.constructor?.name === 'Timestamp' &&
+    (typeof v.seconds === 'number' || typeof v._seconds === 'number') &&
+    typeof (v as { toMillis?: unknown }).toMillis === 'function'
+  );
+}
+
+function isPlainTimestampLike(val: unknown): boolean {
+  if (!val || typeof val !== 'object') return false;
+  const keys = Object.keys(val);
+  const v = val as Record<string, unknown>;
+  if (keys.length === 2) {
+    if (typeof v._seconds === 'number' && typeof v._nanoseconds === 'number' && keys.includes('_seconds') && keys.includes('_nanoseconds')) return true;
+    if (typeof v.seconds === 'number' && typeof v.nanoseconds === 'number' && keys.includes('seconds') && keys.includes('nanoseconds')) return true;
+  }
+  return keys.length === 1 && typeof (v as { toMillis?: unknown }).toMillis === 'function';
+}
+
+function isTimestampLike(val: unknown): boolean {
+  return isTimestampInstance(val) || isPlainTimestampLike(val);
 }
 
 function timestampToMicros(ts: unknown): number {
@@ -101,30 +137,17 @@ export function decodeDoc(val: unknown): unknown {
   const obj = val as Record<string, unknown>;
   const keys = Object.keys(obj);
 
-  if (keys.length === 1 && typeof obj.$ts === 'number') {
-    const usBig = BigInt(Math.floor(obj.$ts));
-    const seconds = Number(usBig / B_MILLION);
-    const nanoseconds = Number((usBig % B_MILLION) * B_THOUSAND);
-    const millis = Number(usBig / B_THOUSAND);
-
-    const ts: TimestampLike = {
-      seconds,
-      nanoseconds,
-      _seconds: seconds,
-      _nanoseconds: nanoseconds,
-      toDate: () => new Date(millis),
-      toMillis: () => millis,
-      isEqual: (other: unknown) => {
-        if (!other || typeof other !== 'object') return false;
-        const o = other as { seconds?: number; nanoseconds?: number; toMillis?: () => number };
-        if (typeof o.seconds === 'number' && typeof o.nanoseconds === 'number') {
-          return o.seconds === seconds && o.nanoseconds === nanoseconds;
-        }
-        if (typeof o.toMillis === 'function') return o.toMillis() === millis;
-        return false;
-      },
-    };
-    return ts;
+  if ('$ts' in obj) {
+    if (keys.length !== 1) {
+      throw new Error(`Invalid timestamp doc: object with $ts cannot have other keys (${keys.join(', ')})`);
+    }
+    const tsVal = obj.$ts;
+    if (typeof tsVal !== 'number' || !Number.isSafeInteger(tsVal)) {
+      throw new Error(`Invalid timestamp doc: $ts must be a safe integer, got ${tsVal}`);
+    }
+    const seconds = Math.floor(tsVal / 1_000_000);
+    const nanoseconds = Math.floor((tsVal - seconds * 1_000_000) * 1_000);
+    return new Timestamp(seconds, nanoseconds, Math.floor(tsVal / 1_000));
   }
 
   const res: Record<string, unknown> = {};

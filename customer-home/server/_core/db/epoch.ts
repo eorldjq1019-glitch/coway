@@ -1,8 +1,9 @@
-import { DB_ERR_UNAVAILABLE, DbError } from './errors';
-import type { DbClientLike } from './pool';
+import { DB_ERR_UNAVAILABLE, DbError } from './errors.js';
+import type { DbClientLike } from './pool.js';
+import { ENV } from '../env.js';
 
-export function getMigrationEpoch(): number {
-  const envVal = process.env.MIGRATION_EPOCH;
+export function getMigrationEpoch(overrideEpoch?: string | number): number {
+  const envVal = overrideEpoch !== undefined ? String(overrideEpoch) : ENV.migrationEpoch;
   if (envVal) {
     const parsed = parseInt(envVal, 10);
     if (!Number.isNaN(parsed)) {
@@ -19,7 +20,10 @@ export interface EpochMetaValue {
   open: boolean;
 }
 
-export async function assertWritable(client: DbClientLike): Promise<void> {
+export async function assertWritable(
+  client: DbClientLike,
+  expectedEpoch = getMigrationEpoch()
+): Promise<void> {
   const res = await client.query<{ value: unknown }>(
     `SELECT value FROM fs.meta WHERE key = 'epoch' FOR SHARE;`
   );
@@ -47,7 +51,6 @@ export async function assertWritable(client: DbClientLike): Promise<void> {
     val = row.value as EpochMetaValue;
   }
 
-  const expectedEpoch = getMigrationEpoch();
   if (val.n !== expectedEpoch || val.open !== true) {
     throw new DbError(
       DB_ERR_UNAVAILABLE,

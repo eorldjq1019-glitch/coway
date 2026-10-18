@@ -4,6 +4,8 @@ import {
   setPoolForTest,
   closePool,
   getPool,
+  getTestPoolStats,
+  resetTestPoolStats,
   withTx,
   withRead,
   getCurrentTx,
@@ -16,7 +18,8 @@ import {
   DB_ERR_ALREADY_EXISTS,
   DB_ERR_ABORTED,
   DB_ERR_UNAVAILABLE,
-} from './index';
+} from './index.js';
+import { ENV } from '../env.js';
 
 describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', () => {
   let pglite: PGlite;
@@ -185,7 +188,9 @@ describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', 
   it('throws code 14 when SUPABASE_DB_URL is missing and no test pool set', async () => {
     setPoolForTest(null);
     const origUrl = process.env.SUPABASE_DB_URL;
+    const origEnvUrl = ENV.supabaseDbUrl;
     delete process.env.SUPABASE_DB_URL;
+    (ENV as { supabaseDbUrl: string }).supabaseDbUrl = '';
 
     try {
       expect(() => getPool()).toThrow(DbError);
@@ -198,6 +203,7 @@ describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', 
       if (origUrl) {
         process.env.SUPABASE_DB_URL = origUrl;
       }
+      (ENV as { supabaseDbUrl: string }).supabaseDbUrl = origEnvUrl;
     }
   });
 
@@ -211,5 +217,174 @@ describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', 
     expect(mapPgError(new Error('canceling statement due to statement timeout')).code).toBe(
       DB_ERR_DEADLINE_EXCEEDED
     );
+  });
+
+  it('rolls back inner nested withTx writes when outer withTx fails', async () => {
+    await pglite.exec(`
+      CREATE TABLE IF NOT EXISTS test_nested_rollback (
+        id text PRIMARY KEY,
+        val text NOT NULL
+      );
+    `);
+
+    await expect(
+      withTx(async (client1) => {
+        await client1.query("INSERT INTO test_nested_rollback VALUES ('outer', 'outerVal');");
+
+        await withTx(async (client2) => {
+          await client2.query("INSERT INTO test_nested_rollback VALUES ('inner', 'innerVal');");
+        });
+
+        throw new Error('intentional outer abort');
+      })
+    ).rejects.toThrow('intentional outer abort');
+
+    const check = await pglite.query<{ count: string }>(
+      'SELECT count(*) as count FROM test_nested_rollback;'
+    );
+    expect(Number(check.rows[0]?.count ?? 0)).toBe(0);
+  });
+
+  it('throws code 10 and writes 0 rows when withTx write is called inside withRead', async () => {
+    await pglite.exec(`
+      CREATE TABLE IF NOT EXISTS test_read_nested (
+        id text PRIMARY KEY
+      );
+    `);
+
+    let caughtErr: unknown = null;
+    try {
+      await withRead(async () => {
+        await withTx(async (client) => {
+          await client.query("INSERT INTO test_read_nested VALUES ('forbidden');");
+        });
+      });
+    } catch (err) {
+      caughtErr = err;
+    }
+
+    expect(caughtErr).toBeInstanceOf(DbError);
+    expect((caughtErr as DbError).code).toBe(DB_ERR_ABORTED);
+    expect((caughtErr as DbError).message).toContain('읽기 트랜잭션 안에서 쓰기 트랜잭션을 열 수 없다');
+
+    const check = await pglite.query<{ count: string }>(
+      'SELECT count(*) as count FROM test_read_nested;'
+    );
+    expect(Number(check.rows[0]?.count ?? 0)).toBe(0);
+  });
+
+  it('fails with read-only error and writes 0 rows on direct INSERT in withRead', async () => {
+    await pglite.exec(`
+      CREATE TABLE IF NOT EXISTS test_read_direct (
+        id text PRIMARY KEY
+      );
+    `);
+
+    await expect(
+      withRead(async (client) => {
+        await client.query("INSERT INTO test_read_direct VALUES ('row1');");
+      })
+    ).rejects.toThrow();
+
+    const check = await pglite.query<{ count: string }>(
+      'SELECT count(*) as count FROM test_read_direct;'
+    );
+    expect(Number(check.rows[0]?.count ?? 0)).toBe(0);
+  });
+
+  it('blocks nested writes with code 14 when epoch open is false and writes 0 rows', async () => {
+    await pglite.exec(`
+      CREATE TABLE IF NOT EXISTS test_epoch_nested (
+        id text PRIMARY KEY
+      );
+      UPDATE fs.meta SET value = '{"n": 2, "open": false}'::jsonb WHERE key = 'epoch';
+    `);
+
+    let caughtErr: unknown = null;
+    try {
+      await withTx(async (client1) => {
+        await withTx(async (client2) => {
+          await client2.query("INSERT INTO test_epoch_nested VALUES ('row1');");
+        });
+      });
+    } catch (err) {
+      caughtErr = err;
+    }
+
+    expect(caughtErr).toBeInstanceOf(DbError);
+    expect((caughtErr as DbError).code).toBe(DB_ERR_UNAVAILABLE);
+
+    const check = await pglite.query<{ count: string }>(
+      'SELECT count(*) as count FROM test_epoch_nested;'
+    );
+    expect(Number(check.rows[0]?.count ?? 0)).toBe(0);
+  });
+
+  it('tracks test adapter release count: connectCount == releaseCount, doubleReleaseCount == 0 across success, failure, retry', async () => {
+    // 1. Success path
+    resetTestPoolStats();
+    await withTx(async (client) => {
+      await client.query('SELECT 1;');
+    });
+    let stats = getTestPoolStats();
+    expect(stats.connectCount).toBe(1);
+    expect(stats.releaseCount).toBe(1);
+    expect(stats.doubleReleaseCount).toBe(0);
+    expect(stats.activeCount).toBe(0);
+
+    // 2. Failure path
+    resetTestPoolStats();
+    await expect(
+      withTx(async () => {
+        throw new Error('user app error');
+      })
+    ).rejects.toThrow('user app error');
+    stats = getTestPoolStats();
+    expect(stats.connectCount).toBe(1);
+    expect(stats.releaseCount).toBe(1);
+    expect(stats.doubleReleaseCount).toBe(0);
+    expect(stats.activeCount).toBe(0);
+
+    // 3. Retry path
+    resetTestPoolStats();
+    let attempts = 0;
+    await withTx(async () => {
+      attempts++;
+      if (attempts === 1) {
+        const err = new Error('serialization failure');
+        (err as { code?: string }).code = '40001';
+        throw err;
+      }
+      return 'done';
+    });
+    stats = getTestPoolStats();
+    expect(stats.connectCount).toBe(2);
+    expect(stats.releaseCount).toBe(2);
+    expect(stats.doubleReleaseCount).toBe(0);
+    expect(stats.activeCount).toBe(0);
+  });
+
+  it('passes no argument to release on general app error, but passes err on connection error (08006)', async () => {
+    // General app error -> release() with no argument
+    resetTestPoolStats();
+    await expect(
+      withTx(async () => {
+        throw new Error('general app error');
+      })
+    ).rejects.toThrow('general app error');
+    let stats = getTestPoolStats();
+    expect(stats.lastReleaseError).toBeUndefined();
+
+    // Connection error (SQLSTATE 08006) -> release(err) with the original error
+    resetTestPoolStats();
+    const connErr = new Error('connection lost');
+    (connErr as { code?: string }).code = '08006';
+    await expect(
+      withTx(async () => {
+        throw connErr;
+      })
+    ).rejects.toThrow();
+    stats = getTestPoolStats();
+    expect(stats.lastReleaseError).toBe(connErr);
   });
 });

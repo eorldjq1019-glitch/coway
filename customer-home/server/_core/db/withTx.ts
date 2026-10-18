@@ -1,12 +1,19 @@
-import { checkDeadline, remainingMs, MIN_REMAINING_FOR_RETRY_MS } from './deadline';
-import { assertWritable } from './epoch';
-import { mapPgError, DB_ERR_ABORTED, DB_ERR_UNAVAILABLE, DbError } from './errors';
-import { getPool, type DbClientLike } from './pool';
-import { getCurrentTx, runInTxContext } from './txContext';
+import { checkDeadline, remainingMs, MIN_REMAINING_FOR_RETRY_MS } from './deadline.js';
+import { assertWritable } from './epoch.js';
+import {
+  mapPgError,
+  isConnectionError,
+  DB_ERR_ABORTED,
+  DB_ERR_UNAVAILABLE,
+  DbError,
+} from './errors.js';
+import { getPool, type DbClientLike } from './pool.js';
+import { getCurrentTx, runInTxContext } from './txContext.js';
 
 export interface TxOptions {
   isolation?: 'read committed' | 'serializable';
   readonly?: boolean;
+  expectedEpoch?: number;
 }
 
 export async function withTx<T>(
@@ -15,7 +22,23 @@ export async function withTx<T>(
 ): Promise<T> {
   const current = getCurrentTx();
   if (current) {
-    return await fn(current.client);
+    if (current.readonly && !options?.readonly) {
+      throw new DbError(
+        DB_ERR_ABORTED,
+        '읽기 트랜잭션 안에서 쓰기 트랜잭션을 열 수 없다'
+      );
+    }
+    if (!current.readonly && !current.epochChecked) {
+      await assertWritable(current.client, options?.expectedEpoch);
+      current.epochChecked = true;
+    }
+    return await runInTxContext(
+      {
+        ...current,
+        depth: current.depth + 1,
+      },
+      () => fn(current.client)
+    );
   }
 
   checkDeadline();
@@ -47,20 +70,28 @@ export async function withTx<T>(
       throw mapped;
     }
 
+    let releaseError: Error | undefined = undefined;
     try {
       const remaining = remainingMs();
       const stmtTimeout = Math.min(8000, Math.max(100, remaining - 500));
 
       const isSerializable = options?.isolation === 'serializable';
-      const beginSql = isSerializable
-        ? 'BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;'
-        : 'BEGIN;';
+      const isReadOnly = Boolean(options?.readonly);
+
+      let beginSql = 'BEGIN;';
+      if (isSerializable && isReadOnly) {
+        beginSql = 'BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE READ ONLY;';
+      } else if (isSerializable) {
+        beginSql = 'BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;';
+      } else if (isReadOnly) {
+        beginSql = 'BEGIN READ ONLY;';
+      }
 
       await client.query(beginSql);
       await client.query(`SET LOCAL statement_timeout = ${stmtTimeout};`);
 
       if (!options?.readonly) {
-        await assertWritable(client);
+        await assertWritable(client, options?.expectedEpoch);
       }
 
       const result = await runInTxContext(
@@ -68,6 +99,7 @@ export async function withTx<T>(
           client,
           depth: 1,
           readonly: options?.readonly,
+          epochChecked: !options?.readonly,
           startedAt: Date.now(),
         },
         () => fn(client)
@@ -80,6 +112,10 @@ export async function withTx<T>(
         await client.query('ROLLBACK;');
       } catch {
         // ignore rollback error
+      }
+
+      if (isConnectionError(err)) {
+        releaseError = err instanceof Error ? err : new Error(String(err));
       }
 
       const mapped = mapPgError(err);
@@ -102,7 +138,11 @@ export async function withTx<T>(
 
       throw mapped;
     } finally {
-      client.release();
+      if (releaseError) {
+        client.release(releaseError);
+      } else {
+        client.release();
+      }
     }
   }
 

@@ -28,6 +28,12 @@ export const ENV = {
   supabaseUrl: process.env.SUPABASE_URL ?? "",
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
   supabaseAnonKey: process.env.VITE_SUPABASE_ANON_KEY ?? "",
+  supabaseDbUrl: process.env.SUPABASE_DB_URL ?? "",
+  supabaseDbCa: process.env.SUPABASE_DB_CA ?? "",
+  fsdbPoolMax: process.env.FSDB_POOL_MAX ?? "",
+  migrationEpoch: process.env.MIGRATION_EPOCH ?? "",
+  qaLane: process.env.QA_LANE ?? "",
+  isVercel: Boolean(process.env.VERCEL || process.env.VERCEL_ENV),
   // Legacy Forge Fallback
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
@@ -178,15 +184,10 @@ export function validateCoreEnv(env: NodeJS.ProcessEnv = process.env): { warning
     }
 
     if (errors.length > 0) {
-      throw new Error(
-        "[CONFIG] Production environment validation failed:\n" +
-          errors.map((e) => `- ${e}`).join("\n")
-      );
+      throw new Error("[CONFIG] Production environment validation failed:\n" + errors.map((e) => `- ${e}`).join("\n"));
     }
-  } else {
-    if (!env.JWT_SECRET) {
-      console.warn("[SECURITY WARN] JWT_SECRET is not set. Using dev fallback secret.");
-    }
+  } else if (!env.JWT_SECRET) {
+    console.warn("[SECURITY WARN] JWT_SECRET is not set. Using dev fallback secret.");
   }
 
   return { warnings };

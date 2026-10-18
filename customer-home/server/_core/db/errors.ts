@@ -18,6 +18,35 @@ export class DbError extends Error {
   }
 }
 
+export function isConnectionError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') {
+    return false;
+  }
+  const e = err as { code?: unknown; message?: unknown; cause?: unknown };
+  const code = typeof e.code === 'string' ? e.code : undefined;
+  if (code) {
+    if (code.startsWith('08')) return true;
+    if (code === '57P01' || code === '57P02' || code === '57P03') return true;
+    if (
+      code === 'ECONNRESET' ||
+      code === 'EPIPE' ||
+      code === 'ETIMEDOUT' ||
+      code === 'ECONNREFUSED'
+    ) {
+      return true;
+    }
+  }
+  const msg =
+    typeof e.message === 'string'
+      ? e.message.toLowerCase()
+      : err instanceof Error
+        ? err.message.toLowerCase()
+        : '';
+  if (msg.includes('connection terminated')) return true;
+  if (e.cause && isConnectionError(e.cause)) return true;
+  return false;
+}
+
 const CONNECTION_ERROR_CODES = new Set([
   '08000',
   '08003',

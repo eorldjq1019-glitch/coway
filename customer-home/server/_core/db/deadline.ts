@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { DB_ERR_DEADLINE_EXCEEDED, DbError } from './errors';
+import { DB_ERR_DEADLINE_EXCEEDED, DbError } from './errors.js';
 
 export interface DeadlineContext {
   deadlineAt: number;
