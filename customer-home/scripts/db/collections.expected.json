@@ -1,11 +1,12 @@
 {
-  "total": 111,
-  "properCount": 56,
+  "total": 112,
+  "properCount": 57,
   "simpleCount": 55,
   "proper": [
     "activities(하위)",
     "agentAttendances",
     "agentConfirmEffects",
+    "agentSmsBudget",
     "aiJobs",
     "appNotifications",
     "appointments",

@@ -7,6 +7,10 @@ const mockRateKeys: string[] = [];
 let mockExistingLead: any = null;
 let mockDuplicate = false;
 
+vi.mock("./agent/agentConfirmSms.js", () => ({
+  sendAgentConfirmSms: vi.fn().mockResolvedValue({ status: "held", reason: "flag_off" }),
+}));
+
 vi.mock("./db.js", () => ({
   createConsultationRequest: vi.fn().mockResolvedValue("consultation-mock-123"),
   getConsultationRequestById: vi.fn().mockImplementation(async () => mockExistingLead),

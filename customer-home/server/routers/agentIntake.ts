@@ -9,6 +9,7 @@ import { recordAgentIntakeReceived, confirmAgentConsultation, getAgentConsultati
 import { getConsultationRequestById } from "../db.js";
 import { normalizePhone } from "../../shared/phone.js";
 import { decryptLeadField } from "../db/leadCrypto.js";
+import { sendAgentConfirmSms } from "../agent/agentConfirmSms.js";
 
 export const agentIntakeRouter = router({});
 
@@ -96,6 +97,14 @@ export async function handleAgentConsultationPost(req: Request, res: Response) {
     submittedFields: Object.keys(req.body || {}),
     idempotencyKey: input.idempotencyKey,
   }).catch((err) => captureServerError(err, { stage: "agentIntake.auditLog" }));
+
+  if (created.confirmationToken) {
+    await sendAgentConfirmSms({
+      consultationId: created.id,
+      phone: input.phone,
+      rawToken: created.confirmationToken,
+    }).catch((err) => captureServerError(err, { stage: "agentIntake.confirmSms" }));
+  }
 
   return res.status(200).json({ id: created.id, status: "pending_confirmation", message: "고객 확인 후 접수가 확정됩니다" });
 }

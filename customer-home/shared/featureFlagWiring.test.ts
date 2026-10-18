@@ -8,6 +8,7 @@ describe("featureFlagWiring", () => {
     expect(flagWiringOf("excel_data_export")).toBe("server");
     expect(flagWiringOf("ai_callcenter")).toBe("menu");
     expect(flagWiringOf("partner_code_auto_issue")).toBe("server");
+    expect(flagWiringOf("agent_confirm_sms")).toBe("server");
     expect(flagWiringOf("unknown_key")).toBe("none");
   });
   it("라벨 3종", () => {

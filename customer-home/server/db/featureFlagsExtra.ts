@@ -2,6 +2,7 @@ import type { FeatureFlag } from "./featureFlags.js";
 import { FLAG_WIRING } from "../../shared/featureFlagWiring.js";
 
 FLAG_WIRING.partner_code_auto_issue = "server";
+FLAG_WIRING.agent_confirm_sms = "server";
 
 export const EXTRA_FLAGS: FeatureFlag[] = [
   {
@@ -48,6 +49,17 @@ export const EXTRA_FLAGS: FeatureFlag[] = [
     category: "SYSTEM",
     isEnabled: false,
     disabledMessage: "문자 발송은 아직 개발 전입니다.",
+    targetScope: "ADMIN_ONLY",
+    updatedBy: "system",
+    updatedAt: new Date(),
+  },
+  {
+    key: "agent_confirm_sms",
+    name: "에이전트 접수 확인 문자",
+    description: "AI 에이전트 대리 접수 고객 확인 문자 발송 기능",
+    category: "SYSTEM",
+    isEnabled: false,
+    disabledMessage: "사장님 승인 전 — 확인 문자를 보내지 않습니다.",
     targetScope: "ADMIN_ONLY",
     updatedBy: "system",
     updatedAt: new Date(),

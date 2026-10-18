@@ -32,6 +32,16 @@
       "raceTest": null
     },
     {
+      "site": "server/agent/agentConfirmSms.ts#sendAgentConfirmSms#1",
+      "line": 118,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/capacity/capacityAlerts.ts#dispatchCapacityAlert#1",
       "line": 36,
       "domain": "manual",
