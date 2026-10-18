@@ -152,6 +152,10 @@ export async function applyProduct(
   if (sorted.some(r => typeof r.index === "number")) {
     sorted.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   }
+  const failed = sorted.filter(r => !r.ok);
+  if (failed.length > 0) {
+    throw new Error(`APPLY_PRODUCT_FAILED: ${failed.length} images failed for ${plan.productId}`);
+  }
   const valid = sorted.filter((r): r is ProcessImageResult & { url: string; key: string } => Boolean(r && r.ok && r.url && r.key));
   const detailImages = valid
     .filter(r => r.key.includes("/pc/") || (!r.key.includes("/m/") && !r.key.includes("/pc/")))

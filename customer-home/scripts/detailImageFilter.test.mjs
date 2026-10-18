@@ -202,8 +202,13 @@ describe("splitDetailImages - PC·모바일 분리 및 잡이미지 제거", () 
       "https://example.com/another-m.png",
     ];
     const res = splitDetailImages(urls);
-    expect(res.pc).toEqual(["https://example.com/desktop-only.webp"]);
+    expect(res.pc).toEqual([
+      "https://example.com/desktop-only.webp",
+      "https://example.com/mobile-solo-m.webp",
+      "https://example.com/another-m.png",
+    ]);
     expect(res.mobile).toEqual([
+      "https://example.com/desktop-only.webp",
       "https://example.com/mobile-solo-m.webp",
       "https://example.com/another-m.png",
     ]);
@@ -235,9 +240,9 @@ describe("splitDetailImages - PC·모바일 분리 및 잡이미지 제거", () 
   it("순서 유지: 원래 목록에서의 순서가 pc와 mobile 각각 보존된다", () => {
     const urls = [
       "https://example.com/pc-1.jpg",
-      "https://example.com/m-1-m.jpg",
+      "https://example.com/pc-1-m.jpg",
       "https://example.com/pc-2.jpg",
-      "https://example.com/m-2-m.jpg",
+      "https://example.com/pc-2-m.jpg",
       "https://example.com/pc-3.jpg",
     ];
     const res = splitDetailImages(urls);
@@ -247,9 +252,44 @@ describe("splitDetailImages - PC·모바일 분리 및 잡이미지 제거", () 
       "https://example.com/pc-3.jpg",
     ]);
     expect(res.mobile).toEqual([
-      "https://example.com/m-1-m.jpg",
-      "https://example.com/m-2-m.jpg",
+      "https://example.com/pc-1-m.jpg",
+      "https://example.com/pc-2-m.jpg",
+      "https://example.com/pc-3.jpg",
     ]);
+  });
+
+  it("짝 3·PC 전용 2·모바일 전용 1 섞인 목록: mobile 길이·순서 정확, 어느 구간도 누락 없음", () => {
+    const urls = [
+      "https://example.com/sec1.jpg",
+      "https://example.com/sec1-m.jpg",
+      "https://example.com/sec2-pc-only.jpg",
+      "https://example.com/sec3.jpg",
+      "https://example.com/sec3-m.jpg",
+      "https://example.com/sec4-mobile-only-m.jpg",
+      "https://example.com/sec5.jpg",
+      "https://example.com/sec5-m.jpg",
+      "https://example.com/sec6-pc-only.jpg",
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toHaveLength(6);
+    expect(res.mobile).toHaveLength(6);
+    expect(res.pc).toEqual([
+      "https://example.com/sec1.jpg",
+      "https://example.com/sec2-pc-only.jpg",
+      "https://example.com/sec3.jpg",
+      "https://example.com/sec4-mobile-only-m.jpg",
+      "https://example.com/sec5.jpg",
+      "https://example.com/sec6-pc-only.jpg",
+    ]);
+    expect(res.mobile).toEqual([
+      "https://example.com/sec1-m.jpg",
+      "https://example.com/sec2-pc-only.jpg",
+      "https://example.com/sec3-m.jpg",
+      "https://example.com/sec4-mobile-only-m.jpg",
+      "https://example.com/sec5-m.jpg",
+      "https://example.com/sec6-pc-only.jpg",
+    ]);
+    expect(res.removed).toEqual([]);
   });
 
   it("pc 빈 경우: 모바일 이미지만 있으면 pc = mobile로 대체(PC 화면이 비지 않게)", () => {

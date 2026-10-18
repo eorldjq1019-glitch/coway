@@ -177,7 +177,21 @@ describe("storeDetailsApply", () => {
   });
 
   describe("applyProduct", () => {
-    it("applyProduct 가 update 만 호출(set 0회)·실패 이미지는 목록에서 빠지고 순서 유지 및 detailImagesMobile 저장", async () => {
+    it("applyProduct: 이미지 실패 시 throw(update 0회) — 전부 아니면 아무것도(P1)", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-fail", {
+        prdno: 9999,
+        detailImages: ["https://mall.cowaystatic.com/1.png", "https://mall.cowaystatic.com/2.png"],
+      });
+      const results = [
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-fail/pc/01.webp", key: "products-detail/test-prod-fail/pc/01.webp", index: 0 },
+        { ok: false, reason: "HTTP_404", key: "products-detail/test-prod-fail/pc/02.webp", index: 1 },
+      ];
+      await expect(applyProduct(plan, results, { updateProduct })).rejects.toThrow(/APPLY_PRODUCT_FAILED/);
+      expect(updateProduct).toHaveBeenCalledTimes(0);
+    });
+
+    it("applyProduct: 전원 성공 시 update 1회(set 0회)·순서 유지 및 detailImagesMobile 저장", async () => {
       const updateProduct = vi.fn().mockResolvedValue(undefined);
       const setProduct = vi.fn();
 
@@ -186,7 +200,6 @@ describe("storeDetailsApply", () => {
         detailImages: [
           "https://mall.cowaystatic.com/1.png",
           "https://mall.cowaystatic.com/2.png",
-          "https://mall.cowaystatic.com/3.png",
         ],
         detailImagesMobile: [
           "https://mall.cowaystatic.com/m1.png",
@@ -196,9 +209,8 @@ describe("storeDetailsApply", () => {
 
       const results = [
         { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/pc/01.webp", key: "products-detail/test-prod-3/pc/01.webp", index: 0 },
-        { ok: false, reason: "HTTP_404", key: "products-detail/test-prod-3/pc/02.webp", index: 1 }, // failed image
-        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/pc/03.webp", key: "products-detail/test-prod-3/pc/03.webp", index: 2 },
-        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/m/01.webp", key: "products-detail/test-prod-3/m/01.webp", index: 3 },
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/pc/02.webp", key: "products-detail/test-prod-3/pc/02.webp", index: 1 },
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-3/m/01.webp", key: "products-detail/test-prod-3/m/01.webp", index: 2 },
       ];
 
       await applyProduct(plan, results, {
@@ -213,7 +225,7 @@ describe("storeDetailsApply", () => {
       expect(updateProduct).toHaveBeenCalledWith("test-prod-3", {
         detailImages: [
           "https://pub-r2.coway.com/products-detail/test-prod-3/pc/01.webp",
-          "https://pub-r2.coway.com/products-detail/test-prod-3/pc/03.webp",
+          "https://pub-r2.coway.com/products-detail/test-prod-3/pc/02.webp",
         ],
         detailImagesMobile: [
           "https://pub-r2.coway.com/products-detail/test-prod-3/m/01.webp",

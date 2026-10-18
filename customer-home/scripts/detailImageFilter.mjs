@@ -110,31 +110,54 @@ export function splitDetailImages(urls) {
   const parsedList = urls.map((url) => ({ url, ...parseImageFilename(url) }));
   const allBases = new Set(parsedList.map((p) => p.base));
   const nonButtonBases = parsedList.filter((p) => !getButtonPrefix(p.base)).map((p) => p.base);
-  const pc = [];
-  const mobile = [];
+  const kept = [];
   const removed = [];
 
   for (const item of parsedList) {
     const junkReason = checkJunk(item, allBases, nonButtonBases);
     if (junkReason) {
       removed.push({ url: item.url, reason: junkReason });
-      continue;
-    }
-    const mMatch = /^(.*?)[-_]m$/i.exec(item.base);
-    if (mMatch) {
-      mobile.push(item.url);
     } else {
-      pc.push(item.url);
+      kept.push(item);
     }
   }
 
-  if (pc.length === 0 && mobile.length === 0 && urls.length > 0) {
+  if (kept.length === 0 && urls.length > 0) {
     console.warn(`[detailImageFilter] 경고: 필터 후 이미지가 0장이어서 원래 목록(${urls.length}장)을 유지합니다.`);
     return { pc: [...urls], mobile: [], removed: [] };
   }
 
-  if (pc.length === 0 && mobile.length > 0) {
-    return { pc: [...mobile], mobile, removed };
+  const hasMobile = kept.some((item) => /^(.*?)[-_]m$/i.test(item.base));
+  if (!hasMobile) {
+    return { pc: kept.map((item) => item.url), mobile: [], removed };
+  }
+
+  const pcBases = new Set(kept.filter((p) => !/^(.*?)[-_]m$/i.test(p.base)).map((p) => p.base));
+  const mobileByPcBase = new Map();
+  for (const item of kept) {
+    const mMatch = /^(.*?)[-_]m$/i.exec(item.base);
+    if (mMatch && pcBases.has(mMatch[1]) && !mobileByPcBase.has(mMatch[1])) {
+      mobileByPcBase.set(mMatch[1], item);
+    }
+  }
+
+  const pc = [];
+  const mobile = [];
+
+  for (const item of kept) {
+    const mMatch = /^(.*?)[-_]m$/i.exec(item.base);
+    if (!mMatch) {
+      pc.push(item.url);
+      const pairedMobile = mobileByPcBase.get(item.base);
+      mobile.push(pairedMobile ? pairedMobile.url : item.url);
+    } else {
+      const pcBase = mMatch[1];
+      const isPaired = pcBases.has(pcBase);
+      if (!isPaired) {
+        pc.push(item.url);
+        mobile.push(item.url);
+      }
+    }
   }
 
   return { pc, mobile, removed };
