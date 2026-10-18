@@ -30,11 +30,24 @@ const mockDocs = [
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    collection: vi.fn(() => ({
-      orderBy: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockReturnThis(),
-      get: vi.fn().mockResolvedValue({ docs: mockDocs }),
-    })),
+    collection: vi.fn(() => {
+      let recipientFilter: string | null = null;
+      const q: any = {
+        where: vi.fn((field: string, op: string, val: any) => {
+          if (field === "recipientId" && op === "==") recipientFilter = val;
+          return q;
+        }),
+        orderBy: vi.fn().mockReturnThis(),
+        limit: vi.fn().mockReturnThis(),
+        get: vi.fn(async () => {
+          if (recipientFilter) {
+            return { docs: mockDocs.filter((d) => d.data().recipientId === recipientFilter) };
+          }
+          return { docs: mockDocs };
+        }),
+      };
+      return q;
+    }),
   },
 }));
 
@@ -61,6 +74,7 @@ describe("HOTFIX9-D0: notifications legacy developer role compatibility", () => 
     const devNotif = list.find((n) => n.id === "notif-legacy-dev");
     expect(devNotif).toBeUndefined();
     const agentNotif = list.find((n) => n.id === "notif-agent-only");
-    expect(agentNotif).toBeDefined();
+    // TRF2: recipientId 쿼리로 변경되어 수신자 없는 targetRoles 단독 알림은 일반 상담원 쿼리에 조회되지 않음
+    expect(agentNotif).toBeUndefined();
   });
 });

@@ -18,7 +18,17 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
   const query = trpc.leadInbox.list.useQuery(
     { source, scope },
     {
-      refetchInterval: usePollInterval(refetchInterval, { essential: true }),
+      refetchInterval: false,
+      refetchIntervalInBackground: false,
+      staleTime: 5000,
+    }
+  );
+
+  const pollInterval = usePollInterval(refetchInterval, { essential: true });
+  const latestQuery = trpc.leadInbox.latestChange.useQuery(
+    { scope, source },
+    {
+      refetchInterval: pollInterval,
       refetchIntervalInBackground: false,
       staleTime: 5000,
     }
@@ -28,6 +38,36 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
 
   const prevIdsRef = useRef<Set<string>>(new Set());
   const isFirstRun = useRef(true);
+
+  const lastSeenUpdatedAtRef = useRef<string | null | undefined>(undefined);
+  const lastListFetchedAtRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    lastSeenUpdatedAtRef.current = undefined;
+    lastListFetchedAtRef.current = Date.now();
+  }, [source, scope]);
+
+  useEffect(() => {
+    if (query.data) {
+      lastListFetchedAtRef.current = Date.now();
+    }
+  }, [query.data]);
+
+  useEffect(() => {
+    if (latestQuery.data === undefined) return;
+    const currentLatest = latestQuery.data?.latestUpdatedAt ?? null;
+    if (lastSeenUpdatedAtRef.current === undefined) {
+      lastSeenUpdatedAtRef.current = currentLatest;
+      return;
+    }
+    const hasChanged = currentLatest !== lastSeenUpdatedAtRef.current;
+    const isStale10Min = Date.now() - lastListFetchedAtRef.current > 10 * 60 * 1000;
+    if (hasChanged || isStale10Min) {
+      lastSeenUpdatedAtRef.current = currentLatest;
+      lastListFetchedAtRef.current = Date.now();
+      query.refetch();
+    }
+  }, [latestQuery.data, query]);
 
   useEffect(() => {
     if (!onNewLeads || items.length === 0) return;
@@ -47,6 +87,7 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
     onSuccess: () => {
       toast.success("상담 리드를 선점했습니다.");
       utils.leadInbox.list.invalidate();
+      utils.leadInbox.latestChange.invalidate();
     },
     onError: (err) => {
       toast.error(err.message || "리드 선점에 실패했습니다.");
@@ -57,6 +98,7 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
     onSuccess: () => {
       toast.success("진행 단계가 변경되었습니다.");
       utils.leadInbox.list.invalidate();
+      utils.leadInbox.latestChange.invalidate();
     },
     onError: (err) => {
       toast.error(err.message || "단계 변경에 실패했습니다.");

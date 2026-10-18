@@ -1,10 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-// Mock firestore
-const mockDocs: any[] = [];
-const mockCollection = vi.fn();
-const mockRunTransaction = vi.fn();
-const mockBatch = vi.fn();
+const mockDocs: any[] = [], mockCollection = vi.fn(), mockRunTransaction = vi.fn(), mockBatch = vi.fn();
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -14,16 +10,9 @@ vi.mock("./_core/firestore.js", () => ({
   },
 }));
 
-vi.mock("./db.js", () => ({
-  createAuditLog: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock("./db.js", () => ({ createAuditLog: vi.fn().mockResolvedValue(undefined) }));
 
-import {
-  createNotification,
-  listNotificationsForOperator,
-  markNotificationRead,
-  markAllNotificationsRead,
-} from "./db/notifications.js";
+import { createNotification, listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "./db/notifications.js";
 
 describe("M1: leadInbox & notifications core unit tests", () => {
   beforeEach(() => {
@@ -74,24 +63,35 @@ describe("M1: leadInbox & notifications core unit tests", () => {
       },
     ];
 
-    mockCollection.mockReturnValue({
-      orderBy: vi.fn().mockReturnValue({
-        limit: vi.fn().mockReturnValue({
-          get: vi.fn().mockResolvedValue({ docs: fakeDocs }),
+    mockCollection.mockImplementation(() => {
+      let recipientFilter: string | null = null;
+      const q: any = {
+        where: vi.fn((field: string, op: string, val: any) => {
+          if (field === "recipientId" && op === "==") recipientFilter = val;
+          return q;
         }),
-      }),
+        orderBy: vi.fn(() => q),
+        limit: vi.fn(() => q),
+        get: vi.fn(async () => {
+          if (recipientFilter) {
+            return { docs: fakeDocs.filter((d: any) => d.data().recipientId === recipientFilter) };
+          }
+          return { docs: fakeDocs };
+        }),
+      };
+      return q;
     });
 
-    // 1. 강남 지점 agent_1 조회: notif_1, notif_2 포함, notif_3(서초) 배제
+    // 1. 강남 지점 agent_1 조회: recipientId 쿼리로 notif_2(본인)만 반환 (TRF2 알림 종 최적화)
     const list = await listNotificationsForOperator({
       openId: "agent_1",
       role: "agent",
       branchId: "gangnam",
     });
 
-    expect(list.length).toBe(2);
-    expect(list.map((n) => n.id)).toEqual(["notif_1", "notif_2"]);
-    expect(list[1].readBy).toContain("agent_1");
+    expect(list.length).toBe(1);
+    expect(list.map((n) => n.id)).toEqual(["notif_2"]);
+    expect(list[0].readBy).toContain("agent_1");
 
     // 2. 사장님(president) 조회: 전 지점(notif_1, notif_2, notif_3) 조회 가능
     const superList = await listNotificationsForOperator({
@@ -105,30 +105,24 @@ describe("M1: leadInbox & notifications core unit tests", () => {
   it("알림 생성 및 단건/전체 읽음 처리(readBy 갱신)가 정상 동작해야 한다", async () => {
     const mockUpdate = vi.fn().mockResolvedValue(undefined);
     const mockSet = vi.fn().mockResolvedValue(undefined);
+    const notifItem = {
+      id: "notif_1",
+      data: () => ({ type: "lead_new", title: "알림", readBy: [], recipientId: "agent_1", targetRoles: ["agent"] }),
+    };
 
-    mockCollection.mockImplementation((name: string) => {
+    mockCollection.mockImplementation(() => {
+      const q: any = {
+        where: vi.fn(() => q),
+        orderBy: vi.fn(() => q),
+        limit: vi.fn(() => q),
+        get: vi.fn().mockResolvedValue({ docs: [notifItem] }),
+      };
       return {
-        doc: vi.fn().mockReturnValue({
-          set: mockSet,
-          update: mockUpdate,
-        }),
-        orderBy: vi.fn().mockReturnValue({
-          limit: vi.fn().mockReturnValue({
-            get: vi.fn().mockResolvedValue({
-              docs: [
-                {
-                  id: "notif_1",
-                  data: () => ({
-                    type: "lead_new",
-                    title: "알림",
-                    readBy: [],
-                    targetRoles: ["agent"],
-                  }),
-                },
-              ],
-            }),
-          }),
-        }),
+        doc: vi.fn().mockReturnValue({ set: mockSet, update: mockUpdate }),
+        where: vi.fn(() => q),
+        orderBy: vi.fn(() => q),
+        limit: vi.fn(() => q),
+        get: vi.fn().mockResolvedValue({ docs: [notifItem] }),
       };
     });
 

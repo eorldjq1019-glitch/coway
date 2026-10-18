@@ -49,15 +49,20 @@ export async function listNotificationsForOperator(actor: {
   role: string;
   branchId?: string | null;
 }): Promise<OperatorNotificationDoc[]> {
-  const snap = await firestore
-    .collection(OPERATOR_NOTIFICATIONS)
-    .orderBy("createdAt", "desc")
-    .limit(100)
-    .get();
-
-  const results: OperatorNotificationDoc[] = [];
   const normalizedActorRole = normalizeRole(actor.role);
   const isSuper = ["president", "super_admin"].includes(normalizedActorRole);
+
+  const query = isSuper
+    ? firestore.collection("operatorNotifications").orderBy("createdAt", "desc").limit(50)
+    : firestore
+        .collection("operatorNotifications")
+        .where("recipientId", "==", actor.openId)
+        .orderBy("createdAt", "desc")
+        .limit(50);
+
+  const snap = await query.get();
+
+  const results: OperatorNotificationDoc[] = [];
 
   for (const doc of snap.docs) {
     const data = doc.data();

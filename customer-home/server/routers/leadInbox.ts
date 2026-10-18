@@ -14,6 +14,7 @@ import { sourceMatches } from "../leadSourceMatch.js";
 import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
 import { listMyLeadDocs } from "../db/leadInbox.js";
 import { applyPartnerSourceQuery } from "../db/leadSourceQuery.js";
+import { latestChange } from "../procedures/leadInboxLatest.js";
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
   else if (input?.status === "in_progress") q = q.where("leadStage", "in", ["qualified", "consulting", "quote_sent", "installation_review", "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"]);
@@ -26,6 +27,7 @@ function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFires
 }
 
 export const leadInboxRouter = router({
+  latestChange,
   list: firebaseAgentProcedure
     .input(z.object({
       updatedAfter: z.string().optional(), source: z.string().optional(),
@@ -146,7 +148,6 @@ export const leadInboxRouter = router({
     await markNotificationRead(input.id, ctx.user?.openId ?? "anonymous");
     return { success: true };
   }),
-
   readAllNotifications: firebaseAgentProcedure.mutation(async ({ ctx }) => {
     const actor = { openId: ctx.user?.openId ?? "anonymous", role: ctx.user?.role ?? "agent", branchId: ctx.user?.branchId ?? null };
     return { success: true, markedCount: await markAllNotificationsRead(actor) };
@@ -189,7 +190,6 @@ export const leadInboxRouter = router({
     const { processConsultationCancel } = await import("../db/consultations.js");
     return await processConsultationCancel(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
   }),
-
   processDeletion: firebaseAgentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await assertLeadAccessById(input.id, ctx.user);
     const { processConsultationDeletion } = await import("../db/consultations.js");

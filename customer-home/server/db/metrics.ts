@@ -1,3 +1,5 @@
+import { Redis } from "@upstash/redis";
+import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { ymdKst, startOfDayKst } from "../../shared/kst.js";
@@ -19,8 +21,18 @@ export interface OpsLiveMetrics {
 const metricsCache = new Map<string, { timestamp: number; data: OpsLiveMetrics }>();
 export const METRICS_CACHE_TTL_MS = 30_000;
 
+let redisClient: Redis | null = null;
+function getRedis(): Redis | null {
+  const url = ENV?.upstashRedisRestUrl, token = ENV?.upstashRedisRestToken;
+  if (!url || !token) return null;
+  if (!redisClient) redisClient = new Redis({ url, token });
+  return redisClient;
+}
+export function _setRedisClientForTests(client: Redis | null) { redisClient = client; }
+
 export function clearMetricsCache() {
   metricsCache.clear();
+  redisClient = null;
 }
 
 function getScopeCacheKey(scope: BranchScope): string {
@@ -32,16 +44,16 @@ async function fetchCollectionByBranch(
   collectionName: string,
   ids: string[],
   limitCount: number,
-  orderDescBy?: string
+  orderDescBy?: string,
+  dateFilter?: string
 ): Promise<any[]> {
   if (ids.length === 0) return [];
   const chunks: string[][] = [];
-  for (let i = 0; i < ids.length; i += 10) {
-    chunks.push(ids.slice(i, i + 10));
-  }
+  for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
   const snaps = await Promise.all(
     chunks.map((chunk) => {
       let q: FirebaseFirestore.Query = firestore.collection(collectionName).where("branchId", "in", chunk);
+      if (dateFilter) q = q.where("date", "==", dateFilter);
       if (orderDescBy) q = q.orderBy(orderDescBy, "desc");
       return q.limit(limitCount).get();
     })
@@ -58,15 +70,8 @@ export function computeMetricsFromDocs(
   const endOfDay = new Date(startOfDay.getTime() + 24 * 3600 * 1000 - 1);
   const thirtyMinAgo = new Date(now.getTime() - 30 * 60 * 1000);
 
-  let todayNewLeads = 0;
-  let inProgress = 0;
-  let goldenTimeViolations = 0;
-  let todayAssigned = 0;
-  let todayCompleted = 0;
-  let totalToday = 0;
-  let callbackDueToday = 0;
-  let totalResponseMs = 0;
-  let responseCount = 0;
+  let todayNewLeads = 0, inProgress = 0, goldenTimeViolations = 0, todayAssigned = 0;
+  let todayCompleted = 0, totalToday = 0, callbackDueToday = 0, totalResponseMs = 0, responseCount = 0;
 
   for (const doc of consultations) {
     const data = typeof doc.data === "function" ? doc.data() : doc;
@@ -76,44 +81,29 @@ export function computeMetricsFromDocs(
     const isToday = createdAt >= startOfDay && createdAt <= endOfDay;
     if (isToday) {
       totalToday++;
-      if (data.leadStage === "new" || !data.leadStage) {
-        todayNewLeads++;
-      }
-      if (data.assigneeId || data.assignedToUserId) {
-        todayAssigned++;
-      }
-      if (data.leadStage === "won") {
-        todayCompleted++;
-      }
+      if (data.leadStage === "new" || !data.leadStage) todayNewLeads++;
+      if (data.assigneeId || data.assignedToUserId) todayAssigned++;
+      if (data.leadStage === "won") todayCompleted++;
     }
 
-    if (data.leadStage === "consulting" || data.leadStage === "installation_review") {
-      inProgress++;
-    }
+    if (data.leadStage === "consulting" || data.leadStage === "installation_review") inProgress++;
 
     // 골든타임 30분 판정: 생성 후 30분이 지났는데 아직 new 단계이거나 미접촉 상태
     const isNewOrUnassigned = (data.leadStage === "new" || !data.leadStage) || (!(data.assigneeId || data.assignedToUserId) && data.leadStage !== "won" && data.leadStage !== "lost");
-    if (isNewOrUnassigned && createdAt < thirtyMinAgo) {
-      goldenTimeViolations++;
-    }
+    if (isNewOrUnassigned && createdAt < thirtyMinAgo) goldenTimeViolations++;
 
     // 오늘 재통화 예정
     const rawCallback = data.callbackAt;
     if (rawCallback) {
       const callbackAt = rawCallback?.toDate ? rawCallback.toDate() : new Date(rawCallback);
-      if (callbackAt >= startOfDay && callbackAt <= endOfDay) {
-        callbackDueToday++;
-      }
+      if (callbackAt >= startOfDay && callbackAt <= endOfDay) callbackDueToday++;
     }
 
     // 첫 응답 소요 시간
     if (data.firstContactAt) {
       const firstContact = data.firstContactAt?.toDate ? data.firstContactAt.toDate() : new Date(data.firstContactAt);
       const diffMs = firstContact.getTime() - createdAt.getTime();
-      if (diffMs > 0 && diffMs < 24 * 3600 * 1000) {
-        totalResponseMs += diffMs;
-        responseCount++;
-      }
+      if (diffMs > 0 && diffMs < 24 * 3600 * 1000) { totalResponseMs += diffMs; responseCount++; }
     }
   }
 
@@ -126,9 +116,7 @@ export function computeMetricsFromDocs(
   for (const att of attendances) {
     const data = typeof att.data === "function" ? att.data() : att;
     const st = data.workStatus || data.status;
-    if (data.date === todayStr && (st === "on_duty" || st === "on")) {
-      onDutyAgents++;
-    }
+    if (data.date === todayStr && (st === "on_duty" || st === "on")) onDutyAgents++;
   }
 
   return {
@@ -150,9 +138,7 @@ export async function getOpsLiveMetrics(
   scope: BranchScope = { kind: "all" }
 ): Promise<OpsLiveMetrics> {
   const now = new Date();
-  if (scope.kind === "only" && scope.ids.length === 0) {
-    return computeMetricsFromDocs([], [], now);
-  }
+  if (scope.kind === "only" && scope.ids.length === 0) return computeMetricsFromDocs([], [], now);
 
   const cacheKey = getScopeCacheKey(scope);
   const cached = metricsCache.get(cacheKey);
@@ -160,18 +146,33 @@ export async function getOpsLiveMetrics(
     return cached.data;
   }
 
+  const redisKey = `metrics:live:${cacheKey}`;
+  if (!forceRefresh) {
+    try {
+      const redis = getRedis();
+      if (redis) {
+        const raw = await redis.get<OpsLiveMetrics | string>(redisKey);
+        if (raw) {
+          const data: OpsLiveMetrics = typeof raw === "string" ? JSON.parse(raw) : raw;
+          metricsCache.set(cacheKey, { timestamp: Date.now(), data });
+          return data;
+        }
+      }
+    } catch { /* fallback to compute */ }
+  }
+
   try {
-    let leadsDocs: any[];
-    let attDocs: any[];
+    const todayStr = ymdKst(now);
+    let leadsDocs: any[], attDocs: any[];
     if (scope.kind === "only") {
       [leadsDocs, attDocs] = await Promise.all([
         fetchCollectionByBranch("consultationRequests", scope.ids, 300, "createdAt"),
-        fetchCollectionByBranch("agentAttendances", scope.ids, 100),
+        fetchCollectionByBranch("agentAttendances", scope.ids, 100, undefined, todayStr),
       ]);
     } else {
       const [leadsSnap, attSnap] = await Promise.all([
         firestore.collection("consultationRequests").orderBy("createdAt", "desc").limit(300).get(),
-        firestore.collection("agentAttendances").limit(100).get(),
+        firestore.collection("agentAttendances").where("date", "==", todayStr).limit(100).get(),
       ]);
       leadsDocs = leadsSnap.docs;
       attDocs = attSnap.docs;
@@ -179,6 +180,11 @@ export async function getOpsLiveMetrics(
 
     const result = computeMetricsFromDocs(leadsDocs, attDocs, now);
     metricsCache.set(cacheKey, { timestamp: Date.now(), data: result });
+    try {
+      const redis = getRedis();
+      if (redis) await redis.set(redisKey, JSON.stringify(result), { ex: 60 });
+    } catch { /* non-blocking */ }
+
     return result;
   } catch (e) {
     captureServerError(e, { stage: "metrics.getOpsLiveMetrics" });
