@@ -3,7 +3,6 @@ import { register } from "node:module";
 import path from "node:path";
 import fs from "node:fs";
 import { S3Client, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
-import { filterDetailImages } from "./detailImageFilter.mjs";
 
 const loaderCode = `
 export async function resolve(specifier, context, nextResolve) {
@@ -18,6 +17,7 @@ export async function resolve(specifier, context, nextResolve) {
 `;
 register(`data:text/javascript;base64,${Buffer.from(loaderCode).toString("base64")}`, import.meta.url);
 
+const { filterDetailImages } = await import("./detailImageFilter.mjs");
 const { planProduct, processImage, applyProduct, validateR2Config } = await import("../server/db/storeDetailsApply.ts");
 
 const args = process.argv.slice(2);
