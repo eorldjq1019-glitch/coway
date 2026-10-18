@@ -73,9 +73,10 @@ export async function createConsultationAtomic(input: any): Promise<{
     const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId, input.source);
     if (dup.isDuplicate && dup.docId) return { id: dup.docId, isDuplicate: true };
 
-    const rateRes = await checkPhoneRateGuard(phone, now.getTime(), undefined, tx);
-    if (!rateRes.allowed) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요." });
-
+    if (!isAgent) {
+      const rateRes = await checkPhoneRateGuard(phone, now.getTime(), undefined, tx);
+      if (!rateRes.allowed) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "너무 자주 신청하셨습니다. 10분 후 다시 시도해 주세요." });
+    }
     const portalToken = crypto.randomBytes(24).toString("base64url"), portalExpiresAt = new Date(now.getTime() + 30 * 86400000), confirmationToken = input.confirmationToken || crypto.randomBytes(16).toString("base64url");
     const completionToken = crypto.randomBytes(24).toString("base64url"), customerToken = crypto.randomBytes(24).toString("base64url"), slaDueAt = new Date(now.getTime() + slaMinutes * 60000);
     const preferredAt = input.preferredAt instanceof Date ? input.preferredAt : input.preferredAt ? new Date(input.preferredAt) : new Date(now.getTime() + 24 * 3600000);

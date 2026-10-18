@@ -15,17 +15,53 @@ import { sealLeadToken } from "./db/leadTokenSeal.js";
 const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
 const mockRateGuard: Record<string, any> = {};
+const mockConfirmEffects: Record<string, any> = {};
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) =>
-      cb({
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const pendingWrites: Array<() => Promise<void> | void> = [];
+      const tx = {
         get: async (ref: any) => ref.get(),
-        set: async (ref: any, val: any, opts?: any) => ref.set(val, opts),
-        update: async (ref: any, val: any) => ref.update(val),
-      })
-    ),
+        set: (ref: any, val: any, opts?: any) => {
+          pendingWrites.push(() => ref.set(val, opts));
+        },
+        update: (ref: any, val: any) => {
+          pendingWrites.push(() => ref.update(val));
+        },
+        create: (ref: any, val: any) => {
+          pendingWrites.push(async () => {
+            if (typeof ref.create === "function") await ref.create(val);
+            else {
+              const snap = await ref.get();
+              if (snap?.exists) { const err: any = new Error("Document already exists: " + ref.id); err.code = 6; throw err; }
+              await ref.set(val);
+            }
+          });
+        },
+      };
+      const result = await cb(tx);
+      for (const op of pendingWrites) await op();
+      return result;
+    }),
     collection: (col: string) => {
+      if (col === "agentConfirmEffects") {
+        return {
+          doc: (id: string) => ({
+            id,
+            get: vi.fn().mockImplementation(async () => {
+              const d = mockConfirmEffects[id];
+              return { exists: !!d, id, data: () => d };
+            }),
+            set: vi.fn().mockImplementation(async (d: any) => { mockConfirmEffects[id] = d; }),
+            create: vi.fn().mockImplementation(async (d: any) => {
+              if (mockConfirmEffects[id]) { const err: any = new Error("Document already exists: " + id); err.code = 6; throw err; }
+              mockConfirmEffects[id] = d;
+            }),
+            update: vi.fn().mockImplementation(async (p: any) => { if (mockConfirmEffects[id]) Object.assign(mockConfirmEffects[id], p); }),
+          }),
+        };
+      }
       if (col === "auditLogs") {
         return { add: vi.fn().mockImplementation(async (d: any) => { mockAuditLogs.push(d); return { id: `audit_${mockAuditLogs.length}` }; }) };
       }
@@ -84,6 +120,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
   beforeEach(() => {
     for (const k of Object.keys(mockDocs)) delete mockDocs[k];
     for (const k of Object.keys(mockRateGuard)) delete mockRateGuard[k];
+    for (const k of Object.keys(mockConfirmEffects)) delete mockConfirmEffects[k];
     mockAuditLogs.length = 0;
   });
 

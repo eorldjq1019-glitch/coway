@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 
 const mockStore: Record<string, Record<string, any>> = {
   consultationRequests: {},
@@ -10,7 +11,23 @@ const mockStore: Record<string, Record<string, any>> = {
   rate_guard: {},
   users: {},
   systemConfigurations: {},
+  agentConfirmEffects: {},
 };
+
+const docVersions: Record<string, number> = {};
+
+function getDocKey(colName: string, id: string) {
+  return `${colName}/${id}`;
+}
+
+function getDocVersion(colName: string, id: string): number {
+  return docVersions[getDocKey(colName, id)] || 0;
+}
+
+function bumpDocVersion(colName: string, id: string): void {
+  const k = getDocKey(colName, id);
+  docVersions[k] = (docVersions[k] || 0) + 1;
+}
 
 function getCol(name: string) {
   if (!mockStore[name]) mockStore[name] = {};
@@ -56,14 +73,17 @@ function createDocRef(colName: string, id: string) {
       } else {
         col[id] = applyPatch({}, val);
       }
+      bumpDocVersion(colName, id);
     },
     update: async (patch: any) => {
       const col = getCol(colName);
       if (!col[id]) col[id] = {};
       col[id] = applyPatch(col[id], patch);
+      bumpDocVersion(colName, id);
     },
     delete: async () => {
       delete getCol(colName)[id];
+      bumpDocVersion(colName, id);
     },
   };
 }
@@ -110,8 +130,6 @@ function createQuery(colName: string, filters: Array<{ field: string; op: string
   };
 }
 
-let txChain = Promise.resolve();
-
 vi.mock("../_core/firestore.js", () => ({
   firestore: {
     collection: (name: string) => ({
@@ -123,6 +141,7 @@ vi.mock("../_core/firestore.js", () => ({
       add: async (d: any) => {
         const id = `auto_${Math.random().toString(36).slice(2)}`;
         getCol(name)[id] = applyPatch({}, d);
+        bumpDocVersion(name, id);
         return createDocRef(name, id);
       },
     }),
@@ -134,6 +153,7 @@ vi.mock("../_core/firestore.js", () => ({
             const col = getCol(ref._colName || "consultationRequests");
             if (!col[ref.id]) col[ref.id] = {};
             col[ref.id] = applyPatch(col[ref.id], patch);
+            bumpDocVersion(ref._colName || "consultationRequests", ref.id);
           });
         },
         set: (ref: any, data: any, opts?: any) => {
@@ -141,6 +161,7 @@ vi.mock("../_core/firestore.js", () => ({
             const col = getCol(ref._colName || "consultationRequests");
             if (opts?.merge && col[ref.id]) col[ref.id] = applyPatch(col[ref.id], data);
             else col[ref.id] = applyPatch({}, data);
+            bumpDocVersion(ref._colName || "consultationRequests", ref.id);
           });
         },
         commit: async () => {
@@ -148,38 +169,105 @@ vi.mock("../_core/firestore.js", () => ({
         },
       };
     },
-    runTransaction: async (cb: (tx: any) => Promise<any>) => {
-      const run = async () => {
+    runTransaction: async (cb: (tx: any) => Promise<any>, maxAttempts = 5) => {
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const readVersions = new Map<string, number>();
+        const pendingWrites: Array<() => void> = [];
         const tx = {
-          get: async (refOrQuery: any) => refOrQuery.get(),
-          set: async (ref: any, data: any, opts?: any) => ref.set(data, opts),
-          update: async (ref: any, patch: any) => ref.update(patch),
-          create: async (ref: any, data: any) => {
-            const snap = await ref.get();
-            if (snap.exists) {
-              const err: any = new Error("Document already exists: " + ref.id);
-              err.code = 6;
+          get: async (refOrQuery: any) => {
+            if (refOrQuery._isDoc) {
+              const col = refOrQuery._colName || "consultationRequests";
+              const id = refOrQuery.id;
+              const snap = await refOrQuery.get();
+              readVersions.set(getDocKey(col, id), getDocVersion(col, id));
+              return snap;
+            }
+            if (typeof refOrQuery.get === "function") {
+              const res = await refOrQuery.get();
+              const col = refOrQuery._colName || "consultationRequests";
+              if (res.docs) {
+                for (const d of res.docs) {
+                  readVersions.set(getDocKey(col, d.id), getDocVersion(col, d.id));
+                }
+              }
+              return res;
+            }
+            return refOrQuery;
+          },
+          set: (ref: any, data: any, opts?: any) => {
+            const colName = ref._colName || "consultationRequests";
+            const id = ref.id;
+            pendingWrites.push(() => {
+              const col = getCol(colName);
+              if (opts?.merge && col[id]) col[id] = applyPatch(col[id], data);
+              else col[id] = applyPatch({}, data);
+              bumpDocVersion(colName, id);
+            });
+          },
+          update: (ref: any, patch: any) => {
+            const colName = ref._colName || "consultationRequests";
+            const id = ref.id;
+            pendingWrites.push(() => {
+              const col = getCol(colName);
+              if (!col[id]) col[id] = {};
+              col[id] = applyPatch(col[id], patch);
+              bumpDocVersion(colName, id);
+            });
+          },
+          create: (ref: any, data: any) => {
+            const colName = ref._colName || "consultationRequests";
+            const id = ref.id;
+            pendingWrites.push(() => {
+              const col = getCol(colName);
+              if (col[id] !== undefined) {
+                const err: any = new Error("Document already exists: " + id);
+                err.code = 6;
+                throw err;
+              }
+              col[id] = applyPatch({}, data);
+              bumpDocVersion(colName, id);
+            });
+          },
+          getAll: async (...refs: any[]) => Promise.all(refs.map((r) => tx.get(r))),
+        };
+
+        try {
+          const result = await cb(tx);
+          for (const [key, ver] of readVersions.entries()) {
+            if ((docVersions[key] || 0) !== ver) {
+              const err: any = new Error("Transaction aborted due to contention");
+              err.code = 10;
+              err.status = "ABORTED";
               throw err;
             }
-            await ref.set(data);
-          },
-          getAll: async (...refs: any[]) => Promise.all(refs.map((r) => r.get())),
-        };
-        return await cb(tx);
-      };
-      const resPromise = txChain.then(run);
-      txChain = resPromise.catch(() => {});
-      return await resPromise;
+          }
+          for (const write of pendingWrites) {
+            write();
+          }
+          return result;
+        } catch (err: any) {
+          if ((err?.code === 10 || err?.status === "ABORTED") && attempt < maxAttempts - 1) {
+            continue;
+          }
+          throw err;
+        }
+      }
     },
   },
 }));
 
 vi.mock("../_core/monitoring.js", () => ({ captureServerError: vi.fn() }));
 vi.mock("../_core/supabase.js", () => ({ getSupabaseClient: vi.fn(), isSupabaseConfigured: vi.fn(() => false) }));
-vi.mock("../db/rateGuard.js", () => ({
-  checkPhoneRateGuard: vi.fn().mockResolvedValue({ allowed: true }),
-  rateGuard: { checkRateGuardLimit: vi.fn().mockResolvedValue({ allowed: true }), hashPhoneNumber: vi.fn((p) => p) },
-}));
+vi.mock("../db/rateGuard.js", async (importOriginal) => {
+  const actual: any = await importOriginal();
+  return {
+    ...actual,
+    rateGuard: {
+      checkRateGuardLimit: vi.fn().mockResolvedValue({ allowed: true }),
+      hashPhoneNumber: actual.hashPhoneNumber,
+    },
+  };
+});
 vi.mock("../db/partnerCompliance.js", () => ({ hashIp: vi.fn((ip) => ip), checkReferralAbuseByHash: vi.fn() }));
 vi.mock("../db/partnerReferrals.js", () => ({ recordAttributionDispute: vi.fn() }));
 
@@ -212,6 +300,7 @@ import { confirmAgentConsultation, expireUnconfirmedAgentIntakes } from "../db/a
 import { createConsultationAtomic } from "../db/autoAssign.js";
 import { leadSearchRouter } from "../routers/leadSearch.js";
 import * as postCreateMod from "../db/consultationPostCreate.js";
+import { checkPhoneRateGuard, hashPhoneNumber } from "../db/rateGuard.js";
 
 function toDateVal(d: any): Date {
   return d?.toDate ? d.toDate() : d instanceof Date ? d : new Date(d);
@@ -224,7 +313,9 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     for (const k of Object.keys(mockStore)) {
       mockStore[k] = {};
     }
-    txChain = Promise.resolve();
+    for (const k of Object.keys(docVersions)) {
+      delete docVersions[k];
+    }
     vi.clearAllMocks();
     postEffectsSpy = vi.spyOn(postCreateMod, "runPostCreateEffects");
   });
@@ -416,7 +507,8 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
       mockStore.consultationRequests[id] = {
         id,
         source: "agent",
-        status: "expired",
+        status: i % 2 === 0 ? "new" : "expired",
+        agentConfirmExpiresAt: new Date(now.getTime() - (100 + i) * 3600000),
         createdAt: new Date(now.getTime() - 100 * 3600000),
       };
     }
@@ -434,6 +526,11 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     expect(res.expiredCount).toBe(1);
     expect(mockStore.consultationRequests[targetPendingId].status).toBe("expired");
     expect(mockStore.consultationRequests[targetPendingId].phone).toBe("010-****-****",);
+
+    for (let i = 0; i < 150; i++) {
+      const id = `legacy-old-${i.toString().padStart(4, "0")}`;
+      expect(mockStore.consultationRequests[id].agentConfirmExpiresAt).toBeUndefined();
+    }
   });
 
   it("9. 동시 확인 2건(트랜잭션 직렬 실행) → 뒤 처리 1회만 실행", async () => {
@@ -454,6 +551,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     const [r1, r2] = await Promise.all([call1, call2]);
     expect(r1.transitioned).toBe(true);
     expect(postEffectsSpy).toHaveBeenCalledTimes(1);
+    expect(mockAutoAssign).toHaveBeenCalledTimes(1);
   });
 
   it("10. 같은 KST 날짜에 실제 생성 함수 연속 2회(에이전트 → 사람), 기존 문서에 tx.create 하면 throw하는 목에서 사람 접수 성공", async () => {
@@ -468,7 +566,12 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     });
     expect(agentRes.isDuplicate).toBe(false);
 
+    // 에이전트 접수는 rate_guard를 남기지 않으므로 에이전트 접수 직후 rate_guard는 비어 있음
+    const phoneHash = hashPhoneNumber(phone);
+    expect(mockStore.rate_guard[phoneHash]).toBeUndefined();
+
     // 같은 날짜 사람 접수 -> leadGuard 문서가 존재하지만 tx.set으로 덮어써서 tx.create의 throw를 피하고 성공
+    // 실제 checkPhoneRateGuard도 에이전트 접수에 의해 차단되지 않고 통과
     const humanRes = await createConsultationAtomic({
       idempotencyKey: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
       name: "사람접수",
@@ -479,6 +582,11 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     });
     expect(humanRes.isDuplicate).toBe(false);
     expect(humanRes.id).toBe("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
+
+    // 사람 접수는 rate_guard 문서를 남기므로, 사람 폼 연속 호출 시 실제 checkPhoneRateGuard로 차단됨
+    expect(mockStore.rate_guard[phoneHash]).toBeDefined();
+    const rateAfterHuman = await checkPhoneRateGuard(phone);
+    expect(rateAfterHuman.allowed).toBe(false);
   });
 
   it("11. 확인 tx에서 같은 번호 30일 내 사람 건이 있으면 duplicateOf 합치기 & 뒤 처리 0회", async () => {
@@ -545,5 +653,35 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     expect(postEffectsSpy).toHaveBeenCalledTimes(1);
     expect(mockAutoAssign).toHaveBeenCalledTimes(1);
     expect(mockOpNotif).toHaveBeenCalledTimes(1);
+  });
+
+  it("13. 72시간 지난 확인 호출 시 410 에러 및 문서가 실제로 expired·전화 가림·토큰 소거 저장", async () => {
+    const expiredLeadId = "72h-expired-lead-id";
+    const rawToken = "raw-expired-token-72h";
+    const encPhone = "enc:v1:01099998888";
+    mockStore.consultationRequests[expiredLeadId] = {
+      id: expiredLeadId,
+      source: "agent",
+      status: "agent_pending_confirmation",
+      createdAt: new Date(Date.now() - 73 * 3600000),
+      phone: encPhone,
+      confirmationToken: "sealed-tok",
+      confirmationTokenHash: hashLeadToken(rawToken),
+      agentConfirmExpiresAt: new Date(Date.now() - 3600000),
+    };
+
+    await expect(confirmAgentConsultation(rawToken)).rejects.toMatchObject({
+      statusCode: 410,
+      code: "EXPIRED",
+    });
+
+    const doc = mockStore.consultationRequests[expiredLeadId];
+    expect(doc.status).toBe("expired");
+    expect(doc.leadStage).toBe("expired");
+    expect(doc.phone).toBe("010-****-****");
+    expect(doc.confirmationToken).toBeNull();
+    expect(doc.confirmationTokenHash).toBeNull();
+    expect(doc.agentConfirmExpiresAt).toBeUndefined();
+    expect(postEffectsSpy).toHaveBeenCalledTimes(0);
   });
 });
