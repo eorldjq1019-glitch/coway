@@ -31,6 +31,25 @@ interface Props {
 
 type FormTab = "basic" | "variants" | "detail" | "sceneImages" | "priceTable" | "promotions";
 
+export function buildDimensionsPayload(raw: any): { widthMm?: number; heightMm?: number; depthMm?: number } | null {
+  if (!raw || typeof raw !== "object") return null;
+  const p = (v: unknown) => { const n = typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" ? Number(v.trim()) : NaN); return Number.isInteger(n) && n > 0 ? n : undefined; };
+  const w = p(raw.widthMm), h = p(raw.heightMm), d = p(raw.depthMm);
+  return (w !== undefined || h !== undefined || d !== undefined) ? { ...(w !== undefined && { widthMm: w }), ...(h !== undefined && { heightMm: h }), ...(d !== undefined && { depthMm: d }) } : null;
+}
+
+export function normalizeI18nPayload(raw: any): Record<string, { name?: string; spec1?: string; spec2?: string }> {
+  if (!raw || typeof raw !== "object") return {};
+  const out: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
+  for (const l of ["en", "ms", "th", "id", "vi", "zh", "ja"] as const) {
+    const e = raw[l]; if (!e || typeof e !== "object") continue;
+    const clean: { name?: string; spec1?: string; spec2?: string } = {};
+    for (const f of ["name", "spec1", "spec2"] as const) { if (typeof e[f] === "string" && e[f].trim().length > 0) clean[f] = e[f].trim(); }
+    if (Object.keys(clean).length > 0) out[l] = clean;
+  }
+  return out;
+}
+
 export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = false }: Props) {
   const [formData, setFormData] = useState<ProductFormData>(DEFAULT_FORM);
   const [activeTab, setActiveTab] = useState<FormTab>("basic");
@@ -58,13 +77,14 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
         desktopLeft: initialProduct.positions?.desktop?.left ?? 50, desktopTop: initialProduct.positions?.desktop?.top ?? 50,
         tabletLeft: initialProduct.positions?.tablet?.left ?? 50, tabletTop: initialProduct.positions?.tablet?.top ?? 50,
         mobileLeft: initialProduct.positions?.mobile?.left ?? 50, mobileTop: initialProduct.positions?.mobile?.top ?? 50,
+        dimensions: (initialProduct as any).dimensions ?? {},
         i18n: initialProduct.i18n ?? {}, status: (initialProduct as any).status || "active",
         variants: (initialProduct as any).variants || [], sceneImages: (initialProduct as any).sceneImages || {},
         priceTable: (initialProduct as any).priceTable, promotions: (initialProduct as any).promotions || [],
         detailImages: (initialProduct as any).detailImages ?? [], specsTable: (initialProduct as any).specsTable ?? [],
-      });
+      } as any);
     } else {
-      setFormData(DEFAULT_FORM);
+      setFormData({ ...DEFAULT_FORM, dimensions: {} } as any);
     }
   }, [initialProduct]);
 
@@ -118,6 +138,8 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
       positions: { desktop: { left: formData.desktopLeft, top: formData.desktopTop }, tablet: { left: formData.tabletLeft, top: formData.tabletTop }, mobile: { left: formData.mobileLeft, top: formData.mobileTop } },
       variants: finalVariants, sceneImages: formData.sceneImages as any, priceTable: formData.priceTable, promotions: formData.promotions,
       detailImages: clampDetailImages(formData.detailImages ?? []), specsTable: normalizeSpecs(formData.specsTable ?? []),
+      dimensions: buildDimensionsPayload((formData as any).dimensions),
+      i18n: normalizeI18nPayload(formData.i18n),
     });
   };
 
@@ -150,11 +172,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
       )}
 
       <div className="flex flex-wrap border-b text-sm gap-4 gap-y-1">
-        {[
-          { id: "basic", label: "기본 정보" }, { id: "variants", label: `색상 (${formData.variants?.length || 0})` },
-          { id: "detail", label: "상세 정보" }, { id: "priceTable", label: "가격표" },
-          { id: "promotions", label: `프로모션 (${formData.promotions?.length || 0})` },
-        ].map((tab) => (
+        {[{ id: "basic", label: "기본 정보" }, { id: "variants", label: `색상 (${formData.variants?.length || 0})` }, { id: "detail", label: "상세 정보" }, { id: "priceTable", label: "가격표" }, { id: "promotions", label: `프로모션 (${formData.promotions?.length || 0})` }].map((tab) => (
           <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id as FormTab)}
             className={`pb-2 font-medium border-b-2 transition-colors ${activeTab === tab.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
             {tab.label}
@@ -169,25 +187,11 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
           <AdminProductFormI18n formData={formData} update={update} />
         </div>
       )}
-      {activeTab === "variants" && (
-        <AdminProductVariantsTab productId={formData.id} variants={formData.variants || []} onChange={(v) => update("variants", v)} />
-      )}
-      {activeTab === "detail" && (
-        <AdminProductDetailTab productId={formData.id} formData={formData} update={update} />
-      )}
-      {activeTab === "sceneImages" && (
-        <AdminProductSceneImagesTab
-          productId={isEditing ? formData.id : ""} isEditing={isEditing}
-          variants={formData.variants || []} sceneImages={formData.sceneImages || {}}
-          category={formData.category} onChange={(s) => update("sceneImages", s)} onUploadingChange={setIsUploading}
-        />
-      )}
-      {activeTab === "priceTable" && (
-        <AdminProductPriceTableTab priceTable={formData.priceTable || { terms: [36, 60, 72, 84], careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }], cells: {}, autoDebitIncluded: true, version: 1 }} onChange={(p) => update("priceTable", p)} />
-      )}
-      {activeTab === "promotions" && (
-        <AdminProductPromotionsTab promotions={formData.promotions || []} onChange={(p) => update("promotions", p)} />
-      )}
+      {activeTab === "variants" && <AdminProductVariantsTab productId={formData.id} variants={formData.variants || []} onChange={(v) => update("variants", v)} />}
+      {activeTab === "detail" && <AdminProductDetailTab productId={formData.id} formData={formData} update={update} />}
+      {activeTab === "sceneImages" && <AdminProductSceneImagesTab productId={isEditing ? formData.id : ""} isEditing={isEditing} variants={formData.variants || []} sceneImages={formData.sceneImages || {}} category={formData.category} onChange={(s) => update("sceneImages", s)} onUploadingChange={setIsUploading} />}
+      {activeTab === "priceTable" && <AdminProductPriceTableTab priceTable={formData.priceTable || { terms: [36, 60, 72, 84], careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }], cells: {}, autoDebitIncluded: true, version: 1 }} onChange={(p) => update("priceTable", p)} />}
+      {activeTab === "promotions" && <AdminProductPromotionsTab promotions={formData.promotions || []} onChange={(p) => update("promotions", p)} />}
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { minMonthlyFee } from "../../../../shared/rentalQuote";
 import type { PriceTable, TermMonths, Channel, CareTypeConfig } from "../../../../shared/pricing";
+import { applyPricePaste } from "@/lib/productPricePaste";
 
 const ALL_TERMS: TermMonths[] = [36, 60, 72, 84, 108];
 
@@ -46,18 +47,14 @@ export function AdminProductPriceTableTab({ priceTable, onChange }: Props) {
     if (!text.includes("\t") && !text.includes("\n")) return;
     e.preventDefault();
 
-    const rows = text.trim().split("\n").map((r) => r.split("\t"));
-    const nextCells = { ...cells };
-
-    rows.forEach((row, rIdx) => {
-      row.forEach((val, cIdx) => {
-        const num = parseInt(val.replace(/[^0-9]/g, ""), 10);
-        const t = terms[rIdx];
-        const c = careTypes[cIdx];
-        if (t && c && !isNaN(num)) {
-          nextCells[`${selectedChannel}:${t}:${c.type}`] = { monthlyFee: num };
-        }
-      });
+    const nextCells = applyPricePaste({
+      cells,
+      terms,
+      careTypes,
+      channel: selectedChannel,
+      startTerm,
+      startCare,
+      text,
     });
     onChange({ ...priceTable, cells: nextCells });
   };
@@ -118,6 +115,7 @@ export function AdminProductPriceTableTab({ priceTable, onChange }: Props) {
       {/* 채널 탭: 일반 / 특판 (special) */}
       <div className="flex items-center gap-2 border-b">
         <button
+          type="button"
           onClick={() => setSelectedChannel("general")}
           className={`pb-2 text-sm font-medium border-b-2 transition-colors ${
             selectedChannel === "general" ? "border-primary text-primary" : "border-transparent text-muted-foreground"
@@ -126,6 +124,7 @@ export function AdminProductPriceTableTab({ priceTable, onChange }: Props) {
           일반가 (공식 채널)
         </button>
         <button
+          type="button"
           onClick={() => setSelectedChannel("special")}
           className={`pb-2 text-sm font-medium border-b-2 transition-colors ${
             selectedChannel === "special" ? "border-primary text-primary" : "border-transparent text-muted-foreground"
