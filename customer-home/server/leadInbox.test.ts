@@ -32,7 +32,7 @@ describe("M1: leadInbox & notifications core unit tests", () => {
           targetRoles: ["agent", "manager"],
           branchId: "gangnam",
           readBy: [],
-          createdAt: { toDate: () => new Date("2026-09-03T10:00:00Z") },
+          createdAt: { toDate: () => new Date("2026-09-03T10:05:00Z") },
         }),
       },
       {
@@ -45,7 +45,7 @@ describe("M1: leadInbox & notifications core unit tests", () => {
           targetRoles: ["agent"],
           branchId: "gangnam",
           readBy: ["agent_1"],
-          createdAt: { toDate: () => new Date("2026-09-03T10:05:00Z") },
+          createdAt: { toDate: () => new Date("2026-09-03T10:00:00Z") },
         }),
       },
       {
@@ -58,23 +58,27 @@ describe("M1: leadInbox & notifications core unit tests", () => {
           targetRoles: ["agent"],
           branchId: "seocho",
           readBy: [],
-          createdAt: { toDate: () => new Date("2026-09-03T10:10:00Z") },
+          createdAt: { toDate: () => new Date("2026-09-03T09:50:00Z") },
         }),
       },
     ];
 
     mockCollection.mockImplementation(() => {
       let recipientFilter: string | null = null;
+      let hasRecipientFilter = false;
       const q: any = {
         where: vi.fn((field: string, op: string, val: any) => {
-          if (field === "recipientId" && op === "==") recipientFilter = val;
+          if (field === "recipientId" && op === "==") {
+            recipientFilter = val;
+            hasRecipientFilter = true;
+          }
           return q;
         }),
         orderBy: vi.fn(() => q),
         limit: vi.fn(() => q),
         get: vi.fn(async () => {
-          if (recipientFilter) {
-            return { docs: fakeDocs.filter((d: any) => d.data().recipientId === recipientFilter) };
+          if (hasRecipientFilter) {
+            return { docs: fakeDocs.filter((d: any) => (d.data().recipientId ?? null) === recipientFilter) };
           }
           return { docs: fakeDocs };
         }),
@@ -82,16 +86,16 @@ describe("M1: leadInbox & notifications core unit tests", () => {
       return q;
     });
 
-    // 1. 강남 지점 agent_1 조회: recipientId 쿼리로 notif_2(본인)만 반환 (TRF2 알림 종 최적화)
+    // 1. 강남 지점 agent_1 조회: notif_1, notif_2 포함, notif_3(서초) 배제
     const list = await listNotificationsForOperator({
       openId: "agent_1",
       role: "agent",
       branchId: "gangnam",
     });
 
-    expect(list.length).toBe(1);
-    expect(list.map((n) => n.id)).toEqual(["notif_2"]);
-    expect(list[0].readBy).toContain("agent_1");
+    expect(list.length).toBe(2);
+    expect(list.map((n) => n.id)).toEqual(["notif_1", "notif_2"]);
+    expect(list[1].readBy).toContain("agent_1");
 
     // 2. 사장님(president) 조회: 전 지점(notif_1, notif_2, notif_3) 조회 가능
     const superList = await listNotificationsForOperator({
