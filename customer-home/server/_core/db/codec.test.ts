@@ -28,12 +28,41 @@ describe('codec: encodeDoc & decodeDoc', () => {
     expect(decoded.toDate().getTime()).toBe(1700000000123);
   });
 
-  it('accepts Timestamp-like with toMillis()', () => {
+  it('rejects Timestamp-like with toMillis() alone as plain map (unsupported function)', () => {
     const tsInput = {
       toMillis: () => 1600000000500,
     };
-    const encoded = encodeDoc(tsInput);
-    expect(encoded).toEqual({ $ts: 1600000000500000 });
+    expect(() => encodeDoc(tsInput)).toThrow(/Unsupported type for encodeDoc: function/);
+  });
+
+  it('round-trips real firebase Timestamp.fromMillis(1700000000123) instance to $ts in µs', () => {
+    const ts = Timestamp.fromMillis(1700000000123);
+    const encoded = encodeDoc(ts) as { $ts: number };
+    expect(encoded).toEqual({ $ts: 1700000000123000 });
+    const decoded = decodeDoc(encoded) as TimestampLike;
+    expect(decoded.seconds).toBe(1700000000);
+    expect(decoded.nanoseconds).toBe(123000000);
+    expect(decoded.toMillis()).toBe(1700000000123);
+    expect(encodeDoc(decoded)).toEqual({ $ts: 1700000000123000 });
+  });
+
+  it('throws when Timestamp instance is disguised with $evil property', () => {
+    const evilTs = Object.assign(Timestamp.fromMillis(1), { $evil: 1 });
+    expect(() => encodeDoc(evilTs)).toThrow(/Forbidden key starting with \$/);
+  });
+
+  it('throws on {_seconds: 1, _nanoseconds: 0, $evil: 1}', () => {
+    expect(() => encodeDoc({ _seconds: 1, _nanoseconds: 0, $evil: 1 })).toThrow(
+      /Forbidden key starting with \$/
+    );
+  });
+
+  it('treats non-integer {seconds: 1.5, nanoseconds: 0} as plain map', () => {
+    const input = { seconds: 1.5, nanoseconds: 0 };
+    const encoded = encodeDoc(input);
+    expect(encoded).toEqual({ seconds: 1.5, nanoseconds: 0 });
+    const decoded = decodeDoc(encoded);
+    expect(decoded).toEqual({ seconds: 1.5, nanoseconds: 0 });
   });
 
   it('accepts JS Date and encodes to $ts in microseconds', () => {

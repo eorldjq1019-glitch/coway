@@ -19,45 +19,35 @@ const MAX_SAFE_BIG = BigInt(Number.MAX_SAFE_INTEGER);
 class Timestamp implements TimestampLike {
   constructor(
     readonly seconds: number,
-    readonly nanoseconds: number,
-    private readonly millis: number
+    readonly nanoseconds: number
   ) {}
   get _seconds(): number { return this.seconds; }
   get _nanoseconds(): number { return this.nanoseconds; }
-  toDate(): Date { return new Date(this.millis); }
-  toMillis(): number { return this.millis; }
+  toDate(): Date { return new Date(this.toMillis()); }
+  toMillis(): number {
+    return Math.floor(this.seconds * 1000 + this.nanoseconds / 1_000_000);
+  }
   isEqual(other: unknown): boolean {
     const o = other as { seconds?: number; nanoseconds?: number; toMillis?: () => number } | null;
     if (o && typeof o.seconds === 'number' && typeof o.nanoseconds === 'number') {
       return o.seconds === this.seconds && o.nanoseconds === this.nanoseconds;
     }
-    return typeof o?.toMillis === 'function' && o.toMillis() === this.millis;
+    return typeof o?.toMillis === 'function' && o.toMillis() === this.toMillis();
   }
-}
-
-function isTimestampInstance(val: unknown): boolean {
-  if (!val || typeof val !== 'object') return false;
-  const v = val as Record<string, unknown>;
-  return (
-    val.constructor?.name === 'Timestamp' &&
-    (typeof v.seconds === 'number' || typeof v._seconds === 'number') &&
-    typeof (v as { toMillis?: unknown }).toMillis === 'function'
-  );
-}
-
-function isPlainTimestampLike(val: unknown): boolean {
-  if (!val || typeof val !== 'object') return false;
-  const keys = Object.keys(val);
-  const v = val as Record<string, unknown>;
-  if (keys.length === 2) {
-    if (typeof v._seconds === 'number' && typeof v._nanoseconds === 'number' && keys.includes('_seconds') && keys.includes('_nanoseconds')) return true;
-    if (typeof v.seconds === 'number' && typeof v.nanoseconds === 'number' && keys.includes('seconds') && keys.includes('nanoseconds')) return true;
-  }
-  return keys.length === 1 && typeof (v as { toMillis?: unknown }).toMillis === 'function';
 }
 
 function isTimestampLike(val: unknown): boolean {
-  return isTimestampInstance(val) || isPlainTimestampLike(val);
+  if (!val || typeof val !== 'object' || Array.isArray(val)) return false;
+  const keys = Object.keys(val);
+  if (keys.length !== 2) return false;
+  const v = val as Record<string, unknown>;
+  if (keys.includes('_seconds') && keys.includes('_nanoseconds')) {
+    return Number.isInteger(v._seconds) && Number.isInteger(v._nanoseconds);
+  }
+  if (keys.includes('seconds') && keys.includes('nanoseconds')) {
+    return Number.isInteger(v.seconds) && Number.isInteger(v.nanoseconds);
+  }
+  return false;
 }
 
 function timestampToMicros(ts: unknown): number {
@@ -66,20 +56,15 @@ function timestampToMicros(ts: unknown): number {
     nanoseconds?: number;
     _seconds?: number;
     _nanoseconds?: number;
-    toMillis?: () => number;
   };
   const sec = v._seconds ?? v.seconds;
   const nsec = v._nanoseconds ?? v.nanoseconds;
 
-  if (typeof sec === 'number') {
-    const s = BigInt(Math.floor(sec));
-    const ns = typeof nsec === 'number' ? BigInt(Math.floor(nsec)) : B_ZERO;
+  if (typeof sec === 'number' && typeof nsec === 'number') {
+    const s = BigInt(sec);
+    const ns = BigInt(nsec);
     const us = s * B_MILLION + ns / B_THOUSAND;
     return validateSafeInteger(us);
-  }
-  if (typeof v.toMillis === 'function') {
-    const ms = BigInt(Math.floor(v.toMillis()));
-    return validateSafeInteger(ms * B_THOUSAND);
   }
   throw new Error('Invalid timestamp object');
 }
@@ -147,7 +132,7 @@ export function decodeDoc(val: unknown): unknown {
     }
     const seconds = Math.floor(tsVal / 1_000_000);
     const nanoseconds = Math.floor((tsVal - seconds * 1_000_000) * 1_000);
-    return new Timestamp(seconds, nanoseconds, Math.floor(tsVal / 1_000));
+    return new Timestamp(seconds, nanoseconds);
   }
 
   const res: Record<string, unknown> = {};
