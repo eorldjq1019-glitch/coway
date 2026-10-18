@@ -1,4 +1,5 @@
 import React from "react";
+import { formatCareTypeLabel } from "@shared/priceDisclosure";
 import { STORE_TEXT } from "../storeTexts";
 import { formatFee } from "../storePrice";
 import { PriceDisclosureLine } from "../PriceDisclosureLine";
@@ -30,7 +31,7 @@ export function ProductPriceBox({
   }
 
   const resolvedCare = careType || quote?.careType;
-  const careLabel = resolvedCare === "self" || resolvedCare === "자가관리" ? "자가관리" : "방문관리";
+  const careLabel = formatCareTypeLabel(resolvedCare || "visit");
   const resolvedTerm = termMonths || quote?.term || quote?.ownershipTransferMonth || 60;
   const totalRental = typeof quote.totalPayable === "number" && quote.totalPayable > 0
     ? quote.totalPayable
