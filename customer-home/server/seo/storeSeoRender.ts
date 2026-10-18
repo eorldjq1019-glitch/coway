@@ -1,4 +1,5 @@
 import type { StoreSeoPageData } from "./storeSeoData.js";
+import { formatDisclosure } from "../../shared/priceDisclosure.js";
 
 const START_MARKER = "<!--store-root:start-->";
 const END_MARKER = "<!--store-root:end-->";
@@ -66,11 +67,10 @@ export function renderStorePage(
     `<meta property="og:description" content="${escapeHtml(description)}">`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}">`,
     `<meta property="og:type" content="${data.type === "product" ? "product" : "website"}">`,
-    ...(data.ogImage ? [`<meta property="og:image" content="${escapeHtml(data.ogImage)}">`] : []),
+    ...(data.ogImage ? [`<meta property="og:image" content="${escapeHtml(data.ogImage)}">`, `<meta name="twitter:image" content="${escapeHtml(data.ogImage)}">`] : []),
     `<meta name="twitter:card" content="${data.ogImage ? "summary_large_image" : "summary"}">`,
     `<meta name="twitter:title" content="${escapeHtml(title)}">`,
     `<meta name="twitter:description" content="${escapeHtml(description)}">`,
-    ...(data.ogImage ? [`<meta name="twitter:image" content="${escapeHtml(data.ogImage)}">`] : []),
   ];
   html = html.replace("</head>", `  ${metaTags.join("\n  ")}\n</head>`);
 
@@ -128,19 +128,16 @@ export function renderStorePage(
     };
     if (data.product.lowestMonthlyFee !== null && data.product.lowestMonthlyFee !== undefined) {
       const minFee = data.product.lowestMonthlyFee;
+      const offerDesc = data.product.priceDisclosure
+        ? formatDisclosure(data.product.priceDisclosure)
+        : "월 렌탈료 기준(약정·관리 방식에 따라 다름)";
       productJson.offers = {
         "@type": "Offer",
         price: minFee,
         priceCurrency: "KRW",
         businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
-        description: "월 렌탈료 기준(약정·관리 방식에 따라 다름)",
-        priceSpecification: {
-          "@type": "UnitPriceSpecification",
-          price: minFee,
-          priceCurrency: "KRW",
-          unitText: "월",
-          unitCode: "MON",
-        },
+        description: offerDesc,
+        priceSpecification: { "@type": "UnitPriceSpecification", price: minFee, priceCurrency: "KRW", unitText: "월", unitCode: "MON" },
       };
     }
     scripts.push(formatJsonLd(productJson));
@@ -154,7 +151,7 @@ export function renderStorePage(
   if (data.type === "product" && data.product) {
     const p = data.product;
     const price = p.lowestMonthlyFee !== null
-      ? `<p class="seo-price">월 렌탈료 ${p.lowestMonthlyFee.toLocaleString("ko-KR")}원부터(약정·관리 방식에 따라 다름)</p>`
+      ? `<p class="seo-price">월 렌탈료 ${p.lowestMonthlyFee.toLocaleString("ko-KR")}원부터${p.priceDisclosure ? ` (${escapeHtml(formatDisclosure(p.priceDisclosure))})` : "(약정·관리 방식에 따라 다름)"}</p>`
       : `<p class="seo-price">월 렌탈료는 약정·관리 방식에 따라 다릅니다.</p>`;
     const specs = p.specsTable.length > 0
       ? `<table class="seo-specs"><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>${p.specsTable.map(s => `<tr><td>${escapeHtml(s.label)}</td><td>${escapeHtml(s.value)}</td></tr>`).join("")}</tbody></table>`

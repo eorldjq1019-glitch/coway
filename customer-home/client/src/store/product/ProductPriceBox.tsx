@@ -1,6 +1,7 @@
 import React from "react";
 import { STORE_TEXT } from "../storeTexts";
 import { formatFee } from "../storePrice";
+import { PriceDisclosureLine } from "../PriceDisclosureLine";
 import type { CellExtras } from "../storeTypeOptions";
 
 interface ProductPriceBoxProps {
@@ -8,12 +9,15 @@ interface ProductPriceBoxProps {
   selectedCardIssuer?: string;
   extras?: CellExtras | null;
   termMonths?: number;
+  careType?: string;
 }
 
 export function ProductPriceBox({
   quote,
   selectedCardIssuer,
   extras,
+  termMonths,
+  careType,
 }: ProductPriceBoxProps) {
   if (!quote || typeof quote.monthlyFee !== "number" || quote.monthlyFee <= 0) {
     return (
@@ -22,6 +26,29 @@ export function ProductPriceBox({
       </div>
     );
   }
+
+  let resolvedCare = careType || quote?.careType;
+  if (!resolvedCare && typeof document !== "undefined") {
+    const activeBtn = Array.from(document.querySelectorAll("button")).find(
+      (b) => (b.textContent === "방문관리" || b.textContent === "자가관리") && b.className.includes("bg-primary")
+    );
+    if (activeBtn?.textContent) {
+      resolvedCare = activeBtn.textContent;
+    }
+  }
+  const careLabel = resolvedCare === "self" || resolvedCare === "자가관리" ? "자가관리" : "방문관리";
+  const resolvedTerm = termMonths || quote?.term || quote?.ownershipTransferMonth || 60;
+  const totalRental = typeof quote.totalPayable === "number" && quote.totalPayable > 0
+    ? quote.totalPayable
+    : quote.monthlyFee * resolvedTerm;
+
+  const selectedDisclosure = {
+    monthlyFee: quote.monthlyFee,
+    termMonths: resolvedTerm,
+    careType: careLabel,
+    totalRental,
+    asOf: null,
+  };
 
   const hasStrikethrough = Boolean(
     extras?.listFee && typeof extras.listFee === "number" && extras.listFee > quote.monthlyFee
@@ -53,6 +80,8 @@ export function ProductPriceBox({
         </div>
       </div>
 
+      <PriceDisclosureLine disclosure={selectedDisclosure} />
+
       {hasPromo && extras?.promoMonths && extras?.promoFee && (
         <div className="pt-2 border-t border-border/40 flex flex-col gap-0.5">
           <p className="text-xs font-semibold text-primary">
@@ -72,9 +101,14 @@ export function ProductPriceBox({
       )}
 
       {typeof quote.totalPayable === "number" && quote.totalPayable > 0 && (
-        <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/40">
-          <span>{STORE_TEXT.dutyTotalLabel}</span>
-          <span>{quote.totalPayable.toLocaleString()}{STORE_TEXT.won}</span>
+        <div className="pt-1 border-t border-border/40 text-xs text-muted-foreground space-y-0.5">
+          <div className="flex items-center justify-between">
+            <span>{STORE_TEXT.dutyTotalLabel}</span>
+            <span>{quote.totalPayable.toLocaleString()}{STORE_TEXT.won}</span>
+          </div>
+          <div className="text-[11px] text-muted-foreground">
+            선택: {resolvedTerm}개월·{careLabel}
+          </div>
         </div>
       )}
 

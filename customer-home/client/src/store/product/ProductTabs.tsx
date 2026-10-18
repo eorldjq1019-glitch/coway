@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { productTabs, specRows } from "../storePageLogic";
 import { STORE_TEXT } from "../storeTexts";
 import { formatFee } from "../storePrice";
+import { formatAsOfDate } from "@shared/priceDisclosure";
 import type { GlobalPricingRules } from "@shared/pricing";
 import { CardDiscountTable } from "./CardDiscountTable";
 
@@ -128,39 +129,54 @@ export function ProductTabs({ product, rules }: ProductTabsProps) {
         )}
 
         {/* 가격표 */}
-        {tabs.some((t) => t.id === "price") && (
-          <section id="price" className="scroll-mt-32">
-            <h3 className="text-lg font-bold text-foreground mb-4">{STORE_TEXT.tabPrice}</h3>
-            <div className="border border-border rounded-lg overflow-x-auto">
-              <table className="w-full text-xs text-center border-collapse min-w-[320px]">
-                <thead>
-                  <tr className="bg-muted/40 border-b border-border text-muted-foreground">
-                    <th className="py-2.5 px-3 font-semibold">{STORE_TEXT.selectTerm}</th>
-                    <th className="py-2.5 px-3 font-semibold">{STORE_TEXT.selectCare}</th>
-                    <th className="py-2.5 px-3 font-semibold">{STORE_TEXT.total}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(priceCells).map(([key, cell]: [string, any], idx) => {
-                    const parts = key.split(":");
-                    const termStr = parts[1] ? STORE_TEXT.termMonths(Number(parts[1])) : "";
-                    const careStr = parts[2] === "visit" ? STORE_TEXT.careTypeVisit : STORE_TEXT.careTypeSelf;
-                    const fee = formatFee(cell?.monthlyFee);
-                    return (
-                      <tr key={key} className={idx % 2 === 0 ? "bg-card" : "bg-muted/10"}>
-                        <td className="py-2.5 px-3 border-b border-border/40">{termStr}</td>
-                        <td className="py-2.5 px-3 border-b border-border/40">{careStr}</td>
-                        <td className="py-2.5 px-3 border-b border-border/40 font-bold text-foreground">
-                          {fee ? `${fee}${STORE_TEXT.won}` : "-"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
+        {tabs.some((t) => t.id === "price") && (() => {
+          const priceAsOf = formatAsOfDate(product?.priceTable?.updatedAt ?? product?.updatedAt);
+          return (
+            <section id="price" className="scroll-mt-32">
+              <h3 className="text-lg font-bold text-foreground mb-4">{STORE_TEXT.tabPrice}</h3>
+              <div className="border border-border rounded-lg overflow-x-auto">
+                <table className="w-full text-xs text-center border-collapse min-w-[320px]">
+                  <thead>
+                    <tr className="bg-muted/40 border-b border-border text-muted-foreground">
+                      <th className="py-2.5 px-3 font-semibold">{STORE_TEXT.selectTerm}</th>
+                      <th className="py-2.5 px-3 font-semibold">{STORE_TEXT.selectCare}</th>
+                      <th className="py-2.5 px-3 font-semibold">{STORE_TEXT.perMonth}</th>
+                      <th className="py-2.5 px-3 font-semibold">{STORE_TEXT.dutyTotalLabel}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(priceCells).map(([key, cell]: [string, any], idx) => {
+                      const parts = key.split(":");
+                      const termMonths = Number(parts[1]) || 0;
+                      const termStr = parts[1] ? STORE_TEXT.termMonths(termMonths) : "";
+                      const careStr = parts[2] === "visit" ? STORE_TEXT.careTypeVisit : STORE_TEXT.careTypeSelf;
+                      const fee = formatFee(cell?.monthlyFee);
+                      let total = cell?.monthlyFee && termMonths > 0 ? cell.monthlyFee * termMonths : 0;
+                      if (cell?.promoFee && cell?.promoMonths && cell.promoMonths > 0) {
+                        const pm = Math.min(cell.promoMonths, termMonths);
+                        total = cell.promoFee * pm + cell.monthlyFee * (termMonths - pm);
+                      }
+                      const totalFormatted = formatFee(total);
+                      return (
+                        <tr key={key} className={idx % 2 === 0 ? "bg-card" : "bg-muted/10"}>
+                          <td className="py-2.5 px-3 border-b border-border/40">{termStr}</td>
+                          <td className="py-2.5 px-3 border-b border-border/40">{careStr}</td>
+                          <td className="py-2.5 px-3 border-b border-border/40 font-bold text-foreground">{fee ? `${fee}${STORE_TEXT.won}` : "-"}</td>
+                          <td className="py-2.5 px-3 border-b border-border/40 font-medium text-muted-foreground">{totalFormatted ? `${totalFormatted}${STORE_TEXT.won}` : "-"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              {priceAsOf && (
+                <p className="text-[11px] text-muted-foreground mt-2 text-right">
+                  가격 기준 {priceAsOf}
+                </p>
+              )}
+            </section>
+          );
+        })()}
 
         {/* 제휴카드 혜택 */}
         {tabs.some((t) => t.id === "card") && (

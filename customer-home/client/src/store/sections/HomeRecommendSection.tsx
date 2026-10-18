@@ -3,7 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { bannersByKind } from "../storePageLogic";
 import { formatFee } from "../storePrice";
 import { HOME_BOTTOM_TEXT } from "./homeBottomTexts";
-import { selectDefaultPriceCell } from "./homeTopLogic";
+import { getPriceDisclosure } from "@shared/priceDisclosure";
 import { HomeRibbon, RibbonItem } from "./HomeRibbon";
 import { cardThumb } from "../storeTypeOptions";
 
@@ -38,8 +38,8 @@ export function HomeRecommendSection() {
       const prod = productsMap.get(productId);
       if (!prod) continue;
 
-      const cell = selectDefaultPriceCell(prod.priceTable);
-      const feeFormatted = cell ? formatFee(cell.monthlyFee) : null;
+      const disclosure = getPriceDisclosure(prod.priceTable, { fallbackAsOf: prod.updatedAt });
+      const feeFormatted = disclosure ? formatFee(disclosure.monthlyFee) : null;
 
       items.push({
         id: b.id || productId,
@@ -47,6 +47,7 @@ export function HomeRecommendSection() {
         imageUrl: b.imageUrl,
         monthlyFeeFormatted: feeFormatted,
         linkUrl: b.linkUrl,
+        disclosure,
       });
       usedProductIds.add(productId);
     }
@@ -56,8 +57,8 @@ export function HomeRecommendSection() {
     if (items.length < 6) {
       for (const p of published || []) {
         if (!p || !p.id || usedProductIds.has(p.id)) continue;
-        const cell = selectDefaultPriceCell(p.priceTable);
-        const feeFormatted = cell ? formatFee(cell.monthlyFee) : null;
+        const disclosure = getPriceDisclosure(p.priceTable, { fallbackAsOf: p.updatedAt });
+        const feeFormatted = disclosure ? formatFee(disclosure.monthlyFee) : null;
         const img = cardThumb(p);
         if (!img) continue;
 
@@ -67,6 +68,7 @@ export function HomeRecommendSection() {
           imageUrl: img,
           monthlyFeeFormatted: feeFormatted,
           linkUrl: `/product/${p.id}`,
+          disclosure,
         });
         usedProductIds.add(p.id);
         if (items.length >= maxTarget) break;

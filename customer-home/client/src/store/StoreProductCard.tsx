@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "wouter";
-import { storeMinMonthly, storeCardBest, promotionBadges, availableTerms } from "./storePrice";
+import { storeCardBest, promotionBadges, availableTerms } from "./storePrice";
+import { getPriceDisclosure } from "@shared/priceDisclosure";
+import { PriceDisclosureLine } from "./PriceDisclosureLine";
 import { STORE_TEXT } from "./storeTexts";
 import { cardThumb } from "./storeTypeOptions";
 import type { GlobalPricingRules } from "@shared/pricing";
@@ -14,7 +16,8 @@ export function StoreProductCard({ product, rules }: StoreProductCardProps) {
   if (!product) return null;
 
   const thumbUrl = cardThumb(product);
-  const minMonthly = storeMinMonthly(product?.priceTable);
+  const disclosure = getPriceDisclosure(product?.priceTable, { fallbackAsOf: product?.updatedAt });
+  const minMonthly = disclosure ? disclosure.monthlyFee : null;
 
   const terms = availableTerms(product?.priceTable);
   const maxTerm = terms.length > 0 ? terms[terms.length - 1] : 60;
@@ -61,11 +64,16 @@ export function StoreProductCard({ product, rules }: StoreProductCardProps) {
                 <span className="text-xs text-foreground">{STORE_TEXT.won}</span>
               </div>
 
-              {cardBest && (
+              <PriceDisclosureLine disclosure={disclosure} />
+
+              {cardBest && typeof cardBest.minSpend === "number" && cardBest.minSpend > 0 && (
                 <p className="text-[11px] text-[#c2410c] font-medium">
                   {cardBest.monthlyAfterCard <= 0
                     ? STORE_TEXT.cardFullDiscount
                     : `${STORE_TEXT.cardDiscountBadge} ~${cardBest.monthlyAfterCard.toLocaleString()}${STORE_TEXT.won}`}
+                  <span className="text-muted-foreground ml-1">
+                    (제휴카드 전월 {cardBest.minSpend.toLocaleString()}원 이상 사용 시)
+                  </span>
                 </p>
               )}
             </div>

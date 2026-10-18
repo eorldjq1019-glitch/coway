@@ -201,4 +201,12 @@ describe("HD2B tests", () => {
     expect(bestCard).toContain("hd2-shimmer");
     expect(bestCard).toContain("aspect-square");
   });
+
+  it("PRA1: StoreProductCard 제휴카드 할인가 노출 조건(전월 실적 minSpend) 필수 및 조건 없으면 할인가 미노출", () => {
+    const cardCode = fs.readFileSync(path.resolve(storeDir, "StoreProductCard.tsx"), "utf8");
+    expect(cardCode).toContain('cardBest && typeof cardBest.minSpend === "number" && cardBest.minSpend > 0 && (');
+    expect(cardCode).toContain("제휴카드 전월");
+    expect(cardCode).toContain("이상 사용 시");
+    expect(cardCode).toContain("<PriceDisclosureLine");
+  });
 });

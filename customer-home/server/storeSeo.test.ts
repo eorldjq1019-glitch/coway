@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { renderStorePage, escapeHtml } from "./seo/storeSeoRender.js";
-import type { StoreSeoPageData } from "./seo/storeSeoData.js";
+import { type StoreSeoPageData, computeLowestMonthlyFee } from "./seo/storeSeoData.js";
 
 const SAMPLE_TEMPLATE = `<!DOCTYPE html>
 <html lang="ko">
@@ -199,5 +199,50 @@ describe("renderStorePage (순수 렌더러)", () => {
     const rendered = renderStorePage(SAMPLE_TEMPLATE, data, { siteUrl: "https://coway.com" })!;
     expect(rendered).not.toContain("파트너스");
     expect(rendered).not.toContain("공식파트너");
+  });
+
+  it("PRA1: 가격 고지 정보(priceDisclosure)가 있는 상품 렌더 시 .seo-price 및 JSON-LD Offer 에 약정·관리·총액·기준일 반영", () => {
+    const data: StoreSeoPageData = {
+      type: "product",
+      title: "아이콘 정수기2 | 코웨이 공식대리점",
+      description: "코웨이 아이콘 정수기2 월 렌탈료 29,900원부터 (60개월·방문관리 기준 · 총 1,794,000원 · 2026.10.18 기준).",
+      canonicalPath: "/product/icon2",
+      product: {
+        id: "icon2",
+        name: "아이콘 정수기2",
+        lowestMonthlyFee: 29900,
+        specsTable: [],
+        terms: [60],
+        careTypes: ["방문관리"],
+        priceDisclosure: {
+          monthlyFee: 29900,
+          termMonths: 60,
+          careType: "visit",
+          totalRental: 1794000,
+          asOf: "2026.10.18",
+        },
+      },
+      categories: commonCategories,
+    };
+    const rendered = renderStorePage(SAMPLE_TEMPLATE, data, { siteUrl: "https://coway.com" })!;
+    expect(rendered).toContain("월 렌탈료 29,900원부터 (60개월·방문관리 기준 · 총 1,794,000원 · 2026.10.18 기준)");
+    expect(rendered).toContain('"description":"60개월·방문관리 기준 · 총 1,794,000원 · 2026.10.18 기준"');
+    expect(rendered).not.toMatch(/(^|[^\d,])0원부터/);
+  });
+
+  it("PRA1: computeLowestMonthlyFee 는 0원 셀을 제외하고 0원 초과 최저가를 계산하여 0원부터 노출 방지", () => {
+    const productWithZero = {
+      id: "p-zero",
+      priceTable: {
+        cells: {
+          "general:60:visit": { monthlyFee: 0 },
+          "general:60:self": { monthlyFee: 25900 },
+          "general:36:visit": { monthlyFee: 31900 },
+        },
+      },
+    };
+    const lowest = computeLowestMonthlyFee(productWithZero);
+    expect(lowest).toBe(25900);
+    expect(lowest).not.toBe(0);
   });
 });

@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { StoreSkeleton } from "../StoreSkeleton";
 import { fixedGroupCategoryTiles, formatTermCare } from "./homeTopLogic";
 import { HOME_TOP_TEXT } from "./homeTopTexts";
+import { PriceDisclosureLine } from "../PriceDisclosureLine";
 
 export function HomeCategoryShortcuts() {
   const { data: tree, isLoading: isCatLoading, isError: isCatError, refetch } = trpc.store.categories.useQuery();
@@ -54,11 +55,17 @@ export function HomeCategoryShortcuts() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
         {tiles.map((tile) => {
           const href = tile.slug.startsWith("/") ? tile.slug : `/c/${tile.slug}`;
-          const hasPrice = typeof tile.minFee === "number" && tile.minFee > 0;
-          const conditionText =
-            hasPrice && tile.minTerm && tile.minCare
-              ? formatTermCare(tile.minTerm, tile.minCare)
-              : null;
+          const minFee = tile.minFee;
+          const hasPrice = typeof minFee === "number" && minFee > 0;
+          const disclosure = (hasPrice && tile.minTerm && tile.minCare)
+            ? {
+                monthlyFee: minFee,
+                termMonths: tile.minTerm,
+                careType: tile.minCare,
+                totalRental: minFee * tile.minTerm,
+                asOf: null,
+              }
+            : null;
 
           return (
             <Link
@@ -93,14 +100,10 @@ export function HomeCategoryShortcuts() {
                   <div className="mt-1">
                     <p className="text-xs md:text-sm font-extrabold text-foreground">
                       {HOME_TOP_TEXT.perMonthPrefix}
-                      {tile.minFee ? tile.minFee.toLocaleString() : ""}
+                      {minFee.toLocaleString()}
                       {HOME_TOP_TEXT.perMonthSuffix}
                     </p>
-                    {conditionText && (
-                      <p className="text-[11px] text-muted-foreground mt-0.5 font-medium truncate">
-                        {HOME_TOP_TEXT.conditionWrap(conditionText)}
-                      </p>
-                    )}
+                    <PriceDisclosureLine disclosure={disclosure} />
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground mt-1 font-medium">

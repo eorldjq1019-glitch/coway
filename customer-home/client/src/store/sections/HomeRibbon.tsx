@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ribbonLayout, snapToCard, calcPointerMove, DragState } from "./ribbonMath";
 import { HOME_BOTTOM_TEXT } from "./homeBottomTexts";
 import { useInViewAutoplay } from "./useInViewAutoplay";
+import { PriceDisclosureLine } from "../PriceDisclosureLine";
 
 export interface RibbonItem {
   id: string;
@@ -11,6 +12,7 @@ export interface RibbonItem {
   imageUrl: string;
   monthlyFeeFormatted: string | null;
   linkUrl: string;
+  disclosure?: any | null;
 }
 
 const CARD_W = 160;
@@ -35,11 +37,7 @@ export function HomeRibbon({ items }: { items: RibbonItem[] }) {
   const handleNext = useCallback(() => setRotationAngle((p) => p - angleStep), [angleStep]);
   const handlePrev = useCallback(() => setRotationAngle((p) => p + angleStep), [angleStep]);
 
-  const { handleUserInteraction } = useInViewAutoplay(containerRef, {
-    totalSlides: count,
-    intervalMs: 5000,
-    onNext: handleNext,
-  });
+  const { handleUserInteraction } = useInViewAutoplay(containerRef, { totalSlides: count, intervalMs: 5000, onNext: handleNext });
 
   const onPointerDown = (e: React.PointerEvent) => {
     dragRef.current = { x: e.clientX, y: e.clientY, angle: rotationAngle, active: true, captured: false };
@@ -99,6 +97,7 @@ export function HomeRibbon({ items }: { items: RibbonItem[] }) {
                   {HOME_BOTTOM_TEXT.perMonthPrefix}{item.monthlyFeeFormatted}{HOME_BOTTOM_TEXT.wonSuffix}
                 </p>
               )}
+              {item.disclosure && <PriceDisclosureLine disclosure={item.disclosure} compact />}
             </div>
           </Link>
         ))}
@@ -154,6 +153,7 @@ export function HomeRibbon({ items }: { items: RibbonItem[] }) {
                       {HOME_BOTTOM_TEXT.perMonthPrefix}{item.monthlyFeeFormatted}{HOME_BOTTOM_TEXT.wonSuffix}
                     </p>
                   )}
+                  {item.disclosure && <PriceDisclosureLine disclosure={item.disclosure} compact />}
                   <Link
                     href={item.linkUrl}
                     onClick={(e) => { if (didDragRef.current) e.preventDefault(); }}

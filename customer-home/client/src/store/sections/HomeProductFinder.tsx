@@ -6,6 +6,8 @@ import { formatFee } from "../storePrice";
 import { cardThumb } from "../storeTypeOptions";
 import { HOME_BOTTOM_TEXT } from "./homeBottomTexts";
 import { selectDefaultPriceCell, formatTermCare } from "./homeTopLogic";
+import { getPriceDisclosure } from "@shared/priceDisclosure";
+import { PriceDisclosureLine } from "../PriceDisclosureLine";
 import {
   recommendProducts,
   buildFinderGroups,
@@ -116,9 +118,8 @@ export function HomeProductFinder() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {matched.map((p) => {
-            const cell = selectDefaultPriceCell(p.priceTable);
-            const feeFormatted = cell ? formatFee(cell.monthlyFee) : null;
-            const conditionText = cell ? formatTermCare(cell.term, cell.careType) : "";
+            const disclosure = getPriceDisclosure(p.priceTable, { fallbackAsOf: p.updatedAt });
+            const feeFormatted = disclosure ? formatFee(disclosure.monthlyFee) : null;
             const img = cardThumb(p);
             const isLoaded = !!loadedMap[p.id];
             const isError = !!errorMap[p.id];
@@ -151,9 +152,7 @@ export function HomeProductFinder() {
                     {feeFormatted && (
                       <p className="text-sm font-black text-foreground">{HOME_BOTTOM_TEXT.perMonthPrefix}{feeFormatted}{HOME_BOTTOM_TEXT.wonSuffix}</p>
                     )}
-                    {conditionText && (
-                      <p className="text-[11px] text-muted-foreground font-medium">{HOME_BOTTOM_TEXT.conditionWrap(conditionText)}</p>
-                    )}
+                    <PriceDisclosureLine disclosure={disclosure} />
                   </div>
                 </div>
                 <div className="mt-4 pt-3 border-t border-border/60 flex justify-end">

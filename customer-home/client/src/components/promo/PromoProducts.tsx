@@ -3,6 +3,8 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { formatWon } from "@/lib/formatMoney";
 import { useHomeProducts } from "@/hooks/useHomeProducts";
 import { PROMO, PromoCategoryKey, pickPromoRepresentative } from "./promoContent";
+import { getPriceDisclosure, type PriceDisclosure } from "@shared/priceDisclosure";
+import { PriceDisclosureLine } from "@/store/PriceDisclosureLine";
 
 interface PromoProductsProps {
   selectedProductId?: string;
@@ -16,6 +18,7 @@ interface DisplayProduct {
   categorySlug: PromoCategoryKey;
   image: string;
   monthlyFee: number | null | undefined;
+  disclosure?: PriceDisclosure | null;
 }
 
 export function PromoProducts({
@@ -34,12 +37,16 @@ export function PromoProducts({
       const rep = pickPromoRepresentative(products, slug);
       if (!rep) continue;
 
+      const disclosure = getPriceDisclosure((rep as any).priceTable, { fallbackAsOf: (rep as any).updatedAt });
+      const monthlyFee = disclosure ? disclosure.monthlyFee : rep.monthlyFee;
+
       result.push({
         id: rep.id,
         name: rep.name,
         categorySlug: slug,
         image: rep.image || PROMO.categoryImage[slug] || PROMO.heroImage,
-        monthlyFee: rep.monthlyFee,
+        monthlyFee,
+        disclosure,
       });
     }
     return result;
@@ -109,6 +116,7 @@ export function PromoProducts({
                     <p className="text-sm font-bold text-foreground">
                       {formattedPrice}
                     </p>
+                    <PriceDisclosureLine disclosure={prod.disclosure} as="span" />
                   </div>
                 </button>
               );

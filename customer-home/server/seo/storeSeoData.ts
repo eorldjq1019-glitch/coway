@@ -11,6 +11,7 @@ import {
   STORE_BENEFITS_TITLE,
   STORE_REVIEWS_TITLE,
 } from "../../shared/storeTitles.js";
+import { getPriceDisclosure, formatDisclosure, type PriceDisclosure } from "../../shared/priceDisclosure.js";
 
 export const BENEFIT_TABS = ["promotion", "card", "gift"] as const;
 export type BenefitTab = (typeof BENEFIT_TABS)[number];
@@ -34,6 +35,7 @@ export interface StoreSeoPageData {
     terms: number[];
     careTypes: string[];
     updatedAt?: string;
+    priceDisclosure?: PriceDisclosure | null;
   };
   products?: Array<{ id: string; name: string; path: string }>;
   banners?: Array<{ id: string; title: string; subtitle?: string | null }>;
@@ -42,16 +44,8 @@ export interface StoreSeoPageData {
 }
 
 export function computeLowestMonthlyFee(product: any): number | null {
-  const pt = product?.priceTable;
-  if (!pt?.cells || typeof pt.cells !== "object") return null;
-  const keys = Object.keys(pt.cells);
-  if (keys.length === 0) return null;
-  let min = Infinity;
-  for (const key of keys) {
-    const fee = pt.cells[key]?.monthlyFee;
-    if (typeof fee === "number" && fee >= 0 && fee < min) min = fee;
-  }
-  return min === Infinity ? null : min;
+  const d = getPriceDisclosure(product?.priceTable, { fallbackAsOf: product?.updatedAt });
+  return d ? d.monthlyFee : null;
 }
 
 function truncate(str: string, max: number): string {
@@ -123,12 +117,15 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
       return { notFound: true };
     }
     if (!detail) return { notFound: true };
-    const lowest = computeLowestMonthlyFee({ ...detail, promotions: [] });
+    const disclosure = getPriceDisclosure(detail.priceTable, { fallbackAsOf: detail.updatedAt });
+    const lowest = disclosure ? disclosure.monthlyFee : null;
     const terms: number[] = Array.isArray(detail.priceTable?.terms) ? detail.priceTable.terms : [];
     const careTypes: string[] = Array.isArray(detail.priceTable?.careTypes)
       ? detail.priceTable.careTypes.map((c: any) => (typeof c === "string" ? c : c.label || c.type))
       : [];
-    const priceText = lowest ? `월 렌탈료 ${lowest.toLocaleString("ko-KR")}원부터` : "월 렌탈료 상담 안내";
+    const priceText = disclosure
+      ? `월 렌탈료 ${lowest?.toLocaleString("ko-KR")}원부터 (${formatDisclosure(disclosure)})`
+      : (lowest ? `월 렌탈료 ${lowest.toLocaleString("ko-KR")}원부터` : "월 렌탈료 상담 안내");
     return {
       type: "product",
       title: storeProductTitle(detail.name, detail.model),
@@ -146,6 +143,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
         terms,
         careTypes,
         updatedAt: detail.updatedAt ? new Date(detail.updatedAt).toISOString() : undefined,
+        priceDisclosure: disclosure,
       },
       categories: commonCategories,
     };

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "wouter";
 import { useStoreUi } from "../StoreUiContext";
 import { formatFee } from "../storePrice";
+import { PriceDisclosureLine } from "../PriceDisclosureLine";
 import { formatTermCare, BestCardModel } from "./homeTopLogic";
 import { HOME_TOP_TEXT } from "./homeTopTexts";
 
@@ -24,6 +25,19 @@ export function HomeBestCard({ item }: HomeBestCardProps) {
   const monthlyFormatted = formatFee(item.monthlyFee);
   const listFormatted = formatFee(item.listFee);
   const promoFormatted = item.promo ? formatFee(item.promo.fee) : null;
+
+  let totalRental = item.monthlyFee * item.term;
+  if (item.promo) {
+    const pm = Math.min(item.promo.months, item.term);
+    totalRental = item.promo.fee * pm + item.monthlyFee * (item.term - pm);
+  }
+  const disclosure = {
+    monthlyFee: item.monthlyFee,
+    termMonths: item.term,
+    careType: item.careType,
+    totalRental,
+    asOf: null,
+  };
 
   const handleApply = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -92,6 +106,8 @@ export function HomeBestCard({ item }: HomeBestCardProps) {
                 </span>
               </div>
             )}
+
+            <PriceDisclosureLine disclosure={disclosure} />
 
             {item.promo && promoFormatted && (
               <div className="mt-1">
