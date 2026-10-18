@@ -1,0 +1,909 @@
+{
+  "recordedAt": "2026-10-18T00:00:00.000Z",
+  "firebaseToolsVersion": "15.29.0",
+  "scenarios": [
+    {
+      "name": "where_eq",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "category": "A",
+            "val": 10
+          },
+          {
+            "id": "doc2",
+            "category": "B",
+            "val": 20
+          },
+          {
+            "id": "doc3",
+            "category": "A",
+            "val": 30
+          }
+        ],
+        "query": "where('category', '==', 'A')"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 2,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_where_eq/doc1",
+            "data": {
+              "category": "A",
+              "val": 10
+            }
+          },
+          {
+            "id": "doc3",
+            "path": "golden_where_eq/doc3",
+            "data": {
+              "category": "A",
+              "val": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "where_in_3",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "tag": "alpha"
+          },
+          {
+            "id": "doc2",
+            "tag": "beta"
+          },
+          {
+            "id": "doc3",
+            "tag": "gamma"
+          },
+          {
+            "id": "doc4",
+            "tag": "delta"
+          }
+        ],
+        "query": "where('tag', 'in', ['alpha', 'gamma', 'delta'])"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 3,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_where_in_3/doc1",
+            "data": {
+              "tag": "alpha"
+            }
+          },
+          {
+            "id": "doc3",
+            "path": "golden_where_in_3/doc3",
+            "data": {
+              "tag": "gamma"
+            }
+          },
+          {
+            "id": "doc4",
+            "path": "golden_where_in_3/doc4",
+            "data": {
+              "tag": "delta"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "where_range_inequality",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "score": 10
+          },
+          {
+            "id": "doc2",
+            "score": 20
+          },
+          {
+            "id": "doc3",
+            "score": 30
+          },
+          {
+            "id": "doc4",
+            "score": 40
+          },
+          {
+            "id": "doc5",
+            "score": 50
+          }
+        ],
+        "query": "where('score', '>=', 20).where('score', '<=', 40)"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 3,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc2",
+            "path": "golden_where_range_inequality/doc2",
+            "data": {
+              "score": 20
+            }
+          },
+          {
+            "id": "doc3",
+            "path": "golden_where_range_inequality/doc3",
+            "data": {
+              "score": 30
+            }
+          },
+          {
+            "id": "doc4",
+            "path": "golden_where_range_inequality/doc4",
+            "data": {
+              "score": 40
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "where_not_equal_null",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "note": "valid note"
+          },
+          {
+            "id": "doc2",
+            "note": null
+          },
+          {
+            "id": "doc3",
+            "other": 123
+          }
+        ],
+        "query": "where('note', '!=', null)"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 1,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_where_not_equal_null/doc1",
+            "data": {
+              "note": "valid note"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "orderby_asc",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "rank": 30
+          },
+          {
+            "id": "doc2",
+            "rank": 10
+          },
+          {
+            "id": "doc3",
+            "rank": 20
+          }
+        ],
+        "query": "orderBy('rank', 'asc')"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 3,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc2",
+            "path": "golden_orderby_asc/doc2",
+            "data": {
+              "rank": 10
+            }
+          },
+          {
+            "id": "doc3",
+            "path": "golden_orderby_asc/doc3",
+            "data": {
+              "rank": 20
+            }
+          },
+          {
+            "id": "doc1",
+            "path": "golden_orderby_asc/doc1",
+            "data": {
+              "rank": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "orderby_desc",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "rank": 30
+          },
+          {
+            "id": "doc2",
+            "rank": 10
+          },
+          {
+            "id": "doc3",
+            "rank": 20
+          }
+        ],
+        "query": "orderBy('rank', 'desc')"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 3,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_orderby_desc/doc1",
+            "data": {
+              "rank": 30
+            }
+          },
+          {
+            "id": "doc3",
+            "path": "golden_orderby_desc/doc3",
+            "data": {
+              "rank": 20
+            }
+          },
+          {
+            "id": "doc2",
+            "path": "golden_orderby_desc/doc2",
+            "data": {
+              "rank": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "orderby_default_doc_id",
+      "input": {
+        "setup": [
+          {
+            "id": "z_doc",
+            "status": "active"
+          },
+          {
+            "id": "a_doc",
+            "status": "active"
+          },
+          {
+            "id": "m_doc",
+            "status": "active"
+          }
+        ],
+        "query": "where('status', '==', 'active')"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 3,
+        "empty": false,
+        "docs": [
+          {
+            "id": "a_doc",
+            "path": "golden_orderby_default_doc_id/a_doc",
+            "data": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "m_doc",
+            "path": "golden_orderby_default_doc_id/m_doc",
+            "data": {
+              "status": "active"
+            }
+          },
+          {
+            "id": "z_doc",
+            "path": "golden_orderby_default_doc_id/z_doc",
+            "data": {
+              "status": "active"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "orderby_inequality_combo",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "age": 25
+          },
+          {
+            "id": "doc2",
+            "age": 20
+          },
+          {
+            "id": "doc3",
+            "age": 30
+          },
+          {
+            "id": "doc4",
+            "age": 15
+          }
+        ],
+        "query": "where('age', '>=', 20).orderBy('age', 'asc').orderBy(FieldPath.documentId(), 'asc')"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 3,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc2",
+            "path": "golden_orderby_inequality_combo/doc2",
+            "data": {
+              "age": 20
+            }
+          },
+          {
+            "id": "doc1",
+            "path": "golden_orderby_inequality_combo/doc1",
+            "data": {
+              "age": 25
+            }
+          },
+          {
+            "id": "doc3",
+            "path": "golden_orderby_inequality_combo/doc3",
+            "data": {
+              "age": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "limit_query",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "seq": 1
+          },
+          {
+            "id": "doc2",
+            "seq": 2
+          },
+          {
+            "id": "doc3",
+            "seq": 3
+          },
+          {
+            "id": "doc4",
+            "seq": 4
+          }
+        ],
+        "query": "orderBy('seq', 'asc').limit(2)"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 2,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_limit_query/doc1",
+            "data": {
+              "seq": 1
+            }
+          },
+          {
+            "id": "doc2",
+            "path": "golden_limit_query/doc2",
+            "data": {
+              "seq": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "select_fields",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "a": 1,
+            "b": 2,
+            "c": 3,
+            "d": 4
+          }
+        ],
+        "query": "select('a', 'c')"
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 1,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_select_fields/doc1",
+            "data": {
+              "a": 1,
+              "c": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "set_merge_nested",
+      "input": {
+        "initial": {
+          "profile": {
+            "name": "Kim",
+            "meta": {
+              "established": 1989,
+              "city": "Seoul"
+            }
+          },
+          "count": 10
+        },
+        "mergeData": {
+          "profile": {
+            "meta": {
+              "city": "Guro"
+            },
+            "lead": "Lee"
+          },
+          "status": "active"
+        }
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": true,
+        "id": "doc1",
+        "path": "golden_set_merge_nested/doc1",
+        "data": {
+          "count": 10,
+          "profile": {
+            "lead": "Lee",
+            "meta": {
+              "city": "Guro",
+              "established": 1989
+            },
+            "name": "Kim"
+          },
+          "status": "active"
+        }
+      }
+    },
+    {
+      "name": "set_overwrite",
+      "input": {
+        "initial": {
+          "oldA": 1,
+          "oldB": 2
+        },
+        "overwriteData": {
+          "newX": 99
+        }
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": true,
+        "id": "doc1",
+        "path": "golden_set_overwrite/doc1",
+        "data": {
+          "newX": 99
+        }
+      }
+    },
+    {
+      "name": "update_dot_path",
+      "input": {
+        "initial": {
+          "a": {
+            "b": {
+              "c": 1,
+              "d": 2
+            }
+          },
+          "other": "keep"
+        },
+        "updateData": {
+          "a.b.c": 99
+        }
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": true,
+        "id": "doc1",
+        "path": "golden_update_dot_path/doc1",
+        "data": {
+          "a": {
+            "b": {
+              "c": 99,
+              "d": 2
+            }
+          },
+          "other": "keep"
+        }
+      }
+    },
+    {
+      "name": "update_nonexistent_doc_error",
+      "input": {
+        "docId": "no_such_doc_123",
+        "updateData": {
+          "x": 1
+        }
+      },
+      "result": {
+        "error": {
+          "code": 5,
+          "messagePrefix": "5 NOT_FOUND: no entity to update: app: \"dev~demo-coway-golden\"\npath <\n  Element "
+        }
+      }
+    },
+    {
+      "name": "delete_then_get",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "temporary": true
+          }
+        ]
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": false,
+        "id": "doc1",
+        "path": "golden_delete_then_get/doc1",
+        "data": null
+      }
+    },
+    {
+      "name": "add_auto_id_format",
+      "input": {
+        "data": {
+          "created": "via_add"
+        }
+      },
+      "result": {
+        "data": {
+          "created": "via_add"
+        },
+        "exists": true,
+        "idLength": 20,
+        "isAlphanumeric": true
+      }
+    },
+    {
+      "name": "batch_multiple_writes",
+      "input": {
+        "setup": [
+          {
+            "id": "b_upd",
+            "val": 1
+          },
+          {
+            "id": "b_del",
+            "val": 2
+          }
+        ]
+      },
+      "result": {
+        "b_del": {
+          "data": null,
+          "exists": false
+        },
+        "b_set": {
+          "data": {
+            "val": 3
+          },
+          "exists": true
+        },
+        "b_upd": {
+          "data": {
+            "val": 10
+          },
+          "exists": true
+        }
+      }
+    },
+    {
+      "name": "subcollection_path",
+      "input": {
+        "parent": "p1",
+        "child": "c1",
+        "data": {
+          "subVal": 100
+        }
+      },
+      "result": {
+        "data": {
+          "subVal": 100
+        },
+        "exists": true,
+        "id": "c1",
+        "path": "golden_subcollection_path/p1/items/c1"
+      }
+    },
+    {
+      "name": "data_types_roundtrip",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "num_int": 42,
+            "num_float": 3.14,
+            "num_neg": -100,
+            "zero": 0,
+            "str": "hello",
+            "unicode": "코웨이 🚀",
+            "t": true,
+            "f": false,
+            "n": null,
+            "arr": [
+              1,
+              "a",
+              true
+            ],
+            "objs": [
+              {
+                "k": 1
+              }
+            ],
+            "map": {
+              "deep": {
+                "v": 9
+              }
+            }
+          }
+        ]
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": true,
+        "id": "doc1",
+        "path": "golden_data_types_roundtrip/doc1",
+        "data": {
+          "arr": [
+            1,
+            "a",
+            true
+          ],
+          "f": false,
+          "map": {
+            "deep": {
+              "v": 9
+            }
+          },
+          "n": null,
+          "num_float": 3.14,
+          "num_int": 42,
+          "num_neg": -100,
+          "objs": [
+            {
+              "k": 1
+            }
+          ],
+          "str": "hello",
+          "t": true,
+          "unicode": "코웨이 🚀",
+          "zero": 0
+        }
+      }
+    },
+    {
+      "name": "timestamp_roundtrip",
+      "input": {
+        "seconds": 1700000000,
+        "nanoseconds": 123000000
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": true,
+        "id": "doc1",
+        "path": "golden_timestamp_roundtrip/doc1",
+        "data": {
+          "eventAt": {
+            "_type": "Timestamp",
+            "seconds": 1700000000,
+            "nanoseconds": 123000000
+          }
+        }
+      }
+    },
+    {
+      "name": "max_safe_integer",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "maxSafe": 9007199254740991,
+            "minSafe": -9007199254740991
+          }
+        ]
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": true,
+        "id": "doc1",
+        "path": "golden_max_safe_integer/doc1",
+        "data": {
+          "maxSafe": 9007199254740991,
+          "minSafe": -9007199254740991
+        }
+      }
+    },
+    {
+      "name": "where_in_31_error",
+      "input": {
+        "count": 31
+      },
+      "result": {
+        "error": {
+          "code": 3,
+          "messagePrefix": "3 INVALID_ARGUMENT: 'IN' supports up to 30 comparison values."
+        }
+      }
+    },
+    {
+      "name": "batch_501_error",
+      "input": {
+        "count": 501
+      },
+      "result": {
+        "count": 501,
+        "status": "committed_in_emulator"
+      }
+    },
+    {
+      "name": "nonexistent_doc_get",
+      "input": {
+        "id": "missing_doc_xyz"
+      },
+      "result": {
+        "_type": "DocumentSnapshot",
+        "exists": false,
+        "id": "missing_doc_xyz",
+        "path": "golden_nonexistent_doc_get/missing_doc_xyz",
+        "data": null
+      }
+    },
+    {
+      "name": "query_snapshot_properties",
+      "input": {
+        "setup": [
+          {
+            "id": "doc_a",
+            "x": 10
+          },
+          {
+            "id": "doc_b",
+            "x": 20
+          }
+        ]
+      },
+      "result": {
+        "error": {
+          "code": "TypeError",
+          "messagePrefix": "Cannot read properties of undefined (reading 'path')"
+        }
+      }
+    },
+    {
+      "name": "query_snapshot_empty",
+      "input": {
+        "empty": true
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 0,
+        "empty": true,
+        "docs": []
+      }
+    },
+    {
+      "name": "where_multiple_equality",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "dept": "sales",
+            "level": 1
+          },
+          {
+            "id": "doc2",
+            "dept": "sales",
+            "level": 2
+          },
+          {
+            "id": "doc3",
+            "dept": "dev",
+            "level": 1
+          }
+        ]
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 1,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_where_multiple_equality/doc1",
+            "data": {
+              "dept": "sales",
+              "level": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "limit_greater_than_total",
+      "input": {
+        "setup": [
+          {
+            "id": "doc1",
+            "val": 1
+          },
+          {
+            "id": "doc2",
+            "val": 2
+          }
+        ]
+      },
+      "result": {
+        "_type": "QuerySnapshot",
+        "size": 2,
+        "empty": false,
+        "docs": [
+          {
+            "id": "doc1",
+            "path": "golden_limit_greater_than_total/doc1",
+            "data": {
+              "val": 1
+            }
+          },
+          {
+            "id": "doc2",
+            "path": "golden_limit_greater_than_total/doc2",
+            "data": {
+              "val": 2
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
