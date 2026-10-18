@@ -16,6 +16,7 @@ import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
 import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
 import { CatalogSeedButton } from "@/components/admin/CatalogSeedButton";
 import { AdminHomeVideoPanel } from "@/components/admin/AdminHomeVideoPanel";
+import { CapacityPanel } from "@/components/admin/CapacityPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import { SecurityAlerts } from "@/components/admin/SecurityAlerts";
 import { SystemStatusWidget } from "@/components/admin/SystemStatusWidget";
@@ -127,6 +128,7 @@ export function FeaturesSection() {
 export function MonitoringSection() {
   return (
     <div className="space-y-6">
+      <CapacityPanel />
       <AdminLlmUsagePanel />
       <SecurityAlerts />
       <SystemStatusWidget />
