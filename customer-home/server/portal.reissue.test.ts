@@ -164,6 +164,7 @@ describe("consultationPortal reissue lifecycle", () => {
     expect(stored.newPortalToken.startsWith("enc:v1:")).toBe(true);
     expect(stored.newPortalTokenHash).toBeDefined();
     expect(stored.reissueRequestedAt).toBeDefined();
+    expect(stored.updatedAt).toBeDefined();
 
     // 3. 기존 토큰은 여전히 유효해야 함 (즉시 무효화 금지)
     const getOldRes = await caller.get({ token: oldToken });

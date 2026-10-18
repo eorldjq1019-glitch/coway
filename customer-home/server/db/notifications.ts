@@ -44,6 +44,23 @@ export async function createNotification(input: {
   return ref.id;
 }
 
+function toNotificationDoc(doc: any): OperatorNotificationDoc {
+  const data = typeof doc.data === "function" ? doc.data() : doc;
+  return {
+    id: doc.id,
+    type: data.type || "system",
+    title: data.title || "",
+    message: data.message || "",
+    recipientId: data.recipientId ?? null,
+    targetRoles: data.targetRoles || [],
+    branchId: data.branchId ?? null,
+    readBy: Array.isArray(data.readBy) ? data.readBy : [],
+    consultationId: data.consultationId ?? null,
+    createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : (data.createdAt instanceof Date ? data.createdAt : new Date(data.createdAt || Date.now())),
+    updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : (data.updatedAt instanceof Date ? data.updatedAt : undefined),
+  };
+}
+
 export async function listNotificationsForOperator(actor: {
   openId: string;
   role: string;
@@ -52,54 +69,54 @@ export async function listNotificationsForOperator(actor: {
   const normalizedActorRole = normalizeRole(actor.role);
   const isSuper = ["president", "super_admin"].includes(normalizedActorRole);
 
-  const query = isSuper
-    ? firestore.collection("operatorNotifications").orderBy("createdAt", "desc").limit(50)
-    : firestore
-        .collection("operatorNotifications")
-        .where("recipientId", "==", actor.openId)
-        .orderBy("createdAt", "desc")
-        .limit(50);
+  if (isSuper) {
+    const snap = await firestore
+      .collection("operatorNotifications")
+      .orderBy("createdAt", "desc")
+      .limit(50)
+      .get();
+    return snap.docs.map(toNotificationDoc);
+  }
 
-  const snap = await query.get();
+  // ponytail: 다른 지점 방송이 100건을 넘게 쌓이면 오래된 내 지점 방송이 빠짐 — 필요하면 branchId 포함 색인으로
+  const [personalSnap, broadcastSnap] = await Promise.all([
+    firestore
+      .collection("operatorNotifications")
+      .where("recipientId", "==", actor.openId)
+      .orderBy("createdAt", "desc")
+      .limit(50)
+      .get(),
+    firestore
+      .collection("operatorNotifications")
+      .where("recipientId", "==", null)
+      .orderBy("createdAt", "desc")
+      .limit(100)
+      .get(),
+  ]);
 
-  const results: OperatorNotificationDoc[] = [];
+  const personalDocs = personalSnap.docs.map(toNotificationDoc);
+  const broadcastDocs: OperatorNotificationDoc[] = [];
 
-  for (const doc of snap.docs) {
+  for (const doc of broadcastSnap.docs) {
     const data = doc.data();
-    let shouldInclude = false;
-
-    if (data.recipientId && data.recipientId === actor.openId) {
-      shouldInclude = true;
-    } else if (isSuper) {
-      shouldInclude = true;
-    } else {
-      if (data.branchId && (!actor.branchId || data.branchId !== actor.branchId)) {
-        continue;
-      }
-      const isTargetRole = Array.isArray(data.targetRoles) && data.targetRoles.some((r: string) => normalizeRole(r) === normalizedActorRole);
-      const isUnassignedBroadcast = !data.recipientId && (!data.targetRoles || data.targetRoles.length === 0);
-      if (isTargetRole || isUnassignedBroadcast) {
-        shouldInclude = true;
-      }
+    if (data.recipientId != null) {
+      continue;
     }
-
-    if (shouldInclude) {
-      results.push({
-        id: doc.id,
-        type: data.type || "system",
-        title: data.title || "",
-        message: data.message || "",
-        recipientId: data.recipientId ?? null,
-        targetRoles: data.targetRoles || [],
-        branchId: data.branchId ?? null,
-        readBy: Array.isArray(data.readBy) ? data.readBy : [],
-        consultationId: data.consultationId ?? null,
-        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date(),
-        updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : undefined,
-      });
+    if (data.branchId && (!actor.branchId || data.branchId !== actor.branchId)) {
+      continue;
+    }
+    const isTargetRole =
+      Array.isArray(data.targetRoles) &&
+      data.targetRoles.some((r: string) => normalizeRole(r) === normalizedActorRole);
+    const isUnassignedBroadcast = !data.targetRoles || data.targetRoles.length === 0;
+    if (isTargetRole || isUnassignedBroadcast) {
+      broadcastDocs.push(toNotificationDoc(doc));
     }
   }
-  return results;
+
+  const combined = [...personalDocs, ...broadcastDocs];
+  combined.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return combined.slice(0, 50);
 }
 
 export async function markNotificationRead(id: string, operatorId: string): Promise<void> {

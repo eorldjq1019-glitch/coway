@@ -4,6 +4,7 @@ import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { ymdKst, startOfDayKst } from "../../shared/kst.js";
 import type { BranchScope } from "../../shared/branchScope.js";
+import { REDIS_COMMON_OPTS } from "./publicReadCache.js";
 
 export interface OpsLiveMetrics {
   todayNewLeads: number;
@@ -25,7 +26,7 @@ let redisClient: Redis | null = null;
 function getRedis(): Redis | null {
   const url = ENV?.upstashRedisRestUrl, token = ENV?.upstashRedisRestToken;
   if (!url || !token) return null;
-  if (!redisClient) redisClient = new Redis({ url, token });
+  if (!redisClient) redisClient = new Redis({ url, token, ...REDIS_COMMON_OPTS });
   return redisClient;
 }
 export function _setRedisClientForTests(client: Redis | null) { redisClient = client; }
@@ -154,7 +155,9 @@ export async function getOpsLiveMetrics(
         const raw = await redis.get<OpsLiveMetrics | string>(redisKey);
         if (raw) {
           const data: OpsLiveMetrics = typeof raw === "string" ? JSON.parse(raw) : raw;
-          metricsCache.set(cacheKey, { timestamp: Date.now(), data });
+          const parsedTimestamp = data?.cachedAt ? new Date(data.cachedAt).getTime() : NaN;
+          const timestamp = Number.isFinite(parsedTimestamp) ? parsedTimestamp : Date.now();
+          metricsCache.set(cacheKey, { timestamp, data });
           return data;
         }
       }
@@ -180,10 +183,8 @@ export async function getOpsLiveMetrics(
 
     const result = computeMetricsFromDocs(leadsDocs, attDocs, now);
     metricsCache.set(cacheKey, { timestamp: Date.now(), data: result });
-    try {
-      const redis = getRedis();
-      if (redis) await redis.set(redisKey, JSON.stringify(result), { ex: 60 });
-    } catch { /* non-blocking */ }
+    const redis = getRedis();
+    if (redis) redis.set(redisKey, JSON.stringify(result), { ex: 60 }).catch(() => undefined);
 
     return result;
   } catch (e) {

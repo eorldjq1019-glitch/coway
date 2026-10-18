@@ -59,17 +59,21 @@ vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn((colName: string) => {
       if (colName === "operatorNotifications") {
-        let recipientFilter: string | null = null;
+        let hasRecipientFilter = false;
+        let recipientFilter: any = null;
         const q: any = {
           where: vi.fn((field: string, op: string, val: any) => {
-            if (field === "recipientId" && op === "==") recipientFilter = val;
+            if (field === "recipientId" && op === "==") {
+              hasRecipientFilter = true;
+              recipientFilter = val;
+            }
             return q;
           }),
           orderBy: vi.fn().mockReturnThis(),
           limit: vi.fn().mockReturnThis(),
           get: vi.fn(async () => {
-            if (recipientFilter) {
-              return { docs: mockDocs.filter((d) => d.data().recipientId === recipientFilter) };
+            if (hasRecipientFilter) {
+              return { docs: mockDocs.filter((d) => (d.data().recipientId ?? null) === recipientFilter) };
             }
             return { docs: mockDocs };
           }),
@@ -115,7 +119,7 @@ describe("notifications.branch (FX-D1)", () => {
     vi.clearAllMocks();
   });
 
-  it("(a) 기본 targetRoles 알림은 recipientId 쿼리로 변경되어 일반 branch_manager 에게 직접 조회되지 않음", async () => {
+  it("(a) 기본 targetRoles 알림을 branch_manager 가 봄", async () => {
     const list = await listNotificationsForOperator({
       openId: "bm-gangnam-1",
       role: "branch_manager",
@@ -123,7 +127,8 @@ describe("notifications.branch (FX-D1)", () => {
     });
 
     const notif = list.find((n) => n.id === "notif-default-gangnam");
-    expect(notif).toBeUndefined();
+    expect(notif).toBeDefined();
+    expect(notif?.title).toBe("강남 기본 알림");
   });
 
   it("(b) 지점 없는 agent 는 branchId 'gangnam' 알림을 못 봄", async () => {

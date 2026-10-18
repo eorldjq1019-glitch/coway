@@ -131,7 +131,7 @@ export const consultationPortalRouter = router({
             const newPortalToken = sealLeadToken(rawToken);
             const newPortalTokenHash = hashLeadToken(rawToken);
             // 기존 토큰은 유지하고 새 토큰만 예약 (즉시 무효화 금지)
-            await firestore.collection("consultationRequests").doc(latest.id).update({ newPortalToken, newPortalTokenHash, reissueRequestedAt: new Date() });
+            await firestore.collection("consultationRequests").doc(latest.id).update({ newPortalToken, newPortalTokenHash, reissueRequestedAt: new Date(), updatedAt: new Date() });
             await createConsultationActivity({
               consultationId: latest.id, type: "stage_changed", channel: "internal", actorId: "system",
               body: "고객 포털 링크 재발급 요청 접수 (상담원 수동 전달 대기)",

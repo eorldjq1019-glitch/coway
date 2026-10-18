@@ -43,6 +43,7 @@ export async function runPostCreateEffects(
     await firestore.collection("consultationRequests").doc(id).update({
       branchId: resolvedBranchId,
       branchUnassigned: resolvedBranchId ? false : true,
+      updatedAt: new Date(),
     });
   } catch (e) {
     await handleFailure("autoAssign", id, e);

@@ -408,6 +408,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     expect(toDateVal(doc.consentAt)).toBeInstanceOf(Date);
     expect(doc.agentConfirmExpiresAt).toBeUndefined();
     expect(doc.confirmationToken).toBeNull();
+    expect(toDateVal(doc.updatedAt)).toBeInstanceOf(Date);
 
     expect(postEffectsSpy).toHaveBeenCalledTimes(1);
     expect(mockAutoAssign).toHaveBeenCalledTimes(1);

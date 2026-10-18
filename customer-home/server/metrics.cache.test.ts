@@ -3,16 +3,21 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mockFirestoreCalls: { collection: string; wheres: any[][]; limits: number[] }[] = [];
 let redisStore: Record<string, string> = {};
 let redisShouldThrow = false;
+let redisSetShouldThrow = false;
 let redisSetCalls: { key: string; val: string; opts: any }[] = [];
+let redisInitOpts: any = null;
 
 vi.mock("@upstash/redis", () => ({
   Redis: class {
+    constructor(opts: any) {
+      redisInitOpts = opts;
+    }
     async get(key: string) {
       if (redisShouldThrow) throw new Error("Redis connection failure");
       return redisStore[key] ?? null;
     }
     async set(key: string, val: string, opts: any) {
-      if (redisShouldThrow) throw new Error("Redis write failure");
+      if (redisShouldThrow || redisSetShouldThrow) throw new Error("Redis write failure");
       redisSetCalls.push({ key, val, opts });
       redisStore[key] = val;
       return "OK";
@@ -57,14 +62,16 @@ vi.mock("./_core/monitoring.js", () => ({ captureServerError: vi.fn() }));
 import { getOpsLiveMetrics, clearMetricsCache } from "./db/metrics.js";
 import { ymdKst } from "../shared/kst.js";
 
-describe("TRF2: getOpsLiveMetrics — Redis 공유 캐시(60초) 및 오늘(KST) 근태 쿼리", () => {
+describe("TRF2: getOpsLiveMetrics — Redis 공유 캐시(60초) 및 장애 대비", () => {
   beforeEach(() => {
     clearMetricsCache();
     vi.clearAllMocks();
     mockFirestoreCalls.length = 0;
     redisStore = {};
     redisShouldThrow = false;
+    redisSetShouldThrow = false;
     redisSetCalls = [];
+    redisInitOpts = null;
   });
 
   it("1. Redis 적중 시 Firestore 0 읽기로 캐시된 지표를 즉시 반환한다", async () => {
@@ -131,5 +138,34 @@ describe("TRF2: getOpsLiveMetrics — Redis 공유 캐시(60초) 및 오늘(KST)
     expect(attCallBranch).toBeDefined();
     expect(attCallBranch?.wheres).toContainEqual(["branchId", "in", ["gangnam"]]);
     expect(attCallBranch?.wheres).toContainEqual(["date", "==", todayStr]);
+  });
+
+  it("5. Redis set 실패(throw) 시에도 에러를 던지지 않고 계산 결과를 정상 반환한다 (non-blocking)", async () => {
+    redisSetShouldThrow = true;
+
+    const res = await getOpsLiveMetrics(false, { kind: "all" });
+
+    expect(res).toBeDefined();
+    expect(res.todayNewLeads).toBeDefined();
+  });
+
+  it("6. Redis 클라이언트 생성 시 REDIS_COMMON_OPTS(재시도 1회, 800ms 타임아웃 등) 옵션이 전달된다", async () => {
+    await getOpsLiveMetrics(false, { kind: "all" });
+
+    expect(redisInitOpts).toBeDefined();
+    expect(redisInitOpts.retry).toEqual({ retries: 1 });
+    expect(typeof redisInitOpts.signal).toBe("function");
+  });
+
+  it("7. Redis에서 읽은 값의 메모리 캐시 시각은 cachedAt 계산 시각으로 반영된다", async () => {
+    const calcTime = "2026-10-18T10:00:00.000Z";
+    redisStore["metrics:live:all"] = JSON.stringify({
+      todayNewLeads: 5,
+      cachedAt: calcTime,
+    });
+
+    const res = await getOpsLiveMetrics(false, { kind: "all" });
+    expect(res.todayNewLeads).toBe(5);
+    expect(res.cachedAt).toBe(calcTime);
   });
 });

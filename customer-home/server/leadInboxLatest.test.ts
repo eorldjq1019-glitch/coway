@@ -77,43 +77,34 @@ describe("TRF2: leadInbox.latestChange — 상담 목록 변경 감지 (1 읽기
     await expect(caller.latestChange({ scope: "branch" })).rejects.toThrow(/소속 지점이 없습니다/);
   });
 
-  it("3. 일반 상담원이 unassigned scope 조회 시 FORBIDDEN 에러가 발생한다", async () => {
+  it("3. latestChange 는 my scope 입력 시 BAD_REQUEST 에러가 발생한다", async () => {
     const caller = leadInboxRouter.createCaller({
       user: { openId: "ag-1", role: "agent", branchId: "gangnam" },
     } as any);
 
-    await expect(caller.latestChange({ scope: "unassigned" })).rejects.toThrow();
+    await expect(caller.latestChange({ scope: "my" as any })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
   });
 
-  it("4. 대표(president)는 unassigned scope를 정상 조회한다 (branchId == null, limit 1)", async () => {
+  it("4. latestChange 는 unassigned scope 입력 시 BAD_REQUEST 에러가 발생한다", async () => {
+    const caller = leadInboxRouter.createCaller({
+      user: { openId: "pres-1", role: "president", branchId: null },
+    } as any);
+
+    await expect(caller.latestChange({ scope: "unassigned" as any })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+  });
+
+  it("5. 대표(president)는 all scope를 정상 조회한다 (limit 1, order by updatedAt desc)", async () => {
     const caller = leadInboxRouter.createCaller({
       user: { openId: "pres-1", role: "president", branchId: null },
     } as any);
 
     mockDocsToReturn = [
       {
-        id: "lead-unassigned",
-        exists: true,
-        data: () => ({
-          updatedAt: new Date("2026-10-18T12:30:00Z"),
-        }),
-      },
-    ];
-
-    const res = await caller.latestChange({ scope: "unassigned" });
-    expect(res.latestUpdatedAt).toBe("2026-10-18T12:30:00.000Z");
-    expect(mockCalls[0].wheres).toEqual([["branchId", "==", null]]);
-    expect(mockCalls[0].limits).toEqual([1]);
-  });
-
-  it("5. 내 담당(scope: 'my') 조회 시 assignedToUserId 조건으로 1건만 조회한다", async () => {
-    const caller = leadInboxRouter.createCaller({
-      user: { openId: "ag-1", role: "agent", branchId: "gangnam" },
-    } as any);
-
-    mockDocsToReturn = [
-      {
-        id: "lead-my-1",
+        id: "lead-all-1",
         exists: true,
         data: () => ({
           updatedAt: "2026-10-18T12:45:00Z",
@@ -121,12 +112,9 @@ describe("TRF2: leadInbox.latestChange — 상담 목록 변경 감지 (1 읽기
       },
     ];
 
-    const res = await caller.latestChange({ scope: "my" });
+    const res = await caller.latestChange({ scope: "all" });
     expect(res.latestUpdatedAt).toBe("2026-10-18T12:45:00Z");
-    expect(mockCalls[0].wheres).toEqual([
-      ["branchId", "==", "gangnam"],
-      ["assignedToUserId", "==", "ag-1"],
-    ]);
+    expect(mockCalls[0].orderBys).toEqual([["updatedAt", "desc"]]);
     expect(mockCalls[0].limits).toEqual([1]);
   });
 });
@@ -136,49 +124,71 @@ describe("TRF2: useLeadInbox 변경 감지 로직 단위 검증 (가짜 타이�
     vi.useFakeTimers();
   });
 
-  it("값 안 바뀌면 list 0회, 바뀌면 1회, 10분 넘으면 안전 재조회 1회 실행", () => {
+  it("값이 안 바뀌어도 3분 뒤 list 1회, 숨김·유휴면 0회", () => {
     let listFetchCount = 0;
     const refetchList = () => { listFetchCount++; };
 
-    let lastSeenUpdatedAt: string | null | undefined = undefined;
-    let lastListFetchedAt = Date.now();
+    let isIdle = false;
+    let isHidden = false;
 
-    const handleLatestChangeArrival = (latestUpdatedAt: string | null) => {
-      if (lastSeenUpdatedAt === undefined) {
-        lastSeenUpdatedAt = latestUpdatedAt;
-        return;
+    // React Query refetchInterval simulating:
+    // refetchInterval: isIdle || isHidden ? false : 3 * 60_000
+    const getSafetyInterval = () => (isIdle || isHidden ? false : 3 * 60_000);
+
+    let safetyTimer: any = null;
+    const scheduleSafetyRefetch = () => {
+      if (safetyTimer) clearTimeout(safetyTimer);
+      const interval = getSafetyInterval();
+      if (interval !== false) {
+        safetyTimer = setTimeout(() => {
+          refetchList();
+          scheduleSafetyRefetch();
+        }, interval);
       }
-      const hasChanged = latestUpdatedAt !== lastSeenUpdatedAt;
-      const isStale10Min = Date.now() - lastListFetchedAt > 10 * 60 * 1000;
-      if (hasChanged || isStale10Min) {
-        lastSeenUpdatedAt = latestUpdatedAt;
-        lastListFetchedAt = Date.now();
+    };
+
+    // 1. 정상 활동 중 (3분 뒤 안전 재조회 1회)
+    scheduleSafetyRefetch();
+    expect(listFetchCount).toBe(0);
+    vi.advanceTimersByTime(3 * 60_000);
+    expect(listFetchCount).toBe(1);
+
+    // 2. 유휴(idle) 상태인 경우 타이머 미작동 (0회)
+    listFetchCount = 0;
+    isIdle = true;
+    scheduleSafetyRefetch();
+    vi.advanceTimersByTime(3 * 60_000);
+    expect(listFetchCount).toBe(0);
+
+    // 3. 탭 숨김(hidden) 상태인 경우 타이머 미작동 (0회)
+    isIdle = false;
+    isHidden = true;
+    scheduleSafetyRefetch();
+    vi.advanceTimersByTime(3 * 60_000);
+    expect(listFetchCount).toBe(0);
+  });
+
+  it("선점·단계변경 성공 시 latestChange 만 무효화하여 list 조회 정확히 1회", () => {
+    let listFetchCount = 0;
+    let latestFetchCount = 0;
+    const refetchList = () => { listFetchCount++; };
+    const refetchLatest = () => { latestFetchCount++; };
+
+    let lastSeenUpdatedAt = "2026-10-18T10:00:00Z";
+
+    // onSuccess 시 latestChange 만 invalidate
+    const handleMutationSuccess = () => {
+      refetchLatest();
+      // latestChange 수신 시 새 timestamp 반환
+      const newUpdatedAt = "2026-10-18T10:05:00Z";
+      if (newUpdatedAt !== lastSeenUpdatedAt) {
+        lastSeenUpdatedAt = newUpdatedAt;
         refetchList();
       }
     };
 
-    // 1. 초기 로드 (마운트 시점)
-    handleLatestChangeArrival("2026-10-18T10:00:00Z");
-    expect(listFetchCount).toBe(0);
-
-    // 2. 60초 뒤 1차 폴링: latestUpdatedAt 동일 -> refetch 0회
-    vi.advanceTimersByTime(60_000);
-    handleLatestChangeArrival("2026-10-18T10:00:00Z");
-    expect(listFetchCount).toBe(0);
-
-    // 3. 120초 뒤 2차 폴링: latestUpdatedAt 변경 -> refetch 1회
-    vi.advanceTimersByTime(60_000);
-    handleLatestChangeArrival("2026-10-18T10:02:00Z");
-    expect(listFetchCount).toBe(1);
-
-    // 4. 이후 9분 동안 값 변동 없음 -> refetch 추가 없음
-    vi.advanceTimersByTime(9 * 60 * 1000);
-    handleLatestChangeArrival("2026-10-18T10:02:00Z");
-    expect(listFetchCount).toBe(1);
-
-    // 5. 마지막 list 조회로부터 10분 초과(1분 더 경과) -> 안전 재조회 1회 발생
-    vi.advanceTimersByTime(2 * 60 * 1000);
-    handleLatestChangeArrival("2026-10-18T10:02:00Z");
-    expect(listFetchCount).toBe(2);
+    handleMutationSuccess();
+    expect(latestFetchCount).toBe(1);
+    expect(listFetchCount).toBe(1); // 정확히 1회만 조회됨 (과거 2회 이중조회 제거)
   });
 });

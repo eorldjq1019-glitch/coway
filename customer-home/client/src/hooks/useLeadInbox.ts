@@ -5,30 +5,34 @@ import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
 
 export interface UseLeadInboxOptions {
   source?: string;
-  scope?: "my" | "branch" | "all";
+  scope?: "my" | "branch" | "all" | "unassigned";
   refetchInterval?: number;
   onNewLeads?: (leads: any[]) => void;
 }
 
 export function useLeadInbox(options: UseLeadInboxOptions = {}) {
   const { source, scope = "all", refetchInterval = ADMIN_POLL_INTERVALS.LEAD_INBOX_LIST, onNewLeads } = options;
+  const isDirectScope = scope === "my" || scope === "unassigned";
 
   const utils = trpc.useUtils();
+
+  const pollInterval = usePollInterval(refetchInterval, { essential: true });
+  const safetyInterval = usePollInterval(3 * 60_000);
 
   const query = trpc.leadInbox.list.useQuery(
     { source, scope },
     {
-      refetchInterval: false,
+      refetchInterval: isDirectScope ? pollInterval : safetyInterval,
       refetchIntervalInBackground: false,
       staleTime: 5000,
     }
   );
 
-  const pollInterval = usePollInterval(refetchInterval, { essential: true });
   const latestQuery = trpc.leadInbox.latestChange.useQuery(
-    { scope, source },
+    { scope: scope === "branch" ? "branch" : "all", source },
     {
-      refetchInterval: pollInterval,
+      enabled: !isDirectScope,
+      refetchInterval: isDirectScope ? false : pollInterval,
       refetchIntervalInBackground: false,
       staleTime: 5000,
     }
@@ -40,34 +44,24 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
   const isFirstRun = useRef(true);
 
   const lastSeenUpdatedAtRef = useRef<string | null | undefined>(undefined);
-  const lastListFetchedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
     lastSeenUpdatedAtRef.current = undefined;
-    lastListFetchedAtRef.current = Date.now();
   }, [source, scope]);
 
   useEffect(() => {
-    if (query.data) {
-      lastListFetchedAtRef.current = Date.now();
-    }
-  }, [query.data]);
-
-  useEffect(() => {
-    if (latestQuery.data === undefined) return;
+    if (isDirectScope || latestQuery.data === undefined) return;
     const currentLatest = latestQuery.data?.latestUpdatedAt ?? null;
     if (lastSeenUpdatedAtRef.current === undefined) {
       lastSeenUpdatedAtRef.current = currentLatest;
       return;
     }
     const hasChanged = currentLatest !== lastSeenUpdatedAtRef.current;
-    const isStale10Min = Date.now() - lastListFetchedAtRef.current > 10 * 60 * 1000;
-    if (hasChanged || isStale10Min) {
+    if (hasChanged) {
       lastSeenUpdatedAtRef.current = currentLatest;
-      lastListFetchedAtRef.current = Date.now();
       query.refetch();
     }
-  }, [latestQuery.data, query]);
+  }, [isDirectScope, latestQuery.data, query]);
 
   useEffect(() => {
     if (!onNewLeads || items.length === 0) return;
@@ -86,8 +80,11 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
   const claimLeadMutation = trpc.leadInbox.claimLead.useMutation({
     onSuccess: () => {
       toast.success("상담 리드를 선점했습니다.");
-      utils.leadInbox.list.invalidate();
-      utils.leadInbox.latestChange.invalidate();
+      if (isDirectScope) {
+        utils.leadInbox.list.invalidate();
+      } else {
+        utils.leadInbox.latestChange.invalidate();
+      }
     },
     onError: (err) => {
       toast.error(err.message || "리드 선점에 실패했습니다.");
@@ -97,8 +94,11 @@ export function useLeadInbox(options: UseLeadInboxOptions = {}) {
   const updateStageMutation = trpc.leadInbox.updateStage.useMutation({
     onSuccess: () => {
       toast.success("진행 단계가 변경되었습니다.");
-      utils.leadInbox.list.invalidate();
-      utils.leadInbox.latestChange.invalidate();
+      if (isDirectScope) {
+        utils.leadInbox.list.invalidate();
+      } else {
+        utils.leadInbox.latestChange.invalidate();
+      }
     },
     onError: (err) => {
       toast.error(err.message || "단계 변경에 실패했습니다.");

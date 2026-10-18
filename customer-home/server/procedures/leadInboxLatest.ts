@@ -8,7 +8,7 @@ export const latestChange = firebaseAgentProcedure
   .input(
     z
       .object({
-        scope: z.enum(["my", "branch", "all", "unassigned"]).optional(),
+        scope: z.enum(["branch", "all"]).optional(),
         source: z.string().optional(),
         status: z.string().optional(),
         marketingConsent: z.boolean().optional(),
@@ -19,50 +19,21 @@ export const latestChange = firebaseAgentProcedure
     const scope = resolveBranchScope(ctx.user, { scope: input?.scope });
     let latestDoc: FirebaseFirestore.DocumentSnapshot | null = null;
 
-    if (scope.kind === "unassigned") {
+    if (scope.kind === "only") {
       const snap = await firestore
         .collection(CONSULTATIONS)
-        .where("branchId", "==", null)
+        .where("branchId", "==", scope.branchId)
         .orderBy("updatedAt", "desc")
         .limit(1)
         .get();
       latestDoc = snap.docs[0] ?? null;
-    } else if (input?.scope === "my" && ctx.user?.openId) {
-      if (scope.kind === "only") {
-        const snap = await firestore
-          .collection(CONSULTATIONS)
-          .where("branchId", "==", scope.branchId)
-          .where("assignedToUserId", "==", ctx.user.openId)
-          .orderBy("updatedAt", "desc")
-          .limit(1)
-          .get();
-        latestDoc = snap.docs[0] ?? null;
-      } else {
-        const snap = await firestore
-          .collection(CONSULTATIONS)
-          .where("assignedToUserId", "==", ctx.user.openId)
-          .orderBy("updatedAt", "desc")
-          .limit(1)
-          .get();
-        latestDoc = snap.docs[0] ?? null;
-      }
     } else {
-      if (scope.kind === "only") {
-        const snap = await firestore
-          .collection(CONSULTATIONS)
-          .where("branchId", "==", scope.branchId)
-          .orderBy("updatedAt", "desc")
-          .limit(1)
-          .get();
-        latestDoc = snap.docs[0] ?? null;
-      } else {
-        const snap = await firestore
-          .collection(CONSULTATIONS)
-          .orderBy("updatedAt", "desc")
-          .limit(1)
-          .get();
-        latestDoc = snap.docs[0] ?? null;
-      }
+      const snap = await firestore
+        .collection(CONSULTATIONS)
+        .orderBy("updatedAt", "desc")
+        .limit(1)
+        .get();
+      latestDoc = snap.docs[0] ?? null;
     }
 
     let latestUpdatedAt: string | null = null;

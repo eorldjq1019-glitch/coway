@@ -1,37 +1,40 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const mockDocs: any[] = [];
-let lastQuery: {
+let capturedQueries: Array<{
   whereCalls: any[][];
   orderByCalls: any[][];
   limitCalls: number[];
-} = {
-  whereCalls: [],
-  orderByCalls: [],
-  limitCalls: [],
-};
+}> = [];
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn((colName: string) => {
+      const qRecord = {
+        whereCalls: [] as any[][],
+        orderByCalls: [] as any[][],
+        limitCalls: [] as number[],
+      };
+      capturedQueries.push(qRecord);
+
       const q: any = {
         where: vi.fn((field: string, op: string, val: any) => {
-          lastQuery.whereCalls.push([field, op, val]);
+          qRecord.whereCalls.push([field, op, val]);
           return q;
         }),
         orderBy: vi.fn((field: string, dir?: string) => {
-          lastQuery.orderByCalls.push([field, dir]);
+          qRecord.orderByCalls.push([field, dir]);
           return q;
         }),
         limit: vi.fn((n: number) => {
-          lastQuery.limitCalls.push(n);
+          qRecord.limitCalls.push(n);
           return q;
         }),
         get: vi.fn(async () => {
           let docs = [...mockDocs];
-          for (const [field, op, val] of lastQuery.whereCalls) {
+          for (const [field, op, val] of qRecord.whereCalls) {
             if (op === "==") {
-              docs = docs.filter((d) => d.data()[field] === val);
+              docs = docs.filter((d) => (d.data()[field] ?? null) === val);
             }
           }
           return { docs };
@@ -44,15 +47,11 @@ vi.mock("./_core/firestore.js", () => ({
 
 import { listNotificationsForOperator } from "./db/notifications.js";
 
-describe("TRF2: notifications.recipient — 내 알림 조회 및 100건 밀림 버그 해결", () => {
+describe("TRF2: notifications.recipient — 내 알림 조회 및 방송형 알림 복구", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockDocs.length = 0;
-    lastQuery = {
-      whereCalls: [],
-      orderByCalls: [],
-      limitCalls: [],
-    };
+    capturedQueries = [];
   });
 
   it("1. 일반 직원은 recipientId 쿼리로 본인 알림만 조회하며, 남의 알림 100건 뒤에 있어도 내 알림이 정상 조회된다", async () => {
@@ -92,9 +91,9 @@ describe("TRF2: notifications.recipient — 내 알림 조회 및 100건 밀림 
       branchId: "gangnam",
     });
 
-    // 쿼리가 recipientId == "agent-me" 로 들어갔는지 검증
-    expect(lastQuery.whereCalls).toEqual([["recipientId", "==", "agent-me"]]);
-    expect(lastQuery.limitCalls).toEqual([50]);
+    // 쿼리가 recipientId == "agent-me" (limit 50) 및 recipientId == null (limit 100) 2개로 실행됨
+    expect(capturedQueries.some((q) => q.whereCalls.some(([f, op, v]) => f === "recipientId" && op === "==" && v === "agent-me"))).toBe(true);
+    expect(capturedQueries.some((q) => q.whereCalls.some(([f, op, v]) => f === "recipientId" && op === "==" && v === null))).toBe(true);
 
     // 100건의 타인 알림에 밀리지 않고 내 알림이 조회됨
     expect(list.length).toBe(1);
@@ -135,19 +134,59 @@ describe("TRF2: notifications.recipient — 내 알림 조회 및 100건 밀림 
     });
 
     // where 없이 전체 쿼리, limit 50
-    expect(lastQuery.whereCalls).toHaveLength(0);
-    expect(lastQuery.limitCalls).toEqual([50]);
+    expect(capturedQueries[0].whereCalls).toHaveLength(0);
+    expect(capturedQueries[0].limitCalls).toEqual([50]);
     expect(presList.length).toBe(2);
 
-    lastQuery = { whereCalls: [], orderByCalls: [], limitCalls: [] };
+    capturedQueries = [];
 
     const superList = await listNotificationsForOperator({
       openId: "super-1",
       role: "super_admin",
       branchId: null,
     });
-    expect(lastQuery.whereCalls).toHaveLength(0);
-    expect(lastQuery.limitCalls).toEqual([50]);
+    expect(capturedQueries[0].whereCalls).toHaveLength(0);
+    expect(capturedQueries[0].limitCalls).toEqual([50]);
     expect(superList.length).toBe(2);
+  });
+
+  it("3. 지점장에게 SLA 방송 알림이 보이고, 다른 지점 SLA 방송은 안 보인다", async () => {
+    mockDocs.push(
+      {
+        id: "sla-notif-gangnam",
+        data: () => ({
+          type: "sla_alert",
+          title: "강남 SLA 4시간 초과",
+          message: "강남 지점 상담 긴급 경보",
+          recipientId: null,
+          targetRoles: ["manager", "branch_manager", "president", "super_admin"],
+          branchId: "gangnam",
+          readBy: [],
+          createdAt: { toDate: () => new Date("2026-10-18T11:00:00Z") },
+        }),
+      },
+      {
+        id: "sla-notif-busan",
+        data: () => ({
+          type: "sla_alert",
+          title: "부산 SLA 4시간 초과",
+          message: "부산 지점 상담 긴급 경보",
+          recipientId: null,
+          targetRoles: ["manager", "branch_manager", "president", "super_admin"],
+          branchId: "busan",
+          readBy: [],
+          createdAt: { toDate: () => new Date("2026-10-18T11:05:00Z") },
+        }),
+      }
+    );
+
+    const list = await listNotificationsForOperator({
+      openId: "bm-gangnam-1",
+      role: "branch_manager",
+      branchId: "gangnam",
+    });
+
+    expect(list.some((n) => n.id === "sla-notif-gangnam")).toBe(true);
+    expect(list.some((n) => n.id === "sla-notif-busan")).toBe(false);
   });
 });
