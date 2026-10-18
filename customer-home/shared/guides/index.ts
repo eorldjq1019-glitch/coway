@@ -1,4 +1,3 @@
-import { RENTAL_VS_BUY_GUIDE } from "./rentalVsBuy.js";
 
 export interface GuideSource {
   label: string;
@@ -26,9 +25,8 @@ export interface Guide {
   relatedProductIds: string[];
 }
 
-export const ALL_GUIDES: readonly Guide[] = [
-  RENTAL_VS_BUY_GUIDE,
-];
+// 게시 확정(published: true) 글만 추가, 초안은 _prod_batches/seo_guides_draft
+export const ALL_GUIDES: readonly Guide[] = [];
 
 export function getPublishedGuides(): Guide[] {
   return ALL_GUIDES.filter((g) => g.published).sort((a, b) =>

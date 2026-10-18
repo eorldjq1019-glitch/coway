@@ -60,6 +60,13 @@ describe("StoreGuide 컴포넌트 렌더 검증", () => {
     relatedProductIds: ["icon2"],
   };
 
+  const draftSample: Guide = {
+    ...publishedSample,
+    slug: "draft-guide",
+    title: "미게시 초안 가이드",
+    published: false,
+  };
+
   beforeEach(() => {
     mockRouteParams = null;
     mockPublishedGuides = [];
@@ -80,12 +87,13 @@ describe("StoreGuide 컴포넌트 렌더 검증", () => {
   });
 
   it("게시 전 글 또는 없는 slug: 404 화면 렌더", () => {
-    mockRouteParams = { slug: "unpublished-guide" };
-    mockPublishedGuide = null; // 게시 전이므로 null 반환
+    mockRouteParams = { slug: draftSample.slug };
+    mockPublishedGuide = null; // 게시 전(published: false)이므로 null 반환
 
     const html = renderToString(<StoreGuide />);
     expect(html).toContain("data-testid=\"store-not-found\"");
     expect(html).not.toContain("비교 핵심");
+    expect(html).not.toContain("미게시 초안 가이드");
   });
 
   it("목록 페이지: 게시 글 0개일 때 404 화면 렌더", () => {

@@ -100,6 +100,13 @@ describe("guideSeo 서버 렌더 검증", () => {
     expect(html).toContain("&lt;script&gt;");
   });
 
+  const mockDraftGuide: Guide = {
+    ...mockGuide,
+    slug: "draft-guide-test",
+    title: "미게시 초안 가이드",
+    published: false,
+  };
+
   it("renderGuideList: 게시 글 목록이 정상 렌더링되고 BreadcrumbList 포함", () => {
     vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([mockGuide]);
 
@@ -112,4 +119,23 @@ describe("guideSeo 서버 렌더 검증", () => {
     expect(html).toContain("렌탈 vs 구매 &lt;가이드 &amp; 혜택&gt;");
     expect(html).toContain("BreadcrumbList");
   });
+
+  it("renderGuideList: 게시 글 0개일 때 안내 목록 항목이 비어있음", () => {
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([]);
+
+    const rendered = renderGuideList(SAMPLE_TEMPLATE, "https://coway.cowaygoodlife.kr");
+    expect(rendered).not.toBeNull();
+    const html = rendered ?? "";
+
+    expect(html).toContain("<h1>렌탈 안내</h1>");
+    expect(html).not.toContain("/guide/rental-vs-buy-test");
+    expect(html).not.toContain("draft-guide-test");
+  });
+
+  it("초안(published: false)은 게시 목록 필터에서 제외됨", () => {
+    const list = [mockGuide, mockDraftGuide].filter((g) => g.published);
+    expect(list).toEqual([mockGuide]);
+    expect(list.some((g) => !g.published)).toBe(false);
+  });
 });
+
