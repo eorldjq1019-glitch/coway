@@ -45,6 +45,18 @@ export async function runUpdateConsultationRequest(
     if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
     const current = (snap.data() as Record<string, any>) || {};
 
+    const isAgentPending =
+      current.status === "agent_pending_confirmation" ||
+      (current.source === "agent" && current.consentState !== "customer_confirmed");
+
+    if (input.status !== undefined && isAgentPending) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "고객이 확인 링크에서 동의해야 확정됩니다.",
+        cause: "AGENT_CONSENT_PENDING",
+      });
+    }
+
     const changedFields: Record<string, any> = {};
 
     for (const [key, candVal] of Object.entries(candidateUpdate)) {

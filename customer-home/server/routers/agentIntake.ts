@@ -102,14 +102,14 @@ export async function handleAgentConsultationPost(req: Request, res: Response) {
 }
 
 export async function handleAgentConfirmPost(req: Request, res: Response) {
+  if (req.body?.privacyAgreed !== true || req.body?.termsAgreed !== true) {
+    return res.status(400).json({ error: "CONSENT_REQUIRED", message: "개인정보 수집·이용 및 이용약관 동의가 필요합니다." });
+  }
+
   const ip = getReqIp(req);
   const ipLimit = await rateGuard.checkRateGuardLimit(`agentconfirm:ip:${ip}`, 20, 3600_000);
   if (!ipLimit.allowed) return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 요청 한도를 초과했습니다." });
   if (await isTokenFailBlocked(ip)) return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "확인 실패 한도를 초과했습니다." });
-
-  if (req.body?.privacyAgreed !== true || req.body?.termsAgreed !== true) {
-    return res.status(400).json({ error: "CONSENT_REQUIRED", message: "개인정보 수집·이용 및 이용약관 동의가 필요합니다." });
-  }
 
   try {
     const token = req.body?.token || req.query?.token || req.params?.token;
@@ -118,7 +118,11 @@ export async function handleAgentConfirmPost(req: Request, res: Response) {
       return res.status(400).json({ error: "BAD_REQUEST", message: "token이 필요합니다." });
     }
     const termsMeta = await getTermsLegalMeta();
-    const result = await confirmAgentConsultation(token, { termsMeta });
+    const result = await confirmAgentConsultation(token, {
+      privacyAgreed: req.body?.privacyAgreed,
+      termsAgreed: req.body?.termsAgreed,
+      termsMeta,
+    });
     return res.status(200).json({ ok: true, ...result });
   } catch (err: any) {
     const status = err.statusCode || 400;

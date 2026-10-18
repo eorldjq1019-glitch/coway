@@ -16,6 +16,10 @@ const mockDocs: Record<string, any> = {};
 const mockAuditLogs: any[] = [];
 const mockRateGuard: Record<string, any> = {};
 const mockConfirmEffects: Record<string, any> = {};
+const mockLegalDocs: Record<string, any> = {
+  privacy_policy: { version: 1, effectiveDate: "2020-01-01", contentMd: "개인정보 처리방침 테스트 내용" },
+  terms_of_service: { version: 1, effectiveDate: "2020-01-01", contentMd: "이용약관 테스트 내용" },
+};
 let confirmTestTxSimulateMode: "throw_unavailable_once" | "throw_unavailable_exhausted" | null = null;
 let confirmTestTxSimulateCount = 0;
 
@@ -92,6 +96,25 @@ vi.mock("./_core/firestore.js", () => ({
           doc: (key: string) => ({
             get: vi.fn().mockImplementation(async () => { const d = mockRateGuard[key]; return { exists: !!d, data: () => d }; }),
             set: vi.fn().mockImplementation(async (d: any) => { mockRateGuard[key] = d; }),
+          }),
+        };
+      }
+      if (col === "legal_docs") {
+        return {
+          doc: (id: string) => ({
+            id,
+            get: vi.fn().mockImplementation(async () => {
+              const d = mockLegalDocs[id];
+              return { exists: !!d, id, data: () => d };
+            }),
+            set: vi.fn().mockImplementation(async (d: any) => { mockLegalDocs[id] = d; }),
+            collection: () => ({
+              orderBy: () => ({
+                limit: () => ({
+                  get: vi.fn().mockResolvedValue({ docs: [] }),
+                }),
+              }),
+            }),
           }),
         };
       }
@@ -329,7 +352,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       phone: "010-1111-2222",
     };
     confirmTestTxSimulateMode = "throw_unavailable_once";
-    const confirmRes = await confirmAgentConsultation("retry_tok_01");
+    const confirmRes = await confirmAgentConsultation("retry_tok_01", { privacyAgreed: true, termsAgreed: true });
     expect(confirmRes.status).toBe("confirmed");
     expect(confirmRes.transitioned).toBe(true);
     expect(mockDocs["lead-retry-01"].status).toBe("new");
@@ -347,7 +370,7 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
       phone: "010-1111-3333",
     };
     confirmTestTxSimulateMode = "throw_unavailable_exhausted";
-    const confirmRes = await confirmAgentConsultation("catch_tok_01");
+    const confirmRes = await confirmAgentConsultation("catch_tok_01", { privacyAgreed: true, termsAgreed: true });
     expect(confirmRes.status).toBe("confirmed");
     expect(confirmRes.transitioned).toBe(true);
     expect(mockDocs["lead-catch-01"].status).toBe("new");
@@ -425,5 +448,70 @@ describe("Agent Intake Confirmation Security & Lifecycle (FIX5-A / HOTFIX4)", ()
     expect(auditLog.termsAgreed).toBe(true);
     expect(auditLog.consentVersion).toBeDefined();
     expect(auditLog.termsVersion).toBeDefined();
+    expect(auditLog.afterJson).toBeDefined();
+    expect(auditLog.afterJson.consentVersion).toBeDefined();
+    expect(auditLog.afterJson.consentTextHash).toBeDefined();
+    expect(auditLog.afterJson.termsVersion).toBeDefined();
+    expect(auditLog.afterJson.termsTextHash).toBeDefined();
+    expect(auditLog.afterJson.privacyAgreed).toBe(true);
+    expect(auditLog.afterJson.termsAgreed).toBe(true);
+  });
+
+  it("(o) confirmAgentConsultation 함수 자체 불변식: 동의 인자 누락 시 400 CONSENT_REQUIRED throw 및 문서 변경 0", async () => {
+    mockDocs["lead-direct-guard"] = {
+      id: "lead-direct-guard",
+      confirmationToken: sealLeadToken("direct_tok"),
+      confirmationTokenHash: hashLeadToken("direct_tok"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+    };
+    await expect((confirmAgentConsultation as any)("direct_tok")).rejects.toMatchObject({
+      code: "CONSENT_REQUIRED",
+      statusCode: 400,
+    });
+    expect(mockDocs["lead-direct-guard"].status).toBe("agent_pending_confirmation");
+
+    await expect(confirmAgentConsultation("direct_tok", { privacyAgreed: true, termsAgreed: false } as any)).rejects.toMatchObject({
+      code: "CONSENT_REQUIRED",
+      statusCode: 400,
+    });
+    expect(mockDocs["lead-direct-guard"].status).toBe("agent_pending_confirmation");
+  });
+
+  it("(p) 법률 메타가 null일 때 503 LEGAL_META_UNAVAILABLE throw 및 상태 보존", async () => {
+    mockDocs["lead-meta-fail"] = {
+      id: "lead-meta-fail",
+      confirmationToken: sealLeadToken("meta_fail_tok"),
+      confirmationTokenHash: hashLeadToken("meta_fail_tok"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+    };
+    await expect(
+      confirmAgentConsultation("meta_fail_tok", {
+        privacyAgreed: true,
+        termsAgreed: true,
+        consentMeta: { consentVersion: null, consentTextHash: null },
+      })
+    ).rejects.toMatchObject({
+      code: "LEGAL_META_UNAVAILABLE",
+      statusCode: 503,
+    });
+    expect(mockDocs["lead-meta-fail"].status).toBe("agent_pending_confirmation");
+  });
+
+  it("(q) 동의 없는 400 요청은 IP 레이트가드(rate_guard) 문서를 전혀 생성하지 않음 (P2 순서)", async () => {
+    mockDocs["lead-p2-order"] = {
+      id: "lead-p2-order",
+      confirmationToken: sealLeadToken("p2_tok"),
+      confirmationTokenHash: hashLeadToken("p2_tok"),
+      status: "agent_pending_confirmation",
+      source: "agent",
+    };
+    const ip = "10.20.30.40";
+    const call = mockReqRes({ token: "p2_tok" }, {}, ip);
+    await handleAgentConfirmPost(call.req, call.res);
+    expect(call.getStatus()).toBe(400);
+    expect(call.getJson().error).toBe("CONSENT_REQUIRED");
+    expect(Object.keys(mockRateGuard).length).toBe(0);
   });
 });

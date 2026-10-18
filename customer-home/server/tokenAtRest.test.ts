@@ -293,7 +293,7 @@ describe("CH tokenAtRest", () => {
     const agentLeadBefore = await getAgentConsultationByToken(agentConfRaw);
     expect(agentLeadBefore?.id).toBe(agentIntakeDocId);
 
-    await confirmAgentConsultation(agentConfRaw);
+    await confirmAgentConsultation(agentConfRaw, { privacyAgreed: true, termsAgreed: true });
 
     const confirmedDoc = (await firestore.collection("consultationRequests").doc(agentIntakeDocId).get()).data()!;
     expect(confirmedDoc.confirmationToken).toBeNull();

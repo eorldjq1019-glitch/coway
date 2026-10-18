@@ -395,7 +395,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     const rawToken = res.confirmationToken;
     expect(rawToken).toBeDefined();
 
-    const confRes = await confirmAgentConsultation(rawToken);
+    const confRes = await confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true });
     expect(confRes.status).toBe("confirmed");
     expect(confRes.transitioned).toBe(true);
 
@@ -425,10 +425,10 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     });
 
     const rawToken = res.confirmationToken;
-    await confirmAgentConsultation(rawToken);
+    await confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true });
     expect(postEffectsSpy).toHaveBeenCalledTimes(1);
 
-    await expect(confirmAgentConsultation(rawToken)).rejects.toThrow();
+    await expect(confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true })).rejects.toThrow();
     expect(postEffectsSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -582,8 +582,8 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     const rawToken = res.confirmationToken;
 
     // 엄격한 직렬 트랜잭션 목 환경에서 2개 확인 동시 호출
-    const call1 = confirmAgentConsultation(rawToken);
-    const call2 = confirmAgentConsultation(rawToken).catch((e) => e);
+    const call1 = confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true });
+    const call2 = confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true }).catch((e) => e);
 
     const [r1, r2] = await Promise.all([call1, call2]);
     expect(r1.transitioned).toBe(true);
@@ -656,7 +656,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     postEffectsSpy.mockClear();
 
     // 3) 확인 시 사람 건을 감지하여 duplicateOf 합치기 & postCreateEffects 0회
-    const confRes = await confirmAgentConsultation(agentRes.confirmationToken!);
+    const confRes = await confirmAgentConsultation(agentRes.confirmationToken!, { privacyAgreed: true, termsAgreed: true });
     expect(confRes.transitioned).toBe(true);
 
     const doc = mockStore.consultationRequests[agentDocId];
@@ -708,7 +708,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
       agentConfirmExpiresAt: new Date(Date.now() - 3600000),
     };
 
-    await expect(confirmAgentConsultation(rawToken)).rejects.toMatchObject({
+    await expect(confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true })).rejects.toMatchObject({
       statusCode: 410,
       code: "EXPIRED",
     });
@@ -734,7 +734,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
 
     const rawToken = res.confirmationToken;
     txPostCommitSimulateMode = "throw_unavailable_once";
-    const confirmRes = await confirmAgentConsultation(rawToken);
+    const confirmRes = await confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true });
 
     expect(confirmRes.transitioned).toBe(true);
     expect(confirmRes.status).toBe("confirmed");
@@ -760,7 +760,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
 
     const rawToken = res.confirmationToken;
     txPostCommitSimulateMode = "throw_unavailable_exhausted";
-    const confirmRes = await confirmAgentConsultation(rawToken);
+    const confirmRes = await confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true });
 
     expect(confirmRes.transitioned).toBe(true);
     expect(confirmRes.status).toBe("confirmed");
@@ -798,7 +798,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
     });
 
     txPostCommitSimulateMode = "throw_unavailable_once";
-    const confirmRes = await confirmAgentConsultation(agentRes.confirmationToken!);
+    const confirmRes = await confirmAgentConsultation(agentRes.confirmationToken!, { privacyAgreed: true, termsAgreed: true });
 
     expect(confirmRes.transitioned).toBe(true);
     expect(postEffectsSpy).toHaveBeenCalledTimes(0);
@@ -828,7 +828,7 @@ describe("AGT1a agentLifecycle.test.ts — AI 에이전트 접수 전체 생명�
 
     markerGetOutsideTxThrow = true;
     try {
-      const confirmRes = await confirmAgentConsultation(rawToken);
+      const confirmRes = await confirmAgentConsultation(rawToken, { privacyAgreed: true, termsAgreed: true });
 
       expect(confirmRes.transitioned).toBe(true);
       expect(confirmRes.status).toBe("confirmed");
