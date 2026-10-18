@@ -229,7 +229,7 @@ describe("RBAC Tier & Permission Security", () => {
       // 대표도 API 키는 저장할 수 없다(사장님 결정 2026-09-08: 개발자 센터 전용).
       await expect(
         callerAs(presidentUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 })
-      ).rejects.toThrow("개발자 기능 제어 센터에서만 수정할 수 있습니다.");
+      ).rejects.toThrow("[보안 차단] API 키 및 비밀 설정은 개발자 센터에서만 수정할 수 있습니다.");
       const devRes = await callerAs(superAdminUser).systemConfigs.save({ key: "api_key", valueJson: "secret", isSecret: 1 });
       expect(devRes).toEqual({ success: true });
     });

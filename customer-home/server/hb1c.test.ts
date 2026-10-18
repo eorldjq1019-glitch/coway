@@ -9,7 +9,7 @@ describe("HB1C — 공개 설정 두 키 strict 검사 및 파싱 결과만 저�
   });
 
   const caller = systemConfigsRouter.createCaller({
-    user: { role: "president", openId: "pres-1", email: "pres@coway.kr" } as any,
+    user: { role: "super_admin", openId: "dev-1", email: "dev@coway.kr" } as any,
   } as any);
 
   it("home_benefits 에 apiKey 필드 추가 → BAD_REQUEST 및 setSystemConfig 호출 0건", async () => {
@@ -160,5 +160,22 @@ describe("HB1C — 공개 설정 두 키 strict 검사 및 파싱 결과만 저�
         isSecret: 0,
       })
     );
+  });
+
+  it("대표 계정으로 SITE_VERIFICATION_KEY 수정 시 FORBIDDEN 및 setSystemConfig 호출 0건", async () => {
+    const setConfigSpy = vi.spyOn(dbMod, "setSystemConfig").mockResolvedValue(undefined as any);
+    const presCaller = systemConfigsRouter.createCaller({
+      user: { role: "president", openId: "pres-1", email: "pres@coway.kr" } as any,
+    } as any);
+
+    await expect(
+      presCaller.save({
+        key: SITE_VERIFICATION_KEY,
+        valueJson: { google: "google1234abcd.html" },
+        isSecret: 0,
+      })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+
+    expect(setConfigSpy).not.toHaveBeenCalled();
   });
 });

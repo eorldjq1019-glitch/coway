@@ -134,10 +134,17 @@ describe("HOTFIX13-D: Sensitive Envelope Lifecycle, Retention & Skip Tests", () 
   });
 
   it("(d) 보관 기간 범위 밖(10, 120) 설정은 거부된다 (30~90 허용)", async () => {
+    const devCaller = intakeRouter.createCaller({ user: { openId: "d1", role: "super_admin" } } as any);
+    await expect(devCaller.updateSensitiveRetentionDays({ days: 10 })).rejects.toThrow();
+    await expect(devCaller.updateSensitiveRetentionDays({ days: 120 })).rejects.toThrow();
+    expect((await devCaller.updateSensitiveRetentionDays({ days: 45 })).days).toBe(45);
+  });
+
+  it("(d-pres) updateSensitiveRetentionDays: 대표 계정 호출 시 FORBIDDEN 및 저장 0건", async () => {
     const presCaller = intakeRouter.createCaller({ user: { openId: "p1", role: "president" } } as any);
-    await expect(presCaller.updateSensitiveRetentionDays({ days: 10 })).rejects.toThrow();
-    await expect(presCaller.updateSensitiveRetentionDays({ days: 120 })).rejects.toThrow();
-    expect((await presCaller.updateSensitiveRetentionDays({ days: 45 })).days).toBe(45);
+    const beforeDays = mockStore["systemConfigs"]?.retention?.sensitiveEnvelopeDays;
+    await expect(presCaller.updateSensitiveRetentionDays({ days: 45 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mockStore["systemConfigs"]?.retention?.sensitiveEnvelopeDays).toBe(beforeDays);
   });
 
   it("(e) 커서 페이지네이션: 비대상 150건 뒤에 대상 1건이 있어도 정상 파기된다", async () => {

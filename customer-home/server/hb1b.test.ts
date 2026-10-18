@@ -160,7 +160,7 @@ describe("HB1B — 검색엔진 소유 확인 HTML 파일 방식 검증", () => 
   it("save: google<script>.html 시 BAD_REQUEST 및 firestore set 호출 0건", async () => {
     const setConfigSpy = vi.spyOn(dbMod, "setSystemConfig").mockResolvedValue(undefined as any);
     const caller = systemConfigsRouter.createCaller({
-      user: { role: "president", openId: "pres-1", email: "pres@coway.kr" } as any,
+      user: { role: "super_admin", openId: "dev-1", email: "dev@coway.kr" } as any,
     } as any);
 
     await expect(
@@ -170,6 +170,23 @@ describe("HB1B — 검색엔진 소유 확인 HTML 파일 방식 검증", () => 
         isSecret: 0,
       })
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    expect(setConfigSpy).not.toHaveBeenCalled();
+  });
+
+  it("save: 대표 계정으로 SITE_VERIFICATION_KEY 수정 시 FORBIDDEN 및 firestore set 호출 0건", async () => {
+    const setConfigSpy = vi.spyOn(dbMod, "setSystemConfig").mockResolvedValue(undefined as any);
+    const presCaller = systemConfigsRouter.createCaller({
+      user: { role: "president", openId: "pres-1", email: "pres@coway.kr" } as any,
+    } as any);
+
+    await expect(
+      presCaller.save({
+        key: SITE_VERIFICATION_KEY,
+        valueJson: { google: "google1234abcd5678.html" },
+        isSecret: 0,
+      })
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
 
     expect(setConfigSpy).not.toHaveBeenCalled();
   });
