@@ -1,22 +1,18 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { hasPriceCells, resolveMonthlyFee, deriveRentalPlans } from "@/lib/productFormFee";
 import {
-  createInitialProductSaveFlowState,
-  onSubmit as flowOnSubmit, onConfirm as flowOnConfirm,
-  onSettled as flowOnSettled, onCancel as flowOnCancel,
-  type ProductSaveFlowState,
+  createInitialProductSaveFlowState, createSaveFlowController,
+  type ProductSaveFlowState, type ProductSaveFlowController,
 } from "@/lib/productSaveFlow";
 import { clampDetailImages, normalizeSpecs } from "./productDetailForm.logic";
 import type { ProductFormData } from "./AdminProductFormTypes";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 
-export function buildDimensionsPayload(
-  raw: unknown
-): { widthMm?: number; heightMm?: number; depthMm?: number } | null {
+export function buildDimensionsPayload(raw: unknown): { widthMm?: number; heightMm?: number; depthMm?: number } | null {
   if (!raw || typeof raw !== "object") return null;
   const p = (v: unknown) => {
     const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v.trim()) : NaN;
@@ -29,12 +25,9 @@ export function buildDimensionsPayload(
     : null;
 }
 
-export function normalizeI18nPayload(
-  raw: unknown
-): Record<string, { name?: string; spec1?: string; spec2?: string }> {
+export function normalizeI18nPayload(raw: unknown): Record<string, { name?: string; spec1?: string; spec2?: string }> {
   if (!raw || typeof raw !== "object") return {};
-  const r = raw as Record<string, unknown>;
-  const out: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
+  const r = raw as Record<string, unknown>, out: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
   for (const l of ["en", "ms", "th", "id", "vi", "zh", "ja"] as const) {
     const e = r[l];
     if (!e || typeof e !== "object") continue;
@@ -48,10 +41,7 @@ export function normalizeI18nPayload(
   return out;
 }
 
-export function buildProductUpsertPayload(
-  formData: ProductFormData,
-  initialProduct: DbCatalogProduct | null
-) {
+export function buildProductUpsertPayload(formData: ProductFormData, initialProduct: DbCatalogProduct | null) {
   const isEditing = Boolean(initialProduct);
   const finalVariants = formData.variants && formData.variants.length > 0
     ? formData.variants
@@ -59,14 +49,12 @@ export function buildProductUpsertPayload(
 
   const priced = hasPriceCells(formData.priceTable);
   const calcFee = resolveMonthlyFee(formData.priceTable, formData.monthlyFee);
-
   const derivedPlans = priced ? deriveRentalPlans(formData.priceTable) : {
     ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}),
     ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}),
     ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}),
     ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}),
   };
-
   const initialVersion = (initialProduct as { version?: number } | null)?.version;
 
   return {
@@ -109,13 +97,9 @@ export function buildProductUpsertPayload(
   };
 }
 
-export function shouldShowSaveConfirm(
-  initialProduct: DbCatalogProduct | null,
-  formData: ProductFormData
-): boolean {
+export function shouldShowSaveConfirm(initialProduct: DbCatalogProduct | null, formData: ProductFormData): boolean {
   const initialVisible = initialProduct ? (initialProduct.visible ?? true) : false;
-  const currentVisible = formData.visible ?? true;
-  return Boolean(initialVisible || currentVisible);
+  return Boolean(initialVisible || (formData.visible ?? true));
 }
 
 interface UseProductSaveOptions {
@@ -129,15 +113,17 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
   const utils = trpc.useUtils();
   const isEditing = Boolean(initialProduct);
 
-  const [flowState, setFlowState] = useState<
-    ProductSaveFlowState<ReturnType<typeof buildProductUpsertPayload>>
-  >(createInitialProductSaveFlowState);
+  const [flowState, setFlowState] = useState<ProductSaveFlowState<ReturnType<typeof buildProductUpsertPayload>>>(createInitialProductSaveFlowState);
+  const latestRef = useRef({ initialProduct, initialFormData, isEditing, onSuccess, t });
+  latestRef.current = { initialProduct, initialFormData, isEditing, onSuccess, t };
+
+  const controllerRef = useRef<ProductSaveFlowController<ReturnType<typeof buildProductUpsertPayload>, ProductFormData>>(null as any);
 
   const upsertMutation = trpc.products.upsert.useMutation({
     onSuccess: () => {
-      toast.success(isEditing ? "제품 정보가 수정되었습니다." : "새 제품이 등록되었습니다.");
+      toast.success(latestRef.current.isEditing ? "제품 정보가 수정되었습니다." : "새 제품이 등록되었습니다.");
       utils.products.adminList.invalidate();
-      onSuccess();
+      latestRef.current.onSuccess();
     },
     onError: (err) => {
       if (err.data?.code === "CONFLICT") {
@@ -147,8 +133,31 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
         toast.error(err.message || "제품 저장에 실패했습니다.");
       }
     },
-    onSettled: () => setFlowState(flowOnSettled),
+    onSettled: () => {
+      controllerRef.current?.settled();
+    },
   });
+
+  const mutateRef = useRef(upsertMutation.mutate);
+  mutateRef.current = upsertMutation.mutate;
+
+  if (!controllerRef.current) {
+    controllerRef.current = createSaveFlowController({
+      mutate: (snapshot) => mutateRef.current(snapshot),
+      buildPayload: (currentFormData) => {
+        const { initialProduct: initProd, initialFormData: initForm, isEditing: editing } = latestRef.current;
+        const currentPayload = buildProductUpsertPayload(currentFormData!, initProd);
+        const initialPayload = editing ? buildProductUpsertPayload(initForm, initProd) : null;
+        return { currentPayload, initialPayload, isEditing: editing };
+      },
+      needsConfirm: (_payload, currentFormData) => {
+        return shouldShowSaveConfirm(latestRef.current.initialProduct, currentFormData!);
+      },
+      onStateChange: (nextState) => {
+        setFlowState(nextState);
+      },
+    });
+  }
 
   const requestSave = (currentFormData: ProductFormData) => {
     if (!currentFormData.id.trim()) { toast.error("제품 ID를 입력하세요."); return; }
@@ -156,34 +165,14 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
     if (!currentFormData.model.trim()) { toast.error("모델명을 입력하세요."); return; }
     if (!currentFormData.image.trim()) { toast.error("제품 이미지를 등록하세요."); return; }
 
-    const currentPayload = buildProductUpsertPayload(currentFormData, initialProduct);
-    const initialPayload = isEditing ? buildProductUpsertPayload(initialFormData, initialProduct) : null;
-    const needConfirm = shouldShowSaveConfirm(initialProduct, currentFormData);
-
-    const result = flowOnSubmit(flowState, { isEditing, needConfirm, currentPayload, initialPayload });
+    const result = controllerRef.current.submit(currentFormData);
     if (result.action === "no_changes") {
-      toast.info(t("admin.productForm.noChanges") || "바뀐 내용이 없습니다");
-      return;
-    }
-    if (result.action === "confirm") {
-      setFlowState(result.nextState);
-      return;
-    }
-    if (result.action === "save" && result.snapshot) {
-      setFlowState(result.nextState);
-      upsertMutation.mutate(result.snapshot);
+      toast.info(latestRef.current.t("admin.productForm.noChanges") || "바뀐 내용이 없습니다");
     }
   };
 
-  const handleConfirm = () => {
-    const result = flowOnConfirm(flowState);
-    if (result.snapshot) {
-      setFlowState(result.nextState);
-      upsertMutation.mutate(result.snapshot);
-    }
-  };
-
-  const handleCancel = () => setFlowState(flowOnCancel);
+  const handleConfirm = () => controllerRef.current.confirm();
+  const handleCancel = () => controllerRef.current.cancel();
 
   return {
     requestSave,
