@@ -112,6 +112,49 @@ describe("productUpsertSchema", () => {
         });
       }
     });
+
+    it("이상 데이터(긴 키, ko, null, 문자열 값, 여백 있는 값)도 통과하고 정상 언어만 정제하여 반환", () => {
+      const res = productUpsertInput.safeParse({
+        ...baseValidProduct,
+        i18n: {
+          toolongkey: {},
+          ko: { name: "x" },
+          en: null,
+          ja: "str",
+          vi: { name: " a ", extra: 1 },
+        } as any,
+      });
+
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.i18n).toEqual({
+          vi: { name: "a" },
+        });
+      }
+    });
+
+    it("i18n 키 31개 초과 시 거부", () => {
+      const tooManyKeys: Record<string, unknown> = {};
+      for (let i = 1; i <= 31; i++) {
+        tooManyKeys[`lang${i}`] = { name: "test" };
+      }
+      const res = productUpsertInput.safeParse({
+        ...baseValidProduct,
+        i18n: tooManyKeys,
+      });
+      expect(res.success).toBe(false);
+    });
+
+    it("i18n 데이터 20,001자 초과 시 거부", () => {
+      const giantString = "a".repeat(20005);
+      const res = productUpsertInput.safeParse({
+        ...baseValidProduct,
+        i18n: {
+          en: { name: giantString },
+        },
+      });
+      expect(res.success).toBe(false);
+    });
   });
 
   describe("정상 통과 전체 검증 (1건)", () => {

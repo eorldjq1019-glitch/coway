@@ -1695,6 +1695,17 @@
   "admin.officialPrice.kindTermUnsupported": "약정 미지원",
   "admin.officialPrice.previewToast": "미리보기 완료: 적용 대상 {count}건",
   "admin.officialPrice.applySuccess": "본사 가격 {count}개 제품 적용 완료",
-  "admin.officialPrice.dismissSuccess": "해당 제품의 변경 대기를 무시했습니다."
+  "admin.officialPrice.dismissSuccess": "해당 제품의 변경 대기를 무시했습니다.",
+  "admin.productForm.publishActive": "고객 화면 공개 중",
+  "admin.productForm.publishInactive": "비공개",
+  "admin.productForm.saveConfirmTitle": "고객 화면에 바로 반영됩니다",
+  "admin.productForm.saveConfirmDesc": "현재 공개 중이거나 공개로 설정된 제품입니다. 아래 변경 항목을 확인해 주세요.",
+  "admin.productForm.noChanges": "바뀐 내용이 없습니다",
+  "admin.productForm.changedItems": "바뀐 항목",
+  "admin.productForm.cancel": "취소",
+  "admin.productForm.apply": "반영",
+  "admin.productForm.saving": "저장 중...",
+  "admin.productForm.priceSummary": "가격표 기준 최저 {fee}원/월 · 약정 {termCount}종 · 관리 방식 {careCount}종",
+  "admin.productForm.editInPriceTable": "가격표 탭에서 수정",
+  "admin.productForm.feePerMonth": "{fee}원/월"
 }
-

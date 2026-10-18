@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { hasPriceCells, resolveMonthlyFee } from "./productFormFee";
+import { hasPriceCells, resolveMonthlyFee, deriveRentalPlans } from "./productFormFee";
 import { minMonthlyFee } from "@shared/rentalQuote";
 
 const priced = {
@@ -22,5 +22,29 @@ describe("productFormFee", () => {
   });
   it("가격표 null + 빈 입력 → 0", () => {
     expect(resolveMonthlyFee(null, "")).toBe(0);
+  });
+
+  it("deriveRentalPlans: 36·60 방문/자가 → 3년·5년 최저, 특판 무시, 72 → 6년, 칸 없는 약정 없음", () => {
+    const table = {
+      terms: [36, 60, 72, 84],
+      careTypes: [
+        { type: "visit", cycleMonths: 4, label: "방문관리" },
+        { type: "self", cycleMonths: 6, label: "셀프관리" },
+      ],
+      cells: {
+        "general:36:visit": { monthlyFee: 35000 },
+        "general:36:self": { monthlyFee: 31900 },
+        "special:36:visit": { monthlyFee: 20000 },
+        "general:60:visit": { monthlyFee: 28000 },
+        "general:60:self": { monthlyFee: 26000 },
+        "general:72:visit": { monthlyFee: 24000 },
+      },
+    };
+    const plans = deriveRentalPlans(table);
+    expect(plans).toEqual({
+      "3년": 31900,
+      "5년": 26000,
+      "6년": 24000,
+    });
   });
 });

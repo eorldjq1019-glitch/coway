@@ -32,21 +32,38 @@ export const productUpsertBaseSchema = z.object({
   positions: z.object({ desktop: z.object({ left: z.number(), top: z.number() }).optional(), tablet: z.object({ left: z.number(), top: z.number() }).optional(), mobile: z.object({ left: z.number(), top: z.number() }).optional() }).optional(),
   detailImages: z.array(z.string().url().startsWith("https://")).max(30).optional(),
   specsTable: z.array(z.object({ label: z.string().trim().min(1).max(40), value: z.string().trim().min(1).max(200) })).max(60).optional(),
-  i18n: z.record(
-    z.string().max(8),
-    z.object({
-      name: z.string().max(500).optional(),
-      spec1: z.string().max(500).optional(),
-      spec2: z.string().max(500).optional(),
-    })
-  ).optional().transform((rec) => {
-    if (!rec) return undefined;
-    const out: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
-    for (const [k, v] of Object.entries(rec)) {
-      if (ALLOWED_I18N_LANGS.has(k)) out[k] = v;
-    }
-    return out;
-  }),
+  i18n: z
+    .record(z.string().max(32), z.unknown())
+    .refine((r) => Object.keys(r).length <= 30, { message: "i18n 언어 키는 30개 이하" })
+    .refine(
+      (r) => {
+        try {
+          return JSON.stringify(r).length <= 20000;
+        } catch {
+          return false;
+        }
+      },
+      { message: "i18n 데이터 길이는 20,000자 이하" }
+    )
+    .optional()
+    .transform((rec) => {
+      if (!rec) return undefined;
+      const out: Record<string, { name?: string; spec1?: string; spec2?: string }> = {};
+      for (const [k, v] of Object.entries(rec)) {
+        if (!ALLOWED_I18N_LANGS.has(k)) continue;
+        if (!v || typeof v !== "object" || Array.isArray(v)) continue;
+        const clean: { name?: string; spec1?: string; spec2?: string } = {};
+        for (const f of ["name", "spec1", "spec2"] as const) {
+          const val = (v as Record<string, unknown>)[f];
+          if (typeof val === "string") {
+            const trimmed = val.trim().slice(0, 500);
+            if (trimmed.length > 0) clean[f] = trimmed;
+          }
+        }
+        if (Object.keys(clean).length > 0) out[k] = clean;
+      }
+      return out;
+    }),
 }).merge(productPricingFieldsSchema).extend({
   dimensions: z.object({
     widthMm: z.number().int().positive().max(10000).optional(),

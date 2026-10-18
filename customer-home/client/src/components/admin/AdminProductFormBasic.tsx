@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { PRODUCT_FORM_TEXT } from "@/lib/productFormText";
 import { Input } from "@/components/ui/input";
 import { Wand2, Home } from "lucide-react";
 import { AdminProductImageUpload } from "./AdminProductImageUpload";
@@ -103,7 +102,7 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
           </div>
         </div>
 
-        <div className="form-row-3" style={{ marginTop: "10px" }}>
+        <div className="form-row-2" style={{ marginTop: "10px" }}>
           <label>
             <span>대표 배지</span>
             <select value={formData.badge} onChange={(e) => update("badge", e.target.value as "추천" | "베스트" | "")}>
@@ -115,10 +114,6 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
           <label>
             <span>정렬 순서</span>
             <Input type="number" value={formData.sortOrder} onChange={(e) => update("sortOrder", Number(e.target.value))} />
-          </label>
-          <label className="checkbox-label">
-            <input type="checkbox" checked={formData.visible} onChange={(e) => update("visible", e.target.checked)} />
-            <span>{PRODUCT_FORM_TEXT.visibleLabel}</span>
           </label>
         </div>
 

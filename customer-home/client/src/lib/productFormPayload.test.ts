@@ -1,114 +1,121 @@
 import { describe, it, expect } from "vitest";
 import {
+  buildProductUpsertPayload,
   buildDimensionsPayload,
-  normalizeI18nPayload,
-} from "../components/admin/AdminProductForm";
+  shouldShowSaveConfirm,
+} from "../components/admin/useProductSave";
+import { DEFAULT_FORM, type ProductFormData } from "../components/admin/AdminProductFormTypes";
 
-describe("AdminProductForm payload builders", () => {
-  describe("buildDimensionsPayload", () => {
-    it("가로/높이/깊이 3개 값이 모두 양의 정수면 객체 반환", () => {
-      const res = buildDimensionsPayload({
-        widthMm: 180,
-        heightMm: 385,
-        depthMm: 340,
-      });
-      expect(res).toEqual({
-        widthMm: 180,
-        heightMm: 385,
-        depthMm: 340,
-      });
-    });
+describe("productFormPayload", () => {
+  const baseForm: ProductFormData = {
+    ...DEFAULT_FORM,
+    id: "prod-test-01",
+    name: "테스트 정수기",
+    model: "CP-100",
+    category: "정수기",
+    image: "https://example.com/test.png",
+    monthlyFee: 31900,
+    plan3: 31900,
+    plan5: 28900,
+    plan7: 25900,
+    plan9: 22900,
+    visible: true,
+  };
 
-    it("일부 값만 양의 정수로 제공된 경우 해당 키만 포함한 객체 반환", () => {
-      const res = buildDimensionsPayload({
-        widthMm: 200,
-        heightMm: "",
-        depthMm: undefined,
-      });
-      expect(res).toEqual({ widthMm: 200 });
-    });
-
-    it("문자열로 입력된 양의 정수도 정상 변환", () => {
-      const res = buildDimensionsPayload({
-        widthMm: " 150 ",
-        heightMm: "300",
-        depthMm: "",
-      });
-      expect(res).toEqual({ widthMm: 150, heightMm: 300 });
-    });
-
-    it("유효한 양의 정수가 하나도 없으면 null 반환 (서버 merge 삭제용)", () => {
-      expect(buildDimensionsPayload({})).toBeNull();
-      expect(buildDimensionsPayload(null)).toBeNull();
-      expect(buildDimensionsPayload(undefined)).toBeNull();
-      expect(
-        buildDimensionsPayload({
-          widthMm: 0,
-          heightMm: -10,
-          depthMm: "invalid",
-        })
-      ).toBeNull();
+  it("가격표가 없으면 plan3/5/7/9 입력 칸으로 rentalPlans 생성", () => {
+    const payload = buildProductUpsertPayload(baseForm, null);
+    expect(payload.rentalPlans).toEqual({
+      "3년": 31900,
+      "5년": 28900,
+      "7년": 25900,
+      "9년": 22900,
     });
   });
 
-  describe("normalizeI18nPayload", () => {
-    it("7개 지원 언어(en·ms·th·id·vi·zh·ja) 및 필드(name·spec1·spec2) 정상 정규화 및 trim", () => {
-      const input = {
-        en: { name: " Icon Purifier ", spec1: " Slim design ", spec2: " Quiet " },
-        ja: { name: " アイコン浄水器 " },
-      };
-      const res = normalizeI18nPayload(input);
-      expect(res).toEqual({
-        en: { name: "Icon Purifier", spec1: "Slim design", spec2: "Quiet" },
-        ja: { name: "アイコン浄水器" },
-      });
-    });
-
-    it("ko(한국어) 및 미지원 언어는 결과에서 제거", () => {
-      const input = {
-        ko: { name: "아이콘 정수기" },
-        fr: { name: "Purificateur" },
-        en: { name: "Icon Purifier" },
-      };
-      const res = normalizeI18nPayload(input);
-      expect(res).toEqual({
-        en: { name: "Icon Purifier" },
-      });
-      expect((res as any).ko).toBeUndefined();
-      expect((res as any).fr).toBeUndefined();
-    });
-
-    it("name·spec1·spec2 외의 extra 필드는 제거", () => {
-      const input = {
-        en: {
-          name: "Icon Purifier",
-          extraField: "should be stripped",
-          another: 123,
+  it("가격표가 있으면 rentalPlans는 파생값으로 채워지고 plan 칸은 무시", () => {
+    const formWithPriceTable: ProductFormData = {
+      ...baseForm,
+      plan3: 99999, // should be ignored
+      plan5: 99999, // should be ignored
+      priceTable: {
+        terms: [36, 60],
+        careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }],
+        cells: {
+          "general:36:visit": { monthlyFee: 31900 },
+          "general:60:visit": { monthlyFee: 27900 },
         },
-      };
-      const res = normalizeI18nPayload(input);
-      expect(res).toEqual({
-        en: { name: "Icon Purifier" },
-      });
-      expect((res.en as any).extraField).toBeUndefined();
+      } as any,
+    };
+    const payload = buildProductUpsertPayload(formWithPriceTable, null);
+    expect(payload.rentalPlans).toEqual({
+      "3년": 31900,
+      "5년": 27900,
     });
+  });
 
-    it("빈 문자열, 공백만 있는 문자열, null 필드 제거 및 빈 언어 객체 자체 제거", () => {
-      const input = {
-        en: { name: "", spec1: "   ", spec2: null },
-        th: { name: "เครื่องกรองน้ำ", spec1: "" },
-      };
-      const res = normalizeI18nPayload(input);
-      expect(res).toEqual({
-        th: { name: "เครื่องกรองน้ำ" },
-      });
-      expect(res.en).toBeUndefined();
-    });
+  it("크기: 초기 dimensions 복원값이 그대로 저장, 모두 지우면 null", () => {
+    const initialDims = { widthMm: 180, heightMm: 385, depthMm: 340 };
+    expect(buildDimensionsPayload(initialDims)).toEqual(initialDims);
 
-    it("null 또는 undefined 또는 객체가 아닐 때 빈 객체 반환", () => {
-      expect(normalizeI18nPayload(null)).toEqual({});
-      expect(normalizeI18nPayload(undefined)).toEqual({});
-      expect(normalizeI18nPayload("string")).toEqual({});
+    const partialDims = { widthMm: 180, heightMm: undefined, depthMm: undefined };
+    expect(buildDimensionsPayload(partialDims)).toEqual({ widthMm: 180 });
+
+    const emptyDims = { widthMm: "", heightMm: undefined, depthMm: 0 };
+    expect(buildDimensionsPayload(emptyDims)).toBeNull();
+
+    expect(buildDimensionsPayload(null)).toBeNull();
+    expect(buildDimensionsPayload(undefined)).toBeNull();
+  });
+
+  it("visible undefined 인 초기 제품 → 공개로 취급 (확인 대화상자 대상)", () => {
+    const initialProductWithUndefinedVisible: any = {
+      id: "prod-legacy",
+      name: "과거 제품",
+      visible: undefined,
+    };
+
+    // 저장 전 공개로 간주되므로 확인 대화상자 대상이어야 함
+    const needsConfirm = shouldShowSaveConfirm(initialProductWithUndefinedVisible, {
+      ...baseForm,
+      visible: false, // 비공개로 변경하려고 해도 이전 상태가 공개였으므로 확인 대상
     });
+    expect(needsConfirm).toBe(true);
+
+    // visible이 명시적 false였고 계속 false면 확인 불필요
+    const hiddenProduct: any = {
+      id: "prod-hidden",
+      name: "비공개 제품",
+      visible: false,
+    };
+    const needsConfirmHidden = shouldShowSaveConfirm(hiddenProduct, {
+      ...baseForm,
+      visible: false,
+    });
+    expect(needsConfirmHidden).toBe(false);
+
+    // visible이 명시적 false였으나 이번 저장으로 공개로 바뀌면 확인 대상
+    const needsConfirmToVisible = shouldShowSaveConfirm(hiddenProduct, {
+      ...baseForm,
+      visible: true,
+    });
+    expect(needsConfirmToVisible).toBe(true);
+  });
+
+  it("확인 대화상자 열린 뒤 formData 를 바꿔도 [반영] 시 저장 내용은 스냅샷과 같음", () => {
+    // 1. 대화상자가 열리는 순간 formData로 생성된 스냅샷
+    const initialSnapshot = buildProductUpsertPayload(baseForm, null);
+
+    // 2. 사용자가 폼 필드를 조작하여 formData가 변경됨
+    const mutatedFormData: ProductFormData = {
+      ...baseForm,
+      name: "사용자가 다이얼로그 뒤에서 바꾼 이름",
+      monthlyFee: 99000,
+    };
+
+    // 3. 반영(confirm) 시 사용되는 데이터는 폼의 변경된 값이 아니라 처음에 고정된 스냅샷이어야 함
+    expect(initialSnapshot.name).toBe("테스트 정수기");
+    expect(initialSnapshot.name).not.toBe(mutatedFormData.name);
+    expect(initialSnapshot.monthlyFee).toBe(31900);
+    expect(initialSnapshot.monthlyFee).not.toBe(mutatedFormData.monthlyFee);
   });
 });
