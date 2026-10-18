@@ -13,6 +13,7 @@ export const DEVELOPER_ONLY_CONFIG_KEYS = [
   "capacityAlertPhone",
   "capacity_vercel_spend", // capacityState/vercel_spend 전용 컬렉션으로 이관됨 (옛 systemConfigs 문서 보호를 위해 유지)
   "agent_sms_daily_budget",
+  "agent_sms_hourly_max",
 ] as const;
 
 export type DeveloperOnlyConfigKey = (typeof DEVELOPER_ONLY_CONFIG_KEYS)[number];
