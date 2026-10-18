@@ -7,6 +7,7 @@ import { ymdKst } from "@shared/kst";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
+import { AdminOfficialPriceCard } from "./AdminOfficialPriceCard";
 
 export function AdminPriceTableBulk() {
   const { t } = useI18n();
@@ -80,6 +81,8 @@ export function AdminPriceTableBulk() {
 
   return (
     <div className="space-y-6">
+      <AdminOfficialPriceCard />
+
       {/* 1. CSV 내보내기 */}
       <div className="p-4 bg-muted/30 rounded-lg border flex items-center justify-between">
         <div>

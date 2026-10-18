@@ -2,8 +2,10 @@ import type { Express, Request, Response } from "express";
 import { verifyCronAuth } from "./cronRoutes.js";
 import { captureServerError } from "./monitoring.js";
 import { refreshAllPublic } from "../db/publicRefresh.js";
+import { registerCronOfficialPriceRoutes } from "./cronOfficialPriceRoutes.js";
 
 export function registerCronPublicRoutes(app: Express): void {
+  registerCronOfficialPriceRoutes(app);
   app.all("/api/cron/refresh-public", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {

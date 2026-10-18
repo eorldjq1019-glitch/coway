@@ -49,6 +49,7 @@ import { storeRouter } from "./routers/storeRouter.js";
 import { storeAdminRouter } from "./routers/storeAdminRouter.js";
 import { homeVideoRouter } from "./routers/homeVideo.js";
 import { seoAdminRouter } from "./routers/seoAdmin.js";
+import { officialPriceAdminRouter } from "./routers/officialPriceAdmin.js";
 
 export const appRouter = router({
   smsSend: smsSendRouter,
@@ -101,6 +102,7 @@ export const appRouter = router({
   storeAdmin: storeAdminRouter,
   homeVideo: homeVideoRouter,
   seoAdmin: seoAdminRouter,
+  officialPriceAdmin: officialPriceAdminRouter,
 });
 
 export type AppRouter = typeof appRouter;

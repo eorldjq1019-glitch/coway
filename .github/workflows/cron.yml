@@ -8,6 +8,8 @@ on:
     - cron: '*/10 * * * *'
     # 6시간마다 공개 데이터 캐시 갱신
     - cron: '15 */6 * * *'
+    # 매주 일요일 UTC 18:00 (월요일 KST 03:00) - 본사 렌탈가 수집
+    - cron: '0 18 * * 0'
   workflow_dispatch:
     inputs:
       job:
@@ -21,6 +23,7 @@ on:
           - replay-failover
           - reconcile-backups
           - refresh-public
+          - official-prices
 
 jobs:
   cron:
@@ -69,3 +72,21 @@ jobs:
           curl --fail --max-time 120 -sS -X POST \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/cron/refresh-public
+
+      - name: Trigger Official Prices Cron
+        if: github.event_name == 'schedule' && github.event.schedule == '0 18 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.job == 'official-prices')
+        run: |
+          echo "Triggering /api/cron/official-prices..."
+          for i in $(seq 1 10); do
+            echo "Step $i / 10..."
+            RESP=$(curl --fail --max-time 40 -sS -X POST \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+              https://eorldjq1019-glitch-coway-4dsk.vercel.app/api/cron/official-prices)
+            echo "$RESP"
+            if echo "$RESP" | grep -q '"done":true'; then
+              echo "Cycle done. Stopping."
+              break
+            fi
+            sleep 5
+          done
+

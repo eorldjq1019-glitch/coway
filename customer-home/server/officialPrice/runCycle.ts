@@ -1,0 +1,173 @@
+// customer-home/server/officialPrice/runCycle.ts
+import { Redis } from "@upstash/redis";
+import { ENV } from "../_core/env.js";
+import { firestore as defaultFirestore } from "../_core/firestore.js";
+import { fetchOfficialPackage } from "./fetchOfficial.js";
+import { parseOfficial } from "./parseOfficial.js";
+import { diffPrices, OfficialDiffItem } from "./diffPrices.js";
+import prdnoMapJson from "../../shared/officialPrdnoMap.json" with { type: "json" };
+
+let globalRedis: Redis | null = null;
+function getRedis(): Redis | null {
+  const url = ENV?.upstashRedisRestUrl;
+  const token = ENV?.upstashRedisRestToken;
+  if (!url || !token) return null;
+  if (!globalRedis) globalRedis = new Redis({ url, token });
+  return globalRedis;
+}
+
+export interface RunCycleDependencies {
+  redis?: any;
+  fetchFn?: typeof fetchOfficialPackage;
+  nowFn?: () => number;
+  sleepFn?: (ms: number) => Promise<void>;
+  firestore?: any;
+  map?: Record<string, { prdno: number; models: string[] }>;
+}
+
+export async function runOfficialPriceCycle(deps?: RunCycleDependencies): Promise<any> {
+  let redis: any;
+  try {
+    redis = deps?.redis ?? getRedis();
+    if (!redis) return { error: "REDIS_UNAVAILABLE" };
+  } catch (err: any) {
+    return { error: err?.message || "REDIS_UNAVAILABLE" };
+  }
+
+  const nowFn = deps?.nowFn ?? Date.now;
+  const sleepFn = deps?.sleepFn ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+  const fetchFn = deps?.fetchFn ?? fetchOfficialPackage;
+  const db = deps?.firestore ?? defaultFirestore;
+  const map = deps?.map ?? prdnoMapJson;
+
+  let lockAcquired = false;
+  try {
+    const lockRes = await redis.set("officialPrice:lock", "1", { nx: true, ex: 40 });
+    if (!lockRes) return { skipped: "locked" };
+    lockAcquired = true;
+  } catch (err: any) {
+    return { error: err?.message || "REDIS_ERROR" };
+  }
+
+  try {
+    const rawCursor = await redis.get("officialPrice:cursor");
+    const cursor = Number(rawCursor) || 0;
+    let cycleId: string;
+
+    if (cursor === 0) {
+      const lastCycleAt = await redis.get("officialPrice:lastCycleAt");
+      if (lastCycleAt) {
+        const diffDays = (nowFn() - new Date(String(lastCycleAt)).getTime()) / (1000 * 86400);
+        if (diffDays < 6) {
+          return { done: true, skipped: "recent" };
+        }
+      }
+      cycleId = new Date(nowFn()).toISOString();
+      await redis.set("officialPrice:cycleId", cycleId);
+      await redis.del("officialPrice:cursor");
+      await redis.del("officialPrice:partial");
+    } else {
+      const existingCycleId = await redis.get("officialPrice:cycleId");
+      cycleId = existingCycleId ? String(existingCycleId) : new Date(nowFn()).toISOString();
+    }
+
+    const partialRaw = await redis.get("officialPrice:partial");
+    const parsedPartial =
+      typeof partialRaw === "string" ? JSON.parse(partialRaw) : partialRaw || {};
+    const accumulatedItems: OfficialDiffItem[] = Array.isArray(parsedPartial.items)
+      ? [...parsedPartial.items]
+      : [];
+    const accumulatedErrors: string[] = Array.isArray(parsedPartial.fetchErrors)
+      ? [...parsedPartial.fetchErrors]
+      : [];
+
+    const entries = Object.entries(map)
+      .map(([productId, val]) => ({ productId, prdno: val.prdno, models: val.models }))
+      .sort((a, b) => a.productId.localeCompare(b.productId));
+
+    const startTime = nowFn();
+    let requestsMade = 0;
+    let currIndex = cursor;
+    const TOTAL_BUDGET_MS = 22000;
+    const REQUIRED_PER_REQ_MS = 4000 + 1200 + 3000; // 8200ms
+
+    while (currIndex < entries.length && requestsMade < 15) {
+      if (nowFn() - startTime > TOTAL_BUDGET_MS - REQUIRED_PER_REQ_MS) {
+        break;
+      }
+
+      const reqCountKey = `officialPrice:reqcount:${cycleId}`;
+      const reqCount = Number(await redis.incr(reqCountKey));
+      if (reqCount === 1) {
+        await redis.expire(reqCountKey, 14 * 86400);
+      }
+      if (reqCount > 800) {
+        accumulatedErrors.push("요청 상한 800회 초과");
+        break;
+      }
+
+      if (requestsMade > 0) {
+        await sleepFn(1200);
+      }
+
+      const entry = entries[currIndex];
+      requestsMade++;
+
+      const fetchRes = await fetchFn(entry.prdno, { timeoutMs: 4000 });
+      if (!fetchRes.ok) {
+        accumulatedErrors.push(`[${entry.productId}] fetch 실패: ${fetchRes.error}`);
+      } else {
+        const parsed = parseOfficial(fetchRes.vipList);
+        const prodDoc = await db.collection("products").doc(entry.productId).get();
+        if (!prodDoc.exists) {
+          accumulatedErrors.push(`[${entry.productId}] 제품 없음`);
+        } else {
+          const diff = diffPrices({ id: entry.productId, ...prodDoc.data() }, parsed, entry);
+          accumulatedItems.push(...diff.items);
+          accumulatedErrors.push(...diff.fetchErrors);
+        }
+      }
+      currIndex++;
+    }
+
+    if (currIndex >= entries.length) {
+      const cycleAt = new Date(nowFn()).toISOString();
+      await db.collection("systemConfigs").doc("official_price_pending").set({
+        cycleAt,
+        items: accumulatedItems,
+        fetchErrors: accumulatedErrors,
+      });
+      await redis.set("officialPrice:lastCycleAt", cycleAt);
+      await redis.del("officialPrice:cursor");
+      await redis.del("officialPrice:partial");
+      await redis.del("officialPrice:cycleId");
+      return {
+        done: true,
+        cycleAt,
+        itemsCount: accumulatedItems.length,
+        errorsCount: accumulatedErrors.length,
+      };
+    } else {
+      await redis.set("officialPrice:cursor", String(currIndex));
+      await redis.set(
+        "officialPrice:partial",
+        JSON.stringify({ items: accumulatedItems, fetchErrors: accumulatedErrors })
+      );
+      return {
+        done: false,
+        cursor: currIndex,
+        total: entries.length,
+        itemsCount: accumulatedItems.length,
+        requestsMade,
+      };
+    }
+  } catch (err: any) {
+    return { error: err?.message || "RUN_CYCLE_FAILED" };
+  } finally {
+    if (lockAcquired) {
+      await redis.del("officialPrice:lock").catch((err: any) => {
+        console.error("[officialPrice:lock] release error:", err);
+      });
+    }
+  }
+}

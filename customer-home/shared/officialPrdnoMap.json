@@ -1,0 +1,1222 @@
+{
+  "air-purifier": {
+    "prdno": 4,
+    "models": [
+      "AP-3021D",
+      "노블 공기청정기 (100 ㎡)"
+    ]
+  },
+  "induction": {
+    "prdno": 1071,
+    "models": [
+      "NIP-31KE",
+      "프라임 인덕션 (3구)"
+    ]
+  },
+  "mf-p-010e6a07": {
+    "prdno": 1285,
+    "models": [
+      "AP-2425H",
+      "스퀘어핏 공기청정기 (82㎡)"
+    ]
+  },
+  "mf-p-030175d9": {
+    "prdno": 157,
+    "models": [
+      "AD-1221E",
+      "코웨이 노블 제습기"
+    ]
+  },
+  "mf-p-03276bb0": {
+    "prdno": 1311,
+    "models": [
+      "CMSS-SP02S",
+      "BEREX 시그니처 파이어쉴드 매트리스",
+      "CMQ-SP02S",
+      "CMK-SP02S",
+      "CMLK-SP02S",
+      "CMGK-SP02S",
+      "CMSS-SP02SC",
+      "BEREX 시그니처 파이어쉴드 매트리스 컴포트",
+      "CMQ-SP02SC",
+      "CMK-SP02SC",
+      "CMLK-SP02SC",
+      "CMGK-SP02SC"
+    ]
+  },
+  "mf-p-0402d667": {
+    "prdno": 1149,
+    "models": [
+      "MC-B02",
+      "BEREX 안마의자 마인 플러스",
+      "BEREX 마인 플러스"
+    ]
+  },
+  "mf-p-0697148c": {
+    "prdno": 1300,
+    "models": [
+      "CMSS-SE02H",
+      "코웨이 모디 매트리스 (슈퍼싱글)",
+      "CMQ-SE02H",
+      "코웨이 모디 매트리스 (퀸)",
+      "CMK-SE02H",
+      "코웨이 모디 매트리스 (킹)",
+      "CMLK-SE02H",
+      "코웨이 모디 매트리스 (라지킹)",
+      "CMSS-SE02M",
+      "CMQ-SE02M",
+      "CMK-SE02M",
+      "CMLK-SE02M"
+    ]
+  },
+  "mf-p-081d0c34": {
+    "prdno": 1479,
+    "models": [
+      "AD-2026C",
+      "인버터 제습기 20L"
+    ]
+  },
+  "mf-p-08e370ff": {
+    "prdno": 1491,
+    "models": [
+      "APM-1226H",
+      "듀얼클린 가습공기청정기2"
+    ]
+  },
+  "mf-p-09841fd4": {
+    "prdno": 1220,
+    "models": [
+      "CHPI-7521L",
+      "엘리트 얼음정수기 RO"
+    ]
+  },
+  "mf-p-0dbd02b5": {
+    "prdno": 1206,
+    "models": [
+      "BAS38-C",
+      "더블케어 비데 플러스"
+    ]
+  },
+  "mf-p-0e6600a1": {
+    "prdno": 1181,
+    "models": [
+      "BA36-B_RA",
+      "프라임 비데(리퍼브 A등급)"
+    ]
+  },
+  "mf-p-0eabd760": {
+    "prdno": 1070,
+    "models": [
+      "CIR-303",
+      "프라임S 인덕션 (3구)"
+    ]
+  },
+  "mf-p-10b68fb3": {
+    "prdno": 1082,
+    "models": [
+      "CMSS-ST01EH",
+      "BEREX 엘리트 매트리스 (슈퍼싱글)",
+      "CMS-ST01EH",
+      "BEREX 엘리트 매트리스 (싱글)",
+      "CMQ-ST01EH",
+      "BEREX 엘리트 매트리스 (퀸)"
+    ]
+  },
+  "mf-p-1120e198": {
+    "prdno": 1426,
+    "models": [
+      "MC-C02AT_BU",
+      "BEREX 안마의자 페블체어2",
+      "MC-C02AT_PK",
+      "MC-C02AT_BG",
+      "MC-C02AT_YL",
+      "MC-C02AT_WT/FB",
+      "MC-C02AT_WT/VV"
+    ]
+  },
+  "mf-p-11bc6d9f": {
+    "prdno": 1354,
+    "models": [
+      "CFSS-TM14_IV",
+      "BEREX 루나 프레임 (슈퍼싱글)",
+      "CFQ-TM14_IV",
+      "BEREX 루나 프레임 (퀸)",
+      "CFK-TM14_IV",
+      "BEREX 루나 프레임 (킹)",
+      "CFLK-TM14_IV",
+      "BEREX 루나 프레임 (라지킹)",
+      "CFSS-TM14_PK",
+      "CFQ-TM14_PK",
+      "CFK-TM14_PK",
+      "CFSS-TM14_GN",
+      "CFQ-TM14_GN",
+      "CFK-TM14_GN"
+    ]
+  },
+  "mf-p-131a2fad": {
+    "prdno": 1547,
+    "models": [
+      "BAS25-C",
+      "컴팩트 비데 1"
+    ]
+  },
+  "mf-p-13b08d47": {
+    "prdno": 1049,
+    "models": [
+      "APD-1023A",
+      "듀얼클린 제습공기청정기"
+    ]
+  },
+  "mf-p-19c6f6a6": {
+    "prdno": 1059,
+    "models": [
+      "MC-C01_BU",
+      "BEREX 안마의자 페블체어",
+      "MC-C01_GR",
+      "MC-C01_PK"
+    ]
+  },
+  "mf-p-1a09f51b": {
+    "prdno": 1352,
+    "models": [
+      "CMSS-SE03H",
+      "코웨이 루네어 매트리스 (슈퍼싱글)",
+      "CMQ-SE03H",
+      "코웨이 루네어 매트리스 (퀸)",
+      "CMK-SE03H",
+      "코웨이 루네어 매트리스 (킹)",
+      "CMLK-SE03H",
+      "코웨이 루네어 매트리스 (라지킹)",
+      "CMSS-SE03M",
+      "CMQ-SE03M",
+      "CMK-SE03M",
+      "CMLK-SE03M"
+    ]
+  },
+  "mf-p-1e5b003e": {
+    "prdno": 1204,
+    "models": [
+      "CFQ-CB04_GR/HB",
+      "BEREX 그레이스 프레임 (퀸)",
+      "CFQ-CB04_BK/HB",
+      "BEREX 그레이스 프레임",
+      "CFQ-CB04_GR/GC",
+      "CFK-CB04_GR/HB",
+      "CFK-CB04_BK/HB",
+      "CFK-CB04_GR/GC",
+      "CFLK-CB04_GR/HB",
+      "CFLK-CB04_BK/HB",
+      "CFLK-CB04_GR/GC"
+    ]
+  },
+  "mf-p-26ec9439": {
+    "prdno": 229,
+    "models": [
+      "CFK-L01(K사이즈 단매트프레임)",
+      "BEREX 모던 어반 프레임 (킹)"
+    ]
+  },
+  "mf-p-28d40c5d": {
+    "prdno": 1434,
+    "models": [
+      "CFSS-HT01_BG",
+      "BEREX 스위트 호텔 프레임 (슈퍼싱글)",
+      "CFQ-HT01_BG",
+      "BEREX 스위트 호텔 프레임 (퀸)",
+      "CFK-HT01_BG",
+      "BEREX 스위트 호텔 프레임 (킹)",
+      "CFLK-HT01_BG",
+      "BEREX 스위트 호텔 프레임 (라지킹)",
+      "CFSS-HT01_BR",
+      "CFQ-HT01_BR",
+      "CFK-HT01_BR",
+      "CFLK-HT01_BR"
+    ]
+  },
+  "mf-p-2ad9a62c": {
+    "prdno": 1205,
+    "models": [
+      "BAS37-C",
+      "더블케어 비데"
+    ]
+  },
+  "mf-p-2bdfaa15": {
+    "prdno": 1099,
+    "models": [
+      "CFK-TM11_NT",
+      "BEREX 우디 프레임 (킹)",
+      "CFQ-TM11_NT",
+      "BEREX 우디 프레임 (퀸)",
+      "CFSS-TM11_NT",
+      "BEREX 우디 프레임 (슈퍼싱글)",
+      "CFSS-TM11_WT",
+      "CFQ-TM11_WT",
+      "CFK-TM11_WT"
+    ]
+  },
+  "mf-p-2eccf0bb": {
+    "prdno": 233,
+    "models": [
+      "CHP-8210N",
+      "노블 정수기 가로"
+    ]
+  },
+  "mf-p-325e1e48": {
+    "prdno": 1477,
+    "models": [
+      "BAS51-A",
+      "더매너 비데 플러스"
+    ]
+  },
+  "mf-p-33ecd871": {
+    "prdno": 1249,
+    "models": [
+      "BAS47-AE",
+      "컴팩트 비데2",
+      "BAS47-AR"
+    ]
+  },
+  "mf-p-3974c3d7": {
+    "prdno": 1134,
+    "models": [
+      "CFSS-TM12_BG",
+      "BEREX 볼륨 프레임",
+      "CFSS-TM12_GR",
+      "CFQ-TM12_GR",
+      "CFQ-TM12_BG",
+      "CFK-TM12_GR",
+      "CFK-TM12_BG",
+      "CFLK-TM12_GR",
+      "CFLK-TM12_BG"
+    ]
+  },
+  "mf-p-3dfbe5df": {
+    "prdno": 1188,
+    "models": [
+      "CMQ-AS05_NV",
+      "BEREX 스마트 매트리스 S8+",
+      "CMK-AS05_NV",
+      "CMLK-AS05_NV",
+      "CMSS-AS05_NV",
+      "CMLK-AS05_BG",
+      "CMK-AS05_BG",
+      "CMQ-AS05_BG",
+      "CMSS-AS05_BG"
+    ]
+  },
+  "mf-p-3f5d9303": {
+    "prdno": 1523,
+    "models": [
+      "BAS41-B_PK",
+      "스타일 비데 플러스",
+      "BAS41-B_GR",
+      "BAS41-B_GN"
+    ]
+  },
+  "mf-p-41012fdc": {
+    "prdno": 1148,
+    "models": [
+      "CHPI-7400N",
+      "아이콘 얼음정수기 오리지널 (냉온정)",
+      "CPI-7400N",
+      "아이콘 얼음정수기 오리지널 (냉정)"
+    ]
+  },
+  "mf-p-42401430": {
+    "prdno": 1488,
+    "models": [
+      "ACAH-061AA",
+      "벽걸이에어컨",
+      "ACAH-065AA",
+      "ACAH-085AA",
+      "ACAH-105AA"
+    ]
+  },
+  "mf-p-42dac5ef": {
+    "prdno": 215,
+    "models": [
+      "AM-1421G",
+      "노블 가습기 (자연기화식)",
+      "노블 가습기"
+    ]
+  },
+  "mf-p-43a86014": {
+    "prdno": 1343,
+    "models": [
+      "APH-0525F",
+      "히티브 온풍공기청정기"
+    ]
+  },
+  "mf-p-43f38103": {
+    "prdno": 1057,
+    "models": [
+      "CFSS-CB01_IV",
+      "BEREX 컴포트 프레임 (슈퍼싱글)",
+      "CFSS-CB01_GR",
+      "CFQ-CB01_IV",
+      "BEREX 컴포트 프레임 (퀸)",
+      "CFQ-CB01_GR",
+      "CFK-CB01_IV",
+      "BEREX 컴포트 프레임 (킹)",
+      "CFK-CB01_GR"
+    ]
+  },
+  "mf-p-44fb82d0": {
+    "prdno": 1207,
+    "models": [
+      "MC-R01",
+      "BEREX 트리플체어",
+      "MC-R01M_BG",
+      "MC-R01M_OR",
+      "MC-R01M_BR"
+    ]
+  },
+  "mf-p-4959fa31": {
+    "prdno": 1356,
+    "models": [
+      "MB-M03M_BR",
+      "BEREX 마사지셋",
+      "MB-M03M_BK",
+      "MB-M03M_BG",
+      "MB-M03M_WT"
+    ]
+  },
+  "mf-p-4ff2fd3b": {
+    "prdno": 1219,
+    "models": [
+      "AP-4025D",
+      "노블 공기청정기2 (133㎡)"
+    ]
+  },
+  "mf-p-514a81ab": {
+    "prdno": 4,
+    "models": [
+      "AP-3021D",
+      "노블 공기청정기 (100 ㎡)"
+    ]
+  },
+  "mf-p-52bf55df": {
+    "prdno": 1113,
+    "models": [
+      "CFSS-F04_BG",
+      "BEREX 모던 파운데이션 (슈퍼싱글)",
+      "CFSS-F04_GR",
+      "CFQ-F04_BG",
+      "BEREX 모던 파운데이션 (퀸)",
+      "CFQ-F04_GR",
+      "CFK-F04_BG",
+      "BEREX 모던 파운데이션 (킹)",
+      "CFK-F04_GR",
+      "CFLK-F04_BG",
+      "BEREX 모던 파운데이션 (라지킹)",
+      "CFLK-F04_GR",
+      "CFSS-F04_IV",
+      "CFQ-F04_IV",
+      "CFK-F04_IV",
+      "CFLK-F04_IV"
+    ]
+  },
+  "mf-p-560e7a21": {
+    "prdno": 1026,
+    "models": [
+      "CMQ-OB03_BG",
+      "BEREX 원바디 2 매트리스 (퀸)",
+      "CMQ-OB03_BK",
+      "CMSS-OB03_BG",
+      "BEREX 원바디 2 매트리스 (슈퍼싱글)",
+      "CMSS-OB03_BK"
+    ]
+  },
+  "mf-p-57110594": {
+    "prdno": 1254,
+    "models": [
+      "APD-1025E",
+      "노블 제습공기청정기"
+    ]
+  },
+  "mf-p-57f4eb22": {
+    "prdno": 1522,
+    "models": [
+      "BAS40-B",
+      "스타일 비데"
+    ]
+  },
+  "mf-p-5a1f0e4b": {
+    "prdno": 1527,
+    "models": [
+      "CHPI-7430N",
+      "아이콘 얼음 미니",
+      "CHPI-7430N"
+    ]
+  },
+  "mf-p-5c62923f": {
+    "prdno": 194,
+    "models": [
+      "CFK-TM09N",
+      "BEREX 원목 프레임 (킹)"
+    ]
+  },
+  "mf-p-5dacbaa8": {
+    "prdno": 43,
+    "models": [
+      "BA20-D",
+      "프라임 비데(건조기능 미포함)"
+    ]
+  },
+  "mf-p-5f740cd8": {
+    "prdno": 1480,
+    "models": [
+      "CIP-31WWS",
+      "W 인덕션 프로",
+      "CIP-31WPS",
+      "CIP-31WLS",
+      "CIP-31WGS"
+    ]
+  },
+  "mf-p-5fe4900e": {
+    "prdno": 1190,
+    "models": [
+      "CFSS-CB03_IV",
+      "BEREX 소프트 쿠션 프레임",
+      "CFQ-CB03_IV",
+      "CFK-CB03_IV",
+      "CFSS-CB03_GR",
+      "CFQ-CB03_GR",
+      "BEREX 소프트 쿠션 프레임 (퀸)",
+      "CFK-CB03_GR",
+      "CFSS-CB03_PK",
+      "CFQ-CB03_PK",
+      "CFK-CB03_PK"
+    ]
+  },
+  "mf-p-60864b63": {
+    "prdno": 1212,
+    "models": [
+      "AP-1225F",
+      "벽걸이 공기청정기2"
+    ]
+  },
+  "mf-p-6156d0a7": {
+    "prdno": 7,
+    "models": [
+      "AP-1019D",
+      "코웨이 아이콘 공기청정기"
+    ]
+  },
+  "mf-p-66c300be": {
+    "prdno": 1370,
+    "models": [
+      "CHPI-5830L",
+      "아이스 스탠드 5.2"
+    ]
+  },
+  "mf-p-67d42477": {
+    "prdno": 1111,
+    "models": [
+      "CMLK-SP01S",
+      "BEREX 시그니처 매트리스 (라지킹)",
+      "CMK-SP01S",
+      "BEREX 시그니처 매트리스 (킹)",
+      "CMQ-SP01S",
+      "BEREX 시그니처 매트리스 (퀸)",
+      "CMSS-SP01S",
+      "BEREX 시그니처 매트리스 (슈퍼싱글)",
+      "CMGK-SP01S",
+      "BEREX 시그니처 매트리스",
+      "CMSS-SP01SC",
+      "BEREX 시그니처 매트리스 컴포트 (슈퍼싱글)",
+      "CMQ-SP01SC",
+      "BEREX 시그니처 매트리스 컴포트 (퀸)",
+      "CMK-SP01SC",
+      "BEREX 시그니처 매트리스 컴포트 (킹)",
+      "CMLK-SP01SC",
+      "BEREX 시그니처 매트리스 컴포트 (라지킹)",
+      "CMGK-SP01SC",
+      "BEREX 시그니처 매트리스 컴포트"
+    ]
+  },
+  "mf-p-6af21452": {
+    "prdno": 1511,
+    "models": [
+      "CUP-30KS",
+      "코웨이 S 인덕션"
+    ]
+  },
+  "mf-p-6c3f17ca": {
+    "prdno": 129,
+    "models": [
+      "AP-3018B",
+      "코웨이 콰트로파워 공기청정기"
+    ]
+  },
+  "mf-p-6d1cdfce": {
+    "prdno": 1000,
+    "models": [
+      "CFQ-FP01_BG",
+      "BEREX 마이 프레임 기본형 플랫 (퀸)",
+      "CFQ-FP02_BG",
+      "BEREX 마이 프레임 기본형 볼륨 (퀸)",
+      "CFSS-FP01_BG",
+      "BEREX 마이 프레임 기본형 플랫 (슈퍼싱글)",
+      "CFSS-FP02_BG",
+      "BEREX 마이 프레임 기본형 볼륨 (슈퍼싱글)",
+      "CFK-FP01_BG",
+      "BEREX 마이 프레임 기본형 플랫 (킹)",
+      "CFK-FP02_BG",
+      "BEREX 마이 프레임 기본형 볼륨 (킹)",
+      "CFSS-FP01_GR",
+      "CFSS-FP02_GR",
+      "CFQ-FP01_GR",
+      "CFQ-FP02_GR",
+      "CFK-FP01_GR",
+      "CFK-FP02_GR",
+      "CFK-FP01_BR",
+      "CFK-FP02_BR",
+      "CFSS-FP01_GN",
+      "CFK-FP01_GN",
+      "CFK-FP02_GN",
+      "CFSS-FP01_IV",
+      "CFQ-FP02_IV",
+      "CFK-FP01_IV",
+      "CFSS-FP02_IV",
+      "CFQ-FP01_IV",
+      "CFK-FP02_IV"
+    ]
+  },
+  "mf-p-6e4f99c9": {
+    "prdno": 1253,
+    "models": [
+      "CHP-7212N",
+      "아이콘 프로 정수기"
+    ]
+  },
+  "mf-p-6e6e5830": {
+    "prdno": 1437,
+    "models": [
+      "AP-1526A",
+      "스퀘어핏 공기청정기 (50㎡)"
+    ]
+  },
+  "mf-p-73611cd4": {
+    "prdno": 1071,
+    "models": [
+      "NIP-31KE",
+      "프라임 인덕션 (3구)"
+    ]
+  },
+  "mf-p-73b6b319": {
+    "prdno": 1435,
+    "models": [
+      "CFSS-F05_BG",
+      "BEREX 모던 플러스 파운데이션 (슈퍼싱글)",
+      "CFQ-F05_BG",
+      "BEREX 모던 플러스 파운데이션 (퀸)",
+      "CFK-F05_BG",
+      "BEREX 모던 플러스 파운데이션 (킹)",
+      "CFLK-F05_BG",
+      "BEREX 모던 플러스 파운데이션 (라지킹)",
+      "CFSS-F05_BR",
+      "CFQ-F05_BR",
+      "CFK-F05_BR",
+      "CFLK-F05_BR"
+    ]
+  },
+  "mf-p-76b11c50": {
+    "prdno": 1055,
+    "models": [
+      "CP-6340L",
+      "엘리트 정수기(냉정)",
+      "CHP-6340L",
+      "엘리트 정수기(냉온정)"
+    ]
+  },
+  "mf-p-7775166c": {
+    "prdno": 1438,
+    "models": [
+      "AP-2026B",
+      "스퀘어핏 공기청정기 (66㎡)"
+    ]
+  },
+  "mf-p-7ba3211d": {
+    "prdno": 6,
+    "models": [
+      "AP-1019C",
+      "에어 카트리지 공기청정기 (33㎡)",
+      "에어카트리지 공기청정기 (33㎡)"
+    ]
+  },
+  "mf-p-7c855dda": {
+    "prdno": 1351,
+    "models": [
+      "BAS49-A",
+      "슬리믹 비데"
+    ]
+  },
+  "mf-p-81a84435": {
+    "prdno": 1284,
+    "models": [
+      "AP-1125G",
+      "스퀘어핏 공기청정기 (38㎡)"
+    ]
+  },
+  "mf-p-854e669f": {
+    "prdno": 1384,
+    "models": [
+      "CP-7220N_BG",
+      "아이콘 정수기 3",
+      "CHP-7220N_BG",
+      "CP-7220N_WT",
+      "CHP-7220N_WT",
+      "CP-7220N_GR",
+      "CHP-7220N_GR",
+      "CP-7220N_BU",
+      "CHP-7220N_BU",
+      "CP-7220N_PK",
+      "CHP-7220N_PK",
+      "CP-7220N_SL",
+      "CHP-7220N_SL"
+    ]
+  },
+  "mf-p-877dd482": {
+    "prdno": 211,
+    "models": [
+      "CHP-8200N",
+      "노블 세로(냉온정)",
+      "CP-8200N",
+      "노블 세로 정수기"
+    ]
+  },
+  "mf-p-87fb7259": {
+    "prdno": 87,
+    "models": [
+      "CPSI-8510L",
+      "AIS(아이스) 3.0 스파클링"
+    ]
+  },
+  "mf-p-88b90f9c": {
+    "prdno": 1189,
+    "models": [
+      "CMQ-AS04_NV",
+      "BEREX 스마트 매트리스 S6+",
+      "CMK-AS04_NV",
+      "CMLK-AS04_NV",
+      "CMSS-AS04_NV",
+      "CMLK-AS04_BG",
+      "CMK-AS04_BG",
+      "CMQ-AS04_BG",
+      "CMSS-AS04_BG"
+    ]
+  },
+  "mf-p-895e9a2b": {
+    "prdno": 1048,
+    "models": [
+      "BAS39-A",
+      "저수압용 비데"
+    ]
+  },
+  "mf-p-8b96bcdb": {
+    "prdno": 1359,
+    "models": [
+      "MB-R05M_BK",
+      "BEREX 리클라이닝 코어셋",
+      "MB-R05M_BR",
+      "MB-R05M_BG",
+      "MB-R05M_WT"
+    ]
+  },
+  "mf-p-8c42c564": {
+    "prdno": 1358,
+    "models": [
+      "MB-M05M_WT",
+      "BEREX 리클라이닝 마사지셋",
+      "MB-M05M_BR",
+      "MB-M05M_BK",
+      "MB-M05M_BG"
+    ]
+  },
+  "mf-p-9d60fb76": {
+    "prdno": 1016,
+    "models": [
+      "BB16-A_WT",
+      "스킨플러스 연수기(일반형)",
+      "BB16-A_GR"
+    ]
+  },
+  "mf-p-9dfdc436": {
+    "prdno": 1251,
+    "models": [
+      "AP-3525I",
+      "파워업 공기청정기 2"
+    ]
+  },
+  "mf-p-9f10ffcb": {
+    "prdno": 1051,
+    "models": [
+      "AP-1523D",
+      "멀티액션 공기청정기2"
+    ]
+  },
+  "mf-p-9f36b797": {
+    "prdno": 234,
+    "models": [
+      "MC-SC01",
+      "BEREX 안마의자 시그니처"
+    ]
+  },
+  "mf-p-a22d1d3f": {
+    "prdno": 3,
+    "models": [
+      "CHPI-7511L",
+      "AIS(아이스) 3.0",
+      "CPI-7511L"
+    ]
+  },
+  "mf-p-a4ebf1f6": {
+    "prdno": 1169,
+    "models": [
+      "MC-B03",
+      "BEREX 안마의자 마인"
+    ]
+  },
+  "mf-p-a912abdb": {
+    "prdno": 1374,
+    "models": [
+      "AP-1924A",
+      "플로우360 공기청정기 (63㎡)"
+    ]
+  },
+  "mf-p-aa67ebc1": {
+    "prdno": 254,
+    "models": [
+      "FAD-02S",
+      "사계절 의류청정기 더블케어(FAD-02S)"
+    ]
+  },
+  "mf-p-aba6e597": {
+    "prdno": 1001,
+    "models": [
+      "CFSS-FP01S_BG",
+      "BEREX 마이 프레임 사이드형 플랫 (슈퍼싱글)",
+      "CFQ-FP01S_BG",
+      "BEREX 마이 프레임 사이드형 플랫 (퀸)",
+      "CFK-FP01S_BG",
+      "BEREX 마이 프레임 사이드형 플랫 (킹)",
+      "CFSS-FP02S_BG",
+      "BEREX 마이 프레임 사이드형 볼륨 (슈퍼싱글)",
+      "CFQ-FP02S_BG",
+      "BEREX 마이 프레임 사이드형 볼륨 (퀸)",
+      "CFK-FP02S_BG",
+      "BEREX 마이 프레임 사이드형 볼륨 (킹)",
+      "CFSS-FP01S_GR",
+      "CFSS-FP02S_GR",
+      "CFQ-FP01S_GR",
+      "CFQ-FP02S_GR",
+      "CFK-FP01S_GR",
+      "CFK-FP02S_GR",
+      "CFSS-FP01S_BR",
+      "CFQ-FP01S_BR",
+      "CFK-FP01S_BR",
+      "CFK-FP02S_BR",
+      "CFSS-FP01S_IV",
+      "CFQ-FP01S_IV",
+      "CFK-FP01S_IV",
+      "CFSS-FP02S_IV",
+      "CFQ-FP02S_IV",
+      "CFK-FP02S_IV",
+      "CFSS-FP01S_GN",
+      "CFK-FP01S_GN",
+      "CFK-FP02S_GN"
+    ]
+  },
+  "mf-p-adf559cc": {
+    "prdno": 9,
+    "models": [
+      "BB15-A",
+      "코웨이 연수기"
+    ]
+  },
+  "mf-p-ae834dc7": {
+    "prdno": 1138,
+    "models": [
+      "AP-3522F",
+      "파워업 공기청정기"
+    ]
+  },
+  "mf-p-af0174c2": {
+    "prdno": 1524,
+    "models": [
+      "BA52-A",
+      "프라임 비데"
+    ]
+  },
+  "mf-p-b1f7b702": {
+    "prdno": 1187,
+    "models": [
+      "CHP-7211N_RA",
+      "아이콘 정수기 2 (리퍼브 A등급)"
+    ]
+  },
+  "mf-p-b2693d56": {
+    "prdno": 1493,
+    "models": [
+      "WMG-2005_WT",
+      "제로 음식물 처리기 분쇄형 2L",
+      "WMG-2005_PK",
+      "WMG-2005_GR"
+    ]
+  },
+  "mf-p-b31a6e59": {
+    "prdno": 1255,
+    "models": [
+      "AD-2325C",
+      "인버터 제습기 23L"
+    ]
+  },
+  "mf-p-b3400d56": {
+    "prdno": 246,
+    "models": [
+      "CIR-F41GS",
+      "노블 인덕션 100% All-Free (코드형,2컬러)",
+      "CIR-F41PS",
+      "노블 인덕션 프리덤 (플러그형)",
+      "CIR-F41BS"
+    ]
+  },
+  "mf-p-b390ddcc": {
+    "prdno": 1047,
+    "models": [
+      "AP-1023F",
+      "싱글파워 공기청정기"
+    ]
+  },
+  "mf-p-b392ca15": {
+    "prdno": 1544,
+    "models": [
+      "CHPCI-8400N_WT",
+      "카페 얼음정수기",
+      "CHPCI-8400N_BK"
+    ]
+  },
+  "mf-p-b67b0203": {
+    "prdno": 247,
+    "models": [
+      "AP-1821F",
+      "에어 카트리지 공기청정기 (60㎡)"
+    ]
+  },
+  "mf-p-b95956f5": {
+    "prdno": 1010,
+    "models": [
+      "CHPI-5810L",
+      "아이스 스탠드 3.8"
+    ]
+  },
+  "mf-p-bbd8723d": {
+    "prdno": 1375,
+    "models": [
+      "AP-2524B",
+      "플로우360 공기청정기 (76㎡)"
+    ]
+  },
+  "mf-p-c36d97d4": {
+    "prdno": 244,
+    "models": [
+      "CIR-F60GS",
+      "노블 인덕션 All-Free 900mm 와이드"
+    ]
+  },
+  "mf-p-c3d42e55": {
+    "prdno": 1248,
+    "models": [
+      "P-2200N",
+      "스위치 정수기",
+      "P-2210N"
+    ]
+  },
+  "mf-p-c3dcc4a7": {
+    "prdno": 1492,
+    "models": [
+      "WMG-3004_WT",
+      "제로 음식물 처리기 분쇄형 3L",
+      "WMG-3004_PK",
+      "WMG-3004_GR"
+    ]
+  },
+  "mf-p-c5ec4785": {
+    "prdno": 1068,
+    "models": [
+      "AP-1623M",
+      "노블 공기청정기2 (53㎡)"
+    ]
+  },
+  "mf-p-c6c13fee": {
+    "prdno": 100,
+    "models": [
+      "CHPI-620L",
+      "아이스 스탠드 1.0"
+    ]
+  },
+  "mf-p-c71f42d1": {
+    "prdno": 34,
+    "models": [
+      "APMS-1020A",
+      "코웨이 듀얼클린 가습공기청정기"
+    ]
+  },
+  "mf-p-c75abdc3": {
+    "prdno": 1058,
+    "models": [
+      "CER-04",
+      "프라임S 하이라이트 (3구)"
+    ]
+  },
+  "mf-p-ca5837e3": {
+    "prdno": 149,
+    "models": [
+      "AP-3519A",
+      "코웨이 공기청정기"
+    ]
+  },
+  "mf-p-cc53b807": {
+    "prdno": 1353,
+    "models": [
+      "CFSS-TM13_IV",
+      "BEREX 코지 프레임 (슈퍼싱글)",
+      "CFQ-TM13_IV",
+      "BEREX 코지 프레임 (퀸)",
+      "CFK-TM13_IV",
+      "BEREX 코지 프레임 (킹)",
+      "CFLK-TM13_IV",
+      "BEREX 코지 프레임 (라지킹)",
+      "CFSS-TM13_BG",
+      "CFQ-TM13_BG",
+      "CFK-TM13_BG",
+      "CFLK-TM13_BG",
+      "CFSS-TM13_GR",
+      "CFQ-TM13_GR",
+      "CFK-TM13_GR",
+      "CFLK-TM13_GR",
+      "CFSS-TM13_GN",
+      "CFQ-TM13_GN",
+      "CFK-TM13_GN"
+    ]
+  },
+  "mf-p-cc8ab7e7": {
+    "prdno": 1427,
+    "models": [
+      "CHPI-5820L",
+      "아이스 스탠드 3.0"
+    ]
+  },
+  "mf-p-cf6f2962": {
+    "prdno": 109,
+    "models": [
+      "P-6320L",
+      "프라임 베이직"
+    ]
+  },
+  "mf-p-cfe5d4c3": {
+    "prdno": 1357,
+    "models": [
+      "MB-R03M_BG",
+      "BEREX 코어셋",
+      "MB-R03M_BR",
+      "MB-R03M_BK",
+      "MB-R03M_WT"
+    ]
+  },
+  "mf-p-cff6d970": {
+    "prdno": 101,
+    "models": [
+      "CHP-5700R",
+      "워터 스탠드 10 RO직수"
+    ]
+  },
+  "mf-p-d091d367": {
+    "prdno": 1195,
+    "models": [
+      "CFS-SB01_BG",
+      "BEREX 수납형 프레임",
+      "CFSS-SB01_BG",
+      "CFSS-SB01_PK",
+      "BEREX 수납형 프레임",
+      "CFSS-SB01_BU",
+      "CFQ-SB01_BG"
+    ]
+  },
+  "mf-p-d1693ca2": {
+    "prdno": 1017,
+    "models": [
+      "BB17-A_WT",
+      "스킨플러스 연수기(수전일체형)",
+      "BB17-A_GR"
+    ]
+  },
+  "mf-p-d2533144": {
+    "prdno": 1072,
+    "models": [
+      "NHP-31KE",
+      "프라임 하이브리드 (인덕션 2구+ 하이라이트 1구)"
+    ]
+  },
+  "mf-p-d2da38b9": {
+    "prdno": 1002,
+    "models": [
+      "AP-1522C",
+      "공기청정기S (45㎡)"
+    ]
+  },
+  "mf-p-d718818f": {
+    "prdno": 1272,
+    "models": [
+      "CPI-7410N",
+      "아이콘 얼음정수기 스탠다드",
+      "CHPI-7410N"
+    ]
+  },
+  "mf-p-d77dfa64": {
+    "prdno": 192,
+    "models": [
+      "CFSS-LM01G",
+      "BEREX 패밀리 프레임 (단독형) (슈퍼싱글)",
+      "CFQ-LM01G",
+      "BEREX 패밀리 프레임 (단독형) (퀸)"
+    ]
+  },
+  "mf-p-e2f10fa3": {
+    "prdno": 32,
+    "models": [
+      "FAD-01S",
+      "사계절 의류청정기 더블케어(FAD-01S)"
+    ]
+  },
+  "mf-p-e31a77a8": {
+    "prdno": 235,
+    "models": [
+      "CHP-8310L",
+      "노블 정수기 RO"
+    ]
+  },
+  "mf-p-e5ef47f5": {
+    "prdno": 1186,
+    "models": [
+      "AP-3024H",
+      "노블 공기청정기2 (100㎡)"
+    ]
+  },
+  "mf-p-e6751be2": {
+    "prdno": 1309,
+    "models": [
+      "CFSS-CB02_BG/HC",
+      "BEREX 모던 라운드 프레임 (슈퍼싱글)",
+      "CFSS-CB02_BR/HB",
+      "CFSS-CB02_BU/HC",
+      "CFQ-CB02_BR/HB",
+      "BEREX 모던 라운드 프레임 (퀸)",
+      "CFQ-CB02_BG/HC",
+      "CFQ-CB02_BU/HC",
+      "CFK-CB02_BR/HB",
+      "BEREX 모던 라운드 프레임 (킹)",
+      "CFK-CB02_BG/HC",
+      "CFK-CB02_BU/HC",
+      "CFLK-CB02_BG/HC",
+      "BEREX 모던 라운드 프레임 (라지킹)",
+      "CFLK-CB02_BU/HC",
+      "CFGK-CB02_BG/HC",
+      "BEREX 모던 라운드 프레임 (그레이트킹)",
+      "CFGK-CB02_BU/HC"
+    ]
+  },
+  "mf-p-e7e952ee": {
+    "prdno": 240,
+    "models": [
+      "P-350N",
+      "나노직수 정수기 미니"
+    ]
+  },
+  "mf-p-e80303de": {
+    "prdno": 1518,
+    "models": [
+      "AD-2526N",
+      "인버터 제습기 25L"
+    ]
+  },
+  "mf-p-e82d78c0": {
+    "prdno": 1112,
+    "models": [
+      "CMSS-SE01",
+      "BEREX 더블 사이드 매트리스 (슈퍼싱글)",
+      "CMQ-SE01",
+      "BEREX 더블 사이드 매트리스 (퀸)",
+      "CMK-SE01",
+      "BEREX 더블 사이드 매트리스 (킹)"
+    ]
+  },
+  "mf-p-f454589e": {
+    "prdno": 1299,
+    "models": [
+      "CHP-5730L",
+      "워터 스탠드 12 플러스",
+      "CHP-5730R",
+      "CHP-5730N"
+    ]
+  },
+  "mf-p-f50d5f5c": {
+    "prdno": 110,
+    "models": [
+      "CHP-264L",
+      "프라임 1.0"
+    ]
+  },
+  "mf-p-f5a50e58": {
+    "prdno": 212,
+    "models": [
+      "CHP-3140N",
+      "노블 빌트인 정수기"
+    ]
+  },
+  "mf-p-f5dcc6e0": {
+    "prdno": 1045,
+    "models": [
+      "CHP-5720L",
+      "워터 스탠드 21"
+    ]
+  },
+  "mf-p-f639d1c0": {
+    "prdno": 1137,
+    "models": [
+      "CHP-5711L",
+      "워터 스탠드 12",
+      "CHP-5711R"
+    ]
+  },
+  "mf-p-f79b71f9": {
+    "prdno": 256,
+    "models": [
+      "CMQ-OB02",
+      "BEREX 원바디 제로 매트리스 (퀸)"
+    ]
+  },
+  "mf-p-fabb039e": {
+    "prdno": 1288,
+    "models": [
+      "CHPI-7420N",
+      "아이콘 얼음정수기 맥스"
+    ]
+  },
+  "mf-p-fdb84e50": {
+    "prdno": 1056,
+    "models": [
+      "AP-2023K",
+      "노블 공기청정기2 (67㎡)"
+    ]
+  },
+  "mf-p-ff9177f6": {
+    "prdno": 1252,
+    "models": [
+      "CHP-1111N",
+      "엘리트 빌트인 정수기",
+      "CHP-1112N"
+    ]
+  }
+}
