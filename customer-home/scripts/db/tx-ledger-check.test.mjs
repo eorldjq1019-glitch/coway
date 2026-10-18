@@ -144,6 +144,57 @@ describe("tx-ledger-check & extract-tx-sites", () => {
     expect(sitesAfter).toContain("server/callbacks.ts#doWorkflow.helperB@0#1");
   });
 
+  it("서로 다른 함수 A·B 안의 같은 이름 지역 콜백 handler 는 #A.handler#1·#B.handler#1 로 분리되고 A 변경 시에도 B 유지", () => {
+    const ws = createTempWorkspace();
+    const servicePath = path.join(ws, "server/handlers.ts");
+
+    const initialCode = `
+      import { firestore } from "./firebase";
+      export async function A() {
+        const handler = () => {
+          firestore.runTransaction(async (tx) => { tx.set(refA, {}); });
+        };
+      }
+      export async function B() {
+        const handler = () => {
+          firestore.runTransaction(async (tx) => { tx.set(refB, {}); });
+        };
+      }
+    `;
+    fs.writeFileSync(servicePath, initialCode, "utf8");
+
+    const sitesBefore = extractTxSites(ws);
+    expect(sitesBefore).toEqual([
+      "server/handlers.ts#A.handler#1",
+      "server/handlers.ts#B.handler#1",
+    ]);
+
+    // A 의 handler 앞에 트랜잭션 하나를 추가해도 B 의 site 그대로
+    const updatedCode = `
+      import { firestore } from "./firebase";
+      export async function A() {
+        firestore.runTransaction(async (tx) => { tx.set(refPre, {}); });
+        const handler = () => {
+          firestore.runTransaction(async (tx) => { tx.set(refA, {}); });
+        };
+      }
+      export async function B() {
+        const handler = () => {
+          firestore.runTransaction(async (tx) => { tx.set(refB, {}); });
+        };
+      }
+    `;
+    fs.writeFileSync(servicePath, updatedCode, "utf8");
+
+    const sitesAfter = extractTxSites(ws);
+    expect(sitesAfter).toEqual([
+      "server/handlers.ts#A.handler#1",
+      "server/handlers.ts#A#1",
+      "server/handlers.ts#B.handler#1",
+    ]);
+    expect(sitesAfter).toContain("server/handlers.ts#B.handler#1");
+  });
+
   it("strict 에서 raceTest 시험 이름 검증: 부재·it.skip·주석 거부 및 정상 통과", () => {
     const ws = createTempWorkspace();
     fs.writeFileSync(

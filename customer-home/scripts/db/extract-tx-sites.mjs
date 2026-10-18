@@ -39,27 +39,27 @@ function getCallExprName(callExpr) {
 function getEnclosingPath(runTxNode, sf) {
   const segments = [];
   let cur = runTxNode.parent;
+  const namedVarsOrProps = new Set();
+  let hasProp = false;
+
   while (cur && cur !== sf) {
     if (ts.isFunctionDeclaration(cur)) {
       segments.unshift(cur.name ? cur.name.text : "<anon>");
-      break;
-    }
-    if (ts.isMethodDeclaration(cur) || ts.isGetAccessor(cur) || ts.isSetAccessor(cur)) {
+    } else if (ts.isMethodDeclaration(cur) || ts.isGetAccessor(cur) || ts.isSetAccessor(cur)) {
       segments.unshift(cur.name ? cur.name.getText(sf) : "<anon>");
-      break;
-    }
-    if (ts.isConstructorDeclaration(cur)) {
+    } else if (ts.isConstructorDeclaration(cur)) {
       segments.unshift("constructor");
-      break;
-    }
-    if (ts.isArrowFunction(cur) || ts.isFunctionExpression(cur)) {
+    } else if (ts.isArrowFunction(cur) || ts.isFunctionExpression(cur)) {
       const p = cur.parent;
       if (ts.isVariableDeclaration(p) && p.initializer === cur && p.name) {
-        segments.unshift(p.name.getText(sf));
-        break;
+        const name = p.name.getText(sf);
+        segments.unshift(name);
+        namedVarsOrProps.add(p);
       } else if (ts.isPropertyAssignment(p) && p.initializer === cur && p.name) {
-        segments.unshift(p.name.getText(sf));
-        break;
+        const name = p.name.getText(sf);
+        segments.unshift(name);
+        namedVarsOrProps.add(p);
+        hasProp = true;
       } else if (ts.isCallExpression(p)) {
         const argIdx = p.arguments.indexOf(cur);
         segments.unshift(`${getCallExprName(p)}@${argIdx}`);
@@ -67,17 +67,20 @@ function getEnclosingPath(runTxNode, sf) {
         segments.unshift("<anon>");
       }
     } else if (ts.isPropertyAssignment(cur) && cur.name) {
-      segments.unshift(cur.name.getText(sf));
-      break;
-    } else if (ts.isVariableDeclaration(cur) && cur.name) {
-      let isTop = false, p = cur.parent;
-      while (p && !ts.isFunctionLike(p)) {
-        if (ts.isSourceFile(p)) { isTop = true; break; }
-        p = p.parent;
-      }
-      if (isTop) {
+      if (!namedVarsOrProps.has(cur) && !hasProp) {
         segments.unshift(cur.name.getText(sf));
-        break;
+        hasProp = true;
+      }
+    } else if (ts.isVariableDeclaration(cur) && cur.name) {
+      if (!namedVarsOrProps.has(cur) && !hasProp) {
+        let isTop = false, p = cur.parent;
+        while (p && !ts.isFunctionLike(p)) {
+          if (ts.isSourceFile(p)) { isTop = true; break; }
+          p = p.parent;
+        }
+        if (isTop) {
+          segments.unshift(cur.name.getText(sf));
+        }
       }
     }
     cur = cur.parent;
