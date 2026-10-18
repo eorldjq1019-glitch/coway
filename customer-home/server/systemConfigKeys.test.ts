@@ -55,17 +55,44 @@ describe("systemConfigKeys & Developer Key Security Guards", () => {
     user: { id: "dev-2", role: "developer", name: "개발자2", email: "d2@c.kr" },
   };
 
-  it("isDeveloperOnlyKey detects normalized developer keys and case variants", () => {
-    expect(isDeveloperOnlyKey("sla")).toBe(true);
+  const FIXED_EXPECTED_DEVELOPER_KEYS = [
+    "llm.gemini",
+    "llm.openai",
+    "llm.anthropic",
+    "solapi_sms",
+    "aligo_sms",
+    "sla",
+    "autoAssign",
+    "site_verification",
+    "siteVerification",
+    "sms_provider",
+    "capacityLimits",
+    "capacityAlertPhone",
+    "capacity_vercel_spend",
+  ] as const;
+
+  it("고정 기대 목록의 모든 키가 DEVELOPER_ONLY_CONFIG_KEYS에 포함됨 (삭제 감지)", () => {
+    const currentKeys = new Set<string>(DEVELOPER_ONLY_CONFIG_KEYS as readonly string[]);
+    for (const key of FIXED_EXPECTED_DEVELOPER_KEYS) {
+      expect(currentKeys.has(key)).toBe(true);
+    }
+  });
+
+  it("isDeveloperOnlyKey detects normalized developer keys, case variants, and llm. prefix", () => {
+    for (const key of FIXED_EXPECTED_DEVELOPER_KEYS) {
+      expect(isDeveloperOnlyKey(key)).toBe(true);
+      expect(isClosedFromPresidentList(key)).toBe(true);
+    }
     expect(isDeveloperOnlyKey("SLA")).toBe(true);
     expect(isDeveloperOnlyKey("  Sla ")).toBe(true);
-    expect(isDeveloperOnlyKey("site_verification")).toBe(true);
+    expect(isDeveloperOnlyKey("LLM.CUSTOM_MODEL")).toBe(true);
+    expect(isDeveloperOnlyKey("llm.any_other_key")).toBe(true);
     expect(isDeveloperOnlyKey("general_setting")).toBe(false);
   });
 
   it("president attempting to save developer keys throws FORBIDDEN and 0 writes", async () => {
     const caller = systemConfigsRouter.createCaller(presidentCtx);
-    for (const key of ["site_verification", "sla", "autoAssign", "SLA", " sla", "Sla"]) {
+    for (const key of [...FIXED_EXPECTED_DEVELOPER_KEYS, "llm.custom_agent", "SLA", " Sla"]) {
       await expect(
         caller.save({ key, valueJson: { test: true } })
       ).rejects.toMatchObject({ code: "FORBIDDEN" });
@@ -102,41 +129,26 @@ describe("systemConfigKeys & Developer Key Security Guards", () => {
   });
 
   it("list filters closed developer keys for president but returns all for super_admin", async () => {
-    mockConfigStore.set("site_verification", { key: "site_verification", valueJson: { v: 1 } });
-    mockConfigStore.set("sla", { key: "sla", valueJson: { v: 1 } });
+    mockConfigStore.clear();
+    for (const key of FIXED_EXPECTED_DEVELOPER_KEYS) {
+      mockConfigStore.set(key, { key, valueJson: { v: 1 } });
+    }
     mockConfigStore.set("general_copy", { key: "general_copy", valueJson: { v: 1 } });
 
     const presCaller = systemConfigsRouter.createCaller(presidentCtx);
     const presList = await presCaller.list();
     const presKeys = presList.map((c: any) => c.key);
     expect(presKeys).toContain("general_copy");
-    expect(presKeys).not.toContain("site_verification");
-    expect(presKeys).not.toContain("sla");
+    for (const key of FIXED_EXPECTED_DEVELOPER_KEYS) {
+      expect(presKeys).not.toContain(key);
+    }
 
     const adminCaller = systemConfigsRouter.createCaller(superAdminCtx);
     const adminList = await adminCaller.list();
     const adminKeys = adminList.map((c: any) => c.key);
-    expect(adminKeys).toContain("site_verification");
-    expect(adminKeys).toContain("sla");
     expect(adminKeys).toContain("general_copy");
-  });
-
-  it("저장 차단 목록의 모든 키가 president 목록 조회에서 안 보임 (목록 전체 순회 단언)", async () => {
-    mockConfigStore.clear();
-    for (const key of DEVELOPER_ONLY_CONFIG_KEYS) {
-      mockConfigStore.set(key, { key, valueJson: { v: 1 } });
+    for (const key of FIXED_EXPECTED_DEVELOPER_KEYS) {
+      expect(adminKeys).toContain(key);
     }
-    mockConfigStore.set("general_allowed_setting", { key: "general_allowed_setting", valueJson: { text: "ok" } });
-
-    const presCaller = systemConfigsRouter.createCaller(presidentCtx);
-    const presList = await presCaller.list();
-    const presKeys = presList.map((c: any) => c.key);
-
-    for (const key of DEVELOPER_ONLY_CONFIG_KEYS) {
-      expect(presKeys).not.toContain(key);
-      expect(isClosedFromPresidentList(key)).toBe(true);
-      expect(isDeveloperOnlyKey(key)).toBe(true);
-    }
-    expect(presKeys).toContain("general_allowed_setting");
   });
 });

@@ -50,7 +50,7 @@ export async function handleVercelSpendWebhook(req: Request, res: Response): Pro
   }
 
   const { budgetAmount = 0, currentSpend = 0, teamId, thresholdPercent } = payload;
-  if (ENV.vercelTeamId && teamId && ENV.vercelTeamId !== teamId) {
+  if (ENV.vercelTeamId && (!teamId || ENV.vercelTeamId !== teamId)) {
     res.status(403).json({ error: "FORBIDDEN", message: "Team ID mismatch" });
     return;
   }
@@ -68,46 +68,53 @@ export async function handleVercelSpendWebhook(req: Request, res: Response): Pro
 
   const now = Date.now();
   const spendRef = firestore.collection("systemConfigs").doc("capacity_vercel_spend");
-  const snap = await spendRef.get().catch(() => null);
-  const prev = snap?.exists ? snap.data() : null;
 
-  let billingCycleId = "cycle_1";
-  let cycleStartedAt = now;
-  let cycleNumber = 1;
-  let isNewCycle = false;
+  const txResult = await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(spendRef);
+    const prev = snap.exists ? snap.data() : null;
 
-  if (prev) {
-    const prevSpend = Number(prev.currentSpend ?? 0);
-    const prevStarted = Number(prev.cycleStartedAt ?? now);
-    const prevCycleNum = Number(prev.cycleNumber ?? 1);
-    const daysPassed = (now - prevStarted) / (1000 * 60 * 60 * 24);
+    let billingCycleId = "cycle_1";
+    let cycleStartedAt = now;
+    let cycleNumber = 1;
 
-    if (currentSpend < prevSpend / 2 && daysPassed >= 25) {
-      isNewCycle = true;
-      cycleNumber = prevCycleNum + 1;
-      billingCycleId = `cycle_${cycleNumber}`;
-      cycleStartedAt = now;
-    } else {
-      billingCycleId = prev.billingCycleId || `cycle_${prevCycleNum}`;
-      cycleStartedAt = prevStarted;
-      cycleNumber = prevCycleNum;
-      if (currentSpend < prevSpend) {
-        res.status(200).json({ ok: true, ignored: true });
-        return;
+    if (prev) {
+      const prevSpend = Number(prev.currentSpend ?? 0);
+      const prevStarted = Number(prev.cycleStartedAt ?? now);
+      const prevCycleNum = Number(prev.cycleNumber ?? 1);
+      const daysPassed = (now - prevStarted) / (1000 * 60 * 60 * 24);
+
+      if (Number(currentSpend) < prevSpend / 2 && daysPassed >= 25) {
+        cycleNumber = prevCycleNum + 1;
+        billingCycleId = `cycle_${cycleNumber}`;
+        cycleStartedAt = now;
+      } else {
+        billingCycleId = prev.billingCycleId || `cycle_${prevCycleNum}`;
+        cycleStartedAt = prevStarted;
+        cycleNumber = prevCycleNum;
+        if (Number(currentSpend) < prevSpend) {
+          return { ignored: true, billingCycleId, currentSpend: prevSpend };
+        }
       }
     }
-  }
 
-  await spendRef.set({
-    budgetAmount: Number(budgetAmount),
-    currentSpend: Number(currentSpend),
-    teamId: teamId || null,
-    thresholdPercent: thresholdPercent ?? null,
-    billingCycleId,
-    cycleStartedAt,
-    cycleNumber,
-    updatedAt: new Date().toISOString(),
-  }, { merge: true });
+    tx.set(spendRef, {
+      budgetAmount: Number(budgetAmount),
+      currentSpend: Number(currentSpend),
+      teamId: teamId || null,
+      thresholdPercent: thresholdPercent ?? null,
+      billingCycleId,
+      cycleStartedAt,
+      cycleNumber,
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+
+    return { ignored: false, billingCycleId, currentSpend: Number(currentSpend) };
+  });
+
+  if (txResult.ignored) {
+    res.status(200).json({ ok: true, ignored: true });
+    return;
+  }
 
   const limits = await getCapacityLimits();
   const percent = Number(budgetAmount) > 0 ? Math.round((Number(currentSpend) / Number(budgetAmount)) * 100) : 0;
@@ -121,7 +128,7 @@ export async function handleVercelSpendWebhook(req: Request, res: Response): Pro
     source: "vercel_webhook",
     measuredAt: new Date().toISOString(),
     status,
-    metadata: { billingCycleId },
+    metadata: { billingCycleId: txResult.billingCycleId },
   };
 
   if (status === "warn" || status === "critical") {

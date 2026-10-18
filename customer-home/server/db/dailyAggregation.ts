@@ -23,6 +23,7 @@ export interface DailyAggregatedStats {
   publishedProducts: number;
   uniqueVisitors?: number;
   uniqueVisitorsCapped?: boolean;
+  visitorsStatus?: "ok" | "error";
   computedAt: string;
 }
 
@@ -43,7 +44,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
       .limit(500)
       .get(),
     firestore.collection("products").limit(200).get(),
-    countDailyVisitors(dateStr).catch(() => ({ visitors: 0, capped: false, source: "firestore" as const })),
+    countDailyVisitors(dateStr).catch(() => ({ visitors: 0, capped: false, source: "rest" as const, status: "error" as const })),
   ]);
 
   let totalLeads = leadsSnap.size;
@@ -73,6 +74,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     if (data.visible === true || data.visible === 1) publishedProducts++;
   }
 
+  const isVisitorError = visitorRes.status === "error";
   const result: DailyAggregatedStats = {
     date: dateStr,
     totalLeads,
@@ -83,8 +85,13 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     leadsByBranch,
     totalProducts,
     publishedProducts,
-    uniqueVisitors: visitorRes.visitors,
-    uniqueVisitorsCapped: visitorRes.capped,
+    ...(isVisitorError
+      ? { visitorsStatus: "error" as const }
+      : {
+          uniqueVisitors: visitorRes.visitors,
+          uniqueVisitorsCapped: visitorRes.capped,
+          visitorsStatus: "ok" as const,
+        }),
     computedAt: new Date().toISOString(),
   };
 

@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { monthKeyKst, toKstDate } from "../../shared/kst.js";
+import { monthKeyKst, toKstDate, ymdKst } from "../../shared/kst.js";
 import { memo } from "./readMemo.js";
 import { acquireCronLease, releaseCronLease } from "./cronLease.js";
 import { claimScaleAlert } from "./scaleAlertClaim.js";
@@ -32,21 +32,18 @@ export function getKstNextResetDays(refDate: Date = new Date()): number {
     timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit",
   });
   const parts = formatter.format(d).split("-").map(Number);
-  const y = parts[0];
-  const m = parts[1];
+  const y = parts[0], m = parts[1];
   const nextY = m === 12 ? y + 1 : y;
   const nextM = m === 12 ? 1 : m + 1;
   const nextReset = new Date(`${nextY}-${String(nextM).padStart(2, "0")}-01T00:00:00+09:00`);
-  const diffMs = nextReset.getTime() - d.getTime();
-  return Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+  return Math.max(1, Math.ceil((nextReset.getTime() - d.getTime()) / (1000 * 60 * 60 * 24)));
 }
 
 export async function getScaleThresholds(): Promise<ScaleThresholds> {
   try {
     const snap = await firestore.collection("systemConfigs").doc("scaleThresholds").get();
     if (snap?.exists) {
-      const d = snap.data();
-      const num = (v: any, def: number) => typeof v === "number" ? v : def;
+      const d = snap.data(), num = (v: any, def: number) => typeof v === "number" ? v : def;
       return {
         errorsWarn: num(d?.errorsWarn, DEFAULT_SCALE_THRESHOLDS.errorsWarn),
         errorsSentry: num(d?.errorsSentry, DEFAULT_SCALE_THRESHOLDS.errorsSentry),
@@ -81,7 +78,12 @@ export async function getMonthErrorCount(monthKey: string): Promise<number> {
   });
 }
 
-export async function getMonthVisitorCount(monthKey: string): Promise<number | null> {
+export interface MonthVisitorCountResult {
+  value: number | null;
+  missingDays: string[];
+}
+
+export async function getMonthVisitorCount(monthKey: string, now: Date = new Date()): Promise<MonthVisitorCountResult> {
   return memo(`scaleThresholds:visitors:${monthKey}`, 60000, async () => {
     const [y, m] = monthKey.split("-").map(Number);
     const daysInMonth = new Date(y, m, 0).getDate();
@@ -90,19 +92,23 @@ export async function getMonthVisitorCount(monthKey: string): Promise<number | n
     );
     try {
       const snaps = await firestore.getAll(...refs);
-      let hasUniqueVisitors = false, totalVisitors = 0;
-      for (const snap of snaps) {
-        if (snap?.exists) {
-          const d = snap.data();
-          if (typeof d?.uniqueVisitors === "number") {
-            hasUniqueVisitors = true;
-            totalVisitors += d.uniqueVisitors;
-          }
-        }
+      const todayKst = ymdKst(now), missingDays: string[] = [];
+      let totalVisitors = 0;
+      for (let i = 0; i < daysInMonth; i++) {
+        const dateStr = `${monthKey}-${String(i + 1).padStart(2, "0")}`;
+        if (dateStr >= todayKst) break;
+        const snap = snaps[i];
+        if (!snap?.exists) { missingDays.push(dateStr); continue; }
+        const d = snap.data(), v = d?.uniqueVisitors;
+        const isCapped = Boolean(d?.uniqueVisitorsCapped ?? d?.visitorsCapped), isError = d?.visitorsStatus === "error";
+        if (typeof v !== "number" || isCapped || isError) missingDays.push(dateStr);
+        else totalVisitors += v;
       }
-      if (hasUniqueVisitors) return totalVisitors;
-    } catch (err) { captureServerError(err, { stage: "scaleThresholds.dailyStats" }); }
-    return null;
+      return missingDays.length > 0 ? { value: null, missingDays } : { value: totalVisitors, missingDays: [] };
+    } catch (err) {
+      captureServerError(err, { stage: "scaleThresholds.dailyStats" });
+      return { value: null, missingDays: [] };
+    }
   });
 }
 
@@ -118,7 +124,8 @@ export async function runScaleThresholdChecks(targetMonth?: string): Promise<{
   try {
     const thresholds = await getScaleThresholds();
     const errors = await getMonthErrorCount(monthKey);
-    const visitors = await getMonthVisitorCount(monthKey);
+    const visitorRes = await getMonthVisitorCount(monthKey);
+    const visitors = visitorRes.value;
     const newlySent: string[] = [];
 
     if (errors >= thresholds.errorsWarn) {
@@ -175,9 +182,10 @@ export async function getScaleStatus(targetMonth?: string): Promise<{
   const thresholds = await getScaleThresholds();
 
   const monthErrors = typeof data?.errorCount === "number" ? data.errorCount : await getMonthErrorCount(monthKey);
-  const monthVisitors = typeof data?.visitorCount === "number" ? data.visitorCount : ((await getMonthVisitorCount(monthKey)) ?? 0);
-  const lastNotifiedAt = data?.lastNotifiedAt?.toDate
-    ? data.lastNotifiedAt.toDate().toISOString()
+  const monthVisitors = typeof data?.visitorCount === "number"
+    ? data.visitorCount
+    : (((await getMonthVisitorCount(monthKey)).value) ?? 0);
+  const lastNotifiedAt = data?.lastNotifiedAt?.toDate ? data.lastNotifiedAt.toDate().toISOString()
     : (data?.lastNotifiedAt instanceof Date ? data.lastNotifiedAt.toISOString() : (typeof data?.lastNotifiedAt === "string" ? data.lastNotifiedAt : null));
 
   return {

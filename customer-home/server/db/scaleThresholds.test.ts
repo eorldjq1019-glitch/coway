@@ -168,6 +168,7 @@ import {
   runScaleThresholdChecks,
   getScaleStatus,
   getMonthErrorCount,
+  getMonthVisitorCount,
   SCALE_KEYS,
   ERROR_GAUGE_LIMIT,
   VISITOR_GAUGE_LIMIT,
@@ -185,9 +186,16 @@ describe("Scale Thresholds Alert Engine", () => {
     vi.clearAllMocks();
   });
 
+  function makeFullMonthStats(monthKey: string, daysInMonth: number, overrides: Record<string, number> = {}) {
+    return Array.from({ length: daysInMonth }, (_, i) => {
+      const date = `${monthKey}-${String(i + 1).padStart(2, "0")}`;
+      return { date, uniqueVisitors: overrides[date] ?? 0 };
+    });
+  }
+
   it("1. 임계 미만: 오류 2,999건 및 방문자 7,999명 시 알림 0건 발송", async () => {
     mockClientErrors = [{ id: "err-1", count: 2999, lastSeenAt: "2026-09-05T12:00:00+09:00" }];
-    mockDailyStats = [{ date: "2026-09-05", uniqueVisitors: 7999 }];
+    mockDailyStats = makeFullMonthStats("2026-09", 30, { "2026-09-05": 7999 });
 
     const result = await runScaleThresholdChecks("2026-09");
     expect(result.errors).toBe(2999);
@@ -264,7 +272,7 @@ describe("Scale Thresholds Alert Engine", () => {
 
     // uniqueVisitors가 8,000명 존재 시 scale.visitors_warn 정상 발송
     clearMemo();
-    mockDailyStats = [{ date: "2026-09-01", uniqueVisitors: 8000 }];
+    mockDailyStats = makeFullMonthStats("2026-09", 30, { "2026-09-01": 8000 });
     const warnResult = await runScaleThresholdChecks("2026-09");
     expect(warnResult.visitors).toBe(8000);
     expect(warnResult.alertsSent).toContain(SCALE_KEYS.VISITORS_WARN);
@@ -274,7 +282,7 @@ describe("Scale Thresholds Alert Engine", () => {
 
   it("7. getScaleStatus: 게이지 상한(5,000 / 10,000) 및 현재 상태 정상 반환", async () => {
     mockClientErrors = [{ id: "err-1", count: 120, lastSeenAt: "2026-09-01T00:00:00+09:00" }];
-    mockDailyStats = [{ date: "2026-09-01", uniqueVisitors: 550 }];
+    mockDailyStats = makeFullMonthStats("2026-09", 30, { "2026-09-01": 550 });
 
     const status = await getScaleStatus("2026-09");
     expect(status.errorLimit).toBe(ERROR_GAUGE_LIMIT);
@@ -294,5 +302,31 @@ describe("Scale Thresholds Alert Engine", () => {
     const errorCount = await getMonthErrorCount("2026-09");
     expect(errorCount).not.toBe(4999);
     expect(errorCount).toBe(4000);
+  });
+
+  it("9. 어제까지 날짜 중 값 없음·capped·error가 하나라도 있으면 getMonthVisitorCount가 null 및 missingDays 반환", async () => {
+    // 1) 하루 누락
+    mockDailyStats = makeFullMonthStats("2026-09", 30).filter((d) => d.date !== "2026-09-10");
+    const resMissing = await getMonthVisitorCount("2026-09");
+    expect(resMissing.value).toBeNull();
+    expect(resMissing.missingDays).toContain("2026-09-10");
+
+    // 2) 하루 capped
+    clearMemo();
+    mockDailyStats = makeFullMonthStats("2026-09", 30).map((d) =>
+      d.date === "2026-09-15" ? { ...d, uniqueVisitorsCapped: true } : d
+    );
+    const resCapped = await getMonthVisitorCount("2026-09");
+    expect(resCapped.value).toBeNull();
+    expect(resCapped.missingDays).toContain("2026-09-15");
+
+    // 3) 하루 error
+    clearMemo();
+    mockDailyStats = makeFullMonthStats("2026-09", 30).map((d) =>
+      d.date === "2026-09-20" ? { date: d.date, visitorsStatus: "error" as const } : d
+    );
+    const resError = await getMonthVisitorCount("2026-09");
+    expect(resError.value).toBeNull();
+    expect(resError.missingDays).toContain("2026-09-20");
   });
 });

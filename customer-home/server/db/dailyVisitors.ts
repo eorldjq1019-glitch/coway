@@ -7,6 +7,7 @@ export interface DailyVisitorsResult {
   visitors: number;
   capped: boolean;
   source: "sql" | "rest" | "firestore";
+  status: "ok" | "error";
 }
 
 export async function countDailyVisitors(
@@ -19,83 +20,74 @@ export async function countDailyVisitors(
 
   const startOfDay = new Date(`${dateStr}T00:00:00+09:00`).getTime();
   const endOfDay = startOfDay + 86400000;
+  const overallStartTime = Date.now();
 
   // ① 공통 DB 층 (getPool / withRead) 연결 시도
   try {
     const pool = getPool();
     if (pool) {
       return await withRead(async (client) => {
-        await client.query("SET LOCAL statement_timeout = '8000'");
+        const remainingBudget = Math.max(1, timeBudgetMs - (Date.now() - overallStartTime));
+        await client.query(`SET LOCAL statement_timeout = '${remainingBudget}'`);
         const res = await client.query<{ count: string | number }>(
           "select count(distinct sid) as count from analytics_events where app=$1 and ts >= $2 and ts < $3",
           [app, startOfDay, endOfDay]
         );
         const visitors = Number(res?.rows?.[0]?.count ?? 0);
-        return { visitors, capped: false, source: "sql" };
+        return { visitors, capped: false, source: "sql", status: "ok" };
       });
     }
   } catch {
-    // DB_ERR_UNAVAILABLE (code 14) 또는 SQL 연결 미지원 시 REST/Firestore fallback
+    // DB_ERR_UNAVAILABLE 또는 SQL 연결/쿼리 오류 시 REST fallback
   }
 
-  // ② REST 경로 (5,000건 단위 페이징, 8초 시간예산 및 40쪽 상한)
-  const startTime = Date.now();
+  // ② REST 경로 (5,000건 단위 페이징, 시작 시각은 overallStartTime 기준)
   const sids = new Set<string>();
   let capped = false;
   const pageSize = 5000;
   let page = 0;
 
   if (ENV.supabaseUrl && ENV.supabaseServiceRoleKey) {
+    let restSuccess = true;
     while (true) {
-      if (Date.now() - startTime >= timeBudgetMs || page >= maxPages) {
+      const elapsed = Date.now() - overallStartTime;
+      const remainingMs = timeBudgetMs - elapsed;
+      if (remainingMs <= 0 || page >= maxPages) {
         capped = true;
         break;
       }
       const offset = page * pageSize;
       const url = `${ENV.supabaseUrl}/rest/v1/analytics_events?select=sid&app=eq.${encodeURIComponent(app)}&ts=gte.${startOfDay}&ts=lt.${endOfDay}&order=ts.asc&limit=${pageSize}&offset=${offset}`;
       try {
+        const signal = AbortSignal.timeout(Math.max(1, remainingMs));
         const resp = await fetch(url, {
           headers: {
             apikey: ENV.supabaseServiceRoleKey,
             Authorization: `Bearer ${ENV.supabaseServiceRoleKey}`,
           },
+          signal,
         });
-        if (!resp.ok) break;
+        if (!resp.ok) { restSuccess = false; break; }
         const rows: Array<{ sid?: string }> = await resp.json();
-        if (!Array.isArray(rows) || rows.length === 0) break;
+        if (!Array.isArray(rows)) { restSuccess = false; break; }
+        if (rows.length === 0) break;
         for (const row of rows) {
           if (row?.sid) sids.add(row.sid);
         }
         if (rows.length < pageSize) break;
         page++;
-        if (Date.now() - startTime >= timeBudgetMs) {
-          capped = true;
-          break;
-        }
       } catch {
+        restSuccess = false;
         break;
       }
     }
-    return { visitors: sids.size, capped, source: "rest" };
+    if (restSuccess) {
+      return { visitors: sids.size, capped, source: "rest", status: "ok" };
+    }
+    return { visitors: sids.size, capped: true, source: "rest", status: "error" };
   }
 
-  // ③ Firestore fallback
-  try {
-    const snap = await firestore
-      .collection("analytics_events")
-      .where("app", "==", app)
-      .where("ts", ">=", startOfDay)
-      .where("ts", "<", endOfDay)
-      .limit(pageSize)
-      .get();
-    for (const doc of snap.docs || []) {
-      const sid = doc.data()?.sid;
-      if (sid) sids.add(String(sid));
-    }
-  } catch {
-    // fallback empty
-  }
-  return { visitors: sids.size, capped, source: "firestore" };
+  return { visitors: 0, capped: false, source: "rest", status: "error" };
 }
 
 export async function getMonthVisitorsStatus(
@@ -134,19 +126,20 @@ export async function getMonthVisitorsStatus(
     const data = snap?.exists ? snap.data() : null;
     const visitors = data?.uniqueVisitors;
     const isCapped = Boolean(data?.uniqueVisitorsCapped ?? data?.visitorsCapped);
+    const isError = data?.visitorsStatus === "error";
 
-    if (typeof visitors === "number") {
+    if (typeof visitors === "number" && !isCapped && !isError) {
       totalVisitors += visitors;
       hasAnyData = true;
     }
-    if (typeof visitors !== "number" || isCapped) {
+    if (typeof visitors !== "number" || isCapped || isError) {
       missingOrCappedDates.push(dateStr);
     }
   }
 
   const status: "ok" | "unknown" = missingOrCappedDates.length > 0 ? "unknown" : "ok";
   return {
-    totalVisitors: hasAnyData ? totalVisitors : null,
+    totalVisitors: missingOrCappedDates.length > 0 ? null : (hasAnyData ? totalVisitors : 0),
     status,
     missingOrCappedDates,
   };

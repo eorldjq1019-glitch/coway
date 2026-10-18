@@ -203,16 +203,21 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       },
     };
 
+    // super_admin 호출: 가림 규칙 확인 (마스킹) 유지
+    const adminCaller = systemConfigsRouter.createCaller(superAdminCtx);
+    const adminConfigs = await adminCaller.list();
+    const adminGeminiCfg = adminConfigs.find((c) => c.key === "llm.gemini");
+    expect(adminGeminiCfg).toBeDefined();
+    expect(JSON.stringify(adminGeminiCfg)).not.toContain("sk-live");
+    expect((adminGeminiCfg?.valueJson as any)?.masked).toBe(true);
+
+    // 대표 호출: 개발자 전용 키는 목록에 노출되지 않음
     const caller = systemConfigsRouter.createCaller(presidentCtx);
     const configs = await caller.list();
-
     const geminiCfg = configs.find((c) => c.key === "llm.gemini");
+    expect(geminiCfg).toBeUndefined();
+
     const siteTitleCfg = configs.find((c) => c.key === "site_title");
-
-    expect(geminiCfg).toBeDefined();
-    expect(JSON.stringify(geminiCfg)).not.toContain("sk-live");
-    expect((geminiCfg?.valueJson as any)?.masked).toBe(true);
-
     expect(siteTitleCfg).toBeDefined();
     expect(siteTitleCfg?.valueJson).toBe("코웨이");
   });
@@ -441,16 +446,22 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       },
     };
 
-    const caller = systemConfigsRouter.createCaller(presidentCtx);
-    const configs = await caller.list();
-    const smsCfg = configs.find((c) => c.key === "solapi_sms");
-
-    expect(smsCfg).toBeDefined();
-    const val = smsCfg?.valueJson as any;
+    // super_admin 호출: optOutNumber 원문 유지, apiSecret 마스킹 확인
+    const adminCaller = systemConfigsRouter.createCaller(superAdminCtx);
+    const adminConfigs = await adminCaller.list();
+    const adminSmsCfg = adminConfigs.find((c) => c.key === "solapi_sms");
+    expect(adminSmsCfg).toBeDefined();
+    const val = adminSmsCfg?.valueJson as any;
     expect(val.optOutNumber).toBe("080-123-4567");
     expect(val.senderPhone).toBe("02-1234-5678");
     expect(val.apiSecret).toBeUndefined();
     expect(val.apiSecretMasked).toBeDefined();
+
+    // 대표 호출: solapi_sms는 개발자 전용이므로 목록에 노출되지 않음
+    const caller = systemConfigsRouter.createCaller(presidentCtx);
+    const configs = await caller.list();
+    const smsCfg = configs.find((c) => c.key === "solapi_sms");
+    expect(smsCfg).toBeUndefined();
   });
 
   it("aligo_sms 목록 조회에서 userId·senderPhone 은 그대로, apiKey 는 가림", async () => {
@@ -477,17 +488,23 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       },
     };
 
-    const caller = systemConfigsRouter.createCaller(presidentCtx);
-    const configs = await caller.list();
-    const aligoCfg = configs.find((c) => c.key === "aligo_sms");
-
-    expect(aligoCfg).toBeDefined();
-    const val = aligoCfg?.valueJson as any;
+    // super_admin 호출: userId·senderPhone·optOutNumber 유지, apiKey 마스킹 확인
+    const adminCaller = systemConfigsRouter.createCaller(superAdminCtx);
+    const adminConfigs = await adminCaller.list();
+    const adminAligoCfg = adminConfigs.find((c) => c.key === "aligo_sms");
+    expect(adminAligoCfg).toBeDefined();
+    const val = adminAligoCfg?.valueJson as any;
     expect(val.userId).toBe("aligo_admin_user");
     expect(val.senderPhone).toBe("010-9999-8888");
     expect(val.optOutNumber).toBe("080-888-9999");
     expect(val.apiKey).toBeUndefined();
     expect(val.apiKeyMasked).toBeDefined();
+
+    // 대표 호출: aligo_sms는 개발자 전용이므로 목록에 노출되지 않음
+    const caller = systemConfigsRouter.createCaller(presidentCtx);
+    const configs = await caller.list();
+    const aligoCfg = configs.find((c) => c.key === "aligo_sms");
+    expect(aligoCfg).toBeUndefined();
   });
 
   it("aligo_sms 목록 조회에서 testMode 가 가려지지 않음", async () => {
@@ -515,14 +532,20 @@ describe("systemConfigsRouter — solapi_sms and Secret Restoration Guard", () =
       },
     };
 
+    // super_admin 호출: testMode 가 가려지지 않음 확인
+    const adminCaller = systemConfigsRouter.createCaller(superAdminCtx);
+    const adminConfigs = await adminCaller.list();
+    const adminAligoCfg = adminConfigs.find((c) => c.key === "aligo_sms");
+    expect(adminAligoCfg).toBeDefined();
+    const val = adminAligoCfg?.valueJson as any;
+    expect(val.testMode).toBe(true);
+    expect(val.testModeMasked).toBeUndefined();
+
+    // 대표 호출: aligo_sms는 개발자 전용이므로 목록에 노출되지 않음
     const caller = systemConfigsRouter.createCaller(presidentCtx);
     const configs = await caller.list();
     const aligoCfg = configs.find((c) => c.key === "aligo_sms");
-
-    expect(aligoCfg).toBeDefined();
-    const val = aligoCfg?.valueJson as any;
-    expect(val.testMode).toBe(true);
-    expect(val.testModeMasked).toBeUndefined();
+    expect(aligoCfg).toBeUndefined();
   });
 });
 

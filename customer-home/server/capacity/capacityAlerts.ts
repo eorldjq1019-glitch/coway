@@ -115,7 +115,8 @@ export async function runCapacityCheck(nightlyStartMs: number = Date.now()): Pro
   const { metrics, limits } = await getCapacityMetrics();
   for (const m of metrics) {
     if (m.status === "warn" || m.status === "critical") {
-      await dispatchCapacityAlert(m, limits, m.status).catch(() => null);
+      // 알림 트랜잭션 장애를 삼키지 않고 다시 던짐 (야간 단계 실패로 남김)
+      await dispatchCapacityAlert(m, limits, m.status);
     }
   }
 
@@ -128,21 +129,38 @@ export async function runCapacityCheck(nightlyStartMs: number = Date.now()): Pro
     }
   }
 
-  // sending 1시간 초과 건 stuck 판정
-  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+  // sending 1시간 초과 건 stuck 판정 및 알림 기록을 원자적 트랜잭션으로 처리
+  const oneHourAgoMs = Date.now() - 60 * 60 * 1000;
   const sendingSnaps = await firestore.collection("capacityAlerts").where("sms.status", "==", "sending").limit(10).get().catch(() => null);
   for (const doc of sendingSnaps?.docs || []) {
-    const lastAt = doc.data()?.sms?.lastAttemptAt?.toDate ? doc.data().sms.lastAttemptAt.toDate() : null;
-    if (lastAt && lastAt < oneHourAgo) {
-      await doc.ref.update({ "sms.status": "stuck", updatedAt: Timestamp.fromDate(new Date()) });
-      await firestore.collection("operatorNotifications").add({
+    const alertRef = firestore.collection("capacityAlerts").doc(doc.id);
+    await firestore.runTransaction(async (tx) => {
+      const snap = await tx.get(alertRef);
+      if (!snap.exists) return;
+      const data = snap.data();
+      if (data?.sms?.status !== "sending") return;
+
+      const lastAt = data.sms?.lastAttemptAt?.toDate
+        ? data.sms.lastAttemptAt.toDate().getTime()
+        : (data.sms?.lastAttemptAt instanceof Date ? data.sms.lastAttemptAt.getTime() : null);
+      if (!lastAt || lastAt >= oneHourAgoMs) return;
+
+      tx.update(alertRef, {
+        "sms.status": "stuck",
+        updatedAt: Timestamp.fromDate(new Date()),
+      });
+
+      const notifRef = firestore.collection("operatorNotifications").doc();
+      tx.set(notifRef, {
         recipientId: "president",
         type: "capacity.sms_stuck",
         title: "문자 발송 여부 확인 필요",
         message: `[용량 알림] ${doc.id} 건의 알림 문자가 1시간 이상 sending 상태로 유지되어 stuck 처리되었습니다. 문자 발송 여부 확인이 필요합니다.`,
+        entityType: "capacity_alert",
+        entityId: doc.id,
         createdAt: Timestamp.fromDate(new Date()),
       });
-    }
+    });
   }
 
   return { ok: true };

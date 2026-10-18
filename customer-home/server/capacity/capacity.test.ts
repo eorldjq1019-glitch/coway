@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import { countDailyVisitors, getMonthVisitorsStatus } from "../db/dailyVisitors.js";
+import { runDailyAggregation } from "../db/dailyAggregation.js";
 import { getMonthVisitorCount } from "../db/scaleThresholds.js";
 import {
   evaluateThresholdStatus,
@@ -26,6 +27,8 @@ const mockSeenWebhooks = new Set<string>();
 const mockNotifications: any[] = [];
 let mockSmsSendResult = { ok: true, error: "" };
 let mockSmsCallCount = 0;
+const docVersions = new Map<string, number>();
+let commitLock = Promise.resolve();
 
 // Mock Firestore
 vi.mock("../_core/firestore.js", () => {
@@ -166,23 +169,90 @@ vi.mock("../_core/firestore.js", () => {
                 const val = mockConfigs.get(`dailyStats/${docId}`);
                 return { exists: Boolean(val), data: () => val };
               }),
+              set: vi.fn(async (val: any, opts?: any) => {
+                const prev = mockConfigs.get(`dailyStats/${docId}`) || {};
+                mockConfigs.set(`dailyStats/${docId}`, opts?.merge ? { ...prev, ...val } : val);
+              }),
             })),
           };
         }
-        return {
+        const fallbackCol: any = {
           doc: vi.fn((docId: string) => ({
             id: docId,
             get: vi.fn(async () => ({ exists: false, data: () => null })),
           })),
+          where: vi.fn(() => fallbackCol),
+          limit: vi.fn(() => fallbackCol),
+          get: vi.fn(async () => ({ size: 0, docs: [] })),
         };
+        return fallbackCol;
       }),
       runTransaction: vi.fn(async (updateFn: (tx: any) => Promise<any>) => {
-        const tx = {
-          get: vi.fn(async (ref: any) => ref.get()),
-          set: vi.fn(async (ref: any, data: any, opts?: any) => ref.set(data, opts)),
-          update: vi.fn(async (ref: any, patch: any) => ref.update(patch)),
-        };
-        return await updateFn(tx);
+        let attempts = 0;
+        while (attempts < 5) {
+          attempts++;
+          const readVersions = new Map<string, number>();
+          const pendingWrites: Array<() => Promise<void>> = [];
+          const writtenDocIds = new Set<string>();
+
+          const tx = {
+            get: vi.fn(async (ref: any) => {
+              const docId = ref.id;
+              readVersions.set(docId, docVersions.get(docId) || 0);
+              return await ref.get();
+            }),
+            set: vi.fn((ref: any, data: any, opts?: any) => {
+              writtenDocIds.add(ref.id);
+              pendingWrites.push(async () => {
+                await ref.set(data, opts);
+              });
+            }),
+            update: vi.fn((ref: any, patch: any) => {
+              writtenDocIds.add(ref.id);
+              pendingWrites.push(async () => {
+                await ref.update(patch);
+              });
+            }),
+          };
+
+          const result = await updateFn(tx);
+
+          const canCommit = await new Promise<boolean>((resolve) => {
+            commitLock = commitLock.then(async () => {
+              let conflict = false;
+              for (const [docId, v] of readVersions.entries()) {
+                if ((docVersions.get(docId) || 0) !== v) {
+                  conflict = true;
+                  break;
+                }
+              }
+              if (conflict) {
+                resolve(false);
+                return;
+              }
+              for (const write of pendingWrites) {
+                await write();
+              }
+              for (const docId of writtenDocIds) {
+                docVersions.set(docId, (docVersions.get(docId) || 0) + 1);
+              }
+              for (const [docId] of readVersions.entries()) {
+                if (!writtenDocIds.has(docId)) {
+                  docVersions.set(docId, (docVersions.get(docId) || 0) + 1);
+                }
+              }
+              resolve(true);
+            });
+          });
+
+          if (!canCommit) {
+            await new Promise((r) => setTimeout(r, 10));
+            continue;
+          }
+
+          return result;
+        }
+        throw new Error("TRANSACTION_CONTENTION_LIMIT_EXCEEDED");
       }),
     },
   };
@@ -227,6 +297,8 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
     mockConfigs.clear();
     mockSeenWebhooks.clear();
     mockNotifications.length = 0;
+    docVersions.clear();
+    commitLock = Promise.resolve();
     mockSmsSendResult = { ok: true, success: true, error: "" } as any;
     mockSmsCallCount = 0;
     vi.clearAllMocks();
@@ -323,7 +395,8 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       // dailyStats에 uniqueVisitors 없는 문서
       mockConfigs.set("dailyStats/2026-10-01", { totalLeads: 10 });
       const visitors = await getMonthVisitorCount("2026-10");
-      expect(visitors).toBeNull();
+      expect(visitors.value).toBeNull();
+      expect(visitors.missingDays).toContain("2026-10-01");
 
       // consultationRequests 및 partnerLeads 조회 0회 검증
       expect(colSpy).not.toHaveBeenCalledWith("consultationRequests");
@@ -341,6 +414,46 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       const res = await getMonthVisitorsStatus("2026-10", new Date("2026-10-18T12:00:00+09:00"));
       expect(res.status).toBe("unknown");
       expect(res.missingOrCappedDates).toContain("2026-10-03");
+    });
+
+    it("예산 시작 시각: REST fetch에 overallStartTime 기준 남은 시간예산과 AbortSignal 전달", async () => {
+      let passedSignal: any = null;
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url: any, opts: any) => {
+        passedSignal = opts?.signal;
+        return { ok: true, json: async () => [{ sid: "sid_test" }] } as any;
+      });
+
+      const res = await countDailyVisitors("2026-10-18", { timeBudgetMs: 5000 });
+      expect(res.status).toBe("ok");
+      expect(res.visitors).toBe(1);
+      expect(passedSignal).toBeDefined();
+      expect(passedSignal).toBeInstanceOf(AbortSignal);
+      fetchSpy.mockRestore();
+    });
+
+    it("REST 오류 또는 예외 시 status = error 반환", async () => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+      } as any);
+
+      const res = await countDailyVisitors("2026-10-18");
+      expect(res.status).toBe("error");
+      fetchSpy.mockRestore();
+    });
+
+    it("runDailyAggregation: 방문자 오류일 uniqueVisitors 생략 및 visitorsStatus error 저장", async () => {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("Supabase REST failed"));
+
+      const res = await runDailyAggregation("2026-10-18");
+      expect(res.visitorsStatus).toBe("error");
+      expect(res.uniqueVisitors).toBeUndefined();
+
+      const saved = mockConfigs.get("dailyStats/2026-10-18");
+      expect(saved).toBeDefined();
+      expect(saved.visitorsStatus).toBe("error");
+      expect(saved.uniqueVisitors).toBeUndefined();
+      fetchSpy.mockRestore();
     });
   });
 
@@ -471,6 +584,42 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       expect(updated.sms.attempts).toBe(2);
       expect(updated.sms.status).toBe("sent");
     });
+
+    it("runCapacityCheck 는 알림 트랜잭션 장애를 삼키지 않고 다시 던짐", async () => {
+      const { firestore } = await import("../_core/firestore.js");
+      vi.spyOn(firestore, "runTransaction").mockRejectedValueOnce(new Error("Nightly alert tx failure"));
+
+      // Set spend metric that triggers warn/critical
+      mockConfigs.set("systemConfigs/capacity_vercel_spend", {
+        currentSpend: 80,
+        budgetAmount: 100,
+        billingCycleId: "cycle_1",
+      });
+
+      await expect(runCapacityCheck(Date.now())).rejects.toThrow("Nightly alert tx failure");
+    });
+
+    it("동시 stuck 전환 경쟁 시 1회만 처리 (트랜잭션 원자성)", async () => {
+      const alertId = "2026-10_stuck_race_test";
+      mockAlerts.set(alertId, {
+        periodKey: "2026-10",
+        message: "용량 경고",
+        sms: {
+          status: "sending",
+          attempts: 1,
+          phone: "01012345678",
+          lastAttemptAt: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
+        },
+      });
+
+      // Run two concurrent runs
+      await Promise.all([runCapacityCheck(Date.now()), runCapacityCheck(Date.now())]);
+
+      const stuckNotifs = mockNotifications.filter((n) => n.type === "capacity.sms_stuck");
+      expect(stuckNotifs).toHaveLength(1);
+      const updated = mockAlerts.get(alertId);
+      expect(updated.sms.status).toBe("stuck");
+    });
   });
 
   // ==========================================
@@ -591,6 +740,54 @@ describe("CAP1 용량 관제 종합 시험 (capacity.test.ts)", () => {
       const otherReq: any = { url: "/api/trpc/admin.system" };
       verifyVercelSpendRawBody(otherReq, {}, Buffer.from("other_payload"));
       expect(otherReq.rawBody).toBeUndefined();
+    });
+
+    it("VERCEL_TEAM_ID 가 설정돼 있으면 teamId 누락도 403 차단", async () => {
+      const { ENV } = await import("../_core/env.js");
+      const origTeam = ENV.vercelTeamId;
+      (ENV as any).vercelTeamId = "team_coway_test";
+
+      // 1. teamId 누락 시 403
+      const { req: req1, res: res1 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 80 });
+      await handleVercelSpendWebhook(req1, res1);
+      expect(res1.statusCode).toBe(403);
+      expect(res1.bodyData.message).toBe("Team ID mismatch");
+
+      // 2. 다른 teamId 시 403
+      const { req: req2, res: res2 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 80, teamId: "wrong_team" });
+      await handleVercelSpendWebhook(req2, res2);
+      expect(res2.statusCode).toBe(403);
+
+      // 3. 일치하는 teamId 시 200 성공
+      const { req: req3, res: res3 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 80, teamId: "team_coway_test" });
+      await handleVercelSpendWebhook(req3, res3);
+      expect(res3.statusCode).toBe(200);
+
+      (ENV as any).vercelTeamId = origTeam;
+    });
+
+    it("동시 웹훅 두 개(큰 값·작은 값 순서 바꿔 두 번)에서 최종값이 큰 값", async () => {
+      // 1) 순서 1: 80과 60을 동시 실행
+      mockConfigs.delete("systemConfigs/capacity_vercel_spend");
+      mockSeenWebhooks.clear();
+
+      const { req: reqA1, res: resA1 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 80, nonce: "order1_a" });
+      const { req: reqA2, res: resA2 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 60, nonce: "order1_b" });
+      await Promise.all([handleVercelSpendWebhook(reqA1, resA1), handleVercelSpendWebhook(reqA2, resA2)]);
+
+      const saved1 = mockConfigs.get("systemConfigs/capacity_vercel_spend");
+      expect(saved1.currentSpend).toBe(80);
+
+      // 2) 순서 2: 60과 80을 동시 실행 (반대 순서)
+      mockConfigs.delete("systemConfigs/capacity_vercel_spend");
+      mockSeenWebhooks.clear();
+
+      const { req: reqB1, res: resB1 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 60, nonce: "order2_a" });
+      const { req: reqB2, res: resB2 } = makeWebhookReq({ budgetAmount: 100, currentSpend: 80, nonce: "order2_b" });
+      await Promise.all([handleVercelSpendWebhook(reqB1, resB1), handleVercelSpendWebhook(reqB2, resB2)]);
+
+      const saved2 = mockConfigs.get("systemConfigs/capacity_vercel_spend");
+      expect(saved2.currentSpend).toBe(80);
     });
   });
 
