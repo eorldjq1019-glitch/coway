@@ -156,6 +156,22 @@ export async function runStaticGuard(baseDir) {
     gates.push({ name: "React 훅 순서(조기 반환 뒤 훅 금지)", pass: false, error: out.slice(0, 300) });
   }
 
+  // 10-12. Supabase 통일 W1 게이트 (fs-classify, fs-adapter-guard, tx-ledger)
+  const dbGates = [
+    { name: "컬렉션 분류(fs-classify)", cmd: "node scripts/db/classify-collections.mjs --check" },
+    { name: "단순 어댑터 우회(fs-adapter-guard --selftest + 실검사)", cmd: "node scripts/db/fs-adapter-guard.mjs --selftest && node scripts/db/fs-adapter-guard.mjs" },
+    { name: "트랜잭션 원장(tx-ledger)", cmd: "node scripts/db/tx-ledger-check.mjs" },
+  ];
+  for (const g of dbGates) {
+    try {
+      execSync(g.cmd, { cwd: baseDir, stdio: "pipe" });
+      gates.push({ name: g.name, pass: true });
+    } catch (err) {
+      const out = err.stdout ? err.stdout.toString() : err.message;
+      gates.push({ name: g.name, pass: false, error: out.slice(0, 300) });
+    }
+  }
+
   return { name: "1계층: 정적 무결성 & 타입 & 테스트 가드", gates };
 }
 
