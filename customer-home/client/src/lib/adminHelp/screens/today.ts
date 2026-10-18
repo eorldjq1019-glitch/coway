@@ -6,7 +6,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     summary: "오늘 들어온 상담 수와 상담원 근무 상태를 한눈에 보는 첫 화면입니다.",
     tasks: [
       { text: "숫자 카드 9개를 누르기 → 상담원 인박스로 이동합니다." },
-      { text: "새로고침 → 숫자를 다시 불러옵니다(가만히 두어도 30초마다 저절로 새로 고쳐집니다)." },
+      { text: "새로고침 → 숫자를 다시 불러옵니다(2분 자동 폴링 ON/OFF로 켜고 끌 수 있으며 선택이 기억됩니다)." },
       { text: "+ 신규 고객 등록(Alt+N) → 전화로 온 고객을 직접 등록합니다." },
       { text: "최근 접수 상담 줄의 배정 → 상담 관리 화면으로 이동합니다." },
       { text: "승인 센터 → 직원 승인 화면으로 이동합니다.", minRole: "president" },
@@ -14,11 +14,12 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "골든타임 초과는 접수 후 30분 초과 신규 건이며 최근 300건 기준입니다." },
       { text: "고객 이름과 전화번호는 마스킹 처리되어 일부가 가려져 보입니다." },
+      { text: "10분간 조작이 없으면 지표 자동 갱신이 일시정지되지만 새 상담 감지와 알림 종은 계속 동작합니다." },
       { text: "자주 묻는 것: 평균 첫 응답 기록이 없으면 — 로 표기됩니다." },
     ],
     sourceFiles: ["client/src/pages/AdminDashboard.tsx"],
-    sourceHash: "2017a4b57b1e",
-    reviewedAt: "2026-10-14",
+    sourceHash: "97a4fbc10c24",
+    reviewedAt: "2026-10-19",
   },
   "/inbox": {
     route: "/inbox",

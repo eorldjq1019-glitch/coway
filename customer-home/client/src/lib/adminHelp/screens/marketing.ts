@@ -6,17 +6,19 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     summary: "접수부터 설치까지의 전환 흐름, 상담원별 실적, 방문·설치 일정을 보는 곳입니다.",
     tasks: [
       { text: "기간(7일/30일/전체) 선택 시 전환 퍼널·실적표·유입 경로가 다시 계산됩니다.", minRole: "manager" },
+      { text: "새로고침 버튼 → 최신 지표를 다시 불러옵니다(자동 새로고침이 없으며 옆에 마지막 갱신 시각이 표시됩니다).", minRole: "manager" },
       { text: "성과 대장 CSV 다운로드로 실적표를 파일로 저장합니다.", minRole: "manager" },
       { text: "방문 및 설치 캘린더에서 iCal 연동 링크를 복사해 외부 달력에 구독합니다.", minRole: "manager" },
     ],
     cautions: [
+      { text: "화면을 열 때 1회 조회 후 자동 새로고침이 없으므로 최신 지표는 새로고침 버튼으로 갱신하세요.", minRole: "manager" },
       { text: "달력 구독 주소를 아는 사람은 일정을 볼 수 있으므로 외부에 공유하지 마세요.", minRole: "manager" },
       { text: "견적서 편집기는 미리보기 전용으로 저장되지 않으며 다운로드는 txt 형식입니다.", minRole: "manager" },
       { text: "자주 묻는 것: 상담 관리 창에서 계약 완료로 바꾼 건만 계약 건수에 집계됩니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminReports.tsx"],
-    sourceHash: "996f60f60237",
-    reviewedAt: "2026-10-14",
+    sourceHash: "7eb0cad9beb6",
+    reviewedAt: "2026-10-19",
   },
   "/visitors": {
     route: "/visitors",
