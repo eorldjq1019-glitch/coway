@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { register } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import fs from "node:fs";
+import { S3Client, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { filterDetailImages } from "./detailImageFilter.mjs";
 
 const loaderCode = `
 export async function resolve(specifier, context, nextResolve) {
@@ -16,20 +18,12 @@ export async function resolve(specifier, context, nextResolve) {
 `;
 register(`data:text/javascript;base64,${Buffer.from(loaderCode).toString("base64")}`, import.meta.url);
 
-import fs from "node:fs";
-import { S3Client, HeadObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
-
 const { planProduct, processImage, applyProduct, validateR2Config } = await import("../server/db/storeDetailsApply.ts");
 
 const args = process.argv.slice(2);
 
 function printHelp() {
-  console.log(`
-사용법: node scripts/apply-store-details.mjs [옵션]
-
-공식 홈페이지 스크래핑 결과(result.json)를 받아 제품 상세 이미지를 webp로 변환해
-R2에 업로드하고, Firestore products 문서의 detailImages 및 specsTable을 부분 갱신합니다.
-
+  console.log(`사용법: node scripts/apply-store-details.mjs [옵션]
 옵션:
   --input <경로>        스크래핑 결과 JSON 파일 경로 (필수)
   --project <id>        Firestore 프로젝트 ID (기본값: coway-2026)
@@ -37,8 +31,7 @@ R2에 업로드하고, Firestore products 문서의 detailImages 및 specsTable�
   --allow-prod          운영 환경 실행 명시 허용
   --only <id,id,...>    특정 productId 목록만 선별 적용 (쉼표 구분)
   --concurrency <N>     제품별 이미지 동시 변환/업로드 개수 (기본값: 4)
-  --help, -h            도움말 출력
-`);
+  --help, -h            도움말 출력`);
 }
 
 if (args.includes("--help") || args.includes("-h")) {
@@ -90,13 +83,18 @@ const r2Head = async (key) => {
 const r2Put = (key, buffer, contentType) =>
   s3.send(new PutObjectCommand({ Bucket: r2Config.bucket, Key: key, Body: buffer, ContentType: contentType }));
 
-// 입력 파일 파싱 및 플랜 생성
+// 입력 파일 파싱 및 플랜 생성 (업로드 전 filterDetailImages 적용)
 const rawData = JSON.parse(fs.readFileSync(inputPath, "utf8"));
 const matched = rawData.matched || {};
 let targetIds = Object.keys(matched);
 if (onlyArg) {
   const onlySet = new Set(onlyArg.split(",").map(s => s.trim()).filter(Boolean));
   targetIds = targetIds.filter(id => onlySet.has(id));
+}
+for (const id of targetIds) {
+  if (Array.isArray(matched[id]?.detailImages)) {
+    matched[id].detailImages = filterDetailImages(matched[id].detailImages).kept;
+  }
 }
 const plans = targetIds.map(id => planProduct(id, matched[id], { collectedAt: rawData.collectedAt }));
 
