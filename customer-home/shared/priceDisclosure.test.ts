@@ -145,4 +145,56 @@ describe("shared/priceDisclosure", () => {
     expect(formatAsOfDate("")).toBeNull();
     expect(formatAsOfDate(Number.NaN)).toBeNull();
   });
+
+  it("8. formatAsOfDate Firestore Timestamp 및 seconds/_seconds 객체 지원 (시험 3건)", () => {
+    // 1) toDate() 메서드를 가진 Timestamp 객체
+    const tsObj = { toDate: () => new Date("2026-10-18T15:30:00Z") };
+    expect(formatAsOfDate(tsObj)).toBe("2026.10.19");
+
+    // 2) { seconds } 객체
+    const secondsObj = { seconds: 1792337400 };
+    expect(formatAsOfDate(secondsObj)).toBe("2026.10.19");
+
+    // 3) { _seconds } 객체
+    const underscoreSecondsObj = { _seconds: 1792337400 };
+    expect(formatAsOfDate(underscoreSecondsObj)).toBe("2026.10.19");
+  });
+
+  it("9. formatDisclosure registrationFee > 0 일 때 '· 등록비 {N}원 별도' 표기 (기준일 조각 앞)", () => {
+    const dWithRegFeeAndAsOf = {
+      monthlyFee: 54400,
+      termMonths: 60,
+      careType: "visit",
+      totalRental: 3264000,
+      asOf: "2026.10.19",
+      registrationFee: 100000,
+    };
+    expect(formatDisclosure(dWithRegFeeAndAsOf)).toBe(
+      "60개월·방문관리 기준 · 총 3,264,000원 · 등록비 100,000원 별도 · 2026.10.19 기준"
+    );
+
+    const dWithRegFeeNoAsOf = {
+      monthlyFee: 54400,
+      termMonths: 60,
+      careType: "visit",
+      totalRental: 3264000,
+      asOf: null,
+      registrationFee: 100000,
+    };
+    expect(formatDisclosure(dWithRegFeeNoAsOf)).toBe(
+      "60개월·방문관리 기준 · 총 3,264,000원 · 등록비 100,000원 별도"
+    );
+
+    const dZeroRegFee = {
+      monthlyFee: 54400,
+      termMonths: 60,
+      careType: "visit",
+      totalRental: 3264000,
+      asOf: "2026.10.19",
+      registrationFee: 0,
+    };
+    expect(formatDisclosure(dZeroRegFee)).toBe(
+      "60개월·방문관리 기준 · 총 3,264,000원 · 2026.10.19 기준"
+    );
+  });
 });

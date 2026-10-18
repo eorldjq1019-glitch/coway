@@ -12,7 +12,7 @@ vi.mock("./_core/firestore.js", () => ({
           return {
             exists,
             id: docId,
-            data: () => (exists ? JSON.parse(JSON.stringify(store[colName][docId])) : undefined),
+            data: () => (exists ? store[colName][docId] : undefined),
           };
         },
       }),
@@ -21,9 +21,11 @@ vi.mock("./_core/firestore.js", () => ({
 }));
 
 import { getPublicProduct } from "./db/storeProduct.js";
+import { _resetMemoryPublicReadCache } from "./db/publicReadCache.js";
 
 describe("storeProduct", () => {
   beforeEach(() => {
+    _resetMemoryPublicReadCache();
     for (const k of Object.keys(store)) delete store[k];
   });
 
@@ -103,5 +105,50 @@ describe("storeProduct", () => {
     await expect(getPublicProduct("non-published", samplePublishedList)).rejects.toThrowError(
       TRPCError
     );
+  });
+
+  it("updatedAt 우선순위: raw.priceTable.updatedAt -> raw.updatedAt -> raw.typeOptionsSource.collectedAt", async () => {
+    // 1) priceTable.updatedAt with toDate()
+    store.products = {
+      "prod-1": {
+        priceTable: {
+          updatedAt: { toDate: () => new Date("2026-10-18T15:30:00Z") },
+        },
+        updatedAt: "2026-10-17T00:00:00Z",
+        typeOptionsSource: { collectedAt: "2026-10-16T00:00:00Z" },
+      },
+    };
+    const res1 = await getPublicProduct("prod-1", samplePublishedList);
+    expect(res1.updatedAt).toBe("2026-10-18T15:30:00.000Z");
+
+    // 2) priceTable.updatedAt 없고 raw.updatedAt (문자열) 있는 경우
+    _resetMemoryPublicReadCache();
+    store.products = {
+      "prod-1": {
+        updatedAt: "2026-10-17T12:00:00.000Z",
+        typeOptionsSource: { collectedAt: "2026-10-16T00:00:00Z" },
+      },
+    };
+    const res2 = await getPublicProduct("prod-1", samplePublishedList);
+    expect(res2.updatedAt).toBe("2026-10-17T12:00:00.000Z");
+
+    // 3) raw.typeOptionsSource.collectedAt 있는 경우
+    _resetMemoryPublicReadCache();
+    store.products = {
+      "prod-1": {
+        typeOptionsSource: { collectedAt: "2026-10-16T08:00:00.000Z" },
+      },
+    };
+    const res3 = await getPublicProduct("prod-1", samplePublishedList);
+    expect(res3.updatedAt).toBe("2026-10-16T08:00:00.000Z");
+
+    // 4) 아무것도 없으면 updatedAt 필드 생략
+    _resetMemoryPublicReadCache();
+    store.products = {
+      "prod-1": {},
+    };
+    const res4 = await getPublicProduct("prod-1", samplePublishedList);
+    expect(res4.updatedAt).toBeUndefined();
+    expect("updatedAt" in res4).toBe(false);
   });
 });

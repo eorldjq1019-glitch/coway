@@ -33,8 +33,11 @@ export function ProductPriceBox({
   const resolvedCare = careType || quote?.careType;
   const careLabel = formatCareTypeLabel(resolvedCare || "visit");
   const resolvedTerm = termMonths || quote?.term || quote?.ownershipTransferMonth || 60;
-  const totalRental = typeof quote.totalPayable === "number" && quote.totalPayable > 0
-    ? quote.totalPayable
+  const regFee = typeof quote?.registrationFee === "number" && quote.registrationFee > 0
+    ? quote.registrationFee
+    : 0;
+  const totalRental = typeof quote?.totalPayable === "number" && quote.totalPayable > 0
+    ? quote.totalPayable - regFee
     : quote.monthlyFee * resolvedTerm;
 
   const selectedDisclosure = {
@@ -43,6 +46,7 @@ export function ProductPriceBox({
     careType: careLabel,
     totalRental,
     asOf: asOf ?? null,
+    registrationFee: quote?.registrationFee,
   };
 
   const hasStrikethrough = Boolean(

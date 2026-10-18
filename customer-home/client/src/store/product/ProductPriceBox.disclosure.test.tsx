@@ -37,4 +37,31 @@ describe("ProductPriceBox.disclosure", () => {
 
     expect(screen.getByText(/2026\.10\.19 기준/)).toBeTruthy();
   });
+
+  it("등록비가 있는 경우 고지 줄 총 렌탈료는 월 요금 합(등록비 제외)이고 '등록비 별도' 문구가 붙으며, 박스 총 요금은 등록비 포함 금액이 유지된다", () => {
+    const quote = {
+      monthlyFee: 54400,
+      term: 60,
+      registrationFee: 100000,
+      totalPayable: 3364000,
+    };
+    render(<ProductPriceBox quote={quote} careType="visit" />);
+
+    expect(screen.getByText(/총 3,264,000원 · 등록비 100,000원 별도/)).toBeTruthy();
+    expect(screen.getByText(/3,364,000원/)).toBeTruthy();
+  });
+
+  it("등록비가 0 또는 없는 경우 고지 줄에 '등록비 별도' 조각이 없다", () => {
+    const quote = {
+      monthlyFee: 54400,
+      term: 60,
+      registrationFee: 0,
+      totalPayable: 3264000,
+    };
+    render(<ProductPriceBox quote={quote} careType="visit" />);
+
+    expect(screen.getByText(/총 3,264,000원/)).toBeTruthy();
+    expect(screen.queryByText(/등록비/)).toBeNull();
+    expect(screen.getAllByText(/3,264,000원/)).toHaveLength(2);
+  });
 });

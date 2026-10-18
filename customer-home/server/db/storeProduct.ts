@@ -13,8 +13,40 @@ export type StoreProductDetail = {
   priceTable?: any;
   promotions?: any;
   variants?: any[];
+  updatedAt?: string;
   [key: string]: any;
 };
+
+function toIsoDateString(val: any): string | undefined {
+  if (val === null || val === undefined || val === "") return undefined;
+  if (typeof val === "string") {
+    const trimmed = val.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  }
+  if (typeof val?.toDate === "function") {
+    try {
+      const d = val.toDate();
+      if (d instanceof Date && !Number.isNaN(d.getTime())) {
+        return d.toISOString();
+      }
+    } catch {
+      return undefined;
+    }
+    return undefined;
+  }
+  if (val instanceof Date) {
+    return !Number.isNaN(val.getTime()) ? val.toISOString() : undefined;
+  }
+  if (typeof val?._seconds === "number" && Number.isFinite(val._seconds)) {
+    const d = new Date(val._seconds * 1000);
+    return !Number.isNaN(d.getTime()) ? d.toISOString() : undefined;
+  }
+  if (typeof val?.seconds === "number" && Number.isFinite(val.seconds)) {
+    const d = new Date(val.seconds * 1000);
+    return !Number.isNaN(d.getTime()) ? d.toISOString() : undefined;
+  }
+  return undefined;
+}
 
 export async function getPublicProduct(id: string, publishedList: any[]): Promise<StoreProductDetail> {
   const found = publishedList.find((p) => p.id === id);
@@ -65,6 +97,11 @@ export async function getPublicProduct(id: string, publishedList: any[]): Promis
         }))
         .slice(0, 10);
 
+      const updatedAt =
+        toIsoDateString(raw.priceTable?.updatedAt) ??
+        toIsoDateString(raw.updatedAt) ??
+        toIsoDateString(raw.typeOptionsSource?.collectedAt);
+
       return {
         detailImages,
         specsTable,
@@ -72,12 +109,15 @@ export async function getPublicProduct(id: string, publishedList: any[]): Promis
         promotions: raw.promotions ?? [],
         typeOptions,
         manuals,
+        ...(updatedAt ? { updatedAt } : {}),
       };
     },
     { redisSec: 300 }
   );
 
-  return {
+  const resolvedUpdatedAt = rawFields.updatedAt ?? toIsoDateString(found.updatedAt);
+
+  const result: StoreProductDetail = {
     ...found,
     detailImages: rawFields.detailImages,
     specsTable: rawFields.specsTable,
@@ -86,5 +126,13 @@ export async function getPublicProduct(id: string, publishedList: any[]): Promis
     typeOptions: rawFields.typeOptions,
     manuals: rawFields.manuals,
   };
+
+  if (resolvedUpdatedAt) {
+    result.updatedAt = resolvedUpdatedAt;
+  } else {
+    delete (result as any).updatedAt;
+  }
+
+  return result;
 }
 

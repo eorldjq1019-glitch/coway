@@ -7,6 +7,7 @@ export interface PriceDisclosure {
   totalRental: number;
   asOf: string | null;
   promo?: { fee: number; months: number };
+  registrationFee?: number;
 }
 
 export interface PriceDisclosureOptions {
@@ -14,7 +15,7 @@ export interface PriceDisclosureOptions {
   channel?: string;
 }
 
-export function formatAsOfDate(val?: string | number | Date | null): string | null {
+export function formatAsOfDate(val?: unknown): string | null {
   if (val === null || val === undefined || val === "") return null;
   if (typeof val === "string") {
     const trimmed = val.trim();
@@ -25,9 +26,40 @@ export function formatAsOfDate(val?: string | number | Date | null): string | nu
     if (Number.isNaN(d.getTime())) return null;
     return ymdKst(d).replace(/-/g, ".");
   }
-  const d = val instanceof Date ? val : new Date(val);
-  if (Number.isNaN(d.getTime())) return null;
-  return ymdKst(d).replace(/-/g, ".");
+  if (typeof val === "object") {
+    if (val instanceof Date) {
+      if (Number.isNaN(val.getTime())) return null;
+      return ymdKst(val).replace(/-/g, ".");
+    }
+    const anyVal = val as any;
+    if (typeof anyVal.toDate === "function") {
+      try {
+        const d = anyVal.toDate();
+        if (d instanceof Date && !Number.isNaN(d.getTime())) {
+          return ymdKst(d).replace(/-/g, ".");
+        }
+      } catch {
+        return null;
+      }
+      return null;
+    }
+    if (typeof anyVal._seconds === "number" && Number.isFinite(anyVal._seconds)) {
+      const d = new Date(anyVal._seconds * 1000);
+      if (!Number.isNaN(d.getTime())) return ymdKst(d).replace(/-/g, ".");
+      return null;
+    }
+    if (typeof anyVal.seconds === "number" && Number.isFinite(anyVal.seconds)) {
+      const d = new Date(anyVal.seconds * 1000);
+      if (!Number.isNaN(d.getTime())) return ymdKst(d).replace(/-/g, ".");
+      return null;
+    }
+  }
+  if (typeof val === "number" && Number.isFinite(val)) {
+    const d = new Date(val);
+    if (Number.isNaN(d.getTime())) return null;
+    return ymdKst(d).replace(/-/g, ".");
+  }
+  return null;
 }
 
 export function formatCareTypeLabel(careType: string): string {
@@ -44,7 +76,10 @@ export function formatDisclosure(
     return `${d.termMonths}개월 · 총 ${d.totalRental.toLocaleString("ko-KR")}원`;
   }
   const careLabel = formatCareTypeLabel(d.careType);
-  const base = `${d.termMonths}개월·${careLabel} 기준 · 총 ${d.totalRental.toLocaleString("ko-KR")}원`;
+  let base = `${d.termMonths}개월·${careLabel} 기준 · 총 ${d.totalRental.toLocaleString("ko-KR")}원`;
+  if (typeof d.registrationFee === "number" && d.registrationFee > 0) {
+    base += ` · 등록비 ${d.registrationFee.toLocaleString("ko-KR")}원 별도`;
+  }
   if (d.asOf) {
     return `${base} · ${d.asOf} 기준`;
   }
