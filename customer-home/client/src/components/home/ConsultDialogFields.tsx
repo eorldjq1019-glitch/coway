@@ -46,7 +46,7 @@ export function ConsultDialogFields({
   return (
     <form className="consult-form-dark" onSubmit={onSubmitConsultation}>
       {fieldErrors?.datetime && (
-        <p className="consult-field-error datetime-error text-xs text-red-400 mb-2">
+        <p className="text-xs text-destructive mb-2">
           {t(fieldErrors.datetime)}
         </p>
       )}
@@ -82,7 +82,7 @@ export function ConsultDialogFields({
           </div>
         </label>
         {fieldErrors?.phone && (
-          <p className="consult-field-error phone-error text-xs text-red-400 mt-1">
+          <p className="text-xs text-destructive mt-1">
             {t(fieldErrors.phone)}
           </p>
         )}

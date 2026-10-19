@@ -43,7 +43,8 @@ export function QuizEntryCard({ onStartQuiz }: QuizEntryCardProps) {
 
   return (
     <div
-      className="quiz-entry-card relative overflow-hidden rounded-xl border border-primary/20 bg-card p-4 shadow-sm transition-all hover:border-primary/40 cursor-pointer mb-3"
+      data-component="quiz-entry-card"
+      className="relative overflow-hidden rounded-xl border border-primary/20 bg-card p-4 shadow-sm transition-all hover:border-primary/40 cursor-pointer mb-3"
       onClick={handleStart}
       role="button"
       tabIndex={0}

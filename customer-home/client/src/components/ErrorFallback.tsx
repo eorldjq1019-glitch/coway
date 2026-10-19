@@ -59,7 +59,7 @@ export function ErrorFallback({ error, onReset }: ErrorFallbackProps) {
             onClick={handleGoHome}
             className={cn(
               "flex items-center gap-2 px-4 py-2 rounded-lg border border-border",
-              "bg-secondary text-secondary-foreground",
+              "bg-muted text-foreground",
               "hover:bg-accent cursor-pointer"
             )}
           >

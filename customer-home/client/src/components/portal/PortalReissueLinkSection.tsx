@@ -25,7 +25,7 @@ export function PortalReissueLinkSection() {
   };
 
   return (
-    <div className="portal-reissue-box" style={{ marginTop: "20px", padding: "16px", background: "rgba(255, 255, 255, 0.05)", borderRadius: "12px", border: "1px solid rgba(255, 255, 255, 0.12)" }}>
+    <div data-slot="portal-reissue-box" style={{ marginTop: "20px", padding: "16px", background: "rgba(255, 255, 255, 0.05)", borderRadius: "12px", border: "1px solid rgba(255, 255, 255, 0.12)" }}>
       <h3 style={{ fontSize: "14px", fontWeight: 700, marginBottom: "6px", display: "flex", alignItems: "center", gap: "6px" }}>
         <PhoneCall size={16} /> {t("portal.reissue.title", { defaultValue: "포털 링크 재발급 요청" })}
       </h3>

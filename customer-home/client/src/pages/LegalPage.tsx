@@ -111,7 +111,7 @@ export function LegalPage() {
 
               {/* 본문 렌더링 (안전한 miniMarkdown 사용) */}
               <div
-                className="prose prose-invert max-w-none text-muted-foreground leading-relaxed text-sm md:text-base space-y-4 [&>h1]:text-xl [&>h1]:font-bold [&>h1]:text-foreground [&>h2]:text-lg [&>h2]:font-bold [&>h2]:text-foreground [&>h2]:border-b [&>h2]:border-border [&>h2]:pb-2 [&>h3]:text-base [&>h3]:font-semibold [&>h3]:text-foreground [&>p]:text-muted-foreground [&>ul]:list-disc [&>ul]:pl-5 [&>ul>li]:text-muted-foreground"
+                className="legal-prose max-w-none text-muted-foreground leading-relaxed text-sm md:text-base space-y-4 [&>h1]:text-xl [&>h1]:font-bold [&>h1]:text-foreground [&>h2]:text-lg [&>h2]:font-bold [&>h2]:text-foreground [&>h2]:border-b [&>h2]:border-border [&>h2]:pb-2 [&>h3]:text-base [&>h3]:font-semibold [&>h3]:text-foreground [&>p]:text-muted-foreground [&>ul]:list-disc [&>ul]:pl-5 [&>ul>li]:text-muted-foreground"
                 dangerouslySetInnerHTML={{ __html: miniMarkdown(doc.contentMd) }}
               />
 

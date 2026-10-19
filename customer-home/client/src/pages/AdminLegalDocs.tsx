@@ -126,7 +126,7 @@ export function AdminLegalDocs() {
       <div className="rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_40%,transparent)] p-4 min-h-[400px]">
         {previewMode ? (
           <div
-            className="prose prose-invert max-w-none text-[var(--admin-text-main)] leading-relaxed text-sm space-y-4"
+            className="legal-prose max-w-none text-[var(--admin-text-main)] leading-relaxed text-sm space-y-4"
             dangerouslySetInnerHTML={{ __html: miniMarkdown(contentMd) }}
           />
         ) : (

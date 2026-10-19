@@ -51,7 +51,7 @@ export function ConsentAccordion({ items, values, onChange, className = "", hasE
     : false;
 
   return (
-    <div className={`consent-accordion-wrap space-y-2 text-xs ${className}`}>
+    <div data-slot="consent-accordion-wrap" className={`space-y-2 text-xs ${className}`}>
       {/* 마스터 전체 동의 */}
       <div
         className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/90 px-3.5 py-2.5 shadow-sm cursor-pointer select-none"
