@@ -48,10 +48,6 @@ export function isFirebaseTokenInvalid(err: unknown): boolean {
   if (typeof code === "string" && TOKEN_ERROR_CODES.has(code)) {
     return true;
   }
-  const msg = (err as Error).message;
-  if (typeof msg === "string" && /invalid.*token|token.*invalid/i.test(msg)) {
-    return true;
-  }
   return false;
 }
 

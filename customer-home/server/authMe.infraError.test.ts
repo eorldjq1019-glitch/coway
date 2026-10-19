@@ -96,6 +96,17 @@ describe("AUTHFIX4: 서버 장애를 세션 만료로 바꾸지 않기", () => {
     });
   });
 
+  it("(2-1) 일반 인프라 오류 메시지에 invalid token 문구가 포함되어도 session_expired 가 아니라 INTERNAL_SERVER_ERROR 를 던진다", async () => {
+    for (const msg of ["upstream returned invalid token cache", "token is invalid in redis"]) {
+      tokenVerifyError = new Error(msg);
+      const caller = createCallerWithBearer("token-any");
+      await expect(caller.auth.me()).rejects.toMatchObject({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "로그인 확인 중 서버에 잠시 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+      });
+    }
+  });
+
   it("(3) 정상 토큰이지만 Firestore 조회 장애 시 session_expired 가 아니라 INTERNAL_SERVER_ERROR 를 던진다", async () => {
     mockClaimsOverride = {
       user_id: "u-normal-1",
