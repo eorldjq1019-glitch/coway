@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { canSetUserBranch } from "@/lib/adminUserPerms";
+import { unitDisplayName } from "@shared/branchTypes";
 import type { PublicUser } from "@/../../server/db/admin.users";
 
 export interface BranchUnitItem {
@@ -44,7 +45,7 @@ function AdminUserBranchPickerBody({
 
   const activeUnits = orgUnits.filter((u) => u.active === 1 || u.active === true);
   const currentUnit = orgUnits.find((u) => u.id === user.branchId);
-  const branchDisplayName = currentUnit ? currentUnit.name : (user.branchId ?? "");
+  const branchDisplayName = currentUnit ? unitDisplayName(currentUnit) : (user.branchId ?? "");
 
   const setUserBranch = trpc.admin.setUserBranch.useMutation({
     onSuccess: () => {
@@ -90,7 +91,7 @@ function AdminUserBranchPickerBody({
           <option value="">(지점 해제 / 미지정)</option>
           {activeUnits.map((u) => (
             <option key={u.id} value={u.id}>
-              {u.name} {u.code ? `(${u.code})` : ""}
+              {unitDisplayName(u)} {u.code ? `(${u.code})` : ""}
             </option>
           ))}
         </select>

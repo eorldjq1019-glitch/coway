@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
 import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
+import { unitDisplayName } from "@shared/branchTypes";
 import "./AdminHandoverNotes.css";
 
 interface Props {
@@ -71,7 +72,7 @@ export function AdminHandoverNotes({ branchId: branchIdProp }: Props) {
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
           {isMaster && branches.length > 0 && (
             <select value={branchId ?? ""} onChange={(e) => setPickedBranch(e.target.value)} style={{ fontSize: "11px", color: "var(--admin-text-main)", background: "var(--admin-bg-card)", border: "1px solid var(--admin-border)" }}>
-              {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              {branches.map((b) => <option key={b.id} value={b.id}>{unitDisplayName(b)}</option>)}
             </select>
           )}
           <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "4px", color: "var(--admin-accent-text)", fontWeight: 600, cursor: "pointer" }}>

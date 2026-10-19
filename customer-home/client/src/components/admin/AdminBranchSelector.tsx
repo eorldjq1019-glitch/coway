@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Building2, MapPin } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import { BRANCH_UI_LABELS } from "@shared/branchTypes";
+import { BRANCH_UI_LABELS, unitDisplayName } from "@shared/branchTypes";
 import "./AdminBranchSelector.css";
 
 export interface BranchOption {
@@ -21,7 +21,7 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
 
   const unitsQuery = trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: isMaster });
 
-  const units = (unitsQuery as { data?: Array<{ id: string; name: string; active?: number | boolean }> }).data ?? [];
+  const units = (unitsQuery as { data?: Array<{ id: string; name: string; unitType?: string; active?: number | boolean }> }).data ?? [];
 
   const branches = units.filter((u) => u.active === 1 || (u.active as unknown) === true);
 
@@ -47,7 +47,7 @@ export function AdminBranchSelector({ userRole, userBranchName, onBranchChange }
         <option value="all">{BRANCH_UI_LABELS.all}</option>
         {branches.map((b) => (
           <option key={b.id} value={b.id}>
-            {b.name}
+            {unitDisplayName(b)}
           </option>
         ))}
       </select>

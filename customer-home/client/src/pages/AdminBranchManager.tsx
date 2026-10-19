@@ -3,7 +3,7 @@ import { Network, PlusCircle, Edit2, Check, X, RefreshCw, Trash2 } from "lucide-
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
-import { BRANCH_TIERS, TIER_LABELS, toBranch, buildBranchTree, isValidParent, type Branch, type BranchTier, type BranchTreeNode } from "@shared/branchTypes";
+import { BRANCH_TIERS, TIER_LABELS, toBranch, buildBranchTree, isValidParent, unitDisplayName, type Branch, type BranchTier, type BranchTreeNode } from "@shared/branchTypes";
 import "./AdminBranchManager.css";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { STAFF_TEXT } from "@/lib/staffText";
@@ -124,7 +124,7 @@ export function AdminBranchManager() {
                 <label>상위 조직 (선택)</label>
                 <select value={parentId} onChange={(e) => setParentId(e.target.value)}>
                   <option value="">(최상위 / 없음)</option>
-                  {branches.map((b) => <option key={b.id} value={b.id}>[{TIER_LABELS[b.tier]}] {b.name}</option>)}
+                  {branches.map((b) => <option key={b.id} value={b.id}>[{TIER_LABELS[b.tier]}] {unitDisplayName(b)}</option>)}
                 </select>
               </div>
               <button type="submit" className="branch-btn-primary" disabled={createMutation.isPending}>
@@ -148,7 +148,7 @@ export function AdminBranchManager() {
                   <div className="branch-node-header">
                     <div className="branch-node-left">
                       <span className="branch-tier-pill">{TIER_LABELS[b.tier]}</span>
-                      <span className="branch-node-title">{b.name}</span>
+                      <span className="branch-node-title">{unitDisplayName(b)}</span>
                       <span className="branch-node-code">[{b.code}]</span>
                     </div>
                     <div className="branch-node-right">
@@ -170,7 +170,7 @@ export function AdminBranchManager() {
                         <select value={editParentId} onChange={(e) => setEditParentId(e.target.value)}>
                           <option value="">(최상위 / 없음)</option>
                           {branches.filter((p) => isValidParent(branches, b.id, p.id)).map((p) => (
-                            <option key={p.id} value={p.id}>[{TIER_LABELS[p.tier]}] {p.name}</option>
+                            <option key={p.id} value={p.id}>[{TIER_LABELS[p.tier]}] {unitDisplayName(p)}</option>
                           ))}
                         </select>
                         <button className="branch-btn-primary" onClick={() => saveEdit(b)} disabled={updateMutation.isPending}><Check size={12} /></button>

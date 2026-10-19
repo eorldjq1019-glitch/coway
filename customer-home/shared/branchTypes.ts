@@ -17,6 +17,7 @@ export const branchSchema = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z0-9_-]{2,24}$/),
   parentId: z.string().nullable(),
   active: z.boolean(),
+  unitType: z.string().optional(),
 });
 export type Branch = z.infer<typeof branchSchema>;
 
@@ -40,6 +41,7 @@ export function toBranch(unit: {
     id: unit.id,
     name: unit.name,
     tier: mapUnitTypeToTier(unit.unitType),
+    unitType: unit.unitType,
     code: unit.code,
     parentId: unit.parentId ?? null,
     active: typeof unit.active === "boolean" ? unit.active : unit.active === 1 || unit.active === undefined,
@@ -102,3 +104,19 @@ export const BRANCH_UI_LABELS = {
   unregistered: "지점 데이터가 등록되지 않았습니다",
   rootParent: "(최상위 / 없음)",
 };
+
+/**
+ * 단위 표시 이름.
+ * unitType(또는 tier)이 "headquarters"이고 이름에 "본사"가 없으면 "${name} (본사)", 아니면 name.
+ */
+export function unitDisplayName(unit: {
+  name: string;
+  unitType?: string | null;
+  tier?: string | null;
+}): string {
+  const isHq = unit.unitType === "headquarters" || unit.tier === "headquarters";
+  if (isHq && !unit.name.includes("본사")) {
+    return `${unit.name} (본사)`;
+  }
+  return unit.name;
+}

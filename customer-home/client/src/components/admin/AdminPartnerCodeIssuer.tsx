@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { buildReferralLink, buildReferralShareText, REFERRAL_UI_TEXT } from "@/lib/referralLink";
+import { unitDisplayName } from "@shared/branchTypes";
 import "./AdminPartnerCodeIssuer.css";
 
 interface AdminPartnerCodeIssuerProps {
@@ -20,7 +21,14 @@ export function AdminPartnerCodeIssuer({ onCreated }: AdminPartnerCodeIssuerProp
 
   const unitsQuery = trpc.adminOps.organizationUnits.useQuery();
   const units = (unitsQuery.data ?? []) as Array<{ id: string; name: string; unitType?: string; active?: number | boolean }>;
-  const branches = units.filter((u) => u.unitType === "branch" && (u.active === 1 || u.active === true));
+  const branches = units
+    .filter((u) => (u.unitType === "branch" || u.unitType === "headquarters") && (u.active === 1 || u.active === true))
+    .sort((a, b) => {
+      const aIsHq = a.unitType === "headquarters" ? 0 : 1;
+      const bIsHq = b.unitType === "headquarters" ? 0 : 1;
+      if (aIsHq !== bIsHq) return aIsHq - bIsHq;
+      return a.name.localeCompare(b.name, "ko");
+    });
   const selectedBranch = branches.find((b) => b.id === branchId);
 
   const resetForm = () => {
@@ -97,12 +105,12 @@ export function AdminPartnerCodeIssuer({ onCreated }: AdminPartnerCodeIssuerProp
               <Accordion type="single" collapsible value={accordionValue} onValueChange={setAccordionValue}>
                 <AccordionItem value="branch" className="border rounded-md px-3 bg-[var(--admin-bg)] border-[var(--admin-card-border)]">
                   <AccordionTrigger className="py-2 text-sm hover:no-underline font-normal text-[var(--admin-text-main)]">
-                    {selectedBranch ? selectedBranch.name : REFERRAL_UI_TEXT.issuerSelectBranch}
+                    {selectedBranch ? unitDisplayName(selectedBranch) : REFERRAL_UI_TEXT.issuerSelectBranch}
                   </AccordionTrigger>
                   <AccordionContent className="pt-1 pb-2 flex flex-col gap-1 max-h-48 overflow-y-auto">
                     {branches.map((b) => (
                       <button key={b.id} type="button" className={`text-left px-2 py-1.5 rounded text-xs transition-colors hover:bg-[var(--admin-hover-bg)] ${b.id === branchId ? "font-bold text-[var(--admin-accent)]" : "text-[var(--admin-text-main)]"}`} onClick={() => { setBranchId(b.id); setAccordionValue(""); if (errorMessage) setErrorMessage(null); }}>
-                        {b.name}
+                        {unitDisplayName(b)}
                       </button>
                     ))}
                   </AccordionContent>

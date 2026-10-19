@@ -17,6 +17,7 @@ import {
   parseOpsQueryParams,
   syncOpsUrl,
 } from "@/components/admin/ops/opsRange";
+import { unitDisplayName } from "@shared/branchTypes";
 
 function OpsDashboardContent() {
   const { t } = useI18n();
@@ -25,7 +26,7 @@ function OpsDashboardContent() {
   const canSelectBranch = userRole === "president" || userRole === "super_admin";
 
   const unitsQuery = trpc.adminOps.organizationUnits.useQuery(undefined, { enabled: canSelectBranch });
-  const branches = (unitsQuery.data ?? []).map((u: any) => ({ id: u.id, name: u.name }));
+  const branches = (unitsQuery.data ?? []).map((u: any) => ({ id: u.id, name: unitDisplayName(u) }));
 
   const [dateRange, setDateRange] = useState(() => {
     const init = typeof window !== "undefined" ? parseOpsQueryParams(window.location.search) : {};
