@@ -222,4 +222,37 @@ describe("storePageLogic", () => {
     ];
     expect(bannersByKind(banners, "hero").map((b) => b.id)).toEqual(["b2", "b1"]);
   });
+
+  it("bestFive: 빈 지정 -> 기존 결과와 동일, 지정 2개 -> 앞 2개 지정 순서 + 나머지 자동, 비공개 id 건너뜀", () => {
+    const productsById = {
+      p1: { id: "p1", name: "제품1" },
+      p2: { id: "p2", name: "제품2" },
+      p3: { id: "p3", name: "제품3" },
+      p4: { id: "p4", name: "제품4" },
+      p5: { id: "p5", name: "제품5" },
+      p6: { id: "p6", name: "제품6" },
+    };
+    const node: StoreCategoryNode = {
+      ...tree[0],
+      productIds: ["p1", "p2", "p3", "p4", "p5", "p6"],
+    };
+
+    // 1. 빈 지정 -> 기존 결과와 동일 (앞 5개 p1~p5)
+    expect(bestFive({ ...node, bestProductIds: [] }, productsById).map((p) => p.id)).toEqual([
+      "p1", "p2", "p3", "p4", "p5",
+    ]);
+    expect(bestFive({ ...node, bestProductIds: undefined }, productsById).map((p) => p.id)).toEqual([
+      "p1", "p2", "p3", "p4", "p5",
+    ]);
+
+    // 2. 지정 2개 (p4, p2) -> 앞 2개가 그 순서 + 나머지 자동 채움 (p1, p3, p5)
+    expect(bestFive({ ...node, bestProductIds: ["p4", "p2"] }, productsById).map((p) => p.id)).toEqual([
+      "p4", "p2", "p1", "p3", "p5",
+    ]);
+
+    // 3. 비공개/미존재 id 건너뜀 (p999, p-hidden 미존재, p3만 유효) -> p3 + 나머지 자동 채움 (p1, p2, p4, p5)
+    expect(bestFive({ ...node, bestProductIds: ["p999", "p3", "p-hidden"] }, productsById).map((p) => p.id)).toEqual([
+      "p3", "p1", "p2", "p4", "p5",
+    ]);
+  });
 });

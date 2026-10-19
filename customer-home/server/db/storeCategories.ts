@@ -92,20 +92,28 @@ export async function upsertCategory(
   input: {
     id?: string; slug: string; name: string; parentId?: string | null; visible?: boolean;
     productCategories?: string[]; includeProductIds?: string[]; excludeProductIds?: string[];
+    bestProductIds?: string[];
   },
   _actor?: { id?: string; email?: string | null }
 ): Promise<{ id: string; slug: string }> {
   if (!input.id) {
     if (input.parentId) {
+      if (input.bestProductIds && input.bestProductIds.length > 0) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "베스트는 최상위 분류에만 지정할 수 있습니다." });
+      }
       const pSnap = await firestore.collection("storeCategories").doc(input.parentId).get();
       if (!pSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상위 카테고리를 찾을 수 없습니다." });
       if (pSnap.data()?.parentId) throw new TRPCError({ code: "BAD_REQUEST", message: "3단 카테고리는 지원하지 않습니다." });
+    }
+    if (input.bestProductIds && input.bestProductIds.length > 5) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "베스트 상품은 최대 5개까지 지정할 수 있습니다." });
     }
     const docRef = firestore.collection("storeCategories").doc(input.slug);
     const data = {
       id: input.slug, slug: input.slug, name: input.name, parentId: input.parentId ?? null, order: 0,
       visible: input.visible ?? false, productCategories: input.productCategories ?? [],
       includeProductIds: input.includeProductIds ?? [], excludeProductIds: input.excludeProductIds ?? [],
+      bestProductIds: Array.from(new Set(input.bestProductIds ?? [])).slice(0, 5),
       createdAt: new Date(), updatedAt: new Date(),
     };
     try {
@@ -127,6 +135,13 @@ export async function upsertCategory(
     if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "카테고리를 찾을 수 없습니다." });
     const cur = snap.data();
     if (input.slug !== cur?.slug) throw new TRPCError({ code: "BAD_REQUEST", message: "주소 이름은 바꿀 수 없습니다." });
+    const effParentId = input.parentId !== undefined ? (input.parentId ?? null) : (cur?.parentId ?? null);
+    if (effParentId && input.bestProductIds && input.bestProductIds.length > 0) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "베스트는 최상위 분류에만 지정할 수 있습니다." });
+    }
+    if (input.bestProductIds && input.bestProductIds.length > 5) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "베스트 상품은 최대 5개까지 지정할 수 있습니다." });
+    }
     if (input.parentId) {
       if (input.parentId === input.id) throw new TRPCError({ code: "BAD_REQUEST", message: "자신을 상위 카테고리로 지정할 수 없습니다." });
       const pSnap = await tx.get(firestore.collection("storeCategories").doc(input.parentId));
@@ -135,11 +150,12 @@ export async function upsertCategory(
     }
     const updateData = {
       name: input.name,
-      parentId: input.parentId !== undefined ? (input.parentId ?? null) : (cur?.parentId ?? null),
+      parentId: effParentId,
       visible: input.visible !== undefined ? input.visible : (cur?.visible ?? false),
       productCategories: input.productCategories ?? cur?.productCategories ?? [],
       includeProductIds: input.includeProductIds ?? cur?.includeProductIds ?? [],
       excludeProductIds: input.excludeProductIds ?? cur?.excludeProductIds ?? [],
+      bestProductIds: Array.from(new Set(input.bestProductIds ?? cur?.bestProductIds ?? [])).slice(0, 5),
       updatedAt: new Date(),
     };
     tx.set(docRef, updateData, { merge: true });

@@ -19,16 +19,12 @@ export function productsForCategory(node: StoreCategoryNode, productsById: Recor
 }
 
 export function reviewCategoriesFor(node: StoreCategoryNode): string[] {
-  if (node?.children?.length) {
-    return Array.from(new Set(node.children.flatMap((c) => c.productCategories || [])));
-  }
-  return Array.from(new Set(node?.productCategories || []));
+  const list = node?.children?.length ? node.children.flatMap((c) => c.productCategories || []) : (node?.productCategories || []);
+  return Array.from(new Set(list));
 }
 
 export function sortProducts(
-  list: any[],
-  mode: "recommend" | "price_asc" | "price_desc" | string = "recommend",
-  rules?: GlobalPricingRules | null
+  list: any[], mode: "recommend" | "price_asc" | "price_desc" | string = "recommend", _rules?: GlobalPricingRules | null
 ): any[] {
   return [...(list || [])].sort((a, b) => {
     if (mode === "price_asc" || mode === "price_desc") {
@@ -59,15 +55,35 @@ export function searchProducts(products: any[], tree: StoreCategoryNode[], q: st
   };
   collect(tree);
   return (products || []).filter((p) => {
-    const nameMatch = p?.name?.toLowerCase().includes(query);
-    const modelMatch = (p?.modelCode || p?.model || "").toLowerCase().includes(query);
-    const catName = p?.category ? catMap.get(p.category.toLowerCase()) : "";
-    return Boolean(nameMatch || modelMatch || (catName && catName.includes(query)));
+    const name = p?.name?.toLowerCase() || "", model = (p?.modelCode || p?.model || "").toLowerCase();
+    const cat = p?.category ? catMap.get(p.category.toLowerCase()) : "";
+    return Boolean(name.includes(query) || model.includes(query) || (cat && cat.includes(query)));
   });
 }
 
 export function bestFive(node: StoreCategoryNode, productsById: Record<string, any>): any[] {
-  return productsForCategory(node, productsById).slice(0, 5);
+  const auto = productsForCategory(node, productsById);
+  const bestIds = node?.bestProductIds || [];
+  if (bestIds.length === 0) return auto.slice(0, 5);
+  const chosen: any[] = [];
+  const chosenIds = new Set<string>();
+  for (const id of bestIds) {
+    const prod = productsById[id];
+    if (prod && !chosenIds.has(prod.id ?? id)) {
+      chosen.push(prod);
+      chosenIds.add(prod.id ?? id);
+      if (chosen.length >= 5) return chosen;
+    }
+  }
+  for (const prod of auto) {
+    const id = prod?.id;
+    if (id && !chosenIds.has(id)) {
+      chosen.push(prod);
+      chosenIds.add(id);
+      if (chosen.length >= 5) break;
+    }
+  }
+  return chosen;
 }
 
 export function bannersByKind(banners: StoreBanner[], kind: StoreBannerKind): StoreBanner[] {
@@ -75,17 +91,14 @@ export function bannersByKind(banners: StoreBanner[], kind: StoreBannerKind): St
 }
 
 export type MemberBandResult =
-  | { state: "valid"; code: string; partnerName: string }
-  | { state: "invalid" }
-  | { state: "error" };
+  | { state: "valid"; code: string; partnerName: string } | { state: "invalid" } | { state: "error" };
 
 export function memberBandState(res: any): MemberBandResult {
   if (!res || res.error || res instanceof Error) return { state: "error" };
   if (res.valid === true && typeof res.code === "string" && res.code.trim().length > 0) {
     return { state: "valid", code: res.code.trim(), partnerName: res.partnerName || "담당 매니저" };
   }
-  if (res.valid === false) return { state: "invalid" };
-  return { state: "error" };
+  return res.valid === false ? { state: "invalid" } : { state: "error" };
 }
 
 export function productTabs(
@@ -93,18 +106,14 @@ export function productTabs(
   rules?: GlobalPricingRules | null
 ): Array<{ id: "detail" | "spec" | "price" | "card"; label: string }> {
   const tabs: Array<{ id: "detail" | "spec" | "price" | "card"; label: string }> = [];
-  if ((product?.detailImages && product.detailImages.length > 0) || product?.detailsHtml) {
-    tabs.push({ id: "detail", label: STORE_TEXT.tabDetail });
-  }
+  if (product?.detailImages?.length || product?.detailsHtml) tabs.push({ id: "detail", label: STORE_TEXT.tabDetail });
   if ((product?.specsTable && Object.keys(product.specsTable).length > 0) || (product?.specs && Object.keys(product.specs).length > 0)) {
     tabs.push({ id: "spec", label: STORE_TEXT.tabSpec });
   }
   if (product?.priceTable?.cells && Object.keys(product.priceTable.cells).length > 0) {
     tabs.push({ id: "price", label: STORE_TEXT.tabPrice });
   }
-  if (rules?.cards && rules.cards.length > 0) {
-    tabs.push({ id: "card", label: STORE_TEXT.tabCard });
-  }
+  if (rules?.cards?.length) tabs.push({ id: "card", label: STORE_TEXT.tabCard });
   return tabs;
 }
 
@@ -115,10 +124,8 @@ export function galleryImages(product: any): string[] {
     const src = (v.imageUrl?.trim()) || (v.thumbUrl?.trim()) || (product.image?.trim()) || (product.thumbnailUrl?.trim());
     if (src && !images.includes(src)) images.push(src);
   }
-  if (images.length === 0) {
-    const fb = (product.image?.trim()) || (product.thumbnailUrl?.trim()) || (product.imageUrl?.trim());
-    if (fb) images.push(fb);
-  }
+  const fb = (product.image?.trim()) || (product.thumbnailUrl?.trim()) || (product.imageUrl?.trim());
+  if (images.length === 0 && fb) images.push(fb);
   return images;
 }
 
@@ -134,12 +141,11 @@ export function ctaPayload(
   quote?: any
 ) {
   const isKnown = Boolean(quote && typeof quote.monthlyFee === "number" && Number.isFinite(quote.monthlyFee) && quote.monthlyFee > 0);
-  const monthlyTotal = isKnown ? Math.round(quote.monthlyFee) : 0;
   return {
     intent,
     items: [{ productId: product.id, variantId: selection?.variantId, term: selection?.term, careType: selection?.careType }],
     productName: product.name,
-    monthlyTotal,
+    monthlyTotal: isKnown ? Math.round(quote.monthlyFee) : 0,
     unknownPriceCount: isKnown ? 0 : 1,
   };
 }
@@ -157,24 +163,17 @@ export function specRows(product: any): Array<{ label: string; value: string }> 
   if (!product) return [];
   const st = product.specsTable;
   const rows: Array<{ label: string; value: string }> = [];
+  const add = (k: any, v: any) => {
+    const label = String(k ?? "").trim();
+    const value = String(v ?? "").trim();
+    if (label && value) rows.push({ label, value });
+  };
   if (Array.isArray(st)) {
-    for (const item of st) {
-      if (item && typeof item === "object") {
-        const label = String(item.label ?? "").trim();
-        const value = String(item.value ?? "").trim();
-        if (label && value) rows.push({ label, value });
-      }
-    }
+    for (const item of st) if (item && typeof item === "object") add(item.label, item.value);
     return rows;
   }
   if (st && typeof st === "object") {
-    for (const [k, v] of Object.entries(st)) {
-      if (v !== null && v !== undefined && typeof v !== "object") {
-        const label = String(k).trim();
-        const value = String(v).trim();
-        if (label && value) rows.push({ label, value });
-      }
-    }
+    for (const [k, v] of Object.entries(st)) if (v !== null && v !== undefined && typeof v !== "object") add(k, v);
     return rows;
   }
   return [];
@@ -190,7 +189,7 @@ export function colorChoices(variants: any[]): Array<{ colorName: string; varian
       list.push({ colorName: name, variantId: v.id });
     }
   }
-  if ((list.length === 1 && list[0].colorName === "기본") || (list.length > 0 && list.every((c) => c.colorName === "기본"))) {
+  if (list.length > 0 && list.every((c) => c.colorName === "기본")) {
     return [];
   }
   return list;

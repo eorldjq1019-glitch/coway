@@ -84,10 +84,24 @@ describe("server/db/homeLayoutCheck", () => {
     expect(issue?.message).toContain("정수기·연수기");
   });
 
-  it("6. BEST_PRODUCT_HIDDEN: HED2b에서는 건너뜀(발생하지 않음)", async () => {
-    const res = await checkHomeLayout(DEFAULT_HOME_LAYOUT, baseDeps);
-    const bestIssue = res.issues.find((i) => i.code === "BEST_PRODUCT_HIDDEN");
+  it("6. BEST_PRODUCT_HIDDEN: 정상 0건, 숨김 또는 미존재 지정 시 이슈 발생", async () => {
+    const normalRes = await checkHomeLayout(DEFAULT_HOME_LAYOUT, baseDeps);
+    const bestIssue = normalRes.issues.find((i) => i.code === "BEST_PRODUCT_HIDDEN");
     expect(bestIssue).toBeUndefined();
+
+    const hiddenBestCats: StoreCategory[] = baseDeps.categories.map((c) =>
+      c.id === "c1" ? { ...c, bestProductIds: ["p1", "p-hidden", "p-missing"] } : c
+    );
+    const prods = [
+      ...baseDeps.products,
+      { id: "p-hidden", category: "정수기", visible: false },
+    ];
+    const res = await checkHomeLayout(DEFAULT_HOME_LAYOUT, { ...baseDeps, categories: hiddenBestCats, products: prods });
+    const issue = res.issues.find((i) => i.code === "BEST_PRODUCT_HIDDEN");
+    expect(issue).toBeDefined();
+    expect(issue?.sectionId).toBe("best");
+    expect(issue?.message).toContain("정수기·연수기");
+    expect(issue?.message).toContain("2개");
   });
 
   it("7. RECOMMEND_PRODUCT_HIDDEN: 지정된 추천 제품이 비공개이거나 없으면 이슈 발생", async () => {

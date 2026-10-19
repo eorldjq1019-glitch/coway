@@ -31,6 +31,18 @@ export const STORE_SITE_TEXT = {
   deleteCategoryConfirmMsg: "제품은 지워지지 않고 메뉴에서만 빠집니다",
   emptyCategories: "등록된 카테고리가 없습니다.",
   selectCategoryPrompt: "왼쪽 트리에서 카테고리를 선택하거나 새 카테고리를 추가하세요.",
+  categoryBestTitle: "베스트 상품 (최대 5개)",
+  categoryBestHelp: "비워 두면 지금처럼 자동으로 5개",
+  categoryBestEmptyNotice: "비워 두면 지금처럼 자동으로 5개",
+  categoryBestSelectPlaceholder: "베스트로 지정할 제품을 검색하세요",
+  categoryBestAdd: "+ 추가",
+  categoryBestRemove: "제외",
+  categoryBestMoveUp: "위로",
+  categoryBestMoveDown: "아래로",
+  categoryBestMaxNotice: "최대 5개까지 지정할 수 있습니다.",
+  categoryBestDuplicateNotice: "이미 추가된 제품입니다.",
+  bestProductsMaxFive: "베스트 상품은 최대 5개까지 지정할 수 있습니다.",
+  bestProductsDuplicate: "베스트 상품에 중복된 상품이 있습니다.",
 
   // 배너 탭
   bannerKindAll: "전체",

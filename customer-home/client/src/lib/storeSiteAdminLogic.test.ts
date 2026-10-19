@@ -16,6 +16,7 @@ describe("storeSiteAdminLogic", () => {
     expect(empty.slug).toBe("");
     expect(empty.visible).toBe(true);
     expect(empty.productCategories).toEqual([]);
+    expect(empty.bestProductIds).toEqual([]);
 
     const filled = buildCategoryForm({
       id: "cat-1",
@@ -26,14 +27,16 @@ describe("storeSiteAdminLogic", () => {
       productCategories: ["water"],
       includeProductIds: ["P1"],
       excludeProductIds: ["P2"],
+      bestProductIds: ["P1", "P3"],
     } as any);
     expect(filled.id).toBe("cat-1");
     expect(filled.slug).toBe("water-purifier");
     expect(filled.visible).toBe(false);
     expect(filled.includeProductIds).toEqual(["P1"]);
+    expect(filled.bestProductIds).toEqual(["P1", "P3"]);
   });
 
-  it("validateCategoryForm validates slug and name bounds", () => {
+  it("validateCategoryForm validates slug and name bounds and bestProductIds", () => {
     expect(validateCategoryForm({ slug: "ab", name: "정수기" }).valid).toBe(true);
     expect(validateCategoryForm({ slug: "a", name: "정수기" }).valid).toBe(false);
     expect(validateCategoryForm({ slug: "a".repeat(41), name: "정수기" }).valid).toBe(false);
@@ -42,6 +45,16 @@ describe("storeSiteAdminLogic", () => {
     expect(validateCategoryForm({ slug: "water", name: "" }).valid).toBe(false);
     expect(validateCategoryForm({ slug: "water", name: "가".repeat(21) }).valid).toBe(false);
     expect(validateCategoryForm({ slug: "water", name: "가".repeat(20) }).valid).toBe(true);
+
+    // bestProductIds 5개 초과 및 중복 검증
+    expect(validateCategoryForm({ slug: "water", name: "정수기", bestProductIds: ["1", "2", "3", "4", "5"] }).valid).toBe(true);
+    const overFive = validateCategoryForm({ slug: "water", name: "정수기", bestProductIds: ["1", "2", "3", "4", "5", "6"] });
+    expect(overFive.valid).toBe(false);
+    expect(overFive.errors.bestProductIds).toBeDefined();
+
+    const dup = validateCategoryForm({ slug: "water", name: "정수기", bestProductIds: ["1", "2", "1"] });
+    expect(dup.valid).toBe(false);
+    expect(dup.errors.bestProductIds).toBeDefined();
   });
 
   it("moveInOrder reorders items correctly", () => {

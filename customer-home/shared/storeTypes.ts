@@ -26,6 +26,7 @@ export type StoreCategory = {
   productCategories: string[];
   includeProductIds: string[];
   excludeProductIds: string[];
+  bestProductIds?: string[];
   createdAt?: string | Date;
   updatedAt?: string | Date;
   productIds?: string[];
@@ -88,6 +89,7 @@ export const categoryUpsertSchema = z.object({
   productCategories: z.array(z.string()).default([]),
   includeProductIds: z.array(z.string()).default([]),
   excludeProductIds: z.array(z.string()).default([]),
+  bestProductIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,64}$/)).max(5).optional(),
 });
 
 export const categoryReorderSchema = z.object({

@@ -10,6 +10,7 @@ import {
 import { STORE_SITE_TEXT } from "@/lib/storeSiteAdminTexts";
 import { ConfirmActionDialog } from "../ConfirmActionDialog";
 import { CategoryForm } from "./CategoryForm";
+import { CategoryBestPicker } from "./CategoryBestPicker";
 import { AdminStorefrontLink } from "../AdminStorefrontLink";
 
 export function CategoryManagerTab() {
@@ -67,6 +68,7 @@ export function CategoryManagerTab() {
     upsertMutation.mutate({
       id: form.id, slug: form.slug, name: form.name, parentId: form.parentId, visible: form.visible,
       productCategories: form.productCategories, includeProductIds: form.includeProductIds, excludeProductIds: form.excludeProductIds,
+      bestProductIds: form.bestProductIds,
     });
   };
 
@@ -148,10 +150,17 @@ export function CategoryManagerTab() {
           </div>
         </div>
 
-        <div className="md:col-span-8">
+        <div className="md:col-span-8 flex flex-col gap-4">
           <CategoryForm
             form={form} onChange={setForm} onSave={handleSave} onDeleteRequest={() => setDeleteOpen(true)}
             rootOptions={tree} allProducts={allProducts} isSubmitting={isSubmitting}
+          />
+          <CategoryBestPicker
+            parentId={form.parentId}
+            bestProductIds={form.bestProductIds ?? []}
+            onChange={(ids) => setForm((prev) => ({ ...prev, bestProductIds: ids }))}
+            allProducts={allProducts}
+            disabled={isSubmitting}
           />
         </div>
       </div>

@@ -16,6 +16,7 @@ export interface CategoryFormData {
   productCategories: string[];
   includeProductIds: string[];
   excludeProductIds: string[];
+  bestProductIds?: string[];
 }
 
 export interface BannerFormData {
@@ -42,6 +43,7 @@ export function buildCategoryForm(node?: Partial<StoreCategoryNode> | null): Cat
     productCategories: node?.productCategories ? [...node.productCategories] : [],
     includeProductIds: node?.includeProductIds ? [...node.includeProductIds] : [],
     excludeProductIds: node?.excludeProductIds ? [...node.excludeProductIds] : [],
+    bestProductIds: node?.bestProductIds ? [...node.bestProductIds] : [],
   };
 }
 
@@ -65,6 +67,13 @@ export function validateCategoryForm(v: Partial<CategoryFormData>): {
     errors.name = "이름을 입력하세요.";
   } else if (name.length > 20) {
     errors.name = "이름은 최대 20자까지 가능합니다.";
+  }
+
+  if (v.bestProductIds && v.bestProductIds.length > 5) {
+    errors.bestProductIds = STORE_SITE_TEXT.bestProductsMaxFive;
+  }
+  if (v.bestProductIds && new Set(v.bestProductIds).size !== v.bestProductIds.length) {
+    errors.bestProductIds = STORE_SITE_TEXT.bestProductsDuplicate;
   }
 
   return { valid: Object.keys(errors).length === 0, errors };
