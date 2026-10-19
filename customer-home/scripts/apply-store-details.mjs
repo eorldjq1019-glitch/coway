@@ -9,18 +9,18 @@ const loaderCode = `export async function resolve(s, c, n) { try { return await 
 register(`data:text/javascript;base64,${Buffer.from(loaderCode).toString("base64")}`, import.meta.url);
 
 const { splitDetailImages } = await import("./detailImageFilter.mjs");
-const { planProduct, processImage, applyProduct, validateR2Config } = await import("../server/db/storeDetailsApply.ts");
+const { planProduct, processImage, applyProduct, validateR2Config, isMissingReason } = await import("../server/db/storeDetailsApply.ts");
 
 const args = process.argv.slice(2);
 const getArg = (flag, def = undefined) => { const i = args.indexOf(flag); return i >= 0 && args[i + 1] ? args[i + 1] : def; };
 
 if (args.includes("--help") || args.includes("-h")) {
-  console.log("사용법: node scripts/apply-store-details.mjs [--input <경로>] [--offline] [--out <경로>] [--apply] [--allow-prod] [--clear-empty] [--reset-progress] [--only <id,...>]");
+  console.log("사용법: node scripts/apply-store-details.mjs [--input <경로>] [--offline] [--out <경로>] [--apply] [--allow-prod] [--clear-empty] [--reset-progress] [--drop-missing] [--only <id,...>]");
   process.exit(0);
 }
 
 const inputPath = getArg("--input"), project = getArg("--project", "coway-2026");
-const isApply = args.includes("--apply"), allowProd = args.includes("--allow-prod"), isOffline = args.includes("--offline");
+const isApply = args.includes("--apply"), allowProd = args.includes("--allow-prod"), isOffline = args.includes("--offline"), dropMissing = args.includes("--drop-missing");
 const clearEmpty = args.includes("--clear-empty"), resetProgress = args.includes("--reset-progress");
 const outPath = getArg("--out"), onlyArg = getArg("--only");
 const concurrency = Math.max(1, parseInt(getArg("--concurrency", "4"), 10) || 4);
@@ -68,10 +68,7 @@ for (const id of targetIds) {
 
   const split = splitDetailImages(rawImages);
   const productReasons = {};
-  for (const r of split.removed) {
-    productReasons[r.reason] = (productReasons[r.reason] || 0) + 1;
-    globalReasons[r.reason] = (globalReasons[r.reason] || 0) + 1;
-  }
+  for (const r of split.removed) { productReasons[r.reason] = (productReasons[r.reason] || 0) + 1; globalReasons[r.reason] = (globalReasons[r.reason] || 0) + 1; }
   totalRemoved += split.removed.length;
 
   const isEmpty = rawImages.length === 0 || (split.pc.length === 0 && split.mobile.length === 0);
@@ -81,8 +78,7 @@ for (const id of targetIds) {
     continue;
   }
 
-  matched[id].detailImages = split.pc;
-  matched[id].detailImagesMobile = split.mobile;
+  matched[id].detailImages = split.pc; matched[id].detailImagesMobile = split.mobile;
   totalPc += split.pc.length; totalMobile += split.mobile.length;
   dryrunProducts.push({ id, pcBefore30, pc: split.pc.length, mobile: split.mobile.length, removed: productReasons });
   validIds.push(id);
@@ -126,14 +122,10 @@ process.env.VITE_FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID = project
 const { firestore } = await import("../server/_core/firestore.js");
 const backupDir = path.resolve(process.cwd(), "scripts/.seed-backup");
 fs.mkdirSync(backupDir, { recursive: true });
-const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-const backupPath = path.join(backupDir, `products-details-${timestamp}.json`), progressPath = path.join(backupDir, "apply-store-details.progress.json");
+const timestamp = new Date().toISOString().replace(/[:.]/g, "-"), backupPath = path.join(backupDir, `products-details-${timestamp}.json`), progressPath = path.join(backupDir, "apply-store-details.progress.json");
 
 const backups = [];
-for (const id of validIds) {
-  const snap = await firestore.collection("products").doc(id).get();
-  if (snap.exists) backups.push({ id, ...snap.data() });
-}
+for (const id of validIds) { const snap = await firestore.collection("products").doc(id).get(); if (snap.exists) backups.push({ id, ...snap.data() }); }
 fs.writeFileSync(backupPath, JSON.stringify(backups, null, 2), "utf8");
 console.log(`[APPLY] 기존 ${backups.length}개 제품 백업 완료: ${backupPath}`);
 
@@ -151,7 +143,7 @@ if (fs.existsSync(progressPath) && !resetProgress) {
   } catch (err) { if (err?.code === "ERR_INVALID_ARG_TYPE") throw err; }
 }
 
-const completedSet = new Set(progress.completed || []), failedImages = [], allUploadedKeys = [];
+const completedSet = new Set(progress.completed || []), failedImages = [], allUploadedKeys = [], missingImages = [];
 for (const plan of plans) {
   if (completedSet.has(plan.productId)) continue;
   console.log(`[처리 중] ${plan.productId} (이미지 ${plan.images.length}장)...`);
@@ -163,35 +155,40 @@ for (const plan of plans) {
       const res = await processImage(item, { head: r2Head, fetch: async (u) => { await new Promise(r => setTimeout(r, 200)); return fetch(u); }, put: r2Put, publicUrl: r2Config.publicUrl });
       results.push(res);
       if (res.ok && res.key) allUploadedKeys.push(res.key);
-      else if (!res.ok) failedImages.push({ productId: plan.productId, sourceUrl: item.sourceUrl, reason: res.reason });
+      else if (!res.ok) {
+        if (dropMissing && isMissingReason(res.reason)) missingImages.push({ productId: plan.productId, sourceUrl: item.sourceUrl, reason: "본사에 없음" });
+        else failedImages.push({ productId: plan.productId, sourceUrl: item.sourceUrl, reason: res.reason });
+      }
     }
   });
   await Promise.all(workers);
 
-  const failedItems = results.filter(r => !r.ok);
-  if (failedItems.length > 0) {
-    console.warn(`[경고] ${plan.productId} 이미지 ${failedItems.length}장 실패 -> 문서 미갱신`);
-    progress.failed[plan.productId] = { failedCount: failedItems.length, reasons: failedItems.map(f => f.reason || "UNKNOWN") };
+  const fatalItems = results.filter(r => !r.ok && (!dropMissing || !isMissingReason(r.reason)));
+  if (fatalItems.length > 0) {
+    console.warn(`[경고] ${plan.productId} 이미지 ${fatalItems.length}장 실패 -> 문서 미갱신`);
+    progress.failed[plan.productId] = { failedCount: fatalItems.length, reasons: fatalItems.map(f => f.reason || "UNKNOWN") };
     fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2), "utf8");
     continue;
   }
 
-  await applyProduct(plan, results, { updateProduct: (id, data) => firestore.collection("products").doc(id).update(data) });
+  const applyRes = await applyProduct(plan, results, { updateProduct: (id, data) => firestore.collection("products").doc(id).update(data) }, { dropMissing });
+  if (applyRes?.skipped) {
+    console.warn(`[건너뜀] ${plan.productId} 유효 이미지 0장 (본사에 없음 ${applyRes.missingCount || 0}장) -> 문서 미갱신`);
+    continue;
+  }
   delete progress.failed[plan.productId];
   progress.completed.push(plan.productId);
   fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2), "utf8");
 }
 
 let filledCount = 0;
-for (const id of validIds) {
-  const snap = await firestore.collection("products").doc(id).get();
-  if (Array.isArray(snap.data()?.detailImages) && snap.data().detailImages.length > 0) filledCount++;
-}
+for (const id of validIds) { const snap = await firestore.collection("products").doc(id).get(); if (Array.isArray(snap.data()?.detailImages) && snap.data().detailImages.length > 0) filledCount++; }
 console.log(`\n=== 재조회 검증 결과 ===\n- detailImages 채워진 제품: ${filledCount}/${validIds.length}`);
 
 const samples = allUploadedKeys.slice(0, 5);
 let samplePassed = 0;
 for (const key of samples) { if (await r2Head(key)) samplePassed++; }
 console.log(`- R2 표본 검증: ${samplePassed}/${samples.length} 존재 확인`);
+if (missingImages.length > 0) console.log(`- 제외된 본사에 없는 이미지 (${missingImages.length}건):`, missingImages);
 if (failedImages.length > 0) console.log(`- 실패 이미지 목록 (${failedImages.length}건):`, failedImages);
 console.log(`되돌리기: node scripts/restore-store-details.mjs --backup ${backupPath} --apply --allow-prod`);

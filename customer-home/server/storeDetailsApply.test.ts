@@ -238,6 +238,143 @@ describe("storeDetailsApply", () => {
         },
       });
     });
+
+    it("403 2장 섞인 상품 + --drop-missing → 나머지로 갱신·결과에 본사에 없음 2", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-drop", {
+        prdno: 8888,
+        detailImages: [
+          "https://mall.cowaystatic.com/ok1.png",
+          "https://mall.cowaystatic.com/fail403_1.png",
+          "https://mall.cowaystatic.com/ok2.png",
+          "https://mall.cowaystatic.com/fail403_2.png",
+        ],
+      });
+      const results = [
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-drop/pc/01.webp", key: "products-detail/test-prod-drop/pc/01.webp", index: 0 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-drop/pc/02.webp", index: 1 },
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-drop/pc/03.webp", key: "products-detail/test-prod-drop/pc/03.webp", index: 2 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-drop/pc/04.webp", index: 3 },
+      ];
+
+      const res = await applyProduct(plan, results, { updateProduct }, { dropMissing: true });
+      expect(updateProduct).toHaveBeenCalledTimes(1);
+      expect(updateProduct).toHaveBeenCalledWith("test-prod-drop", expect.objectContaining({
+        detailImages: [
+          "https://pub-r2.coway.com/products-detail/test-prod-drop/pc/01.webp",
+          "https://pub-r2.coway.com/products-detail/test-prod-drop/pc/03.webp",
+        ],
+      }));
+      expect(res.updated).toBe(true);
+      expect(res["본사에 없음"]).toBe(2);
+      expect(res.missingCount).toBe(2);
+      expect(res.reasons["본사에 없음"]).toBe(2);
+    });
+
+    it("403 2장 섞인 상품 + 옵션 없으면 미갱신(지금 동작)", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-nodrop", {
+        prdno: 8888,
+        detailImages: [
+          "https://mall.cowaystatic.com/ok1.png",
+          "https://mall.cowaystatic.com/fail403_1.png",
+          "https://mall.cowaystatic.com/ok2.png",
+          "https://mall.cowaystatic.com/fail403_2.png",
+        ],
+      });
+      const results = [
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-nodrop/pc/01.webp", key: "products-detail/test-prod-nodrop/pc/01.webp", index: 0 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-nodrop/pc/02.webp", index: 1 },
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-nodrop/pc/03.webp", key: "products-detail/test-prod-nodrop/pc/03.webp", index: 2 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-nodrop/pc/04.webp", index: 3 },
+      ];
+
+      await expect(applyProduct(plan, results, { updateProduct })).rejects.toThrow(/APPLY_PRODUCT_FAILED/);
+      expect(updateProduct).toHaveBeenCalledTimes(0);
+    });
+
+    it("500 이 섞이면 옵션이 있어도 미갱신", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-500", {
+        prdno: 7777,
+        detailImages: [
+          "https://mall.cowaystatic.com/ok1.png",
+          "https://mall.cowaystatic.com/fail403.png",
+          "https://mall.cowaystatic.com/fail500.png",
+        ],
+      });
+      const results = [
+        { ok: true, url: "https://pub-r2.coway.com/products-detail/test-prod-500/pc/01.webp", key: "products-detail/test-prod-500/pc/01.webp", index: 0 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-500/pc/02.webp", index: 1 },
+        { ok: false, reason: "HTTP_500", key: "products-detail/test-prod-500/pc/03.webp", index: 2 },
+      ];
+
+      await expect(applyProduct(plan, results, { updateProduct }, { dropMissing: true })).rejects.toThrow(/APPLY_PRODUCT_FAILED/);
+      expect(updateProduct).toHaveBeenCalledTimes(0);
+    });
+
+    it("전부 403 이면 건너뜀", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-all403", {
+        prdno: 6666,
+        detailImages: [
+          "https://mall.cowaystatic.com/fail403_1.png",
+          "https://mall.cowaystatic.com/fail403_2.png",
+        ],
+      });
+      const results = [
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-all403/pc/01.webp", index: 0 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-all403/pc/02.webp", index: 1 },
+      ];
+
+      const res = await applyProduct(plan, results, { updateProduct }, { dropMissing: true });
+      expect(updateProduct).toHaveBeenCalledTimes(0);
+      expect(res.updated).toBe(false);
+      expect(res.skipped).toBe(true);
+      expect(res["본사에 없음"]).toBe(2);
+      expect(res.missingCount).toBe(2);
+    });
+
+    it("PC·모바일 짝 규칙: 모바일 403 시 PC로 대체, PC 403 시 모바일로 대체", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-pair", {
+        prdno: 5555,
+        detailImages: [
+          "https://mall.cowaystatic.com/1.png",
+          "https://mall.cowaystatic.com/2.png",
+          "https://mall.cowaystatic.com/3.png",
+        ],
+        detailImagesMobile: [
+          "https://mall.cowaystatic.com/1-m.png",
+          "https://mall.cowaystatic.com/2-m.png",
+          "https://mall.cowaystatic.com/3-m.png",
+        ],
+      });
+      const results = [
+        { ok: true, url: "https://pub-r2/pc/01.webp", key: "products-detail/test-prod-pair/pc/01.webp", index: 0 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-pair/pc/02.webp", index: 1 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-pair/pc/03.webp", index: 2 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-pair/m/01.webp", index: 3 },
+        { ok: true, url: "https://pub-r2/m/02.webp", key: "products-detail/test-prod-pair/m/02.webp", index: 4 },
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-pair/m/03.webp", index: 5 },
+      ];
+
+      const res = await applyProduct(plan, results, { updateProduct }, { dropMissing: true });
+      expect(updateProduct).toHaveBeenCalledTimes(1);
+      expect(updateProduct).toHaveBeenCalledWith("test-prod-pair", expect.objectContaining({
+        detailImages: [
+          "https://pub-r2/pc/01.webp",
+          "https://pub-r2/m/02.webp",
+        ],
+        detailImagesMobile: [
+          "https://pub-r2/pc/01.webp",
+          "https://pub-r2/m/02.webp",
+        ],
+      }));
+      expect(res.updated).toBe(true);
+      expect(res.missingCount).toBe(4);
+      expect(res["본사에 없음"]).toBe(4);
+    });
   });
 
 
