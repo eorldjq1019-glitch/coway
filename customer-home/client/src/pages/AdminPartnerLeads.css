@@ -20,14 +20,19 @@
 .lead-filter-summary strong { color: var(--admin-accent-text); }
 
 .lead-table { overflow-x: auto; }
-.lead-table-head-advanced, .lead-row-advanced { display: grid; grid-template-columns: 1.08fr minmax(150px, 1fr) .76fr .84fr .96fr .8fr; gap: 14px; align-items: center; padding: 15px 20px; }
+.lead-table-head-advanced, .lead-row-advanced { display: grid; grid-template-columns: 1.08fr minmax(180px, 1fr) .76fr .84fr .96fr .8fr; gap: 14px; align-items: center; padding: 15px 20px; }
 .lead-table-head { background: var(--admin-bg); color: var(--admin-text-main); font-size: 12px; font-weight: 800; }
 .lead-row { border-top: 1px solid var(--admin-card-border); color: var(--admin-text-main); font-size: 12px; cursor: pointer; }
 .lead-row.selected { background: var(--admin-bg); outline: 1px solid var(--admin-accent-text); }
 .lead-row strong { display: block; color: var(--admin-text-main); font-size: 13px; }
 .lead-row a { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: var(--admin-accent-text); text-decoration: none; font-size: 12px; }
-.lead-preferred-time { display: flex; align-items: center; gap: 6px; word-break: keep-all; }
-.lead-preferred-time small { display: block; color: var(--admin-text-main); font-size: 12px; word-break: keep-all; }
+.lead-preferred-time { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; word-break: keep-all; }
+.lead-preferred-time > * { min-width: 0; }
+.lead-preferred-time-main { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lead-preferred-time-main svg { flex-shrink: 0; }
+.lead-preferred-time small { display: block; color: var(--admin-text-main); font-size: 12px; word-break: keep-all; white-space: nowrap; }
+.lead-golden-badge { display: inline-flex; align-items: center; gap: 3px; margin-top: 2px; padding: 1px 6px; border-radius: 4px; background: var(--admin-warning-soft); color: var(--admin-warning-text); font-size: 12px; font-weight: 700; white-space: nowrap; text-align: left; }
+.lead-golden-badge svg { color: var(--admin-warning-text); flex-shrink: 0; }
 .lead-contact-method { font-weight: 600; }
 .lead-row select { border: 1px solid var(--admin-card-border); border-radius: 7px; background: var(--admin-card); padding: 7px; color: var(--admin-text-main); font: inherit; font-size: 12px; }
 

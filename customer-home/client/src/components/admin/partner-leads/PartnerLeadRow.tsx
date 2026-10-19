@@ -69,28 +69,15 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
         ) : null}
       </div>
       <div className="lead-preferred-time">
-        <CalendarClock size={14} />
-        <span>
-          {lead.preferredTime}
-          <small style={{ fontSize: "12px", color: "var(--admin-text-main)" }}>
-            {lead.preferredTimeSlot || PARTNER_LEAD_TEXTS.unspecifiedTime}
-          </small>
-        </span>
-        <span
-          style={{
-            fontSize: "12px",
-            color: "var(--admin-warning-text)",
-            background: "var(--admin-warning-soft)",
-            padding: "1px 6px",
-            borderRadius: "4px",
-            fontWeight: 700,
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "3px",
-            marginTop: "2px",
-          }}
-        >
-          <Zap size={12} style={{ color: "var(--admin-warning-text)" }} /> {goldenTimeBadge}
+        <div className="lead-preferred-time-main">
+          <CalendarClock size={14} />
+          <span>{lead.preferredTime}</span>
+        </div>
+        <small>
+          {lead.preferredTimeSlot || PARTNER_LEAD_TEXTS.unspecifiedTime}
+        </small>
+        <span className="lead-golden-badge">
+          <Zap size={12} /> {goldenTimeBadge}
         </span>
       </div>
       <div className="lead-contact-method">{lead.preferredContactMethod}</div>
