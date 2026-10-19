@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import { useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { firebaseAuth } from "@/lib/firebase";
@@ -64,7 +65,6 @@ export function AdminLoginPage() {
   );
 }
 
-
 type MinRole = "agent" | "manager" | "president" | "super_admin";
 
 function RoleGate({
@@ -80,6 +80,7 @@ function RoleGate({
   const meQuery = trpc.auth.me.useQuery(undefined, {
     retry: 1,
     refetchOnWindowFocus: true,
+    refetchOnMount: "always",
   });
 
   useEffect(() => {
@@ -174,16 +175,22 @@ export function AdminProtected({
   minRole?: MinRole;
   children: React.ReactNode;
 }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(lastAuthUser ?? null);
   const [loading, setLoading] = useState(lastAuthUser === undefined);
 
   useEffect(() => {
     return onAuthStateChanged(firebaseAuth, (currentUser) => {
+      const prevUid = lastAuthUser?.uid ?? null;
+      const nextUid = currentUser?.uid ?? null;
+      if (lastAuthUser !== undefined && prevUid !== nextUid) {
+        queryClient.clear();
+      }
       lastAuthUser = currentUser;
       setUser(currentUser);
       setLoading(false);
     });
-  }, []);
+  }, [queryClient]);
 
   if (loading) return <AdminLoadingScreen />;
   if (!user) return <AdminLoginPage />;

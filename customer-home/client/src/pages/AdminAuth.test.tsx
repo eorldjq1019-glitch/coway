@@ -18,20 +18,17 @@ vi.mock("@/lib/firebase", () => ({
   firebaseAuth: {},
 }));
 
+let authStateCallback: ((user: any) => void) | null = null;
+let currentAuthUser: any = { uid: "mgr-001", email: "mgr@coway.test" };
+
 vi.mock("firebase/auth", () => ({
   onAuthStateChanged: (_auth: any, cb: (user: any) => void) => {
-    cb({ uid: "mgr-001", email: "mgr@coway.test" });
+    authStateCallback = cb;
+    cb(currentAuthUser);
     return () => {};
   },
   signOut: vi.fn(),
 }));
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  try {
-    sessionStorage.clear();
-  } catch {}
-});
 
 let mockMeData: any = {
   role: "manager",
@@ -40,6 +37,40 @@ let mockMeData: any = {
   mfaVerified: false,
 };
 
+let authMeCache: any = undefined;
+let meQueryRequestCount = 0;
+let lastMeQueryOptions: any = null;
+
+const mockClear = vi.fn(() => {
+  authMeCache = undefined;
+});
+
+const mockQueryClient = {
+  clear: mockClear,
+};
+
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => mockQueryClient,
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  currentAuthUser = { uid: "mgr-001", email: "mgr@coway.test" };
+  authStateCallback = null;
+  authMeCache = undefined;
+  meQueryRequestCount = 0;
+  lastMeQueryOptions = null;
+  mockMeData = {
+    role: "manager",
+    mfaSetupRequired: true,
+    mfaEnabled: false,
+    mfaVerified: false,
+  };
+  try {
+    sessionStorage.clear();
+  } catch {}
+});
+
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     useUtils: () => ({
@@ -47,12 +78,19 @@ vi.mock("@/lib/trpc", () => ({
     }),
     auth: {
       me: {
-        useQuery: () => ({
-          data: mockMeData,
-          isLoading: false,
-          isError: false,
-          refetch: vi.fn(),
-        }),
+        useQuery: (_input?: any, options?: any) => {
+          lastMeQueryOptions = options;
+          if (authMeCache === undefined) {
+            meQueryRequestCount++;
+            authMeCache = mockMeData;
+          }
+          return {
+            data: authMeCache,
+            isLoading: false,
+            isError: false,
+            refetch: vi.fn(),
+          };
+        },
       },
     },
     securityMfa: {
@@ -408,6 +446,80 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
       (node) => node?.type === AdminLoginPage || node?.type?.name === "AdminLoginPage"
     );
     expect(loginPageEl).not.toBeNull();
+  });
+
+  it("auth.me 가 session_expired 응답 후 signOut -> 다시 로그인 시 auth.me 재요청(요청 횟수 증가) 및 정상 응답 시 signOut 추가 호출 없음(총 1회)", () => {
+    mockMeData = {
+      authState: "session_expired",
+    };
+    currentAuthUser = { uid: "mgr-001", email: "mgr@coway.test" };
+
+    // 1. 초기 렌더링: session_expired 응답으로 signOut 1회 호출
+    evaluateAdminAuth(
+      <div data-testid="protected-content">대시보드 본문</div>,
+      "manager"
+    );
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(meQueryRequestCount).toBe(1);
+    expect(lastMeQueryOptions?.refetchOnMount).toBe("always");
+    expect(mockClear).toHaveBeenCalledTimes(0);
+
+    // 2. signOut 후 onAuthStateChanged(null) 발생 -> clear() 호출
+    authStateCallback?.(null);
+    expect(mockClear).toHaveBeenCalledTimes(1);
+
+    // 3. 다른(또는 같은) 사용자로 다시 로그인 -> clear() 호출
+    mockMeData = {
+      role: "president",
+      authState: "ok",
+      mfaEnforced: false,
+    };
+    currentAuthUser = { uid: "pres-001", email: "president@coway.test" };
+    authStateCallback?.(currentAuthUser);
+    expect(mockClear).toHaveBeenCalledTimes(2);
+
+    // 4. 재로그인 후 대시보드 진입
+    evaluateAdminAuth(
+      <div data-testid="protected-content">대표 대시보드 본문</div>,
+      "manager"
+    );
+
+    // 캐시가 비워져 auth.me 가 다시 요청되어 요청 횟수 증가 단언
+    expect(meQueryRequestCount).toBe(2);
+
+    // 서버가 이번엔 정상(role president, authState ok)을 주어 signOut 이 추가로 불리지 않음 (총 1회)
+    expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("같은 uid 의 onAuthStateChanged 재호출(토큰 갱신)에서는 clear 가 일어나지 않는다(캐시 유지 단언 — 요청 횟수 그대로)", () => {
+    mockMeData = {
+      role: "president",
+      authState: "ok",
+      mfaEnforced: false,
+    };
+    currentAuthUser = { uid: "user-same", email: "president@coway.test" };
+
+    // 1. 최초 진입 시 auth.me 1회 요청
+    evaluateAdminAuth(
+      <div data-testid="protected-content">대표 대시보드 본문</div>,
+      "manager"
+    );
+    expect(meQueryRequestCount).toBe(1);
+    const clearCallCountBefore = mockClear.mock.calls.length;
+
+    // 2. 같은 uid 로 토큰 갱신 (onAuthStateChanged 재호출)
+    authStateCallback?.({ uid: "user-same", email: "president@coway.test" });
+
+    // clear 가 일어나지 않음 단언
+    expect(mockClear.mock.calls.length).toBe(clearCallCountBefore);
+
+    // 3. 캐시가 유지되어 요청 횟수가 그대로 유지됨 단언
+    evaluateAdminAuth(
+      <div data-testid="protected-content">대표 대시보드 본문</div>,
+      "manager"
+    );
+    expect(meQueryRequestCount).toBe(1);
   });
 });
 
