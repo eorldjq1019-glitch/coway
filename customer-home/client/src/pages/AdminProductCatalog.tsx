@@ -13,6 +13,8 @@ import { AdminProductList } from "@/components/admin/AdminProductList";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
 import { AssetsGalleryContent } from "./AdminAssetsGallery";
 import { TagManagerContent } from "./AdminTagManager";
+import { AdminStorefrontLink } from "@/components/admin/AdminStorefrontLink";
+import { STOREFRONT_LINK_TEXTS } from "@/lib/adminNavGroups";
 import type { DbCatalogProduct } from "../../../server/db/catalogTypes";
 import "./AdminProductCatalog.css";
 
@@ -114,11 +116,11 @@ function CatalogContent() {
               <div>
                 <h1>제품 마스터 관리</h1>
                 <p>
-                  고객 홈투어 쇼룸에 노출되는 전체 제품 카탈로그, 렌탈 요금제, 마커 좌표 및 스펙 데이터를
-                  중앙에서 등록하고 수정합니다.
+                  고객 사이트(스토어)에 나오는 제품·가격·상세를 관리합니다
                 </p>
               </div>
               <div className="admin-catalog-hero-actions">
+                <AdminStorefrontLink href="/" label={STOREFRONT_LINK_TEXTS.catalogHomeLabel} className="mr-2" />
                 <Button
                   variant="outline"
                   size="sm"

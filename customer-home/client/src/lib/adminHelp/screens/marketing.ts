@@ -24,7 +24,7 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     route: "/visitors",
     summary: "사이트에 들어온 사람 수, 머문 위치, 상담 신청까지 이어진 비율을 보는 곳입니다.",
     tasks: [
-      { text: "사이트(고객 쇼룸/세컨드잡)와 기간(7·14·30일)을 선택해 다시 집계합니다.", minRole: "manager" },
+      { text: "사이트(옛 3D 쇼룸/세컨드잡)와 기간(7·14·30일)을 선택해 다시 집계합니다.", minRole: "manager" },
       { text: "방문자 수·재방문율·전환율 카드와 일별 그래프, 상위 조회 장면을 확인합니다.", minRole: "manager" },
       { text: "유입 및 기기 통계에서 모바일/PC 비율, 직접 유입, 세컨드잡 유입을 봅니다.", minRole: "manager" },
     ],
@@ -33,8 +33,8 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
       { text: "모바일/PC 수치는 인원수가 아닌 행동 로그 수이며 결과는 약 1분간 보관됩니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminVisitorAnalytics.tsx"],
-    sourceHash: "417345416b5d",
-    reviewedAt: "2026-10-14",
+    sourceHash: "1fba13d88e0e",
+    reviewedAt: "2026-10-19",
   },
   "/marketing-consents": {
     route: "/marketing-consents",

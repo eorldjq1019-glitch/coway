@@ -157,6 +157,36 @@ describe("productUpsertSchema", () => {
     });
   });
 
+  describe("sceneId 선택 항목 검증 (ADM1)", () => {
+    it("sceneId 생략 시 정상 통과", () => {
+      const { sceneId, ...noSceneProduct } = baseValidProduct;
+      const res = productUpsertInput.safeParse(noSceneProduct);
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.sceneId).toBeUndefined();
+      }
+    });
+
+    it("잘못된 sceneId (빈 문자열) 입력 시 거부", () => {
+      const res = productUpsertInput.safeParse({
+        ...baseValidProduct,
+        sceneId: "",
+      });
+      expect(res.success).toBe(false);
+    });
+
+    it("유효한 sceneId 정상 통과", () => {
+      const res = productUpsertInput.safeParse({
+        ...baseValidProduct,
+        sceneId: "kitchen",
+      });
+      expect(res.success).toBe(true);
+      if (res.success) {
+        expect(res.data.sceneId).toBe("kitchen");
+      }
+    });
+  });
+
   describe("정상 통과 전체 검증 (1건)", () => {
     it("dimensions와 i18n을 모두 포함한 완전한 제품 데이터 정상 통과", () => {
       const res = productUpsertInput.safeParse({

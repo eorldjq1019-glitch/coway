@@ -96,4 +96,12 @@ describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
     expect(systemItem).toBeDefined();
     expect(systemItem?.label).toBe("고객 문구·운영 기준");
   });
+
+  it("showroom 그룹의 제목이 '고객 사이트'이고 항목 순서가 고객 화면 순서여야 한다", () => {
+    const showroomGroup = NAV_GROUPS.find((g) => g.id === "showroom");
+    expect(showroomGroup).toBeDefined();
+    expect(showroomGroup?.title).toBe("고객 사이트");
+    const labels = showroomGroup?.items.map((i) => i.label);
+    expect(labels).toEqual(["고객 사이트 관리", "제품 관리", "이미지 자산 라이브러리", "태그 사전"]);
+  });
 });

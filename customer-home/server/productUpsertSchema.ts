@@ -7,7 +7,7 @@ const ALLOWED_I18N_LANGS = new Set(["en", "ms", "th", "id", "vi", "zh", "ja"]);
 export const productUpsertBaseSchema = z.object({
   id: z.string().min(1).max(96),
   expectedVersion: z.number().int().optional(),
-  sceneId: z.string().min(1).max(64),
+  sceneId: z.string().min(1).max(64).optional(),
   name: z.string().min(1).max(160),
   category: z.string().min(1).max(96),
   model: z.string().min(1).max(160),

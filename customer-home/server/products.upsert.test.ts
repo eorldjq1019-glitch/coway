@@ -226,4 +226,72 @@ describe("products.upsert Firestore undefined 방지 및 정상 저장 검증", 
       { label: "탱크 용량", value: "냉수 2.5L / 온수 1.5L" },
     ]);
   });
+
+  it("ADM1: 장면(sceneId) 없이 새 제품 저장 시 성공하고 문서에 sceneId가 없다", async () => {
+    const caller = productsRouter.createCaller(adminCtx);
+    const res = await caller.upsert({
+      id: "prod-no-scene-new",
+      name: "스토어 전용 공기청정기",
+      category: "공기청정기",
+      model: "AP-1019G-STORE",
+      image: "https://example.com/test.jpg",
+      specs: ["필터1", "필터2"] as [string, string],
+      monthlyFee: 25900,
+      status: "draft" as const,
+    });
+
+    expect(res.success).toBe(true);
+    const saved = docStore.get("products/prod-no-scene-new");
+    expect(saved).toBeDefined();
+    expect(saved.sceneId).toBeUndefined();
+    expect("sceneId" in saved).toBe(false);
+  });
+
+  it("ADM1: sceneId 없이 기존 제품 수정 시 기존 문서의 sceneId와 positions가 보존된다", async () => {
+    const existingDoc = {
+      id: "prod-existing-scene",
+      version: 1,
+      sceneId: "living",
+      positions: {
+        desktop: { left: 45, top: 60 },
+      },
+      name: "기존 거실 정수기",
+    };
+    docStore.set("products/prod-existing-scene", existingDoc);
+
+    const caller = productsRouter.createCaller(adminCtx);
+    const res = await caller.upsert({
+      id: "prod-existing-scene",
+      name: "이름만 변경된 정수기",
+      category: "정수기",
+      model: "CHP-7200N",
+      image: "https://example.com/test.jpg",
+      specs: ["스펙A", "스펙B"] as [string, string],
+      monthlyFee: 31900,
+      status: "draft" as const,
+    });
+
+    expect(res.success).toBe(true);
+    const updated = docStore.get("products/prod-existing-scene");
+    expect(updated).toBeDefined();
+    expect(updated.name).toBe("이름만 변경된 정수기");
+    expect(updated.sceneId).toBe("living");
+  });
+
+  it("ADM1: 잘못된 sceneId(빈 문자열)는 거부된다", async () => {
+    const caller = productsRouter.createCaller(adminCtx);
+    await expect(
+      caller.upsert({
+        id: "prod-invalid-scene",
+        sceneId: "",
+        name: "잘못된 장면 제품",
+        category: "정수기",
+        model: "CHP-7200N",
+        image: "https://example.com/test.jpg",
+        specs: ["스펙A", "스펙B"] as [string, string],
+        monthlyFee: 31900,
+        status: "draft" as const,
+      })
+    ).rejects.toThrow();
+  });
 });

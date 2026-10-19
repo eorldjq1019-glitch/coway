@@ -36,7 +36,7 @@ export function AdminVisitorAnalytics() {
               onClick={() => setApp("customer")}
               style={app === "customer" ? { background: "var(--admin-accent)", color: "var(--admin-on-accent)" } : undefined}
             >
-              고객용 쇼룸 (Customer)
+              옛 3D 쇼룸 (Customer)
             </Button>
             <Button
               size="sm"
@@ -120,7 +120,7 @@ export function AdminVisitorAnalytics() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: "16px" }}>
           <div style={{ background: "var(--admin-card)", padding: "20px", borderRadius: "12px", border: "1px solid var(--admin-card-border)" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "var(--admin-text-main)", marginBottom: "14px" }}>
-              인기 씬/섹션 체류 상위
+              옛 3D 쇼룸 · 인기 씬/섹션 체류 상위
             </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               {(data?.topScenes || []).length === 0 ? (

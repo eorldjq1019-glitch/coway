@@ -89,10 +89,13 @@ export async function upsertProductCatalogItem(
       validBps.forEach((bp) => {
         const pos = positions[bp]!;
         const ref = firestore.collection("productPositions").doc(`${productId}__${bp}`);
-        tx.set(ref, {
-          id: ref.id, productId, sceneId: restData.sceneId, breakpoint: bp,
+        const posDoc: Record<string, unknown> = {
+          id: ref.id, productId, breakpoint: bp,
           leftPercent: String(pos.left), topPercent: String(pos.top), createdAt: FieldValue.serverTimestamp(),
-        });
+        };
+        const resolvedSceneId = restData.sceneId ?? (snap.exists ? snap.data()?.sceneId : undefined);
+        if (resolvedSceneId) posDoc.sceneId = resolvedSceneId;
+        tx.set(ref, posDoc);
       });
     }
 

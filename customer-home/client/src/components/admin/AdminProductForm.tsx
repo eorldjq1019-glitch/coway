@@ -9,7 +9,6 @@ import { AdminProductFormPricingAndSpecs } from "./AdminProductFormPricingAndSpe
 import { AdminProductDetailTab } from "./AdminProductDetailTab";
 import { AdminProductFormI18n } from "./AdminProductFormI18n";
 import { AdminProductVariantsTab } from "./AdminProductVariantsTab";
-import { AdminProductSceneImagesTab } from "./AdminProductSceneImagesTab";
 import { AdminProductPriceTableTab } from "./AdminProductPriceTableTab";
 import { AdminProductPromotionsTab } from "./AdminProductPromotionsTab";
 import { AdminProductImagePicker } from "./AdminProductImagePicker";
@@ -18,6 +17,8 @@ import { AdminProductSaveConfirm } from "./AdminProductSaveConfirm";
 import { productPricingWarnings } from "@/lib/productPricingWarnings";
 import { ProductAutoMatchButton } from "./ProductAutoMatchButton";
 import { useProductSave } from "./useProductSave";
+import { AdminStorefrontLink } from "./AdminStorefrontLink";
+import { AdminLegacySceneFields } from "./AdminLegacySceneFields";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 
 export { buildDimensionsPayload, normalizeI18nPayload } from "./useProductSave";
@@ -29,11 +30,11 @@ interface Props {
   canR2?: boolean;
 }
 
-type FormTab = "basic" | "variants" | "detail" | "sceneImages" | "priceTable" | "promotions";
+type FormTab = "basic" | "variants" | "detail" | "priceTable" | "promotions";
 
 export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = false }: Props) {
-  const [formData, setFormData] = useState<ProductFormData>(DEFAULT_FORM);
-  const [initialFormData, setInitialFormData] = useState<ProductFormData>(DEFAULT_FORM);
+  const [formData, setFormData] = useState<ProductFormData>({ ...DEFAULT_FORM, sceneId: "" });
+  const [initialFormData, setInitialFormData] = useState<ProductFormData>({ ...DEFAULT_FORM, sceneId: "" });
   const [activeTab, setActiveTab] = useState<FormTab>("basic");
   const [isUploading, setIsUploading] = useState(false);
   const isEditing = Boolean(initialProduct);
@@ -48,7 +49,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
     if (initialProduct) {
       const nextData: ProductFormData = {
         id: initialProduct.id,
-        sceneId: initialProduct.sceneId || "living",
+        sceneId: initialProduct.sceneId || "",
         name: initialProduct.name || "",
         category: initialProduct.category || "정수기",
         model: initialProduct.model || "",
@@ -92,7 +93,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
       setFormData(nextData);
       setInitialFormData(nextData);
     } else {
-      const nextData = { ...DEFAULT_FORM, dimensions: {} } as any;
+      const nextData = { ...DEFAULT_FORM, sceneId: "", dimensions: {} } as any;
       setFormData(nextData);
       setInitialFormData(nextData);
     }
@@ -118,7 +119,12 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
     <form onSubmit={handleSubmit} className="admin-product-form space-y-4">
       <div className="product-form-header flex items-center justify-between border-b pb-3">
         <div>
-          <h3 className="text-base font-bold">{isEditing ? `제품 수정: ${formData.name}` : "새 제품 등록"}</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-base font-bold">{isEditing ? `제품 수정: ${formData.name}` : "새 제품 등록"}</h3>
+            {formData.id ? (
+              <AdminStorefrontLink href={`/product/${formData.id}`} disabled={!formData.visible} />
+            ) : null}
+          </div>
           <p className="text-xs text-muted-foreground">{formData.id || "ID 미지정"}</p>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
@@ -153,11 +159,11 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
           <AdminProductFormBasic formData={formData} isEditing={isEditing} update={update} />
           <AdminProductFormPricingAndSpecs formData={formData} update={update} onNavigatePriceTable={() => setActiveTab("priceTable")} />
           <AdminProductFormI18n formData={formData} update={update} />
+          <AdminLegacySceneFields formData={formData} update={update} isEditing={isEditing} onUploadingChange={setIsUploading} />
         </div>
       )}
       {activeTab === "variants" && <AdminProductVariantsTab productId={formData.id} variants={formData.variants || []} onChange={(v) => update("variants", v)} />}
       {activeTab === "detail" && <AdminProductDetailTab productId={formData.id} formData={formData} update={update} />}
-      {activeTab === "sceneImages" && <AdminProductSceneImagesTab productId={isEditing ? formData.id : ""} isEditing={isEditing} variants={formData.variants || []} sceneImages={formData.sceneImages || {}} category={formData.category} onChange={(s) => update("sceneImages", s)} onUploadingChange={setIsUploading} />}
       {activeTab === "priceTable" && <AdminProductPriceTableTab priceTable={formData.priceTable || { terms: [36, 60, 72, 84], careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }], cells: {}, autoDebitIncluded: true, version: 1 }} onChange={(p) => update("priceTable", p)} />}
       {activeTab === "promotions" && <AdminProductPromotionsTab promotions={formData.promotions || []} onChange={(p) => update("promotions", p)} />}
 

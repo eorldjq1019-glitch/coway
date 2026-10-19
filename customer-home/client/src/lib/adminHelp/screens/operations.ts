@@ -7,15 +7,15 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
     tasks: [
       { text: "지점 교대 인계 & 비상 공지 허브에서 메모를 등록하고 확인 여부를 기록합니다.", minRole: "manager" },
       { text: "제품 태그 일괄 배치 관리자에서 제품을 다중 선택해 태그를 부여하거나 해제합니다.", minRole: "manager" },
-      { text: "진열 예약 등록 폼과 자동화 예약 게시 스케줄러에서 장면 배포를 예약·취소합니다.", minRole: "manager" },
+      { text: "진열 예약 등록 폼과 자동화 예약 게시 스케줄러에서 옛 3D 쇼룸 장면 배포를 예약·취소합니다.", minRole: "manager" },
     ],
     cautions: [
       { text: "태그 변경은 즉시 반영되며 예약 취소는 되돌릴 수 없습니다.", minRole: "manager" },
       { text: "보안 점검, 시스템 상태, 오류 관제는 개발자 › 관제·로그 메뉴로 이동했습니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminOperationsMonitor.tsx"],
-    sourceHash: "a367fe2d5e79",
-    reviewedAt: "2026-10-18",
+    sourceHash: "3c678644f8fb",
+    reviewedAt: "2026-10-19",
   },
   "/system": {
     route: "/system",

@@ -3,12 +3,12 @@ import type { ScreenHelp } from "../types";
 export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
   "/products": {
     route: "/products",
-    summary: "고객 쇼룸에 나오는 제품(이름·사진·가격표)을 등록·수정하는 곳입니다.",
+    summary: "고객 사이트(스토어)에 나오는 제품(이름·사진·가격표)을 등록·수정하는 곳입니다.",
     tasks: [
       { text: "검색, 분류, 공간, 공개 여부 필터로 제품 목록을 조회합니다.", minRole: "manager" },
-      { text: "새 제품 등록 및 수정을 통해 5개 탭 정보를 입력하고 저장합니다.", minRole: "manager" },
+      { text: "새 제품 등록 및 수정을 통해 기본·색상·상세·가격표·프로모션 정보를 입력하고 저장합니다.", minRole: "manager" },
       { text: "상세 정보 탭에서 상세 설명 이미지·스펙표를 고칩니다(새 고객 사이트 제품 상세에 나갑니다).", minRole: "manager" },
-      { text: "새 제품은 기본 비공개이며 체크 후 저장해야 쇼룸에 공개됩니다.", minRole: "manager" },
+      { text: "새 제품은 기본 비공개이며 체크 후 저장해야 고객 사이트에 공개됩니다.", minRole: "manager" },
       { text: "가격표 입력 시 최저 월 요금이 자동 산정되며 기본 렌탈료 칸이 잠깁니다.", minRole: "manager" },
       { text: "제품 영구 삭제 및 R2 이미지 점검을 실행합니다.", minRole: "president" },
     ],
@@ -16,10 +16,10 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "공개 상태 저장은 즉시 노출되며 되돌리기 버튼이 없으니 숨기려면 공개를 끄세요.", minRole: "manager" },
       { text: "동시 수정 시 덮어쓰지 않고 충돌 경고가 표시됩니다.", minRole: "manager" },
       { text: "자주 묻는 것: 가격표 예약일이 미래면 당일 0시부터 자동 적용됩니다.", minRole: "manager" },
-      { text: "쇼룸 대표 자리 상품 7개는 고객 스토어에 나오지 않고, 실제 상품으로 연결돼 있습니다 — 내용은 연결된 실제 상품에서 고치세요", minRole: "manager" },
+      { text: "옛 3D 쇼룸 대표 자리 상품 7개는 고객 스토어에 나오지 않고, 실제 상품으로 연결돼 있습니다 — 내용은 연결된 실제 상품에서 고치세요", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminProductCatalog.tsx"],
-    sourceHash: "d9b9417a5a62",
+    sourceHash: "989d513ce1e0",
     reviewedAt: "2026-10-19",
   },
   "/store-site": {
@@ -38,7 +38,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminStoreSite.tsx"],
     sourceHash: "c8756c4a5d0e",
-    reviewedAt: "2026-10-16",
+    reviewedAt: "2026-10-19",
   },
   "/assets": {
     route: "/assets",
@@ -59,7 +59,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
   },
   "/tags": {
     route: "/tags",
-    summary: "제품 분류와 쇼룸 필터에 쓰는 표준 태그를 관리하는 곳입니다.",
+    summary: "제품 분류와 관리용 표준 태그를 관리하는 곳입니다. 현재 고객 스토어는 태그를 쓰지 않음(관리용).",
     tasks: [
       { text: "표시 이름과 영문 고유 키(예: pet-care)를 입력해 새 태그를 등록합니다.", minRole: "manager" },
       { text: "태그별 적용 제품 수를 확인하고 활성화/비활성화 상태를 전환합니다.", minRole: "manager" },
@@ -71,6 +71,6 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminTagManager.tsx"],
     sourceHash: "662610337093",
-    reviewedAt: "2026-10-14",
+    reviewedAt: "2026-10-19",
   },
 };

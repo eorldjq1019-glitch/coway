@@ -75,7 +75,7 @@ export default function AdminOperationsMonitor() {
                   <div className="admin-scheduled-left">
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       <Clock size={14} color="var(--admin-accent-text)" />
-                      <strong>장면 [{job.sceneId}] 자동 배포 예약</strong>
+                      <strong>옛 3D 쇼룸 · 장면 [{job.sceneId}] 자동 배포 예약</strong>
                       <span className={`admin-status-pill ${job.status === "completed" ? "pill-completed" : "pill-scheduled"}`}>
                         {job.status === "completed" ? "게시 완료" : isPast ? "실행 대기 중" : `${diffHours}시간 ${diffMins}분 후 실행`}
                       </span>

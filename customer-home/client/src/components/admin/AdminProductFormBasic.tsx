@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Wand2, Home } from "lucide-react";
 import { AdminProductImageUpload } from "./AdminProductImageUpload";
 import { AdminImageStudioModal } from "./studio/AdminImageStudioModal";
-import { SCENE_OPTIONS, type ProductFormData } from "./AdminProductFormTypes";
+import { type ProductFormData } from "./AdminProductFormTypes";
 import { CATEGORY_LABELS, resolveCategoryAlias } from "@shared/categoryLabels";
 
 interface Props {
@@ -45,16 +45,10 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
     <>
       <section className="form-section">
         <h4>기본 정보</h4>
-        <div className="form-row-2">
+        <div style={{ marginBottom: "10px" }}>
           <label>
             <span>제품 고유 ID *</span>
             <Input value={formData.id} onChange={(e) => update("id", e.target.value)} placeholder="예: icon-water-purifier-2" disabled={isEditing} required />
-          </label>
-          <label>
-            <span>장면 (Scene) *</span>
-            <select value={formData.sceneId} onChange={(e) => update("sceneId", e.target.value)}>
-              {SCENE_OPTIONS.map((sc) => (<option key={sc.id} value={sc.id}>{sc.label}</option>))}
-            </select>
           </label>
         </div>
         <div className="form-row-2">

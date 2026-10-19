@@ -57,10 +57,13 @@ export function buildProductUpsertPayload(formData: ProductFormData, initialProd
   };
   const initialVersion = (initialProduct as { version?: number } | null)?.version;
 
+  const selectedScene = formData.sceneId?.trim();
+  const hasScene = Boolean(selectedScene);
+
   return {
     expectedVersion: isEditing ? (initialVersion ?? 0) : undefined,
     id: formData.id.trim(),
-    sceneId: formData.sceneId,
+    sceneId: hasScene ? selectedScene : undefined,
     name: formData.name.trim(),
     category: formData.category.trim(),
     model: formData.model.trim(),
@@ -81,11 +84,11 @@ export function buildProductUpsertPayload(formData: ProductFormData, initialProd
     visible: formData.visible,
     sortOrder: Number(formData.sortOrder) || 0,
     rentalPlans: derivedPlans,
-    positions: {
+    positions: hasScene ? {
       desktop: { left: formData.desktopLeft, top: formData.desktopTop },
       tablet: { left: formData.tabletLeft, top: formData.tabletTop },
       mobile: { left: formData.mobileLeft, top: formData.mobileTop },
-    },
+    } : undefined,
     variants: finalVariants,
     sceneImages: formData.sceneImages as any,
     priceTable: formData.priceTable,

@@ -51,10 +51,10 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "showroom", title: "제품·쇼룸", icon: Boxes, minRole: "manager",
+    id: "showroom", title: "고객 사이트", icon: Boxes, minRole: "manager",
     items: [
-      { href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
       { href: adminPath("/store-site"), label: "고객 사이트 관리", icon: Sliders, minRole: "manager" },
+      { href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
       { href: adminPath("/assets"), label: "이미지 자산 라이브러리", icon: Image, minRole: "manager" },
       { href: adminPath("/tags"), label: "태그 사전", icon: Tags, minRole: "manager" },
     ],
@@ -91,3 +91,23 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+export const STOREFRONT_LINK_TEXTS = {
+  defaultLabel: "스토어 보기",
+  catalogHomeLabel: "스토어 홈",
+  productViewLabel: "스토어 보기",
+  categoryViewLabel: "스토어 보기",
+  disabledTooltip: "비공개",
+} as const;
+
+export const LEGACY_SCENE_TEXTS = {
+  sectionTitle: "옛 3D 쇼룸 설정(고객 스토어엔 영향 없음)",
+  sceneLabel: "장면 (Scene)",
+  noneOption: "선택 안 함 (고객 스토어 전용)",
+  coordinatesTitle: "마커 좌표 (백분율 %)",
+  desktop: "데스크톱",
+  tablet: "태블릿",
+  mobile: "모바일",
+  left: "X (좌측 %)",
+  top: "Y (상단 %)",
+} as const;
