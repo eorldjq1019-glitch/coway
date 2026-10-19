@@ -2,8 +2,10 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "733e26b7-bca8-4f8f-99e6-85ed8e565e18",
-    "startedAt": "2026-10-15T14:56:37.017Z"
+    "nonce": "451ee936-bdeb-424c-adff-08ddb1afd0c2",
+    "startedAt": "2026-10-19T19:48:15.019Z",
+    "commit": "efe00d2a045dc176a2448b3be5dd4901c527ae68",
+    "mode": "emulator"
   },
   "routes": {
     "/admin/login": {
@@ -216,20 +218,12 @@
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-settings.png",
       "pass": true
     },
-    "/admin/visitors": {
-      "heading": "방문자 행동 분석",
-      "expectHeading": "방문자 행동 분석",
+    "/admin/insights": {
+      "heading": "운영 대시보드",
+      "expectHeading": "운영 대시보드",
       "pageErrors": [],
       "consoleErrors": [],
-      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/visitors.png",
-      "pass": true
-    },
-    "/admin/reports": {
-      "heading": "성과 분석 & 전환 퍼널 리포트",
-      "expectHeading": "성과 분석 & 전환 퍼널 리포트",
-      "pageErrors": [],
-      "consoleErrors": [],
-      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/reports.png",
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/insights.png",
       "pass": true
     },
     "/admin/pricing-rules": {
@@ -249,8 +243,8 @@
       "pass": true
     },
     "/admin/system": {
-      "heading": "시스템 운영 설정",
-      "expectHeading": "시스템 운영 설정",
+      "heading": "고객 문구·운영 기준",
+      "expectHeading": "고객 문구·운영 기준",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/system.png",
@@ -459,7 +453,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:a16b58de1d0b51e452e58c61:d7596b4f8d92c9083218e27caba20a02:cc069a1198ab5ac1669b49d2e9d13335",
+        "actual": "enc:v1:78ef361eba51ebde4de62af7:ce4be7cbf6dc831733159a4208a261f5:4846087f41629a0179a70609b435506f",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -755,8 +749,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "GN_01",
-        "expected": "GN_01"
+        "actual": "CW6EA3U9",
+        "expected": "CW6EA3U9"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -834,12 +828,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1792076128,
-          "_nanoseconds": 69000000
+          "_seconds": 1792439230,
+          "_nanoseconds": 39000000
         },
         "expected": {
-          "_seconds": 1792076128,
-          "_nanoseconds": 69000000
+          "_seconds": 1792439230,
+          "_nanoseconds": 39000000
         }
       },
       "consoleErrors": [],
@@ -1108,13 +1102,13 @@
     },
     "systemConfigs.updateScaleThresholds": {
       "pass": true,
-      "mode": "ui",
-      "ui": "임계치 설정 갱신 완료 (status: 200)",
-      "doc": {
+      "mode": "api",
+      "ui": {
         "pass": true,
-        "actual": 3000,
-        "expected": 3000
+        "skipped": true,
+        "reason": "개발자 전용 기능(developerProcedure) — 점검 계정은 대표"
       },
+      "doc": null,
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
@@ -1507,13 +1501,13 @@
     },
     "intake.updateSensitiveRetentionDays": {
       "pass": true,
-      "mode": "ui",
-      "ui": "민감정보 보존기간 설정 실클릭 완료 (status: 200) [거부경로: 30일미만 토스트 노출 및 요청 0건 확인, DB 45일 불변]",
-      "doc": {
+      "mode": "api",
+      "ui": {
         "pass": true,
-        "actual": 45,
-        "expected": 45
+        "skipped": true,
+        "reason": "개발자 전용 기능(developerProcedure) — 점검 계정은 대표"
       },
+      "doc": null,
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
@@ -1703,12 +1697,12 @@
     "products.seedManifest": {
       "pass": true,
       "mode": "api",
-      "ui": "카탈로그 매니페스트 시드 검증 완료",
-      "doc": {
+      "ui": {
         "pass": true,
-        "actual": "catalog.seed_manifest",
-        "expected": "catalog.seed_manifest"
+        "skipped": true,
+        "reason": "개발자 전용 기능(developerProcedure) — 점검 계정은 대표"
       },
+      "doc": null,
       "consoleErrors": [],
       "pageErrors": [],
       "httpErrors": []
@@ -1745,8 +1739,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1792076194347",
-        "expected": "qa_cfg_1792076194347"
+        "actual": "qa_cfg_1792439292728",
+        "expected": "qa_cfg_1792439292728"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1900,8 +1894,9 @@
       "pass": true,
       "mode": "api",
       "ui": {
-        "message": "정적 스냅샷 내보내기 성공",
-        "unverified": "external"
+        "pass": true,
+        "skipped": true,
+        "reason": "개발자 전용 기능(developerProcedure) — 점검 계정은 대표"
       },
       "doc": null,
       "consoleErrors": [],
@@ -1999,7 +1994,7 @@
   },
   "summary": {
     "routes": {
-      "total": 31,
+      "total": 30,
       "fail": 0
     },
     "scenarios": {
@@ -2010,13 +2005,13 @@
     }
   },
   "integration": {
-    "total": 18,
-    "pass": 18,
+    "total": 19,
+    "pass": 19,
     "fail": 0,
     "skipped": 0
   },
   "ux": {
-    "total": 380,
+    "total": 356,
     "contrast": 0,
     "clip": 0,
     "overlap": 0,
@@ -2024,6 +2019,7 @@
     "timeOnly": 0,
     "english": 0,
     "navFail": 0,
+    "sessionLost": 0,
     "items": [],
     "measuredKeys": [
       "pc:light:/",
@@ -2100,13 +2096,7 @@
       "pc:light:/partner-messages",
       "pc:light:/partner-analytics",
       "pc:light:/partner-settings",
-      "pc:light:/visitors",
-      "pc:light:/visitors#고객용 쇼룸",
-      "pc:light:/visitors#세컨드잡 모집",
-      "pc:light:/reports",
-      "pc:light:/reports#7일",
-      "pc:light:/reports#30일",
-      "pc:light:/reports#전체",
+      "pc:light:/insights",
       "pc:light:/pricing-rules",
       "pc:light:/pricing-rules#전역 정책 & 특판코드",
       "pc:light:/pricing-rules#가격표 엑셀 일괄",
@@ -2195,13 +2185,7 @@
       "pc:dark:/partner-messages",
       "pc:dark:/partner-analytics",
       "pc:dark:/partner-settings",
-      "pc:dark:/visitors",
-      "pc:dark:/visitors#고객용 쇼룸",
-      "pc:dark:/visitors#세컨드잡 모집",
-      "pc:dark:/reports",
-      "pc:dark:/reports#7일",
-      "pc:dark:/reports#30일",
-      "pc:dark:/reports#전체",
+      "pc:dark:/insights",
       "pc:dark:/pricing-rules",
       "pc:dark:/pricing-rules#전역 정책 & 특판코드",
       "pc:dark:/pricing-rules#가격표 엑셀 일괄",
@@ -2290,13 +2274,7 @@
       "m375:light:/partner-messages",
       "m375:light:/partner-analytics",
       "m375:light:/partner-settings",
-      "m375:light:/visitors",
-      "m375:light:/visitors#고객용 쇼룸",
-      "m375:light:/visitors#세컨드잡 모집",
-      "m375:light:/reports",
-      "m375:light:/reports#7일",
-      "m375:light:/reports#30일",
-      "m375:light:/reports#전체",
+      "m375:light:/insights",
       "m375:light:/pricing-rules",
       "m375:light:/pricing-rules#전역 정책 & 특판코드",
       "m375:light:/pricing-rules#가격표 엑셀 일괄",
@@ -2385,13 +2363,7 @@
       "m375:dark:/partner-messages",
       "m375:dark:/partner-analytics",
       "m375:dark:/partner-settings",
-      "m375:dark:/visitors",
-      "m375:dark:/visitors#고객용 쇼룸",
-      "m375:dark:/visitors#세컨드잡 모집",
-      "m375:dark:/reports",
-      "m375:dark:/reports#7일",
-      "m375:dark:/reports#30일",
-      "m375:dark:/reports#전체",
+      "m375:dark:/insights",
       "m375:dark:/pricing-rules",
       "m375:dark:/pricing-rules#전역 정책 & 특판코드",
       "m375:dark:/pricing-rules#가격표 엑셀 일괄",
@@ -2409,7 +2381,7 @@
     ]
   },
   "uxRoles": {
-    "total": 116,
+    "total": 112,
     "contrast": 0,
     "clip": 0,
     "overlap": 0,
@@ -2417,6 +2389,7 @@
     "timeOnly": 0,
     "english": 0,
     "navFail": 0,
+    "sessionLost": 0,
     "items": [],
     "measuredKeys": [
       "role:manager:pc:/admin",
@@ -2443,8 +2416,7 @@
       "role:manager:pc:/admin/partner-messages",
       "role:manager:pc:/admin/partner-analytics",
       "role:manager:pc:/admin/partner-settings",
-      "role:manager:pc:/admin/visitors",
-      "role:manager:pc:/admin/reports",
+      "role:manager:pc:/admin/insights",
       "role:manager:pc:/admin/pricing-rules",
       "role:manager:pc:/admin/legal",
       "role:manager:pc:/admin/system",
@@ -2472,8 +2444,7 @@
       "role:manager:m375:/admin/partner-messages",
       "role:manager:m375:/admin/partner-analytics",
       "role:manager:m375:/admin/partner-settings",
-      "role:manager:m375:/admin/visitors",
-      "role:manager:m375:/admin/reports",
+      "role:manager:m375:/admin/insights",
       "role:manager:m375:/admin/pricing-rules",
       "role:manager:m375:/admin/legal",
       "role:manager:m375:/admin/system",
@@ -2501,8 +2472,7 @@
       "role:agent:pc:/admin/partner-messages",
       "role:agent:pc:/admin/partner-analytics",
       "role:agent:pc:/admin/partner-settings",
-      "role:agent:pc:/admin/visitors",
-      "role:agent:pc:/admin/reports",
+      "role:agent:pc:/admin/insights",
       "role:agent:pc:/admin/pricing-rules",
       "role:agent:pc:/admin/legal",
       "role:agent:pc:/admin/system",
@@ -2530,8 +2500,7 @@
       "role:agent:m375:/admin/partner-messages",
       "role:agent:m375:/admin/partner-analytics",
       "role:agent:m375:/admin/partner-settings",
-      "role:agent:m375:/admin/visitors",
-      "role:agent:m375:/admin/reports",
+      "role:agent:m375:/admin/insights",
       "role:agent:m375:/admin/pricing-rules",
       "role:agent:m375:/admin/legal",
       "role:agent:m375:/admin/system"
@@ -2558,6 +2527,7 @@
     "timeOnly": 0,
     "english": 0,
     "navFail": 0,
+    "sessionLost": 0,
     "items": [],
     "measuredKeys": [
       "public:pc:light:/",
@@ -2607,6 +2577,7 @@
     "timeOnly": 0,
     "english": 0,
     "navFail": 0,
+    "sessionLost": 0,
     "items": [],
     "measuredKeys": [
       "partners:pc:light:/",
