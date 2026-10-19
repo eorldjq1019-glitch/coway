@@ -32,9 +32,31 @@ export const LEAD_STAGES: readonly LeadStage[] = [
   "installed",
 ] as const;
 
+export const LEAD_STAGE_LABELS: Record<LeadStage, string> = {
+  new: "신규 접수",
+  qualified: "적격 확인",
+  consulting: "상담 진행",
+  quote_sent: "견적 발송",
+  installation_review: "설치 사전진단",
+  won: "계약 완료",
+  lost: "실패",
+  on_hold: "보류/재연락",
+  "submitted-to-hq": "본사 접수",
+  "hq-review": "본사 검토중",
+  "contract-sent": "계약서 발송",
+  "install-scheduled": "설치 예약됨",
+  installed: "설치 완료",
+};
+
 export class InvalidStateTransitionError extends Error {
   constructor(public from: string, public to: string) {
-    super(`[LeadStageGuard] 상태를 '${from}'에서 '${to}'(으)로 변경할 수 없습니다.`);
+    const fromLabel = (LEAD_STAGE_LABELS as Record<string, string>)[from] || from;
+    const toLabel = (LEAD_STAGE_LABELS as Record<string, string>)[to] || to;
+    const isTerminal = from === "won" || from === "lost";
+    const tail = isTerminal
+      ? "계약 완료·종료된 상담은 되돌릴 수 없어요 — 정정이 필요하면 팀장에게 요청해 주세요."
+      : "지금 단계에서 바로 갈 수 없는 상태예요. 다음 단계를 먼저 진행해 주세요.";
+    super(`상담 상태를 '${fromLabel}'에서 '${toLabel}'(으)로 바꿀 수 없습니다. ${tail}`);
     this.name = "InvalidStateTransitionError";
   }
 }

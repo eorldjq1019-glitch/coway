@@ -1,11 +1,13 @@
 import { trpc } from "@/lib/trpc";
 import { COOKIE_NAME, UNAUTHED_ERR_MSG } from "@shared/const";
 import { QueryClient } from "@tanstack/react-query";
-import { httpBatchLink, TRPCClientError } from "@trpc/client";
+import { httpBatchLink, TRPCClientError, type TRPCLink } from "@trpc/client";
+import { observable } from "@trpc/server/observable";
 import superjson from "superjson";
 import { startLogin } from "../const";
+import { toFriendlyMessage } from "./friendlyError";
 
-const redirectToLoginIfUnauthorized = (error: unknown) => {
+export const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
   if (typeof window === "undefined") return;
 
@@ -83,8 +85,31 @@ export function createAppClient(mode: "customer" | "admin") {
     }
   });
 
+  const friendlyErrorLink: TRPCLink<any> = () => {
+    return ({ next, op }) => {
+      return observable((observer) => {
+        return next(op).subscribe({
+          next(value) {
+            observer.next(value);
+          },
+          error(err) {
+            redirectToLoginIfUnauthorized(err);
+            if (err && typeof err.message === "string") {
+              err.message = toFriendlyMessage(err.message);
+            }
+            observer.error(err);
+          },
+          complete() {
+            observer.complete();
+          },
+        });
+      });
+    };
+  };
+
   const trpcClient = trpc.createClient({
     links: [
+      friendlyErrorLink,
       httpBatchLink({
         url: "/api/trpc",
         transformer: superjson,

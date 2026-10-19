@@ -9,6 +9,10 @@ vi.mock("@/lib/i18n/useI18n", () => ({
     t: (k: string) => {
       if (k === "admin.filter.marketing") return "마케팅 동의";
       if (k === "admin.filter.marketingAll") return "마케팅 전체";
+      if (k === "inbox.source.promo") return "행사 페이지";
+      if (k === "inbox.source.agent") return "AI 에이전트 대리 접수";
+      if (k === "inbox.source.home_form") return "홈페이지 상담 신청";
+      if (k === "inbox.source.home_tour") return "옛 3D 쇼룸";
       return k;
     },
   }),
@@ -55,9 +59,25 @@ describe("AdminInboxFilterChips", () => {
       />
     );
 
+    // partner_application 제거 확인
+    expect(SOURCE_OPTIONS).not.toContain("partner_application");
+    expect(SOURCE_OPTIONS).toEqual(["promo", "agent", "home_form", "home_tour"]);
+    expect(screen.queryByTestId("filter-chip-source-partner_application")).toBeNull();
+
     for (const opt of SOURCE_OPTIONS) {
       expect(screen.getByTestId(`filter-chip-source-${opt}`)).toBeDefined();
     }
+
+    // 한글 라벨 렌더링 확인 및 영어 코드 노출 방지 확인
+    expect(screen.getByText("행사 페이지")).toBeDefined();
+    expect(screen.getByText("AI 에이전트 대리 접수")).toBeDefined();
+    expect(screen.getByText("홈페이지 상담 신청")).toBeDefined();
+    expect(screen.getByText("옛 3D 쇼룸")).toBeDefined();
+
+    expect(screen.queryByText("promo")).toBeNull();
+    expect(screen.queryByText("agent")).toBeNull();
+    expect(screen.queryByText("home_form")).toBeNull();
+    expect(screen.queryByText("home_tour")).toBeNull();
 
     const promoBtn = screen.getByTestId("filter-chip-source-promo");
     expect(promoBtn.getAttribute("aria-pressed")).toBe("false");

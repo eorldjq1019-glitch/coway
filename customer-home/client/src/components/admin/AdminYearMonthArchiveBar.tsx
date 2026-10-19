@@ -35,7 +35,7 @@ export function AdminYearMonthArchiveBar({
         >
           {availableYears.map((yr) => (
             <option key={yr} value={yr}>
-              {yr}년 아카이브 {yr === currentYear ? "(올해)" : ""}
+              {yr}년{yr === currentYear ? " (올해)" : ""}
             </option>
           ))}
         </select>

@@ -1,0 +1,8 @@
+.admin-shell-dark select {
+  color-scheme: dark;
+}
+
+.admin-shell-dark select option {
+  background: var(--admin-card, #171717);
+  color: var(--admin-text-main, #f0f0f0);
+}

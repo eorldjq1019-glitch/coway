@@ -5,7 +5,6 @@ import { useI18n } from "@/lib/i18n/useI18n";
 export const SOURCE_OPTIONS = [
   "promo",
   "agent",
-  "partner_application",
   "home_form",
   "home_tour",
 ] as const;
@@ -93,7 +92,7 @@ export const AdminInboxFilterChips: React.FC<AdminInboxFilterChipsProps> = ({
               }`}
               aria-pressed={isSelected}
             >
-              <span>{opt}</span>
+              <span>{t(`inbox.source.${opt}` as any)}</span>
             </button>
           );
         })}
