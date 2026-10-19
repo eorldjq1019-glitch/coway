@@ -94,7 +94,7 @@ export function AdminCustomerQuickSearch({ onSelectLead }: AdminCustomerQuickSea
         <button
           type="button"
           onClick={handleSearch}
-          style={{ padding: "9px 18px", borderRadius: "8px", border: "none", background: "var(--admin-accent-text)", color: "#ffffff", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}
+          style={{ padding: "9px 18px", borderRadius: "8px", border: "none", background: "var(--admin-accent-text)", color: "var(--admin-on-accent)", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}
         >
           {CUSTOMER_SEARCH_TEXTS.searchBtn}
         </button>

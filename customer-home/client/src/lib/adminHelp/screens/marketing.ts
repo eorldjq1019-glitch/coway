@@ -14,7 +14,7 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
       { text: "조회 기간은 최대 92일까지 가능하며 5,000건을 넘으면 일부만 계산될 수 있습니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminOpsDashboard.tsx"],
-    sourceHash: "9c8a0bad45e1",
+    sourceHash: "c99bea3743a6",
     reviewedAt: "2026-10-19",
   },
   "/marketing-consents": {
@@ -37,7 +37,7 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     route: "/growth",
     summary: "제품 상세에 노출할 프로모션 혜택 안내와 결합 추천 규칙을 만들고 켜고 끄는 곳입니다.",
     tasks: [
-      { text: "전체 지점의 최근 7일 탐색·플랜 저장·접수·체결 합계 지표를 확인합니다.", minRole: "manager" },
+      { text: "전체 지점의 최근 7일 제품 상세 조회·플랜 저장·접수·체결 합계 지표를 확인합니다.", minRole: "manager" },
       { text: "묶음 프로모션 탭에서 혜택 문구와 대상 제품을 정해 생성하고 켜기/끄기로 관리합니다.", minRole: "manager" },
       { text: "결합 추천 룰 탭에서 2개 이상 제품을 골라 함께 보면 좋은 제품 추천을 운영합니다.", minRole: "manager" },
     ],
@@ -46,7 +46,7 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
       { text: "수정/삭제 없이 켜기/끄기 토글로 제어하며 고객 화면 반영까지 수 분이 걸릴 수 있습니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminGrowthStudio.tsx"],
-    sourceHash: "5b4e487f07eb",
-    reviewedAt: "2026-10-14",
+    sourceHash: "54614d22aedf",
+    reviewedAt: "2026-10-19",
   },
 };

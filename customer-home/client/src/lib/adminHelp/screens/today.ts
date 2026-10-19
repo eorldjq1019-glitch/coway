@@ -42,10 +42,12 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
   },
   "/customers": {
     route: "/customers",
-    summary: "상담 건을 단계별 칸반이나 표로 보고 통화·견적·예약·본사 접수를 처리하는 곳입니다.",
+    summary: "상담 건을 칸반·표·일정으로 보고 통화·견적·예약·본사 접수를 처리하는 곳입니다.",
     tasks: [
+      { text: "날짜 칩(오늘·어제·이번 주·월별·직접)으로 기간을 선택하고 고객 검색창에서 이름·전화번호로 빠르게 찾습니다." },
       { text: "칸반 보드에서 단계별 카드를 확인하고 내가 받기로 담당을 지정합니다." },
-      { text: "고객 테이블에서 검색 및 필터 저장을 활용합니다." },
+      { text: "고객 목록(테이블)에서 상세 검색 및 필터 저장을 활용합니다." },
+      { text: "방문·설치 일정 탭에서 캘린더로 예약된 방문 일정을 확인하고 관리합니다." },
       { text: "다중 체크 후 일괄 막대에서 담당자·접수 상태·태그를 한 번에 적용합니다.", minRole: "manager" },
       { text: "상담 상세 창을 열면 15분 선점 잠금이 적용됩니다." },
       { text: "다른 사람의 선점 잠금을 팀장 해제 버튼으로 강제 해제합니다.", minRole: "manager" },
@@ -58,7 +60,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "계약 완료 변경 시 계약 건수와 정산에 즉시 반영되며 개인정보 파기는 취소 불가합니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminCustomers.tsx"],
-    sourceHash: "2b9cbd02e963",
-    reviewedAt: "2026-10-14",
+    sourceHash: "e54436e05625",
+    reviewedAt: "2026-10-19",
   },
 };

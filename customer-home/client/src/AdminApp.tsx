@@ -86,8 +86,8 @@ function Router() {
         <Route path={adminPath("/partner-analytics")} component={() => <AdminProtected minRole="manager"><AdminPartnerAnalytics /></AdminProtected>} />
         <Route path={adminPath("/partner-settings")} component={() => <AdminProtected minRole="president"><AdminPartnerSiteSettings /></AdminProtected>} />
         <Route path={adminPath("/insights")} component={() => <AdminProtected minRole="manager"><AdminOpsDashboard /></AdminProtected>} />
-        <Route path={`${ADMIN_BASE}/visitors`} component={() => <Redirect to={adminPath("/insights")} replace />} />
-        <Route path={`${ADMIN_BASE}/reports`} component={() => <Redirect to={adminPath("/insights")} replace />} />
+        <Route path={ADMIN_BASE + "/visitors"} component={() => <Redirect to={adminPath("/insights")} replace />} />
+        <Route path={ADMIN_BASE + "/reports"} component={() => <Redirect to={adminPath("/insights")} replace />} />
         <Route path={adminPath("/pricing-rules")} component={() => <AdminProtected minRole="president"><AdminPricingRules /></AdminProtected>} />
         <Route path={adminPath("/legal")} component={() => <AdminProtected minRole="president"><AdminLegalDocs /></AdminProtected>} />
         <Route path={adminPath("/system")} component={() => <AdminProtected minRole="president"><AdminSystem /></AdminProtected>} />

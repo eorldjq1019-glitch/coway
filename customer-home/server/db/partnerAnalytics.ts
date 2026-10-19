@@ -57,9 +57,7 @@ export async function getPartnerAnalytics(since: Date) {
       if (type) events.set(type, (events.get(type) ?? 0) + 1);
     }
 
-    let applied = 0;
-    let approved = 0;
-    let consultations = 0;
+    let applied = 0, approved = 0, consultations = 0;
     const referralCounts = new Map<string | null, number>();
     for (const doc of consultationsSnap.docs) {
       const d = doc.data();

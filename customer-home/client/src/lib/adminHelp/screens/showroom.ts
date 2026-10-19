@@ -54,8 +54,8 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "배경 제거는 외부 AI를 활용하므로 비용이 발생할 수 있으며 직접 삭제는 지원하지 않습니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminAssetsGallery.tsx"],
-    sourceHash: "8565392ab84c",
-    reviewedAt: "2026-10-14",
+    sourceHash: "715d74fc8c2f",
+    reviewedAt: "2026-10-19",
   },
   "/tags": {
     route: "/tags",
@@ -70,7 +70,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "제품 목록 조회가 실패할 경우 적용 수 대신 실패로 표시됩니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminTagManager.tsx"],
-    sourceHash: "662610337093",
+    sourceHash: "2d7f5112729b",
     reviewedAt: "2026-10-19",
   },
 };
