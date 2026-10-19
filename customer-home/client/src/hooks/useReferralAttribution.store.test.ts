@@ -115,7 +115,7 @@ describe("useReferralAttribution store", () => {
   it("훅 실행: ?ref=abc 대문자 저장", () => {
     setupMockEnv("/", "?ref=abc");
     const params = new URLSearchParams(window.location.search);
-    const refCode = params.get("ref") || params.get("rc");
+    const refCode = params.get("ref") || params.get("rc") || params.get("referralCode");
     if (refCode && !window.location.pathname.startsWith("/m/")) {
       saveReferralCode(refCode);
     }
@@ -127,7 +127,7 @@ describe("useReferralAttribution store", () => {
   it("훅 실행: ?rc=xyz 저장", () => {
     setupMockEnv("/", "?rc=xyz");
     const params = new URLSearchParams(window.location.search);
-    const refCode = params.get("ref") || params.get("rc");
+    const refCode = params.get("ref") || params.get("rc") || params.get("referralCode");
     if (refCode && !window.location.pathname.startsWith("/m/")) {
       saveReferralCode(refCode);
     }
@@ -136,10 +136,22 @@ describe("useReferralAttribution store", () => {
     expect(getStoredReferralCode()).toBe("XYZ");
   });
 
+  it("훅 실행: ?referralCode=ghi 저장", () => {
+    setupMockEnv("/", "?referralCode=ghi");
+    const params = new URLSearchParams(window.location.search);
+    const refCode = params.get("ref") || params.get("rc") || params.get("referralCode");
+    if (refCode && !window.location.pathname.startsWith("/m/")) {
+      saveReferralCode(refCode);
+    }
+
+    expect(storageMap[STORAGE_KEY]).toBe("GHI");
+    expect(getStoredReferralCode()).toBe("GHI");
+  });
+
   it("둘 다 있으면 ref 우선", () => {
     setupMockEnv("/", "?ref=primary&rc=secondary");
     const params = new URLSearchParams(window.location.search);
-    const refCode = params.get("ref") || params.get("rc");
+    const refCode = params.get("ref") || params.get("rc") || params.get("referralCode");
     if (refCode && !window.location.pathname.startsWith("/m/")) {
       saveReferralCode(refCode);
     }
@@ -151,7 +163,7 @@ describe("useReferralAttribution store", () => {
     setupMockEnv("/m/abc", "?ref=forbidden");
     if (!window.location.pathname.startsWith("/m/")) {
       const params = new URLSearchParams(window.location.search);
-      const refCode = params.get("ref") || params.get("rc");
+      const refCode = params.get("ref") || params.get("rc") || params.get("referralCode");
       if (refCode) {
         saveReferralCode(refCode);
       }
