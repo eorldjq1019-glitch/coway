@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { appRouter } from "./routers.js";
 import { COOKIE_NAME } from "../shared/const.js";
 import type { TrpcContext } from "./_core/context.js";
-import { verifyFirebaseIdToken } from "./firebaseToken.js";
+import { verifyFirebaseIdToken, FirebaseTokenInvalidError } from "./firebaseToken.js";
 import { bumpSessionVersion } from "./db/admin.users.js";
 
 type CookieCall = {
@@ -31,7 +31,7 @@ vi.mock("./db/admin.users.js", async (importOriginal) => {
 });
 
 vi.mock("./_core/firestore.js", () => {
-  const makeDocRef = (id: string) => {
+  const makeDocRef = (colName: string, id: string) => {
     const snap = {
       id,
       exists: true,
@@ -41,16 +41,18 @@ vi.mock("./_core/firestore.js", () => {
       id,
       get: vi.fn(async () => snap),
       update: vi.fn(async (patch: any) => {
-        userDocUpdateSpy(patch);
-        userDocData = { ...userDocData, ...patch };
+        if (colName === "users") {
+          userDocUpdateSpy(patch);
+          userDocData = { ...userDocData, ...patch };
+        }
       }),
     };
   };
 
   return {
     firestore: {
-      collection: vi.fn((_colName: string) => ({
-        doc: vi.fn((id: string) => makeDocRef(id)),
+      collection: vi.fn((colName: string) => ({
+        doc: vi.fn((id: string) => makeDocRef(colName, id)),
         where: vi.fn(() => ({
           limit: vi.fn(() => ({
             get: vi.fn(async () => ({ empty: true, docs: [] })),
@@ -137,7 +139,9 @@ describe("auth.logout", () => {
   });
 
   it("(c) 인증 해석 예외(verifyFirebaseIdToken reject) 시 UNAUTHORIZED 에러 및 update 0회", async () => {
-    vi.mocked(verifyFirebaseIdToken).mockRejectedValueOnce(new Error("invalid token"));
+    vi.mocked(verifyFirebaseIdToken).mockRejectedValueOnce(
+      new FirebaseTokenInvalidError("Invalid Firebase ID token")
+    );
     const caller = appRouter.createCaller({
       user: null,
       req: { protocol: "https", headers: { authorization: "Bearer invalid-token" } },
@@ -149,6 +153,21 @@ describe("auth.logout", () => {
     });
     expect(userDocUpdateSpy).toHaveBeenCalledTimes(0);
   });
+
+  it("(c2) 일반 서버 오류(jwks fetch failed) 시 INTERNAL_SERVER_ERROR 로 거부되고 update 0회", async () => {
+    vi.mocked(verifyFirebaseIdToken).mockRejectedValueOnce(new Error("jwks fetch failed"));
+    const caller = appRouter.createCaller({
+      user: null,
+      req: { protocol: "https", headers: { authorization: "Bearer broken-token" } },
+      res: { clearCookie: vi.fn() },
+    } as any);
+
+    await expect(caller.auth.logout()).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+    });
+    expect(userDocUpdateSpy).toHaveBeenCalledTimes(0);
+  });
+
 
   it("(d) bumpSessionVersion이 NOT_FOUND를 던져도 쿠키 삭제 및 success 반환", async () => {
     vi.mocked(bumpSessionVersion).mockRejectedValueOnce(

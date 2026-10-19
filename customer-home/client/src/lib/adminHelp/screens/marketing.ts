@@ -12,9 +12,10 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "방문 통계는 본사 전체 보기에서만 집계되며 지점 선택 시에는 상담 및 계약 지표만 표시됩니다.", minRole: "manager" },
       { text: "조회 기간은 최대 92일까지 가능하며 5,000건을 넘으면 일부만 계산될 수 있습니다.", minRole: "manager" },
+      { text: "지점 선택 목록에서 본사 단위는 이름 옆에 (본사)가 붙어 표시됩니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminOpsDashboard.tsx"],
-    sourceHash: "c99bea3743a6",
+    sourceHash: "7f193cb4c2a0",
     reviewedAt: "2026-10-19",
   },
   "/marketing-consents": {

@@ -45,10 +45,11 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "삭제는 되돌릴 수 없으며 등록 후 조직 계층 종류는 변경할 수 없습니다.", minRole: "president" },
       { text: "직원의 소속 지점 지정은 직원 승인·권한 메뉴에서 진행합니다.", minRole: "president" },
+      { text: "조직 목록 및 상위 조직 선택에서 본사 단위는 이름 옆에 (본사)가 붙어 표시됩니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminBranchManager.tsx"],
-    sourceHash: "a7683ec8783f",
-    reviewedAt: "2026-10-14",
+    sourceHash: "4605ebe676d4",
+    reviewedAt: "2026-10-19",
   },
   "/approvals": {
     route: "/approvals",
