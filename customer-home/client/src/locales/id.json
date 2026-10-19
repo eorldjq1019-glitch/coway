@@ -809,7 +809,7 @@
   "reports.assigned": "Ditugaskan",
   "reports.won": "Berhasil",
   "reports.conversion": "Konversi",
-  "reports.avgResponse": "Rata-rata Respons",
+  "reports.avgResponse": "Median Respons",
   "reports.noAgentData": "Tidak ada data kinerja agen.",
   "estimate.editorTitle": "Edit & Terbitkan Penawaran",
   "estimate.downloadPdf": "Unduh PDF",

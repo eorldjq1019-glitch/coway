@@ -813,7 +813,7 @@
   "reports.assigned": "배정 건수",
   "reports.won": "계약 건수",
   "reports.conversion": "전환율",
-  "reports.avgResponse": "평균 첫 응답",
+  "reports.avgResponse": "첫 응답(중앙값)",
   "reports.noAgentData": "상담원 실적 데이터가 없습니다.",
   "estimate.editorTitle": "맞춤 견적서 조정 및 발행",
   "estimate.downloadPdf": "견적 내용 텍스트로 받기",

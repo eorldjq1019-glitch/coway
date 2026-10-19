@@ -809,7 +809,7 @@
   "reports.assigned": "Được giao",
   "reports.won": "Thành công",
   "reports.conversion": "Chuyển đổi",
-  "reports.avgResponse": "Phản hồi TB",
+  "reports.avgResponse": "Phản hồi (trung vị)",
   "reports.noAgentData": "Không có dữ liệu hiệu suất.",
   "estimate.editorTitle": "Chỉnh sửa & Xuất báo giá",
   "estimate.downloadPdf": "Tải PDF",

@@ -52,8 +52,10 @@ import { seoAdminRouter } from "./routers/seoAdmin.js";
 import { officialPriceAdminRouter } from "./routers/officialPriceAdmin.js";
 import { capacityRouter } from "./routers/capacity.js";
 import { homeLayoutRouter } from "./routers/homeLayout.js";
+import { opsDashboardRouter } from "./routers/opsDashboard.js";
 
 export const appRouter = router({
+  opsDashboard: opsDashboardRouter,
   capacity: capacityRouter,
   smsSend: smsSendRouter,
   marketingConsents: marketingConsentsRouter,

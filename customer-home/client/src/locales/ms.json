@@ -809,7 +809,7 @@
   "reports.assigned": "Ditetapkan",
   "reports.won": "Berjaya",
   "reports.conversion": "Penukaran",
-  "reports.avgResponse": "Purata Respons",
+  "reports.avgResponse": "Median Respons",
   "reports.noAgentData": "Tiada data prestasi ejen.",
   "estimate.editorTitle": "Editor Sebut Harga & Penerbitan",
   "estimate.downloadPdf": "Muat Turun PDF",

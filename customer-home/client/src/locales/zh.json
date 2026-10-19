@@ -809,7 +809,7 @@
   "reports.assigned": "分配件数",
   "reports.won": "成约件数",
   "reports.conversion": "转化率",
-  "reports.avgResponse": "平均初响",
+  "reports.avgResponse": "初响(中位数)",
   "reports.noAgentData": "暂无咨询员业绩数据。",
   "estimate.editorTitle": "定制报价单调整与发布",
   "estimate.downloadPdf": "下载报价单",

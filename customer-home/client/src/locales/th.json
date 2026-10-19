@@ -809,7 +809,7 @@
   "reports.assigned": "มอบหมาย",
   "reports.won": "สำเร็จ",
   "reports.conversion": "อัตราแปลง",
-  "reports.avgResponse": "ตอบกลับเฉลี่ย",
+  "reports.avgResponse": "ตอบกลับ(มัธยฐาน)",
   "reports.noAgentData": "ไม่พบข้อมูลผลงานจนท.",
   "estimate.editorTitle": "แก้ไขและเผยแพร่ใบเสนอราคา",
   "estimate.downloadPdf": "ดาวน์โหลด PDF",

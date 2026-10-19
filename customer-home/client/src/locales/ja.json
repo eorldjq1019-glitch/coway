@@ -809,7 +809,7 @@
   "reports.assigned": "割当件数",
   "reports.won": "契約件数",
   "reports.conversion": "転換率",
-  "reports.avgResponse": "平均初動",
+  "reports.avgResponse": "初動(中央値)",
   "reports.noAgentData": "相談員の実績データがありません。",
   "estimate.editorTitle": "カスタム見積書の調整・発行",
   "estimate.downloadPdf": "見積書ダウンロード",

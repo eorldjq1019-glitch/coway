@@ -73,36 +73,36 @@ export async function saveAnalyticsBatch(
   return { count: records.length, storage: "firestore" };
 }
 
-function queryEventsNewest(app: string, fromTs: number, toTs: number) {
+function queryEventsNewest(app: string, fromTs: number, toTs: number, limit = 1001) {
   return firestore
     .collection("analytics_events")
     .where("app", "==", app)
     .where("ts", ">=", fromTs)
     .where("ts", "<=", toTs)
     .orderBy("ts", "desc")
-    .limit(1000)
+    .limit(limit)
     .get();
 }
 
-function queryEventsLegacy(app: string, fromTs: number, toTs: number) {
+function queryEventsLegacy(app: string, fromTs: number, toTs: number, limit = 1001) {
   return firestore
     .collection("analytics_events")
     .where("app", "==", app)
     .where("ts", ">=", fromTs)
     .where("ts", "<=", toTs)
-    .limit(1000)
+    .limit(limit)
     .get();
 }
 
-export async function getAnalyticsEvents(params: {
+export async function getAnalyticsEventsWithMeta(params: {
   app: "customer" | "partners";
   fromTs: number;
   toTs: number;
-}): Promise<EventRecord[]> {
+}): Promise<{ events: EventRecord[]; truncated: boolean }> {
   // 1. Try Supabase
   if (ENV.supabaseUrl && ENV.supabaseServiceRoleKey) {
     try {
-      const url = `${ENV.supabaseUrl}/rest/v1/analytics_events?app=eq.${params.app}&ts=gte.${params.fromTs}&ts=lte.${params.toTs}&order=ts.desc&limit=5000`;
+      const url = `${ENV.supabaseUrl}/rest/v1/analytics_events?app=eq.${params.app}&ts=gte.${params.fromTs}&ts=lte.${params.toTs}&order=ts.desc&limit=5001`;
       const resp = await fetch(url, {
         headers: {
           apikey: ENV.supabaseServiceRoleKey,
@@ -110,8 +110,9 @@ export async function getAnalyticsEvents(params: {
         },
       });
       if (resp.ok) {
-        const data = await resp.json();
-        return data as EventRecord[];
+        const data = (await resp.json()) as EventRecord[];
+        const truncated = data.length > 5000;
+        return { events: truncated ? data.slice(0, 5000) : data, truncated };
       }
     } catch {
       // Fallback to Firestore
@@ -120,12 +121,27 @@ export async function getAnalyticsEvents(params: {
 
   // 2. Fallback Firestore
   const snap = await withIndexFallback(
-    () => queryEventsNewest(params.app, params.fromTs, params.toTs),
-    () => queryEventsLegacy(params.app, params.fromTs, params.toTs),
+    () => queryEventsNewest(params.app, params.fromTs, params.toTs, 1001),
+    () => queryEventsLegacy(params.app, params.fromTs, params.toTs, 1001),
     "analyticsEvents.list"
   );
 
-  return (snap?.docs || []).map((d) => d.data() as EventRecord);
+  const docs = snap?.docs || [];
+  const truncated = docs.length > 1000;
+  const sliced = truncated ? docs.slice(0, 1000) : docs;
+  return {
+    events: sliced.map((d) => d.data() as EventRecord),
+    truncated,
+  };
+}
+
+export async function getAnalyticsEvents(params: {
+  app: "customer" | "partners";
+  fromTs: number;
+  toTs: number;
+}): Promise<EventRecord[]> {
+  const { events } = await getAnalyticsEventsWithMeta(params);
+  return events;
 }
 
 export async function purgeExpiredAnalyticsEvents(now = new Date()): Promise<number> {

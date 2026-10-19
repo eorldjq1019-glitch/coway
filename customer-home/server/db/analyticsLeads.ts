@@ -1,4 +1,7 @@
 import { firestore } from "../_core/firestore.js";
+import { isWon, calculateMedian } from "../../shared/leadOutcome.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
+import { leadAssigneeOf } from "../leadAccessHelpers.js";
 
 export interface FunnelStep {
   stage: string;
@@ -14,7 +17,7 @@ export interface AgentPerformance {
   assignedCount: number;
   wonCount: number;
   conversionRate: number; // 계약 전환율 (%)
-  avgResponseMinutes: number | null; // 평균 첫 응답 (분)
+  avgResponseMinutes: number | null; // 첫 응답 중앙값 (분, 호환성 유지용 필드명)
   slaComplianceRate: number | null;  // 30분 SLA 준수율 (%)
 }
 
@@ -30,25 +33,13 @@ export function computeFunnelMetrics(leads: any[]): FunnelStep[] {
     ];
   }
 
-  let contacted = 0;
-  let quoted = 0;
-  let contracted = 0;
-  let installed = 0;
-
+  let contacted = 0, quoted = 0, contracted = 0, installed = 0;
   for (const l of leads) {
     const stage = l.leadStage || l.status || "new";
-    if (stage !== "new" && stage !== "cancelled" && stage !== "lost") {
-      contacted++;
-    }
-    if (["quote_sent", "installation_review", "won", "contract_ready", "installed"].includes(stage)) {
-      quoted++;
-    }
-    if (["won", "contract_ready", "installed"].includes(stage)) {
-      contracted++;
-    }
-    if (stage === "installed" || l.installedAt) {
-      installed++;
-    }
+    if (stage !== "new" && stage !== "cancelled" && stage !== "lost") contacted++;
+    if (["quote_sent", "installation_review", "won", "contract_ready", "installed"].includes(stage)) quoted++;
+    if (["won", "contract_ready", "installed"].includes(stage)) contracted++;
+    if (stage === "installed" || l.installedAt) installed++;
   }
 
   const steps = [
@@ -63,13 +54,7 @@ export function computeFunnelMetrics(leads: any[]): FunnelStep[] {
     const conversionRate = Math.round((s.count / total) * 100);
     const prevCount = idx === 0 ? total : steps[idx - 1].count;
     const dropoffRate = prevCount > 0 ? Math.max(0, Math.round(((prevCount - s.count) / prevCount) * 100)) : 0;
-    return {
-      stage: s.stage,
-      name: s.name,
-      count: s.count,
-      conversionRate,
-      dropoffRate,
-    };
+    return { stage: s.stage, name: s.name, count: s.count, conversionRate, dropoffRate };
   });
 }
 
@@ -78,27 +63,29 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
     name: string;
     assigned: number;
     won: number;
-    totalResponseMs: number;
-    responseCount: number;
+    diffs: number[];
     slaOnTime: number;
   }>();
 
   for (const u of users) {
+    if (u.role && u.role !== "agent" && u.role !== "manager") continue;
     const id = u.openId || u.id;
     if (id) {
       agentMap.set(id, {
         name: u.name || u.email || id,
         assigned: 0,
         won: 0,
-        totalResponseMs: 0,
-        responseCount: 0,
+        diffs: [],
         slaOnTime: 0,
       });
     }
   }
 
   for (const lead of leads) {
-    const assigneeId = lead.assigneeId;
+    if (isPartnerApplication(lead) || lead.isPurged === true || lead.status === "deleted" || lead.leadStage === "deleted") {
+      continue;
+    }
+    const assigneeId = leadAssigneeOf(lead);
     if (!assigneeId) continue;
 
     let stat = agentMap.get(assigneeId);
@@ -107,16 +94,14 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
         name: lead.assigneeName || assigneeId,
         assigned: 0,
         won: 0,
-        totalResponseMs: 0,
-        responseCount: 0,
+        diffs: [],
         slaOnTime: 0,
       };
       agentMap.set(assigneeId, stat);
     }
 
     stat.assigned++;
-    const stage = lead.leadStage || lead.status;
-    if (stage === "won" || stage === "contract_ready") {
+    if (isWon(lead)) {
       stat.won++;
     }
 
@@ -127,8 +112,8 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
 
     if (createdAt && firstContactAt) {
       const diffMs = Math.max(0, firstContactAt.getTime() - createdAt.getTime());
-      stat.totalResponseMs += diffMs;
-      stat.responseCount++;
+      const diffMin = diffMs / 60000;
+      stat.diffs.push(diffMin);
       if (diffMs <= 30 * 60 * 1000) {
         stat.slaOnTime++;
       }
@@ -138,8 +123,8 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
   return Array.from(agentMap.entries())
     .map(([id, s]) => {
       const conversionRate = s.assigned > 0 ? Math.round((s.won / s.assigned) * 100) : 0;
-      const avgResponseMinutes = s.responseCount > 0 ? Math.round(s.totalResponseMs / s.responseCount / 60000) : null;
-      const slaComplianceRate = s.responseCount > 0 ? Math.round((s.slaOnTime / s.responseCount) * 100) : null;
+      const avgResponseMinutes = s.diffs.length > 0 ? calculateMedian(s.diffs) : null;
+      const slaComplianceRate = s.diffs.length > 0 ? Math.round((s.slaOnTime / s.diffs.length) * 100) : null;
       return {
         agentId: id,
         agentName: s.name,
@@ -161,13 +146,15 @@ export async function getReportsAnalytics(params: { branchId?: string; from?: Da
 
   const [leadsSnap, usersSnap] = await Promise.all([
     query.orderBy("createdAt", "desc").limit(500).get(),
-    firestore.collection("users").limit(100).get(),
+    firestore.collection("users").where("role", "in", ["agent", "manager"]).limit(100).get(),
   ]);
 
   const leads = leadsSnap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .filter((l: any) => {
-      if (l.isPurged === true) return false;
+      if (l.isPurged === true || isPartnerApplication(l) || l.status === "deleted" || l.leadStage === "deleted") {
+        return false;
+      }
       const rawCreated = l.createdAt;
       const d = rawCreated?.toDate ? rawCreated.toDate() : rawCreated ? new Date(rawCreated) : null;
       if (!d) return true;

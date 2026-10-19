@@ -809,7 +809,7 @@
   "reports.assigned": "Assigned",
   "reports.won": "Closed Won",
   "reports.conversion": "Conversion",
-  "reports.avgResponse": "Avg Response",
+  "reports.avgResponse": "Median Response",
   "reports.noAgentData": "No agent performance data found.",
   "estimate.editorTitle": "Estimate Editor & Publishing",
   "estimate.downloadPdf": "Download PDF",

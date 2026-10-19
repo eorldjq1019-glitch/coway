@@ -7,7 +7,10 @@ vi.mock("./_core/trpc.js", async () => {
   const t = initTRPC.create();
   return { router: t.router, managerProcedure: t.procedure };
 });
-vi.mock("./db/analyticsEvents.js", () => ({ getAnalyticsEvents: async () => events }));
+vi.mock("./db/analyticsEvents.js", () => ({
+  getAnalyticsEvents: async () => events,
+  getAnalyticsEventsWithMeta: async () => ({ events, truncated: false }),
+}));
 
 import { analyticsRouter } from "./routers/analytics.js";
 
