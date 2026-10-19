@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { currentHead } from "../qa-commit.mjs";
 import { getAuthTokensForRole, injectAuthIntoBrowser, QA_ROLES } from "./live-auth.mjs";
 import { getExecutionPlan, getChangedAdminRoutes, ALL_ADMIN_ROUTES } from "./live-routes.mjs";
+import { collectVisitDataInBrowser, evaluateVisitViolations } from "./live-visit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,17 +22,16 @@ export function assertNoWriteScenarios(argv = process.argv) {
   }
 }
 
-export function buildFactsLive({ commit, base, startedAt, roles, violations = [], screenshots = [], changedRoutes = [] }) {
+export function buildFactsLive({
+  commit, base, startedAt, roles, violations = [], screenshots = [], changedRoutes = [], visits = [], plannedVisits = 0,
+}) {
   return {
     lane: {
-      commit,
-      mode: "live-readonly",
-      startedAt,
-      base,
-      firebaseProject: "coway-2026",
-      roles: roles || [...QA_ROLES],
-      routeCount: ALL_ADMIN_ROUTES.length,
+      commit, mode: "live-readonly", startedAt, base, firebaseProject: "coway-2026",
+      roles: roles || [...QA_ROLES], routeCount: ALL_ADMIN_ROUTES.length,
     },
+    plannedVisits,
+    visits,
     violations,
     screenshots,
     changedRoutes,
@@ -68,12 +68,13 @@ export async function runLiveMain() {
   const outDir = getOpt("--out", path.resolve(APP_DIR, "_prod_batches/ADMIN_LIVE_QA"));
 
   const plan = getExecutionPlan();
+  const plannedVisits = plan.reduce((sum, p) => sum + p.routes.length * p.themes.length, 0);
   const changedRoutes = getChangedAdminRoutes(APP_DIR);
 
   if (isSelftest) {
-    console.log(`[live] --selftest: ${plan.length}개 역할 계획 확인`);
+    console.log(`[live] --selftest: ${plan.length}개 역할 계획 확인 (계획 방문 ${plannedVisits}회)`);
     console.log(`[live] 전체 라우트: ${ALL_ADMIN_ROUTES.length}개, 변경 라우트: ${changedRoutes.length}개`);
-    return { plan, changedRoutes };
+    return { plan, plannedVisits, changedRoutes };
   }
 
   const { chromium } = req("playwright");
@@ -83,6 +84,7 @@ export async function runLiveMain() {
   const startTime = new Date().toISOString();
   const violations = [];
   const screenshots = [];
+  const visits = [];
   const browser = await chromium.launch();
   const adminBase = `${base}/ops-f4zbc3ay`;
   const loginUrl = `${adminBase}/login`;
@@ -105,6 +107,21 @@ export async function runLiveMain() {
           const ready = await waitForPageReady(page, 90);
           if (!ready) {
             violations.push({ role, theme, route, kind: "loading_stuck", detail: "90초 내 로딩 미완료" });
+          }
+
+          const visitData = await page.evaluate(collectVisitDataInBrowser).catch(() => ({
+            shell: false, loginScreen: false, roleLabel: "", darkApplied: false,
+          }));
+
+          const visit = {
+            role, theme, route, ready,
+            shell: visitData.shell, loginScreen: visitData.loginScreen,
+            roleLabel: visitData.roleLabel, darkApplied: visitData.darkApplied,
+          };
+          visits.push(visit);
+
+          for (const v of evaluateVisitViolations(visit)) {
+            violations.push(v);
           }
 
           const pageViolations = await page.evaluate(`(${checkScriptSrc})()`).catch((e) => [{
@@ -134,13 +151,15 @@ export async function runLiveMain() {
     base,
     startedAt: startTime,
     roles: plan.map((p) => p.role),
+    plannedVisits,
+    visits,
     violations,
     screenshots,
     changedRoutes,
   });
 
   fs.writeFileSync(path.join(outDir, "facts-live.json"), JSON.stringify(facts, null, 2));
-  console.log(`[live] 완료: 위반 ${violations.length}건, 스크린샷 ${screenshots.length}건`);
+  console.log(`[live] 완료: 위반 ${violations.length}건, 스크린샷 ${screenshots.length}건, 방문 ${visits.length}건`);
   return facts;
 }
 

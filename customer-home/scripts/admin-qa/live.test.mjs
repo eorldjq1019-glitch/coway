@@ -6,6 +6,7 @@ import { describe, it, expect } from "vitest";
 import { assertNoWriteScenarios, buildFactsLive, loadCheckScriptSrc } from "./live.mjs";
 import { QA_ROLE_ACCOUNTS, QA_ROLES } from "./live-auth.mjs";
 import { getExecutionPlan, getRoutesForRole, ALL_ADMIN_ROUTES } from "./live-routes.mjs";
+import { evaluateVisitViolations, QA_ROLE_LABELS, collectVisitDataInBrowser } from "./live-visit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -87,6 +88,9 @@ describe("live.mjs & admin live modules", () => {
   });
 
   it("facts-live.json 데이터 구조 빌드 검증", () => {
+    const mockVisits = [
+      { role: "agent", theme: "light", route: "/inbox", ready: true, shell: true, loginScreen: false, roleLabel: "상담원", darkApplied: false },
+    ];
     const facts = buildFactsLive({
       commit: "abcdef123456",
       base: "http://localhost:3002",
@@ -95,6 +99,8 @@ describe("live.mjs & admin live modules", () => {
       violations: [],
       screenshots: ["shot1.png"],
       changedRoutes: ["/inbox"],
+      visits: mockVisits,
+      plannedVisits: 1,
     });
 
     expect(facts.lane.mode).toBe("live-readonly");
@@ -103,6 +109,50 @@ describe("live.mjs & admin live modules", () => {
     expect(facts.lane.roles).toHaveLength(5);
     expect(facts.violations).toHaveLength(0);
     expect(facts.screenshots).toEqual(["shot1.png"]);
+    expect(facts.plannedVisits).toBe(1);
+    expect(facts.visits).toEqual(mockVisits);
+  });
+});
+
+describe("live-visit.mjs 방문 증거 및 위반 감지 검증", () => {
+  it("정상 관리자 방문 (shell: true, roleLabel 일치) → 위반 0건", () => {
+    const violations = evaluateVisitViolations({
+      role: "agent", theme: "light", route: "/inbox", ready: true,
+      shell: true, loginScreen: false, roleLabel: "상담원", darkApplied: false,
+    });
+    expect(violations).toHaveLength(0);
+  });
+
+  it("loginScreen 감지 또는 shell 미존재 → auth_failed", () => {
+    const v1 = evaluateVisitViolations({
+      role: "agent", theme: "light", route: "/inbox", ready: true,
+      shell: false, loginScreen: true, roleLabel: "", darkApplied: false,
+    });
+    expect(v1.some((v) => v.kind === "auth_failed")).toBe(true);
+  });
+
+  it("역할 라벨 불일치 → auth_failed", () => {
+    const v = evaluateVisitViolations({
+      role: "developer", theme: "light", route: "/developer/home", ready: true,
+      shell: true, loginScreen: false, roleLabel: "상담원", darkApplied: false,
+    });
+    expect(v.some((v) => v.kind === "auth_failed" && v.detail.includes("역할 라벨 불일치"))).toBe(true);
+  });
+
+  it("다크 모드 미적용 (theme: dark, darkApplied: false) → theme_not_applied", () => {
+    const v = evaluateVisitViolations({
+      role: "president", theme: "dark", route: "/system", ready: true,
+      shell: true, loginScreen: false, roleLabel: "사장님", darkApplied: false,
+    });
+    expect(v.some((v) => v.kind === "theme_not_applied")).toBe(true);
+  });
+
+  it("다크 모드 정상 적용 → 위반 0건", () => {
+    const v = evaluateVisitViolations({
+      role: "president", theme: "dark", route: "/system", ready: true,
+      shell: true, loginScreen: false, roleLabel: "사장님", darkApplied: true,
+    });
+    expect(v).toHaveLength(0);
   });
 });
 
