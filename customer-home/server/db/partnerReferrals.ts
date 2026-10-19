@@ -6,19 +6,16 @@ import { fromFirestoreDoc, toFirestoreDoc, type ReferralCode } from "./partnerTy
 import { getCommissionTiers } from "./partnerSettings.js";
 import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
 import { migrateIssuedReferralCode } from "./partnerIssuedCodeMigration.js";
+import { generateRandomReferralCode } from "./referralCodeGenerator.js";
 
 export type { ReferralCode };
 export type ReferralUsage = {
   id: string; referralCode: string; consultationId: string; customerName: string; monthlyTotal: number; productIds: string[]; createdAt: Date;
 };
 
-const CODE_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
 export async function generateUniqueReferralCode(maxRetries = 5): Promise<string> {
   for (let attempt = 0; attempt < maxRetries; attempt++) {
-    let randomPart = "";
-    for (let i = 0; i < 6; i++) randomPart += CODE_CHARS.charAt(Math.floor(Math.random() * CODE_CHARS.length));
-    const candidate = `CW${randomPart}`;
+    const candidate = generateRandomReferralCode();
     const snap = await firestore.collection("referralCodes").where("code", "==", candidate).limit(1).get();
     if (snap.empty) return candidate;
   }

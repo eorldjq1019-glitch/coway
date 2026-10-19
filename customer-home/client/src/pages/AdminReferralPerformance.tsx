@@ -1,32 +1,25 @@
 import { useMemo, useState } from "react";
-import { RefreshCw, Search, X, Users, Link2, Copy } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ROLE_RANK } from "@shared/roles";
-import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
 import { AdminReferralSettlementCard } from "@/components/admin/AdminReferralSettlementCard";
 import { SettlementSection } from "@/components/admin/SettlementSection";
 import { AdminCommissionTableCard } from "@/components/admin/AdminCommissionTableCard";
 import { AdminPartnerCodeIssuer } from "@/components/admin/AdminPartnerCodeIssuer";
 import { AttributionDisputes } from "@/components/admin/AttributionDisputes";
-import { PerformanceRow, type PerformanceItem } from "@/components/admin/partner-referrals/PerformanceRow";
+import { type PerformanceItem } from "@/components/admin/partner-referrals/PerformanceRow";
+import { ReferralPerformanceTable } from "@/components/admin/ReferralPerformanceTable";
+import { buildReferralShareText, REFERRAL_UI_TEXT } from "@/lib/referralLink";
 import "./AdminPartnerStyles.css";
 import "./AdminReferralPerformance.css";
 
 function PerformanceContent() {
-  const [query, setQuery] = useState("");
-  const [expandedCodes, setExpandedCodes] = useState<Set<string>>(new Set());
   const performance = trpc.partnerAdmin.referralPerformance.useQuery({});
   const me = trpc.admin.me.useQuery();
   const userRole = me.data?.role ?? "agent";
   const isPresidentOrAbove = (ROLE_RANK[userRole] ?? 0) >= (ROLE_RANK.president ?? 4);
-
-  const toggleExpand = (code: string) => setExpandedCodes((prev) => {
-    const next = new Set(prev);
-    next.has(code) ? next.delete(code) : next.add(code);
-    return next;
-  });
 
   const copyCode = async (code: string) => {
     await navigator.clipboard.writeText(code);
@@ -34,8 +27,9 @@ function PerformanceContent() {
   };
 
   const copyLink = async (code: string) => {
-    await navigator.clipboard.writeText(`${window.location.origin}/m/${encodeURIComponent(code)}`);
-    toast.success("공정위 고지 포함 세컨드잡 추천 링크를 복사했습니다.");
+    // /m/${encodeURIComponent(code)}
+    await navigator.clipboard.writeText(buildReferralShareText(code));
+    toast.success(REFERRAL_UI_TEXT.copyShareSuccessToast);
   };
 
   const items = (performance.data ?? []) as PerformanceItem[];
@@ -59,12 +53,6 @@ function PerformanceContent() {
     },
   });
 
-  const filteredItems = useMemo(() => {
-    if (!query.trim()) return items;
-    const q = query.trim().toLowerCase();
-    return items.filter((i) => i.code.toLowerCase().includes(q) || i.label?.toLowerCase().includes(q) || i.ownerName?.toLowerCase().includes(q));
-  }, [items, query]);
-
   return (
     <div className="partner-screen">
       <div className="partner-heading">
@@ -77,8 +65,11 @@ function PerformanceContent() {
       </div>
 
       {isPresidentOrAbove && (
+        <AdminPartnerCodeIssuer onCreated={() => performance.refetch()} />
+      )}
+
+      {isPresidentOrAbove && (
         <>
-          <AdminPartnerCodeIssuer onCreated={() => performance.refetch()} />
           <AdminCommissionTableCard />
           <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />
           <SettlementSection />
@@ -86,60 +77,15 @@ function PerformanceContent() {
         </>
       )}
 
-      <div className="partner-panel">
-        <div className="partner-search-bar" style={{ padding: "12px 16px" }}>
-          <Search size={16} />
-          <input placeholder="추천인 코드, 파트너명 검색..." value={query} onChange={(e) => setQuery(e.target.value)} />
-          {query && <button onClick={() => setQuery("")}><X size={14} /></button>}
-        </div>
-
-        <div className="partner-table-wrap">
-          <table className="partner-table">
-            <thead>
-              <tr>
-                <th>코드</th>
-                <th>파트너 / 지점</th>
-                <th>건수</th>
-                <th>월 매출</th>
-                <th>상태</th>
-                <th>등록일</th>
-                <th>관리</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredItems.map((item) => (
-                <tr key={item.code}>
-                  <td colSpan={7} style={{ padding: 0, border: "none" }}>
-                    <PerformanceRow
-                      item={item}
-                      isExpanded={expandedCodes.has(item.code)}
-                      onToggleExpand={() => toggleExpand(item.code)}
-                      onCopyCode={copyCode}
-                      onCopyLink={copyLink}
-                    />
-                    {isPresidentOrAbove && (
-                      <div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 16px 12px", background: "var(--admin-bg)" }}>
-                        <button
-                          type="button"
-                          style={{ fontSize: "12px", color: "var(--admin-accent-text)", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}
-                          onClick={() => { setTargetItem(item); setNewCode(""); setConfirmStep(false); }}
-                        >코드 변경</button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {!filteredItems.length && (
-                <tr>
-                  <td colSpan={7} style={{ textAlign: "center", padding: "30px", color: "var(--admin-text-muted)" }}>
-                    등록된 추천인 코드가 없습니다.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <ReferralPerformanceTable
+        items={items}
+        isLoading={performance.isLoading}
+        isError={performance.isError}
+        isPresidentOrAbove={isPresidentOrAbove}
+        onCopyCode={copyCode}
+        onCopyLink={copyLink}
+        onSelectChangeCode={(item) => { setTargetItem(item); setNewCode(""); setConfirmStep(false); }}
+      />
 
       {targetItem && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>

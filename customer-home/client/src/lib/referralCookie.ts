@@ -22,15 +22,22 @@ export function setReferralCode(code: string): void {
 export function getReferralCode(): string | null {
   if (typeof document === "undefined") return null;
 
-  // 1. document.cookie 우선 파싱
+  // 1. document.cookie 우선 파싱 (coway_rc 우선, 없으면 /m/ 링크 쿠키 cw_ref_code)
   const cookies = document.cookie.split(";");
+  let cowayRc: string | null = null;
+  let cwRefCode: string | null = null;
   for (const c of cookies) {
     const [name, ...valParts] = c.trim().split("=");
     if (name === REFERRAL_COOKIE_NAME) {
       const val = decodeURIComponent(valParts.join("=")).trim();
-      if (val) return val;
+      if (val) cowayRc = val;
+    } else if (name === "cw_ref_code") {
+      const val = decodeURIComponent(valParts.join("=")).trim();
+      if (val) cwRefCode = val;
     }
   }
+  if (cowayRc) return cowayRc;
+  if (cwRefCode) return cwRefCode;
 
   // 2. sessionStorage fallback
   if (typeof sessionStorage !== "undefined") {

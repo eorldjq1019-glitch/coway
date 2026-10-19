@@ -30,6 +30,7 @@ vi.mock("./db.js", () => ({
   listReferralUsages: vi.fn(),
   listOrganizationUnits: vi.fn(),
   generateReferralCode: vi.fn(),
+  generateUniqueReferralCode: vi.fn(),
   updateOperationsLead: vi.fn(),
 }));
 

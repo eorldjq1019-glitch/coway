@@ -16,7 +16,7 @@ import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId }
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { maskName } from "../../shared/pii.js"; import { ROLE_RANK } from "../../shared/roles.js";
 import { listOrganizationUnits } from "../db/business.org.js";
-import { generateReferralCode } from "../db/referralCodeGenerator.js"; import { flagGuard } from "../_core/flagGuard.js";
+import { generateUniqueReferralCode } from "../db/partnerReferrals.js"; import { flagGuard } from "../_core/flagGuard.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -61,15 +61,15 @@ export const partnerAdminRouter = router({
   }),
   referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
   searchPartners,
-  createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input }) => {
+  createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input, ctx }) => {
     const units = await listOrganizationUnits(), branch = units.find((u) => u.id === input.branchId);
     if (!branch) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
-    if (!branch.code) throw new TRPCError({ code: "BAD_REQUEST", message: "선택한 지점에 코드가 설정되어 있지 않습니다. 운영 설정에서 지점 코드를 먼저 등록해 주세요." });
-    const existing = await listReferralCodes(), generatedCode = generateReferralCode(branch.code, existing.map((c) => c.code));
-    if (existing.some((c) => c.code === generatedCode)) throw new TRPCError({ code: "CONFLICT", message: "코드 생성 중 충돌이 발생했습니다. 다시 시도해 주세요." });
+    const code = await generateUniqueReferralCode();
     const label = `${branch.name} ${input.ownerName}`;
-    await createReferralCode({ code: generatedCode, label, ownerName: input.ownerName, phone: input.phone, branchId: input.branchId });
-    return { code: generatedCode };
+    await createReferralCode({ code, label, ownerName: input.ownerName, phone: input.phone, branchId: input.branchId });
+    const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president", auditAction = "referral.manual_issue";
+    await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: auditAction, entityType: "referralCode", entityId: code, afterJson: { branchId: input.branchId, ownerName: input.ownerName } });
+    return { code };
   }),
   changeReferralCode: presidentProcedure.input(z.object({ oldCode: z.string().min(1), newCode: z.string().trim().toUpperCase().min(4).max(32).regex(/^[A-Z0-9-]+$/, "영문 대문자, 숫자, 하이픈만 사용할 수 있습니다.") })).mutation(async ({ input, ctx }) => {
     const { changeReferralCode } = await import("../db/partnerReferrals.js");
