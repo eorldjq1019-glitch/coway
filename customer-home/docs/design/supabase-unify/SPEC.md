@@ -36,8 +36,8 @@
 - 도구: TypeScript AST 로 함수 단위 분석 → 기능이 걸린 대상 컬렉션을 호출 사슬·지역 변수·문장으로 정밀 귀속, 실패 시 함수 전체에 보수적으로 귀속. 상수(`CONSULTATIONS` 등)·참조 도우미(`consultationDoc`·`activitiesOf`)·경로 템플릿을 해석한다.
   동적 이름 6곳은 손으로 풀었다: `linkRevokeRunner.ts:65·142`(consultationRequests·partnerPortalTokens, 커서), `retentionScope.ts:86`(intakePackets·sensitiveEnvelopes), `storeSeed.ts:95·112`(storeCategories·storeReviews, create), `metrics.ts:44`(기능 없음).
   수동 정정 1건: `retention_runs` 는 `retention.ts:80` FieldValue.delete 가 같은 함수의 consultationRequests 에 걸린 것이라 단순.
-- 결과: 런타임 컬렉션 **112개 = 루트 101 + 하위 11**(ⁿ). (10-18 CAP1 추가: capacityAlerts·capacityState·capacityWebhookSeen, 10-19 AGT1b 추가: agentSmsBudget). 이전 "107" 은 하위 ID 리터럴이 섞인 grep 수였다. 시험 전용 `_qa_lane`(integration.setup) 은 제외. ᴾ = 파트너스도 쓴다(19개).
-- **정석 57**(그중 `degradedLeads` 는 Firebase 비상 큐로 남아 Supabase 정석 표는 56) / **단순 55**. 코덱스가 짚은 storeCategories·storeBanners·operatorNotifications(notifications)·auditLogs·aiJobs·appointments 는 모두 정석.
+- 결과: 런타임 컬렉션 **113개 = 루트 102 + 하위 11**(ⁿ). (10-18 CAP1 추가: capacityAlerts·capacityState·capacityWebhookSeen, 10-19 AGT1b 추가: agentSmsBudget, 10-19 HED2a 추가: homeLayoutRevisions — 홈 설정 불변 판본). 이전 "107" 은 하위 ID 리터럴이 섞인 grep 수였다. 시험 전용 `_qa_lane`(integration.setup) 은 제외. ᴾ = 파트너스도 쓴다(19개).
+- **정석 58**(그중 `degradedLeads` 는 Firebase 비상 큐로 남아 Supabase 정석 표는 57) / **단순 55**. 코덱스가 짚은 storeCategories·storeBanners·operatorNotifications(notifications)·auditLogs·aiJobs·appointments 는 모두 정석.
 - 이 분류는 하네스 게이트 `fs-classify` 가 매번 다시 계산한다: 단순 컬렉션에 정석 기능이 생기면 FAIL(정석으로 올리라는 뜻), 표와 결과가 다르면 FAIL.
 
 | 정석 | 근거(기능 파일:줄) | 정석 | 근거(기능 파일:줄) |
@@ -51,7 +51,8 @@
 | consultationEventsᴾ | FV.delete retentionScope.ts:146 | consultationNotesᴾ | FV.delete retentionScope.ts:141 |
 | consultationRequestsᴾ | TX crmActivityOnce.ts:39 · create autoAssign.ts:110 · inc autoAssign.dedup.ts:47 외 5 | cron_leases | TX cronLease.ts:27 |
 | degradedLeads(Firebase 유지) | create degradedLeads.ts:101 · serverTs degradedLeads.ts:97 | docCounters | TX counters.ts:26 · serverTs counters.ts:33 |
-| estimatesⁿ | TX estimates.ts:51 · create estimates.ts:65 · FV.delete retentionScope.ts:134 | hqReportBlobs | TX hqReportBlob.ts:47 |
+| estimatesⁿ | TX estimates.ts:51 · create estimates.ts:65 · FV.delete retentionScope.ts:134 | homeLayoutRevisions | TX db/homeLayoutStore.ts · create db/homeLayoutStore.ts |
+| hqReportBlobs | TX hqReportBlob.ts:47 | — | — |
 | intakePackets | TX intakePackets.ts:102 | leadGuards | TX autoAssign.dedup.ts:104 · create autoAssign.ts:109 · FV.delete retentionScope.ts:67 |
 | leadSurveysᴾ | TX partnerSurveys.ts:14 · create partnerSurveys.ts:28 | markerClickEvents | serverTs catalogStats.ts:11 · count catalogStats.ts:50 |
 | mediaAssets | serverTs catalogMediaAndTags.ts:31 | messageJobsᴾ | TX sms/smsSendService.ts:61 · create sms/smsSendService.ts:137 · inc partnerMessaging.ts:182 외 1 |

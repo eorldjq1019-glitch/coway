@@ -382,6 +382,36 @@
       "raceTest": null
     },
     {
+      "site": "server/db/homeLayoutStore.ts#publish#1",
+      "line": 157,
+      "domain": "R5b",
+      "newFn": null,
+      "invariant": "포인터 expectedPublishedRevisionId CAS 일치 시에만 새 published 판본 생성, 포인터 갱신, 감사 로그 동시 기록",
+      "reads": "포인터 (systemConfigs/homeLayout) + draft 판본 (homeLayoutRevisions/{id})",
+      "guarantee": "행 FOR UPDATE (낙관 CAS)",
+      "raceTest": "server/homeLayoutStore.test.ts::expectedPublishedRevisionId 불일치 시 PUBLISH_CONFLICT 및 쓰기 0"
+    },
+    {
+      "site": "server/db/homeLayoutStore.ts#rollback#1",
+      "line": 175,
+      "domain": "R5b",
+      "newFn": null,
+      "invariant": "포인터 expectedPublishedRevisionId CAS 일치 시에만 과거 published 판본 기반 새 published 판본 생성, 포인터 갱신, 감사 로그 동시 기록",
+      "reads": "포인터 (systemConfigs/homeLayout) + 과거 published 판본 (homeLayoutRevisions/{id})",
+      "guarantee": "행 FOR UPDATE (낙관 CAS)",
+      "raceTest": "server/homeLayoutStore.test.ts::되돌리기로 과거 판본 재게시 및 포인터·감사 기록"
+    },
+    {
+      "site": "server/db/homeLayoutStore.ts#saveDraft#1",
+      "line": 99,
+      "domain": "R5b",
+      "newFn": null,
+      "invariant": "포인터 draftRevisionId CAS 일치 시에만 새 draft 판본 생성 및 포인터 갱신",
+      "reads": "단일 문서 (systemConfigs/homeLayout)",
+      "guarantee": "행 FOR UPDATE (낙관 CAS)",
+      "raceTest": "server/homeLayoutStore.test.ts::동시 초안 2건 중 1건만 성공하고 나머지는 DRAFT_CONFLICT"
+    },
+    {
       "site": "server/db/hqReportBlob.ts#takeHqReportBlob#1",
       "line": 47,
       "domain": "R3",
