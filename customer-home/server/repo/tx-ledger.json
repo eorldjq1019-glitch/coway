@@ -532,6 +532,16 @@
       "raceTest": null
     },
     {
+      "site": "server/db/partnerWithdraw.ts#withdrawPartnerInTx#1",
+      "line": 22,
+      "domain": "R4",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/rateGuard.ts#checkPhoneRateGuard#1",
       "line": 66,
       "domain": "R3",
