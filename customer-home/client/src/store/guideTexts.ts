@@ -1,6 +1,6 @@
 export const GUIDE_TEXT = {
   listTitle: "렌탈 안내",
-  listDescription: "코웨이 환경가전 렌탈 및 구매 가이드, 정기 관리 혜택 및 자주 묻는 질문을 확인하세요.",
+  listDescription: "정수기 렌탈을 고르기 전에 알아 두면 좋은 기본, 비용, 관리 방식을 정리했습니다.",
   authorLabel: "작성:",
   reviewerLabel: "검수:",
   publishedAtLabel: "작성일:",

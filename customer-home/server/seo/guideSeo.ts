@@ -58,7 +58,7 @@ function injectBody(template: string, bodyContent: string): string | null {
 export function renderGuideList(template: string, siteUrl: string): string | null {
   const base = siteUrl.replace(/\/+$/, "") || "https://coway.cowaygoodlife.kr";
   const guides = getPublishedGuides();
-  const desc = "코웨이 환경가전 렌탈 및 구매 가이드, 정기 관리 혜택 및 자주 묻는 질문을 확인하세요.";
+  const desc = "정수기 렌탈을 고르기 전에 알아 두면 좋은 기본, 비용, 관리 방식을 정리했습니다.";
 
   const items = guides
     .map(

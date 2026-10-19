@@ -96,11 +96,14 @@ export function StoreGuide() {
           </div>
         </header>
 
-        <div className="prose prose-sm dark:prose-invert max-w-none text-foreground leading-relaxed space-y-4" dangerouslySetInnerHTML={{ __html: htmlContent }} />
+        <div
+          className="max-w-none text-foreground leading-relaxed [&_h2]:text-lg [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:text-[15px] [&_p]:leading-7 [&_p]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1 [&_strong]:font-semibold [&_a]:underline [&_a]:text-primary [&_table]:block [&_table]:overflow-x-auto [&_table]:w-full [&_table]:my-4 [&_table]:text-sm [&_th]:border [&_td]:border [&_th]:border-border [&_td]:border-border [&_th]:px-2 [&_td]:px-2 [&_th]:py-1.5 [&_td]:py-1.5 [&_th]:bg-muted [&_th]:text-left"
+          dangerouslySetInnerHTML={{ __html: htmlContent }}
+        />
 
         {guideItem.faq && guideItem.faq.length > 0 && (
           <section className="mt-10 border-t border-border/60 pt-8">
-            <h2 className="text-lg font-bold text-foreground mb-4">{GUIDE_TEXT.faqTitle}</h2>
+            <h2 className="text-lg font-bold text-foreground mt-8 mb-4">{GUIDE_TEXT.faqTitle}</h2>
             <div className="space-y-4">
               {guideItem.faq.map((f, idx) => (
                 <div key={idx} className="rounded-lg bg-muted/40 p-4">
@@ -114,7 +117,7 @@ export function StoreGuide() {
 
         {guideItem.sources && guideItem.sources.length > 0 && (
           <section className="mt-8 border-t border-border/60 pt-6">
-            <h2 className="text-sm font-semibold text-muted-foreground mb-2">{GUIDE_TEXT.sourcesTitle}</h2>
+            <h2 className="text-lg font-bold text-foreground mt-8 mb-4">{GUIDE_TEXT.sourcesTitle}</h2>
             <ul className="list-disc list-inside space-y-1 text-xs text-muted-foreground">
               {guideItem.sources.map((s, idx) => (
                 <li key={idx}>

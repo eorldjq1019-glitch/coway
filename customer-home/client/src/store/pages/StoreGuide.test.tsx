@@ -42,6 +42,7 @@ vi.mock("@shared/guides/index", () => ({
 }));
 
 import { StoreGuide } from "./StoreGuide";
+import { GUIDE_TEXT } from "../guideTexts";
 
 describe("StoreGuide 컴포넌트 렌더 검증", () => {
   const publishedSample: Guide = {
@@ -129,5 +130,26 @@ describe("StoreGuide 컴포넌트 렌더 검증", () => {
     expect(html).toContain("<span>한국소비자원</span>");
     expect(html).toContain("<a href=\"https://coway.cowaygoodlife.kr\"");
     expect(html).not.toContain("<a href=\"\"");
+  });
+
+  it("본문 래퍼: prose 클래스 없이 [&_h2]:text-lg 임의 변형 서식 포함", () => {
+    mockRouteParams = { slug: "rental-vs-buy" };
+    mockPublishedGuide = publishedSample;
+    mockPublishedGuides = [publishedSample];
+
+    const html = renderToString(<StoreGuide />);
+    expect(html).not.toContain("prose");
+    expect(html).toContain("[&amp;_h2]:text-lg");
+    expect(html.replace(/&amp;/g, "&")).toContain("[&_h2]:text-lg");
+  });
+
+  it("목록 소개 문구: GUIDE_TEXT.listDescription 및 렌더 결과에 '구매' 단어가 없음", () => {
+    mockRouteParams = {};
+    mockPublishedGuides = [publishedSample];
+
+    const html = renderToString(<StoreGuide />);
+    expect(GUIDE_TEXT.listDescription).toBe("정수기 렌탈을 고르기 전에 알아 두면 좋은 기본, 비용, 관리 방식을 정리했습니다.");
+    expect(GUIDE_TEXT.listDescription).not.toContain("구매");
+    expect(html).toContain("정수기 렌탈을 고르기 전에 알아 두면 좋은 기본, 비용, 관리 방식을 정리했습니다.");
   });
 });

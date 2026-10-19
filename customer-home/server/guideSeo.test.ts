@@ -132,6 +132,18 @@ describe("guideSeo 서버 렌더 검증", () => {
     expect(html).not.toContain("draft-guide-test");
   });
 
+  it("renderGuideList: 목록 소개 문구 및 메타 설명에 '구매' 단어가 없음", () => {
+    vi.spyOn(guidesMod, "getPublishedGuides").mockReturnValue([]);
+
+    const rendered = renderGuideList(SAMPLE_TEMPLATE, "https://coway.cowaygoodlife.kr");
+    expect(rendered).not.toBeNull();
+    const html = rendered ?? "";
+
+    expect(html).toContain("정수기 렌탈을 고르기 전에 알아 두면 좋은 기본, 비용, 관리 방식을 정리했습니다.");
+    expect(html).toContain("<meta name=\"description\" content=\"정수기 렌탈을 고르기 전에 알아 두면 좋은 기본, 비용, 관리 방식을 정리했습니다.\">");
+    expect(html).not.toContain("구매");
+  });
+
   it("초안(published: false)은 게시 목록 필터에서 제외됨", () => {
     const list = [mockGuide, mockDraftGuide].filter((g) => g.published);
     expect(list).toEqual([mockGuide]);
