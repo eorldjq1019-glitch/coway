@@ -57,7 +57,7 @@ export function FunnelBars({ data }: FunnelBarsProps) {
         return (
           <div key={key} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "12px" }}>
-              <span style={{ color: "var(--admin-card-border)", fontWeight: 600 }}>
+              <span style={{ color: "var(--admin-text-main)", fontWeight: 600 }}>
                 {idx + 1}. {label}
               </span>
               <span style={{ color: "var(--admin-text-muted)" }}>

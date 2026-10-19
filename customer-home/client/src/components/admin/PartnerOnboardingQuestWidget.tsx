@@ -96,7 +96,7 @@ export function PartnerOnboardingQuestWidget() {
 
       {/* 사장님 전용 퀘스트 보상 설정 모달 */}
       <Dialog open={isConfigOpen} onOpenChange={setIsConfigOpen}>
-        <DialogContent className="consult-dialog" style={{ maxWidth: "420px" }}>
+        <DialogContent className="admin-dialog" style={{ maxWidth: "420px" }}>
           <DialogHeader>
             <DialogTitle style={{ fontSize: "15px", fontWeight: 800 }}>⚙️ 사장님 전용 온보딩 퀘스트 보상 설정</DialogTitle>
           </DialogHeader>

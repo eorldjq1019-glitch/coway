@@ -6,3 +6,69 @@
   background: var(--admin-card, #171717);
   color: var(--admin-text-main, #f0f0f0);
 }
+
+/* 관리자 전용 완전 불투명 창 모양 (UX3) */
+.admin-dialog {
+  --admin-card: #ffffff;
+  --admin-card-border: #e5e5e5;
+  --admin-text-main: #111111;
+  --admin-text-muted: #4a4a4a;
+  background: #ffffff !important;
+  color: #111111 !important;
+  border: 1px solid var(--admin-card-border, #e5e5e5) !important;
+  border-radius: var(--admin-radius, 8px) !important;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22) !important;
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.admin-dialog [data-slot="dialog-description"],
+.admin-dialog .text-muted-foreground {
+  color: #4a4a4a !important;
+}
+
+.admin-dialog input {
+  background: var(--admin-card, #ffffff);
+  color: var(--admin-text-main, #111111);
+  border-color: var(--admin-card-border, #e5e5e5);
+}
+
+html.admin-dark .admin-dialog {
+  --admin-card: #171717;
+  --admin-card-border: #333333;
+  --admin-text-main: #f0f0f0;
+  --admin-text-muted: #c8c8c8;
+  --admin-bg: #1f1f1f;
+  background: #171717 !important;
+  color: #f0f0f0 !important;
+  border: 1px solid #333333 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.admin-dark .admin-dialog [data-slot="dialog-description"],
+html.admin-dark .admin-dialog .text-muted-foreground {
+  color: #c8c8c8 !important;
+}
+
+html.admin-dark .admin-dialog input {
+  background: #1f1f1f;
+  color: #f0f0f0;
+  border-color: #333333;
+}
+
+/* 관리자 모달 뒤 어두운 덮개 (오버레이) */
+[data-slot="dialog-overlay"] {
+  background-color: rgba(0, 0, 0, 0.65) !important;
+}
+
+/* 옛 쇼룸 연결 배지 고대비 글자색 (UX3) */
+.admin-placeholder-badge {
+  color: var(--admin-info-text, #1d4ed8);
+}
+
+html.admin-dark .admin-placeholder-badge,
+.admin-shell-dark .admin-placeholder-badge {
+  color: var(--admin-info-text, #93c5fd);
+}
+

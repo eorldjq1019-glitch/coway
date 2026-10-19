@@ -28,12 +28,13 @@ export function AdminPlaceholderLinkBadge({ productId, onSelectProduct, products
     <button
       type="button"
       onClick={handleClick}
+      className="admin-placeholder-badge"
       style={{
         fontSize: "10px",
         padding: "1px 6px",
         borderRadius: "4px",
         background: "rgba(59,130,246,0.15)",
-        color: "#60a5fa",
+        color: "var(--admin-info-text, #1d4ed8)",
         fontWeight: 600,
         border: "none",
         cursor: "pointer",

@@ -34,7 +34,7 @@ export function CompetitorBattleCardModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="consult-dialog" style={{ maxWidth: "600px", maxHeight: "85vh", overflowY: "auto" }}>
+      <DialogContent className="admin-dialog" style={{ maxWidth: "600px", maxHeight: "85vh", overflowY: "auto" }}>
         <DialogHeader>
           <DialogTitle style={{ fontSize: "17px", fontWeight: 800, color: "var(--admin-text-main)" }}>
             코웨이 vs 시중 일반 가전 3대 팩트 비교표

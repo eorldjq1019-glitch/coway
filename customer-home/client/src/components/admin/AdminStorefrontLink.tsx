@@ -20,7 +20,7 @@ export function AdminStorefrontLink({
   if (disabled) {
     return (
       <span
-        className={`inline-flex items-center gap-1 text-xs text-[var(--admin-text-muted)] opacity-50 cursor-not-allowed select-none ${className}`}
+        className={`admin-storefront-link inline-flex items-center gap-1 text-xs text-[var(--admin-text-muted)] cursor-not-allowed select-none ${className}`}
         title={STOREFRONT_LINK_TEXTS.disabledTooltip}
         aria-disabled="true"
       >
@@ -35,7 +35,7 @@ export function AdminStorefrontLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center gap-1 text-xs text-[var(--admin-accent-text)] hover:underline ${className}`}
+      className={`admin-storefront-link inline-flex items-center gap-1 text-xs text-[var(--admin-accent-text)] hover:underline ${className}`}
     >
       <ExternalLink size={13} className="shrink-0" />
       <span>{displayLabel}</span>
