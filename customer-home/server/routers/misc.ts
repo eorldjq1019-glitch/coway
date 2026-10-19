@@ -20,6 +20,8 @@ export const authRouter = router({
       } catch (err) {
         if (err instanceof TRPCError && err.code === "UNAUTHORIZED") {
           sessionExpired = true;
+        } else {
+          throw err;
         }
         user = null;
       }
