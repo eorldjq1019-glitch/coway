@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { formatMonthlyOrInquiry } from "@/lib/priceLabel";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ProductBenefitStrip } from "./ProductBenefitStrip";
+import { getLinkedProduct, PLACEHOLDER_LINK_TEXT } from "../../../../../shared/placeholderProductLinks";
 
 interface Props {
   product: any;
@@ -68,6 +69,7 @@ export function MobileProductModelSheetDetail({
 
   const selectedVariant = product?.variants?.find((v: any) => v.id === selectedVariantId) || product?.variants?.[0];
   const hasDimensions = isDimensionsValid(product?.dimensions);
+  const linkedProduct = getLinkedProduct(product?.id);
 
   return (
     <div className="space-y-3.5 pt-2 border-t mt-3">
@@ -157,6 +159,17 @@ export function MobileProductModelSheetDetail({
           </button>
         </div>
       </div>
+
+      {linkedProduct && (
+        <div className="pt-1">
+          <a
+            href={`/product/${linkedProduct.productId}`}
+            className="flex items-center justify-center gap-1.5 w-full py-2 px-3 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/15 rounded-lg transition-colors"
+          >
+            <span>{PLACEHOLDER_LINK_TEXT.viewReal}</span>
+          </a>
+        </div>
+      )}
 
       <MyRoomPlacer open={placerOpen} onClose={() => setPlacerOpen(false)} product={product} selectedVariant={selectedVariant} />
     </div>

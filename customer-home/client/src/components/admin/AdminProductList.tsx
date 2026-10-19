@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { SCENE_OPTIONS } from "./AdminProductFormTypes";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 import { AdminProductListPager } from "./AdminProductListPager";
+import { AdminPlaceholderLinkBadge } from "./AdminPlaceholderLinkBadge";
 import { categoryLabel } from "@/lib/adminCategoryLabels";
 import { trpc } from "@/lib/trpc";
 import { CARD_PRICE_LABEL, minEntryCardDiscount } from "@/lib/cardDiscount";
@@ -143,6 +144,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                   <td>
                     <div className="product-title-row">
                       <strong className="product-name">{product.name}</strong>
+                      <AdminPlaceholderLinkBadge productId={product.id} onSelectProduct={onSelectProduct} products={products} />
                       <span className="product-id-tag" data-user-content="true">{product.id}</span>
                       {isBroken && (
                         <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger-text)", fontWeight: 700 }}>
@@ -187,12 +189,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
         </table>
       </div>
       {totalPages > 1 && (
-        <AdminProductListPager
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPrev={() => setPage((p) => Math.max(1, p - 1))}
-          onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
-        />
+        <AdminProductListPager currentPage={currentPage} totalPages={totalPages} onPrev={() => setPage((p) => Math.max(1, p - 1))} onNext={() => setPage((p) => Math.min(totalPages, p + 1))} />
       )}
     </section>
   );

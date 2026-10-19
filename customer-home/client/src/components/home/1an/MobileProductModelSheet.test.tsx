@@ -110,4 +110,33 @@ describe("MobileProductModelSheet image fallback", () => {
     expect(cartCss).toContain("bottom: 0");
     expect(cartCss).toContain("translate(-50%, 100%)");
   });
+
+  it("연결 표에 있는 임시 상품인 경우 상세 하단에 실제 상품 보기 링크가 렌더링된다", () => {
+    const placeholderProducts = [
+      {
+        id: "water-purifier",
+        name: "아이콘 정수기 2",
+        category: "정수기",
+        image: "/images/water.png",
+        monthlyFee: 31900,
+        variants: [{ id: "v1", name: "기본", monthlyFee: 31900 }],
+      },
+    ];
+
+    const { container } = render(
+      <MobileProductModelSheet
+        isOpen={true}
+        onClose={vi.fn()}
+        categoryKey="water"
+        categoryName="정수기"
+        selectedModelId="water-purifier"
+        products={placeholderProducts}
+        onSelectModel={vi.fn()}
+      />
+    );
+
+    const link = container.querySelector('a[href="/product/mf-p-b1f7b702"]');
+    expect(link).toBeTruthy();
+    expect(link?.textContent).toContain("실제 상품 보기");
+  });
 });

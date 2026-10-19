@@ -16,10 +16,11 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "공개 상태 저장은 즉시 노출되며 되돌리기 버튼이 없으니 숨기려면 공개를 끄세요.", minRole: "manager" },
       { text: "동시 수정 시 덮어쓰지 않고 충돌 경고가 표시됩니다.", minRole: "manager" },
       { text: "자주 묻는 것: 가격표 예약일이 미래면 당일 0시부터 자동 적용됩니다.", minRole: "manager" },
+      { text: "쇼룸 대표 자리 상품 7개는 고객 스토어에 나오지 않고, 실제 상품으로 연결돼 있습니다 — 내용은 연결된 실제 상품에서 고치세요", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminProductCatalog.tsx"],
     sourceHash: "d9b9417a5a62",
-    reviewedAt: "2026-10-18",
+    reviewedAt: "2026-10-19",
   },
   "/store-site": {
     route: "/store-site",
