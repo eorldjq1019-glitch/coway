@@ -1,6 +1,7 @@
 import React from "react";
-import { CalendarClock, PhoneCall, Zap, Clock } from "lucide-react";
+import { CalendarClock, PhoneCall, Zap } from "lucide-react";
 import { statuses, priorities, type LeadFilterInput } from "./leadFilterUtils";
+import { PARTNER_LEAD_TEXTS } from "./partnerLeadTexts";
 
 export type PartnerLeadItem = LeadFilterInput & {
   id: string;
@@ -42,7 +43,6 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
   onStatusChange,
   disabled = false,
 }) => {
-  // 논문 K19: 직장인(17:30~18:30 / 68.4%), 주부(14:00~15:30 / 72.1%) 시공간 골든타임 자동 태깅
   const isEveningPreferred = lead.preferredTime?.includes("저녁") || lead.preferredTime?.includes("18") || lead.preferredTimeSlot?.includes("18");
   const goldenTimeBadge = isEveningPreferred ? "직장인 골든 (17:30~18:30)" : "주부 골든 (14:00~15:30)";
 
@@ -72,34 +72,38 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
         <CalendarClock size={14} />
         <span>
           {lead.preferredTime}
-          <small>{lead.preferredTimeSlot || "세부 시간 미지정"}</small>
+          <small style={{ fontSize: "12px", color: "var(--admin-text-main)" }}>
+            {lead.preferredTimeSlot || PARTNER_LEAD_TEXTS.unspecifiedTime}
+          </small>
         </span>
         <span
           style={{
-            fontSize: "9px",
+            fontSize: "12px",
             color: "var(--admin-warning-text)",
             background: "var(--admin-warning-soft)",
-            padding: "1px 4px",
+            padding: "1px 6px",
             borderRadius: "4px",
             fontWeight: 700,
             display: "inline-flex",
             alignItems: "center",
-            gap: "2px",
+            gap: "3px",
             marginTop: "2px",
           }}
         >
-          <Zap size={9} color="var(--admin-warning-text)" /> {goldenTimeBadge}
+          <Zap size={12} style={{ color: "var(--admin-warning-text)" }} /> {goldenTimeBadge}
         </span>
       </div>
       <div className="lead-contact-method">{lead.preferredContactMethod}</div>
       <div>
         <span className={`priority-pill ${lead.priority}`}>{priorities[lead.priority] ?? lead.priority}</span>
-        <small>{lead.assigneeName || "미배정"}</small>
+        <small style={{ fontSize: "12px", color: "var(--admin-text-main)" }}>
+          {lead.assigneeName || PARTNER_LEAD_TEXTS.unassigned}
+        </small>
       </div>
       <div>
-        <span className="code-pill">{lead.referralCode || "직접 유입"}</span>
-        <small>
-          {[lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(" / ") || "UTM 없음"}
+        <span className="code-pill">{lead.referralCode || PARTNER_LEAD_TEXTS.directInflow}</span>
+        <small style={{ fontSize: "12px", color: "var(--admin-text-main)" }}>
+          {[lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(" / ") || PARTNER_LEAD_TEXTS.noUtm}
         </small>
       </div>
       <select

@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
-import { RefreshCw, Search, SlidersHorizontal, UserRoundCheck, X, Layers, Clock, CheckCircle2, Ban } from "lucide-react";
+import { RefreshCw, Search, Layers, Clock, CheckCircle2, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
 import { ROLE_RANK } from "@shared/roles";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
-import { ExperienceState } from "@/components/ExperienceState";
 import AdminShell from "./AdminShell";
-import { filterLeads, statuses, priorities, sortByAppliedDesc } from "@/components/admin/partner-leads/leadFilterUtils";
+import { filterLeads, sortByAppliedDesc } from "@/components/admin/partner-leads/leadFilterUtils";
 import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner-leads/PartnerLeadRow";
 import { PartnerLeadDetailPanel } from "@/components/admin/partner-leads/PartnerLeadDetailPanel";
 import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
@@ -88,7 +87,6 @@ function PartnerLeadsContent() {
       {isManagerOrAbove && <div style={{ marginBottom: "16px" }}><ComplianceFlags /></div>}
       <div style={{ marginBottom: "16px" }}><ApplicantKanban applicants={kanbanApplicants} /></div>
 
-      {/* 상태별 원클릭 탭 바 */}
       <div style={{ display: "flex", gap: "8px", marginBottom: "16px", overflowX: "auto" }}>
         <button type="button" className={`product-category-tab ${statusFilter === "all" ? "is-active" : ""}`} onClick={() => setStatusFilter("all")}>
           <Layers size={14} /> 전체 ({counts.all})
@@ -108,7 +106,7 @@ function PartnerLeadsContent() {
         <div className="partner-search-box">
           <Search size={15} />
           <input type="text" placeholder="이름, 연락처, 희망지역, 유입경로 실시간 검색..." value={query} onChange={(e) => setQuery(e.target.value)} />
-          {query && <button onClick={() => setQuery("")}><X size={13} /></button>}
+          {query && <button onClick={() => setQuery("")}><Ban size={13} /></button>}
         </div>
       </div>
 
@@ -123,7 +121,7 @@ function PartnerLeadsContent() {
                 onStatusChange={(id, status) => update.mutate({ id, status: status as any })}
               />
               {lead.partnerApprovalStatus === "approved" && (
-                <div style={{ padding: "0 12px 8px", display: "flex", alignItems: "center", gap: "6px", fontSize: "11px" }}>
+                <div style={{ padding: "0 12px 8px", display: "flex", alignItems: "center", gap: "6px", fontSize: "12px" }}>
                   {(lead as any).portalLinkSentAt ? (
                     <span style={{ background: "var(--admin-success-soft)", color: "var(--admin-success-text)", border: "1px solid var(--admin-success-soft)", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
                       포털 링크 발송 완료
@@ -168,27 +166,27 @@ function PartnerLeadsContent() {
             }
           }}
           isRejecting={rejectPartner.isPending}
-          onCreateSurvey={() => {}}
-          isCreatingSurvey={false}
           isManagerOrAbove={isManagerOrAbove}
-        />
-        {selectedId && isManagerOrAbove && (
-          <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "12px" }}>
-            <PartnerReviewPanel
-              partnerId={selectedId}
-              partnerName={(detail.data as any)?.lead?.name}
-              onReviewed={refresh}
-            />
-            {!partnerCode ? <p>{PARTNER_LEADS_TEXT.noCode}</p> : (
-              <PartnerTokenIssuer
-                partnerId={selectedId} consultationId={selectedId} code={partnerCode}
-                initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt} onSentChanged={refresh}
-                branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
-                partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
+          onClose={() => setSelectedId(null)}
+        >
+          {selectedId && isManagerOrAbove && (
+            <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "12px" }}>
+              <PartnerReviewPanel
+                partnerId={selectedId}
+                partnerName={(detail.data as any)?.lead?.name}
+                onReviewed={refresh}
               />
-            )}
-          </div>
-        )}
+              {!partnerCode ? <p>{PARTNER_LEADS_TEXT.noCode}</p> : (
+                <PartnerTokenIssuer
+                  partnerId={selectedId} consultationId={selectedId} code={partnerCode}
+                  initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt} onSentChanged={refresh}
+                  branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
+                  partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
+                />
+              )}
+            </div>
+          )}
+        </PartnerLeadDetailPanel>
       </div>
     </div>
   );

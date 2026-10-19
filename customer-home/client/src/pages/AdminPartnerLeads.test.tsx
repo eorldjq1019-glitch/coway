@@ -170,7 +170,7 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
     );
     expect(html).not.toContain("btn-approve");
     expect(html).not.toContain("btn-reject");
-    expect(html).not.toContain("정식 파트너 승인");
+    expect(html).not.toContain("정식 승인");
   });
 
   it("2. M6 branch_manager: 승인/거절 버튼 표시 (rank 3 >= 2)", () => {
@@ -200,7 +200,7 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
     );
     expect(html).toContain("btn-approve");
     expect(html).toContain("btn-reject");
-    expect(html).toContain("정식 파트너 승인");
+    expect(html).toContain("정식 승인");
   });
 
   it("3. M6 manager: 승인/거절 버튼 표시 (rank 2 >= 2)", () => {
@@ -230,7 +230,7 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
     );
     expect(html).toContain("btn-approve");
     expect(html).toContain("btn-reject");
-    expect(html).toContain("정식 파트너 승인");
+    expect(html).toContain("정식 승인");
   });
 
   it("4. AdminPartnerLeads 페이지 정상 마운트 검증", () => {
@@ -317,7 +317,7 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
 
     expect(screen.getByText(/010-\*\*\*\*-5678/)).toBeDefined();
 
-    const unmaskBtn = screen.getByText(/마스킹 해제/);
+    const unmaskBtn = screen.getByText(/번호 보기/);
     fireEvent.click(unmaskBtn);
 
     const reasonOption = screen.getByText("렌탈 상담 통화 진행");

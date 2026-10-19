@@ -1,0 +1,88 @@
+export const PARTNER_LEAD_TEXTS = {
+  // Drawer Header & Status
+  titleSuffix: "세컨드잡 지원자 상세",
+  close: "닫기",
+  phone: "연락처",
+  viewPhone: "번호 보기",
+  callPhone: "전화 걸기",
+  copyPhone: "번호 복사",
+  remaskPhone: "다시 가리기",
+  phoneCopied: "전화번호가 클립보드에 복사되었습니다.",
+  unmaskFailed: "연락처 마스킹 해제에 실패했습니다.",
+
+  // Contact Info
+  contactInfoTitle: "연락처 및 희망 조건",
+  email: "이메일",
+  contactMethod: "희망 연락 방법",
+  preferredTime: "희망 시간",
+  unspecifiedTime: "세부 시간 미지정",
+  none: "-",
+
+  // Support / Application Info
+  applyInfoTitle: "지원 정보",
+  region: "희망 지역",
+  inflowRoute: "유입 경로",
+  recommenderCode: "추천 코드",
+  duplicateCount: "중복 지원",
+  directInflow: "직접 유입",
+  noUtm: "UTM 없음",
+  unassigned: "미배정",
+
+  // Approval Section
+  approvalTitle: "세컨드잡 활동 승인",
+  approvedStatus: "승인 완료",
+  approvedCodePrefix: "추천인 코드: ",
+  rejectedStatus: "가입 거절됨",
+  approveBtn: "정식 승인",
+  rejectBtn: "거절",
+  copyShareLink: "공정위 안심 추천링크 복사",
+  copyShareLinkSuccess: "공정위 고지 문구가 자동 결합된 추천 링크가 복사되었습니다.",
+  ftcNotice: "\n[공정위 지침 준수: 본 추천 링크를 통해 렌탈 계약 체결 시 작성자에게 소정의 수수료가 지급될 수 있습니다]",
+  noCodeNotice: "승인 완료 후 추천인 코드가 발급됩니다.",
+
+  // Controls Section
+  controlsTitle: "담당 및 진행",
+  assigneeLabel: "담당 상담원",
+  priorityLabel: "우선순위",
+  resultLabel: "상담 결과",
+  resultUndecided: "미정",
+
+  // Note Section
+  noteTitle: "내부 메모",
+  notePlaceholder: "상담 내용과 다음 조치를 기록하세요.",
+  saveNote: "메모 저장",
+
+  // Masking Modal
+  modalTitleSuffix: "님 연락처 보기 — 사유 선택",
+  modalDescription: "개인정보보호법 및 공정위 지침에 따라 1회용 조회 사유가 WORM 감사 로그에 영구 기록됩니다.",
+  modalWarning: "※ 허위 사유 입력 시 관련 법령에 의해 처벌받을 수 있습니다.",
+
+  // Dialog & State
+  emptyTitle: "지원자를 선택하세요",
+  emptyDesc: "목록에서 지원자를 클릭하면 상세 상담 내역과 세컨드잡 승인을 진행할 수 있습니다.",
+  loadErrorTitle: "정보를 불러오지 못했습니다",
+  loadErrorDesc: "네트워크 또는 서버 상태를 확인 후 다시 시도해 주세요.",
+  retry: "다시 시도",
+} as const;
+
+export const PARTNER_MASKING_REASONS = [
+  { code: "partner_intro_call", label: "📞 세컨드잡 지원 안내 통화" },
+  { code: "partner_schedule", label: "🗓️ 면접·상담 일정 조율" },
+  { code: "partner_approval_notice", label: "✅ 승인·추천 코드 안내" },
+  { code: "partner_settlement_notice", label: "💰 정산·세무 안내" },
+] as const;
+
+export const DEFAULT_CUSTOMER_MASKING_REASONS = [
+  { code: "consultation_call", label: "📞 렌탈 상담 통화 진행" },
+  { code: "installation_notice", label: "🚚 기사 설치 일정 안내" },
+  { code: "as_support", label: "🛠️ 필터 및 A/S 접수 지원" },
+  { code: "happy_call", label: "❤️ 설치 D+3일 안심 해피콜" },
+] as const;
+
+export const CONSULTATION_RESULT_OPTIONS = [
+  "상담 예정",
+  "관심 있음",
+  "보류",
+  "관심 없음",
+  "전환 완료",
+] as const;

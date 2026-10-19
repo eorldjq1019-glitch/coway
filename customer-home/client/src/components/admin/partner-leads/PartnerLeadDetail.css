@@ -1,0 +1,208 @@
+/* Partner Lead Detail Drawer Styles */
+@import "../AdminLeadDetailDrawer.css";
+
+.partner-drawer-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.partner-drawer-header-left h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+.partner-drawer-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--admin-text-main);
+}
+.partner-phone-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+.partner-phone-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+.partner-phone-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.partner-btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-bg);
+  color: var(--admin-text-main);
+  cursor: pointer;
+  text-decoration: none;
+}
+.partner-btn-action:hover {
+  background: var(--admin-card);
+}
+.partner-btn-call {
+  background: var(--admin-accent-soft);
+  color: var(--admin-accent-text);
+  border-color: var(--admin-card-border);
+}
+.partner-approval-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.partner-approval-actions {
+  display: flex;
+  gap: 8px;
+}
+.btn-approve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
+  cursor: pointer;
+}
+.btn-reject {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-danger-soft);
+  color: var(--admin-danger-text);
+  cursor: pointer;
+}
+.partner-approval-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.partner-approval-status.approved {
+  color: var(--admin-success-text);
+}
+.partner-approval-status.rejected {
+  color: var(--admin-danger-text);
+}
+.partner-drawer-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .partner-drawer-controls {
+    grid-template-columns: 1fr;
+  }
+}
+.partner-control-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.partner-control-col span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+.partner-control-col select {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lead-action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lead-action-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-accent-text);
+  cursor: pointer;
+}
+.lead-action-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.lead-note-box {
+  margin-top: 4px;
+}
+.lead-note-box h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+.lead-note-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  font-size: 12px;
+  resize: vertical;
+}
+.lead-note-box button {
+  margin-top: 6px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lead-note-box button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
