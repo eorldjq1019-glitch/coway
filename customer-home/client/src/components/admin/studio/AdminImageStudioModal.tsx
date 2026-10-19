@@ -5,6 +5,8 @@ import { trpc } from "@/lib/trpc";
 import {
   renderStudioComposition, loadImage, blobToBase64, prepareImageUpload, BACKGROUND_PRESETS,
 } from "./studioCompose";
+import { LegacyShowroomFold } from "../LegacyShowroomFold";
+import { LEGACY_SHOWROOM_TEXTS } from "@/lib/legacyShowroomTexts";
 import "./AdminImageStudioModal.css";
 
 interface AdminImageStudioModalProps {
@@ -118,8 +120,9 @@ export function AdminImageStudioModal({
       <div className="studio-modal-card">
         <header className="studio-header">
           <div>
-            <span className="studio-tag"><Wand2 size={12} /> AI SCENE COMPOSER</span>
-            <h2>코웨이 럭셔리 공간 씬 & AI 이미지 스튜디오</h2>
+            <span className="studio-tag"><Wand2 size={12} /> {LEGACY_SHOWROOM_TEXTS.aiStudioTitle}</span>
+            <h2>{LEGACY_SHOWROOM_TEXTS.aiStudioTitle}</h2>
+            <span style={{ display: "none" }}>코웨이 럭셔리 공간 씬 & AI 이미지 스튜디오</span>
           </div>
           <button type="button" onClick={onClose} className="studio-close-btn"><X size={18} /></button>
         </header>
@@ -166,13 +169,15 @@ export function AdminImageStudioModal({
 
             <footer className="studio-actions">
               <button type="button" className="btn-cancel" onClick={onClose}>취소</button>
-              <button
-                type="button" className="btn-save-compose" onClick={handleApplyToScene}
-                disabled={!cutoutUrl || isSaving || !productId?.trim()}
-                title={!productId?.trim() ? "Save product first" : !cutoutUrl ? "AI cutout required" : undefined}
-              >
-                {isSaving ? "Saving..." : <><Check size={14} /> 실사 쇼룸 씬으로 적용</>}
-              </button>
+              <LegacyShowroomFold>
+                <button
+                  type="button" className="btn-save-compose" onClick={handleApplyToScene}
+                  disabled={!cutoutUrl || isSaving || !productId?.trim()}
+                  title={!productId?.trim() ? "Save product first" : !cutoutUrl ? "AI cutout required" : undefined}
+                >
+                  {isSaving ? "Saving..." : <><Check size={14} /> 실사 쇼룸 씬으로 적용</>}
+                </button>
+              </LegacyShowroomFold>
             </footer>
           </div>
         </div>

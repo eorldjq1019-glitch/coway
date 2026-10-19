@@ -65,7 +65,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     summary: "고객 홈 유튜브 영상 설정 및 런타임 기능 플래그를 제어하는 화면입니다.",
     tasks: [
       { text: "고객 홈 유튜브 영상 패널에서 고객 홈에 노출되는 유튜브 영상 URL을 설정하거나 기본값으로 복원합니다.", minRole: "super_admin" },
-      { text: "런타임 기능 플래그 제어 카드에서 쇼룸 3D, 온라인 견적 등 핵심 기능 스위치를 토글합니다.", minRole: "super_admin" },
+      { text: "런타임 기능 플래그 제어 카드에서 온라인 견적 등 핵심 기능 스위치를 토글합니다.", minRole: "super_admin" },
     ],
     cautions: [
       { text: "기능 플래그 토글은 전사 접속자에게 즉시 반영되므로 변경 전 영향도를 확인하세요.", minRole: "super_admin" },

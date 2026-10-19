@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import type { ProductFormData } from "./AdminProductFormTypes";
 import { SIZE_SCALE_MIN, SIZE_SCALE_MAX, clampSizeScale } from "@shared/sceneAnchorTypes";
+import { LEGACY_SHOWROOM_TEXTS } from "@/lib/legacyShowroomTexts";
 
 interface Props {
   formData: ProductFormData;
@@ -54,7 +55,7 @@ export function AdminProductFormPlacement({ formData, update }: Props) {
         <Input value={formData.installationConditions} onChange={(e) => update("installationConditions", e.target.value)} placeholder="예: 원수 밸브 5m 이내, 타공 8mm" />
       </label>
       <p className="positions-hint">
-        제품이 놓이는 자리는 <strong>장면 편집기</strong>에서 끌어서 정합니다. 여기서 좌표를 숫자로 입력하지 않습니다.
+        {LEGACY_SHOWROOM_TEXTS.placementHint}
       </p>
     </section>
   );

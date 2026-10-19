@@ -42,14 +42,14 @@ export function productPricingWarnings(input: PricingWarningsInput): PricingWarn
     });
   }
 
-  // 2. 기본 색상에 쇼룸 이미지가 없는지 검사
-  if (defaultVariant) {
-    const defaultScene = input.sceneImages?.[defaultVariant.id];
+  // 2. 기본 색상에 씬 이미지가 없는지 검사 (하위 호환: sceneImages 전달 시에만 검사)
+  if (defaultVariant && input.sceneImages !== undefined) {
+    const defaultScene = input.sceneImages[defaultVariant.id];
     const hasAnyImage = defaultScene && Object.values(defaultScene).some((url) => Boolean(url));
     if (!hasAnyImage) {
       warnings.push({
         code: "NO_DEFAULT_SCENE_IMAGE",
-        message: "기본 색상에 등록된 쇼룸 씬 이미지가 없습니다. (대체 이미지가 사용됩니다.)",
+        message: "기본 색상에 등록된 옛 씬 이미지가 없습니다. (대체 이미지가 사용됩니다.)",
         details: { variantId: defaultVariant.id },
       });
     }

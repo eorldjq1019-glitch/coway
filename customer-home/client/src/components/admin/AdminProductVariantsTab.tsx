@@ -65,7 +65,7 @@ export function AdminProductVariantsTab({ productId, variants, onChange }: Props
         <div>
           <h3 className="text-base font-semibold text-foreground">{kindLabel} 라인업 및 단독 사진</h3>
           <p className="text-xs text-muted-foreground">
-            고객이 쇼룸에서 선택할 색상과 단독 누끼 컷을 등록합니다. (단종: discontinued, 품절: soldout)
+            고객이 스토어에서 고를 색상과 단독 누끼 컷을 등록합니다. (단종: discontinued, 품절: soldout)
           </p>
         </div>
         <Button size="sm" onClick={addVariant} className="gap-1.5">

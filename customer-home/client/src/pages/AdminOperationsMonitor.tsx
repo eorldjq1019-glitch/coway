@@ -10,6 +10,7 @@ import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
 import { sortUpcomingFirst } from "@/lib/listSort";
 import { LIST_SORT_TEXT } from "@/lib/listSortText";
+import { LEGACY_SHOWROOM_TEXTS } from "@/lib/legacyShowroomTexts";
 import "./AdminOperationsMonitor.css";
 
 export default function AdminOperationsMonitor() {
@@ -55,7 +56,7 @@ export default function AdminOperationsMonitor() {
               <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
                 <Calendar size={16} color="var(--admin-accent-text)" /> 자동화 예약 게시 스케줄러
               </strong>
-              <small style={{ color: "var(--admin-text-muted)" }}>지정된 시간에 맞춰 쇼룸 장면 및 제품 카탈로그가 자동 게시됩니다.</small>
+              <small style={{ color: "var(--admin-text-muted)" }}>{LEGACY_SHOWROOM_TEXTS.catalogScheduleDesc}</small>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.upcomingFirst}</span>
@@ -75,7 +76,11 @@ export default function AdminOperationsMonitor() {
                   <div className="admin-scheduled-left">
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       <Clock size={14} color="var(--admin-accent-text)" />
-                      <strong>옛 3D 쇼룸 · 장면 [{job.sceneId}] 자동 배포 예약</strong>
+                      <strong>
+                        {job.sceneId
+                          ? LEGACY_SHOWROOM_TEXTS.scheduledSceneNotice(job.sceneId)
+                          : LEGACY_SHOWROOM_TEXTS.catalogScheduleNotice}
+                      </strong>
                       <span className={`admin-status-pill ${job.status === "completed" ? "pill-completed" : "pill-scheduled"}`}>
                         {job.status === "completed" ? "게시 완료" : isPast ? "실행 대기 중" : `${diffHours}시간 ${diffMins}분 후 실행`}
                       </span>

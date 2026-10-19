@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Upload, Image as ImageIcon, AlertCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { matchSceneImageFile } from "@/lib/sceneImageMatcher";
+import { matchSceneImageFile } from "@/lib/sceneImageMatcher"; import { LEGACY_SHOWROOM_TEXTS } from "@/lib/legacyShowroomTexts";
 import type { Variant, SceneImages, HousingId } from "../../../../shared/pricing";
 
 const HOUSINGS: { id: HousingId; label: string }[] = [
@@ -119,7 +119,7 @@ export function AdminProductSceneImagesTab({ productId, variants, sceneImages, c
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b pb-3">
         <div>
-          <h3 className="text-base font-semibold text-foreground">쇼룸 3종 씬 이미지 매트릭스</h3>
+          <h3 className="text-base font-semibold text-foreground">{LEGACY_SHOWROOM_TEXTS.sceneMatrixTitle}</h3>
           <p className="text-xs text-muted-foreground">세로(색상) × 가로(원룸/투룸/다가구) 격자에 씬 사진을 등록합니다.</p>
         </div>
         <label className={`inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-medium rounded-md ${!productId || uploadMutation.isPending ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-primary/90"}`} title={!productId ? "Save product first" : undefined}>

@@ -110,8 +110,8 @@ export const CONFIRM_TEXT = {
     confirmLabel: "영구 삭제",
   }),
   sceneCategoryDelete: (label: string) => ({
-    title: `"${label}" 장면 분류를 삭제할까요?`,
-    description: "이 분류에 저장된 제품 배치가 있으면 삭제 대신 '비활성'으로 바뀌고, 고객 쇼룸에서 이 장면의 배치가 보이지 않게 됩니다. 배치가 없으면 완전히 지워집니다.",
+    title: `"${label}" 옛 쇼룸 장면 분류를 삭제할까요?`,
+    description: "이 분류에 저장된 제품 배치가 있으면 삭제 대신 '비활성'으로 바뀝니다(고객 사이트엔 영향 없음). 배치가 없으면 완전히 지워집니다.",
     confirmLabel: "삭제",
   }),
   bulkTag: (mode: "add" | "remove", count: number, tag: string) => ({

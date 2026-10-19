@@ -21,10 +21,10 @@ export const SMS_TEMPLATES: Record<SmsTemplateType, { title: string; body: (name
     body: (name) => `[코웨이] ${name} 고객님, 렌탈 상담 문의로 연락드렸으나 부재중이시어 문자 남깁니다. 편하신 시간에 회신 주시면 바로 안내드리겠습니다.`,
   },
   showroom_link: {
-    title: "3D 인터랙티브 쇼룸 링크",
+    title: "상품 둘러보기 링크",
     body: (name, url) => url
-      ? `[코웨이] ${name} 고객님, 우리 집 공간에 딱 맞는 코웨이 3D 쇼룸을 둘러보세요: ${url}`
-      : `[코웨이] ${name} 고객님, 우리 집 공간에 딱 맞는 코웨이 3D 쇼룸을 둘러보세요.`,
+      ? `[코웨이] ${name} 고객님, 우리 집에 맞는 코웨이 렌탈 상품을 둘러보세요: ${url}`
+      : `[코웨이] ${name} 고객님, 우리 집에 맞는 코웨이 렌탈 상품을 둘러보세요`,
   },
 };
 
@@ -196,4 +196,3 @@ export async function dispatchLeadPostCreation(params: {
     }
   }
 }
-

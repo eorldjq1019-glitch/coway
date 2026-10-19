@@ -1317,7 +1317,7 @@
   "partnerPortal.defaultPartnerName": "파트너",
   "admin.auth.loginTitle": "관리자 로그인",
   "admin.auth.signupTitle": "관리자 계정 신청",
-  "admin.auth.loginDesc": "승인된 운영자만 제품 카탈로그와 장면 구성을 관리할 수 있습니다.",
+  "admin.auth.loginDesc": "승인된 운영자만 상담·제품·고객 사이트를 관리할 수 있습니다.",
   "admin.auth.signupDesc": "새로운 운영자 계정을 등록하면 개발자 승인 후 대시보드를 이용할 수 있습니다.",
   "admin.auth.loginTab": "기존 관리자 로그인",
   "admin.auth.signupTab": "신규 계정 신청",

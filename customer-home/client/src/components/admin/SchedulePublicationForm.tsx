@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { initialCatalog } from "@/lib/adminCatalog";
 import { publicationText as T, toKstIso } from "@/lib/publicationText";
+import { LegacyShowroomFold } from "./LegacyShowroomFold";
 
 export function SchedulePublicationForm() {
   const utils = trpc.useUtils();
@@ -43,26 +44,28 @@ export function SchedulePublicationForm() {
     <section className="admin-operations-card">
       <strong style={{ fontSize: "14px", color: "var(--admin-text-main)" }}>{T.title}</strong>
       <div style={{ display: "grid", gap: "8px", marginTop: "10px", fontSize: "12px", color: "var(--admin-text-muted)" }}>
-        <label>
-          {T.scene}{" "}
-          <select value={sceneId} onChange={(e) => setSceneId(e.target.value)}>
-            <option value="">{T.scenePlaceholder}</option>
-            {initialCatalog.scenes.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </label>
-        {sceneId && (
-          <div>
-            <div>{T.order}</div>
-            {!ids.length && <div>{T.empty}</div>}
-            {ids.map((id, i) => (
-              <div key={id} style={{ display: "flex", gap: "6px", alignItems: "center", marginTop: "4px" }}>
-                <span style={{ color: "var(--admin-text-main)" }}>{i + 1}. {nameOf(id)}</span>
-                <Button size="sm" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0}>{T.up}</Button>
-                <Button size="sm" variant="ghost" onClick={() => move(i, 1)} disabled={i === ids.length - 1}>{T.down}</Button>
-              </div>
-            ))}
-          </div>
-        )}
+        <LegacyShowroomFold>
+          <label>
+            {T.scene}{" "}
+            <select value={sceneId} onChange={(e) => setSceneId(e.target.value)}>
+              <option value="">{T.scenePlaceholder}</option>
+              {initialCatalog.scenes.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            </select>
+          </label>
+          {sceneId && (
+            <div>
+              <div>{T.order}</div>
+              {!ids.length && <div>{T.empty}</div>}
+              {ids.map((id, i) => (
+                <div key={id} style={{ display: "flex", gap: "6px", alignItems: "center", marginTop: "4px" }}>
+                  <span style={{ color: "var(--admin-text-main)" }}>{i + 1}. {nameOf(id)}</span>
+                  <Button size="sm" variant="ghost" onClick={() => move(i, -1)} disabled={i === 0}>{T.up}</Button>
+                  <Button size="sm" variant="ghost" onClick={() => move(i, 1)} disabled={i === ids.length - 1}>{T.down}</Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </LegacyShowroomFold>
         <label>
           {T.publishAt}{" "}
           <input type="datetime-local" value={local} onChange={(e) => setLocal(e.target.value)} />

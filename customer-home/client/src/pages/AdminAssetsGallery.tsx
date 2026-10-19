@@ -93,12 +93,12 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
       <section style={{ background: "var(--admin-card)", padding: "16px 20px", borderRadius: "8px", border: "1px solid var(--admin-card-border)", marginBottom: "16px", display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: "220px", display: "flex", alignItems: "center", gap: "8px" }}>
           <Search size={15} color="var(--admin-text-muted)" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="파일명 또는 제품/장면 ID 검색..." />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="파일명 또는 제품/옛 쇼룸 ID 검색..." />
         </div>
         <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as any)} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", background: "var(--admin-bg)", fontSize: "12px" }}>
           <option value="all">전체 유형 ({assets.length})</option>
           <option value="product">제품 투명 이미지</option>
-          <option value="scene">장면 배경 이미지</option>
+          <option value="scene">옛 쇼룸 배경 이미지</option>
         </select>
         <select aria-label={ASSET_UPLOAD_TEXT.typeLabel} value={assetType} onChange={(e) => setAssetType(e.target.value as "product" | "scene")} style={{ padding: "8px 12px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", background: "var(--admin-bg)", fontSize: "12px" }}>
           <option value="product">{ASSET_UPLOAD_TEXT.typeProduct}</option>
@@ -126,7 +126,7 @@ export function AssetsGalleryContent({ withoutShell = false }: { withoutShell?: 
             </div>
             <div className="admin-asset-meta">
               <strong className="admin-asset-name" title={asset.fileName} data-user-content="true">{asset.fileName}</strong>
-              <span className="admin-asset-sub">{asset.assetType === "product" ? "제품 이미지" : "장면 배경"} · {formatBytes(asset.byteSize)}</span>
+              <span className="admin-asset-sub">{asset.assetType === "product" ? "제품 이미지" : "옛 쇼룸 배경"} · {formatBytes(asset.byteSize)}</span>
               <span style={{ fontSize: "11px", color: "var(--admin-accent-text)", fontWeight: 600 }}>ID: {asset.entityId}</span>
             </div>
           </div>

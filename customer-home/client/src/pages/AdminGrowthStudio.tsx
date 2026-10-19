@@ -29,7 +29,7 @@ export default function AdminGrowthStudio() {
         <section className="growth-funnel">
           <div><span>실시간 전환 퍼널</span><small>탐색부터 계약까지 4단계 실시간 추적</small></div>
           <ol>
-            <li><span>마커 탐색</span><b>{funnel.data?.markerClicks ?? 0}</b></li>
+            <li><span>제품 상세 조회</span><b>{funnel.data?.markerClicks ?? 0}</b></li>
             <li><span>플랜 저장</span><b>{funnel.data?.savedPlans ?? 0}</b></li>
             <li><span>상담 접수</span><b>{funnel.data?.consultations ?? 0}</b></li>
             <li><span>계약 체결</span><b>{funnel.data?.won ?? 0}</b></li>

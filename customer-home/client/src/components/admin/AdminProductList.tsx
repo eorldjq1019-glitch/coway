@@ -96,10 +96,6 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
           <Input placeholder="제품명, 모델명, ID 검색..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <div className="filter-group">
-          <select value={sceneFilter} onChange={(e) => setSceneFilter(e.target.value)} className="admin-filter-select">
-            <option value="all">전체 공간</option>
-            {SCENE_OPTIONS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
           <select value={visibilityFilter} onChange={(e) => setVisibilityFilter(e.target.value as any)} className="admin-filter-select">
             <option value="all">전체 상태</option>
             <option value="visible">공개만</option>

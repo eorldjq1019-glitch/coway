@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
+import { LEGACY_SHOWROOM_TEXTS } from "@/lib/legacyShowroomTexts";
 import "./AdminTagManager.css";
 
 export function TagManagerContent({ withoutShell = false }: { withoutShell?: boolean } = {}) {
@@ -57,7 +58,7 @@ export function TagManagerContent({ withoutShell = false }: { withoutShell?: boo
       <header className="admin-tags-header">
         <div>
           <h1>제품 운영 태그 사전</h1>
-          <p>제품 카탈로그 분류 및 홈투어 마커 필터링에 사용할 태그를 관리합니다.</p>
+          <p>{LEGACY_SHOWROOM_TEXTS.tagManagerDesc}</p>
         </div>
         <Tags size={28} />
       </header>
