@@ -51,6 +51,7 @@ import { homeVideoRouter } from "./routers/homeVideo.js";
 import { seoAdminRouter } from "./routers/seoAdmin.js";
 import { officialPriceAdminRouter } from "./routers/officialPriceAdmin.js";
 import { capacityRouter } from "./routers/capacity.js";
+import { homeLayoutRouter } from "./routers/homeLayout.js";
 
 export const appRouter = router({
   capacity: capacityRouter,
@@ -105,6 +106,7 @@ export const appRouter = router({
   homeVideo: homeVideoRouter,
   seoAdmin: seoAdminRouter,
   officialPriceAdmin: officialPriceAdminRouter,
+  homeLayout: homeLayoutRouter,
 });
 
 export type AppRouter = typeof appRouter;
