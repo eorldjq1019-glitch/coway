@@ -1,7 +1,7 @@
 import { Timestamp, type DocumentData } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
-import { normalizeHomeLayout, type HomeLayout, type SectionId } from "../../shared/homeLayout.js";
+import { normalizeHomeLayout, DEFAULT_HOME_LAYOUT, type HomeLayout, type SectionId } from "../../shared/homeLayout.js";
 
 export interface HomeLayoutRevision {
   id: string; layout: HomeLayout; kind: "draft" | "published";
@@ -22,7 +22,6 @@ export interface LayoutDiffSummary {
   productFinderSummary: { needsKeys: string[]; spacesKeys: string[]; changed: boolean };
   recommendChanged: boolean;
 }
-
 function getActorInfo(actor: HomeLayoutActor | string): { id: string; email: string | null } {
   return typeof actor === "string" ? { id: actor, email: null } : { id: actor.id, email: actor.email ?? null };
 }
@@ -32,7 +31,6 @@ function parseDate(v: unknown): Date {
   const s = (v as { _seconds?: number })?._seconds;
   return typeof s === "number" ? new Date(s * 1000) : new Date(v as string | number);
 }
-
 export function summarizeLayoutDiff(before: HomeLayout | null, after: HomeLayout): LayoutDiffSummary {
   if (!before) {
     return {
@@ -62,13 +60,18 @@ export function summarizeLayoutDiff(before: HomeLayout | null, after: HomeLayout
     recommendChanged: JSON.stringify(before.recommendProductIds) !== JSON.stringify(after.recommendProductIds),
   };
 }
-
 export async function getPublishedLayout(): Promise<HomeLayout | null> {
   const pSnap = await firestore.doc("systemConfigs/homeLayout").get();
   const pubId = pSnap.data()?.publishedRevisionId as string | undefined;
   if (!pubId) return null;
   const revSnap = await firestore.collection("homeLayoutRevisions").doc(pubId).get();
   return revSnap.exists ? normalizeHomeLayout(revSnap.data()?.layout) : null;
+}
+export async function loadPublishedHomeLayout(): Promise<{ layout: HomeLayout; revisionId: string | null }> {
+  const pSnap = await firestore.doc("systemConfigs/homeLayout").get();
+  const revisionId = (pSnap.data()?.publishedRevisionId as string | undefined) ?? null;
+  const layout = await getPublishedLayout();
+  return { layout: layout ?? normalizeHomeLayout(DEFAULT_HOME_LAYOUT), revisionId };
 }
 
 export async function getEditorState(): Promise<EditorState> {
@@ -97,7 +100,6 @@ export async function getEditorState(): Promise<EditorState> {
     history,
   };
 }
-
 export async function saveDraft(input: {
   layout: unknown; baseRevisionId: string | null; actor: HomeLayoutActor | string; note?: string | null;
 }): Promise<{ revisionId: string }> {
@@ -121,7 +123,6 @@ export async function saveDraft(input: {
     return { revisionId: revRef.id };
   });
 }
-
 async function commitPublished(
   tx: FirebaseFirestore.Transaction, pData: DocumentData | undefined, targetSnap: FirebaseFirestore.DocumentSnapshot,
   actor: HomeLayoutActor | string, action: "home_layout.publish" | "home_layout.rollback",
@@ -137,11 +138,10 @@ async function commitPublished(
   const { id: actorId, email: actorEmail } = getActorInfo(actor);
   const layout = normalizeHomeLayout(targetSnap.data()?.layout);
   const curHistory = Array.isArray(pData?.history) ? pData.history : [];
-  const historyEntry = {
+  const history = [{
     id: newRevRef.id, createdBy: actorId, createdAt: now, note: meta.note ?? null,
     kind: action === "home_layout.publish" ? ("publish" as const) : ("rollback" as const),
-  };
-  const history = [historyEntry, ...curHistory].slice(0, 20);
+  }, ...curHistory].slice(0, 20);
   tx.create(newRevRef, {
     layout, kind: "published", baseRevisionId: meta.baseRevId, createdBy: actorId, createdAt: now, note: meta.note ?? null,
   });
@@ -179,7 +179,6 @@ export async function publish(input: {
     });
   });
 }
-
 export async function rollback(input: {
   revisionId: string; expectedPublishedRevisionId: string | null;
   actor: HomeLayoutActor | string; note?: string | null;

@@ -1,6 +1,7 @@
 export const PUBLIC_KEYS: Record<string, string> = {
   "categories:public": "categories", "banners:raw": "banners", "reviews:all": "reviews",
   "sysconf:public": "sysconf", "growth:public": "growth", "pricing:rules": "pricing",
+  "homeLayout": "homeLayout",
 };
 
 export async function loaderFor(key: string): Promise<(() => Promise<any>) | null> {
@@ -14,6 +15,7 @@ export async function loaderFor(key: string): Promise<(() => Promise<any>) | nul
     case "sysconf:public": return (await import("./admin.systemConfig.js")).loadPublicSysconf;
     case "growth:public": return (await import("../routers/growthRules.js")).loadGrowthPublic;
     case "pricing:rules": return (await import("./pricingRulesRead.js")).loadPublicPricingRules;
+    case "homeLayout": return (await import("./homeLayoutStore.js")).loadPublishedHomeLayout;
     default: return null;
   }
 }

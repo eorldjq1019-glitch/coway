@@ -1,5 +1,7 @@
 import React from "react";
 import { normalizeHomeLayout, type HomeLayout } from "@shared/homeLayout";
+import { TRPCContext } from "@trpc/react-query/shared";
+import { trpc } from "../lib/trpc.js";
 import { HomeHeroSection } from "./sections/HomeHeroSection";
 import { HomeCategoryShortcuts } from "./sections/HomeCategoryShortcuts";
 import { HomeBestSection } from "./sections/HomeBestSection";
@@ -15,12 +17,10 @@ export interface StoreHomeContentProps {
   layout?: HomeLayout;
 }
 
-export function StoreHomeContent({ layout }: StoreHomeContentProps = {}) {
-  const activeLayout = normalizeHomeLayout(layout);
-
+function StoreHomeContentView({ layout }: { layout: HomeLayout }) {
   return (
     <div className="w-full">
-      {activeLayout.sections.map((section) => {
+      {layout.sections.map((section) => {
         if (!section.visible) return null;
         switch (section.id) {
           case "hero":
@@ -28,7 +28,7 @@ export function StoreHomeContent({ layout }: StoreHomeContentProps = {}) {
           case "categoryShortcuts":
             return (
               <Reveal key="categoryShortcuts">
-                <HomeCategoryShortcuts groups={activeLayout.categoryShortcuts} />
+                <HomeCategoryShortcuts groups={layout.categoryShortcuts} />
               </Reveal>
             );
           case "best":
@@ -46,7 +46,7 @@ export function StoreHomeContent({ layout }: StoreHomeContentProps = {}) {
           case "productFinder":
             return (
               <Reveal key="productFinder">
-                <HomeProductFinder finder={activeLayout.productFinder} />
+                <HomeProductFinder finder={layout.productFinder} />
               </Reveal>
             );
           case "review":
@@ -79,6 +79,28 @@ export function StoreHomeContent({ layout }: StoreHomeContentProps = {}) {
       })}
     </div>
   );
+}
+
+function StoreHomeContentWithQuery({ layout }: StoreHomeContentProps) {
+  const hasPropLayout = layout !== undefined;
+  const publishedQuery = trpc.homeLayout.published.useQuery(undefined, {
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    enabled: !hasPropLayout,
+  });
+
+  const activeLayout = normalizeHomeLayout(
+    hasPropLayout ? layout : publishedQuery.data?.layout
+  );
+  return <StoreHomeContentView layout={activeLayout} />;
+}
+
+export function StoreHomeContent({ layout }: StoreHomeContentProps = {}) {
+  const trpcContext = React.useContext(TRPCContext);
+  if (!trpcContext) {
+    return <StoreHomeContentView layout={normalizeHomeLayout(layout)} />;
+  }
+  return <StoreHomeContentWithQuery layout={layout} />;
 }
 
 export default StoreHomeContent;

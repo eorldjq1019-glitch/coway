@@ -13,6 +13,7 @@
   "consultations.create",
   "featureFlags.publicFlags",
   "growthRules.public",
+  "homeLayout.published",
   "intake.getPacket",
   "intake.storeSensitive",
   "intake.updatePacket",

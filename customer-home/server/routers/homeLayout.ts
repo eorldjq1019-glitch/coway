@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { router, hqEditorProcedure, presidentProcedure } from "../_core/trpc.js";
+import { router, publicProcedure, hqEditorProcedure, presidentProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { ALL_SECTION_IDS } from "../../shared/homeLayout.js";
-import { getEditorState, saveDraft, publish, rollback } from "../db/homeLayoutStore.js";
+import { ALL_SECTION_IDS, DEFAULT_HOME_LAYOUT, normalizeHomeLayout } from "../../shared/homeLayout.js";
+import { getEditorState, saveDraft, publish, rollback, loadPublishedHomeLayout } from "../db/homeLayoutStore.js";
 import { checkHomeLayout } from "../db/homeLayoutCheck.js";
+import { cachedPublicRead } from "../db/publicReadCache.js";
+import { refreshPublicKey } from "../db/publicRefresh.js";
 
 const MAX_BYTES = 65536;
 const isWithinBytes = (val: unknown) => {
@@ -44,21 +46,24 @@ const checkInputSchema = z.object({
 }).refine(isWithinBytes, { message: "PAYLOAD_TOO_LARGE" });
 
 async function handleLayoutErr(err: unknown, stage: string): Promise<never> {
-  if (err instanceof TRPCError) {
-    if (["CONFLICT", "NOT_FOUND", "PRECONDITION_FAILED", "FORBIDDEN", "BAD_REQUEST"].includes(err.code)) throw err;
-  }
+  if (err instanceof TRPCError && ["CONFLICT", "NOT_FOUND", "PRECONDITION_FAILED", "FORBIDDEN", "BAD_REQUEST"].includes(err.code)) throw err;
   const msg = (err as any)?.message;
-  if (msg === "DRAFT_CONFLICT") throw new TRPCError({ code: "CONFLICT", message: "DRAFT_CONFLICT" });
-  if (msg === "PUBLISH_CONFLICT") throw new TRPCError({ code: "CONFLICT", message: "PUBLISH_CONFLICT" });
-  if (msg === "NOT_FOUND") throw new TRPCError({ code: "NOT_FOUND", message: "NOT_FOUND" });
-  if (typeof msg === "string" && msg.includes("CONFLICT")) {
-    throw new TRPCError({ code: "CONFLICT", message: stage.includes("saveDraft") ? "DRAFT_CONFLICT" : "PUBLISH_CONFLICT" });
-  }
+  if (msg === "DRAFT_CONFLICT" || msg === "PUBLISH_CONFLICT" || msg === "NOT_FOUND") throw new TRPCError({ code: msg === "NOT_FOUND" ? "NOT_FOUND" : "CONFLICT", message: msg });
+  if (typeof msg === "string" && msg.includes("CONFLICT")) throw new TRPCError({ code: "CONFLICT", message: stage.includes("saveDraft") ? "DRAFT_CONFLICT" : "PUBLISH_CONFLICT" });
   await captureServerError(err, { stage });
   throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "잠시 후 다시 시도해 주세요." });
 }
 
 export const homeLayoutRouter = router({
+  published: publicProcedure.query(async () => {
+    // branchScope 무관 (전사 공통 공개 홈 레이아웃)
+    try {
+      return await cachedPublicRead("homeLayout", loadPublishedHomeLayout, { memoryMs: 5_000 });
+    } catch {
+      return { layout: normalizeHomeLayout(DEFAULT_HOME_LAYOUT), revisionId: null };
+    }
+  }),
+
   editorState: hqEditorProcedure.query(async () => {
     try {
       const state = await getEditorState();
@@ -155,6 +160,8 @@ export const homeLayoutRouter = router({
           ignoredIssueCodes,
           note: input.note ?? null,
         });
+        const refRes = await refreshPublicKey("homeLayout").catch((e) => ({ ok: false, reason: String(e) }));
+        if (!refRes.ok) console.error("[homeLayout.publish] refreshPublicKey failed:", refRes.reason);
         return { publishedRevisionId: res.publishedRevisionId };
       } catch (err: any) {
         await handleLayoutErr(err, "homeLayout.publish");
@@ -181,6 +188,8 @@ export const homeLayoutRouter = router({
           actor,
           note: input.note ?? null,
         });
+        const refRes = await refreshPublicKey("homeLayout").catch((e) => ({ ok: false, reason: String(e) }));
+        if (!refRes.ok) console.error("[homeLayout.rollback] refreshPublicKey failed:", refRes.reason);
         return { publishedRevisionId: res.publishedRevisionId };
       } catch (err: any) {
         await handleLayoutErr(err, "homeLayout.rollback");
