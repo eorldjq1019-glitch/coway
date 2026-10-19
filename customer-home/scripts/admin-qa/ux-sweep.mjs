@@ -180,7 +180,7 @@ export const EXTRA = `(() => {
 
   for (const el of document.querySelectorAll(actSelector)) {
     const cs = getComputedStyle(el);
-    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity || "1") <= 0) continue;
+    if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity || "1") <= 0 || cs.pointerEvents === "none") continue;
     const r = el.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) continue;
 
