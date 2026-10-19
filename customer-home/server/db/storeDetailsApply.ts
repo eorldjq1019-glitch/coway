@@ -6,9 +6,33 @@ export interface ProductPlan { productId: string; prdno?: string | number; colle
 export interface MatchedProductInput { prdno?: string | number; url?: string; officialName?: string; officialModels?: string[]; matchedBy?: string; specsTable?: Array<{ label?: string; value?: string } | null | undefined>; detailImages?: string[]; detailImagesMobile?: string[]; mainImage?: string; collectedAt?: string; }
 export interface ProcessImageDeps { head: (key: string) => Promise<boolean>; fetch: (url: string) => Promise<{ status: number; ok?: boolean; arrayBuffer: () => Promise<ArrayBuffer> }>; put: (key: string, buffer: Buffer, contentType: string) => Promise<void>; publicUrl: string; transform?: (buf: Buffer) => Promise<Buffer>; }
 export interface ProcessImageResult { ok: boolean; url?: string; reason?: string; index?: number; key?: string; }
-export interface ApplyProductDeps { updateProduct: (productId: string, data: { detailImages: string[]; detailImagesMobile: string[]; specsTable: SpecItem[]; detailSource: { prdno?: string | number; collectedAt?: string; appliedAt: string; }; }) => Promise<void>; appliedAt?: string; dropMissing?: boolean; }
-export interface ApplyProductOptions { dropMissing?: boolean; }
-export interface ApplyProductResult { updated: boolean; skipped?: boolean; missingCount: number; "본사에 없음"?: number; reasons: Record<string, number>; detailImages?: string[]; detailImagesMobile?: string[]; }
+export interface ApplyProductDeps {
+  updateProduct: (
+    productId: string,
+    data: {
+      detailImages: string[];
+      detailImagesMobile: string[];
+      specsTable: SpecItem[];
+      detailSource: { prdno?: string | number; collectedAt?: string; appliedAt: string; };
+    },
+  ) => Promise<void>;
+  appliedAt?: string;
+  dropMissing?: boolean;
+  clearEmpty?: boolean;
+}
+export interface ApplyProductOptions {
+  dropMissing?: boolean;
+  clearEmpty?: boolean;
+}
+export interface ApplyProductResult {
+  updated: boolean;
+  skipped?: boolean;
+  missingCount: number;
+  "본사에 없음"?: number;
+  reasons: Record<string, number>;
+  detailImages?: string[];
+  detailImagesMobile?: string[];
+}
 
 export function isMissingReason(reason?: string): boolean {
   return reason === "HTTP_403" || reason === "HTTP_404" || reason === "HTTP_410" || reason === "본사에 없음";
@@ -67,9 +91,13 @@ export async function processImage(item: { sourceUrl: string; key: string; index
 }
 
 export async function applyProduct(
-  plan: ProductPlan, results: ProcessImageResult[], deps: ApplyProductDeps, options?: ApplyProductOptions,
+  plan: ProductPlan,
+  results: ProcessImageResult[],
+  deps: ApplyProductDeps,
+  options?: ApplyProductOptions,
 ): Promise<ApplyProductResult> {
   const dropMissing = Boolean(options?.dropMissing ?? deps.dropMissing);
+  const clearEmpty = Boolean(options?.clearEmpty ?? deps.clearEmpty);
   const sorted = [...results];
   if (sorted.some(r => typeof r.index === "number")) sorted.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   const failed = sorted.filter(r => !r.ok);
@@ -121,14 +149,36 @@ export async function applyProduct(
     }
   }
 
-  if (detailImages.length === 0 && detailImagesMobile.length === 0) {
-    return { updated: false, skipped: true, missingCount, "본사에 없음": missingCount, reasons, detailImages: [], detailImagesMobile: [] };
+  if (detailImages.length === 0 && detailImagesMobile.length === 0 && !clearEmpty) {
+    return {
+      updated: false,
+      skipped: true,
+      missingCount,
+      "본사에 없음": missingCount,
+      reasons,
+      detailImages: [],
+      detailImagesMobile: [],
+    };
   }
 
   const appliedAt = deps.appliedAt || new Date().toISOString();
   await deps.updateProduct(plan.productId, {
-    detailImages, detailImagesMobile, specsTable: plan.specsTable,
-    detailSource: { prdno: plan.prdno != null ? plan.prdno : "", collectedAt: plan.collectedAt || "", appliedAt },
+    detailImages,
+    detailImagesMobile,
+    specsTable: plan.specsTable,
+    detailSource: {
+      prdno: plan.prdno != null ? plan.prdno : "",
+      collectedAt: plan.collectedAt || "",
+      appliedAt,
+    },
   });
-  return { updated: true, skipped: false, missingCount, "본사에 없음": missingCount, reasons, detailImages, detailImagesMobile };
+  return {
+    updated: true,
+    skipped: false,
+    missingCount,
+    "본사에 없음": missingCount,
+    reasons,
+    detailImages,
+    detailImagesMobile,
+  };
 }

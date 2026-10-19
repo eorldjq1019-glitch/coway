@@ -375,6 +375,113 @@ describe("storeDetailsApply", () => {
       expect(res.missingCount).toBe(4);
       expect(res["본사에 없음"]).toBe(4);
     });
+
+    it("0장 + clearEmpty → [] 갱신 1회(options 또는 deps)", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-empty-clear", {
+        prdno: 4441,
+        detailImages: [],
+        detailImagesMobile: [],
+      });
+      const results: any[] = [];
+
+      const res = await applyProduct(plan, results, { updateProduct }, { clearEmpty: true });
+      expect(updateProduct).toHaveBeenCalledTimes(1);
+      expect(updateProduct).toHaveBeenCalledWith("test-prod-empty-clear", expect.objectContaining({
+        detailImages: [],
+        detailImagesMobile: [],
+      }));
+      expect(res.updated).toBe(true);
+      expect(res.skipped).toBe(false);
+      expect(res.detailImages).toEqual([]);
+      expect(res.detailImagesMobile).toEqual([]);
+    });
+
+    it("0장 + 기본 → 갱신 0회 및 skipped:true", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-empty-default", {
+        prdno: 4442,
+        detailImages: [],
+        detailImagesMobile: [],
+      });
+      const results: any[] = [];
+
+      const res = await applyProduct(plan, results, { updateProduct });
+      expect(updateProduct).toHaveBeenCalledTimes(0);
+      expect(res.updated).toBe(false);
+      expect(res.skipped).toBe(true);
+    });
+
+    it("drop-missing 으로 0장 + clearEmpty → [] 갱신 1회", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-drop-clear", {
+        prdno: 4443,
+        detailImages: [
+          "https://mall.cowaystatic.com/fail403.png",
+        ],
+      });
+      const results = [
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-drop-clear/pc/01.webp", index: 0 },
+      ];
+
+      const res = await applyProduct(
+        plan,
+        results,
+        { updateProduct },
+        { dropMissing: true, clearEmpty: true },
+      );
+      expect(updateProduct).toHaveBeenCalledTimes(1);
+      expect(updateProduct).toHaveBeenCalledWith("test-prod-drop-clear", expect.objectContaining({
+        detailImages: [],
+        detailImagesMobile: [],
+      }));
+      expect(res.updated).toBe(true);
+      expect(res.skipped).toBe(false);
+      expect(res["본사에 없음"]).toBe(1);
+      expect(res.missingCount).toBe(1);
+    });
+
+    it("drop-missing 으로 0장 + 기본 → 갱신 0회(기존 동작 유지)", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-drop-default", {
+        prdno: 4444,
+        detailImages: [
+          "https://mall.cowaystatic.com/fail403.png",
+        ],
+      });
+      const results = [
+        { ok: false, reason: "HTTP_403", key: "products-detail/test-prod-drop-default/pc/01.webp", index: 0 },
+      ];
+
+      const res = await applyProduct(
+        plan,
+        results,
+        { updateProduct },
+        { dropMissing: true },
+      );
+      expect(updateProduct).toHaveBeenCalledTimes(0);
+      expect(res.updated).toBe(false);
+      expect(res.skipped).toBe(true);
+      expect(res["본사에 없음"]).toBe(1);
+    });
+
+    it("deps 에 clearEmpty:true 지정 시에도 [] 갱신 동작", async () => {
+      const updateProduct = vi.fn().mockResolvedValue(undefined);
+      const plan = planProduct("test-prod-deps-clear", {
+        prdno: 4445,
+        detailImages: [],
+      });
+      const results: any[] = [];
+
+      const res = await applyProduct(plan, results, { updateProduct, clearEmpty: true });
+      expect(updateProduct).toHaveBeenCalledTimes(1);
+      expect(updateProduct).toHaveBeenCalledWith("test-prod-deps-clear", expect.objectContaining({
+        detailImages: [],
+        detailImagesMobile: [],
+      }));
+      expect(res.updated).toBe(true);
+      expect(res.skipped).toBe(false);
+    });
   });
 
 
