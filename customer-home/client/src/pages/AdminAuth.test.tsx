@@ -1,11 +1,12 @@
 import React from "react";
 (globalThis as any).React = React;
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { AdminProtected, AdminLoginPage } from "./AdminAuth";
 import { MfaSetup } from "@/components/admin/MfaSetup";
-import { SessionExpiredNotice } from "@/components/admin/SessionExpiredNotice";
+import { AdminReloginBanner, SessionExpiredNotice } from "@/components/admin/SessionExpiredNotice";
 import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
-import { ADMIN_AUTH_TEXTS } from "@/lib/adminAuthTexts";
+import { ADMIN_AUTH_TEXTS, RELOGIN_NOTICE_KEY } from "@/lib/adminAuthTexts";
+import { signOut } from "firebase/auth";
 
 vi.mock("@/lib/i18n/useI18n", () => ({
   useI18n: () => ({
@@ -24,6 +25,13 @@ vi.mock("firebase/auth", () => ({
   },
   signOut: vi.fn(),
 }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  try {
+    sessionStorage.clear();
+  } catch {}
+});
 
 let mockMeData: any = {
   role: "manager",
@@ -82,22 +90,32 @@ function findElement(node: any, predicate: (el: any) => boolean): any {
 }
 
 function evaluateAdminAuth(children: React.ReactNode, minRole: "agent" | "manager" = "manager") {
+  const refs: any[] = [];
+  let refIndex = 0;
+
   const dispatcher = {
     useState: (initial: any) => {
-      if (initial === null) {
+      const val = typeof initial === "function" ? initial() : initial;
+      if (val === null) {
         return [{ uid: "mgr-001", email: "mgr@coway.test" }, vi.fn()];
       }
-      if (initial === true) {
+      if (val === true) {
         return [false, vi.fn()];
       }
-      return [initial, vi.fn()];
+      return [val, vi.fn()];
     },
     useEffect: (fn: any) => {
       fn();
     },
     useMemo: (fn: any) => fn(),
     useCallback: (fn: any) => fn(),
-    useRef: (val: any) => ({ current: val }),
+    useRef: (val: any) => {
+      const idx = refIndex++;
+      if (idx >= refs.length) {
+        refs[idx] = { current: val };
+      }
+      return refs[idx];
+    },
   };
 
   const oldH = (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?.H;
@@ -113,6 +131,45 @@ function evaluateAdminAuth(children: React.ReactNode, minRole: "agent" | "manage
   } finally {
     (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = oldH;
   }
+}
+
+function evaluateLoginPage() {
+  const states: any[] = [];
+  const setStates: any[] = [];
+  let stateIndex = 0;
+
+  const dispatcher = {
+    useState: (initial: any) => {
+      const idx = stateIndex++;
+      if (idx >= states.length) {
+        const val = typeof initial === "function" ? initial() : initial;
+        states[idx] = val;
+        setStates[idx] = (next: any) => {
+          states[idx] = typeof next === "function" ? next(states[idx]) : next;
+        };
+      }
+      return [states[idx], setStates[idx]];
+    },
+    useEffect: (fn: any) => {
+      fn();
+    },
+    useMemo: (fn: any) => fn(),
+    useCallback: (fn: any) => fn(),
+    useRef: (val: any) => ({ current: val }),
+  };
+
+  const render = () => {
+    stateIndex = 0;
+    const oldH = (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?.H;
+    try {
+      (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = dispatcher;
+      return AdminLoginPage();
+    } finally {
+      (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = oldH;
+    }
+  };
+
+  return { render };
 }
 
 describe("AdminAuth Component - RoleGate & MFA Branch", () => {
@@ -201,7 +258,7 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
     expect(protectedContent).toBeNull();
   });
 
-  it("authState: 'session_expired' 응답 시 SessionExpiredNotice(다시 로그인 안내)가 렌더링되고 승인 대기 문구가 없다", () => {
+  it("authState: 'session_expired' 응답 시 signOut 1회 호출, sessionStorage 플래그 설정, SessionExpiredNotice 가 렌더링된다", () => {
     mockMeData = {
       authState: "session_expired",
     };
@@ -210,6 +267,9 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
       <div data-testid="protected-content">대시보드 본문</div>,
       "manager"
     );
+
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(sessionStorage.getItem(RELOGIN_NOTICE_KEY)).toBe("1");
 
     const sessionExpiredEl = findElement(
       vdom,
@@ -225,11 +285,78 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
 
     const noticeVdom = typeof sessionExpiredEl.type === "function" ? sessionExpiredEl.type(sessionExpiredEl.props) : sessionExpiredEl;
     const str = JSON.stringify(noticeVdom);
-    expect(str).toContain(ADMIN_AUTH_TEXTS.reloginButton);
+    expect(str).toContain(ADMIN_AUTH_TEXTS.redirectingToLogin);
     expect(str).not.toContain("가입 승인");
   });
 
-  it("role: 'pending' 이면 기존 승인 대기(PendingApprovalNotice)가 렌더링된다", () => {
+  it("useSessionExpiredSignOut 은 같은 마운트에서 effect 가 여러 번 실행되어도 signOut 을 1회만 호출한다(무한 루프 방지)", async () => {
+    const ref = { current: false };
+    let effectFn: any = null;
+    const oldH = (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?.H;
+    try {
+      (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = {
+        useRef: () => ref,
+        useEffect: (fn: any) => { effectFn = fn; },
+      };
+      const { useSessionExpiredSignOut } = await import("@/components/admin/SessionExpiredNotice");
+      useSessionExpiredSignOut(true);
+      expect(ref.current).toBe(false);
+      effectFn?.();
+      expect(signOut).toHaveBeenCalledTimes(1);
+      expect(ref.current).toBe(true);
+
+      // 같은 마운트에서 effect 가 다시 트리거되어도 signOut 은 추가 호출되지 않음
+      effectFn?.();
+      expect(signOut).toHaveBeenCalledTimes(1);
+    } finally {
+      (React as any).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE.H = oldH;
+    }
+  });
+
+  it("로그인 화면에서 sessionStorage 표시가 있으면 안내 띠 1회 표시 후 키 삭제 및 닫기 버튼 동작", () => {
+    sessionStorage.setItem(RELOGIN_NOTICE_KEY, "1");
+
+    const { render } = evaluateLoginPage();
+    let vdom = render();
+
+    const bannerEl = findElement(
+      vdom,
+      (node) => node?.type === AdminReloginBanner || node?.type?.name === "AdminReloginBanner"
+    );
+    expect(bannerEl).not.toBeNull();
+    expect(sessionStorage.getItem(RELOGIN_NOTICE_KEY)).toBeNull();
+
+    const bannerVdom = typeof bannerEl.type === "function" ? bannerEl.type(bannerEl.props) : bannerEl;
+    expect(JSON.stringify(bannerVdom)).toContain(ADMIN_AUTH_TEXTS.reloginNoticeBanner);
+
+    if (bannerEl.props?.onClose) {
+      bannerEl.props.onClose();
+    }
+    vdom = render();
+    const closedBannerEl = findElement(
+      vdom,
+      (node) => node?.type === AdminReloginBanner || node?.type?.name === "AdminReloginBanner"
+    );
+    expect(closedBannerEl).toBeNull();
+  });
+
+  it("정상 응답에서는 signOut 이 호출되지 않는다(0회)", () => {
+    mockMeData = {
+      role: "manager",
+      mfaSetupRequired: false,
+      mfaEnabled: true,
+      mfaVerified: true,
+    };
+
+    evaluateAdminAuth(
+      <div data-testid="protected-content">대시보드 본문</div>,
+      "manager"
+    );
+
+    expect(signOut).toHaveBeenCalledTimes(0);
+  });
+
+  it("role: 'pending' 이면 기존 승인 대기(PendingApprovalNotice)가 렌더링되고 signOut 은 호출되지 않는다", () => {
     mockMeData = {
       authState: "ok",
       role: "pending",
@@ -240,6 +367,8 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
       <div data-testid="protected-content">대시보드 본문</div>,
       "manager"
     );
+
+    expect(signOut).toHaveBeenCalledTimes(0);
 
     const pendingEl = findElement(
       vdom,
@@ -281,4 +410,5 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
     expect(loginPageEl).not.toBeNull();
   });
 });
+
 

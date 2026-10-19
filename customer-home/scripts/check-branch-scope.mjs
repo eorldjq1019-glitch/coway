@@ -8,6 +8,13 @@ const defaultBaseDir = path.resolve(__dirname, "..");
 
 /** 지점 스코프 미들웨어/필터를 거치지 않아도 되는 명시적 허용 목록 (사유 필수) */
 export const ALLOWED_UNSCOPED = {
+  // 홈 레이아웃 편집기 / 게시 / 롤백 (본사 전용)
+  "homeLayout.editorState": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
+  "homeLayout.saveDraft": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
+  "homeLayout.check": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
+  "homeLayout.publish": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
+  "homeLayout.rollback": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
+
   // 본인 정보 / 세션 / 출퇴근 본인 기록
   "admin.me": "로그인 사용자 본인 프로필 조회",
   "admin.mySessions": "로그인 사용자 본인의 활성 세션 목록",

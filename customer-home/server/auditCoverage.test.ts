@@ -77,6 +77,8 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
     "crmDispatcherRouter.ts",
     "inventoryScmRouter.ts",
     "leadTimeline.ts",
+    // 감사는 저장소(server/db/homeLayoutStore.ts) 트랜잭션 안에서 기록 — HED2a
+    "homeLayout.ts",
   ]);
 
   it("1. Verifies 5 key mutation procedures behaviorally invoke createAuditLog spy when executed", async () => {

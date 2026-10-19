@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminLoginForm } from "./AdminLoginForm";
 import { AdminSignUpForm } from "./AdminSignUpForm";
 import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
-import { SessionExpiredNotice } from "@/components/admin/SessionExpiredNotice";
+import { AdminReloginBanner, renderMfaCard, SessionExpiredNotice, useReloginNotice, useSessionExpiredSignOut } from "@/components/admin/SessionExpiredNotice";
 import { MfaSetup } from "@/components/admin/MfaSetup";
 import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
@@ -22,10 +22,12 @@ import "./AdminAuth.css";
 export function AdminLoginPage() {
   const { t } = useI18n();
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [showNotice, dismissNotice] = useReloginNotice();
 
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-card">
+        {showNotice && <AdminReloginBanner onClose={dismissNotice} />}
         <div className="admin-auth-kicker"><ShieldCheck size={16} /> RENTAL OPERATIONS</div>
         <h1>{authMode === "login" ? t("admin.auth.loginTitle") : t("admin.auth.signupTitle")}</h1>
         <p>{authMode === "login" ? t("admin.auth.loginDesc") : t("admin.auth.signupDesc")}</p>
@@ -62,13 +64,8 @@ export function AdminLoginPage() {
   );
 }
 
-function renderMfaCard(content: React.ReactNode) {
-  return (
-    <main className="admin-auth-page">
-      <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>{content}</div>
-    </main>
-  );
-}
+
+type MinRole = "agent" | "manager" | "president" | "super_admin";
 
 function RoleGate({
   user,
@@ -76,7 +73,7 @@ function RoleGate({
   children,
 }: {
   user: User;
-  minRole?: "agent" | "manager" | "president" | "super_admin";
+  minRole?: MinRole;
   children: React.ReactNode;
 }) {
   const { t } = useI18n();
@@ -88,6 +85,8 @@ function RoleGate({
   useEffect(() => {
     preloadAdminPages();
   }, []);
+
+  useSessionExpiredSignOut(meQuery.data?.authState === "session_expired");
 
   if (meQuery.isLoading) {
     return <AdminLoadingScreen />;
@@ -110,7 +109,7 @@ function RoleGate({
   }
 
   if (meQuery.data?.authState === "session_expired") {
-    return <SessionExpiredNotice onRelogin={() => signOut(firebaseAuth)} />;
+    return <SessionExpiredNotice />;
   }
 
   if (!meQuery.data || !meQuery.data.role) {
@@ -131,11 +130,11 @@ function RoleGate({
 
   const userRank = ROLE_RANK[role as UserRole] ?? 0;
   const requiredRank = ROLE_RANK[minRole as UserRole] ?? 0;
-
-  const mfaSetupRequired = Boolean((meQuery.data as any)?.mfaSetupRequired);
-  const mfaEnabled = Boolean((meQuery.data as any)?.mfaEnabled);
-  const mfaVerified = Boolean((meQuery.data as any)?.mfaVerified);
-  const mfaEnforced = (meQuery.data as any)?.mfaEnforced !== false;
+  const me = (meQuery.data ?? {}) as any;
+  const mfaSetupRequired = Boolean(me.mfaSetupRequired);
+  const mfaEnabled = Boolean(me.mfaEnabled);
+  const mfaVerified = Boolean(me.mfaVerified);
+  const mfaEnforced = me.mfaEnforced !== false;
 
   if (userRank >= ROLE_RANK.agent && mfaEnforced) {
     if (!mfaEnabled || mfaSetupRequired) {
@@ -172,7 +171,7 @@ export function AdminProtected({
   minRole = "agent",
   children,
 }: {
-  minRole?: "agent" | "manager" | "president" | "super_admin";
+  minRole?: MinRole;
   children: React.ReactNode;
 }) {
   const [user, setUser] = useState<User | null>(lastAuthUser ?? null);
