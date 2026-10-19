@@ -14,7 +14,7 @@ export * from "./partnerSurveys.js";
 // 자동 배정(partners core.ts) 후보와 같은 4개 역할 — 본사·개발자에게 배정된 리드도 드롭다운에서 담당자로 보이게 한다.
 export async function listStaffUsers() {
   const snap = await firestore.collection("users").where("role", "in", ["agent", "manager", "president", "developer"]).get();
-  const list = snap.docs.map((d) => {
+  const list = snap.docs.filter((d) => (d.data() ?? {}).systemAccount !== true).map((d) => {
     const data = d.data() ?? {};
     return {
       id: d.id,
