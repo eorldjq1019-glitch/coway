@@ -3,6 +3,7 @@ import { UserRound, LayoutGrid, ListFilter } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
 import { AdminCustomerTable } from "@/components/admin/AdminCustomerTable";
+import { AdminCustomerQuickSearch } from "@/components/admin/AdminCustomerQuickSearch";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { LeadSearchBar } from "@/components/admin/LeadSearchBar";
 import { BulkActionBar } from "@/components/admin/BulkActionBar";
@@ -71,6 +72,8 @@ export default function AdminCustomers() {
           </div>
         </header>
         <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
+
+        <AdminCustomerQuickSearch />
 
         {/* 3분할 탭 네비게이션: 칸반 / 고객 목록 / 운영 설정 */}
         <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid var(--admin-card-border)", marginBottom: "20px" }}>
