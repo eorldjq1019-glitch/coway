@@ -87,13 +87,13 @@ describe("adminPolling 공통 폴링 헬퍼", () => {
     expect(ADMIN_POLL_INTERVALS.PORTAL_REISSUE).toBe(120000);    // 2분
   });
 
-  it("성과 리포트 화면(AdminReports.tsx)에 폴링 refetchInterval 설정이 없음을 검증한다", () => {
-    const filePath = path.resolve(__dirname, "../pages/AdminReports.tsx");
+  it("운영 대시보드 화면(AdminOpsDashboard.tsx)에 폴링 refetchInterval 설정이 없음을 검증한다", () => {
+    const filePath = path.resolve(__dirname, "../pages/AdminOpsDashboard.tsx");
     const content = fs.readFileSync(filePath, "utf8");
 
-    // reportsQuery와 trendQuery 호출부에 refetchInterval 속성이 없어야 함
-    expect(content).not.toMatch(/reportsQuery\s*=\s*trpc\.leadReports\.getReports\.useQuery\([^)]*refetchInterval\s*:/);
-    expect(content).not.toMatch(/trendQuery\s*=\s*trpc\.leadReports\.getWeeklyTrend\.useQuery\([^)]*refetchInterval\s*:/);
+    // opsDashboard.summary 호출부에 refetchInterval 속성이 없어야 함
+    expect(content).not.toMatch(/summaryQuery\s*=\s*trpc\.opsDashboard\.summary\.useQuery\([^)]*refetchInterval\s*:/);
+    expect(content).not.toContain("refetchInterval:");
   });
 
   it("AdminNavAccordion.tsx에 useFeatureFlags나 useQuery 호출이 없어 플래그 관찰자가 1개로 축소되었음을 검증한다", () => {

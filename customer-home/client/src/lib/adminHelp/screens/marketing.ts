@@ -1,39 +1,20 @@
 import type { ScreenHelp } from "../types";
 
 export const MARKETING_HELP: Record<string, ScreenHelp> = {
-  "/reports": {
-    route: "/reports",
-    summary: "접수부터 설치까지의 전환 흐름, 상담원별 실적, 방문·설치 일정을 보는 곳입니다.",
+  "/insights": {
+    route: "/insights",
+    summary: "상담 접수·계약 성과, 첫 응답 시간, 유입 경로, 상담원 순위 및 제품별 통계를 한눈에 보는 곳입니다.",
     tasks: [
-      { text: "기간(7일/30일/전체) 선택 시 전환 퍼널·실적표·유입 경로가 다시 계산됩니다.", minRole: "manager" },
-      { text: "새로고침 버튼 → 최신 지표를 다시 불러옵니다(자동 새로고침이 없으며 옆에 마지막 갱신 시각이 표시됩니다).", minRole: "manager" },
-      { text: "성과 대장 CSV 다운로드로 실적표를 파일로 저장합니다.", minRole: "manager" },
-      { text: "방문 및 설치 캘린더에서 iCal 연동 링크를 복사해 외부 달력에 구독합니다.", minRole: "manager" },
+      { text: "오늘·어제·이번 주·이번 달·30일 칩 또는 달력으로 조회 기간을 변경합니다.", minRole: "manager" },
+      { text: "상담원별 배정·계약·전환율과 응답 속도 순위를 확인하고 CSV로 저장합니다.", minRole: "manager" },
+      { text: "첫 응답 중앙값과 30분 안 응답, 4시간 마감 준수율 지표를 점검합니다.", minRole: "manager" },
     ],
     cautions: [
-      { text: "화면을 열 때 1회 조회 후 자동 새로고침이 없으므로 최신 지표는 새로고침 버튼으로 갱신하세요.", minRole: "manager" },
-      { text: "달력 구독 주소를 아는 사람은 일정을 볼 수 있으므로 외부에 공유하지 마세요.", minRole: "manager" },
-      { text: "견적서 편집기는 미리보기 전용으로 저장되지 않으며 다운로드는 txt 형식입니다.", minRole: "manager" },
-      { text: "자주 묻는 것: 상담 관리 창에서 계약 완료로 바꾼 건만 계약 건수에 집계됩니다.", minRole: "manager" },
+      { text: "방문 통계는 본사 전체 보기에서만 집계되며 지점 선택 시에는 상담 및 계약 지표만 표시됩니다.", minRole: "manager" },
+      { text: "조회 기간은 최대 92일까지 가능하며 5,000건을 넘으면 일부만 계산될 수 있습니다.", minRole: "manager" },
     ],
-    sourceFiles: ["client/src/pages/AdminReports.tsx"],
-    sourceHash: "7eb0cad9beb6",
-    reviewedAt: "2026-10-19",
-  },
-  "/visitors": {
-    route: "/visitors",
-    summary: "사이트에 들어온 사람 수, 머문 위치, 상담 신청까지 이어진 비율을 보는 곳입니다.",
-    tasks: [
-      { text: "사이트(옛 3D 쇼룸/세컨드잡)와 기간(7·14·30일)을 선택해 다시 집계합니다.", minRole: "manager" },
-      { text: "방문자 수·재방문율·전환율 카드와 일별 그래프, 상위 조회 장면을 확인합니다.", minRole: "manager" },
-      { text: "유입 및 기기 통계에서 모바일/PC 비율, 직접 유입, 세컨드잡 유입을 봅니다.", minRole: "manager" },
-    ],
-    cautions: [
-      { text: "재방문율은 2일 이상 방문 비율이며 전환율은 방문 대비 신청 완료 비율입니다.", minRole: "manager" },
-      { text: "모바일/PC 수치는 인원수가 아닌 행동 로그 수이며 결과는 약 1분간 보관됩니다.", minRole: "manager" },
-    ],
-    sourceFiles: ["client/src/pages/AdminVisitorAnalytics.tsx"],
-    sourceHash: "1fba13d88e0e",
+    sourceFiles: ["client/src/pages/AdminOpsDashboard.tsx"],
+    sourceHash: "9c8a0bad45e1",
     reviewedAt: "2026-10-19",
   },
   "/marketing-consents": {

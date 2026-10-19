@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { UserRound, LayoutGrid, ListFilter } from "lucide-react";
+import { UserRound, LayoutGrid, ListFilter, Calendar } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
 import { AdminCustomerTable } from "@/components/admin/AdminCustomerTable";
 import { AdminCustomerQuickSearch } from "@/components/admin/AdminCustomerQuickSearch";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
+import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar";
 import { LeadSearchBar } from "@/components/admin/LeadSearchBar";
 import { BulkActionBar } from "@/components/admin/BulkActionBar";
 import { canBulkUpdate } from "@/lib/adminUiPerms";
@@ -12,7 +13,7 @@ import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
 import "./AdminCustomers.css";
 
-type TabMode = "kanban" | "table";
+type TabMode = "kanban" | "table" | "calendar";
 
 export default function AdminCustomers() {
   const [activeTab, setActiveTab] = useState<TabMode>("kanban");
@@ -113,6 +114,24 @@ export default function AdminCustomers() {
           >
             <ListFilter size={16} /> 고객 목록 (테이블)
           </button>
+          <button
+            onClick={() => setActiveTab("calendar")}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "6px",
+              padding: "10px 16px",
+              border: "none",
+              borderBottom: activeTab === "calendar" ? "2px solid var(--admin-accent-text)" : "2px solid transparent",
+              background: "transparent",
+              fontWeight: activeTab === "calendar" ? 700 : 500,
+              color: activeTab === "calendar" ? "var(--admin-accent-text)" : "var(--admin-text-muted)",
+              cursor: "pointer",
+              fontSize: "14px",
+            }}
+          >
+            <Calendar size={16} /> 방문·설치 일정
+          </button>
         </div>
 
         {/* Tab Content */}
@@ -147,6 +166,7 @@ export default function AdminCustomers() {
             />
           </div>
         )}
+        {activeTab === "calendar" && <AppointmentCalendar viewerRole={userRole} />}
       </main>
     </AdminShell>
   );

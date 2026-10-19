@@ -44,8 +44,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "marketing", title: "고객·마케팅", icon: BarChart3, minRole: "manager",
     items: [
-      { href: adminPath("/reports"), label: "성과 리포트", icon: ClipboardList, minRole: "manager" },
-      { href: adminPath("/visitors"), label: "방문자 행동 분석", icon: BarChart3, minRole: "manager" },
+      { href: adminPath("/insights"), label: "운영 대시보드", icon: BarChart3, minRole: "manager" },
       { href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "manager" },
       { href: adminPath("/growth"), label: "성장 운영(프로모션·결합)", icon: Sparkles, minRole: "manager" },
     ],

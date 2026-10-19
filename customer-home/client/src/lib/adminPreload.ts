@@ -27,9 +27,8 @@ export function preloadAdminPages(): void {
     import("../pages/AdminPartnerSiteSettings").catch(() => {});
     import("../pages/AdminCallCenter").catch(() => {});
     import("../pages/AdminDeveloper").catch(() => {});
-    import("../pages/AdminVisitorAnalytics").catch(() => {});
+    import("../pages/AdminOpsDashboard").catch(() => {});
     import("../pages/AdminInbox").catch(() => {});
-    import("../pages/AdminReports").catch(() => {});
     import("../pages/AdminPricingRules").catch(() => {});
     import("../pages/AdminMarketingConsents").catch(() => {});
     import("../pages/AdminLegalDocs").catch(() => {});
