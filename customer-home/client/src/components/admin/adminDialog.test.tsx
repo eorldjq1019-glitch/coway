@@ -7,6 +7,7 @@ import { PartnerOnboardingQuestWidget } from "./PartnerOnboardingQuestWidget";
 import { FunnelBars } from "./charts/FunnelBars";
 import { AdminStorefrontLink } from "./AdminStorefrontLink";
 import { AdminPlaceholderLinkBadge } from "./AdminPlaceholderLinkBadge";
+import { MaskingReasonModal } from "./partner-leads/MaskingReasonModal";
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
@@ -57,6 +58,21 @@ vi.mock("sonner", () => ({
 describe("UX3 — 관리자 다이얼로그 및 고대비 스타일 검증", () => {
   it("CompetitorBattleCardModal이 admin-dialog 클래스를 사용하고 consult-dialog를 사용하지 않음", () => {
     render(<CompetitorBattleCardModal open={true} onOpenChange={() => {}} />);
+    const dialog = document.querySelector(".admin-dialog");
+    expect(dialog).toBeTruthy();
+    expect(dialog?.classList.contains("consult-dialog")).toBe(false);
+    expect(dialog?.classList.contains("admin-dialog")).toBe(true);
+  });
+
+  it("MaskingReasonModal이 admin-dialog 클래스를 사용하고 consult-dialog를 사용하지 않음", () => {
+    render(
+      <MaskingReasonModal
+        open={true}
+        onOpenChange={() => {}}
+        customerName="홍길동"
+        onConfirm={() => {}}
+      />
+    );
     const dialog = document.querySelector(".admin-dialog");
     expect(dialog).toBeTruthy();
     expect(dialog?.classList.contains("consult-dialog")).toBe(false);

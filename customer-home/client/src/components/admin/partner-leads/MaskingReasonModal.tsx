@@ -46,7 +46,7 @@ export function MaskingReasonModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="consult-dialog" style={{ maxWidth: "420px" }}>
+      <DialogContent className="admin-dialog" style={{ maxWidth: "420px" }}>
         <DialogHeader>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--admin-accent-text)" }}>
             <ShieldCheck size={18} />
