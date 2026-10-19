@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { describe, it, expect } from "vitest";
-import { assertNoWriteScenarios, buildFactsLive, loadCheckScriptSrc } from "./live.mjs";
+import { assertNoWriteScenarios, buildFactsLive, loadCheckScriptSrc, collectVisitDataWithRetry } from "./live.mjs";
 import { QA_ROLE_ACCOUNTS, QA_ROLES } from "./live-auth.mjs";
 import { getExecutionPlan, getRoutesForRole, ALL_ADMIN_ROUTES } from "./live-routes.mjs";
 import { evaluateVisitViolations, QA_ROLE_LABELS, collectVisitDataInBrowser } from "./live-visit.mjs";
@@ -184,5 +184,45 @@ describe("실제 브라우저 주입 검사 스크립트 컴파일 및 실행 �
     const contrastSrc = fs.readFileSync(path.join(__dirname, "contrast-audit.browser.js"), "utf8");
     const injection = `(${contrastSrc})("test")`;
     expect(() => new Function("return " + injection)).not.toThrow();
+  });
+});
+
+describe("collectVisitDataWithRetry 역할 라벨 대기 검증 (SHL1)", () => {
+  it("첫 읽기 '확인 중' → 두 번째 '사장님' 이면 최종 '사장님' 반환", async () => {
+    let callCount = 0;
+    const mockPage = {
+      evaluate: async () => {
+        callCount++;
+        return {
+          shell: true,
+          loginScreen: false,
+          roleLabel: callCount === 1 ? "확인 중" : "사장님",
+          darkApplied: false,
+        };
+      },
+      waitForTimeout: async () => {},
+    };
+    const res = await collectVisitDataWithRetry(mockPage, 10000, 500);
+    expect(res.roleLabel).toBe("사장님");
+    expect(callCount).toBe(2);
+  });
+
+  it("10초 내내 확인 중이면 '확인 중' 반환", async () => {
+    let callCount = 0;
+    const mockPage = {
+      evaluate: async () => {
+        callCount++;
+        return {
+          shell: true,
+          loginScreen: false,
+          roleLabel: "확인 중",
+          darkApplied: false,
+        };
+      },
+      waitForTimeout: async () => {},
+    };
+    const res = await collectVisitDataWithRetry(mockPage, 10000, 500);
+    expect(res.roleLabel).toBe("확인 중");
+    expect(callCount).toBe(21);
   });
 });

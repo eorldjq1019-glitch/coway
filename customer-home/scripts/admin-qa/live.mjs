@@ -54,6 +54,22 @@ export async function waitForPageReady(page, maxWaitSec = 90) {
   return false;
 }
 
+export async function collectVisitDataWithRetry(page, maxWaitMs = 10000, intervalMs = 500) {
+  const read = () =>
+    page.evaluate(collectVisitDataInBrowser).catch(() => ({
+      shell: false, loginScreen: false, roleLabel: "", darkApplied: false,
+    }));
+  let visitData = await read();
+  const maxAttempts = Math.floor(maxWaitMs / intervalMs);
+  for (let i = 0; i < maxAttempts && (!visitData.roleLabel || visitData.roleLabel === "확인 중"); i++) {
+    if (page.waitForTimeout) {
+      await page.waitForTimeout(intervalMs);
+    }
+    visitData = await read();
+  }
+  return visitData;
+}
+
 export async function runLiveMain() {
   assertNoWriteScenarios(process.argv);
 
@@ -109,9 +125,7 @@ export async function runLiveMain() {
             violations.push({ role, theme, route, kind: "loading_stuck", detail: "90초 내 로딩 미완료" });
           }
 
-          const visitData = await page.evaluate(collectVisitDataInBrowser).catch(() => ({
-            shell: false, loginScreen: false, roleLabel: "", darkApplied: false,
-          }));
+          const visitData = await collectVisitDataWithRetry(page);
 
           const visit = {
             role, theme, route, ready,
