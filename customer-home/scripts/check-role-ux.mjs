@@ -51,6 +51,7 @@ export function judgeRoleUx(facts, now = Date.now(), fileMtime = null, baseDir =
   const timeOnly = ux.timeOnly ?? 0;
   const english = ux.english ?? 0;
   const navFail = ux.navFail ?? 0;
+  const sessionLost = ux.sessionLost ?? 0;
 
   const measuredKeySet = new Set(
     Array.isArray(ux.measuredKeys)
@@ -59,7 +60,7 @@ export function judgeRoleUx(facts, now = Date.now(), fileMtime = null, baseDir =
   );
 
   const missingKeys = EXPECTED_KEYS.filter((k) => !measuredKeySet.has(k));
-  const badCount = contrast + clip + consoleErrors + timeOnly + english + navFail;
+  const badCount = contrast + clip + consoleErrors + timeOnly + english + navFail + sessionLost;
 
   if (total < EXPECTED_KEYS.length || badCount !== 0 || missingKeys.length > 0) {
     const parts = [];
@@ -71,6 +72,7 @@ export function judgeRoleUx(facts, now = Date.now(), fileMtime = null, baseDir =
     if (timeOnly > 0) parts.push(`날짜없는시각 ${timeOnly}`);
     if (english > 0) parts.push(`영어문구 ${english}`);
     if (navFail > 0) parts.push(`이동실패 ${navFail}`);
+    if (sessionLost > 0) parts.push(`세션 끊김 ${sessionLost}곳 — 측정 안 됨`);
 
     errors.push(`팀장·상담원 화면 품질 점검 실패: ${parts.join(", ")}`);
   }

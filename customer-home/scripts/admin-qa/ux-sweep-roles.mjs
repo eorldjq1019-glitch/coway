@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { EXTRA, summarizeUxSweep, seedNotifications, toMeasureRecord } from "./ux-sweep.mjs";
 import { ROLE_RANK } from "./scenarios/routes-all.mjs";
 import { getAuthToken } from "./trpc-client.mjs";
+import { ensureAdminSession } from "./ux-session-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
@@ -217,6 +218,19 @@ export async function runRoleUxSweep({ browser, base, login, wrapPageGoto, route
           }
 
           if (allowed) {
+            const sessionCheck = await ensureAdminSession({
+              page: pg,
+              base,
+              login,
+              targetUrl: `${base}${r.path}`,
+              routePath: r.path,
+              theme: "light",
+              viewport: vp,
+            });
+            if (!sessionCheck.ok) {
+              rawResults[key] = { sessionLost: true, violation: sessionCheck.violation };
+              continue;
+            }
             await measure(key);
           } else {
             let cardInfo = { hasCard: false, cardText: "", fallbackText: "" };

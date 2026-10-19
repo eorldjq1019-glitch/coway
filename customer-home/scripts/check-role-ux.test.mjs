@@ -17,6 +17,7 @@ function buildValidFacts(overrides = {}) {
       timeOnly: 0,
       english: 0,
       navFail: 0,
+      sessionLost: 0,
       measuredKeys: [...EXPECTED_KEYS],
       items: [],
       ...overrides,
@@ -78,5 +79,19 @@ describe("check-role-ux gate logic", () => {
     const res = judgeRoleUx(facts);
     expect(res.pass).toBe(false);
     expect(res.errors.some((e) => e.includes("점검 결과가 지금 코드로 돌린 것이 아닙니다"))).toBe(true);
+  });
+
+  it("sessionLost 0 이고 나머지 0 → PASS", () => {
+    const facts = buildValidFacts({ sessionLost: 0 });
+    const res = judgeRoleUx(facts);
+    expect(res.pass).toBe(true);
+    expect(res.errors).toHaveLength(0);
+  });
+
+  it("sessionLost 1 → FAIL", () => {
+    const facts = buildValidFacts({ sessionLost: 1 });
+    const res = judgeRoleUx(facts);
+    expect(res.pass).toBe(false);
+    expect(res.errors.some((e) => e.includes("세션 끊김 1곳 — 측정 안 됨"))).toBe(true);
   });
 });

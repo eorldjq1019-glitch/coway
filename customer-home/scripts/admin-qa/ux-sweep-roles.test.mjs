@@ -13,6 +13,43 @@ import {
 import { ROUTES } from "./scenarios/routes-all.mjs";
 
 describe("ux-sweep-roles pure logic & tests", () => {
+  function createMockDb(initialRole = "president") {
+    let currentRole = initialRole;
+    const updateCalls = [];
+
+    const docMock = {
+      get: vi.fn(async () => ({
+        exists: true,
+        data: () => ({ role: currentRole }),
+      })),
+      update: vi.fn(async ({ role }) => {
+        updateCalls.push(role);
+        currentRole = role;
+      }),
+    };
+
+    const collectionMock = {
+      doc: vi.fn(() => docMock),
+      where: vi.fn(() => ({
+        get: vi.fn(async () => ({ docs: [] })),
+        limit: vi.fn(() => ({
+          get: vi.fn(async () => ({
+            empty: false,
+            docs: [{ id: "mock-uid", data: () => ({ role: currentRole }) }],
+          })),
+        })),
+      })),
+    };
+
+    const db = {
+      collection: vi.fn(() => collectionMock),
+      _getUpdateCalls: () => updateCalls,
+      _getCurrentRole: () => currentRole,
+    };
+
+    return { db, docMock, updateCalls: () => updateCalls };
+  }
+
   it("TARGET_ROLES 확인 (manager, agent)", () => {
     expect(TARGET_ROLES).toEqual(["manager", "agent"]);
     expect(TARGET_ROLES).toHaveLength(2);
@@ -66,43 +103,6 @@ describe("ux-sweep-roles pure logic & tests", () => {
   });
 
   describe("역할 복원 (가짜 db 목: update 2회 및 에러 시 복원 확인)", () => {
-    function createMockDb(initialRole = "president") {
-      let currentRole = initialRole;
-      const updateCalls = [];
-
-      const docMock = {
-        get: vi.fn(async () => ({
-          exists: true,
-          data: () => ({ role: currentRole }),
-        })),
-        update: vi.fn(async ({ role }) => {
-          updateCalls.push(role);
-          currentRole = role;
-        }),
-      };
-
-      const collectionMock = {
-        doc: vi.fn(() => docMock),
-        where: vi.fn(() => ({
-          get: vi.fn(async () => ({ docs: [] })),
-          limit: vi.fn(() => ({
-            get: vi.fn(async () => ({
-              empty: false,
-              docs: [{ id: "mock-uid", data: () => ({ role: currentRole }) }],
-            })),
-          })),
-        })),
-      };
-
-      const db = {
-        collection: vi.fn(() => collectionMock),
-        _getUpdateCalls: () => updateCalls,
-        _getCurrentRole: () => currentRole,
-      };
-
-      return { db, docMock, updateCalls: () => updateCalls };
-    }
-
     it("setEmulatorUserRole 및 getEmulatorUserRole 정상 동작", async () => {
       const { db, updateCalls } = createMockDb("president");
       await setEmulatorUserRole(db, "mock-uid", "manager");
@@ -378,6 +378,231 @@ describe("ux-sweep-roles pure logic & tests", () => {
       const rolesCode = fs.readFileSync(path.resolve(dirname, "ux-sweep-roles.mjs"), "utf8");
       expect(rolesCode).toContain("toMeasureRecord(");
       expect(rolesCode).toContain("overlap: []");
+    });
+  });
+
+  describe("QAF4 — 세션 가드 (ensureAdminSession 연동)", () => {
+    it("허용 경로에서 계속 로그인 화면이면 재로그인 1회 시도 후 sessionLost 기록·measure 0회·영어 문구 0건", async () => {
+      const { db } = createMockDb("president");
+      let loginCalls = 0;
+      const addStyleTagMock = vi.fn(async () => {});
+
+      const mockPage = {
+        on: vi.fn(),
+        goto: vi.fn(async () => {}),
+        evaluate: vi.fn(async (fn, args) => {
+          if (typeof fn === "function") {
+            const src = fn.toString();
+            if (src.includes("hasShell") || src.includes("admin-shell")) {
+              return { hasShell: false, bodyText: "RENTAL OPERATIONS 관리자 로그인" };
+            }
+            if (src.includes("firebaseLocalStorage")) {
+              return { token: "mock-token", expirationTime: Date.now() + 3600000 };
+            }
+          }
+          if (typeof args === "string") {
+            return db._getCurrentRole();
+          }
+          if (args && (args.ep === "auth.me" || args.ep === "admin.me")) {
+            return { ok: true, status: 200, json: { result: { data: { role: db._getCurrentRole() } } } };
+          }
+          if (!args) {
+            return { token: "mock-token", expirationTime: Date.now() + 3600000 };
+          }
+          return { clip: [], timeOnly: [], eng: ["RENTAL OPERATIONS"], overlap: [] };
+        }),
+        addStyleTag: addStyleTagMock,
+        waitForTimeout: vi.fn(async () => {}),
+        screenshot: vi.fn(async () => {}),
+      };
+
+      const mockCtx = {
+        newPage: vi.fn(async () => mockPage),
+        close: vi.fn(async () => {}),
+      };
+
+      const mockBrowser = {
+        newContext: vi.fn(async () => mockCtx),
+      };
+
+      const login = vi.fn(async () => {
+        loginCalls++;
+      });
+
+      const testRoutes = [
+        { path: "/admin", kind: "page", minRole: "agent" },
+      ];
+
+      const res = await runRoleUxSweep({
+        browser: mockBrowser,
+        base: "http://localhost:3002",
+        login,
+        routes: testRoutes,
+        db,
+        qaUid: "mock-uid",
+      });
+
+      // 4회 순회 (2 roles * 2 viewports)
+      // 각 순회마다 초기 접속 login 1회 + ensureAdminSession 재로그인 1회 = 총 2회씩 호출됨
+      expect(loginCalls).toBe(8);
+      // measure는 한 번도 호출되지 않아야 함 (0회)
+      expect(addStyleTagMock).not.toHaveBeenCalled();
+      // sessionLost로 4건 모두 집계됨
+      expect(res.sessionLost).toBe(4);
+      // measure가 불리지 않았으므로 영어 문구도 0건
+      expect(res.english).toBe(0);
+      expect(res.items.some((it) => it.sessionLost || it.kind === "session_lost")).toBe(true);
+    });
+
+    it("허용 경로에서 재로그인으로 회복하면 measure 1회 정상 측정", async () => {
+      const { db } = createMockDb("president");
+      let loginCalls = 0;
+      let sessionState = "login";
+      const addStyleTagMock = vi.fn(async () => {});
+
+      const mockPage = {
+        on: vi.fn(),
+        goto: vi.fn(async () => {}),
+        evaluate: vi.fn(async (fn, args) => {
+          if (typeof fn === "function") {
+            const src = fn.toString();
+            if (src.includes("hasShell") || src.includes("admin-shell")) {
+              if (sessionState === "admin") {
+                return { hasShell: true, bodyText: "관리자 대시보드" };
+              }
+              return { hasShell: false, bodyText: "RENTAL OPERATIONS 관리자 로그인" };
+            }
+            if (src.includes("firebaseLocalStorage")) {
+              return { token: "mock-token", expirationTime: Date.now() + 3600000 };
+            }
+          }
+          if (typeof args === "string") {
+            return db._getCurrentRole();
+          }
+          if (args && (args.ep === "auth.me" || args.ep === "admin.me")) {
+            return { ok: true, status: 200, json: { result: { data: { role: db._getCurrentRole() } } } };
+          }
+          if (!args) {
+            return { token: "mock-token", expirationTime: Date.now() + 3600000 };
+          }
+          return { clip: [], timeOnly: [], eng: [], overlap: [] };
+        }),
+        addStyleTag: addStyleTagMock,
+        waitForTimeout: vi.fn(async () => {}),
+        screenshot: vi.fn(async () => {}),
+      };
+
+      const mockCtx = {
+        newPage: vi.fn(async () => {
+          sessionState = "login";
+          return mockPage;
+        }),
+        close: vi.fn(async () => {}),
+      };
+
+      const mockBrowser = {
+        newContext: vi.fn(async () => mockCtx),
+      };
+
+      const login = vi.fn(async () => {
+        loginCalls++;
+        // ensureAdminSession에서 재로그인 시도 시 세션 회복
+        if (loginCalls % 2 === 0) {
+          sessionState = "admin";
+        }
+      });
+
+      const testRoutes = [
+        { path: "/admin", kind: "page", minRole: "agent" },
+      ];
+
+      const res = await runRoleUxSweep({
+        browser: mockBrowser,
+        base: "http://localhost:3002",
+        login,
+        routes: testRoutes,
+        db,
+        qaUid: "mock-uid",
+      });
+
+      // 회복 후 각 viewport마다 measure 정상 수행 (총 4회)
+      expect(addStyleTagMock).toHaveBeenCalledTimes(4);
+      expect(res.sessionLost).toBe(0);
+      expect(res.total).toBe(4);
+    });
+
+    it("권한 없는 경로는 가드를 부르지 않고 기존 거부 판정 그대로 유지", async () => {
+      const { db } = createMockDb("president");
+      let ensureAdminSessionCalled = false;
+      const addStyleTagMock = vi.fn(async () => {});
+
+      const mockPage = {
+        on: vi.fn(),
+        goto: vi.fn(async () => {}),
+        evaluate: vi.fn(async (fn, args) => {
+          if (typeof fn === "function") {
+            const src = fn.toString();
+            if (src.includes("hasShell") || src.includes("admin-shell")) {
+              ensureAdminSessionCalled = true;
+              return { hasShell: false, bodyText: "RENTAL OPERATIONS 관리자 로그인" };
+            }
+            if (src.includes("admin-auth-card")) {
+              return {
+                hasCard: true,
+                cardText: "상위 관리자 전용 메뉴입니다. 접근 권한이 없습니다.",
+                fallbackText: "",
+              };
+            }
+            if (src.includes("firebaseLocalStorage")) {
+              return { token: "mock-token", expirationTime: Date.now() + 3600000 };
+            }
+          }
+          if (typeof args === "string") {
+            return db._getCurrentRole();
+          }
+          if (args && (args.ep === "auth.me" || args.ep === "admin.me")) {
+            return { ok: true, status: 200, json: { result: { data: { role: db._getCurrentRole() } } } };
+          }
+          if (!args) {
+            return { token: "mock-token", expirationTime: Date.now() + 3600000 };
+          }
+          return { clip: [], timeOnly: [], eng: [], overlap: [] };
+        }),
+        addStyleTag: addStyleTagMock,
+        waitForTimeout: vi.fn(async () => {}),
+        screenshot: vi.fn(async () => {}),
+      };
+
+      const mockCtx = {
+        newPage: vi.fn(async () => mockPage),
+        close: vi.fn(async () => {}),
+      };
+
+      const mockBrowser = {
+        newContext: vi.fn(async () => mockCtx),
+      };
+
+      const testRoutes = [
+        { path: "/admin/approvals", kind: "page", minRole: "president" },
+      ];
+
+      const res = await runRoleUxSweep({
+        browser: mockBrowser,
+        base: "http://localhost:3002",
+        login: vi.fn(async () => {}),
+        routes: testRoutes,
+        db,
+        qaUid: "mock-uid",
+      });
+
+      // 권한 없는 경로이므로 세션 가드(hasShell evaluate)는 호출되지 않아야 함
+      expect(ensureAdminSessionCalled).toBe(false);
+      // 기존 거부 판정 그대로 통과 후 거부 화면 measure 수행 (총 4회)
+      expect(addStyleTagMock).toHaveBeenCalledTimes(4);
+      // 세션 끊김 없음, 이동 실패 없음
+      expect(res.sessionLost).toBe(0);
+      expect(res.navFail).toBe(0);
+      expect(res.total).toBe(4);
     });
   });
 });
