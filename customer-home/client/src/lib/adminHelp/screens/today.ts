@@ -60,7 +60,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "계약 완료 변경 시 계약 건수와 정산에 즉시 반영되며 개인정보 파기는 취소 불가합니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminCustomers.tsx"],
-    sourceHash: "e54436e05625",
-    reviewedAt: "2026-10-19",
+    sourceHash: "2b4ed490ba4f",
+    reviewedAt: "2026-10-20",
   },
 };

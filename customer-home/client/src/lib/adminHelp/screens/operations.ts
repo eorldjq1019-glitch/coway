@@ -100,8 +100,8 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "약관은 법적 구속력을 가지므로 충분한 법률 검토를 거친 뒤 개정하세요.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminLegalDocs.tsx"],
-    sourceHash: "be1b07ac2e2a",
-    reviewedAt: "2026-10-14",
+    sourceHash: "243fb4ef4134",
+    reviewedAt: "2026-10-20",
   },
   "/audit-logs": {
     route: "/audit-logs",

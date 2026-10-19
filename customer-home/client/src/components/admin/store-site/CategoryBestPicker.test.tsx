@@ -99,4 +99,27 @@ describe("CategoryBestPicker", () => {
     fireEvent.click(removeButtons[0]);
     expect(onChange).toHaveBeenCalledWith(["p2"]);
   });
+
+  it("최상위 → 하위 분류로 prop 이 바뀌어도 오류 없이 사라짐(같은 컴포넌트 rerender)", () => {
+    const onChange = vi.fn();
+    const { container, rerender } = render(
+      <CategoryBestPicker
+        parentId={null}
+        bestProductIds={[]}
+        onChange={onChange}
+        allProducts={allProducts}
+      />
+    );
+    expect(container.firstChild).not.toBeNull();
+
+    rerender(
+      <CategoryBestPicker
+        parentId="sub-category-id"
+        bestProductIds={[]}
+        onChange={onChange}
+        allProducts={allProducts}
+      />
+    );
+    expect(container.firstChild).toBeNull();
+  });
 });

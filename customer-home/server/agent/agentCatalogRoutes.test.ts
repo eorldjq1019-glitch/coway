@@ -8,6 +8,15 @@ import { rateGuard } from "../db/rateGuard.js";
 import { firestore } from "../_core/firestore.js";
 import { DEFAULT_PRICING_RULES, type PriceTable } from "../../shared/pricing.js";
 
+vi.mock("../_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(() => ({
+      doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })) })),
+      add: vi.fn(async () => ({ id: "mock" })),
+    })),
+  },
+}));
+
 const sampleTable: PriceTable = {
   terms: [36, 60],
   careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }],
@@ -18,7 +27,6 @@ const sampleTable: PriceTable = {
   autoDebitIncluded: true,
   version: 1,
 };
-
 const mockProducts = [
   {
     id: "prod_1",
@@ -39,7 +47,6 @@ const mockProducts = [
     priceTable: sampleTable,
   },
 ];
-
 describe("agentCatalogRoutes 통합 검증", () => {
   let server: http.Server;
   let baseUrl: string;
@@ -58,7 +65,6 @@ describe("agentCatalogRoutes 통합 검증", () => {
     const port = (server.address() as AddressInfo).port;
     baseUrl = `http://127.0.0.1:${port}`;
   });
-
   afterEach(async () => {
     if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
   });
@@ -161,7 +167,6 @@ describe("agentCatalogRoutes 통합 검증", () => {
     expect(resPost.status).toBe(429);
     expect(resPost.headers.get("retry-after")).toBe("42");
   });
-
   it("쓰기 함수(firestore set/update/add) 호출 0회 보장", async () => {
     let writeCalls = 0;
     const fakeDoc = {

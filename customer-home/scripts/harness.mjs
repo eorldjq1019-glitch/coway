@@ -97,13 +97,13 @@ async function main() {
   console.log("============================================================\n");
 
   const start = Date.now();
+  const buildGate = runFullBuild(baseDir);
   const tier1 = await runStaticGuard(baseDir);
   const publicProcGate = await checkPublicProcedures(baseDir);
   const secretScanGate = await checkSecretScan(baseDir);
   const auditGate = checkAuditGate(baseDir);
   const indexesGate = checkIndexesGate(baseDir);
   const unboundedGate = checkUnboundedQueriesGate(baseDir);
-  const buildGate = runFullBuild(baseDir);
   const staticShellGate = await checkStaticShellGate(baseDir);
   const jsonImportsGate = await checkJsonImportsGate(baseDir);
   const fakeFallbackGate = await checkFakeFallbackGate(baseDir);

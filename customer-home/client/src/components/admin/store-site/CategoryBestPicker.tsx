@@ -19,11 +19,12 @@ export function CategoryBestPicker({
   allProducts,
   disabled = false,
 }: CategoryBestPickerProps) {
+  const [search, setSearch] = useState("");
+
   if (parentId !== null && parentId !== undefined && parentId !== "") {
     return null;
   }
 
-  const [search, setSearch] = useState("");
   const isMax = bestProductIds.length >= 5;
 
   const filteredProducts = search.trim()
