@@ -30,6 +30,7 @@ const StoreReviews = lazy(() => import("./store/pages/StoreReviews"));
 const StoreSearch = lazy(() => import("./store/pages/StoreSearch"));
 const StoreMemberLanding = lazy(() => import("./store/pages/StoreMemberLanding"));
 const StoreGuide = lazy(() => import("./store/pages/StoreGuide"));
+const StoreHomePreview = lazy(() => import("./store/pages/StoreHomePreview"));
 
 function PageLoading() {
   const { t } = useI18n();
@@ -82,6 +83,7 @@ function Router() {
         <Route path={"/:lang/r/:token"} component={Home} />
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang/partner/p/:token"} component={PartnerPortal} />
+        <Route path={"/home-preview"} component={StoreHomePreview} />
         <Route path={"/404"} component={NotFound} />
         {/* 언어 작업 전까지 새 홈(한국어). 검색 제외는 vercel.json */}
         <Route path={"/:lang"} component={StoreLangHome} />

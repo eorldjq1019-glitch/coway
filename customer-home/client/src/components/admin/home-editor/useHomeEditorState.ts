@@ -1,9 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
-  normalizeHomeLayout,
-  DEFAULT_HOME_LAYOUT,
-  type HomeLayout,
-  type SectionId,
+  normalizeHomeLayout, DEFAULT_HOME_LAYOUT,
+  type HomeLayout, type SectionId, type CategoryShortcutGroup, type ProductFinderMap,
 } from "@shared/homeLayout";
 import { trpc } from "@/lib/trpc";
 
@@ -15,9 +13,7 @@ export interface UseHomeEditorStateOptions {
 
 export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
   const debounceMs = options.debounceMs ?? 1000;
-  const editorStateQuery = trpc.homeLayout.editorState.useQuery(undefined, {
-    refetchOnWindowFocus: false,
-  });
+  const editorStateQuery = trpc.homeLayout.editorState.useQuery(undefined, { refetchOnWindowFocus: false });
   const saveDraftMutation = trpc.homeLayout.saveDraft.useMutation();
 
   const [layout, setLayout] = useState<HomeLayout>(DEFAULT_HOME_LAYOUT);
@@ -31,12 +27,8 @@ export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
 
   useEffect(() => {
     if (editorStateQuery.data && !initializedRef.current) {
-      const src =
-        editorStateQuery.data.draft ||
-        editorStateQuery.data.published ||
-        DEFAULT_HOME_LAYOUT;
-      const normalized = normalizeHomeLayout(src);
-      setLayout(normalized);
+      const src = editorStateQuery.data.draft || editorStateQuery.data.published || DEFAULT_HOME_LAYOUT;
+      setLayout(normalizeHomeLayout(src));
       baseRevisionIdRef.current = editorStateQuery.data.draftRevisionId ?? null;
       initializedRef.current = true;
     }
@@ -76,16 +68,9 @@ export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
           setConflict(false);
           setHasUnsavedChanges(false);
         } catch (err: any) {
-          const isConflict =
-            err?.data?.code === "CONFLICT" ||
-            err?.message?.includes("CONFLICT") ||
-            err?.code === "CONFLICT";
-          if (isConflict) {
-            setSaveStatus("conflict");
-            setConflict(true);
-          } else {
-            setSaveStatus("failed");
-          }
+          const isConflict = err?.data?.code === "CONFLICT" || err?.message?.includes("CONFLICT") || err?.code === "CONFLICT";
+          setSaveStatus(isConflict ? "conflict" : "failed");
+          if (isConflict) setConflict(true);
         }
       }, debounceMs);
     },
@@ -158,6 +143,28 @@ export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
     }
   }, [editorStateQuery]);
 
+  const updateCategoryShortcuts = useCallback(
+    (categoryShortcuts: CategoryShortcutGroup[]) => {
+      setLayout((prev) => {
+        const next = normalizeHomeLayout({ ...prev, categoryShortcuts });
+        scheduleSave(next);
+        return next;
+      });
+    },
+    [scheduleSave]
+  );
+
+  const updateProductFinder = useCallback(
+    (productFinder: ProductFinderMap) => {
+      setLayout((prev) => {
+        const next = normalizeHomeLayout({ ...prev, productFinder });
+        scheduleSave(next);
+        return next;
+      });
+    },
+    [scheduleSave]
+  );
+
   return {
     layout,
     setLayout,
@@ -170,6 +177,8 @@ export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
     moveSection,
     toggleSectionVisible,
     reorderSections,
+    updateCategoryShortcuts,
+    updateProductFinder,
     reload,
     scheduleSave,
   };

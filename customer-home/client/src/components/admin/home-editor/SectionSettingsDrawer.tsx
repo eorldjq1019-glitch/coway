@@ -1,0 +1,64 @@
+import React from "react";
+import type { SectionId, HomeLayout, CategoryShortcutGroup, ProductFinderMap } from "@shared/homeLayout";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { ShortcutsSettings } from "./ShortcutsSettings";
+import { FinderSettings } from "./FinderSettings";
+import { HOME_EDITOR_TEXT } from "./homeEditorTexts";
+
+export interface SectionSettingsDrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  sectionId: SectionId | null;
+  layout: HomeLayout;
+  onUpdateShortcuts: (shortcuts: CategoryShortcutGroup[]) => void;
+  onUpdateFinder: (finder: ProductFinderMap) => void;
+}
+
+export function SectionSettingsDrawer({
+  isOpen,
+  onClose,
+  sectionId,
+  layout,
+  onUpdateShortcuts,
+  onUpdateFinder,
+}: SectionSettingsDrawerProps) {
+  if (!sectionId) return null;
+
+  const title =
+    sectionId === "categoryShortcuts"
+      ? HOME_EDITOR_TEXT.shortcutsSettingsTitle
+      : sectionId === "productFinder"
+      ? HOME_EDITOR_TEXT.finderSettingsTitle
+      : HOME_EDITOR_TEXT.sectionSettings;
+
+  return (
+    <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent
+        side="right"
+        className="w-full sm:max-w-md p-0 overflow-hidden bg-[var(--admin-card-bg)] border-[var(--admin-card-border)]"
+        data-testid="section-settings-drawer"
+      >
+        <SheetHeader className="sr-only">
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription>{HOME_EDITOR_TEXT.pageSubtitle}</SheetDescription>
+        </SheetHeader>
+
+        <div className="h-full overflow-y-auto">
+          {sectionId === "categoryShortcuts" && (
+            <ShortcutsSettings
+              shortcuts={layout.categoryShortcuts}
+              onChange={onUpdateShortcuts}
+            />
+          )}
+
+          {sectionId === "productFinder" && (
+            <FinderSettings
+              finder={layout.productFinder}
+              onChange={onUpdateFinder}
+            />
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

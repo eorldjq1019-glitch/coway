@@ -1,7 +1,7 @@
 import React from "react";
 import type { SectionId } from "@shared/homeLayout";
 import { HOME_EDITOR_TEXT } from "./homeEditorTexts";
-import { ChevronUp, ChevronDown, Eye, EyeOff } from "lucide-react";
+import { ChevronUp, ChevronDown, Eye, EyeOff, Settings } from "lucide-react";
 
 export interface EditableSectionProps {
   sectionId: SectionId;
@@ -15,6 +15,7 @@ export interface EditableSectionProps {
   onMoveUp: () => void;
   onMoveDown: () => void;
   onToggleVisible: () => void;
+  onOpenSettings?: () => void;
   children: React.ReactNode;
 }
 
@@ -30,6 +31,7 @@ export function EditableSection({
   onMoveUp,
   onMoveDown,
   onToggleVisible,
+  onOpenSettings,
   children,
 }: EditableSectionProps) {
   return (
@@ -62,6 +64,20 @@ export function EditableSection({
             </span>
           )}
           <div className="flex items-center gap-1 ml-auto">
+            {(sectionId === "categoryShortcuts" || sectionId === "productFinder") && (
+              <button
+                type="button"
+                aria-label={HOME_EDITOR_TEXT.sectionSettings}
+                data-testid={`settings-btn-${sectionId}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenSettings?.();
+                }}
+                className="home-editor-btn"
+              >
+                <Settings className="w-5 h-5 text-[var(--admin-text-main)]" />
+              </button>
+            )}
             <button
               type="button"
               aria-label={HOME_EDITOR_TEXT.moveUp}

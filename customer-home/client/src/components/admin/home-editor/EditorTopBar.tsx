@@ -13,6 +13,7 @@ import {
   Loader2,
   RefreshCw,
   Send,
+  Smartphone,
 } from "lucide-react";
 
 export interface EditorTopBarProps {
@@ -27,6 +28,7 @@ export interface EditorTopBarProps {
   onReload: () => void;
   isPresident: boolean;
   isPublishing?: boolean;
+  onOpenPreview?: () => void;
 }
 
 export function EditorTopBar({
@@ -41,7 +43,17 @@ export function EditorTopBar({
   onReload,
   isPresident,
   isPublishing = false,
+  onOpenPreview,
 }: EditorTopBarProps) {
+  const handleOpenPreview = () => {
+    if (onOpenPreview) {
+      onOpenPreview();
+      return;
+    }
+    const previewWin = window.open("/home-preview", "cowayHomePreview", "width=390,height=844");
+    previewWin?.focus();
+  };
+
   return (
     <header className="home-editor-topbar">
       <div className="flex items-center gap-3">
@@ -92,6 +104,19 @@ export function EditorTopBar({
       </div>
 
       <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleOpenPreview}
+          aria-label={HOME_EDITOR_TEXT.mobilePreviewAria}
+          data-testid="mobile-preview-btn"
+          className="home-editor-btn gap-1.5"
+        >
+          <Smartphone className="w-4 h-4 text-[var(--admin-text-main)]" />
+          <span className="hidden md:inline text-xs text-[var(--admin-text-main)]">
+            {HOME_EDITOR_TEXT.mobilePreviewBtn}
+          </span>
+        </button>
+
         <button
           type="button"
           onClick={onToggleLinkTest}

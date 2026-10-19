@@ -5,11 +5,13 @@ import { ROLE_RANK, normalizeRole } from "@shared/roles";
 import type { SectionId } from "@shared/homeLayout";
 import { StoreHomeContent } from "@/store/StoreHomeContent";
 import { useHomeEditorState } from "@/components/admin/home-editor/useHomeEditorState";
+import { useHomePreviewSync } from "@/components/admin/home-editor/useHomePreviewSync";
 import { EditorTopBar } from "@/components/admin/home-editor/EditorTopBar";
 import { EditableSection } from "@/components/admin/home-editor/EditableSection";
 import { SortDrawer } from "@/components/admin/home-editor/SortDrawer";
 import { IssuesPanel, type HomeLayoutIssueItem } from "@/components/admin/home-editor/IssuesPanel";
 import { HistoryDrawer } from "@/components/admin/home-editor/HistoryDrawer";
+import { SectionSettingsDrawer } from "@/components/admin/home-editor/SectionSettingsDrawer";
 import { HOME_EDITOR_TEXT } from "@/components/admin/home-editor/homeEditorTexts";
 import "@/components/admin/home-editor/homeEditor.css";
 
@@ -20,10 +22,12 @@ export function AdminHomeEditorContent() {
 
   const editor = useHomeEditorState();
   const utils = trpc.useUtils();
+  useHomePreviewSync(editor.layout);
 
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [isIssuesOpen, setIsIssuesOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [settingsSectionId, setSettingsSectionId] = useState<SectionId | null>(null);
   const [selectedSectionId, setSelectedSectionId] = useState<SectionId | null>(null);
   const [linkTestMode, setLinkTestMode] = useState(false);
   const [highlightedSectionId, setHighlightedSectionId] = useState<SectionId | null>(null);
@@ -42,11 +46,7 @@ export function AdminHomeEditorContent() {
     try {
       const res = await checkMutation.mutateAsync({ layout: editor.layout as any });
       setIssues(res?.issues || []);
-    } catch {
-      setIssues([]);
-    } finally {
-      setIsChecking(false);
-    }
+    } catch { setIssues([]); } finally { setIsChecking(false); }
   };
 
   const handleSelectIssue = (sectionId: SectionId | "*") => {
@@ -66,8 +66,7 @@ export function AdminHomeEditorContent() {
         if (checkRes?.issues && checkRes.issues.length > 0) {
           setIssues(checkRes.issues);
           setIsIssuesOpen(true);
-          const proceed = window.confirm(HOME_EDITOR_TEXT.publishAnywayConfirm);
-          if (!proceed) {
+          if (!window.confirm(HOME_EDITOR_TEXT.publishAnywayConfirm)) {
             setIsPublishing(false);
             return;
           }
@@ -79,10 +78,7 @@ export function AdminHomeEditorContent() {
         setIsPublishing(false);
         return;
       }
-      await publishMutation.mutateAsync({
-        draftRevisionId: draftId,
-        ignoreIssues,
-      });
+      await publishMutation.mutateAsync({ draftRevisionId: draftId, ignoreIssues });
       toast.success(HOME_EDITOR_TEXT.publishSuccess);
       await utils.homeLayout.editorState.invalidate();
       await utils.homeLayout.published.invalidate();
@@ -120,14 +116,12 @@ export function AdminHomeEditorContent() {
         isHighlighted={highlightedSectionId === sectionId}
         linkTestMode={linkTestMode}
         isFirst={editor.layout.sections[0]?.id === sectionId}
-        isLast={
-          editor.layout.sections[editor.layout.sections.length - 1]?.id ===
-          sectionId
-        }
+        isLast={editor.layout.sections[editor.layout.sections.length - 1]?.id === sectionId}
         onSelect={() => setSelectedSectionId(sectionId)}
         onMoveUp={() => editor.moveSection(sectionId, "up")}
         onMoveDown={() => editor.moveSection(sectionId, "down")}
         onToggleVisible={() => editor.toggleSectionVisible(sectionId)}
+        onOpenSettings={() => setSettingsSectionId(sectionId)}
       >
         {node}
       </EditableSection>
@@ -152,11 +146,7 @@ export function AdminHomeEditorContent() {
       />
 
       <main className="w-full flex-1">
-        <StoreHomeContent
-          layout={editor.layout}
-          showHidden
-          wrapSection={wrapSection}
-        />
+        <StoreHomeContent layout={editor.layout} showHidden wrapSection={wrapSection} />
       </main>
 
       <SortDrawer
@@ -185,6 +175,15 @@ export function AdminHomeEditorContent() {
         onRollback={handleRollback}
         isPresident={isPresident}
         isRollbacking={isRollbacking}
+      />
+
+      <SectionSettingsDrawer
+        isOpen={settingsSectionId !== null}
+        onClose={() => setSettingsSectionId(null)}
+        sectionId={settingsSectionId}
+        layout={editor.layout}
+        onUpdateShortcuts={editor.updateCategoryShortcuts}
+        onUpdateFinder={editor.updateProductFinder}
       />
     </div>
   );
