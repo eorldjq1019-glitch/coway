@@ -1,4 +1,5 @@
 import React from "react";
+import { normalizeHomeLayout, type HomeLayout } from "@shared/homeLayout";
 import { HomeHeroSection } from "./sections/HomeHeroSection";
 import { HomeCategoryShortcuts } from "./sections/HomeCategoryShortcuts";
 import { HomeBestSection } from "./sections/HomeBestSection";
@@ -10,51 +11,72 @@ import { HomeBenefitSection } from "./sections/HomeBenefitSection";
 import { HomeQuickConsult } from "./sections/HomeQuickConsult";
 import { Reveal } from "./sections/Reveal";
 
-export function StoreHomeContent() {
+export interface StoreHomeContentProps {
+  layout?: HomeLayout;
+}
+
+export function StoreHomeContent({ layout }: StoreHomeContentProps = {}) {
+  const activeLayout = normalizeHomeLayout(layout);
+
   return (
     <div className="w-full">
-      {/* 1. 배너 슬라이드 (Hero: 첫 화면 즉시 노출, Reveal 제외) */}
-      <HomeHeroSection />
-
-      {/* 2. 대분류 바로가기 */}
-      <Reveal>
-        <HomeCategoryShortcuts />
-      </Reveal>
-
-      {/* 3. 카테고리별 베스트 5 */}
-      <Reveal>
-        <HomeBestSection />
-      </Reveal>
-
-      {/* 4. 추천 기획 (리본 캐러셀) */}
-      <Reveal>
-        <HomeRecommendSection />
-      </Reveal>
-
-      {/* 5. 원하는 제품 찾기 */}
-      <Reveal>
-        <HomeProductFinder />
-      </Reveal>
-
-      {/* 6. 리뷰 */}
-      <Reveal>
-        <HomeReviewSection />
-      </Reveal>
-
-      {/* 7. 영상 (YouTube) */}
-      <Reveal>
-        <HomeVideoSection />
-      </Reveal>
-
-      {/* 8. 공식 판매처 혜택 */}
-      <Reveal>
-        <HomeBenefitSection />
-      </Reveal>
-
-      {/* 9. 빠른 상담 신청 칸 */}
-      <Reveal>
-        <HomeQuickConsult />
-      </Reveal>
+      {activeLayout.sections.map((section) => {
+        if (!section.visible) return null;
+        switch (section.id) {
+          case "hero":
+            return <HomeHeroSection key="hero" />;
+          case "categoryShortcuts":
+            return (
+              <Reveal key="categoryShortcuts">
+                <HomeCategoryShortcuts groups={activeLayout.categoryShortcuts} />
+              </Reveal>
+            );
+          case "best":
+            return (
+              <Reveal key="best">
+                <HomeBestSection />
+              </Reveal>
+            );
+          case "recommend":
+            return (
+              <Reveal key="recommend">
+                <HomeRecommendSection />
+              </Reveal>
+            );
+          case "productFinder":
+            return (
+              <Reveal key="productFinder">
+                <HomeProductFinder finder={activeLayout.productFinder} />
+              </Reveal>
+            );
+          case "review":
+            return (
+              <Reveal key="review">
+                <HomeReviewSection />
+              </Reveal>
+            );
+          case "video":
+            return (
+              <Reveal key="video">
+                <HomeVideoSection />
+              </Reveal>
+            );
+          case "benefit":
+            return (
+              <Reveal key="benefit">
+                <HomeBenefitSection />
+              </Reveal>
+            );
+          case "quickConsult":
+            return (
+              <Reveal key="quickConsult">
+                <HomeQuickConsult />
+              </Reveal>
+            );
+          default:
+            return null;
+        }
+      })}
     </div>
   );
 }

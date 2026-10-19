@@ -1,3 +1,5 @@
+import { DEFAULT_HOME_LAYOUT, type ProductFinderMap } from "@shared/homeLayout";
+
 export type HouseholdChoice = "1" | "2" | "3+";
 export type SpaceChoice = "주방" | "거실" | "욕실" | "침실";
 export type NeedChoice = "물" | "공기" | "위생" | "수면" | "요리" | "휴식";
@@ -11,49 +13,43 @@ export interface FinderChoices {
 export const ALL_SPACES: readonly SpaceChoice[] = ["주방", "거실", "욕실", "침실"];
 export const ALL_NEEDS: readonly NeedChoice[] = ["물", "공기", "위생", "수면", "요리", "휴식"];
 
-export const NEED_CATEGORY_MAP: Record<NeedChoice, readonly string[]> = {
-  물: ["정수기", "연수기"],
-  공기: ["공기청정기", "가습기", "제습기", "에어컨"],
-  위생: ["비데", "의류청정기"],
-  수면: ["매트리스", "침대프레임", "원바디 매트리스"],
-  요리: ["인덕션", "음식물처리기", "전기레인지"],
-  휴식: ["안마의자", "안마베드"],
-};
+export const NEED_CATEGORY_MAP: Record<NeedChoice, readonly string[]> =
+  DEFAULT_HOME_LAYOUT.productFinder.needs as Record<NeedChoice, readonly string[]>;
 
-export const SPACE_CATEGORY_MAP: Record<SpaceChoice, readonly string[]> = {
-  주방: ["정수기", "인덕션", "음식물처리기", "전기레인지"],
-  거실: ["공기청정기", "제습기", "에어컨", "안마의자", "안마베드", "가습기"],
-  욕실: ["비데", "연수기"],
-  침실: ["매트리스", "침대프레임", "원바디 매트리스", "가습기", "공기청정기", "의류청정기"],
-};
+export const SPACE_CATEGORY_MAP: Record<SpaceChoice, readonly string[]> =
+  DEFAULT_HOME_LAYOUT.productFinder.spaces as Record<SpaceChoice, readonly string[]>;
 
 export function getTargetCategories(
   space?: SpaceChoice,
-  need?: NeedChoice
+  need?: NeedChoice,
+  finder?: ProductFinderMap
 ): string[] {
+  const needsMap = (finder?.needs ?? NEED_CATEGORY_MAP) as Record<string, readonly string[]>;
+  const spacesMap = (finder?.spaces ?? SPACE_CATEGORY_MAP) as Record<string, readonly string[]>;
   if (space && need) {
-    const needCats = NEED_CATEGORY_MAP[need] || [];
-    const spaceCats = SPACE_CATEGORY_MAP[space] || [];
+    const needCats = needsMap[need] || [];
+    const spaceCats = spacesMap[space] || [];
     return needCats.filter((cat) => spaceCats.includes(cat));
   }
   if (need) {
-    return [...(NEED_CATEGORY_MAP[need] || [])];
+    return [...(needsMap[need] || [])];
   }
   if (space) {
-    return [...(SPACE_CATEGORY_MAP[space] || [])];
+    return [...(spacesMap[space] || [])];
   }
   return [];
 }
 
 export function availableNeeds(
   space: SpaceChoice | undefined,
-  products: any[]
+  products: any[],
+  finder?: ProductFinderMap
 ): NeedChoice[] {
   if (!Array.isArray(products) || products.length === 0) return [];
   const valid = products.filter((p) => p && p.id);
 
   return ALL_NEEDS.filter((need) => {
-    const targetCats = getTargetCategories(space, need);
+    const targetCats = getTargetCategories(space, need, finder);
     if (targetCats.length === 0) return false;
     return valid.some((p) => targetCats.includes(p.category || ""));
   });
@@ -61,13 +57,14 @@ export function availableNeeds(
 
 export function availableSpaces(
   need: NeedChoice | undefined,
-  products: any[]
+  products: any[],
+  finder?: ProductFinderMap
 ): SpaceChoice[] {
   if (!Array.isArray(products) || products.length === 0) return [];
   const valid = products.filter((p) => p && p.id);
 
   return ALL_SPACES.filter((space) => {
-    const targetCats = getTargetCategories(space, need);
+    const targetCats = getTargetCategories(space, need, finder);
     if (targetCats.length === 0) return false;
     return valid.some((p) => targetCats.includes(p.category || ""));
   });
@@ -131,7 +128,8 @@ export function buildFinderGroups(texts: {
 export function recommendProducts(
   products: any[],
   choices: FinderChoices = {},
-  n = 3
+  n = 3,
+  finder?: ProductFinderMap
 ): any[] {
   if (!Array.isArray(products) || products.length === 0) return [];
 
@@ -144,7 +142,7 @@ export function recommendProducts(
 
   let candidates: any[];
   if (space || need) {
-    const targetCategories = getTargetCategories(space, need);
+    const targetCategories = getTargetCategories(space, need, finder);
     if (targetCategories.length === 0) {
       return [];
     }

@@ -15,20 +15,34 @@ import {
   availableSpaces,
   FinderChoices,
 } from "./productFinderLogic";
+import type { ProductFinderMap } from "@shared/homeLayout";
 
 const chipBaseClass =
   "px-3 py-1.5 rounded-full text-xs font-semibold transition-colors min-h-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--foreground)] focus-visible:outline-offset-2";
 
-export function HomeProductFinder() {
+export interface HomeProductFinderProps {
+  finder?: ProductFinderMap;
+}
+
+export function HomeProductFinder({ finder }: HomeProductFinderProps = {}) {
   const { data: published, isLoading, isError: isProdError } = trpc.products.published.useQuery();
   const [choices, setChoices] = useState<FinderChoices>({});
   const [loadedMap, setLoadedMap] = useState<Record<string, boolean>>({});
   const [errorMap, setErrorMap] = useState<Record<string, boolean>>({});
 
   const groups = useMemo(() => buildFinderGroups(HOME_BOTTOM_TEXT), []);
-  const validNeeds = useMemo(() => availableNeeds(choices.space, published || []), [choices.space, published]);
-  const validSpaces = useMemo(() => availableSpaces(choices.need, published || []), [choices.need, published]);
-  const matched = useMemo(() => recommendProducts(published || [], choices, 3), [published, choices]);
+  const validNeeds = useMemo(
+    () => availableNeeds(choices.space, published || [], finder),
+    [choices.space, published, finder]
+  );
+  const validSpaces = useMemo(
+    () => availableSpaces(choices.need, published || [], finder),
+    [choices.need, published, finder]
+  );
+  const matched = useMemo(
+    () => recommendProducts(published || [], choices, 3, finder),
+    [published, choices, finder]
+  );
 
   if (isLoading || isProdError || !published || published.length === 0) return null;
 
@@ -71,7 +85,7 @@ export function HomeProductFinder() {
                   aria-pressed={active}
                   onClick={() => {
                     const nextSpace = choices.space === val ? undefined : val;
-                    const nextNeeds = availableNeeds(nextSpace, published || []);
+                    const nextNeeds = availableNeeds(nextSpace, published || [], finder);
                     const nextNeed = choices.need && nextNeeds.includes(choices.need) ? choices.need : undefined;
                     setChoices((p) => ({ ...p, space: nextSpace, need: nextNeed }));
                   }}
@@ -97,7 +111,7 @@ export function HomeProductFinder() {
                   aria-pressed={active}
                   onClick={() => {
                     const nextNeed = choices.need === val ? undefined : val;
-                    const nextSpaces = availableSpaces(nextNeed, published || []);
+                    const nextSpaces = availableSpaces(nextNeed, published || [], finder);
                     const nextSpace = choices.space && nextSpaces.includes(choices.space) ? choices.space : undefined;
                     setChoices((p) => ({ ...p, need: nextNeed, space: nextSpace }));
                   }}

@@ -2,17 +2,21 @@ import React, { useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { StoreSkeleton } from "../StoreSkeleton";
-import { fixedGroupCategoryTiles, formatTermCare } from "./homeTopLogic";
+import { fixedGroupCategoryTiles, formatTermCare, type FixedGroupDef } from "./homeTopLogic";
 import { HOME_TOP_TEXT } from "./homeTopTexts";
 import { PriceDisclosureLine } from "../PriceDisclosureLine";
 
-export function HomeCategoryShortcuts() {
+export interface HomeCategoryShortcutsProps {
+  groups?: FixedGroupDef[];
+}
+
+export function HomeCategoryShortcuts({ groups }: HomeCategoryShortcutsProps = {}) {
   const { data: tree, isLoading: isCatLoading, isError: isCatError, refetch } = trpc.store.categories.useQuery();
   const { data: published, isLoading: isProdLoading, isError: isProdError } = trpc.products.published.useQuery();
 
   const tiles = useMemo(() => {
-    return fixedGroupCategoryTiles(tree || [], published || []);
-  }, [tree, published]);
+    return fixedGroupCategoryTiles(tree || [], published || [], groups);
+  }, [tree, published, groups]);
 
   if (isCatLoading || isProdLoading) {
     return (

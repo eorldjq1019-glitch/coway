@@ -129,4 +129,27 @@ describe("productFinderLogic", () => {
     const cookSpaces = availableSpaces("요리", officialProducts);
     expect(cookSpaces).toEqual(["주방"]);
   });
+
+  it("supports custom finder map parameter", () => {
+    const customFinder = {
+      needs: {
+        물: ["정수기"],
+        공기: ["공기청정기"],
+        위생: ["비데"],
+        수면: ["매트리스"],
+        요리: ["인덕션"],
+        휴식: ["안마의자"],
+      },
+      spaces: {
+        주방: ["정수기"],
+        거실: ["공기청정기"],
+        욕실: ["비데"],
+        침실: ["매트리스"],
+      },
+    };
+    const res = recommendProducts(sampleProducts, { space: "주방", need: "물" }, 3, customFinder);
+    expect(res.every((p) => p.category === "정수기")).toBe(true);
+    const spaces = availableSpaces("물", sampleProducts, customFinder);
+    expect(spaces).toEqual(["주방"]);
+  });
 });

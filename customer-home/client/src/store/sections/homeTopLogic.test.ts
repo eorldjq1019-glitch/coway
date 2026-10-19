@@ -143,6 +143,21 @@ describe("homeTopLogic", () => {
       expect(tiles[0].minCare).toBe("visit");
       expect(tiles[0].slug).toBe("water-care");
     });
+
+    it("supports custom groups passed via parameter", () => {
+      const tree: StoreCategoryNode[] = [
+        { id: "air-care", slug: "air-care", name: "공기청정기", productCategories: ["공기청정기"] },
+      ];
+      const products = [
+        { id: "p1", category: "공기청정기", priceTable: { cells: { "general:60:visit": { monthlyFee: 25000 } } } },
+      ];
+      const customGroups = [
+        { name: "공기청정기", subCategories: ["공기청정기"], fallbackQuery: "공기청정기" },
+      ];
+      const tiles = fixedGroupCategoryTiles(tree, products, customGroups);
+      expect(tiles.length).toBe(1);
+      expect(tiles[0].name).toBe("공기청정기");
+    });
   });
 
   describe("bestCardModel", () => {

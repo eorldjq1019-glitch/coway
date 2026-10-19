@@ -1,5 +1,6 @@
 import type { PriceTable, TermMonths, CareType } from "@shared/pricing";
 import type { StoreCategoryNode } from "@shared/storeTypes";
+import { DEFAULT_HOME_LAYOUT, type CategoryShortcutGroup } from "@shared/homeLayout";
 import { galleryImages } from "../storePageLogic";
 import { cardThumb } from "../storeTypeOptions";
 
@@ -73,20 +74,10 @@ export function selectDefaultPriceCell(priceTable?: PriceTable | null): DefaultP
   return null;
 }
 
-export interface FixedGroupDef {
-  name: string;
-  subCategories: string[];
-  fallbackQuery: string;
-}
+export type FixedGroupDef = CategoryShortcutGroup;
 
-export const FIXED_CATEGORY_GROUPS: FixedGroupDef[] = [
-  { name: "정수기·연수기", subCategories: ["정수기", "연수기"], fallbackQuery: "정수기" },
-  { name: "공기청정기", subCategories: ["공기청정기", "가습기", "제습기", "에어컨"], fallbackQuery: "공기청정기" },
-  { name: "비데·의류청정기", subCategories: ["비데", "의류청정기"], fallbackQuery: "비데" },
-  { name: "매트리스·침대", subCategories: ["매트리스", "침대프레임", "원바디 매트리스"], fallbackQuery: "매트리스" },
-  { name: "주방가전", subCategories: ["인덕션", "음식물처리기"], fallbackQuery: "주방가전" },
-  { name: "안마베드", subCategories: ["안마베드"], fallbackQuery: "안마베드" },
-];
+export const FIXED_CATEGORY_GROUPS: FixedGroupDef[] =
+  DEFAULT_HOME_LAYOUT.categoryShortcuts;
 
 export function findCategoryLinkForGroup(tree: StoreCategoryNode[], group: FixedGroupDef): string {
   const findNode = (nodes: StoreCategoryNode[]): StoreCategoryNode | null => {
@@ -122,14 +113,26 @@ function summarizeProducts(products: any[]) {
   return { minFee, minTerm, minCare, iconProduct };
 }
 
-export function fixedGroupCategoryTiles(tree: StoreCategoryNode[], products: any[]): CategoryTile[] {
+export function fixedGroupCategoryTiles(
+  tree: StoreCategoryNode[],
+  products: any[],
+  groups: FixedGroupDef[] = FIXED_CATEGORY_GROUPS
+): CategoryTile[] {
   const tiles: CategoryTile[] = [];
-  for (const group of FIXED_CATEGORY_GROUPS) {
+  for (const group of groups) {
     const matched = (products || []).filter((p) => p?.category && group.subCategories.includes(p.category));
     if (matched.length === 0) continue;
     const { minFee, minTerm, minCare, iconProduct } = summarizeProducts(matched);
     const link = findCategoryLinkForGroup(tree, group);
-    tiles.push({ slug: link.startsWith("/c/") ? link.slice(3) : link, name: group.name, count: matched.length, minFee, minTerm, minCare, iconProduct });
+    tiles.push({
+      slug: link.startsWith("/c/") ? link.slice(3) : link,
+      name: group.name,
+      count: matched.length,
+      minFee,
+      minTerm,
+      minCare,
+      iconProduct,
+    });
   }
   return tiles;
 }
