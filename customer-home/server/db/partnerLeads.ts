@@ -5,6 +5,7 @@ import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { decryptLeadField } from "./leadCrypto.js";
 import { presentMessageJob } from "./messageJobPresenter.js";
 import { buildUserNameMap } from "./userNameLookup.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 
 export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
@@ -59,6 +60,11 @@ async function processLeadDocs(docs: FirebaseFirestore.DocumentSnapshot[]) {
   });
 }
 
+function isLeadPartner(d: FirebaseFirestore.DocumentSnapshot): boolean {
+  const data = d.data();
+  return !data?.isPurged && isPartnerApplication(data);
+}
+
 export async function listOperationsLeads(limit = 250, branchIds?: string[]) {
   if (branchIds !== undefined) {
     if (branchIds.length === 0) return [];
@@ -77,10 +83,10 @@ export async function listOperationsLeads(limit = 250, branchIds?: string[]) {
       const bT = (b.data() as any)?.createdAt?.toMillis?.() ?? (b.data() as any)?.createdAt?.getTime?.() ?? 0;
       return bT - aT;
     });
-    return processLeadDocs(allDocs.slice(0, limit));
+    return processLeadDocs(allDocs.filter(isLeadPartner).slice(0, limit));
   }
   const snap = await firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(limit).get();
-  return processLeadDocs(snap.docs);
+  return processLeadDocs(snap.docs.filter(isLeadPartner));
 }
 
 export const listPartnerLeads = listOperationsLeads;

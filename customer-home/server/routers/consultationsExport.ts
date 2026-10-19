@@ -11,6 +11,7 @@ import { decryptLeadField } from "../db/leadCrypto.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
 import { kstDayStart, kstDayEnd } from "../../shared/kstRange.js";
 import { escapeCsv } from "../../shared/csvEscape.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 
 function kstDateTime(val: any): string {
   if (!val) return "";
@@ -62,6 +63,7 @@ export const consultationsExportRouter = router({
         from: z.string().optional(),
         to: z.string().optional(),
         status: z.string().optional(),
+        source: z.string().optional(),
         includeContact: z.boolean().default(false),
         reason: z.string().min(5, "내보내기 사유를 5자 이상 입력하세요").max(200),
       })
@@ -93,6 +95,8 @@ export const consultationsExportRouter = router({
       if (hasDateFilter) {
         docs = docs.filter((d) => parseTime(d.createdAt) !== null);
       }
+      const isPartnerOnly = input.source === "partner";
+      docs = docs.filter((d) => !d.isPurged && (isPartnerOnly ? isPartnerApplication(d) : !isPartnerApplication(d)));
 
       const totalMatched = docs.length;
       const truncated = totalMatched > 1000;

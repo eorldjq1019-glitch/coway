@@ -3,6 +3,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "./collections.js";
 import { ymdKst } from "../../shared/kst.js";
 import { countDailyVisitors } from "./dailyVisitors.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 
 /**
  * 📊 Daily Stats Precomputation Engine
@@ -47,7 +48,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     countDailyVisitors(dateStr).catch(() => ({ visitors: 0, capped: false, source: "rest" as const, status: "error" as const })),
   ]);
 
-  let totalLeads = leadsSnap.size;
+  let totalLeads = 0;
   let newLeads = 0;
   let wonLeads = 0;
   let partnerReferrals = 0;
@@ -56,6 +57,9 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
 
   for (const doc of leadsSnap.docs) {
     const data = doc.data();
+    if (isPartnerApplication(data)) continue;
+    if (data.isPurged === true) continue;
+    totalLeads++;
     const stage = String(data.leadStage || "new");
     if (data.branchId) {
       const branch = String(data.branchId);
@@ -64,7 +68,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     leadsByStage[stage] = (leadsByStage[stage] || 0) + 1;
     if (stage === "new") newLeads++;
     if (stage === "won" || stage === "completed") wonLeads++;
-    if (data.source === "partner" || data.referralCode) partnerReferrals++;
+    if (data.referralCode) partnerReferrals++;
   }
 
   let totalProducts = productsSnap.size;

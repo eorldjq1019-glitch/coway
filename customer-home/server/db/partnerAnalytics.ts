@@ -37,11 +37,9 @@ function fromFirestoreDoc<T>(doc: FirebaseFirestore.DocumentSnapshot): T {
   };
   return { id: doc.id, ...(convert(doc.data() ?? {}) as Record<string, unknown>) } as T;
 }
-
 function safeLimit<T extends { limit?: any; get: any }>(q: T, limit = 5000): T {
   return (typeof q?.limit === "function" ? q.limit(limit) : q) as T;
 }
-
 export async function getPartnerAnalytics(since: Date) {
   const sinceTs = Timestamp.fromDate(since);
   const cacheKey = `partnerAnalytics:summary:${Math.floor(sinceTs.toMillis() / 60000)}`;
@@ -61,9 +59,12 @@ export async function getPartnerAnalytics(since: Date) {
 
     let applied = 0;
     let approved = 0;
+    let consultations = 0;
     const referralCounts = new Map<string | null, number>();
     for (const doc of consultationsSnap.docs) {
       const d = doc.data();
+      if (d.isPurged === true) continue;
+      consultations += 1;
       if (d.inboundChannel === "partner_recruiting" || !!d.partnerApprovalStatus) {
         applied += 1;
         if (d.partnerApprovalStatus === "approved") approved += 1;
@@ -92,7 +93,7 @@ export async function getPartnerAnalytics(since: Date) {
       formStarts: events.get("form_started") ?? 0,
       submitted: events.get("form_submitted") ?? 0,
       kakaoClicks: events.get("kakao_click") ?? 0,
-      consultations: consultationsSnap.size,
+      consultations,
       referralLeads,
       funnelStats: {
         visitors, applied, approved, active,

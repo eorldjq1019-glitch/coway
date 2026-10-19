@@ -5,10 +5,10 @@ import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { ymdKst, toKstDate } from "../../shared/kst.js";
-import { checkLeadAccess, assertLeadAccessById, leadSourceChannel } from "../leadAccessHelpers.js";
+import { checkLeadAccess, assertLeadAccessById } from "../leadAccessHelpers.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
-import { sourceMatches } from "../leadSourceMatch.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 
 const TWO_YEARS_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
@@ -51,7 +51,7 @@ export const marketingConsentsRouter = router({
 
       let items = snap.docs
         .map((d) => ({ id: d.id, ...d.data() } as any))
-        .filter((d) => !d.marketingOptOutAt);
+        .filter((d) => !d.marketingOptOutAt && !d.isPurged);
 
       // 지점 격리: 지점 관리자는 본인 지점만 조회
       const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
@@ -60,9 +60,9 @@ export const marketingConsentsRouter = router({
       }
 
       if (input.source === "customer") {
-        items = items.filter((d) => d.source !== "partner");
+        items = items.filter((d) => !isPartnerApplication(d));
       } else if (input.source === "partner") {
-        items = items.filter((d) => d.source === "partner");
+        items = items.filter((d) => isPartnerApplication(d));
       }
 
       if (input.needsRenewal === true) {
@@ -79,7 +79,7 @@ export const marketingConsentsRouter = router({
         id: doc.id,
         name: maskDisplayName(decryptLeadField(doc.name || doc.customerName || "고객", false)),
         phone: maskPhoneNumber(decryptLeadField(doc.phone || "", false)),
-        source: sourceMatches(leadSourceChannel(doc.source), "partner") ? "partner" : "customer",
+        source: isPartnerApplication(doc) ? "partner" : "customer",
         marketingConsentAt: kstDateTime(doc.marketingConsentAt),
         rawMarketingConsentAt: String(doc.marketingConsentAt),
         marketingConsent: Boolean(doc.marketingConsentAt),
@@ -110,16 +110,16 @@ export const marketingConsentsRouter = router({
 
       let items = snap.docs
         .map((d) => ({ id: d.id, ...d.data() } as any))
-        .filter((d) => !d.marketingOptOutAt);
+        .filter((d) => !d.marketingOptOutAt && !d.isPurged);
 
       if (input.ids && input.ids.length > 0) {
         const idSet = new Set(input.ids);
         items = items.filter((d) => idSet.has(d.id));
       } else {
         if (input.source === "customer") {
-          items = items.filter((d) => d.source !== "partner");
+          items = items.filter((d) => !isPartnerApplication(d));
         } else if (input.source === "partner") {
-          items = items.filter((d) => d.source === "partner");
+          items = items.filter((d) => isPartnerApplication(d));
         }
         if (input.needsRenewal === true) {
           items = items.filter((d) => isOlderThanTwoYears(d.marketingConsentAt));
@@ -138,7 +138,7 @@ export const marketingConsentsRouter = router({
         return [
           escapeCsv(name),
           escapeCsv(phone),
-          escapeCsv(doc.source === "partner" ? "파트너" : "고객"),
+          escapeCsv(isPartnerApplication(doc) ? "파트너" : "고객"),
           escapeCsv(kstDateTime(doc.marketingConsentAt)),
           escapeCsv(doc.marketingConsentAt ? "동의" : "미동의"),
           escapeCsv(isOlderThanTwoYears(doc.marketingConsentAt) ? "Y" : "N"),

@@ -17,6 +17,7 @@ const mockLeads: any[] = [
     status: "new",
     assignedToUserId: "agent-1",
     createdAt: new Date("2026-09-01"),
+    source: "partner_application",
   },
   {
     id: "lead-2",
@@ -25,6 +26,7 @@ const mockLeads: any[] = [
     status: "consulting",
     assignedToUserId: "mgr-1",
     createdAt: new Date("2026-09-02"),
+    source: "partner_application",
   },
   {
     id: "lead-3",
@@ -33,6 +35,7 @@ const mockLeads: any[] = [
     status: "installed",
     assignedToUserId: null,
     createdAt: new Date("2026-09-03"),
+    source: "partner_application",
   },
 ];
 
@@ -110,5 +113,35 @@ describe("partnerLeads 운영 리드 및 스태프 조회 검증", () => {
     const lead3 = leads.find((l) => l.id === "lead-3");
     expect(lead3?.assigneeName).toBeNull();
     expect(lead3?.duplicateCount).toBe(1);
+  });
+
+  it("고객 상담(source home_form) 1건과 파기 지원서(isPurged true) 1건을 더해도 listOperationsLeads 결과는 3건이다", async () => {
+    mockLeads.push(
+      {
+        id: "lead-cust",
+        name: "일반고객",
+        phone: "01055556666",
+        status: "new",
+        assignedToUserId: null,
+        createdAt: new Date("2026-09-04"),
+        source: "home_form",
+      },
+      {
+        id: "lead-purged",
+        name: "파기지원",
+        phone: "01077778888",
+        status: "new",
+        assignedToUserId: null,
+        createdAt: new Date("2026-09-05"),
+        source: "partner_application",
+        isPurged: true,
+      }
+    );
+    try {
+      const leads = await listOperationsLeads(50);
+      expect(leads).toHaveLength(3);
+    } finally {
+      mockLeads.splice(3);
+    }
   });
 });
