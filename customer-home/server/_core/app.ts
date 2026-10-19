@@ -23,7 +23,7 @@ import { saveCspReport } from "../db/cspReports.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { jsonErrorHandler } from "./errorHandler.js";
 import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
-
+import { readCounterRoutes } from "./qaReadCounter.js";
 interface HelmetCspOptions { contentSecurityPolicy?: { reportOnly?: boolean; directives?: Record<string, string[]> }; }
 
 export function helmet(options?: HelmetCspOptions) {
@@ -191,7 +191,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
       },
     })
   );
-
+  readCounterRoutes(app);
   app.use(jsonErrorHandler);
 
   return { app, configError };

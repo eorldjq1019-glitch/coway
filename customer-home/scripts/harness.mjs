@@ -33,6 +33,7 @@ import { checkNodeEngines } from "./check-node-engines.mjs";
 import { checkAdminColorTokensGate } from "./check-admin-color-tokens.mjs";
 import { checkAdminHelpGate } from "./check-admin-help.mjs";
 import { checkCssClassesGate } from "./check-css-classes.mjs";
+import { checkReadBudgetGate } from "./check-read-budget.mjs";
 import { runFullBuild, runStoreGuard, checkWiring } from "./harness/04-store-guard.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -128,7 +129,8 @@ async function main() {
   const adminColorTokensGate = checkAdminColorTokensGate(baseDir);
   const adminHelpGate = await checkAdminHelpGate(baseDir);
   const cssClassesGate = await checkCssClassesGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, partnersUxGate, roleUxGate, nodeEnginesGate, adminColorTokensGate, adminHelpGate, cssClassesGate, adminLiveGate);
+  const readBudgetGate = await checkReadBudgetGate(baseDir);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, partnersUxGate, roleUxGate, nodeEnginesGate, adminColorTokensGate, adminHelpGate, cssClassesGate, adminLiveGate, readBudgetGate);
   tier1.gates.unshift(buildGate);
   const tierStoreGuard = await runStoreGuard(baseDir);
   const tier2 = await runBusinessGuard(baseDir);

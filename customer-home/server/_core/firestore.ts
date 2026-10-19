@@ -2,6 +2,7 @@ import "dotenv/config";
 import { initializeApp, cert, getApps, getApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { ENV, isTest } from "./env.js";
+import { installReadCounter } from "./qaReadCounter.js";
 
 function isProd(): boolean {
   return ENV.isProduction;
@@ -93,5 +94,6 @@ const app = getApps().length
 
 export const firestoreEmulatorHost: string | null = ENV.firestoreEmulatorHost || null;
 export const firestore = getFirestore(app);
+installReadCounter(firestore);
 export { getFirestore };
 export function getFirestoreDb() { return firestore; }

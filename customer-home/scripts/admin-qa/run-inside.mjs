@@ -119,6 +119,7 @@ export async function main() {
     HEALTH_TOKEN: healthToken,
     FIREBASE_PROJECT_ID: "coway-2026",
     FIRESTORE_EMULATOR_HOST: host,
+    QA_READ_COUNTER: "1",
     SUPABASE_URL: "",
     SUPABASE_SERVICE_ROLE_KEY: "",
     R2_ACCOUNT_ID: "",

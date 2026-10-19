@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAB_TARGETS, DIALOG_TARGETS } from "./uxTabTargets.mjs";
 import { ensureAdminSession } from "./ux-session-guard.mjs";
+import { resetRouteReads, recordRouteReads, getUxReads } from "./ux-read-budget.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
@@ -328,6 +329,7 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
         const name = r.path.replace("/admin", "") || "/";
         const routeKey = `${vp}:${theme}:${name}`;
         const targetUrl = `${base}${r.path}`;
+        await resetRouteReads(base, vp, theme);
         try {
           await pg.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 20000 });
           await pg.waitForTimeout(1800);
@@ -352,6 +354,7 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
         }
 
         await measure(routeKey);
+        await recordRouteReads(base, vp, theme, r.path);
 
         const tabList = TAB_TARGETS[r.path];
         if (tabList && tabList.length > 0) {
@@ -543,5 +546,5 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
     await ctx.close().catch(() => {});
   }
 
-  return summarizeUxSweep(rawResults);
+  return Object.assign(summarizeUxSweep(rawResults), { reads: getUxReads() });
 }
