@@ -105,7 +105,8 @@ export function toMeasureRecord(contrastResult, extraResult, consoleErrors) {
   };
 }
 
-export { summarizeUxSweep } from "./ux-session-guard.mjs";
+import { summarizeUxSweep } from "./ux-session-guard.mjs";
+export { summarizeUxSweep };
 
 export async function seedNotifications(emulatorHost = "127.0.0.1:8080") {
   const host = emulatorHost.replace(/^https?:\/\//, "");

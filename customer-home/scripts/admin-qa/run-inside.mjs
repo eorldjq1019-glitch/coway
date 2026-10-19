@@ -16,6 +16,7 @@ import { login } from "./auth.mjs";
 import { wrapPageGoto } from "./adminBase.mjs";
 import { ROUTES } from "./scenarios/routes-all.mjs";
 import { findPort } from "./lane-port.mjs";
+import { phaseExitCode } from "./run-inside-exit.mjs";
 
 function loadPlaywright() {
   try {
@@ -143,6 +144,7 @@ export async function main() {
   });
 
   let exitCode = 1;
+  const failedPhases = [];
   try {
     const healthy = await waitForHealth(base, 60000);
     if (!healthy) {
@@ -257,6 +259,7 @@ export async function main() {
             console.log(`[run-inside] 역할별 점검 완료: total=${uxRolesResult.total}, contrast=${uxRolesResult.contrast}, clip=${uxRolesResult.clip}, consoleErrors=${uxRolesResult.consoleErrors}, timeOnly=${uxRolesResult.timeOnly}, english=${uxRolesResult.english}, navFail=${uxRolesResult.navFail}`);
           }
         } catch (roleErr) {
+          failedPhases.push("uxRoles");
           driveRes.facts.uxRoles = { error: roleErr.message };
           if (outPath) {
             fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
@@ -279,6 +282,7 @@ export async function main() {
           }
           console.log(`[run-inside] 고객 사이트 점검 완료: total=${uxPublicResult.total}, contrast=${uxPublicResult.contrast}, clip=${uxPublicResult.clip}, overlap=${uxPublicResult.overlap}, consoleErrors=${uxPublicResult.consoleErrors}, timeOnly=${uxPublicResult.timeOnly}, english=${uxPublicResult.english}, navFail=${uxPublicResult.navFail}`);
         } catch (pubErr) {
+          failedPhases.push("uxPublic");
           driveRes.facts.uxPublic = { error: pubErr.message };
           if (outPath) {
             fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
@@ -314,6 +318,7 @@ export async function main() {
             partnersInstance.stop();
           }
         } catch (partErr) {
+          failedPhases.push("uxPartners");
           driveRes.facts.uxPartners = { error: partErr.message };
           if (outPath) {
             fs.writeFileSync(outPath, JSON.stringify(driveRes.facts, null, 2), "utf8");
@@ -321,6 +326,7 @@ export async function main() {
           console.error(`[run-inside] 파트너스 사이트 점검 실패: ${partErr.message}`);
         }
       } catch (err) {
+        failedPhases.push("ux");
         console.error(`[run-inside] 화면 품질 점검(--ux) 실패: ${err.message}`);
       } finally {
         await uxBrowser.close().catch(() => {});
@@ -330,6 +336,7 @@ export async function main() {
     killTree(devProcess.pid);
   }
 
+  exitCode = phaseExitCode({ base: exitCode, failedPhases });
   process.exit(exitCode);
 }
 
