@@ -10,9 +10,9 @@ import { createSessionDoc, isSessionValid, touchSessionDoc } from "../db/session
 import { ENV, isTest } from "./env.js";
 import { captureServerError } from "./monitoring.js";
 import type {
-  ExchangeTokenRequest, ExchangeTokenResponse, GetUserInfoResponse,
-  GetUserInfoWithJwtRequest, GetUserInfoWithJwtResponse,
+  ExchangeTokenRequest, ExchangeTokenResponse, GetUserInfoResponse, GetUserInfoWithJwtRequest, GetUserInfoWithJwtResponse,
 } from "./types/manusTypes.js";
+import { touchLastSignedIn } from "./sdkLastSeen.js";
 
 const isNonEmptyString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 export type SessionPayload = { openId: string; appId: string; name: string; sv?: number; sid?: string; mfa?: boolean; mfaVerifiedAt?: number; sub?: string };
@@ -158,7 +158,7 @@ class SDKServer {
       touchSessionDoc(user.openId, session.sid).catch((e) => captureServerError(e, { stage: "sdk.touchSessionDoc" }));
     }
 
-    await db.upsertUser({ openId: user.openId, lastSignedIn: signedInAt });
+    await touchLastSignedIn(user, signedInAt);
     const authenticatedUser: AuthenticatedUser = {
       ...user,
       mfaVerifiedAt: session.mfaVerifiedAt ?? null,

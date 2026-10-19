@@ -21,7 +21,8 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     const doc = snapshot.docs[0], existing = doc.data() as { role?: UserRole };
     const role: UserRole = isOwner ? "super_admin" : (user.role ?? existing.role ?? "pending");
     await doc.ref.update({
-      role, lastSignedIn: Timestamp.fromDate(user.lastSignedIn ?? now), updatedAt: Timestamp.fromDate(now),
+      role, updatedAt: Timestamp.fromDate(now),
+      ...(user.lastSignedIn !== undefined ? { lastSignedIn: user.lastSignedIn ? Timestamp.fromDate(user.lastSignedIn) : null } : {}),
       ...(user.name !== undefined ? { name: user.name ?? null } : {}),
       ...(user.email !== undefined ? { email: user.email ?? null } : {}),
       ...(user.phone !== undefined ? { phone: user.phone ?? null } : {}),
