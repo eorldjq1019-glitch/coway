@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync, execSync } from "node:child_process";
 import { currentHead } from "../qa-commit.mjs";
+import { shouldStamp } from "./lane-stamp.mjs";
+export { shouldStamp } from "./lane-stamp.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(__dirname, "../..");
@@ -24,9 +26,7 @@ export function getListeningPids(ports) {
       if (!line.includes("LISTENING")) continue;
       for (const port of ports) {
         const match = line.match(new RegExp(`[:.]${port}\\s+.*\\s+LISTENING\\s+(\\d+)`));
-        if (match && match[1]) {
-          pids.set(port, parseInt(match[1], 10));
-        }
+        if (match?.[1]) pids.set(port, parseInt(match[1], 10));
       }
     }
   } catch {}
@@ -39,14 +39,11 @@ export async function reclaimPorts(ports, maxWaitMs = 15000) {
     const active = getListeningPids(ports);
     if (active.size === 0) return true;
     for (const [, pid] of active) {
-      try {
-        spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
-      } catch {}
+      try { spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" }); } catch {}
     }
     await new Promise((r) => setTimeout(r, 1000));
   }
-  const remaining = getListeningPids(ports);
-  return remaining.size === 0;
+  return getListeningPids(ports).size === 0;
 }
 
 export async function isEmulatorRunning(host) {
@@ -62,9 +59,7 @@ export async function isEmulatorRunning(host) {
 export function computeTimeout(scenarios, hasIntegration) {
   const scens = (Array.isArray(scenarios) ? scenarios : String(scenarios).split(",")).map((s) => s.trim());
   let total = 0;
-  for (const s of scens) {
-    total += STAGE_TIMEOUT_MS[s] || 6 * 60e3;
-  }
+  for (const s of scens) total += STAGE_TIMEOUT_MS[s] || 6 * 60e3;
   if (hasIntegration) total += STAGE_TIMEOUT_MS.integration;
   return Math.max(total, 6 * 60e3);
 }
@@ -97,6 +92,7 @@ export async function runLane() {
   const isAttach = await isEmulatorRunning(host);
   const timeoutMs = computeTimeout(scenarios, hasIntegration);
 
+  const runStartedMs = Date.now();
   let child;
   if (isAttach) {
     console.log(`[lane] Emulator ${host} is already running -> ATTACH mode`);
@@ -133,9 +129,7 @@ export async function runLane() {
   const timer = setTimeout(() => {
     timedOut = true;
     console.error(`[lane] TIMEOUT: Execution exceeded ${timeoutMs}ms. Terminating process tree...`);
-    if (child.pid) {
-      spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-    }
+    if (child.pid) spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
   }, timeoutMs);
 
   const exitCode = await new Promise((resolve) => {
@@ -147,9 +141,7 @@ export async function runLane() {
   });
   clearTimeout(timer);
 
-  if (child.pid) {
-    spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-  }
+  if (child.pid) spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
 
   const targetPorts = isAttach ? [3002, 3012] : [3002, 3012, 8080];
   const cleaned = await reclaimPorts(targetPorts, 15000);
@@ -158,16 +150,28 @@ export async function runLane() {
     process.exit(1);
   }
 
-  if (out && fs.existsSync(out)) {
-    try {
-      const data = JSON.parse(fs.readFileSync(out, "utf8"));
-      if (data && typeof data === "object") {
-        data.lane = data.lane || {};
-        data.lane.commit = currentHead(APP_DIR);
-        data.lane.mode = "emulator";
-        fs.writeFileSync(out, JSON.stringify(data, null, 2));
+  if (out) {
+    let stamped = false;
+    if (fs.existsSync(out)) {
+      try {
+        const stat = fs.statSync(out);
+        const data = JSON.parse(fs.readFileSync(out, "utf8"));
+        const factsStartedAt = data?.lane?.startedAt;
+        if (shouldStamp({ exitCode, fileMtimeMs: stat.mtimeMs, runStartedMs, factsStartedAt })) {
+          data.lane = data.lane || {};
+          data.lane.commit = currentHead(APP_DIR);
+          data.lane.mode = "emulator";
+          fs.writeFileSync(out, JSON.stringify(data, null, 2));
+          stamped = true;
+        }
+      } catch (err) {
+        console.error(`[lane] facts 갱신 오류: ${err.message}`);
       }
-    } catch {}
+    }
+    if (!stamped) {
+      console.error("[lane] 결과가 새로 만들어지지 않아 커밋을 기록하지 않음");
+      process.exit(1);
+    }
   }
 
   if (timedOut) process.exit(1);

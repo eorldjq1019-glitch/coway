@@ -15,6 +15,7 @@ import { startPartnersServer } from "./partnersServer.mjs";
 import { login } from "./auth.mjs";
 import { wrapPageGoto } from "./adminBase.mjs";
 import { ROUTES } from "./scenarios/routes-all.mjs";
+import { findPort } from "./lane-port.mjs";
 
 function loadPlaywright() {
   try {
@@ -43,13 +44,6 @@ export async function isPortFree(port) {
     s.once("listening", () => s.close(() => resolve(true)));
     s.listen(port, "127.0.0.1");
   });
-}
-
-export async function findPort(ports = [3002, 3012]) {
-  for (const p of ports) {
-    if (await isPortFree(p)) return p;
-  }
-  return ports[0];
 }
 
 async function waitForHealth(base, maxMs = 60000) {
@@ -110,6 +104,10 @@ export async function main() {
   }
 
   const selectedPort = await findPort([3002, 3012]);
+  if (!selectedPort) {
+    console.error("[run-inside] 레인용 빈 포트 없음(3002·3012 사용 중) — 다른 dev 서버를 끄고 다시");
+    process.exit(1);
+  }
   const base = `http://localhost:${selectedPort}`;
   const healthToken = "qa-lane-" + crypto.randomUUID();
 
