@@ -13,6 +13,8 @@ import { DEFAULT_HOME_LAYOUT, type HomeLayout } from "../shared/homeLayout.js";
 // In-memory Firestore mock with strict transaction semantics (isolated staged writes, rollback on throw, conflict retry)
 const mockStore = new Map<string, any>();
 const docVersions = new Map<string, number>();
+const mockWhereSpy = vi.fn();
+const mockOrderBySpy = vi.fn();
 
 function cloneData<T>(val: T): T {
   if (val === undefined) return undefined as unknown as T;
@@ -38,28 +40,32 @@ class MockCollectionRef {
     return new MockDocRef(`${this.name}/${docId}`, docId);
   }
   where(field: string, op: string, val: any) {
+    mockWhereSpy(field, op, val);
     return {
-      orderBy: () => ({
-        limit: (limitCount: number) => ({
-          get: async () => {
-            const docs: any[] = [];
-            for (const [path, data] of mockStore.entries()) {
-              if (path.startsWith(`${this.name}/`)) {
-                const id = path.split("/")[1];
-                if (op === "==" && data[field] === val) {
-                  docs.push({ id, data: () => cloneData(data) });
+      orderBy: (...args: any[]) => {
+        mockOrderBySpy(...args);
+        return {
+          limit: (limitCount: number) => ({
+            get: async () => {
+              const docs: any[] = [];
+              for (const [path, data] of mockStore.entries()) {
+                if (path.startsWith(`${this.name}/`)) {
+                  const id = path.split("/")[1];
+                  if (op === "==" && data[field] === val) {
+                    docs.push({ id, data: () => cloneData(data) });
+                  }
                 }
               }
-            }
-            docs.sort((a, b) => {
-              const tA = new Date(a.data().createdAt).getTime();
-              const tB = new Date(b.data().createdAt).getTime();
-              return tB - tA;
-            });
-            return { docs: docs.slice(0, limitCount) };
-          },
-        }),
-      }),
+              docs.sort((a, b) => {
+                const tA = new Date(a.data().createdAt).getTime();
+                const tB = new Date(b.data().createdAt).getTime();
+                return tB - tA;
+              });
+              return { docs: docs.slice(0, limitCount) };
+            },
+          }),
+        };
+      },
     };
   }
 }
@@ -149,6 +155,8 @@ describe("homeLayoutStore", () => {
   beforeEach(() => {
     mockStore.clear();
     docVersions.clear();
+    mockWhereSpy.mockClear();
+    mockOrderBySpy.mockClear();
   });
 
   it("초안 저장 정상 및 포인터 갱신", async () => {
@@ -404,5 +412,64 @@ describe("homeLayoutStore", () => {
     expect(state.draft).toBeDefined();
     expect(state.history.length).toBe(1);
     expect(state.history[0].id).toBe(pub.publishedRevisionId);
+    expect(state.history[0].kind).toBe("publish");
+  });
+
+  it("게시 21번 시 history 20개 유지 및 최신순 정렬, 되돌리기 시 kind: rollback, getEditorState 컬렉션 쿼리 0", async () => {
+    let lastDraftId: string | null = null;
+    let lastPubId: string | null = null;
+
+    for (let i = 1; i <= 21; i++) {
+      const draft = await saveDraft({
+        layout: DEFAULT_HOME_LAYOUT,
+        baseRevisionId: lastDraftId,
+        actor: `admin-${i}`,
+        note: `초안 ${i}`,
+      });
+      lastDraftId = draft.revisionId;
+      const pub = await publish({
+        draftRevisionId: draft.revisionId,
+        expectedPublishedRevisionId: lastPubId,
+        actor: `pres-${i}`,
+        note: `게시 ${i}`,
+      });
+      lastPubId = pub.publishedRevisionId;
+    }
+
+    mockWhereSpy.mockClear();
+    mockOrderBySpy.mockClear();
+
+    const state = await getEditorState();
+    expect(mockWhereSpy).toHaveBeenCalledTimes(0);
+    expect(mockOrderBySpy).toHaveBeenCalledTimes(0);
+
+    expect(state.history.length).toBe(20);
+    expect(state.history[0].id).toBe(lastPubId);
+    expect(state.history[0].note).toBe("게시 21");
+    expect(state.history[0].kind).toBe("publish");
+    expect(state.history[0].createdBy).toBe("pres-21");
+    expect(state.history[19].note).toBe("게시 2");
+
+    const rollbackTargetId = state.history[5].id;
+    const rollbackRes = await rollback({
+      revisionId: rollbackTargetId,
+      expectedPublishedRevisionId: lastPubId,
+      actor: "pres-rollback",
+      note: "되돌리기 테스트",
+    });
+
+    mockWhereSpy.mockClear();
+    mockOrderBySpy.mockClear();
+
+    const stateAfterRollback = await getEditorState();
+    expect(mockWhereSpy).toHaveBeenCalledTimes(0);
+    expect(mockOrderBySpy).toHaveBeenCalledTimes(0);
+
+    expect(stateAfterRollback.history.length).toBe(20);
+    expect(stateAfterRollback.history[0].id).toBe(rollbackRes.publishedRevisionId);
+    expect(stateAfterRollback.history[0].kind).toBe("rollback");
+    expect(stateAfterRollback.history[0].note).toBe("되돌리기 테스트");
+    expect(stateAfterRollback.history[0].createdBy).toBe("pres-rollback");
+    expect(stateAfterRollback.history[1].id).toBe(lastPubId);
   });
 });

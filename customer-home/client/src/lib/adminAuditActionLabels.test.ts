@@ -15,6 +15,8 @@ describe("auditActionLabel", () => {
     expect(auditActionLabel("consultation.unmask_phone")).toBe("전화번호 원문 열람");
     expect(auditActionLabel("sms.send")).toBe("문자 발송");
     expect(auditActionLabel("user.force_logout")).toBe("강제 로그아웃");
+    expect(auditActionLabel("home_layout.publish")).toBe("홈 화면 게시");
+    expect(auditActionLabel("home_layout.rollback")).toBe("홈 화면 되돌리기");
   });
 
   it("returns original code for unknown actions", () => {

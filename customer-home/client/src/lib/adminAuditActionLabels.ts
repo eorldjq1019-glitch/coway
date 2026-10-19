@@ -132,6 +132,8 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "auth.logout": "로그아웃",
   "lock.steal": "락 강제 해제",
   phone_unmasked: "전화번호 원문 열람",
+  "home_layout.publish": "홈 화면 게시",
+  "home_layout.rollback": "홈 화면 되돌리기",
   ...OPS_AUDIT_ACTION_MAP,
 };
 

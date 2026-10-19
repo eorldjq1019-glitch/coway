@@ -14,7 +14,7 @@ export interface HomeLayoutPointer {
 export interface HomeLayoutActor { id: string; email?: string | null; }
 export interface EditorState {
   pointer: HomeLayoutPointer; draft: HomeLayout | null; published: HomeLayout | null;
-  history: Array<{ id: string; createdBy: string; createdAt: Date; note: string | null }>;
+  history: Array<{ id: string; createdBy: string; createdAt: Date; note: string | null; kind: "publish" | "rollback" }>;
 }
 export interface LayoutDiffSummary {
   orderChanged: boolean; visibilityChanges: Array<{ id: SectionId; from: boolean; to: boolean }>;
@@ -24,8 +24,13 @@ export interface LayoutDiffSummary {
 }
 
 function getActorInfo(actor: HomeLayoutActor | string): { id: string; email: string | null } {
-  if (typeof actor === "string") return { id: actor, email: null };
-  return { id: actor.id, email: actor.email ?? null };
+  return typeof actor === "string" ? { id: actor, email: null } : { id: actor.id, email: actor.email ?? null };
+}
+function parseDate(v: unknown): Date {
+  if (v instanceof Date) return v;
+  if ((v as Timestamp)?.toDate) return (v as Timestamp).toDate();
+  const s = (v as { _seconds?: number })?._seconds;
+  return typeof s === "number" ? new Date(s * 1000) : new Date(v as string | number);
 }
 
 export function summarizeLayoutDiff(before: HomeLayout | null, after: HomeLayout): LayoutDiffSummary {
@@ -75,15 +80,15 @@ export async function getEditorState(): Promise<EditorState> {
     updatedAt: (pData?.updatedAt as Timestamp | undefined)?.toDate?.() ?? null,
     updatedBy: (pData?.updatedBy as string | undefined) ?? null,
   };
-  const [draftSnap, pubSnap, histSnap] = await Promise.all([
+  const [draftSnap, pubSnap] = await Promise.all([
     pointer.draftRevisionId ? firestore.collection("homeLayoutRevisions").doc(pointer.draftRevisionId).get() : null,
     pointer.publishedRevisionId ? firestore.collection("homeLayoutRevisions").doc(pointer.publishedRevisionId).get() : null,
-    firestore.collection("homeLayoutRevisions").where("kind", "==", "published").orderBy("createdAt", "desc").limit(20).get(),
   ]);
-  const history = histSnap.docs.map((d) => ({
-    id: d.id, createdBy: (d.data().createdBy as string) || "",
-    createdAt: (d.data().createdAt as Timestamp)?.toDate?.() ?? new Date(d.data().createdAt as string | number),
-    note: (d.data().note as string | undefined) ?? null,
+  const rawHistory = Array.isArray(pData?.history) ? pData.history : [];
+  const history = rawHistory.map((d: any) => ({
+    id: String(d.id || ""), createdBy: String(d.createdBy || ""),
+    createdAt: parseDate(d.createdAt), note: (d.note as string | undefined) ?? null,
+    kind: (d.kind === "rollback" ? "rollback" : "publish") as "publish" | "rollback",
   }));
   return {
     pointer,
@@ -131,12 +136,18 @@ async function commitPublished(
   const newRevRef = firestore.collection("homeLayoutRevisions").doc(), now = Timestamp.now();
   const { id: actorId, email: actorEmail } = getActorInfo(actor);
   const layout = normalizeHomeLayout(targetSnap.data()?.layout);
+  const curHistory = Array.isArray(pData?.history) ? pData.history : [];
+  const historyEntry = {
+    id: newRevRef.id, createdBy: actorId, createdAt: now, note: meta.note ?? null,
+    kind: action === "home_layout.publish" ? ("publish" as const) : ("rollback" as const),
+  };
+  const history = [historyEntry, ...curHistory].slice(0, 20);
   tx.create(newRevRef, {
     layout, kind: "published", baseRevisionId: meta.baseRevId, createdBy: actorId, createdAt: now, note: meta.note ?? null,
   });
   tx.set(firestore.doc("systemConfigs/homeLayout"), {
     publishedRevisionId: newRevRef.id, draftRevisionId: (pData?.draftRevisionId as string | undefined) ?? null,
-    updatedAt: now, updatedBy: actorId,
+    updatedAt: now, updatedBy: actorId, history,
   }, { merge: true });
   tx.create(firestore.collection("auditLogs").doc(), {
     actorId, actorEmail, action, entityType: "homeLayout", entityId: newRevRef.id, entityLabel: meta.label,
