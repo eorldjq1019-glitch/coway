@@ -78,7 +78,7 @@ describe("auditEntityLabel", () => {
     expect(auditEntityLabel("sceneCategory")).toBe("실사 카테고리");
     expect(auditEntityLabel("system_configuration")).toBe("시스템 구성");
     expect(auditEntityLabel("referralCode")).toBe("추천인 코드");
-    expect(auditEntityLabel("capacity_alert")).toBe("상담 수용량 알림");
+    expect(auditEntityLabel("capacity_alert")).toBe("서버 용량 경고");
   });
 
   it("returns original type for unknown entities", () => {
