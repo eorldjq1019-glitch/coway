@@ -68,10 +68,11 @@ export async function getPublishedLayout(): Promise<HomeLayout | null> {
   return revSnap.exists ? normalizeHomeLayout(revSnap.data()?.layout) : null;
 }
 export async function loadPublishedHomeLayout(): Promise<{ layout: HomeLayout; revisionId: string | null }> {
-  const pSnap = await firestore.doc("systemConfigs/homeLayout").get();
-  const revisionId = (pSnap.data()?.publishedRevisionId as string | undefined) ?? null;
-  const layout = await getPublishedLayout();
-  return { layout: layout ?? normalizeHomeLayout(DEFAULT_HOME_LAYOUT), revisionId };
+  const pData = (await firestore.doc("systemConfigs/homeLayout").get()).data();
+  const pubId = (pData?.publishedRevisionId as string | undefined) ?? null;
+  if (!pubId) return { layout: normalizeHomeLayout(DEFAULT_HOME_LAYOUT), revisionId: null };
+  const revSnap = await firestore.collection("homeLayoutRevisions").doc(pubId).get();
+  return { layout: revSnap.exists ? normalizeHomeLayout(revSnap.data()?.layout) : normalizeHomeLayout(DEFAULT_HOME_LAYOUT), revisionId: pubId };
 }
 
 export async function getEditorState(): Promise<EditorState> {

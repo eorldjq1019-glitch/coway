@@ -38,6 +38,9 @@ vi.mock("./_core/supabase.js", () => ({
 
 vi.mock("./db/catalog.js", () => ({ getPublishedProducts: () => Promise.resolve([]) }));
 vi.mock("./_core/monitoring.js", () => ({ captureServerError: vi.fn() }));
+vi.mock("./db/homeLayoutStore.js", () => ({
+  loadPublishedHomeLayout: vi.fn(async () => ({ layout: {}, revisionId: null })),
+}));
 
 describe("SUP5B5: lock strict OK, 800ms limit, Supabase union preservation, test hardening", () => {
   const originalFetch = globalThis.fetch;

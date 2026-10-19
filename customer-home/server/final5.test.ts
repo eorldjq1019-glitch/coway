@@ -50,6 +50,9 @@ vi.mock("./_core/supabase.js", () => ({
 
 vi.mock("./db/catalog.js", () => ({ getPublishedProducts: () => Promise.resolve([]) }));
 vi.mock("./_core/monitoring.js", () => ({ captureServerError: vi.fn() }));
+vi.mock("./db/homeLayoutStore.js", () => ({
+  loadPublishedHomeLayout: vi.fn(async () => ({ layout: {}, revisionId: null })),
+}));
 
 describe("FINAL5 — 숨긴 후기 사본 '행 없음' 은 빈 목록 검증", () => {
   const originalFetch = globalThis.fetch;
