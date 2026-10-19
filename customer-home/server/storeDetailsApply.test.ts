@@ -51,15 +51,38 @@ describe("storeDetailsApply", () => {
       }
 
       // Check key formats
-      expect(plan.images[0].key).toBe("products-detail/test-prod-1/pc/01.webp");
+      expect(plan.images[0].key).toBe("products-detail/test-prod-1/pc/01-44ccce06e3.webp");
       expect(plan.images[0].index).toBe(0);
-      expect(plan.images[79].key).toBe("products-detail/test-prod-1/pc/80.webp");
+      expect(plan.images[79].key).toBe("products-detail/test-prod-1/pc/80-95cf10d6d7.webp");
       expect(plan.images[79].index).toBe(79);
 
-      expect(plan.images[80].key).toBe("products-detail/test-prod-1/m/01.webp");
+      expect(plan.images[80].key).toBe("products-detail/test-prod-1/m/01-706b85c9bc.webp");
       expect(plan.images[80].index).toBe(80);
-      expect(plan.images[159].key).toBe("products-detail/test-prod-1/m/80.webp");
+      expect(plan.images[159].key).toBe("products-detail/test-prod-1/m/80-15df36a930.webp");
       expect(plan.images[159].index).toBe(159);
+    });
+
+    it("R2 키 버전: 원본 URL 이 바뀌면 키가 바뀜, 같으면 같음", () => {
+      const plan1 = planProduct("p1", {
+        detailImages: ["https://example.com/a.png"],
+        detailImagesMobile: ["https://example.com/b.png"],
+      });
+      const plan2 = planProduct("p1", {
+        detailImages: ["https://example.com/a.png"],
+        detailImagesMobile: ["https://example.com/c.png"],
+      });
+      const plan3 = planProduct("p1", {
+        detailImages: ["https://example.com/changed.png"],
+        detailImagesMobile: ["https://example.com/b.png"],
+      });
+
+      // 동일한 원본 URL -> 동일한 키
+      expect(plan1.images[0].key).toBe(plan2.images[0].key);
+      expect(plan1.images[1].key).toBe(plan3.images[1].key);
+
+      // 원본 URL 변경 -> 키 변경
+      expect(plan1.images[0].key).not.toBe(plan3.images[0].key);
+      expect(plan1.images[1].key).not.toBe(plan2.images[1].key);
     });
 
 

@@ -1,4 +1,9 @@
 import sharp from "sharp";
+import crypto from "node:crypto";
+
+function hashUrl(url: string): string {
+  return crypto.createHash("sha1").update(url).digest("hex").slice(0, 10);
+}
 
 export interface SpecItem { label: string; value: string; }
 export interface ImagePlanItem { index: number; sourceUrl: string; key: string; }
@@ -7,23 +12,13 @@ export interface MatchedProductInput { prdno?: string | number; url?: string; of
 export interface ProcessImageDeps { head: (key: string) => Promise<boolean>; fetch: (url: string) => Promise<{ status: number; ok?: boolean; arrayBuffer: () => Promise<ArrayBuffer> }>; put: (key: string, buffer: Buffer, contentType: string) => Promise<void>; publicUrl: string; transform?: (buf: Buffer) => Promise<Buffer>; }
 export interface ProcessImageResult { ok: boolean; url?: string; reason?: string; index?: number; key?: string; }
 export interface ApplyProductDeps {
-  updateProduct: (
-    productId: string,
-    data: {
-      detailImages: string[];
-      detailImagesMobile: string[];
-      specsTable: SpecItem[];
-      detailSource: { prdno?: string | number; collectedAt?: string; appliedAt: string; };
-    },
-  ) => Promise<void>;
-  appliedAt?: string;
-  dropMissing?: boolean;
-  clearEmpty?: boolean;
+  updateProduct: (productId: string, data: {
+    detailImages: string[]; detailImagesMobile: string[]; specsTable: SpecItem[];
+    detailSource: { prdno?: string | number; collectedAt?: string; appliedAt: string; };
+  }) => Promise<void>;
+  appliedAt?: string; dropMissing?: boolean; clearEmpty?: boolean;
 }
-export interface ApplyProductOptions {
-  dropMissing?: boolean;
-  clearEmpty?: boolean;
-}
+export interface ApplyProductOptions { dropMissing?: boolean; clearEmpty?: boolean; }
 export interface ApplyProductResult {
   updated: boolean;
   skipped?: boolean;
@@ -61,10 +56,12 @@ export function planProduct(productId: string, matched: MatchedProductInput, met
     return unique;
   };
   const pcImages: ImagePlanItem[] = filterUrls(matched?.detailImages).slice(0, 80).map((sourceUrl, index) => ({
-    index, sourceUrl, key: `products-detail/${productId}/pc/${String(index + 1).padStart(2, "0")}.webp`,
+    index, sourceUrl,
+    key: `products-detail/${productId}/pc/${String(index + 1).padStart(2, "0")}-${hashUrl(sourceUrl)}.webp`,
   }));
   const mobileImages: ImagePlanItem[] = filterUrls(matched?.detailImagesMobile).slice(0, 80).map((sourceUrl, index) => ({
-    index: pcImages.length + index, sourceUrl, key: `products-detail/${productId}/m/${String(index + 1).padStart(2, "0")}.webp`,
+    index: pcImages.length + index, sourceUrl,
+    key: `products-detail/${productId}/m/${String(index + 1).padStart(2, "0")}-${hashUrl(sourceUrl)}.webp`,
   }));
   const specsTable: SpecItem[] = [];
   for (const item of matched?.specsTable || []) {
@@ -110,31 +107,42 @@ export async function applyProduct(
 
   const valid = sorted.filter((r): r is ProcessImageResult & { url: string; key: string } => Boolean(r && r.ok && r.url && r.key));
   const validMap = new Map<string, ProcessImageResult & { url: string; key: string }>();
-  for (const v of valid) validMap.set(v.key, v);
+  const validBySlot = new Map<string, ProcessImageResult & { url: string; key: string }>();
+  for (const v of valid) {
+    validMap.set(v.key, v);
+    const m = /\/(pc|m)\/(\d+)(?:-[a-f0-9]+)?\.webp$/.exec(v.key);
+    if (m) validBySlot.set(`${m[1]}/${m[2]}`, v);
+  }
 
   let detailImages: string[] = [], detailImagesMobile: string[] = [];
-  const planKeys = new Set(plan.images.map(img => img.key));
 
   if (!dropMissing) {
     detailImages = valid.filter(r => r.key.includes("/pc/") || (!r.key.includes("/m/") && !r.key.includes("/pc/"))).map(r => r.url);
     detailImagesMobile = valid.filter(r => r.key.includes("/m/")).map(r => r.url);
   } else {
-    const nums: string[] = [];
+    const byNum = new Map<string, { pcKey?: string; mKey?: string }>();
     for (const img of plan.images) {
-      const m = /\/(pc|m)\/(\d+)\.webp$/.exec(img.key);
-      if (m && !nums.includes(m[2])) nums.push(m[2]);
+      const m = /\/(pc|m)\/(\d+)(?:-[a-f0-9]+)?\.webp$/.exec(img.key);
+      if (m) {
+        const type = m[1], num = m[2];
+        const entry = byNum.get(num) || {};
+        if (type === "pc") entry.pcKey = img.key;
+        else if (type === "m") entry.mKey = img.key;
+        byNum.set(num, entry);
+      }
     }
-    nums.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    const nums = Array.from(byNum.keys()).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
 
     if (nums.length === 0) {
       detailImages = valid.filter(r => r.key.includes("/pc/") || (!r.key.includes("/m/") && !r.key.includes("/pc/"))).map(r => r.url);
       detailImagesMobile = valid.filter(r => r.key.includes("/m/")).map(r => r.url);
     } else {
       for (const num of nums) {
-        const pcKey = `products-detail/${plan.productId}/pc/${num}.webp`;
-        const mKey = `products-detail/${plan.productId}/m/${num}.webp`;
-        const pcPlanned = planKeys.has(pcKey), mPlanned = planKeys.has(mKey);
-        const pcValid = validMap.get(pcKey), mValid = validMap.get(mKey);
+        const entry = byNum.get(num)!;
+        const pcKey = entry.pcKey, mKey = entry.mKey;
+        const pcPlanned = Boolean(pcKey), mPlanned = Boolean(mKey);
+        const pcValid = (pcKey ? validMap.get(pcKey) : undefined) || validBySlot.get(`pc/${num}`);
+        const mValid = (mKey ? validMap.get(mKey) : undefined) || validBySlot.get(`m/${num}`);
 
         if (pcPlanned && mPlanned) {
           if (pcValid && mValid) { detailImages.push(pcValid.url); detailImagesMobile.push(mValid.url); }

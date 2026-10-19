@@ -1,7 +1,9 @@
 export function parseImageFilename(url) {
-  if (typeof url !== "string") return { filename: "", base: "", ext: "" };
+  if (typeof url !== "string") return { filename: "", base: "", ext: "", dir: "" };
   try {
     const clean = url.split("?")[0].split("#")[0];
+    const lastSlash = clean.lastIndexOf("/");
+    const dir = lastSlash >= 0 ? clean.slice(0, lastSlash).toLowerCase() : "";
     let filename = clean.split("/").filter(Boolean).pop() || "";
     try {
       filename = decodeURIComponent(filename);
@@ -9,10 +11,18 @@ export function parseImageFilename(url) {
     const lastDot = filename.lastIndexOf(".");
     const ext = lastDot >= 0 ? filename.slice(lastDot + 1).toLowerCase() : "";
     const base = (lastDot >= 0 ? filename.slice(0, lastDot) : filename).toLowerCase();
-    return { filename: filename.toLowerCase(), base, ext };
+    return { filename: filename.toLowerCase(), base, ext, dir };
   } catch {
-    return { filename: "", base: "", ext: "" };
+    return { filename: "", base: "", ext: "", dir: "" };
   }
+}
+
+export function getMobilePairInfo(item) {
+  const suffixMatch = /^(.*?)[-_]m$/i.exec(item.base);
+  if (suffixMatch && suffixMatch[1]) return { isMobile: true, pcBase: suffixMatch[1] };
+  const prefixMatch = /^m_(.+)$/i.exec(item.base);
+  if (prefixMatch && prefixMatch[1]) return { isMobile: true, pcBase: prefixMatch[1] };
+  return { isMobile: false, pcBase: null };
 }
 
 export function getButtonPrefix(base) {
@@ -127,17 +137,22 @@ export function splitDetailImages(urls) {
     return { pc: [...urls], mobile: [], removed: [] };
   }
 
-  const hasMobile = kept.some((item) => /^(.*?)[-_]m$/i.test(item.base));
+  const hasMobile = kept.some((item) => getMobilePairInfo(item).isMobile);
   if (!hasMobile) {
     return { pc: kept.map((item) => item.url), mobile: [], removed };
   }
 
-  const pcBases = new Set(kept.filter((p) => !/^(.*?)[-_]m$/i.test(p.base)).map((p) => p.base));
-  const mobileByPcBase = new Map();
+  const pcKeys = new Set(
+    kept.filter((p) => !getMobilePairInfo(p).isMobile).map((p) => `${p.dir}/${p.base}`)
+  );
+  const mobileByPcKey = new Map();
   for (const item of kept) {
-    const mMatch = /^(.*?)[-_]m$/i.exec(item.base);
-    if (mMatch && pcBases.has(mMatch[1]) && !mobileByPcBase.has(mMatch[1])) {
-      mobileByPcBase.set(mMatch[1], item);
+    const mob = getMobilePairInfo(item);
+    if (mob.isMobile) {
+      const key = `${item.dir}/${mob.pcBase}`;
+      if (pcKeys.has(key) && !mobileByPcKey.has(key)) {
+        mobileByPcKey.set(key, item);
+      }
     }
   }
 
@@ -145,14 +160,13 @@ export function splitDetailImages(urls) {
   const mobile = [];
 
   for (const item of kept) {
-    const mMatch = /^(.*?)[-_]m$/i.exec(item.base);
-    if (!mMatch) {
+    const mob = getMobilePairInfo(item);
+    if (!mob.isMobile) {
       pc.push(item.url);
-      const pairedMobile = mobileByPcBase.get(item.base);
+      const pairedMobile = mobileByPcKey.get(`${item.dir}/${item.base}`);
       mobile.push(pairedMobile ? pairedMobile.url : item.url);
     } else {
-      const pcBase = mMatch[1];
-      const isPaired = pcBases.has(pcBase);
+      const isPaired = pcKeys.has(`${item.dir}/${mob.pcBase}`);
       if (!isPaired) {
         pc.push(item.url);
         mobile.push(item.url);

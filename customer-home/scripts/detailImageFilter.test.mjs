@@ -292,6 +292,37 @@ describe("splitDetailImages - PC·모바일 분리 및 잡이미지 제거", () 
     expect(res.removed).toEqual([]);
   });
 
+  it("m_ 접두어 짝 3·PC 전용 1·m_ 전용 1 섞인 목록: m_ 접두어 인식 및 같은 폴더 짝 매칭", () => {
+    const urls = [
+      "https://example.com/dir1/detail1.png",
+      "https://example.com/dir1/m_detail1.png",
+      "https://example.com/dir1/detail2.png",
+      "https://example.com/dir1/m_detail2.png",
+      "https://example.com/dir1/detail3.png",
+      "https://example.com/dir1/m_detail3.png",
+      "https://example.com/dir1/pc_only.png",
+      "https://example.com/dir1/m_mobile_only.png",
+    ];
+    const res = splitDetailImages(urls);
+    expect(res.pc).toHaveLength(5);
+    expect(res.mobile).toHaveLength(5);
+    expect(res.pc).toEqual([
+      "https://example.com/dir1/detail1.png",
+      "https://example.com/dir1/detail2.png",
+      "https://example.com/dir1/detail3.png",
+      "https://example.com/dir1/pc_only.png",
+      "https://example.com/dir1/m_mobile_only.png",
+    ]);
+    expect(res.mobile).toEqual([
+      "https://example.com/dir1/m_detail1.png",
+      "https://example.com/dir1/m_detail2.png",
+      "https://example.com/dir1/m_detail3.png",
+      "https://example.com/dir1/pc_only.png",
+      "https://example.com/dir1/m_mobile_only.png",
+    ]);
+    expect(res.removed).toEqual([]);
+  });
+
   it("pc 빈 경우: 모바일 이미지만 있으면 pc = mobile로 대체(PC 화면이 비지 않게)", () => {
     const urls = [
       "https://example.com/point1-m.webp",
