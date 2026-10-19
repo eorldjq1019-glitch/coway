@@ -1,10 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { judgePartnersUx, EXPECTED_KEYS } from "./check-partners-ux.mjs";
+import { currentHead } from "./qa-commit.mjs";
 
 function buildValidFacts(overrides = {}) {
   return {
     lane: {
       startedAt: new Date().toISOString(),
+      commit: currentHead(),
+      mode: "emulator",
     },
     uxPartners: {
       total: 32,
@@ -57,5 +60,13 @@ describe("check-partners-ux gate logic", () => {
     const res = judgePartnersUx(facts);
     expect(res.pass).toBe(false);
     expect(res.errors.some((e) => e.includes("대비 1"))).toBe(true);
+  });
+
+  it("커밋 불일치 facts → FAIL", () => {
+    const facts = buildValidFacts();
+    facts.lane.commit = "stale-commit-0000000";
+    const res = judgePartnersUx(facts);
+    expect(res.pass).toBe(false);
+    expect(res.errors.some((e) => e.includes("점검 결과가 지금 코드로 돌린 것이 아닙니다"))).toBe(true);
   });
 });

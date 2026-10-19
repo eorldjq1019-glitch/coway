@@ -5,29 +5,23 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { judge } from "./admin-qa/assert.mjs";
 import { TAB_TARGETS, DIALOG_TARGETS } from "./admin-qa/uxTabTargets.mjs";
+import { isFactsCurrent, currentHead } from "./qa-commit.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultBaseDir = path.resolve(__dirname, "..");
 const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 const EXPECTED_REL = "_prod_batches/ADMIN_FULL_QA_20260918/expected.json";
 const RENEW_CMD = "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = null) {
+export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = null, baseDir = defaultBaseDir) {
   const errors = [];
   if (!facts || typeof facts !== "object") return { pass: false, errors: ["facts 객체 무효"] };
   if (!facts.lane?.nonce || typeof facts.lane.nonce !== "string" || !facts.lane.nonce.trim()) {
     errors.push("lane.nonce 누락");
   }
 
-  const pTime = facts.lane?.startedAt ? new Date(facts.lane.startedAt).getTime() : null;
-  const factTime = pTime !== null && !isNaN(pTime) ? pTime : (typeof fileMtime === "number" && !isNaN(fileMtime) ? fileMtime : null);
-  if (factTime === null) {
-    errors.push("실행 시각(lane.startedAt 또는 파일 mtime) 확인 불가");
-  } else {
-    const ageMs = now - factTime;
-    if (ageMs > SEVEN_DAYS_MS) errors.push(`facts 7일 초과 (${(ageMs / 864e5).toFixed(1)}일 경과)`);
-    else if (ageMs < -60000) errors.push("facts 생성 시점이 미래 시각");
+  if (!isFactsCurrent(facts.lane?.commit, baseDir)) {
+    errors.push(`점검 결과가 지금 코드로 돌린 것이 아닙니다 — ${RENEW_CMD}`);
   }
 
   const expPath = path.resolve(defaultBaseDir, EXPECTED_REL);
@@ -160,7 +154,7 @@ export async function checkAdminQaGate(baseDir = defaultBaseDir, { full = false 
   let fileMtime = null;
   try { fileMtime = fs.statSync(factsPath).mtimeMs; } catch {}
 
-  const result = judgeGate(facts, Date.now(), expected, fileMtime);
+  const result = judgeGate(facts, Date.now(), expected, fileMtime, baseDir);
   if (!result.pass) {
     const details = `검증 실패 (${result.errors.length}건):\n` + result.errors.map((e) => `  - ${e}`).join("\n") + `\n\n갱신 안내:\n  ${RENEW_CMD}`;
     return { name: gateName, pass: false, details, error: details };
@@ -226,7 +220,7 @@ export function createValidMockFacts(expected) {
     }
   }
   return {
-    lane: { emulator: "127.0.0.1:8080", port: 3002, nonce: "selftest-nonce-12345", startedAt: new Date().toISOString() },
+    lane: { emulator: "127.0.0.1:8080", port: 3002, nonce: "selftest-nonce-12345", startedAt: new Date().toISOString(), commit: currentHead(defaultBaseDir), mode: "emulator" },
     routes, scenarios,
     summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total - skippedCount, fail: 0, skipped: skippedCount } },
     integration: { total: intCount, pass: intCount, fail: 0, skipped: 0 },
@@ -250,12 +244,12 @@ export function runSelftest() {
   const expected = JSON.parse(fs.readFileSync(expPath, "utf8"));
   const now = Date.now(), valid = createValidMockFacts(expected);
 
-  const res0 = judgeGate(valid, now, expected);
+  const res0 = judgeGate(valid, now, expected, null, defaultBaseDir);
   assert(res0.pass, `정상 facts PASS 기대: ${res0.errors?.join(", ")}`);
 
   const old = JSON.parse(JSON.stringify(valid));
-  old.lane.startedAt = new Date(now - 8 * 864e5).toISOString();
-  assert(!judgeGate(old, now, expected).pass, "8일 지난 facts FAIL 기대");
+  old.lane.commit = "stale-commit-0000000";
+  assert(!judgeGate(old, now, expected, null, defaultBaseDir).pass, "커밋 불일치 facts FAIL 기대");
 
   const miss = JSON.parse(JSON.stringify(valid));
   const tId = expected.groups["write-safe"][0];

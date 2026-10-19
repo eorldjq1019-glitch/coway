@@ -1,10 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { judgePublicUx, EXPECTED_KEYS } from "./check-public-ux.mjs";
+import { currentHead } from "./qa-commit.mjs";
 
 function buildValidFacts(overrides = {}) {
   return {
     lane: {
       startedAt: new Date().toISOString(),
+      commit: currentHead(),
+      mode: "emulator",
     },
     uxPublic: {
       total: 24,
@@ -89,12 +92,11 @@ describe("check-public-ux gate logic", () => {
     expect(errStr).toContain("이동실패 1");
   });
 
-  it("7일 초과 시 신선도 에러", () => {
-    const eightDaysAgo = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+  it("커밋 불일치 facts → FAIL", () => {
     const facts = buildValidFacts();
-    facts.lane.startedAt = eightDaysAgo;
+    facts.lane.commit = "stale-commit-0000000";
     const res = judgePublicUx(facts);
     expect(res.pass).toBe(false);
-    expect(res.errors.some((e) => e.includes("7일 초과"))).toBe(true);
+    expect(res.errors.some((e) => e.includes("점검 결과가 지금 코드로 돌린 것이 아닙니다"))).toBe(true);
   });
 });

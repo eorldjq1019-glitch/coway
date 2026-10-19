@@ -1,10 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { judgeRoleUx, EXPECTED_KEYS } from "./check-role-ux.mjs";
+import { currentHead } from "./qa-commit.mjs";
 
 function buildValidFacts(overrides = {}) {
   return {
     lane: {
       startedAt: new Date().toISOString(),
+      commit: currentHead(),
+      mode: "emulator",
     },
     uxRoles: {
       total: EXPECTED_KEYS.length,
@@ -67,5 +70,13 @@ describe("check-role-ux gate logic", () => {
     const res = judgeRoleUx(facts);
     expect(res.pass).toBe(false);
     expect(res.errors.some((e) => e.includes("이동실패 1"))).toBe(true);
+  });
+
+  it("커밋 불일치 facts → FAIL", () => {
+    const facts = buildValidFacts();
+    facts.lane.commit = "stale-commit-0000000";
+    const res = judgeRoleUx(facts);
+    expect(res.pass).toBe(false);
+    expect(res.errors.some((e) => e.includes("점검 결과가 지금 코드로 돌린 것이 아닙니다"))).toBe(true);
   });
 });

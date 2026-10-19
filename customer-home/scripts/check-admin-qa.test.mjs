@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { judgeGate } from "./check-admin-qa.mjs";
 import { TAB_TARGETS, DIALOG_TARGETS } from "./admin-qa/uxTabTargets.mjs";
+import { currentHead } from "./qa-commit.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const expectedPath = path.resolve(__dirname, "../_prod_batches/ADMIN_FULL_QA_20260918/expected.json");
@@ -57,6 +58,8 @@ function buildValidMockFacts(exp) {
       port: 3002,
       nonce: "selftest-nonce-12345",
       startedAt: new Date().toISOString(),
+      commit: currentHead(path.resolve(__dirname, "..")),
+      mode: "emulator",
     },
     routes,
     scenarios,
@@ -121,13 +124,13 @@ describe("check-admin-qa gate", () => {
     expect(res.errors).toHaveLength(0);
   });
 
-  it("8일 지난 facts → FAIL", () => {
+  it("커밋 불일치 facts → FAIL", () => {
     const now = Date.now();
     const facts = buildValidMockFacts(expected);
-    facts.lane.startedAt = new Date(now - 8 * 24 * 60 * 60 * 1000).toISOString();
+    facts.lane.commit = "stale-commit-0000000";
     const res = judgeGate(facts, now, expected);
     expect(res.pass).toBe(false);
-    expect(res.errors.some((e) => e.includes("7일 초과"))).toBe(true);
+    expect(res.errors.some((e) => e.includes("점검 결과가 지금 코드로 돌린 것이 아닙니다"))).toBe(true);
   });
 
   it("write-safe id 1개 누락 → FAIL", () => {

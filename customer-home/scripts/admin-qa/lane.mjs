@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn, spawnSync, execSync } from "node:child_process";
+import { currentHead } from "../qa-commit.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(__dirname, "../..");
@@ -155,6 +156,18 @@ export async function runLane() {
   if (!cleaned) {
     console.error(`[lane] Failed to reclaim ports [${targetPorts.join(", ")}] within 15s`);
     process.exit(1);
+  }
+
+  if (out && fs.existsSync(out)) {
+    try {
+      const data = JSON.parse(fs.readFileSync(out, "utf8"));
+      if (data && typeof data === "object") {
+        data.lane = data.lane || {};
+        data.lane.commit = currentHead(APP_DIR);
+        data.lane.mode = "emulator";
+        fs.writeFileSync(out, JSON.stringify(data, null, 2));
+      }
+    } catch {}
   }
 
   if (timedOut) process.exit(1);

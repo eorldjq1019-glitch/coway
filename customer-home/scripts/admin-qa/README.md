@@ -78,7 +78,7 @@ node scripts/admin-qa/firestore-dump.mjs --dump --out scripts/admin-qa/seed/dump
 - `_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json`의 정적 무결성을 1초 이내에 검사합니다:
   1. `facts-full.json` 파일 존재 여부
   2. `lane.nonce` 식별자 존재
-  3. **7일 신선도**: `lane.startedAt` 또는 파일 mtime이 7일 이내 (오래되면 FAIL)
+  3. **커밋 신선도 (`isFactsCurrent`)**: `lane.commit`이 현재 HEAD와 일치하거나 비코드 파일만 변경되었는지 검사 (오래된 커밋 결과면 FAIL, 7일 규칙 삭제)
   4. **집합 완전 일치**: `routes.total === 31`, `routes.fail === 0`, `expected.json`의 3대 그룹(`write-safe`, `destructive`, `external`) 전건 PASS
   5. **통합 테스트 일치**: `integration` 결과 18/18 PASS, skipped 0, fail 0
 - 위반 시 레인 실주행 갱신 명령어를 안내하며 FAIL 처리됩니다.
@@ -125,3 +125,30 @@ node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa
 
 ### ③ 통과 기준
 - **0건이 기준**: `contrast`, `clip`, `consoleErrors`, `timeOnly`, `english`, `navFail` 항목이 모두 **0건**이어야 하며, 측정 화면 수 `total >= 180`이어야 하네스 게이트(`checkAdminQaGate`)를 통과합니다.
+
+---
+
+## 9. 배포 전 실주행 (Live Read-Only QA)
+
+운영 Firestore 읽기 전용으로 관리자 화면 5역할을 기계 점검합니다.
+
+### ① dev 서버 기동
+`.claude/launch.json`의 `"coway-admin-qa"` (Git Bash) 설정을 사용하거나 아래 환경변수로 기동합니다:
+```bash
+MFA_ENFORCE=false FIREBASE_PROJECT_ID=coway-2026 PORT=3002 npm run dev
+```
+
+### ② 실행 명령
+```bash
+node scripts/admin-qa/live.mjs --base http://localhost:3002 --out _prod_batches/ADMIN_LIVE_QA
+```
+
+### ③ 결과 위치
+- facts 파일: `_prod_batches/ADMIN_LIVE_QA/facts-live.json`
+- 바뀐 화면 스크린샷: `_prod_batches/ADMIN_LIVE_QA/*.png`
+
+### ④ 절대 준수 사항: 쓰기 금지
+- live 모드는 운영 데이터 **읽기 전용**입니다.
+- 발급, 탈퇴, 삭제, 내보내기, 등록, 수정 등의 **쓰기 버튼은 절대 누르지 않습니다**.
+- 쓰기 시나리오 이름(`write-safe`, `destructive`, `external`)이 인자로 전달되면 스크립트가 즉시 오류로 중단됩니다.
+

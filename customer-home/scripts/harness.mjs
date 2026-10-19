@@ -25,6 +25,7 @@ import { checkLocaleScriptGate } from "./check-locale-script.mjs";
 import { checkFontsGate } from "./check-fonts.mjs";
 import { checkHomeContrastGate } from "./check-home-contrast.mjs";
 import { checkAdminQaGate } from "./check-admin-qa.mjs";
+import { checkAdminLiveGate } from "./check-admin-live.mjs";
 import { checkPublicUxGate } from "./check-public-ux.mjs";
 import { checkPartnersUxGate } from "./check-partners-ux.mjs";
 import { checkRoleUxGate } from "./check-role-ux.mjs";
@@ -119,6 +120,7 @@ async function main() {
   const fontsGate = await checkFontsGate(baseDir);
   const homeContrastGate = checkHomeContrastGate(baseDir);
   const adminQaGate = await checkAdminQaGate(baseDir);
+  const adminLiveGate = await checkAdminLiveGate(baseDir);
   const publicUxGate = await checkPublicUxGate(baseDir);
   const partnersUxGate = await checkPartnersUxGate(baseDir);
   const roleUxGate = await checkRoleUxGate(baseDir);
@@ -126,7 +128,7 @@ async function main() {
   const adminColorTokensGate = checkAdminColorTokensGate(baseDir);
   const adminHelpGate = await checkAdminHelpGate(baseDir);
   const cssClassesGate = await checkCssClassesGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, partnersUxGate, roleUxGate, nodeEnginesGate, adminColorTokensGate, adminHelpGate, cssClassesGate);
+  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, partnersUxGate, roleUxGate, nodeEnginesGate, adminColorTokensGate, adminHelpGate, cssClassesGate, adminLiveGate);
   tier1.gates.unshift(buildGate);
   const tierStoreGuard = await runStoreGuard(baseDir);
   const tier2 = await runBusinessGuard(baseDir);

@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isFactsCurrent } from "./qa-commit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultBaseDir = path.resolve(__dirname, "..");
 const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const RENEW_CMD = "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 
 export const EXPECTED_ROUTES = [
   "/",
@@ -30,25 +31,14 @@ for (const vp of VIEWPORTS) {
   }
 }
 
-export function judgePartnersUx(facts, now = Date.now(), fileMtime = null) {
+export function judgePartnersUx(facts, now = Date.now(), fileMtime = null, baseDir = defaultBaseDir) {
   const errors = [];
   if (!facts || typeof facts !== "object") {
     return { pass: false, errors: ["facts 객체 무효"] };
   }
 
-  const pTime = facts.lane?.startedAt ? new Date(facts.lane.startedAt).getTime() : null;
-  const factTime =
-    pTime !== null && !isNaN(pTime)
-      ? pTime
-      : typeof fileMtime === "number" && !isNaN(fileMtime)
-      ? fileMtime
-      : null;
-  if (factTime === null) {
-    errors.push("실행 시각(lane.startedAt 또는 파일 mtime) 확인 불가");
-  } else {
-    const ageMs = now - factTime;
-    if (ageMs > SEVEN_DAYS_MS) errors.push(`facts 7일 초과 (${(ageMs / 864e5).toFixed(1)}일 경과)`);
-    else if (ageMs < -60000) errors.push("facts 생성 시점이 미래 시각");
+  if (!isFactsCurrent(facts.lane?.commit, baseDir)) {
+    errors.push(`점검 결과가 지금 코드로 돌린 것이 아닙니다 — ${RENEW_CMD}`);
   }
 
   if (!facts.uxPartners) {
@@ -120,7 +110,7 @@ export async function checkPartnersUxGate(baseDir = defaultBaseDir) {
     fileMtime = fs.statSync(factsPath).mtimeMs;
   } catch {}
 
-  const result = judgePartnersUx(facts, Date.now(), fileMtime);
+  const result = judgePartnersUx(facts, Date.now(), fileMtime, baseDir);
   if (!result.pass) {
     const details = result.errors.join("\n");
     return { name: gateName, pass: false, error: details };
