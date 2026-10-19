@@ -271,6 +271,42 @@
   font-variant-numeric: tabular-nums;
 }
 
+.admin-product-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: var(--admin-radius-pill, 999px);
+  font-size: var(--admin-fs-sm, 12px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.admin-product-status.is-on {
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
+  border: 1px solid var(--admin-success-border);
+}
+
+.admin-product-status.is-off {
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  border: 1px solid var(--admin-card-border);
+}
+
+html.admin-dark .admin-product-status.is-on {
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
+  border-color: var(--admin-success-border);
+}
+
+html.admin-dark .admin-product-status.is-off {
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  border-color: var(--admin-card-border);
+}
+
 .table-actions {
   display: flex;
   gap: 6px;

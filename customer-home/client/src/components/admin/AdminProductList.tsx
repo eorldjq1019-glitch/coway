@@ -168,7 +168,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                     </div>
                   </td>
                   <td>
-                    <span className={`status-pill ${product.visible ? "is-visible" : "is-hidden"}`}>
+                    <span className={`admin-product-status ${product.visible ? "is-on" : "is-off"}`}>
                       {product.visible ? <Eye size={12} /> : <EyeOff size={12} />} {product.visible ? "공개" : "숨김"}
                     </span>
                   </td>
