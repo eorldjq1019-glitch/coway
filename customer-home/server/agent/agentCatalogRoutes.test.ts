@@ -100,6 +100,19 @@ describe("agentCatalogRoutes 통합 검증", () => {
     expect(await resHidden.json()).toEqual(expect.objectContaining({ error: "product_not_found" }));
   });
 
+  it("x-forwarded-host 위조 시에도 제품 url 이 정식 주소로 고정된다", async () => {
+    const res = await fetch(`${baseUrl}/api/agent/products/prod_1`, {
+      headers: {
+        "x-forwarded-host": "evil.example.com",
+        "x-forwarded-proto": "http",
+      },
+    });
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as any;
+    expect(json.url).not.toContain("evil.example.com");
+    expect(json.url).toMatch(/^https:\/\/coway\.cowaygoodlife\.kr\/product\/prod_1/);
+  });
+
   it("POST /api/agent/quote: 견적 계산, penaltyAt 부재, 400(조합없음) 및 404(제품없음)", async () => {
     const resOk = await fetch(`${baseUrl}/api/agent/quote`, {
       method: "POST",

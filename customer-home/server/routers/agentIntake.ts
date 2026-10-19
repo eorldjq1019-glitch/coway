@@ -12,6 +12,12 @@ import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { sendAgentConfirmSms, type SendAgentConfirmSmsResult } from "../agent/agentConfirmSms.js";
 import { createNotification } from "../db/notifications.js";
 import { getTermsLegalMeta } from "../db/consultationPostCreate.js";
+import {
+  AgentProductInputSchema,
+  verifyAgentProduct,
+  prepareIntakePlanAndSnapshot,
+  saveAgentIntakeMetadata,
+} from "../agent/agentIntakeProduct.js";
 
 export const agentIntakeRouter = router({});
 
@@ -25,7 +31,8 @@ export const AgentIntakeSchema = z.object({
     }
     return norm;
   }),
-  productInterest: z.array(z.string().max(96)).min(1, "at least one product interest required"),
+  product: AgentProductInputSchema.optional(),
+  productInterest: z.array(z.string().max(96)).optional(),
   housingType: z.string().max(64).optional(),
   preferredTime: z.string().max(64).optional(),
   consentAsserted: z.literal(true),
@@ -35,7 +42,15 @@ export const AgentIntakeSchema = z.object({
     contact: z.string().refine((v) => !v || z.string().email().safeParse(v).success || z.string().url().safeParse(v).success, "agent.contact must be a valid email or URL").optional(),
   }).strict(),
   idempotencyKey: z.string().uuid("idempotencyKey must be a valid UUID"),
-}).strict();
+}).strict().superRefine((data, ctx) => {
+  if (!data.product && (!data.productInterest || data.productInterest.length === 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "product 또는 productInterest 중 최소 하나는 필수입니다.",
+      path: ["productInterest"],
+    });
+  }
+});
 
 export type AgentIntakeInput = z.infer<typeof AgentIntakeSchema>;
 
@@ -49,6 +64,15 @@ export async function handleAgentConsultationPost(req: Request, res: Response) {
     return res.status(400).json({ error: "BAD_REQUEST", message: parsed.error.issues.map((i) => i.message).join(", ") });
   }
   const input = parsed.data;
+
+  let verified: { product: any; quote: any } | null = null;
+  if (input.product) {
+    const vRes = await verifyAgentProduct(input.product);
+    if (!vRes.ok) {
+      return res.status(vRes.status).json({ error: vRes.error, message: vRes.message });
+    }
+    verified = { product: vRes.product, quote: vRes.quote };
+  }
 
   const existing = await getConsultationRequestById(input.idempotencyKey);
   if (existing) {
@@ -64,16 +88,23 @@ export async function handleAgentConsultationPost(req: Request, res: Response) {
     return res.status(429).json({ error: "TOO_MANY_REQUESTS", message: "요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요." });
   }
 
+  const { planJson, productCheck, agentQuote } = prepareIntakePlanAndSnapshot(verified, input.productInterest);
+
   const created = await createConsultationCore({
     idempotencyKey: input.idempotencyKey, name: input.name, phone: input.phone,
-    preferredAt: new Date(Date.now() + 24 * 3600_000), planJson: { productIds: input.productInterest, monthlyTotal: 0, term: "5년" },
+    preferredAt: new Date(Date.now() + 24 * 3600_000), planJson,
     source: "agent", status: "agent_pending_confirmation", origin: "agent", agent: input.agent,
     contactPreference: { mode: "call", channels: ["sms", "phone"], note: input.preferredTime || input.housingType || "" }, consent: false,
+    productCheck, ...(agentQuote ? { agentQuote } : {}),
   } as any);
 
   if ((created as any).isDuplicate) {
     return res.status(200).json({ status: "duplicate", message: "이미 24시간 이내에 접수된 상담 내역이 있습니다." });
   }
+
+  await saveAgentIntakeMetadata(created.id, { productCheck, agentQuote }).catch((err) =>
+    captureServerError(err, { stage: "agentIntake.saveMetadata" })
+  );
 
   await recordAgentIntakeReceived({
     consultationId: created.id, agent: input.agent, ip, submittedFields: Object.keys(req.body || {}), idempotencyKey: input.idempotencyKey,

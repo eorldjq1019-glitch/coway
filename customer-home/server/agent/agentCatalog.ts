@@ -109,7 +109,8 @@ export function listAgentProducts(products: any[], options: ListAgentProductsOpt
       filtered = filtered.filter((p) => {
         const name = String(p.name || "").toLowerCase();
         const model = String(p.model || "").toLowerCase();
-        return name.includes(qLower) || model.includes(qLower);
+        const vMatch = Array.isArray(p.variants) && p.variants.some((v: any) => String(v?.modelCode || "").toLowerCase().includes(qLower));
+        return name.includes(qLower) || model.includes(qLower) || Boolean(vMatch);
       });
     }
   }

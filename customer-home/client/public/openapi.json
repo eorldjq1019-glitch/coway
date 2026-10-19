@@ -233,7 +233,17 @@
             }
           },
           "400": {
-            "description": "잘못된 요청 파라미터 (전화번호 누락, 미허용 초과 필드 등)",
+            "description": "잘못된 요청 파라미터 (전화번호 누락, 지원하지 않는 약정·관리 방식 조합, 미허용 초과 필드 등)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "제품을 찾을 수 없음 (존재하지 않거나 비공개/숨김/단종)",
             "content": {
               "application/json": {
                 "schema": {
@@ -569,7 +579,6 @@
         "required": [
           "name",
           "phone",
-          "productInterest",
           "consentAsserted",
           "agent",
           "idempotencyKey"
@@ -585,12 +594,52 @@
             "description": "고객 연락처 (휴대전화 번호)",
             "example": "010-1234-5678"
           },
+          "product": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "productId",
+              "termMonths",
+              "careType"
+            ],
+            "description": "선택한 렌탈 제품 및 조건 (권장. 2026-11-20 유예 후 필수 예정). 서버가 가격표를 검증하고 견적 스냅샷을 생성합니다.",
+            "properties": {
+              "productId": {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+$",
+                "description": "제품 ID",
+                "example": "prod_icon_water_2"
+              },
+              "termMonths": {
+                "type": "integer",
+                "enum": [
+                  36,
+                  60,
+                  72,
+                  84,
+                  108
+                ],
+                "description": "약정 개월 수 (36, 60, 72, 84, 108)",
+                "example": 60
+              },
+              "careType": {
+                "type": "string",
+                "enum": [
+                  "visit",
+                  "self"
+                ],
+                "description": "관리 방식 (방문관리: visit, 셀프관리: self)",
+                "example": "visit"
+              }
+            }
+          },
           "productInterest": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "관심 제품군 목록",
+            "description": "관심 제품군 문자열 목록 (유예 안내: 2026-11-20 까지 유예되며 이후 product 필드가 필수로 전환됩니다. product 가 제공되면 생략 가능).",
             "example": [
               "아이콘 정수기2",
               "노블 공기청정기"

@@ -6,15 +6,16 @@ import { getPublishedProducts } from "../db/catalogLoad.js";
 import { getPublicPricingRules } from "../db/pricingRulesRead.js";
 import { toAgentProduct, listAgentProducts, quoteForAgent, isProductVisible } from "./agentCatalog.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { ENV } from "../_core/env.js";
+
+const DEFAULT_SITE_URL = "https://coway.cowaygoodlife.kr";
 
 function getReqIp(req: Request): string {
   return (req.ip || req.headers["x-forwarded-for"] || "127.0.0.1").toString().split(",")[0].trim();
 }
 
-function getReqOrigin(req: Request): string {
-  const proto = (req.headers["x-forwarded-proto"] as string) || req.protocol || "https";
-  const host = (req.headers["x-forwarded-host"] as string) || req.get("host") || "coway.cowaygoodlife.kr";
-  return `${proto}://${host}`;
+function getReqOrigin(_req?: Request): string {
+  return (ENV.canonicalOrigin?.trim() || DEFAULT_SITE_URL).replace(/\/+$/, "");
 }
 
 export const AgentQuoteInputSchema = z.object({

@@ -98,16 +98,18 @@ describe("agentCatalog 순수 함수 단위 테스트", () => {
     expect(allIds[24]).toBe("p_25");
   });
 
-  it("q 부분일치 (이름·모델 대소문자 무시)", () => {
+  it("q 부분일치 (이름·모델 대소문자 무시 및 variants[].modelCode 검색)", () => {
     const prods = [
       { id: "1", name: "아이콘 얼음정수기", model: "CHPI-7400N", visible: true },
       { id: "2", name: "노블 공기청정기2", model: "AP-2021A", visible: true },
       { id: "3", name: "더블케어 비데", model: "BAS38-A", visible: true },
+      { id: "4", name: "노블 인덕션 프리덤", model: "CIR-F40", variants: [{ colorName: "화이트", modelCode: "CIR-F4011" }], visible: true },
     ];
     expect(listAgentProducts(prods, { q: "얼음" }).items.map((p) => p.id)).toEqual(["1"]);
     expect(listAgentProducts(prods, { q: "chpi" }).items.map((p) => p.id)).toEqual(["1"]);
     expect(listAgentProducts(prods, { q: "공기" }).items.map((p) => p.id)).toEqual(["2"]);
     expect(listAgentProducts(prods, { q: "bas38" }).items.map((p) => p.id)).toEqual(["3"]);
+    expect(listAgentProducts(prods, { q: "f4011" }).items.map((p) => p.id)).toEqual(["4"]);
     expect(listAgentProducts(prods, { q: "없음" }).items).toHaveLength(0);
   });
 
