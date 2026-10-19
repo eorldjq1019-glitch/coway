@@ -19,6 +19,7 @@ export function AdminHomeEditorContent() {
   const meQuery = trpc.admin.me.useQuery(undefined, { retry: false });
   const userRole = normalizeRole(meQuery.data?.role);
   const isPresident = (ROLE_RANK[userRole] ?? 0) >= (ROLE_RANK.president ?? 4);
+  const isSuperAdmin = userRole === "super_admin";
 
   const editor = useHomeEditorState();
   const utils = trpc.useUtils();
@@ -184,6 +185,7 @@ export function AdminHomeEditorContent() {
         layout={editor.layout}
         onUpdateShortcuts={editor.updateCategoryShortcuts}
         onUpdateFinder={editor.updateProductFinder}
+        isSuperAdmin={isSuperAdmin}
       />
     </div>
   );

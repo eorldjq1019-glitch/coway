@@ -107,4 +107,8 @@ export const HOME_EDITOR_TEXT = {
   recommendBadgeHidden: "숨김",
   recommendNoCandidates: "선택 가능한 상품이 없습니다.",
   recommendLoading: "상품 목록 불러오는 중...",
+
+  externalNoticeBanner: "이 항목은 홈 게시와 따로, 저장하면 바로 고객 화면에 반영돼요",
+  externalPanelLoading: "불러오는 중...",
+  videoDevOnlyNotice: "영상은 개발자 메뉴에서 관리해요",
 };
