@@ -3,6 +3,7 @@ import type { SectionId, HomeLayout, CategoryShortcutGroup, ProductFinderMap } f
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { ShortcutsSettings } from "./ShortcutsSettings";
 import { FinderSettings } from "./FinderSettings";
+import { RecommendSettings } from "./RecommendSettings";
 import { HOME_EDITOR_TEXT } from "./homeEditorTexts";
 
 export interface SectionSettingsDrawerProps {
@@ -12,6 +13,7 @@ export interface SectionSettingsDrawerProps {
   layout: HomeLayout;
   onUpdateShortcuts: (shortcuts: CategoryShortcutGroup[]) => void;
   onUpdateFinder: (finder: ProductFinderMap) => void;
+  onUpdateRecommendProductIds?: (productIds: string[]) => void;
 }
 
 export function SectionSettingsDrawer({
@@ -21,6 +23,7 @@ export function SectionSettingsDrawer({
   layout,
   onUpdateShortcuts,
   onUpdateFinder,
+  onUpdateRecommendProductIds,
 }: SectionSettingsDrawerProps) {
   if (!sectionId) return null;
 
@@ -29,6 +32,8 @@ export function SectionSettingsDrawer({
       ? HOME_EDITOR_TEXT.shortcutsSettingsTitle
       : sectionId === "productFinder"
       ? HOME_EDITOR_TEXT.finderSettingsTitle
+      : sectionId === "recommend"
+      ? HOME_EDITOR_TEXT.recommendSettingsTitle
       : HOME_EDITOR_TEXT.sectionSettings;
 
   return (
@@ -55,6 +60,13 @@ export function SectionSettingsDrawer({
             <FinderSettings
               finder={layout.productFinder}
               onChange={onUpdateFinder}
+            />
+          )}
+
+          {sectionId === "recommend" && (
+            <RecommendSettings
+              productIds={layout.recommendProductIds ?? []}
+              onChange={(ids) => onUpdateRecommendProductIds?.(ids)}
             />
           )}
         </div>

@@ -93,4 +93,18 @@ export const HOME_EDITOR_TEXT = {
   finderMaxCategories: "분류는 최대 20개까지 선택할 수 있습니다.",
   categoryCandidateLoading: "분류 목록 불러오는 중...",
   categoryCandidateEmpty: "선택 가능한 상품 분류가 없습니다.",
+
+  recommendSettingsTitle: "추천 상품 설정",
+  recommendSettingsDesc: "고객 홈 추천 리본에 우선 노출할 상품을 지정합니다 (최대 8개).",
+  recommendEmptyNotice: "비워 두면 지금처럼 자동으로 채워요",
+  recommendMaxNotice: "최대 8개까지 추가할 수 있습니다.",
+  recommendSearchPlaceholder: "상품명 검색...",
+  recommendSearchLabel: "상품 검색",
+  recommendCandidatesTitle: "상품 후보",
+  recommendSelectedTitle: "지정된 추천 상품",
+  recommendAddBtn: "추가",
+  recommendRemoveBtn: "빼기",
+  recommendBadgeHidden: "숨김",
+  recommendNoCandidates: "선택 가능한 상품이 없습니다.",
+  recommendLoading: "상품 목록 불러오는 중...",
 };

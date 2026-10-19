@@ -54,7 +54,7 @@ function StoreHomeContentView({
           case "recommend":
             node = (
               <Reveal key="recommend">
-                <HomeRecommendSection />
+                <HomeRecommendSection productIds={layout.recommendProductIds} />
               </Reveal>
             );
             break;

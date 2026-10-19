@@ -64,7 +64,7 @@ export function EditableSection({
             </span>
           )}
           <div className="flex items-center gap-1 ml-auto">
-            {(sectionId === "categoryShortcuts" || sectionId === "productFinder") && (
+            {(sectionId === "categoryShortcuts" || sectionId === "productFinder" || sectionId === "recommend") && (
               <button
                 type="button"
                 aria-label={HOME_EDITOR_TEXT.sectionSettings}
