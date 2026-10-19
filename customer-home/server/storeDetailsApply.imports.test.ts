@@ -5,6 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // 이 시험 프로세스는 Firestore 를 쓰지 않는다 — 실제 import 는 자식 프로세스에서만
+vi.mock("./_core/firestore.js", () => ({ firestore: {} }));
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const customerHomeDir = path.resolve(__dirname, "..");

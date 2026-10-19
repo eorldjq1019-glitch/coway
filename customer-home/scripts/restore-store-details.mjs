@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { register } from "node:module";
 import path from "node:path";
 import fs from "node:fs";
