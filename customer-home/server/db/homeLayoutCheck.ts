@@ -1,5 +1,6 @@
 import type { StoreCategory, StoreCategoryNode, StoreBanner } from "../../shared/storeTypes.js";
 import { normalizeHomeLayout, DEFAULT_HOME_LAYOUT, type SectionId } from "../../shared/homeLayout.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { listCategoryTree } from "./storeCategories.js";
 import { getPublishedProducts } from "./catalog.js";
 import { listBanners } from "./storeBanners.js";
@@ -11,10 +12,11 @@ export type HomeLayoutIssueCode =
   | "SHORTCUT_CATEGORY_EMPTY"
   | "BEST_PRODUCT_HIDDEN"
   | "RECOMMEND_PRODUCT_HIDDEN"
-  | "BANNER_EXPIRED";
+  | "BANNER_EXPIRED"
+  | "CHECK_UNAVAILABLE";
 
 export interface HomeLayoutIssue {
-  sectionId: SectionId;
+  sectionId: SectionId | "*";
   code: HomeLayoutIssueCode;
   message: string;
 }
@@ -24,6 +26,7 @@ export interface HomeLayoutCheckDeps {
   products?: Array<{ id: string; category?: string; visible?: boolean }>;
   banners?: StoreBanner[];
   now?: Date;
+  fetchError?: Error;
 }
 
 function flattenCategories(items: Array<StoreCategory | StoreCategoryNode>): StoreCategory[] {
@@ -74,18 +77,35 @@ export async function checkHomeLayout(
   const now = deps?.now ?? new Date();
 
   if (isMocked) {
+    if (deps?.fetchError) {
+      await captureServerError(deps.fetchError, { stage: "homeLayoutCheck.mockFetch" });
+      issues.push({
+        sectionId: "*",
+        code: "CHECK_UNAVAILABLE",
+        message: "기준 데이터(분류·제품·배너) 조회 실패로 점검을 수행할 수 없습니다.",
+      });
+    }
     if (deps?.categories !== undefined) categories = flattenCategories(deps.categories);
     if (deps?.products !== undefined) products = deps.products;
     if (deps?.banners !== undefined) banners = deps.banners;
   } else {
-    const [rawCats, rawProds, rawBanners] = await Promise.all([
-      listCategoryTree({ includeHidden: true }).catch(() => []),
-      getPublishedProducts().catch(() => []),
-      listBanners({ includeHidden: true }).catch(() => []),
-    ]);
-    categories = flattenCategories(rawCats);
-    products = rawProds;
-    banners = rawBanners;
+    try {
+      const [rawCats, rawProds, rawBanners] = await Promise.all([
+        listCategoryTree({ includeHidden: true }),
+        getPublishedProducts(),
+        listBanners({ includeHidden: true }),
+      ]);
+      categories = flattenCategories(rawCats);
+      products = rawProds;
+      banners = rawBanners;
+    } catch (err) {
+      await captureServerError(err, { stage: "homeLayoutCheck.fetch" });
+      issues.push({
+        sectionId: "*",
+        code: "CHECK_UNAVAILABLE",
+        message: "기준 데이터(분류·제품·배너) 조회 실패로 점검을 수행할 수 없습니다.",
+      });
+    }
   }
 
   const shortcutGroups = Array.isArray(rawObj.categoryShortcuts) && rawObj.categoryShortcuts.length > 0

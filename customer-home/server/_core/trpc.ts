@@ -132,9 +132,8 @@ export const firebaseAdminProcedure = managerProcedure;
 export const hqEditorProcedure = firebaseAuthedProcedure.use(
   t.middleware(async ({ ctx, next }) => {
     const role = ctx.user?.role;
-    const branchId = typeof ctx.user?.branchId === "string" ? ctx.user.branchId.trim() : ctx.user?.branchId;
-    const isHq = role === "president" || role === "super_admin" || (role === "manager" && !branchId);
-    if (!isHq) {
+    const isAllowed = role === "president" || role === "super_admin" || (ctx.user as any)?.homeEditor === true;
+    if (!isAllowed) {
       throw new TRPCError({ code: "FORBIDDEN", message: "본사 담당자만 홈을 편집할 수 있습니다." });
     }
     return next();

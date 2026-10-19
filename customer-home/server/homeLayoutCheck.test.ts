@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { checkHomeLayout } from "./db/homeLayoutCheck.js";
 import { DEFAULT_HOME_LAYOUT } from "../shared/homeLayout.js";
 import type { StoreBanner, StoreCategory } from "../shared/storeTypes.js";
@@ -125,4 +125,17 @@ describe("server/db/homeLayoutCheck", () => {
     expect(issue?.sectionId).toBe("hero");
     expect(issue?.message).toContain("지난 프로모션");
   });
+
+  it("9. CHECK_UNAVAILABLE: 데이터 조회 실패 시 이슈 발생 및 captureServerError 호출", async () => {
+    const monitoringMod = await import("./_core/monitoring.js");
+    const spy = vi.spyOn(monitoringMod, "captureServerError").mockResolvedValue(undefined);
+    const err = new Error("DB_CONNECTION_FAILED");
+    const res = await checkHomeLayout(DEFAULT_HOME_LAYOUT, { ...baseDeps, fetchError: err });
+    const issue = res.issues.find((i) => i.code === "CHECK_UNAVAILABLE");
+    expect(issue).toBeDefined();
+    expect(issue?.sectionId).toBe("*");
+    expect(spy).toHaveBeenCalledWith(err, expect.objectContaining({ stage: "homeLayoutCheck.mockFetch" }));
+    spy.mockRestore();
+  });
 });
+

@@ -114,21 +114,30 @@ describe("server/routers/homeLayout", () => {
   const superAdminCtx: any = {
     user: { id: "sa1", openId: "sa1", role: "super_admin", branchId: null, email: "sa@coway.test" },
   };
-  const hqManagerCtx: any = {
-    user: { id: "m1", openId: "m1", role: "manager", branchId: null, email: "m1@coway.test" },
+  const managerWithFlagCtx: any = {
+    user: { id: "m1", openId: "m1", role: "manager", branchId: null, homeEditor: true, email: "m1@coway.test" },
+  };
+  const managerNoFlagBranchlessCtx: any = {
+    user: { id: "m-noflag", openId: "m-noflag", role: "manager", branchId: null, email: "m2@coway.test" },
+  };
+  const managerStringFlagCtx: any = {
+    user: { id: "m-str", openId: "m-str", role: "manager", branchId: null, homeEditor: "true", email: "m3@coway.test" },
+  };
+  const managerNumberFlagCtx: any = {
+    user: { id: "m-num", openId: "m-num", role: "manager", branchId: null, homeEditor: 1, email: "m4@coway.test" },
   };
   const branchManagerCtx: any = {
     user: { id: "bm1", openId: "bm1", role: "branch_manager", branchId: "b1", email: "bm1@coway.test" },
   };
   const branchScopedManagerCtx: any = {
-    user: { id: "m2", openId: "m2", role: "manager", branchId: "b1", email: "m2@coway.test" },
+    user: { id: "m-br", openId: "m-br", role: "manager", branchId: "b1", email: "m-br@coway.test" },
   };
   const agentCtx: any = {
     user: { id: "ag1", openId: "ag1", role: "agent", branchId: "b1", email: "ag1@coway.test" },
   };
 
-  it("1. 권한 표: 본사 담당자(대표·최고관리자·지점 없는 매니저)는 editorState/saveDraft/check 통과", async () => {
-    for (const ctx of [presidentCtx, superAdminCtx, hqManagerCtx]) {
+  it("1. 권한 표: 본사 담당자(대표·최고관리자·homeEditor: true 매니저)는 editorState/saveDraft/check 통과", async () => {
+    for (const ctx of [presidentCtx, superAdminCtx, managerWithFlagCtx]) {
       const caller = homeLayoutRouter.createCaller(ctx);
       const state = await caller.editorState();
       expect(state).toHaveProperty("pointer");
@@ -142,8 +151,15 @@ describe("server/routers/homeLayout", () => {
     }
   });
 
-  it("2. 권한 표: 지점장·지점 매니저·상담원은 hqEditor 절차에서 FORBIDDEN", async () => {
-    for (const ctx of [branchManagerCtx, branchScopedManagerCtx, agentCtx]) {
+  it("2. 권한 표: 플래그 없는 매니저·문자열/숫자 플래그·지점장·상담원은 hqEditor 절차에서 FORBIDDEN", async () => {
+    for (const ctx of [
+      managerNoFlagBranchlessCtx,
+      managerStringFlagCtx,
+      managerNumberFlagCtx,
+      branchManagerCtx,
+      branchScopedManagerCtx,
+      agentCtx,
+    ]) {
       const caller = homeLayoutRouter.createCaller(ctx);
       await expect(caller.editorState()).rejects.toMatchObject({
         code: "FORBIDDEN",
@@ -160,8 +176,8 @@ describe("server/routers/homeLayout", () => {
     }
   });
 
-  it("3. 매니저는 publish/rollback 호출 시 FORBIDDEN", async () => {
-    const caller = homeLayoutRouter.createCaller(hqManagerCtx);
+  it("3. 매니저는 homeEditor: true여도 publish/rollback 호출 시 FORBIDDEN", async () => {
+    const caller = homeLayoutRouter.createCaller(managerWithFlagCtx);
     await expect(caller.publish({ draftRevisionId: "rev1" })).rejects.toMatchObject({
       code: "FORBIDDEN",
       message: "사장님(대표) 이상의 권한이 필요합니다.",
@@ -173,7 +189,7 @@ describe("server/routers/homeLayout", () => {
   });
 
   it("4. 점검 실패 게시 → PRECONDITION_FAILED 및 쓰기 0건", async () => {
-    const mgrCaller = homeLayoutRouter.createCaller(hqManagerCtx);
+    const mgrCaller = homeLayoutRouter.createCaller(managerWithFlagCtx);
     const { draftRevisionId } = await mgrCaller.saveDraft({ layout: DEFAULT_HOME_LAYOUT });
 
     mockCheckIssues = [
@@ -190,7 +206,7 @@ describe("server/routers/homeLayout", () => {
   });
 
   it("5. ignoreIssues: true로 게시 → 통과 및 감사 로그에 코드 기록", async () => {
-    const mgrCaller = homeLayoutRouter.createCaller(hqManagerCtx);
+    const mgrCaller = homeLayoutRouter.createCaller(managerWithFlagCtx);
     const { draftRevisionId } = await mgrCaller.saveDraft({ layout: DEFAULT_HOME_LAYOUT });
 
     mockCheckIssues = [
@@ -213,7 +229,7 @@ describe("server/routers/homeLayout", () => {
   });
 
   it("6. 초안 충돌(baseRevisionId 불일치) → CONFLICT", async () => {
-    const mgrCaller = homeLayoutRouter.createCaller(hqManagerCtx);
+    const mgrCaller = homeLayoutRouter.createCaller(managerWithFlagCtx);
     await mgrCaller.saveDraft({ layout: DEFAULT_HOME_LAYOUT }); // creates first draft
 
     await expect(
@@ -225,7 +241,7 @@ describe("server/routers/homeLayout", () => {
   });
 
   it("7. 게시 및 되돌리기 충돌(expectedPublishedRevisionId 불일치) → CONFLICT", async () => {
-    const mgrCaller = homeLayoutRouter.createCaller(hqManagerCtx);
+    const mgrCaller = homeLayoutRouter.createCaller(managerWithFlagCtx);
     const { draftRevisionId } = await mgrCaller.saveDraft({ layout: DEFAULT_HOME_LAYOUT });
 
     const presCaller = homeLayoutRouter.createCaller(presidentCtx);
@@ -251,15 +267,94 @@ describe("server/routers/homeLayout", () => {
   });
 
   it("8. 64KB 초과 페이로드 → BAD_REQUEST", async () => {
-    const caller = homeLayoutRouter.createCaller(hqManagerCtx);
+    const caller = homeLayoutRouter.createCaller(managerWithFlagCtx);
     const largeString = "x".repeat(65 * 1024);
     const oversizedLayout = { data: largeString };
 
-    await expect(caller.saveDraft({ layout: oversizedLayout })).rejects.toMatchObject({
+    await expect(caller.saveDraft({ layout: oversizedLayout as any })).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
-    await expect(caller.check({ layout: oversizedLayout })).rejects.toMatchObject({
+    await expect(caller.check({ layout: oversizedLayout as any })).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
+  });
+
+  it("9. 한글 포함 페이로드: UTF-8 바이트 64KB 초과 시 BAD_REQUEST", async () => {
+    const caller = homeLayoutRouter.createCaller(managerWithFlagCtx);
+    const koreanStr = "한".repeat(25000);
+    const oversizedKoreanLayout = {
+      ...DEFAULT_HOME_LAYOUT,
+      categoryShortcuts: [{ name: koreanStr, subCategories: [], fallbackQuery: "정수기" }],
+    };
+    await expect(caller.saveDraft({ layout: oversizedKoreanLayout as any })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+  });
+
+  it("10. 입력 스키마 엄격 검증: 태그 문자(<, >) 포함 또는 스키마 위반 시 BAD_REQUEST", async () => {
+    const caller = homeLayoutRouter.createCaller(managerWithFlagCtx);
+    const xssLayout = {
+      ...DEFAULT_HOME_LAYOUT,
+      categoryShortcuts: [{ name: "<script>x</script>", subCategories: ["정수기"], fallbackQuery: "정수기" }],
+    };
+    await expect(caller.saveDraft({ layout: xssLayout as any })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+
+    const tooManySectionsLayout = {
+      ...DEFAULT_HOME_LAYOUT,
+      sections: [...DEFAULT_HOME_LAYOUT.sections, { id: "hero", visible: true }],
+    };
+    await expect(caller.saveDraft({ layout: tooManySectionsLayout as any })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+
+    const invalidRecLayout = {
+      ...DEFAULT_HOME_LAYOUT,
+      recommendProductIds: ["product#123!"],
+    };
+    await expect(caller.saveDraft({ layout: invalidRecLayout as any })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+  });
+
+  it("11. 예상 밖 DB 오류 시 captureServerError 호출 및 내부 메시지 숨김", async () => {
+    const monitoringMod = await import("./_core/monitoring.js");
+    const spy = vi.spyOn(monitoringMod, "captureServerError").mockResolvedValue(undefined);
+
+    const presCaller = homeLayoutRouter.createCaller(presidentCtx);
+    const errSnap = vi.spyOn(MockDocRef.prototype, "get").mockRejectedValueOnce(new Error("RAW_FIRESTORE_INTERNAL_CRASH"));
+
+    await expect(presCaller.publish({ draftRevisionId: "some-id" })).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+      message: "잠시 후 다시 시도해 주세요.",
+    });
+
+    expect(spy).toHaveBeenCalledWith(
+      expect.any(Error),
+      expect.objectContaining({ stage: "homeLayout.publish" })
+    );
+
+    errSnap.mockRestore();
+    spy.mockRestore();
+  });
+
+  it("12. CHECK_UNAVAILABLE 이슈는 ignoreIssues: true로도 게시 차단", async () => {
+    const mgrCaller = homeLayoutRouter.createCaller(managerWithFlagCtx);
+    const { draftRevisionId } = await mgrCaller.saveDraft({ layout: DEFAULT_HOME_LAYOUT });
+
+    mockCheckIssues = [
+      { sectionId: "*", code: "CHECK_UNAVAILABLE", message: "데이터 조회 실패로 점검 불가" },
+    ];
+
+    const presCaller = homeLayoutRouter.createCaller(presidentCtx);
+    await expect(
+      presCaller.publish({ draftRevisionId, ignoreIssues: true })
+    ).rejects.toMatchObject({
+      code: "PRECONDITION_FAILED",
+    });
+
+    const pointer = mockStore.get("systemConfigs/homeLayout");
+    expect(pointer?.publishedRevisionId).toBeNull();
   });
 });
