@@ -11,6 +11,7 @@ import { assertLeadAccessById, checkLeadAccess, resolveBranchScope, toLeadListIt
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
 import { assertTransition, LEAD_STAGES } from "../../shared/leadStage.js";
 import { decryptLeadContact, computePhoneHash } from "../db/leadCrypto.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 
 export const leadSearchRouter = router({
   searchLeads: agentProcedure
@@ -39,6 +40,7 @@ export const leadSearchRouter = router({
         })
         .filter((lead: any) => {
           if (lead.isPurged === true || !checkLeadAccess(ctx.user, lead)) return false;
+          if (isPartnerApplication(lead)) return false;
           if (input.assigneeId && (lead.assigneeId || lead.assignedToUserId) !== input.assigneeId) return false;
           if (normQ) {
             const leadPhone = normalizePhone(lead.phone || "") || lead.phone || "", leadName = (lead.name || "").toLowerCase();

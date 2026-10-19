@@ -8,6 +8,7 @@ import { computeCommission, getCommissionTiers } from "./partnerSettings.js";
 import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
 import type { PartnerPortalInboxItem } from "../../shared/partnerPortalTypes.js";
 import { decryptLeadField } from "./leadCrypto.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 
 function resolvePartnerPortalSecret(): string {
   const secret = ENV.partnerPortalSecret;
@@ -20,8 +21,7 @@ const PORTAL_SECRET = resolvePartnerPortalSecret();
 
 // 파트너 지원자 본인 문서는 고객 리드가 아니다 — 추천 리드 목록·통계에서 제외한다(PH16).
 export function isPartnerApplicantDoc(d: unknown): boolean {
-  const x = (d ?? {}) as { partnerApprovalStatus?: unknown; issuedReferralCode?: unknown; source?: unknown };
-  return x.partnerApprovalStatus != null || Boolean(x.issuedReferralCode) || x.source === "partner_application";
+  return isPartnerApplication(d);
 }
 
 export interface PartnerPortalTokenPayload { jti?: string; partnerId: string; branchId: string; code: string; exp: number; }

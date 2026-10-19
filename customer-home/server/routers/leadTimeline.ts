@@ -7,6 +7,7 @@ import { canAccessLead } from "../../shared/leadAccess.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
 import { decryptLeadField } from "../db/leadCrypto.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 
 async function assertLeadAccess(consultationId: string, user: { openId: string; role: string; branchId?: string | null }) {
   const doc = await firestore.collection("consultationRequests").doc(consultationId).get();
@@ -118,7 +119,7 @@ export const leadTimelineRouter = router({
         docs = snap.docs;
       }
 
-      const items = docs.map((d) => {
+      const items = docs.filter((d) => !isPartnerApplication(d)).map((d) => {
         const data = d.data();
         const preferredAt = data.preferredAt?.toDate ? data.preferredAt.toDate() : data.preferredAt ? new Date(data.preferredAt) : new Date();
         const slaDueAt = data.slaDueAt?.toDate ? data.slaDueAt.toDate() : data.slaDueAt ? new Date(data.slaDueAt) : new Date(Date.now() + 4 * 3600000);

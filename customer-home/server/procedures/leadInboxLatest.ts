@@ -3,6 +3,7 @@ import { firebaseAgentProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "../db/collections.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
+import { isPartnerApplication, sourceMatches, leadSourceChannel } from "../leadSourceMatch.js";
 
 export const latestChange = firebaseAgentProcedure
   .input(
@@ -19,22 +20,22 @@ export const latestChange = firebaseAgentProcedure
     const scope = resolveBranchScope(ctx.user, { scope: input?.scope });
     let latestDoc: FirebaseFirestore.DocumentSnapshot | null = null;
 
+    let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
     if (scope.kind === "only") {
-      const snap = await firestore
-        .collection(CONSULTATIONS)
-        .where("branchId", "==", scope.branchId)
-        .orderBy("updatedAt", "desc")
-        .limit(1)
-        .get();
-      latestDoc = snap.docs[0] ?? null;
-    } else {
-      const snap = await firestore
-        .collection(CONSULTATIONS)
-        .orderBy("updatedAt", "desc")
-        .limit(1)
-        .get();
-      latestDoc = snap.docs[0] ?? null;
+      query = query.where("branchId", "==", scope.branchId);
     }
+
+    const snap = await query
+      .orderBy("updatedAt", "desc")
+      .limit(1)
+      .get();
+
+    const filtered = snap.docs.filter((d: any) => {
+      if (input?.source === "partner") return isPartnerApplication(d);
+      if (input?.source) return sourceMatches(leadSourceChannel(d.data()?.source), input.source);
+      return !isPartnerApplication(d);
+    });
+    latestDoc = filtered[0] ?? null;
 
     let latestUpdatedAt: string | null = null;
     if (latestDoc && latestDoc.exists) {

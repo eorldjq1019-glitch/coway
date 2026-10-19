@@ -9,6 +9,27 @@ export function sourceMatches(channel: string | null, wanted?: string): boolean 
   return channel === wanted;
 }
 
+export function leadSourceChannel(source: unknown): string | null {
+  if (typeof source === "string") return source;
+  if (source && typeof source === "object") {
+    const s = source as Record<string, unknown>;
+    if (typeof s.channel === "string") return s.channel;
+    if (s.cta === "form") return "home_form";
+  }
+  return null;
+}
+
+export function isPartnerApplication(doc: any): boolean {
+  if (!doc) return false;
+  const data = typeof doc.data === "function" ? doc.data() : doc;
+  if (!data || typeof data !== "object") return false;
+  return (
+    sourceMatches(leadSourceChannel(data.source), "partner") ||
+    data.partnerApprovalStatus != null ||
+    Boolean(data.issuedReferralCode)
+  );
+}
+
 export function partnerLeadFields(data: Record<string, any>): Record<string, any> {
   const nextFollowUp = data?.nextFollowUpAt;
   let nextFollowUpAt: string | null = null;

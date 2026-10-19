@@ -10,7 +10,7 @@ import { assertTransition } from "../../shared/leadStage.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
 import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
-import { sourceMatches } from "../leadSourceMatch.js";
+import { sourceMatches, isPartnerApplication } from "../leadSourceMatch.js";
 import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
 import { listMyLeadDocs } from "../db/leadInbox.js";
 import { applyPartnerSourceQuery } from "../db/leadSourceQuery.js";
@@ -68,9 +68,9 @@ export const leadInboxRouter = router({
           return data?.status === input.status || data?.leadStage === input.status;
         });
       }
-      if (input?.source) {
-        rawDocs = rawDocs.filter((d: any) => sourceMatches(leadSourceChannel(d.data()?.source), input.source));
-      }
+      if (input?.source === "partner") rawDocs = rawDocs.filter((d: any) => isPartnerApplication(d));
+      else if (input?.source) rawDocs = rawDocs.filter((d: any) => sourceMatches(leadSourceChannel(d.data()?.source), input.source));
+      else rawDocs = rawDocs.filter((d: any) => !isPartnerApplication(d));
       if (input?.marketingConsent) {
         rawDocs = rawDocs.filter((d: any) => d.data()?.marketingConsentAt != null);
       }
@@ -135,7 +135,7 @@ export const leadInboxRouter = router({
         if (!isNaN(threshold.getTime())) query = query.where("updatedAt", ">", Timestamp.fromDate(threshold));
       }
       const snap = await query.orderBy("updatedAt", "desc").limit(100).get();
-      return { items: snap.docs.map(toLeadListItem), timestamp: new Date().toISOString() };
+      return { items: snap.docs.filter((d: any) => !isPartnerApplication(d)).map(toLeadListItem), timestamp: new Date().toISOString() };
     }),
 
   notifications: firebaseAgentProcedure.query(async ({ ctx }) => {

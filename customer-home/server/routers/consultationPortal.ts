@@ -3,10 +3,8 @@ import { randomBytes, createHash } from "crypto";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, agentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
-import {
-  createConsultationActivity, getConsultationRequestByPortalToken,
-  touchConsultationPortal, updateConsultationRequest,
-} from "../db.js";
+import { createConsultationActivity, getConsultationRequestByPortalToken, touchConsultationPortal, updateConsultationRequest } from "../db.js";
+import { isPartnerApplication } from "../leadSourceMatch.js";
 import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { ENV } from "../_core/env.js";
@@ -96,7 +94,6 @@ export const consultationPortalRouter = router({
       return { success: true };
     }),
 
-
   reissueLink: publicProcedure
     .input(z.object({ phone: z.string().min(8).max(20) }))
     .mutation(async ({ input, ctx }) => {
@@ -127,6 +124,9 @@ export const consultationPortalRouter = router({
             });
           if (docs.length > 0) {
             const latest = docs[0];
+            if (isPartnerApplication(latest)) {
+              throw new TRPCError({ code: "BAD_REQUEST", message: "세컨드잡 지원서는 고객 상담 링크를 만들 수 없습니다" });
+            }
             const rawToken = randomBytes(24).toString("base64url");
             const newPortalToken = sealLeadToken(rawToken);
             const newPortalTokenHash = hashLeadToken(rawToken);
@@ -138,7 +138,8 @@ export const consultationPortalRouter = router({
             });
           }
         }
-      } catch {
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
         // Prevent enumeration
       }
 

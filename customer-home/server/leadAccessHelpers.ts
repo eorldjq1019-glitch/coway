@@ -20,15 +20,7 @@ export function leadAssigneeOf(lead: LeadLike | any): string | null {
   return lead?.assigneeId || lead?.assignedToUserId || null;
 }
 
-export function leadSourceChannel(source: unknown): string | null {
-  if (typeof source === "string") return source;
-  if (source && typeof source === "object") {
-    const s = source as Record<string, unknown>;
-    if (typeof s.channel === "string") return s.channel;
-    if (s.cta === "form") return "home_form";
-  }
-  return null;
-}
+export { leadSourceChannel } from "./leadSourceMatch.js";
 
 /**
  * Checks if actor can access the lead. Returns boolean.
