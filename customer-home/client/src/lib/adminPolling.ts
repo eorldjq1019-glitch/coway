@@ -15,6 +15,7 @@ export const ADMIN_POLL_INTERVALS = {
   FEATURE_FLAGS: 900_000,         // 15분 (기능 플래그 1회 관찰자)
   DASHBOARD_METRICS: 120_000,     // 2분 (총괄 관제 실시간 지표)
   DASHBOARD_REQUESTS: 60_000,     // 60초 (총괄 관제 새 상담 감지 원천, 필수)
+  DASHBOARD_REQUESTS_SAFETY: 600_000, // 10분 (대시보드 전체 재조회 안전망)
   DASHBOARD_USERS: 120_000,       // 2분 (담당자 목록)
   RADAR_BOARD: 120_000,           // 2분 (상담원 실시간 관제 레이더)
   LEAD_INBOX_LIST: 60_000,        // 60초 (인박스 리드 목록, 필수)

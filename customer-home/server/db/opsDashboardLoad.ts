@@ -9,12 +9,42 @@ export interface LoadOpsDashboardParams {
   loadAnalytics: boolean;
 }
 
+const OPS_DASHBOARD_TTL_MS = 5 * 60 * 1000; // 5분 캐시
+
+interface OpsCacheEntry {
+  data: {
+    leads: any[];
+    users: any[];
+    products: Map<string, string>;
+    analytics: any;
+    leadTruncated: boolean;
+    analyticsTruncated: boolean;
+  };
+  expiresAt: number;
+}
+
+const opsDashboardCache = new Map<string, OpsCacheEntry>();
+
+export function _resetOpsDashboardCacheForTests(): void {
+  opsDashboardCache.clear();
+}
+
 export async function loadOpsDashboardData(params: {
   branchId?: string | null;
   fromStr: string;
   toStr: string;
   loadAnalytics: boolean;
 }) {
+  const cacheKey = `${params.fromStr}__${params.toStr}__${params.branchId ?? "all"}__${params.loadAnalytics}`;
+  const now = Date.now();
+  const cached = opsDashboardCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return {
+      ...cached.data,
+      products: new Map(cached.data.products),
+    };
+  }
+
   const fromKst = new Date(`${params.fromStr}T00:00:00+09:00`);
   const toNextKst = new Date(new Date(`${params.toStr}T00:00:00+09:00`).getTime() + 86400000);
 
@@ -77,12 +107,22 @@ export async function loadOpsDashboardData(params: {
     });
   }
 
-  return {
+  const result = {
     leads,
     users,
     products: productsMap,
     analytics,
     leadTruncated,
     analyticsTruncated: Boolean(analytics?.truncated),
+  };
+
+  opsDashboardCache.set(cacheKey, {
+    data: result,
+    expiresAt: now + OPS_DASHBOARD_TTL_MS,
+  });
+
+  return {
+    ...result,
+    products: new Map(productsMap),
   };
 }

@@ -8,6 +8,7 @@ import { AdminDashboardLiveFeed } from "@/components/admin/AdminDashboardLiveFee
 import { AdminAgentRadarBoard } from "@/components/admin/AdminAgentRadarBoard";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
+import { useAdminDashboardRefresh } from "./adminDashboardRefresh";
 import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
 import { NewLeadToast } from "@/components/admin/NewLeadToast";
 import {
@@ -41,9 +42,10 @@ function DashboardContent() {
   });
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, {
     retry: false,
-    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_REQUESTS, { essential: true }),
+    refetchInterval: false,
     refetchIntervalInBackground: false,
   });
+  useAdminDashboardRefresh(requestsQuery.refetch);
   const usersQuery = trpc.admin.listAssignees.useQuery(undefined, {
     retry: false,
     refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_USERS),

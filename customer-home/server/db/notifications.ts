@@ -61,6 +61,12 @@ function toNotificationDoc(doc: any): OperatorNotificationDoc {
   };
 }
 
+export const NOTIFICATION_LIMITS = {
+  SUPER: 50,
+  PERSONAL: 30,
+  BROADCAST: 30,
+} as const;
+
 export async function listNotificationsForOperator(actor: {
   openId: string;
   role: string;
@@ -73,24 +79,24 @@ export async function listNotificationsForOperator(actor: {
     const snap = await firestore
       .collection("operatorNotifications")
       .orderBy("createdAt", "desc")
-      .limit(50)
+      .limit(NOTIFICATION_LIMITS.SUPER)
       .get();
     return snap.docs.map(toNotificationDoc);
   }
 
-  // ponytail: 다른 지점 방송이 100건을 넘게 쌓이면 오래된 내 지점 방송이 빠짐 — 필요하면 branchId 포함 색인으로
+  // ponytail: 개인 30 + 방송 30
   const [personalSnap, broadcastSnap] = await Promise.all([
     firestore
       .collection("operatorNotifications")
       .where("recipientId", "==", actor.openId)
       .orderBy("createdAt", "desc")
-      .limit(50)
+      .limit(NOTIFICATION_LIMITS.PERSONAL)
       .get(),
     firestore
       .collection("operatorNotifications")
       .where("recipientId", "==", null)
       .orderBy("createdAt", "desc")
-      .limit(100)
+      .limit(NOTIFICATION_LIMITS.BROADCAST)
       .get(),
   ]);
 
@@ -116,7 +122,7 @@ export async function listNotificationsForOperator(actor: {
 
   const combined = [...personalDocs, ...broadcastDocs];
   combined.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  return combined.slice(0, 50);
+  return combined.slice(0, 30);
 }
 
 export async function markNotificationRead(id: string, operatorId: string): Promise<void> {

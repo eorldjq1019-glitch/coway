@@ -9,6 +9,7 @@ import { ymdKst } from "../../shared/kst.js";
 import { parse as parseCookieHeader } from "cookie";
 import { sdk, validateSessionLiveness, isMfaFresh } from "./sdk.js";
 import { resolveFirebaseUser } from "./firebaseAuth.js";
+import { memoUserForRequest } from "./requestUserMemo.js";
 import { normalizeRole as sanitizeRole } from "./roles.js";
 import { isMfaRequiredRole } from "../../shared/roles.js";
 import { resolveBranchScope } from "../../shared/branchScope.js";
@@ -44,7 +45,7 @@ const requireFirebaseUser = t.middleware(async opts => {
   }
   let user: User | null | undefined = (isTest() && opts.ctx.user) ? opts.ctx.user : null;
   if (!user) {
-    user = await resolveFirebaseUser(opts.ctx.req);
+    user = await memoUserForRequest(opts.ctx.req, () => resolveFirebaseUser(opts.ctx.req));
   }
   if (!user) throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
   if (user.role === "resigned" || user.role === "revoked") {
