@@ -5,11 +5,12 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     route: "/partner-leads",
     summary: "세컨드잡(파트너) 지원자를 검토하고 승인·거절하는 곳입니다.",
     tasks: [
-      { text: "지원자를 누르면 상세(이름·가린 전화, '번호 보기'는 사유 입력 후)를 확인하고 검토합니다." },
-      { text: "상태·담당자를 한글로 변경하고 내부 메모와 처리 이력을 기록·확인합니다." },
-      { text: "대표 이상은 [엑셀로 받기](사유 입력·기록 남음·전화 기본 가림, '연락처 포함'은 확인 한 번 더)로 지원자 목록을 다운로드합니다.", minRole: "president" },
-      { text: "정식 파트너 승인 시 추천 코드와 전용 페이지 링크를 발급하거나 거절합니다.", minRole: "manager" },
-      { text: "심사 기록 남기기로 의견을 기록하고 새 포털 링크를 발급하여 전달합니다.", minRole: "manager" },
+      { text: "사람(지원자)을 누르면 오른쪽 서랍이 열립니다(ESC·바깥 클릭으로 닫기)." },
+      { text: "[번호 보기]를 눌러 세컨드잡 사유(지원 안내 통화·면접 일정·승인·코드 안내·정산 안내)를 선택하면 번호가 보이며 [전화 걸기]·[번호 복사]를 할 수 있습니다." },
+      { text: "세컨드잡 활동을 검토하여 [정식 승인]하거나 [거절]하며, 승인 후 추천 코드와 [공정위 안심 추천링크 복사]를 활용합니다.", minRole: "manager" },
+      { text: "담당, 우선순위, 상담 결과를 지정하여 진행 상황을 관리합니다." },
+      { text: "내부 메모를 기록하고 지원자의 처리 이력을 확인합니다." },
+      { text: "대표 이상은 [엑셀 받기]로 지원자 목록을 다운로드합니다.", minRole: "president" },
     ],
     cautions: [
       { text: "승인과 거절은 되돌릴 수 없으며 전용 페이지 주소는 본인에게만 전달하세요." },
@@ -17,7 +18,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 심사 기록 남기기는 의견용이며 승인은 정식 파트너 승인으로 합니다." },
     ],
     sourceFiles: ["client/src/pages/AdminPartnerLeads.tsx"],
-    sourceHash: "bb37c4256bde",
+    sourceHash: "269ded31488f",
     reviewedAt: "2026-10-19",
   },
   "/partner-referrals": {
