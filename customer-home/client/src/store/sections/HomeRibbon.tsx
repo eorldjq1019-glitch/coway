@@ -132,6 +132,7 @@ export function HomeRibbon({ items }: { items: RibbonItem[] }) {
             const cardAngle = idx * angleStep;
             const relAngle = ((cardAngle + rotationAngle) % 360 + 360) % 360;
             const isFacing = relAngle < 90 || relAngle > 270;
+            const isCenter = idx === activeIndex;
             return (
               <div
                 key={item.id}
@@ -157,6 +158,9 @@ export function HomeRibbon({ items }: { items: RibbonItem[] }) {
                   <Link
                     href={item.linkUrl}
                     onClick={(e) => { if (didDragRef.current) e.preventDefault(); }}
+                    tabIndex={isCenter ? 0 : -1}
+                    aria-hidden={isCenter ? undefined : true}
+                    style={{ pointerEvents: isCenter ? "auto" : "none" }}
                     className="mt-1 text-[11px] text-muted-foreground hover:text-foreground underline flex items-center justify-center py-1"
                   >
                     {HOME_BOTTOM_TEXT.detailView}

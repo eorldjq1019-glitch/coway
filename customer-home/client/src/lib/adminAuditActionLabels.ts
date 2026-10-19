@@ -164,6 +164,8 @@ export const AUDIT_ENTITY_MAP: Record<string, string> = {
   partner_token: "파트너 토큰",
   price_tables: "가격표",
   referral_code: "추천인 코드",
+  referralCode: "추천인 코드",
+  capacity_alert: "상담 수용량 알림",
   hero_slide: "히어로 슬라이드",
   career_card: "채용 카드",
   hq_report: "본사 보고서",

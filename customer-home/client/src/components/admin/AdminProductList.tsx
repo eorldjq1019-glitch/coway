@@ -144,10 +144,10 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                       <span className="product-id-tag" data-user-content="true">{product.id}</span>
                       {isBroken && (
                         <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: "rgba(239,68,68,0.15)", color: "var(--admin-danger-text)", fontWeight: 700 }}>
-                          imageBroken (이미지 깨짐)
+                          이미지 깨짐
                         </span>
                       )}
-                      <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: dims?.widthMm ? "rgba(59,130,246,0.15)" : "var(--admin-warning-soft)", color: dims?.widthMm ? "#60a5fa" : "var(--admin-warning-text)" }}>
+                      <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "4px", background: dims?.widthMm ? "rgba(59,130,246,0.15)" : "var(--admin-warning-soft)", color: dims?.widthMm ? "var(--admin-info-text, #1d4ed8)" : "var(--admin-warning-text)" }}>
                         {dims?.widthMm ? `${dims.widthMm}×${dims.depthMm}×${dims.heightMm}` : "치수 없음"}
                       </span>
                     </div>
