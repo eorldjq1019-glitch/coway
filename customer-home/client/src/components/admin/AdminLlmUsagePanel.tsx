@@ -3,7 +3,7 @@ import { BarChart3, Calendar, DollarSign, Cpu, RefreshCw, AlertCircle } from "lu
 import { trpc } from "@/lib/trpc";
 
 export function AdminLlmUsagePanel() {
-  const [period, setPeriod] = useState<"all" | "today" | "7d" | "30d">("all");
+  const [period, setPeriod] = useState<"all" | "today" | "7d" | "30d">("30d");
 
   const getDates = () => {
     const now = new Date();
@@ -18,6 +18,9 @@ export function AdminLlmUsagePanel() {
     if (period === "30d") {
       const start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
       return { from: start.toISOString(), to: now.toISOString() };
+    }
+    if (period === "all") {
+      return { from: new Date(0).toISOString(), to: now.toISOString() };
     }
     return undefined;
   };

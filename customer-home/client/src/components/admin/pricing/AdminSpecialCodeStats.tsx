@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { BarChart3, Download, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
@@ -8,15 +8,16 @@ import { ymdKst } from "@shared/kst";
 export function AdminSpecialCodeStats() {
   const [period, setPeriod] = useState<"7d" | "30d" | "all">("30d");
 
-  const getDateRange = () => {
+  const dateRange = useMemo(() => {
     if (period === "all") return { from: undefined, to: undefined };
     const now = new Date();
+    const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
     const days = period === "7d" ? 7 : 30;
-    const from = new Date(now.getTime() - days * 86400000).toISOString();
-    return { from, to: now.toISOString() };
-  };
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, 0, 0, 0, 0);
+    return { from: startOfDay.toISOString(), to: endOfDay.toISOString() };
+  }, [period]);
 
-  const { data: stats, isLoading, refetch } = trpc.pricingRules.specialCodeStats.useQuery(getDateRange());
+  const { data: stats, isLoading, refetch } = trpc.pricingRules.specialCodeStats.useQuery(dateRange);
 
   const handleExportCsv = () => {
     if (!stats || stats.length === 0) {

@@ -57,6 +57,7 @@ export async function setAgentWorkStatus(
     } catch (e) {
       captureServerError(e, { stage: "attendance.userSyncNew" });
     }
+    clearAttendanceCache();
     return newRecord;
   }
 
@@ -77,6 +78,7 @@ export async function setAgentWorkStatus(
     captureServerError(e, { stage: "attendance.userSyncExisting" });
   }
 
+  clearAttendanceCache();
   return { ...existing, ...updateData };
 }
 
@@ -98,12 +100,18 @@ export type AgentStatusItem = {
   lastCheckInTime?: string | null;
 };
 
+const onDutyCache = new Map<string, { data: AgentStatusItem[]; cachedAt: number }>();
+export function clearAttendanceCache(): void { onDutyCache.clear(); }
+
 export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusItem[]> {
-  let query = firestore.collection("users").where("role", "in", ["agent", "manager"]);
+  const cacheKey = branchId || "__all__", now = Date.now(), hit = onDutyCache.get(cacheKey);
+  if (hit && now - hit.cachedAt < 60_000) return hit.data;
+
+  let query: any = firestore.collection("users").where("role", "in", ["agent", "manager"]);
   if (branchId && branchId !== "all") {
     query = query.where("branchId", "==", branchId);
   }
-  const snap = await query.get();
+  const snap = await (typeof query.limit === "function" ? query.limit(1000) : query).get();
   const byOpenId = new Map<string, typeof snap.docs[0]>();
   for (const doc of snap.docs) {
     const data = doc.data();
@@ -115,7 +123,7 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
     getTodayCallCounts(openIds).catch((e) => { captureServerError(e, { stage: "attendance.todayCalls" }); return new Map<string, number>(); }),
     getMonthlyWonRevenue().catch((e) => { captureServerError(e, { stage: "attendance.monthlyRevenue" }); return new Map<string, number>(); }),
   ]);
-  return Array.from(byOpenId.values()).map((doc) => {
+  const result = Array.from(byOpenId.values()).map((doc) => {
     const data = doc.data();
     const checkInDate = data.lastCheckInAt ? new Date(data.lastCheckInAt) : null;
     const openId = data.openId || doc.id;
@@ -129,4 +137,8 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
       lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : null,
     };
   });
+  onDutyCache.set(cacheKey, { data: result, cachedAt: now });
+  return result;
 }
+listOnDutyAgents.clearCache = clearAttendanceCache;
+export const listAgentsWithStatus = listOnDutyAgents;

@@ -1,25 +1,17 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
-import type {
-  CatalogTag,
-  InsertCatalogTag,
-  InsertMediaAsset,
-  InsertSceneProductOrder,
-  MediaAsset,
-  SceneProductOrder,
-} from "./catalogTypes.js";
+import type { CatalogTag, InsertCatalogTag, InsertMediaAsset, InsertSceneProductOrder, MediaAsset, SceneProductOrder } from "./catalogTypes.js";
 
 function toDate(val: unknown): Date {
   if (!val) return new Date();
   if (val instanceof Date) return val;
-  if (typeof (val as { toDate?: () => Date }).toDate === "function") {
-    return (val as { toDate: () => Date }).toDate();
-  }
-  if (typeof val === "string" || typeof val === "number") {
-    return new Date(val);
-  }
+  if (typeof (val as { toDate?: () => Date }).toDate === "function") return (val as { toDate: () => Date }).toDate();
+  if (typeof val === "string" || typeof val === "number") return new Date(val);
   return new Date();
 }
+
+const mediaCache = new Map<string, { data: MediaAsset[]; cachedAt: number }>();
+export function clearMediaCache(): void { mediaCache.clear(); }
 
 export async function createMediaAsset(input: InsertMediaAsset): Promise<InsertMediaAsset> {
   const docRef = input.id
@@ -31,13 +23,18 @@ export async function createMediaAsset(input: InsertMediaAsset): Promise<InsertM
     createdAt: input.createdAt ? Timestamp.fromDate(input.createdAt) : FieldValue.serverTimestamp(),
   };
   await docRef.set(data);
+  clearMediaCache();
   return { ...input, id: docRef.id };
 }
 
 export async function listMediaAssets(entityId?: string): Promise<MediaAsset[]> {
+  const cacheKey = entityId || "__all__", now = Date.now(), hit = mediaCache.get(cacheKey);
+  if (hit && now - hit.cachedAt < 60_000) return hit.data;
+
   const coll = firestore.collection("mediaAssets");
-  const snapshot = entityId ? await coll.where("entityId", "==", entityId).get() : await coll.get();
-  return snapshot.docs.map((doc) => {
+  const q: any = entityId ? coll.where("entityId", "==", entityId) : coll;
+  const snapshot = await (typeof q.limit === "function" ? q.limit(1000) : q).get();
+  const result = snapshot.docs.map((doc: any) => {
     const data = doc.data();
     return {
       id: doc.id,
@@ -52,7 +49,10 @@ export async function listMediaAssets(entityId?: string): Promise<MediaAsset[]> 
       createdAt: toDate(data.createdAt),
     };
   });
+  mediaCache.set(cacheKey, { data: result, cachedAt: now });
+  return result;
 }
+listMediaAssets.clearCache = clearMediaCache;
 
 export async function findMediaAssetByHash(sourceHash: string): Promise<MediaAsset | null> {
   const snap = await firestore

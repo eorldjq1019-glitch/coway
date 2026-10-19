@@ -65,16 +65,19 @@ export interface LlmUsageSummaryResponse {
   totalCostUsd: number;
 }
 
-export async function summarizeLlmUsage(options?: { from?: Date; to?: Date }): Promise<LlmUsageSummaryResponse> {
+export async function summarizeLlmUsage(options?: { from?: Date; to?: Date; all?: boolean }): Promise<LlmUsageSummaryResponse> {
   let query: FirebaseFirestore.Query = firestore.collection("llmUsages");
   if (options?.from) {
     query = query.where("createdAt", ">=", options.from);
+  } else if (!options?.all) {
+    const defaultFrom = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    query = query.where("createdAt", ">=", defaultFrom);
   }
   if (options?.to) {
     query = query.where("createdAt", "<=", options.to);
   }
 
-  const snapshot = await query.get();
+  const snapshot = await (typeof (query as any).limit === "function" ? (query as any).limit(5000) : query).get();
   if (snapshot.empty) {
     return { groups: [], totalCalls: 0, totalTokens: 0, totalCostUsd: 0 };
   }
