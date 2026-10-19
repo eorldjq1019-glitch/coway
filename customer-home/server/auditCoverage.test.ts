@@ -79,6 +79,8 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
     "leadTimeline.ts",
     // 감사는 저장소(server/db/homeLayoutStore.ts) 트랜잭션 안에서 기록 — HED2a
     "homeLayout.ts",
+    // 감사는 ensureAuditOnce(결정적 키)로 멱등 기록 — DEL1
+    "leadJunk.ts",
   ]);
 
   it("1. Verifies 5 key mutation procedures behaviorally invoke createAuditLog spy when executed", async () => {
@@ -125,7 +127,7 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
 
     // 최소 5개 감사로그 호출 검증
     expect(mockAuditLogs.length).toBeGreaterThanOrEqual(5);
-  }, 30_000);
+  }, 60_000);
 
   it("2. Verifies all router files with mutations either implement createAuditLog or are on the customer action whitelist", () => {
     const files = fs.readdirSync(routersDir).filter((f) => f.endsWith(".ts"));

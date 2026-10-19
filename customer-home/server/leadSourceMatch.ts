@@ -30,6 +30,13 @@ export function isPartnerApplication(doc: any): boolean {
   );
 }
 
+export function isHiddenFromCustomerLeads(doc: any): boolean {
+  if (!doc) return false;
+  const data = typeof doc.data === "function" ? doc.data() : doc;
+  if (!data || typeof data !== "object") return false;
+  return isPartnerApplication(data) || data.isPurged === true || data.status === "deleted";
+}
+
 export function partnerLeadFields(data: Record<string, any>): Record<string, any> {
   const nextFollowUp = data?.nextFollowUpAt;
   let nextFollowUpAt: string | null = null;

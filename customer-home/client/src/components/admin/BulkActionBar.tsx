@@ -5,7 +5,9 @@ import { withFeedback } from "../../lib/adminMutationFeedback";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { ConfirmActionDialog } from "./ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
-import { CheckSquare, UserPlus, Tag, RefreshCw, X, Loader2 } from "lucide-react";
+import { CheckSquare, UserPlus, Tag, RefreshCw, X, Loader2, Trash2 } from "lucide-react";
+import { LeadJunkDeleteDialog } from "./LeadJunkDeleteDialog";
+import { LEAD_JUNK_TEXTS } from "@/lib/leadJunkTexts";
 
 export interface BulkActionBarProps {
   selectedIds: string[];
@@ -24,7 +26,10 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
   const [targetStatus, setTargetStatus] = useState<string>("");
   const [newTag, setNewTag] = useState<string>("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [junkDialogOpen, setJunkDialogOpen] = useState(false);
 
+  const meQuery = trpc.admin.me.useQuery(undefined, { retry: false });
+  const isSuperAdmin = meQuery.data?.role === "super_admin";
   const assigneesQuery = trpc.admin.listAssignees.useQuery();
   const bulkUpdateMut = trpc.leadSearch.bulkUpdate.useMutation();
 
@@ -118,6 +123,17 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
       </div>
 
       <div className="flex items-center gap-2 border-l border-[var(--admin-card-border)] pl-3">
+        {isSuperAdmin && (
+          <button
+            type="button"
+            data-testid="lead-junk-delete-btn"
+            onClick={() => setJunkDialogOpen(true)}
+            className="flex items-center gap-1 rounded-xl border border-[var(--admin-danger,#ef4444)] px-3 py-1.5 text-xs font-bold text-[var(--admin-danger,#ef4444)] transition-opacity hover:opacity-90"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>{LEAD_JUNK_TEXTS.deleteButton}</span>
+          </button>
+        )}
         <button
           onClick={handleApply}
           disabled={bulkUpdateMut.isPending}
@@ -140,6 +156,15 @@ export const BulkActionBar: React.FC<BulkActionBarProps> = ({
         cancelLabel={CONFIRM_TEXT.cancel}
         pending={bulkUpdateMut.isPending}
         onConfirm={() => { setConfirmOpen(false); runApply(); }}
+      />
+      <LeadJunkDeleteDialog
+        open={junkDialogOpen}
+        onOpenChange={setJunkDialogOpen}
+        selectedIds={selectedIds}
+        onDeleted={() => {
+          onClearSelection();
+          onSuccess?.();
+        }}
       />
     </div>
   );

@@ -6,7 +6,7 @@ import { assertTransition } from "../../shared/leadStage.js";
 import { encryptLeadField, computePhoneHash, decryptLeadContact } from "./leadCrypto.js";
 import { hashLeadToken } from "../../shared/tokenHash.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
-import { isPartnerApplication } from "../leadSourceMatch.js";
+import { isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
 import type {
   ConsultationActivity, ConsultationLeadStage, ConsultationPriority, ConsultationQualityReview, ConsultationQuote,
   ConsultationRequest, ConsultationStatus, CustomerNotificationJob, InsertConsultationActivity, InsertConsultationQualityReview,
@@ -94,7 +94,7 @@ export async function listConsultationRequests(filters: { stage?: string; assign
   // urgent > high > normal > low priority semantics — sort by weight in memory instead.
   const snap = await query.orderBy("createdAt", "desc").limit(300).get();
   return snap.docs
-    .filter((d) => !isPartnerApplication(d))
+    .filter((d) => !isHiddenFromCustomerLeads(d))
     .map((d) => fromFirestoreDoc<ConsultationRequest>(d))
     .sort((a, b) => PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority]);
 }

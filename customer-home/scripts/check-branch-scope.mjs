@@ -52,6 +52,7 @@ export const ALLOWED_UNSCOPED = {
   "featureFlags.listAll": "개발자 전용 전체 기능 플래그 목록",
   "llmOps.getUsageSummary": "개발자 전용 LLM API 사용량 통계",
   "llmOps.getApiKeysStatus": "개발자 전용 LLM API 키 상태",
+  "leadJunk.remove": "개발자 전용 — 전 지점 정리",
   "legal.get": "약관/법률 문서 단건 조회",
   "legal.listVersions": "약관 버전 히스토리",
   "marketingConsents.list": "마케팅 동의 법정 보관 기록",

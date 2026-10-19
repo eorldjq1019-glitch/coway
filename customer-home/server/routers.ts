@@ -53,6 +53,7 @@ import { officialPriceAdminRouter } from "./routers/officialPriceAdmin.js";
 import { capacityRouter } from "./routers/capacity.js";
 import { homeLayoutRouter } from "./routers/homeLayout.js";
 import { opsDashboardRouter } from "./routers/opsDashboard.js";
+import { leadJunkRouter } from "./routers/leadJunk.js";
 
 export const appRouter = router({
   opsDashboard: opsDashboardRouter,
@@ -109,6 +110,7 @@ export const appRouter = router({
   seoAdmin: seoAdminRouter,
   officialPriceAdmin: officialPriceAdminRouter,
   homeLayout: homeLayoutRouter,
+  leadJunk: leadJunkRouter,
 });
 
 export type AppRouter = typeof appRouter;

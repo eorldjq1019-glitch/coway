@@ -5,7 +5,7 @@ import { captureServerError } from "../_core/monitoring.js";
 import { ymdKst, startOfDayKst } from "../../shared/kst.js";
 import type { BranchScope } from "../../shared/branchScope.js";
 import { REDIS_COMMON_OPTS } from "./publicReadCache.js";
-import { isPartnerApplication } from "../leadSourceMatch.js";
+import { isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
 
 export interface OpsLiveMetrics {
   todayNewLeads: number;
@@ -77,7 +77,7 @@ export function computeMetricsFromDocs(
 
   for (const doc of consultations) {
     const data = typeof doc.data === "function" ? doc.data() : doc;
-    if (isPartnerApplication(data)) continue;
+    if (isHiddenFromCustomerLeads(data)) continue;
     const rawCreated = data.createdAt;
     const createdAt = rawCreated?.toDate ? rawCreated.toDate() : rawCreated ? new Date(rawCreated) : new Date();
 

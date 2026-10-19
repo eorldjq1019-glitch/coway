@@ -4,7 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { publicProcedure, agentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { createConsultationActivity, getConsultationRequestByPortalToken, touchConsultationPortal, updateConsultationRequest } from "../db.js";
-import { isPartnerApplication } from "../leadSourceMatch.js";
+import { isPartnerApplication, isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
 import { recordPortalEvent } from "../db/portalEvents.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { ENV } from "../_core/env.js";
@@ -111,7 +111,7 @@ export const consultationPortalRouter = router({
           snap = await firestore.collection("consultationRequests").where("phone", "==", normPhone).limit(20).get();
         }
         if (!snap.empty) {
-          const docs = snap.docs
+          const rawDocs = snap.docs
             .map((d: any) => ({ id: d.id, ...(d.data() as any) }))
             .filter((d: any) => {
               const ca = d.createdAt?.toDate ? d.createdAt.toDate() : new Date(d.createdAt || 0);
@@ -122,11 +122,12 @@ export const consultationPortalRouter = router({
               const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : new Date(b.createdAt || 0).getTime();
               return tb - ta;
             });
+          if (rawDocs.length > 0 && isPartnerApplication(rawDocs[0])) {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "세컨드잡 지원서는 고객 상담 링크를 만들 수 없습니다" });
+          }
+          const docs = rawDocs.filter((d: any) => !isHiddenFromCustomerLeads(d));
           if (docs.length > 0) {
             const latest = docs[0];
-            if (isPartnerApplication(latest)) {
-              throw new TRPCError({ code: "BAD_REQUEST", message: "세컨드잡 지원서는 고객 상담 링크를 만들 수 없습니다" });
-            }
             const rawToken = randomBytes(24).toString("base64url");
             const newPortalToken = sealLeadToken(rawToken);
             const newPortalTokenHash = hashLeadToken(rawToken);
