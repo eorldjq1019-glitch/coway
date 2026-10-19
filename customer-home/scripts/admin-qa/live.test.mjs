@@ -1,7 +1,47 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 import { describe, it, expect } from "vitest";
-import { assertNoWriteScenarios, buildFactsLive } from "./live.mjs";
+import { assertNoWriteScenarios, buildFactsLive, loadCheckScriptSrc } from "./live.mjs";
 import { QA_ROLE_ACCOUNTS, QA_ROLES } from "./live-auth.mjs";
 import { getExecutionPlan, getRoutesForRole, ALL_ADMIN_ROUTES } from "./live-routes.mjs";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function evalInMockBrowser(injectionStr, { bodyText = "" } = {}) {
+  const fakeDoc = {
+    body: { innerText: bodyText },
+    documentElement: { classList: { contains: () => false } },
+    querySelectorAll: () => [],
+  };
+  const fakeWin = {
+    getComputedStyle: () => ({
+      display: "block",
+      visibility: "visible",
+      opacity: "1",
+      backgroundColor: "rgb(255, 255, 255)",
+      color: "rgb(0, 0, 0)",
+      fontSize: "14px",
+      fontWeight: "400",
+    }),
+  };
+  const sandbox = {
+    document: fakeDoc,
+    window: fakeWin,
+    Set,
+    RegExp,
+    Math,
+    parseFloat,
+    parseInt,
+    Number,
+    Boolean,
+    String,
+  };
+  vm.createContext(sandbox);
+  return vm.runInContext(injectionStr, sandbox);
+}
 
 describe("live.mjs & admin live modules", () => {
   it("쓰기 시나리오 차단 검사", () => {
@@ -63,5 +103,36 @@ describe("live.mjs & admin live modules", () => {
     expect(facts.lane.roles).toHaveLength(5);
     expect(facts.violations).toHaveLength(0);
     expect(facts.screenshots).toEqual(["shot1.png"]);
+  });
+});
+
+describe("실제 브라우저 주입 검사 스크립트 컴파일 및 실행 검증 (QAH1F)", () => {
+  it("live.mjs 주입 문자열 문법 오류 없이 컴파일 (new Function)", () => {
+    const src = loadCheckScriptSrc();
+    const injection = `(${src})()`;
+    expect(() => new Function("return " + injection)).not.toThrow();
+  });
+
+  it("깨끗한 본문에서 위반 0건 반환 (node:vm 실행)", () => {
+    const src = loadCheckScriptSrc();
+    const injection = `(${src})()`;
+    const res = evalInMockBrowser(injection, { bodyText: "정상 관리자 대시보드 화면" });
+    expect(Array.isArray(res)).toBe(true);
+    expect(res).toHaveLength(0);
+  });
+
+  it("enc:v1: 포함 본문에서 encryption_exposed 위반 1건 반환", () => {
+    const src = loadCheckScriptSrc();
+    const injection = `(${src})()`;
+    const res = evalInMockBrowser(injection, { bodyText: "식별자 enc:v1:abcdef123456" });
+    expect(Array.isArray(res)).toBe(true);
+    expect(res).toHaveLength(1);
+    expect(res[0].kind).toBe("encryption_exposed");
+  });
+
+  it("contrast-audit.browser.js 도 같은 주입 방식으로 컴파일 가능 (new Function)", () => {
+    const contrastSrc = fs.readFileSync(path.join(__dirname, "contrast-audit.browser.js"), "utf8");
+    const injection = `(${contrastSrc})("test")`;
+    expect(() => new Function("return " + injection)).not.toThrow();
   });
 });

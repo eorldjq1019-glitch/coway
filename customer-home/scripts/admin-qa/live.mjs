@@ -38,6 +38,10 @@ export function buildFactsLive({ commit, base, startedAt, roles, violations = []
   };
 }
 
+export function loadCheckScriptSrc() {
+  return fs.readFileSync(path.join(__dirname, "live-checks.browser.js"), "utf8");
+}
+
 export async function waitForPageReady(page, maxWaitSec = 90) {
   const maxAttempts = Math.floor((maxWaitSec * 1000) / 1500);
   for (let i = 0; i < maxAttempts; i++) {
@@ -74,7 +78,7 @@ export async function runLiveMain() {
 
   const { chromium } = req("playwright");
   fs.mkdirSync(outDir, { recursive: true });
-  const checkScriptSrc = fs.readFileSync(path.join(__dirname, "live-checks.browser.js"), "utf8");
+  const checkScriptSrc = loadCheckScriptSrc();
 
   const startTime = new Date().toISOString();
   const violations = [];
