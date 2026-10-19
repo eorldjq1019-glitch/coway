@@ -66,24 +66,28 @@ vi.mock("./_core/firestore.js", () => ({
           }),
           where: vi.fn((field: string, op: string, val: any) => createQuery().where(field, op, val)),
           limit: vi.fn(() => createQuery()),
+          orderBy: vi.fn(() => createQuery()),
           get: vi.fn(async () => createQuery().get()),
         };
       }
       if (colName === "consultationRequests") {
-        return {
-          limit: vi.fn(() => ({
-            get: vi.fn(async () => ({
-              docs: Object.entries(consultationStore).map(([id, data]) => ({ id, data: () => data })),
-            })),
+        const cq: any = {
+          limit: vi.fn(() => cq),
+          orderBy: vi.fn(() => cq),
+          where: vi.fn(() => cq),
+          get: vi.fn(async () => ({
+            docs: Object.entries(consultationStore).map(([id, data]) => ({ id, data: () => data })),
           })),
           doc: vi.fn((id: string) => ({
             get: vi.fn(async () => ({ exists: Boolean(consultationStore[id]), data: () => consultationStore[id] })),
           })),
         };
+        return cq;
       }
       const dummyQ: any = {
         doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })), set: vi.fn() })),
         limit: vi.fn(() => dummyQ),
+        orderBy: vi.fn(() => dummyQ),
         where: vi.fn(() => dummyQ),
         get: vi.fn(async () => ({ docs: [] })),
       };

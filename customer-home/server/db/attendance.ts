@@ -3,6 +3,8 @@ import { upsertUser } from "./admin.users.js";
 import { ymdKst } from "../../shared/kst.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { getTodayCallCounts, getMonthlyWonRevenue } from "./agentDailyStats.js";
+import { cachedRead, invalidateRead } from "./readCache.js";
+export const clearAttendanceCache = () => invalidateRead("attendance");
 
 export type WorkStatus = "on_duty" | "break" | "meeting" | "off_duty";
 
@@ -57,7 +59,7 @@ export async function setAgentWorkStatus(
     } catch (e) {
       captureServerError(e, { stage: "attendance.userSyncNew" });
     }
-    clearAttendanceCache();
+    invalidateRead("attendance");
     return newRecord;
   }
 
@@ -77,8 +79,7 @@ export async function setAgentWorkStatus(
   } catch (e) {
     captureServerError(e, { stage: "attendance.userSyncExisting" });
   }
-
-  clearAttendanceCache();
+  invalidateRead("attendance");
   return { ...existing, ...updateData };
 }
 
@@ -100,45 +101,38 @@ export type AgentStatusItem = {
   lastCheckInTime?: string | null;
 };
 
-const onDutyCache = new Map<string, { data: AgentStatusItem[]; cachedAt: number }>();
-export function clearAttendanceCache(): void { onDutyCache.clear(); }
-
 export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusItem[]> {
-  const cacheKey = branchId || "__all__", now = Date.now(), hit = onDutyCache.get(cacheKey);
-  if (hit && now - hit.cachedAt < 60_000) return hit.data;
-
-  let query: any = firestore.collection("users").where("role", "in", ["agent", "manager"]);
-  if (branchId && branchId !== "all") {
-    query = query.where("branchId", "==", branchId);
-  }
-  const snap = await (typeof query.limit === "function" ? query.limit(1000) : query).get();
-  const byOpenId = new Map<string, typeof snap.docs[0]>();
-  for (const doc of snap.docs) {
-    const data = doc.data();
-    const key = data.openId || doc.id;
-    if (!byOpenId.has(key) || doc.id === key) byOpenId.set(key, doc);
-  }
-  const openIds = Array.from(byOpenId.values()).map((doc) => doc.data().openId || doc.id);
-  const [calls, revenue] = await Promise.all([
-    getTodayCallCounts(openIds).catch((e) => { captureServerError(e, { stage: "attendance.todayCalls" }); return new Map<string, number>(); }),
-    getMonthlyWonRevenue().catch((e) => { captureServerError(e, { stage: "attendance.monthlyRevenue" }); return new Map<string, number>(); }),
-  ]);
-  const result = Array.from(byOpenId.values()).map((doc) => {
-    const data = doc.data();
-    const checkInDate = data.lastCheckInAt ? new Date(data.lastCheckInAt) : null;
-    const openId = data.openId || doc.id;
-    return {
-      openId,
-      name: data.name || data.email?.split("@")[0] || "상담원",
-      workStatus: (data.workStatus as WorkStatus) || "off_duty",
-      activeLeads: data.activeLeads || 0,
-      todayCallCount: calls.get(openId) ?? 0,
-      monthlyRevenueWon: revenue.get(openId) ?? 0,
-      lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : null,
-    };
+  const key = `attendance:${branchId ?? "all"}`;
+  return cachedRead(key, 60_000, async () => {
+    let query = firestore.collection("users").where("role", "in", ["agent", "manager"]);
+    if (branchId && branchId !== "all") {
+      query = query.where("branchId", "==", branchId);
+    }
+    const snap = await query.limit(1000).get();
+    const byOpenId = new Map<string, typeof snap.docs[0]>();
+    for (const doc of snap.docs) {
+      const data = doc.data();
+      const k = data.openId || doc.id;
+      if (!byOpenId.has(k) || doc.id === k) byOpenId.set(k, doc);
+    }
+    const openIds = Array.from(byOpenId.values()).map((doc) => doc.data().openId || doc.id);
+    const [calls, revenue] = await Promise.all([
+      getTodayCallCounts(openIds).catch((e) => { captureServerError(e, { stage: "attendance.todayCalls" }); return new Map<string, number>(); }),
+      getMonthlyWonRevenue().catch((e) => { captureServerError(e, { stage: "attendance.monthlyRevenue" }); return new Map<string, number>(); }),
+    ]);
+    return Array.from(byOpenId.values()).map((doc) => {
+      const data = doc.data();
+      const checkInDate = data.lastCheckInAt ? new Date(data.lastCheckInAt) : null;
+      const openId = data.openId || doc.id;
+      return {
+        openId,
+        name: data.name || data.email?.split("@")[0] || "상담원",
+        workStatus: (data.workStatus as WorkStatus) || "off_duty",
+        activeLeads: data.activeLeads || 0,
+        todayCallCount: calls.get(openId) ?? 0,
+        monthlyRevenueWon: revenue.get(openId) ?? 0,
+        lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : null,
+      };
+    });
   });
-  onDutyCache.set(cacheKey, { data: result, cachedAt: now });
-  return result;
 }
-listOnDutyAgents.clearCache = clearAttendanceCache;
-export const listAgentsWithStatus = listOnDutyAgents;

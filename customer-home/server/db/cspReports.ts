@@ -67,12 +67,12 @@ export async function getRecentCspViolationCount(
   const db = customDb ?? firestore;
   try {
     const threshold = new Date(Date.now() - hours * 60 * 60 * 1000);
-    let q: any = db
+    const snap = await db
       .collection("cspReports")
-      .where("createdAt", ">=", Timestamp.fromDate(threshold));
-    if (typeof q.orderBy === "function") q = q.orderBy("createdAt", "desc");
-    if (typeof q.limit === "function") q = q.limit(500);
-    const snap = await q.get();
+      .where("createdAt", ">=", Timestamp.fromDate(threshold))
+      .orderBy("createdAt", "desc")
+      .limit(500)
+      .get();
     return snap.size;
   } catch {
     return 0;

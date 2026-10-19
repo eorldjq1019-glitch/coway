@@ -5,6 +5,8 @@ const mockDocs: any[] = [];
 vi.mock("./_core/firestore.js", () => {
   const queryObj = {
     where: vi.fn(() => queryObj),
+    limit: vi.fn(() => queryObj),
+    orderBy: vi.fn(() => queryObj),
     get: vi.fn(async () => ({
       docs: mockDocs,
     })),

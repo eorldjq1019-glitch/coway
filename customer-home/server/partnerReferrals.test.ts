@@ -24,6 +24,8 @@ vi.mock("./_core/firestore.js", () => ({
       if (colName === "referralUsages") {
         const query: any = {
           where: vi.fn(() => query),
+          orderBy: vi.fn(() => query),
+          limit: vi.fn(() => query),
           get: vi.fn(async () => {
             if (shouldRejectUsagesQuery) throw new Error("FIRESTORE_USAGES_QUERY_FAILED");
             const docs = Object.entries(referralUsagesStore).map(([id, d]) => ({

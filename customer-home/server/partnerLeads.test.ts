@@ -43,14 +43,23 @@ vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: (colName: string) => {
       if (colName === "users") {
-        return {
-          where: (_field: string, _op: string, roles: string[]) => ({
+        const createQuery = (roles: string[] = []) => {
+          const q: any = {
+            limit: () => q,
+            orderBy: () => q,
+            where: (_field: string, _op: string, r: string[]) => createQuery(r),
             get: async () => ({
               docs: mockUsers
                 .filter((u) => roles.includes(u.role))
                 .map((u) => ({ id: u.id, data: () => u })),
             }),
-          }),
+          };
+          return q;
+        };
+        return {
+          where: (_field: string, _op: string, roles: string[]) => createQuery(roles),
+          limit: () => createQuery(),
+          orderBy: () => createQuery(),
           doc: (uid: string) => ({ id: uid }),
         };
       }
@@ -68,9 +77,13 @@ vi.mock("./_core/firestore.js", () => ({
           }),
         };
       }
-      return {
-        where: () => ({ get: async () => ({ docs: [] }) }),
-      } as any;
+      const fallbackQuery: any = {
+        where: () => fallbackQuery,
+        limit: () => fallbackQuery,
+        orderBy: () => fallbackQuery,
+        get: async () => ({ docs: [] }),
+      };
+      return fallbackQuery as any;
     },
     getAll: async (...refs: any[]) => {
       return refs.map((r) => {

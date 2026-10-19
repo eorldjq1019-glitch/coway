@@ -45,12 +45,18 @@ describe("M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts)", () => {
     expect(maskIp("123.45.67.89")).toBe("123.45.*.*");
     expect(maskIp("")).toBe("");
 
+    const mockQuery: any = {
+      where: () => mockQuery,
+      orderBy: () => mockQuery,
+      limit: () => mockQuery,
+      get: () => Promise.resolve({ size: 3 }),
+    };
     const mockDb = {
       collection: () => ({
         add: () => Promise.resolve({ id: "mock-csp-report-id" }),
-        where: () => ({
-          get: () => Promise.resolve({ size: 3 }),
-        }),
+        where: () => mockQuery,
+        orderBy: () => mockQuery,
+        limit: () => mockQuery,
       }),
     };
 

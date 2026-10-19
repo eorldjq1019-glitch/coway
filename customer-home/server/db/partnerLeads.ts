@@ -7,34 +7,29 @@ import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { presentMessageJob } from "./messageJobPresenter.js";
 import { buildUserNameMap } from "./userNameLookup.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
+import { cachedRead, invalidateRead } from "./readCache.js";
+export const clearStaffUsersCache = () => invalidateRead("staffUsers");
 
 export * from "./partnerTypes.js";
 export * from "./partnerSurveys.js";
 
-let staffUsersCache: { data: Array<{ id: string; openId: string; name: string; email: string | null; role: "agent" | "manager" | "president" | "developer" }>; cachedAt: number } | null = null;
-export function clearStaffUsersCache(): void { staffUsersCache = null; }
-
 // 자동 배정(partners core.ts) 후보와 같은 4개 역할 — 본사·개발자에게 배정된 리드도 드롭다운에서 담당자로 보이게 한다.
 export async function listStaffUsers() {
-  const now = Date.now();
-  if (staffUsersCache && now - staffUsersCache.cachedAt < 60_000) return staffUsersCache.data;
-  const q: any = firestore.collection("users").where("role", "in", ["agent", "manager", "president", "developer"]);
-  const snap = await (typeof q.limit === "function" ? q.limit(1000) : q).get();
-  const list = snap.docs.filter((d: any) => (d.data() ?? {}).systemAccount !== true).map((d: any) => {
-    const data = d.data() ?? {};
-    return {
-      id: d.id,
-      openId: typeof data.openId === "string" ? data.openId : d.id,
-      name: typeof data.name === "string" ? data.name : "",
-      email: typeof data.email === "string" ? data.email : null,
-      role: (data.role ?? "agent") as "agent" | "manager" | "president" | "developer",
-    };
+  return cachedRead("staffUsers", 60_000, async () => {
+    const snap = await firestore.collection("users").where("role", "in", ["agent", "manager", "president", "developer"]).limit(1000).get();
+    const list = snap.docs.filter((d) => (d.data() ?? {}).systemAccount !== true).map((d) => {
+      const data = d.data() ?? {};
+      return {
+        id: d.id,
+        openId: typeof data.openId === "string" ? data.openId : d.id,
+        name: typeof data.name === "string" ? data.name : "",
+        email: typeof data.email === "string" ? data.email : null,
+        role: (data.role ?? "agent") as "agent" | "manager" | "president" | "developer",
+      };
+    });
+    return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   });
-  const res = list.sort((a: any, b: any) => (a.name || "").localeCompare(b.name || ""));
-  staffUsersCache = { data: res, cachedAt: now };
-  return res;
 }
-listStaffUsers.clearCache = clearStaffUsersCache;
 
 async function processLeadDocs(docs: FirebaseFirestore.DocumentSnapshot[]) {
   const leads = docs.map((d) => fromFirestoreDoc<Record<string, unknown>>(d));

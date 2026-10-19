@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { toDate, serialize } from "./business.shared.js";
+import { cachedRead, invalidateRead } from "./readCache.js";
 
 export type OrganizationUnit = { id: string; name: string; unitType: "headquarters" | "branch" | "partner" | "dealer"; code: string; parentId?: string | null; active: number; createdAt: Date };
 export type InsertOrganizationUnit = Omit<OrganizationUnit, "id" | "createdAt"> & { id?: string; createdAt?: Date };
@@ -11,31 +12,24 @@ export type InsertContractHandoff = Omit<ContractHandoff, "id" | "createdAt" | "
 export type IntegrationSyncJob = { id: string; connector: string; entityType: string; entityId: string; action: string; payloadJson: unknown; status: "pending" | "retrying" | "succeeded" | "failed" | "paused"; attemptCount: number; lastError?: string | null; nextRetryAt?: Date | null; createdAt: Date; updatedAt: Date };
 export type InsertIntegrationSyncJob = Omit<IntegrationSyncJob, "id" | "createdAt" | "updatedAt"> & { id?: string; createdAt?: Date; updatedAt?: Date };
 
-let orgUnitsCache: { data: OrganizationUnit[]; cachedAt: number } | null = null;
-function clearOrgUnitsCache(): void { orgUnitsCache = null; }
-
 export async function listOrganizationUnits(): Promise<OrganizationUnit[]> {
-  const now = Date.now();
-  if (orgUnitsCache && now - orgUnitsCache.cachedAt < 300_000) {
-    return orgUnitsCache.data;
-  }
-  const snap = await firestore.collection("organizationUnits").orderBy("name").get();
-  const res = snap.docs.map((doc) => {
-    const d = doc.data();
-    return {
-      id: doc.id,
-      name: d.name ?? "",
-      unitType: d.unitType ?? "headquarters",
-      code: d.code ?? "",
-      parentId: d.parentId ?? null,
-      active: d.active ?? 1,
-      createdAt: toDate(d.createdAt) ?? new Date(),
-    };
+  return cachedRead("orgUnits", 300_000, async () => {
+    const snap = await firestore.collection("organizationUnits").orderBy("name").get();
+    return snap.docs.map((doc) => {
+      const d = doc.data();
+      return {
+        id: doc.id,
+        name: d.name ?? "",
+        unitType: d.unitType ?? "headquarters",
+        code: d.code ?? "",
+        parentId: d.parentId ?? null,
+        active: d.active ?? 1,
+        createdAt: toDate(d.createdAt) ?? new Date(),
+      };
+    });
   });
-  orgUnitsCache = { data: res, cachedAt: now };
-  return res;
 }
-listOrganizationUnits.clearCache = clearOrgUnitsCache;
+listOrganizationUnits.clearCache = () => invalidateRead("orgUnits");
 
 export async function createOrganizationUnit(input: InsertOrganizationUnit): Promise<string> {
   if (input.code) {
@@ -46,7 +40,7 @@ export async function createOrganizationUnit(input: InsertOrganizationUnit): Pro
     ...serialize(input as Record<string, unknown>),
     createdAt: Timestamp.now(),
   });
-  clearOrgUnitsCache();
+  invalidateRead("orgUnits");
   return docRef.id;
 }
 
@@ -63,7 +57,7 @@ export async function updateOrganizationUnit(
   await firestore.collection("organizationUnits").doc(id).update({
     ...serialize(patch as Record<string, unknown>),
   });
-  clearOrgUnitsCache();
+  invalidateRead("orgUnits");
 }
 
 export async function deleteOrganizationUnit(id: string): Promise<void> {
@@ -80,7 +74,7 @@ export async function deleteOrganizationUnit(id: string): Promise<void> {
     throw new Error("이 지점에 연결된 상담이 있어 삭제할 수 없습니다. 상담을 다른 지점으로 옮기거나 지점을 비활성화하세요.");
   }
   await firestore.collection("organizationUnits").doc(id).delete();
-  clearOrgUnitsCache();
+  invalidateRead("orgUnits");
 }
 
 export async function listBusinessAccounts(): Promise<BusinessAccount[]> {
