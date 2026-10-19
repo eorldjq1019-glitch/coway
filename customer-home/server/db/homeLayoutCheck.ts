@@ -4,11 +4,17 @@ import { captureServerError } from "../_core/monitoring.js";
 import { listCategoryTree } from "./storeCategories.js";
 import { getPublishedProducts } from "./catalog.js";
 import { listBanners } from "./storeBanners.js";
+import { bestHiddenIssues } from "./homeLayoutCheckBest.js";
 
 export type HomeLayoutIssueCode =
-  | "NO_VISIBLE_SECTION" | "QUICK_CONSULT_HIDDEN" | "SHORTCUT_CATEGORY_HIDDEN"
-  | "SHORTCUT_CATEGORY_EMPTY" | "BEST_PRODUCT_HIDDEN" | "RECOMMEND_PRODUCT_HIDDEN"
-  | "BANNER_EXPIRED" | "CHECK_UNAVAILABLE";
+  | "NO_VISIBLE_SECTION"
+  | "QUICK_CONSULT_HIDDEN"
+  | "SHORTCUT_CATEGORY_HIDDEN"
+  | "SHORTCUT_CATEGORY_EMPTY"
+  | "BEST_PRODUCT_HIDDEN"
+  | "RECOMMEND_PRODUCT_HIDDEN"
+  | "BANNER_EXPIRED"
+  | "CHECK_UNAVAILABLE";
 
 export interface HomeLayoutIssue {
   sectionId: SectionId | "*";
@@ -29,7 +35,9 @@ function flattenCategories(items: Array<StoreCategory | StoreCategoryNode>): Sto
   function walk(list: Array<StoreCategory | StoreCategoryNode>) {
     for (const item of list) {
       result.push(item);
-      if ("children" in item && Array.isArray((item as any).children)) walk((item as any).children);
+      if ("children" in item && Array.isArray((item as any).children)) {
+        walk((item as any).children);
+      }
     }
   }
   walk(items);
@@ -139,23 +147,7 @@ export async function checkHomeLayout(
     }
   }
 
-  if (categories !== null && products !== null) {
-    for (const cat of categories) {
-      if (!cat.parentId && cat.visible !== false) {
-        const invalidIds = (cat.bestProductIds || []).filter((id) => {
-          const found = products?.find((p) => p.id === id);
-          return !found || found.visible === false;
-        });
-        if (invalidIds.length > 0) {
-          issues.push({
-            sectionId: "best",
-            code: "BEST_PRODUCT_HIDDEN",
-            message: `분류 '${cat.name || cat.slug}'에 지정된 베스트 상품 중 ${invalidIds.length}개가 비공개 상태이거나 존재하지 않습니다.`,
-          });
-        }
-      }
-    }
-  }
+  issues.push(...bestHiddenIssues(categories, products));
 
   const recIds = Array.isArray(rawObj.recommendProductIds)
     ? rawObj.recommendProductIds
