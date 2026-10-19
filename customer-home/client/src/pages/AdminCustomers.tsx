@@ -39,7 +39,7 @@ export default function AdminCustomers() {
   return (
     <AdminShell eyebrow="CUSTOMER RELATIONSHIP" title="상담 관리 & 시스템 연동">
       <main className="admin-customers-page">
-        <header className="admin-customers-hero crm-hero">
+        <header className="admin-customers-hero">
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
               {me.data?.branchName ? (

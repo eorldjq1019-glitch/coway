@@ -78,11 +78,11 @@ export function BannerList({
                   </div>
                   <div className="flex flex-col gap-0.5 truncate min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold px-1.5 py-0.2 rounded bg-muted">
+                      <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-muted">
                         {bannerKindLabel(b.kind)}
                       </span>
                       <span
-                        className={`text-[11px] px-1.5 py-0.2 rounded font-medium ${
+                        className={`text-[11px] px-1.5 py-0.5 rounded font-medium ${
                           active
                             ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                             : "bg-muted text-[var(--admin-text-muted)]"

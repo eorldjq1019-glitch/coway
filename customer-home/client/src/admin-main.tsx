@@ -10,6 +10,7 @@ import { CHUNK_RELOAD_KEY, isChunkLoadError } from "./lib/lazyWithReload";
 import { initTrack } from "./lib/track";
 import "./index.css";
 import "./pages/adminDarkControls.css";
+import "./components/admin/adminFixes.css";
 
 try {
   localStorage.removeItem("coway_offline_consultation_queue_v1");

@@ -1,0 +1,511 @@
+/* adminFixes.css — 관리자 화면 정의 안 된 CSS 클래스 복원 및 정돈 (CSS2) */
+
+/* 1. 공통 버튼 & 알림 */
+.admin-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--admin-radius, 8px);
+  border: 1px solid var(--admin-accent);
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
+  font: inherit;
+  font-size: var(--admin-fs-sm, 12px);
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.admin-primary:hover:not(:disabled) { opacity: 0.9; }
+.admin-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.admin-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--admin-radius, 8px);
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  font: inherit;
+  font-size: var(--admin-fs-sm, 12px);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.admin-btn-secondary:hover:not(:disabled) {
+  border-color: var(--admin-accent);
+  color: var(--admin-accent-text);
+}
+.admin-btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.admin-branch-apply-btn { height: 26px; font-size: 11px; }
+.admin-search-notice { padding: 14px 6px; text-align: center; }
+
+.admin-auth-relogin-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background-color: var(--admin-warning-soft);
+  border: 1px solid var(--admin-warning-border);
+  border-radius: var(--admin-radius, 8px);
+  color: var(--admin-warning-text);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.new-lead-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--admin-radius, 8px);
+}
+
+.crm-hero { display: flex; }
+
+/* 2. 대시보드 라이브 피드 */
+.admin-feed-list { display: flex; flex-direction: column; }
+
+/* 3. 상태 카드 & 인라인 안내 & 뱃지 */
+.admin-state-card {
+  padding: 32px 20px;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius, 8px);
+}
+
+.admin-state-inline {
+  padding: 24px 16px;
+  background: var(--admin-bg);
+  border: 1px dashed var(--admin-card-border);
+  border-radius: var(--admin-radius-sm, 6px);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--admin-radius-pill, 999px);
+  background: var(--admin-bg);
+  color: var(--admin-text-main);
+  border: 1px solid var(--admin-card-border);
+}
+.status-badge.status-new {
+  background: var(--admin-info-soft, var(--admin-info-soft-base));
+  color: var(--admin-info-text);
+  border-color: var(--admin-info-border, var(--admin-info-border-base));
+}
+.status-badge.status-contacted,
+.status-badge.status-qualified,
+.status-badge.status-scheduled {
+  background: var(--admin-warning-soft);
+  color: var(--admin-warning-text);
+  border-color: var(--admin-warning-border);
+}
+.status-badge.status-closed,
+.status-badge.status-completed {
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
+  border-color: var(--admin-success-border);
+}
+.status-badge.status-archived,
+.status-badge.status-cancelled {
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  border-color: var(--admin-card-border);
+}
+
+/* 4. 제품 폼 & 카탈로그 목록 */
+.url-manual-input {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.url-manual-input > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--admin-text-main);
+}
+
+.product-textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--admin-radius-sm, 6px);
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.product-textarea:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 2px var(--admin-accent-glow);
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+}
+.search-box svg {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+  color: var(--admin-text-muted);
+}
+.search-box input {
+  padding-left: 32px;
+  width: 100%;
+}
+
+.filter-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.admin-filter-select {
+  height: 36px;
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-sm, 6px);
+  padding: 0 8px;
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  font-size: 12px;
+}
+
+.product-img-col {
+  width: 56px;
+  min-width: 56px;
+  padding: 8px 12px;
+}
+
+.product-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: var(--admin-radius-sm, 6px);
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-card-border);
+  display: block;
+}
+
+.product-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.product-name {
+  font-size: var(--admin-fs-md, 13px);
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+
+.product-id-tag {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--admin-text-muted);
+  background: var(--admin-bg);
+  padding: 1px 6px;
+  border-radius: var(--admin-radius-sm, 4px);
+  border: 1px solid var(--admin-card-border);
+}
+
+.product-sub-info {
+  font-size: 11px;
+  color: var(--admin-text-muted);
+  margin-top: 2px;
+}
+
+.scene-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--admin-bg);
+  color: var(--admin-text-main);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-sm, 4px);
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.category-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  border-radius: var(--admin-radius-sm, 4px);
+  font-size: 11px;
+}
+
+.price-tag {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-num {
+  display: block;
+  font-size: var(--admin-fs-md, 13px);
+  font-weight: 700;
+  color: var(--admin-text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 5. 운영 모니터 */
+.admin-operations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.admin-operations-header h1 {
+  font-size: var(--admin-fs-xl, 20px);
+  font-weight: 700;
+  color: var(--admin-text-main);
+  margin: 0 0 6px 0;
+}
+.admin-operations-header p {
+  font-size: var(--admin-fs-md, 13px);
+  color: var(--admin-text-muted);
+  margin: 0;
+}
+
+.admin-operations-card {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius, 8px);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.admin-scheduled-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-scheduled-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius-sm, 6px);
+  gap: 12px;
+}
+
+.admin-scheduled-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.admin-scheduled-left strong {
+  font-size: var(--admin-fs-md, 13px);
+  color: var(--admin-text-main);
+}
+
+.admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--admin-radius-pill, 999px);
+  line-height: 1.4;
+}
+.admin-status-pill.pill-completed {
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
+  border: 1px solid var(--admin-success-border);
+}
+.admin-status-pill.pill-scheduled {
+  background: var(--admin-info-soft, var(--admin-info-soft-base));
+  color: var(--admin-info-text);
+  border: 1px solid var(--admin-info-border, var(--admin-info-border-base));
+}
+
+/* 6. 세컨드잡 파트너스 (허브·리드·캠페인·경력 카드) */
+.coral {
+  border-left: 3px solid var(--admin-accent);
+}
+
+.partner-tab-body {
+  margin-top: 16px;
+}
+
+.partner-empty-state {
+  padding: 32px 16px;
+  text-align: center;
+  background: var(--admin-bg);
+  border: 1px dashed var(--admin-card-border);
+  border-radius: var(--admin-radius, 8px);
+  color: var(--admin-text-muted);
+  font-size: 13px;
+}
+.partner-empty-state p {
+  margin: 0;
+}
+
+.partner-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.partner-search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.partner-search-box svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+  color: var(--admin-text-muted);
+}
+.partner-search-box input {
+  width: 100%;
+  height: 38px;
+  padding: 0 36px;
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius, 8px);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  font-size: 13px;
+  box-sizing: border-box;
+}
+.partner-search-box input:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 2px var(--admin-accent-glow);
+}
+.partner-search-box button {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+}
+
+.partner-lead-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.partner-lead-card {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius, 8px);
+  overflow: hidden;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.partner-lead-card:hover {
+  border-color: var(--admin-accent);
+}
+
+.partner-card-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.partner-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.partner-section-header h2 {
+  font-size: var(--admin-fs-lg, 15px);
+  font-weight: 700;
+  color: var(--admin-text-main);
+  margin: 0 0 4px 0;
+}
+.partner-section-header p {
+  font-size: var(--admin-fs-sm, 12px);
+  color: var(--admin-text-muted);
+  margin: 0;
+}
+
+.partner-card-form {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius, 8px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.partner-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.partner-preview-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-radius, 8px);
+  gap: 12px;
+}
+
+.partner-lead-history {
+  margin-top: 16px;
+  border-top: 1px solid var(--admin-card-border);
+  padding-top: 14px;
+}
+
+.history-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+}
