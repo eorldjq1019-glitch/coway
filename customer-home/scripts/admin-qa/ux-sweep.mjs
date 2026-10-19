@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TAB_TARGETS, DIALOG_TARGETS } from "./uxTabTargets.mjs";
+import { ensureAdminSession } from "./ux-session-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUDIT_PATH = path.resolve(__dirname, "contrast-audit.browser.js");
@@ -104,80 +105,7 @@ export function toMeasureRecord(contrastResult, extraResult, consoleErrors) {
   };
 }
 
-export function summarizeUxSweep(results) {
-  let total = 0;
-  let contrast = 0;
-  let clip = 0;
-  let overlap = 0;
-  let consoleErrors = 0;
-  let timeOnly = 0;
-  let english = 0;
-  let navFail = 0;
-  const items = [];
-  const measuredKeys = [];
-
-  for (const [key, v] of Object.entries(results || {})) {
-    total++;
-    measuredKeys.push(key);
-    if (v.error) {
-      navFail++;
-      items.push({
-        key,
-        error: v.error,
-        contrast: 0,
-        low: [],
-        clip: [],
-        overlap: [],
-        timeOnly: [],
-        english: [],
-        consoleErrors: [],
-      });
-      continue;
-    }
-
-    const c = Math.max(v.contrast || 0, 0);
-    const low = v.low || [];
-    const cl = v.clip || [];
-    const ov = v.overlap || [];
-    const to = v.timeOnly || [];
-    const en = v.eng || v.english || [];
-    const ce = v.consoleErrors || [];
-
-    contrast += c;
-    clip += cl.length;
-    overlap += ov.length;
-    consoleErrors += ce.length;
-    timeOnly += to.length;
-    english += en.length;
-
-    const hasIssue = c > 0 || cl.length > 0 || ov.length > 0 || ce.length > 0 || to.length > 0 || en.length > 0;
-    if (hasIssue) {
-      items.push({
-        key,
-        contrast: c,
-        low,
-        clip: cl,
-        overlap: ov,
-        timeOnly: to,
-        english: en,
-        consoleErrors: ce,
-      });
-    }
-  }
-
-  return {
-    total,
-    contrast,
-    clip,
-    overlap,
-    consoleErrors,
-    timeOnly,
-    english,
-    navFail,
-    items,
-    measuredKeys,
-  };
-}
+export { summarizeUxSweep } from "./ux-session-guard.mjs";
 
 export async function seedNotifications(emulatorHost = "127.0.0.1:8080") {
   const host = emulatorHost.replace(/^https?:\/\//, "");
@@ -398,11 +326,27 @@ export async function runUxSweep({ browser, base, login, wrapPageGoto, routes, s
       for (const r of pageRoutes) {
         const name = r.path.replace("/admin", "") || "/";
         const routeKey = `${vp}:${theme}:${name}`;
+        const targetUrl = `${base}${r.path}`;
         try {
-          await pg.goto(`${base}${r.path}`, { waitUntil: "domcontentloaded", timeout: 20000 });
+          await pg.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 20000 });
           await pg.waitForTimeout(1800);
         } catch {
           rawResults[routeKey] = { error: "이동 실패" };
+          continue;
+        }
+
+        const sessionCheck = await ensureAdminSession({
+          page: pg,
+          base,
+          login,
+          targetUrl,
+          routePath: r.path,
+          theme,
+          viewport: vp,
+        });
+
+        if (!sessionCheck.ok && sessionCheck.sessionLost) {
+          rawResults[routeKey] = sessionCheck.violation;
           continue;
         }
 

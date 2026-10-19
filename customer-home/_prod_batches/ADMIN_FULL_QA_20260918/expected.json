@@ -1,5 +1,5 @@
 {
- "routesTotal": 31,
+ "routesTotal": 30,
  "groups": {
   "write-safe": [
    "admin.registerProfile",
@@ -157,7 +157,8 @@
    "partnerSettlement.confirmHq",
    "pricingRules.specialCodes.update",
    "products.reorder",
-   "system.notifyOwner"
+   "system.notifyOwner",
+   "applyOfficial integration tests on firestore emulator"
   ]
  },
  "excluded": {
@@ -177,7 +178,11 @@
  "allowedSkips": [
   "featureFlags.toggle",
   "llmOps.testConnection",
-  "auditLogs.exportCsv"
+  "auditLogs.exportCsv",
+  "systemConfigs.updateScaleThresholds",
+  "intake.updateSensitiveRetentionDays",
+  "products.seedManifest",
+  "systemConfigs.exportStaticSnapshot"
  ],
  "allowedSkipsReason": "developer/super_admin 전용 프로시저. 시드 QA 계정은 president 이고 super_admin 계정을 만들려면 Firebase Auth 쓰기(F3 금지)가 필요 → 사장님 계정 수동 검증(README). 통합테스트에서는 권한 거부(FORBIDDEN)만 단언한다",
  "uiRequired": [
@@ -196,8 +201,7 @@
   "pricingRules.specialCodes.delete",
   "products.upsert",
   "products.delete",
-  "partnerAdmin.updateSettings",
-  "systemConfigs.updateScaleThresholds"
+  "partnerAdmin.updateSettings"
  ],
  "uiRequiredDestructive": [
   "admin.purgeUser",
@@ -214,7 +218,6 @@
   "partnerAdmin.approvePartner",
   "partnerAdmin.rejectPartner",
   "partnerAdmin.changeReferralCode",
-  "intake.updateSensitiveRetentionDays",
   "partnerAdmin.revokePortalToken"
  ],
  "apiModeNotes": {

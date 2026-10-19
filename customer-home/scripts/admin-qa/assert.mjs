@@ -33,7 +33,7 @@ export function judge(facts, expected, groups = []) {
   const isRoutesOnly = groupList.length === 1 && groupList[0] === "routes-all";
   const errors = [];
 
-  const routesTotal = expected?.routesTotal ?? 31;
+  const routesTotal = expected?.routesTotal ?? 30;
   const factRoutesTotal = facts?.summary?.routes?.total ?? 0;
   const factRoutesFail = facts?.summary?.routes?.fail ?? 0;
 

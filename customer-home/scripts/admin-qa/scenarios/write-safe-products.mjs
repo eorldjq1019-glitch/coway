@@ -167,24 +167,17 @@ export default [
   },
   {
     id: "systemConfigs.updateScaleThresholds",
-    mode: "ui",
+    mode: "api",
     page: "/admin/system",
-    run: async ({ page, base }) => {
-      await page.goto(`${base}/admin/system`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const card = page.locator("div:has(input#errorsWarn)").first();
-      await card.waitFor({ state: "visible", timeout: 10000 });
-      const saveBtn = card.locator("form button[type='submit']").first();
-      const [res] = await Promise.all([
-        page.waitForResponse(
-          (r) => r.url().includes("/api/trpc/systemConfigs.updateScaleThresholds") && r.status() === 200,
-          { timeout: 15000 }
-        ),
-        saveBtn.click(),
-      ]);
-      await page.waitForTimeout(500);
+    run: async () => {
       return {
-        ui: `임계치 설정 갱신 완료 (status: ${res.status()})`,
-        doc: { collection: "systemConfigs", id: "scaleThresholds", field: "errorsWarn", expected: 3000 },
+        skipped: true,
+        reason: "개발자 전용 기능(developerProcedure) — 점검 계정은 대표",
+        ui: {
+          pass: true,
+          skipped: true,
+          reason: "개발자 전용 기능(developerProcedure) — 점검 계정은 대표",
+        },
       };
     },
   },

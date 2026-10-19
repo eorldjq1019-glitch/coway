@@ -11,8 +11,9 @@ const expectedPath = path.resolve(__dirname, "../_prod_batches/ADMIN_FULL_QA_202
 const expected = JSON.parse(fs.readFileSync(expectedPath, "utf8"));
 
 function buildValidMockFacts(exp) {
+  const routesTotal = exp?.routesTotal ?? 30;
   const routes = Object.fromEntries(
-    Array.from({ length: 31 }, (_, i) => [`/route${i + 1}`, { pass: true, mode: "ui" }])
+    Array.from({ length: routesTotal }, (_, i) => [`/route${i + 1}`, { pass: true, mode: "ui" }])
   );
   const uiReq = new Set([
     ...(exp?.uiRequired || []),
@@ -64,13 +65,14 @@ function buildValidMockFacts(exp) {
     routes,
     scenarios,
     summary: {
-      routes: { total: 31, fail: 0 },
+      routes: { total: routesTotal, fail: 0 },
       scenarios: {
         total,
         pass: total - skippedCount,
         fail: 0,
         skipped: skippedCount,
       },
+      sessionLost: 0,
     },
     integration: {
       total: intCount,
@@ -87,6 +89,7 @@ function buildValidMockFacts(exp) {
       timeOnly: 0,
       english: 0,
       navFail: 0,
+      sessionLost: 0,
       items: [
         ...(["pc", "m375"].flatMap((vp) =>
           ["light", "dark"].flatMap((th) =>
@@ -122,6 +125,25 @@ describe("check-admin-qa gate", () => {
     const res = judgeGate(facts, now, expected);
     expect(res.pass).toBe(true);
     expect(res.errors).toHaveLength(0);
+  });
+
+  it("routesTotal 30 정상 통과", () => {
+    const now = Date.now();
+    const facts = buildValidMockFacts(expected);
+    expect(Object.keys(facts.routes)).toHaveLength(30);
+    expect(facts.summary.routes.total).toBe(30);
+    const res = judgeGate(facts, now, expected);
+    expect(res.pass).toBe(true);
+    expect(res.errors).toHaveLength(0);
+  });
+
+  it("sessionLost 1 → FAIL (세션 끊김 1곳 — 측정 안 됨)", () => {
+    const now = Date.now();
+    const facts = buildValidMockFacts(expected);
+    facts.ux.sessionLost = 1;
+    const res = judgeGate(facts, now, expected);
+    expect(res.pass).toBe(false);
+    expect(res.errors.some((e) => e.includes("세션 끊김 1곳 — 측정 안 됨"))).toBe(true);
   });
 
   it("커밋 불일치 facts → FAIL", () => {

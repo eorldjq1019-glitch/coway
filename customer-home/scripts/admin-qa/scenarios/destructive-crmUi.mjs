@@ -98,7 +98,7 @@ export default [
       const unlockBtn = drawer.locator("button:has-text('팀장 해제')").first();
       await unlockBtn.waitFor({ state: "visible", timeout: 8000 });
 
-      page.once("dialog", (d) => d.accept());
+      page.once("dialog", (d) => d.accept().catch(() => {}));
 
       const [res] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/api/trpc/consultationLocks.forceUnlockConsultation") && r.status() === 200, { timeout: 15000 }),

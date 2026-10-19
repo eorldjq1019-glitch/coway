@@ -29,8 +29,9 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
   const judgeRes = judge(facts, exp, ["write-safe", "destructive", "external"]);
   if (!judgeRes.pass) errors.push(...judgeRes.errors);
 
+  const expRoutesTotal = exp?.routesTotal ?? 30;
   const rTotal = facts.summary?.routes?.total ?? 0, rFail = facts.summary?.routes?.fail ?? 0;
-  if (rTotal !== 31 || rFail !== 0) errors.push(`routes 검증 실패 (total=${rTotal}, fail=${rFail}, 기대=31/0)`);
+  if (rTotal !== expRoutesTotal || rFail !== 0) errors.push(`routes 검증 실패 (total=${rTotal}, fail=${rFail}, 기대=${expRoutesTotal}/0)`);
 
   const int = facts.integration, expInt = exp?.groups?.integration?.length ?? 18;
   if (!int || typeof int !== "object") {
@@ -51,6 +52,10 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
     const timeOnly = ux.timeOnly ?? 0;
     const english = ux.english ?? 0;
     const navFail = ux.navFail ?? 0;
+    const sessionLost = (ux.sessionLost ?? 0) + (facts.summary?.sessionLost ?? 0) + (facts.summary?.ux?.sessionLost ?? 0);
+    if (sessionLost > 0) {
+      errors.push(`세션 끊김 ${sessionLost}곳 — 측정 안 됨`);
+    }
 
     const overlapCount = overlap ?? 0;
     const badCount = contrast + clip + overlapCount + consoleErrors + timeOnly + english + navFail;
@@ -160,11 +165,13 @@ export async function checkAdminQaGate(baseDir = defaultBaseDir, { full = false 
     return { name: gateName, pass: false, details, error: details };
   }
   const sc = Object.keys(facts.scenarios || {}).length, ip = facts.integration?.pass ?? 0, it = facts.integration?.total ?? 0;
-  return { name: gateName, pass: true, details: `통과 (routes: 31, scenarios: ${sc}, integration: ${ip}/${it})` };
+  const expRoutes = expected?.routesTotal ?? 30;
+  return { name: gateName, pass: true, details: `통과 (routes: ${expRoutes}, scenarios: ${sc}, integration: ${ip}/${it})` };
 }
 
 export function createValidMockFacts(expected) {
-  const routes = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`/route${i + 1}`, { pass: true, mode: "ui" }]));
+  const routesTotal = expected?.routesTotal ?? 30;
+  const routes = Object.fromEntries(Array.from({ length: routesTotal }, (_, i) => [`/route${i + 1}`, { pass: true, mode: "ui" }]));
   const uiReq = new Set([
     ...(expected?.uiRequired || []),
     ...(expected?.uiRequiredDestructive || []),
@@ -222,7 +229,7 @@ export function createValidMockFacts(expected) {
   return {
     lane: { emulator: "127.0.0.1:8080", port: 3002, nonce: "selftest-nonce-12345", startedAt: new Date().toISOString(), commit: currentHead(defaultBaseDir), mode: "emulator" },
     routes, scenarios,
-    summary: { routes: { total: 31, fail: 0 }, scenarios: { total, pass: total - skippedCount, fail: 0, skipped: skippedCount } },
+    summary: { routes: { total: routesTotal, fail: 0 }, scenarios: { total, pass: total - skippedCount, fail: 0, skipped: skippedCount }, sessionLost: 0 },
     integration: { total: intCount, pass: intCount, fail: 0, skipped: 0 },
     ux: {
       total: 186,
@@ -233,6 +240,7 @@ export function createValidMockFacts(expected) {
       timeOnly: 0,
       english: 0,
       navFail: 0,
+      sessionLost: 0,
       items: detailItems,
       measuredKeys: allMeasuredKeys,
     },

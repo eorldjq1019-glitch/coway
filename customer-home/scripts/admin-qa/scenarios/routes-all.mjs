@@ -34,11 +34,10 @@ export const ROUTES = [
   { path: "/admin/partner-messages", kind: "page", expectHeading: "발송 준비 목록", minRole: "manager" },
   { path: "/admin/partner-analytics", kind: "page", expectHeading: "세컨드잡 운영 분석", minRole: "manager" },
   { path: "/admin/partner-settings", kind: "page", expectHeading: "세컨드잡 사이트 설정", minRole: "president" },
-  { path: "/admin/visitors", kind: "page", expectHeading: "방문자 행동 분석", minRole: "manager" },
-  { path: "/admin/reports", kind: "page", expectHeading: "성과 분석 & 전환 퍼널 리포트", minRole: "manager" },
+  { path: "/admin/insights", kind: "page", expectHeading: "운영 대시보드", minRole: "manager" },
   { path: "/admin/pricing-rules", kind: "page", expectHeading: "전역 가격 규칙 및 특판 코드 관리", minRole: "president" },
   { path: "/admin/legal", kind: "page", expectHeading: "약관 관리", minRole: "president" },
-  { path: "/admin/system", kind: "page", expectHeading: "시스템 운영 설정", minRole: "manager" },
+  { path: "/admin/system", kind: "page", expectHeading: "고객 문구·운영 기준", minRole: "president" },
 ];
 
 async function fetchRole(page) {

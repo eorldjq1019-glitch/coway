@@ -238,7 +238,7 @@ describe("ux-sweep pure logic", () => {
   });
 
   describe("FX-UXG6 — 탭·팝업 대상 및 Esc 닫기 검증", () => {
-    it("TAB_TARGETS 에 15화면 경로가 모두 있고 각 2개 이상", async () => {
+    it("TAB_TARGETS 에 13화면 경로가 모두 있고 각 2개 이상", async () => {
       const { TAB_TARGETS } = await import("./uxTabTargets.mjs");
       const expectedPaths = [
         "/admin/products",
@@ -251,13 +251,11 @@ describe("ux-sweep pure logic", () => {
         "/admin/partner-hub",
         "/admin/partner-content",
         "/admin/partner-frontend",
-        "/admin/visitors",
-        "/admin/reports",
         "/admin/pricing-rules",
         "/admin/legal",
         "/admin/system",
       ];
-      expect(Object.keys(TAB_TARGETS)).toHaveLength(15);
+      expect(Object.keys(TAB_TARGETS)).toHaveLength(13);
       for (const p of expectedPaths) {
         expect(TAB_TARGETS[p]).toBeDefined();
         expect(TAB_TARGETS[p].length).toBeGreaterThanOrEqual(2);
@@ -449,6 +447,96 @@ describe("ux-sweep pure logic", () => {
       expect(EXTRA).toContain("sameLayer");
       expect(EXTRA).toContain("layerId");
       expect(EXTRA).not.toContain("a.isFloating !== b.isFloating");
+    });
+  });
+
+  describe("QAF1 ux-session-guard", () => {
+    it("① classifyPageState 3경우 (admin, login, unknown)", async () => {
+      const { classifyPageState } = await import("./ux-session-guard.mjs");
+      // 1. admin: shell 있음
+      expect(classifyPageState({ hasShell: true, bodyText: "anything" })).toBe("admin");
+      expect(classifyPageState({ hasShell: true, bodyText: "관리자 로그인" })).toBe("admin");
+
+      // 2. login: shell 없음 + 로그인 문구
+      expect(classifyPageState({ hasShell: false, bodyText: "관리자 로그인 화면" })).toBe("login");
+      expect(classifyPageState({ hasShell: false, bodyText: "관리자 공간으로 들어가기 버튼" })).toBe("login");
+      expect(classifyPageState({ hasShell: false, bodyText: "RENTAL OPERATIONS 포털" })).toBe("login");
+
+      // 3. unknown: shell 없음 + 로그인 문구 없음
+      expect(classifyPageState({ hasShell: false, bodyText: "로딩 중..." })).toBe("unknown");
+      expect(classifyPageState({ hasShell: false, bodyText: "" })).toBe("unknown");
+      expect(classifyPageState({})).toBe("unknown");
+    });
+
+    it("② login 상태에서 재로그인 1회 시도 후 여전히 login 이면 session_lost 기록 및 영어문구 0건", async () => {
+      const { ensureAdminSession } = await import("./ux-session-guard.mjs");
+      let loginCalls = 0;
+      let gotoCalls = 0;
+      const mockPage = {
+        evaluate: async () => ({
+          hasShell: false,
+          bodyText: "RENTAL OPERATIONS 관리자 로그인",
+        }),
+        goto: async () => { gotoCalls++; },
+        waitForTimeout: async () => {},
+      };
+      const mockLogin = async () => { loginCalls++; };
+
+      const res = await ensureAdminSession({
+        page: mockPage,
+        base: "http://localhost:3002",
+        login: mockLogin,
+        targetUrl: "http://localhost:3002/admin/products",
+        routePath: "/admin/products",
+        theme: "light",
+        viewport: "pc",
+      });
+
+      expect(loginCalls).toBe(1);
+      expect(gotoCalls).toBe(1);
+      expect(res.ok).toBe(false);
+      expect(res.sessionLost).toBe(true);
+      expect(res.violation).toEqual({
+        kind: "session_lost",
+        route: "/admin/products",
+        theme: "light",
+        viewport: "pc",
+      });
+
+      const rawResults = {
+        "pc:light:/products": res.violation,
+      };
+      const summary = summarizeUxSweep(rawResults);
+      expect(summary.sessionLost).toBe(1);
+      expect(summary.english).toBe(0);
+      expect(summary.items).toHaveLength(1);
+      expect(summary.items[0].kind).toBe("session_lost");
+    });
+
+    it("③ admin 상태면 정상 측정 (재로그인 호출 없음)", async () => {
+      const { ensureAdminSession } = await import("./ux-session-guard.mjs");
+      let loginCalls = 0;
+      const mockPage = {
+        evaluate: async () => ({
+          hasShell: true,
+          bodyText: "지점 실시간 총괄 관제탑",
+        }),
+      };
+      const mockLogin = async () => { loginCalls++; };
+
+      const res = await ensureAdminSession({
+        page: mockPage,
+        base: "http://localhost:3002",
+        login: mockLogin,
+        targetUrl: "http://localhost:3002/admin",
+        routePath: "/admin",
+        theme: "light",
+        viewport: "pc",
+      });
+
+      expect(loginCalls).toBe(0);
+      expect(res.ok).toBe(true);
+      expect(res.state).toBe("admin");
     });
   });
 });

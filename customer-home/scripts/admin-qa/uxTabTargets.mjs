@@ -9,8 +9,6 @@ export const TAB_TARGETS = {
   "/admin/partner-hub": ["운영 분석", "콘텐츠 스튜디오", "세컨드잡 홈 화면", "추천 캠페인", "발송 준비 목록", "사이트 설정"],
   "/admin/partner-content": ["교육", "자료", "공지", "일정", "지역", "제품", "비교", "FAQ", "후기"],
   "/admin/partner-frontend": ["히어로 슬라이드", "커리어 카드"],
-  "/admin/visitors": ["고객용 쇼룸", "세컨드잡 모집"],
-  "/admin/reports": ["7일", "30일", "전체"],
   "/admin/pricing-rules": ["전역 정책 & 특판코드", "가격표 엑셀 일괄", "가격 이력 조회", "특판 성과 분석", "세컨드잡 제품 단가"],
   "/admin/legal": ["개인정보처리방침", "서비스 이용약관"],
   "/admin/system": ["가격", "약정", "가족 상의", "관리"],
