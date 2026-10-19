@@ -41,6 +41,15 @@ vi.mock("./firebaseToken.js", async (importOriginal) => {
           auth_time: Math.floor(Date.now() / 1000),
         };
       }
+      if (token === "mock-firebase-token-invalidated") {
+        return {
+          user_id: "firebase-invalidated-001",
+          sub: "firebase-invalidated-001",
+          email: "inv@coway.test",
+          name: "Invalidated User",
+          auth_time: 1000,
+        };
+      }
       return actual.verifyFirebaseIdToken(token);
     }),
   };
@@ -86,6 +95,7 @@ describe("auth.me Whitelist and Auth Path Security (FIX3-A)", () => {
     expect(jsonStr).not.toContain("lastTotpCounter");
 
     expect(me).toEqual({
+      authState: "ok",
       id: "u_sec_001",
       openId: "sec-001",
       email: "sec@coway.test",
@@ -168,4 +178,68 @@ describe("auth.me Whitelist and Auth Path Security (FIX3-A)", () => {
     expect(me).not.toBeNull();
     expect(me?.mfaVerified).toBe(true);
   });
+
+  it("(5) 토큰이 아예 없으면 auth.me 는 null 을 반환한다", async () => {
+    const caller = appRouter.createCaller({
+      user: null,
+      req: {
+        headers: {},
+        cookies: {},
+      },
+      res: { cookie: () => {}, clearCookie: () => {} },
+    } as any);
+
+    const me = await caller.auth.me();
+    expect(me).toBeNull();
+  });
+
+  it("(6) 세션 무효화(sessionInvalidatedAt) 이후 토큰은 session_expired 를 반환하고 사용자 필드를 유출하지 않는다", async () => {
+    await upsertUser({
+      openId: "firebase-invalidated-001",
+      email: "inv@coway.test",
+      name: "Invalidated User",
+      role: "president",
+      sessionInvalidatedAt: 2000 * 1000,
+    });
+
+    const caller = appRouter.createCaller({
+      user: null,
+      req: {
+        headers: {
+          authorization: "Bearer mock-firebase-token-invalidated",
+        },
+        cookies: {},
+      },
+      res: { cookie: () => {}, clearCookie: () => {} },
+    } as any);
+
+    const me = await caller.auth.me();
+    expect(me).toEqual({ authState: "session_expired" });
+  });
+
+  it("(7) 정상 요청 시 authState: 'ok' 와 role 이 그대로 반환된다", async () => {
+    await upsertUser({
+      openId: "firebase-mgr-001",
+      email: "fbmgr@coway.test",
+      name: "FB Manager",
+      role: "manager",
+    });
+
+    const caller = appRouter.createCaller({
+      user: null,
+      req: {
+        headers: {
+          authorization: "Bearer mock-firebase-token-manager",
+        },
+        cookies: {},
+      },
+      res: { cookie: () => {}, clearCookie: () => {} },
+    } as any);
+
+    const me = await caller.auth.me();
+    expect(me).not.toBeNull();
+    expect(me?.authState).toBe("ok");
+    expect(me?.role).toBe("manager");
+  });
 });
+

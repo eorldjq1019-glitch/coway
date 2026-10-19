@@ -1,8 +1,11 @@
 import React from "react";
 (globalThis as any).React = React;
 import { describe, it, expect, vi } from "vitest";
-import { AdminProtected } from "./AdminAuth";
+import { AdminProtected, AdminLoginPage } from "./AdminAuth";
 import { MfaSetup } from "@/components/admin/MfaSetup";
+import { SessionExpiredNotice } from "@/components/admin/SessionExpiredNotice";
+import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
+import { ADMIN_AUTH_TEXTS } from "@/lib/adminAuthTexts";
 
 vi.mock("@/lib/i18n/useI18n", () => ({
   useI18n: () => ({
@@ -197,4 +200,85 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
     const protectedContent = findElement(vdom, (node) => node?.props?.["data-testid"] === "protected-content");
     expect(protectedContent).toBeNull();
   });
+
+  it("authState: 'session_expired' 응답 시 SessionExpiredNotice(다시 로그인 안내)가 렌더링되고 승인 대기 문구가 없다", () => {
+    mockMeData = {
+      authState: "session_expired",
+    };
+
+    const vdom = evaluateAdminAuth(
+      <div data-testid="protected-content">대시보드 본문</div>,
+      "manager"
+    );
+
+    const sessionExpiredEl = findElement(
+      vdom,
+      (node) => node?.type === SessionExpiredNotice || node?.type?.name === "SessionExpiredNotice"
+    );
+    expect(sessionExpiredEl).not.toBeNull();
+
+    const pendingEl = findElement(
+      vdom,
+      (node) => node?.type === PendingApprovalNotice || node?.type?.name === "PendingApprovalNotice"
+    );
+    expect(pendingEl).toBeNull();
+
+    const noticeVdom = typeof sessionExpiredEl.type === "function" ? sessionExpiredEl.type(sessionExpiredEl.props) : sessionExpiredEl;
+    const str = JSON.stringify(noticeVdom);
+    expect(str).toContain(ADMIN_AUTH_TEXTS.reloginButton);
+    expect(str).not.toContain("가입 승인");
+  });
+
+  it("role: 'pending' 이면 기존 승인 대기(PendingApprovalNotice)가 렌더링된다", () => {
+    mockMeData = {
+      authState: "ok",
+      role: "pending",
+      email: "pending@coway.test",
+    };
+
+    const vdom = evaluateAdminAuth(
+      <div data-testid="protected-content">대시보드 본문</div>,
+      "manager"
+    );
+
+    const pendingEl = findElement(
+      vdom,
+      (node) => node?.type === PendingApprovalNotice || node?.type?.name === "PendingApprovalNotice"
+    );
+    expect(pendingEl).not.toBeNull();
+
+    const sessionExpiredEl = findElement(
+      vdom,
+      (node) => node?.type === SessionExpiredNotice || node?.type?.name === "SessionExpiredNotice"
+    );
+    expect(sessionExpiredEl).toBeNull();
+  });
+
+  it("meQuery.data 가 null 일 때 승인 대기가 아니며 로그인 화면(AdminLoginPage)이 렌더링된다", () => {
+    mockMeData = null;
+
+    const vdom = evaluateAdminAuth(
+      <div data-testid="protected-content">대시보드 본문</div>,
+      "manager"
+    );
+
+    const pendingEl = findElement(
+      vdom,
+      (node) => node?.type === PendingApprovalNotice || node?.type?.name === "PendingApprovalNotice"
+    );
+    expect(pendingEl).toBeNull();
+
+    const sessionExpiredEl = findElement(
+      vdom,
+      (node) => node?.type === SessionExpiredNotice || node?.type?.name === "SessionExpiredNotice"
+    );
+    expect(sessionExpiredEl).toBeNull();
+
+    const loginPageEl = findElement(
+      vdom,
+      (node) => node?.type === AdminLoginPage || node?.type?.name === "AdminLoginPage"
+    );
+    expect(loginPageEl).not.toBeNull();
+  });
 });
+

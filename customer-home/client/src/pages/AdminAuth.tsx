@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { AdminLoginForm } from "./AdminLoginForm";
 import { AdminSignUpForm } from "./AdminSignUpForm";
 import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice";
+import { SessionExpiredNotice } from "@/components/admin/SessionExpiredNotice";
 import { MfaSetup } from "@/components/admin/MfaSetup";
 import { MfaChallenge } from "@/components/admin/MfaChallenge";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
@@ -27,11 +28,7 @@ export function AdminLoginPage() {
       <section className="admin-auth-card">
         <div className="admin-auth-kicker"><ShieldCheck size={16} /> RENTAL OPERATIONS</div>
         <h1>{authMode === "login" ? t("admin.auth.loginTitle") : t("admin.auth.signupTitle")}</h1>
-        <p>
-          {authMode === "login"
-            ? t("admin.auth.loginDesc")
-            : t("admin.auth.signupDesc")}
-        </p>
+        <p>{authMode === "login" ? t("admin.auth.loginDesc") : t("admin.auth.signupDesc")}</p>
 
         <div className="admin-auth-tabs" role="tablist">
           <button
@@ -65,6 +62,14 @@ export function AdminLoginPage() {
   );
 }
 
+function renderMfaCard(content: React.ReactNode) {
+  return (
+    <main className="admin-auth-page">
+      <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>{content}</div>
+    </main>
+  );
+}
+
 function RoleGate({
   user,
   minRole = "agent",
@@ -90,13 +95,7 @@ function RoleGate({
 
   if (meQuery.isError) {
     if (meQuery.error.message?.includes("MFA_SETUP_REQUIRED")) {
-      return (
-        <main className="admin-auth-page">
-          <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
-            <MfaSetup onComplete={() => meQuery.refetch()} />
-          </div>
-        </main>
-      );
+      return renderMfaCard(<MfaSetup onComplete={() => meQuery.refetch()} />);
     }
     return (
       <main className="admin-auth-page">
@@ -110,13 +109,21 @@ function RoleGate({
     );
   }
 
-  const role = meQuery.data?.role ?? "pending";
+  if (meQuery.data?.authState === "session_expired") {
+    return <SessionExpiredNotice onRelogin={() => signOut(firebaseAuth)} />;
+  }
+
+  if (!meQuery.data || !meQuery.data.role) {
+    return <AdminLoginPage />;
+  }
+
+  const role = meQuery.data.role;
 
   if (role === "pending" || role === "rejected") {
     return (
       <PendingApprovalNotice
         role={role}
-        email={meQuery.data?.email ?? user.email}
+        email={meQuery.data.email ?? user.email}
         onLogout={() => signOut(firebaseAuth)}
       />
     );
@@ -132,22 +139,10 @@ function RoleGate({
 
   if (userRank >= ROLE_RANK.agent && mfaEnforced) {
     if (!mfaEnabled || mfaSetupRequired) {
-      return (
-        <main className="admin-auth-page">
-          <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
-            <MfaSetup onComplete={() => meQuery.refetch()} />
-          </div>
-        </main>
-      );
+      return renderMfaCard(<MfaSetup onComplete={() => meQuery.refetch()} />);
     }
     if (!mfaVerified) {
-      return (
-        <main className="admin-auth-page">
-          <div style={{ maxWidth: "420px", width: "100%", margin: "40px auto" }}>
-            <MfaChallenge onSuccess={() => meQuery.refetch()} onLogout={() => signOut(firebaseAuth)} />
-          </div>
-        </main>
-      );
+      return renderMfaCard(<MfaChallenge onSuccess={() => meQuery.refetch()} onLogout={() => signOut(firebaseAuth)} />);
     }
   }
 

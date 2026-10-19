@@ -13,12 +13,19 @@ import { ENV, isTest } from "../_core/env.js";
 export const authRouter = router({
   me: publicProcedure.query(async (opts) => {
     let user = opts.ctx.user;
+    let sessionExpired = false;
     if (!user && opts.ctx.req) {
       try {
         user = await resolveFirebaseUser(opts.ctx.req);
-      } catch {
+      } catch (err) {
+        if (err instanceof TRPCError && err.code === "UNAUTHORIZED") {
+          sessionExpired = true;
+        }
         user = null;
       }
+    }
+    if (sessionExpired) {
+      return { authState: "session_expired" as const };
     }
     if (!user) return null;
 
@@ -50,6 +57,7 @@ export const authRouter = router({
     }
 
     return {
+      authState: "ok" as const,
       id: user.id || user.openId,
       openId: user.openId,
       email: user.email ?? null,
