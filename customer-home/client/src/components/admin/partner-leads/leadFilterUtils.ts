@@ -4,7 +4,16 @@ export const statuses = {
   qualified: "상담 진행",
   closed: "완료",
   archived: "보관",
+  scheduled: "예약됨",
+  completed: "완료",
+  cancelled: "취소",
+  agent_pending_confirmation: "대리 접수 확인 대기",
 } as const;
+
+export function getStatusLabel(status?: string | null): string {
+  if (!status) return "기타";
+  return (statuses as Record<string, string>)[status] ?? "기타";
+}
 
 export const priorities = {
   low: "낮음",

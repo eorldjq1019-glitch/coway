@@ -8,12 +8,7 @@ import { canEditUserName } from "@/lib/adminUserPerms";
 import { canChangeUserRole } from "@/lib/adminUiPerms";
 import { STAFF_TEXT } from "@/lib/staffText";
 import type { PublicUser } from "@/../../server/db/admin.users";
-
-const ROLE_LABELS: Record<string, string> = {
-  super_admin: "개발자", president: "대표(사장님)",
-  branch_manager: "지점장", manager: "팀장", agent: "상담원", pending: "승인 대기",
-  rejected: "가입 거절", revoked: "권한 회수", resigned: "퇴사",
-};
+import { ROLE_LABELS } from "@shared/roleLabels";
 
 interface Props {
   user: PublicUser;

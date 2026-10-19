@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { BarChart3, Copy, Download } from "lucide-react";
+import { useMemo } from "react";
+import { BarChart3, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -9,15 +9,12 @@ import { CampaignCreateSection } from "./adminPartner/CampaignCreateSection";
 import { CampaignFunnelSection } from "./adminPartner/CampaignFunnelSection";
 import { LinkQrGenerator } from "@/components/admin/LinkQrGenerator";
 import { PromoLinkGenerator } from "@/components/admin/PromoLinkGenerator";
-import { downloadCsv } from "./adminPartner/campaignUtils";
-import { fmtKst } from "@/lib/adminDate";
-import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
-import { CONFIRM_TEXT } from "@/lib/confirmTexts";
-import { PARTNERS_SITE_ORIGIN } from "@/lib/campaignText"; import { CampaignToggle } from "./adminPartner/CampaignToggle";
+import { AdminInboxExportButton } from "@/components/admin/AdminInboxExportButton";
+import { PARTNERS_SITE_ORIGIN } from "@/lib/campaignText";
+import { CampaignToggle } from "./adminPartner/CampaignToggle";
 import "./AdminPartnerCampaigns.css";
 
 function CampaignsScreen() {
-  const [showConfirm, setShowConfirm] = useState(false);
   const campaigns = trpc.partnerAdmin.campaigns.useQuery();
   const analytics = trpc.partnerAdmin.advancedAnalytics.useQuery();
   const leads = trpc.partnerAdmin.leads.useQuery();
@@ -35,23 +32,6 @@ function CampaignsScreen() {
     leads.refetch();
   };
 
-  const handleExportCsv = () => {
-    if (!leads.data || leads.data.length === 0) return;
-    downloadCsv(
-      leads.data.map((lead) => ({
-        신청자: lead.name,
-        연락처: lead.phone,
-        상태: lead.status,
-        우선순위: lead.priority,
-        상담원: lead.assigneeName ?? "미지정",
-        희망시간: lead.preferredTimeSlot || lead.preferredTime,
-        연락방법: lead.preferredContactMethod,
-        추천코드: lead.referralCode ?? "없음",
-        접수일: fmtKst(lead.createdAt),
-      }))
-    );
-  };
-
   const funnels = [
     ...(analytics.data?.funnels ?? []),
     ...(analytics.data?.channelsBySource ?? []).map((row) => ({ ...row, key: `채널: ${row.key}` })),
@@ -60,28 +40,8 @@ function CampaignsScreen() {
   return (
     <div className="partner-campaigns-page">
       <div className="campaign-top-actions">
-        <button
-          className="admin-outline"
-          type="button"
-          disabled={!leads.data || leads.data.length === 0}
-          onClick={() => setShowConfirm(true)}
-        >
-          <Download size={15} /> {CONFIRM_TEXT.campaignCsvButton}
-        </button>
+        <AdminInboxExportButton source="partner" />
       </div>
-
-      <ConfirmActionDialog
-        open={showConfirm}
-        onOpenChange={setShowConfirm}
-        title={CONFIRM_TEXT.campaignCsv.title}
-        description={CONFIRM_TEXT.campaignCsv.description}
-        confirmLabel={CONFIRM_TEXT.campaignCsv.confirmLabel}
-        cancelLabel={CONFIRM_TEXT.cancel}
-        onConfirm={() => {
-          setShowConfirm(false);
-          handleExportCsv();
-        }}
-      />
 
       {analytics.isLoading || campaigns.isLoading ? (
         <ExperienceState

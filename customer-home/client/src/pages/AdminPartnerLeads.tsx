@@ -14,6 +14,7 @@ import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
 import { ApplicantKanban, type KanbanApplicant } from "@/components/admin/ApplicantKanban";
 import { PartnerReviewPanel } from "@/components/admin/PartnerReviewPanel";
 import { ComplianceFlags } from "@/components/admin/ComplianceFlags";
+import { AdminInboxExportButton } from "@/components/admin/AdminInboxExportButton";
 import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
 import "./AdminPartnerLeads.css";
 
@@ -78,7 +79,10 @@ function PartnerLeadsContent() {
           <h1>세컨드잡 지원자 관리</h1>
           <span>지점 세컨드잡 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.</span>
         </div>
-        <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <AdminInboxExportButton source="partner" />
+          <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
+        </div>
       </div>
 
       {isManagerOrAbove && <div style={{ marginBottom: "16px" }}><ComplianceFlags /></div>}
@@ -116,7 +120,7 @@ function PartnerLeadsContent() {
                 lead={lead}
                 isSelected={selectedId === lead.id}
                 onSelect={(id) => setSelectedId(id)}
-                onStatusChange={(id, status) => update.mutate({ id, status })}
+                onStatusChange={(id, status) => update.mutate({ id, status: status as any })}
               />
               {lead.partnerApprovalStatus === "approved" && (
                 <div style={{ padding: "0 12px 8px", display: "flex", alignItems: "center", gap: "6px", fontSize: "11px" }}>
@@ -175,15 +179,14 @@ function PartnerLeadsContent() {
               partnerName={(detail.data as any)?.lead?.name}
               onReviewed={refresh}
             />
-            {!partnerCode ? <p>{PARTNER_LEADS_TEXT.noCode}</p> : <PartnerTokenIssuer
-              partnerId={selectedId}
-              consultationId={selectedId}
-              initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt}
-              onSentChanged={refresh}
-              branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
-              code={partnerCode}
-              partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
-            />}
+            {!partnerCode ? <p>{PARTNER_LEADS_TEXT.noCode}</p> : (
+              <PartnerTokenIssuer
+                partnerId={selectedId} consultationId={selectedId} code={partnerCode}
+                initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt} onSentChanged={refresh}
+                branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
+                partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
+              />
+            )}
           </div>
         )}
       </div>

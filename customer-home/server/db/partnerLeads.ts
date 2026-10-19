@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc, type LeadPriority, type LeadStatus, type Consultation } from "./partnerTypes.js";
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { decryptLeadField } from "./leadCrypto.js";
+import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { presentMessageJob } from "./messageJobPresenter.js";
 import { buildUserNameMap } from "./userNameLookup.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
@@ -70,15 +71,10 @@ export async function listOperationsLeads(limit = 250, branchIds?: string[]) {
     if (branchIds.length === 0) return [];
     const chunks: string[][] = [];
     for (let i = 0; i < branchIds.length; i += 10) chunks.push(branchIds.slice(i, i + 10));
-    const snaps = await Promise.all(
-      chunks.map((chunk) => firestore.collection(CONSULTATIONS).where("branchId", "in", chunk).orderBy("createdAt", "desc").limit(limit).get())
-    );
+    const snaps = await Promise.all(chunks.map((c) => firestore.collection(CONSULTATIONS).where("branchId", "in", c).orderBy("createdAt", "desc").limit(limit).get()));
     const docMap = new Map<string, FirebaseFirestore.DocumentSnapshot>();
-    for (const s of snaps) {
-      for (const d of s.docs) docMap.set(d.id, d);
-    }
-    const allDocs = Array.from(docMap.values());
-    allDocs.sort((a, b) => {
+    for (const s of snaps) for (const d of s.docs) docMap.set(d.id, d);
+    const allDocs = Array.from(docMap.values()).sort((a, b) => {
       const aT = (a.data() as any)?.createdAt?.toMillis?.() ?? (a.data() as any)?.createdAt?.getTime?.() ?? 0;
       const bT = (b.data() as any)?.createdAt?.toMillis?.() ?? (b.data() as any)?.createdAt?.getTime?.() ?? 0;
       return bT - aT;
@@ -96,16 +92,36 @@ export async function getOperationsLead(id: string | number) {
   const leadSnap = await consultationDoc(leadId).get();
   if (!leadSnap.exists) return null;
   const rawLead = fromFirestoreDoc<Consultation>(leadSnap) as Record<string, any>;
-  const keysToRemove = [
+  const keysToRemove = new Set([
     "portalToken", "confirmationToken", "completionToken", "customerToken",
     "portalTokenHash", "confirmationTokenHash", "completionTokenHash", "customerTokenHash",
     "newPortalToken", "newPortalTokenHash", "portalUrl"
-  ];
+  ]);
   const lead: Record<string, any> = {};
   for (const [k, v] of Object.entries(rawLead)) {
-    if (!keysToRemove.includes(k)) {
-      lead[k] = v;
-    }
+    if (!keysToRemove.has(k)) lead[k] = v;
+  }
+  const rawName = typeof lead.name === "string" ? lead.name : (typeof lead.customerName === "string" ? lead.customerName : "");
+  const decName = rawName.startsWith("enc:v1:") ? decryptLeadField(rawName, false) : rawName;
+  lead.name = (!decName || decName === "[복호화 오류]" || decName.startsWith("enc:v1:")) ? "(복호화 실패)" : decName;
+
+  const rawPhone = typeof lead.phone === "string" ? lead.phone : (typeof lead.customerPhone === "string" ? lead.customerPhone : "");
+  if (rawPhone.startsWith("enc:v1:")) {
+    const decPhone = decryptLeadField(rawPhone, false);
+    lead.phone = (!decPhone || decPhone === "[복호화 오류]" || decPhone.startsWith("enc:v1:")) ? "010-****-****" : maskPhoneNumber(decPhone);
+  } else {
+    lead.phone = rawPhone ? maskPhoneNumber(rawPhone) : "";
+  }
+
+  const rawEmail = typeof lead.email === "string" ? lead.email : "";
+  if (rawEmail.startsWith("enc:v1:")) {
+    const decEmail = decryptLeadField(rawEmail, false);
+    lead.email = (!decEmail || decEmail === "[복호화 오류]" || decEmail.startsWith("enc:v1:")) ? "" : maskEmail(decEmail);
+  } else {
+    lead.email = rawEmail ? maskEmail(rawEmail) : "";
+  }
+  for (const [k, v] of Object.entries(lead)) {
+    if (typeof v === "string" && v.includes("enc:v1:")) delete lead[k];
   }
 
   const [notesSnap, eventsSnap, jobsSnap] = await Promise.all([
@@ -114,34 +130,17 @@ export async function getOperationsLead(id: string | number) {
     firestore.collection("messageJobs").where("consultationId", "==", leadId).get(),
   ]);
 
-  const rawNotes = notesSnap.docs.map((d) =>
-    fromFirestoreDoc<{ id: string; body: string; createdAt: Date; authorUserId?: string | number }>(d)
-  );
-  rawNotes.sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
-
-  const authorIds = Array.from(
-    new Set(rawNotes.map((n) => n.authorUserId).filter((v): v is string | number => v !== null && v !== undefined && v !== ""))
-  ).map(String);
-
-  const authorMap = await buildUserNameMap(authorIds);
-
-  const notes = rawNotes.map((n) => ({
-    id: n.id,
-    body: n.body,
-    createdAt: n.createdAt,
-    authorName: n.authorUserId ? (authorMap.get(String(n.authorUserId)) ?? null) : null,
-  }));
-
-  const events = eventsSnap.docs
-    .map((d) =>
-      fromFirestoreDoc<{ id: string; consultationId: string; actorUserId?: string | null; eventType: string; detail?: string | null; createdAt: Date }>(d)
-    )
+  const rawNotes = notesSnap.docs
+    .map((d) => fromFirestoreDoc<{ id: string; body: string; createdAt: Date; authorUserId?: string | number }>(d))
     .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
-
+  const authorIds = Array.from(new Set(rawNotes.map((n) => n.authorUserId).filter((v): v is string | number => v !== null && v !== undefined && v !== ""))).map(String);
+  const authorMap = await buildUserNameMap(authorIds);
+  const notes = rawNotes.map((n) => ({ id: n.id, body: n.body, createdAt: n.createdAt, authorName: n.authorUserId ? (authorMap.get(String(n.authorUserId)) ?? null) : null }));
+  const events = eventsSnap.docs
+    .map((d) => fromFirestoreDoc<{ id: string; consultationId: string; actorUserId?: string | null; eventType: string; detail?: string | null; createdAt: Date }>(d))
+    .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
   const jobs = jobsSnap.docs
-    .map((d) =>
-      fromFirestoreDoc<{ id: string; consultationId: string; templateKey: string; channel: string; recipient: string; body: string; status: string; createdAt: Date }>(d)
-    )
+    .map((d) => fromFirestoreDoc<{ id: string; consultationId: string; templateKey: string; channel: string; recipient: string; body: string; status: string; createdAt: Date }>(d))
     .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
     .map(presentMessageJob);
 

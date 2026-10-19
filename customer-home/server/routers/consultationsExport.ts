@@ -105,18 +105,22 @@ export const consultationsExportRouter = router({
       }
 
       // UTF-8 BOM (\uFEFF) + Header (주민등록번호 열은 절대 포함하지 않음)
-      const header = "\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일";
+      const header = isPartnerOnly
+        ? "\uFEFF접수일,고객명,연락처,지역,상태,담당,승인상태,발급추천코드,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일"
+        : "\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일";
 
       const rows = docs.map((doc) => {
         const createdAt = doc.createdAt ? ymdKst(doc.createdAt) : "";
         const rawName = doc.name || doc.customerName || "";
-        const name = (typeof rawName === "string" && rawName.startsWith("enc:v1:")) ? (decryptLeadField(rawName) || "") : rawName;
+        const name = (typeof rawName === "string" && rawName.startsWith("enc:v1:")) ? (decryptLeadField(rawName, false) || "") : rawName;
         const rawPhone = doc.phone || "";
-        const decPhone = (typeof rawPhone === "string" && rawPhone.startsWith("enc:v1:")) ? (decryptLeadField(rawPhone) || "") : rawPhone;
+        const decPhone = (typeof rawPhone === "string" && rawPhone.startsWith("enc:v1:")) ? (decryptLeadField(rawPhone, false) || "") : rawPhone;
         const phone = input.includeContact ? (decPhone || "") : maskPhoneNumber(decPhone || "");
         const region = doc.region || doc.city || "";
         const status = doc.leadStage || doc.status || "";
         const assignee = doc.assigneeName || doc.assignedToName || doc.agentName || "";
+        const approvalKo = doc.partnerApprovalStatus === "approved" ? "승인 완료" : doc.partnerApprovalStatus === "rejected" ? "거절" : doc.partnerApprovalStatus === "pending" ? "승인 대기" : (doc.partnerApprovalStatus || "");
+        const issuedCode = doc.issuedReferralCode || doc.referralCode || "";
         const contractNumber = doc.contractNumber || "";
         const hqDate = (doc.submittedToHqAt || doc.hqTransferredAt) ? ymdKst(doc.submittedToHqAt || doc.hqTransferredAt) : "";
         const installDate = (doc.installedAt || doc.installationDate || doc.installScheduledAt) ? ymdKst(doc.installedAt || doc.installationDate || doc.installScheduledAt) : "";
@@ -125,25 +129,31 @@ export const consultationsExportRouter = router({
         const nightConsent = doc.nightConsentAt ? "Y" : "N";
         const consentDate = doc.marketingConsentAt ? kstDateTime(doc.marketingConsentAt) : (doc.consentAt ? kstDateTime(doc.consentAt) : "");
 
-        return [
+        const cols = [
           escapeCsv(createdAt),
           escapeCsv(name),
           escapeCsv(phone),
           escapeCsv(region),
           escapeCsv(status),
           escapeCsv(assignee),
+        ];
+        if (isPartnerOnly) {
+          cols.push(escapeCsv(approvalKo), escapeCsv(issuedCode));
+        }
+        cols.push(
           escapeCsv(contractNumber),
           escapeCsv(hqDate),
           escapeCsv(installDate),
           escapeCsv(settlement),
           escapeCsv(marketingConsent),
           escapeCsv(nightConsent),
-          escapeCsv(consentDate),
-        ].join(",");
+          escapeCsv(consentDate)
+        );
+        return cols.join(",");
       });
 
       const csvContent = [header, ...rows].join("\n");
-      const fileName = `상담기록_${ymdKst()}.csv`;
+      const fileName = isPartnerOnly ? `세컨드잡지원_${ymdKst()}.csv` : `상담기록_${ymdKst()}.csv`;
 
       await createAuditLog({
         actorId,

@@ -1,13 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Check, CheckCircle2, Clock, Copy, MessageSquarePlus, PhoneCall, UserRoundCheck, X, XCircle, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
-import { priorities } from "./leadFilterUtils";
+import { priorities, getStatusLabel } from "./leadFilterUtils";
 import { MaskingReasonModal } from "./MaskingReasonModal";
 import { resolveStaffSelectValue } from "./staffSelect";
 import { trpc } from "@/lib/trpc";
 import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
+import { getRoleLabel } from "@shared/roleLabels";
+import { PartnerLeadHistory } from "./PartnerLeadHistory";
 
 export type DetailData = {
   lead: {
@@ -36,11 +38,18 @@ type PartnerLeadDetailPanelProps = {
 export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (props) => {
   const { selectedId, detailData, isLoading, isError, onRefetch, staffList = [], note, setNote, onAddNote, isAddingNote, onUpdateLead, onApprovePartner, isApproving, onRejectPartner, isRejecting, onCreateSurvey, isCreatingSurvey, isManagerOrAbove = false } = props;
 
+  const [unmaskedPhone, setUnmaskedPhone] = useState<string | null>(null);
   const [isUnmasked, setIsUnmasked] = useState(false);
   const [isMaskingModalOpen, setIsMaskingModalOpen] = useState(false);
 
+  useEffect(() => {
+    setIsUnmasked(false);
+    setUnmaskedPhone(null);
+  }, [selectedId]);
+
   const unmaskMut = trpc.adminOps.unmaskConsultationPhone.useMutation({
-    onSuccess: () => {
+    onSuccess: (data: any) => {
+      if (data?.phone) setUnmaskedPhone(data.phone);
       setIsUnmasked(true);
     },
     onError: (err) => {
@@ -54,7 +63,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
 
   const { lead, notes, events } = detailData;
 
-  const maskedPhone = isUnmasked ? lead.phone : lead.phone.replace(/(\d{3})-?(\d{4})-?(\d{4})/, "$1-****-$3");
+  const displayedPhone = isUnmasked && unmaskedPhone ? unmaskedPhone : lead.phone;
 
   return (
     <aside className="partner-lead-detail-panel">
@@ -62,7 +71,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
         <div>
           <h2>{lead.name}</h2>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "4px" }}>
-            <p className="phone-line" style={{ margin: 0 }}><PhoneCall size={14} /> {maskedPhone}</p>
+            <p className="phone-line" style={{ margin: 0 }}><PhoneCall size={14} /> {displayedPhone}</p>
             <button
               type="button"
               onClick={() => {
@@ -90,7 +99,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
           </div>
         </div>
         <div className="status-badge-wrap">
-          <span className={`status-badge status-${lead.status}`}>{lead.status}</span>
+          <span className={`status-badge status-${lead.status}`}>{getStatusLabel(lead.status)}</span>
         </div>
       </header>
 
@@ -124,7 +133,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
         <label>담당 상담원
           <select value={resolveStaffSelectValue(lead.assignedToUserId, staffList)} onChange={(e) => onUpdateLead({ id: selectedId, assignedToUserId: e.target.value || null })}>
             <option value="">미배정</option>
-            {staffList.map((s) => (<option key={s.id} value={s.openId ?? s.id}>{s.name} ({s.role})</option>))}
+            {staffList.map((s) => (<option key={s.id} value={s.openId ?? s.id}>{`${s.name} (${getRoleLabel(s.role)})`}</option>))}
           </select>
         </label>
         <label>우선순위
@@ -162,6 +171,9 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
         <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="상담 내용과 다음 조치를 기록하세요." maxLength={4000} rows={3} />
         <button type="button" disabled={!note.trim() || isAddingNote} onClick={onAddNote}>메모 저장</button>
       </section>
+
+      {/* 상담 및 변경 이력 */}
+      <PartnerLeadHistory notes={notes} events={events} />
     </aside>
   );
 };
