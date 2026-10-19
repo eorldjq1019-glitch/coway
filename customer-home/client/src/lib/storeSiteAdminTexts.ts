@@ -4,6 +4,7 @@ export const STORE_SITE_TEXT = {
   tabCategories: "메뉴 카테고리",
   tabBanners: "배너·혜택",
   tabReviews: "리뷰",
+  homeEditorBtn: "홈 화면 편집",
 
   // 카테고리 탭
   categoryNotice: "저장하면 고객 사이트 메뉴에 바로 반영됩니다. 검색엔진용 페이지는 최대 10분 뒤 바뀝니다.",

@@ -29,6 +29,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "메뉴 카테고리를 추가하고 순서 및 노출 여부를 조정합니다.", minRole: "manager" },
       { text: "배너를 등록하고 게시 기간 및 연결 주소를 설정합니다.", minRole: "manager" },
       { text: "고객 리뷰를 미리 확인하고 부적절한 리뷰를 삭제합니다.", minRole: "manager" },
+      { text: "홈 화면 편집 — 고객 홈을 그대로 보면서 섹션 순서·켜기를 바꾸고 게시", minRole: "president" },
     ],
     cautions: [
       { text: "주소 이름(slug)은 만든 뒤 바꿀 수 없습니다 — 검색엔진 주소가 유지되도록.", minRole: "manager" },
@@ -37,8 +38,8 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "배너 게시 기간은 한국 시간 기준입니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminStoreSite.tsx"],
-    sourceHash: "c8756c4a5d0e",
-    reviewedAt: "2026-10-19",
+    sourceHash: "c796cea4fc45",
+    reviewedAt: "2026-10-20",
   },
   "/assets": {
     route: "/assets",

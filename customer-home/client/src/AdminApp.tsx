@@ -10,6 +10,7 @@ import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import { AdminLoadingScreen } from "./components/admin/AdminLoadingScreen";
 
 const AdminStoreSite = lazy(() => import("./pages/AdminStoreSite"));
+const AdminHomeEditor = lazy(() => import("./pages/AdminHomeEditor"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs"));
 const AdminTagManager = lazy(() => import("./pages/AdminTagManager"));
@@ -58,6 +59,7 @@ function Router() {
         <Route path={adminPath("/login")} component={AdminLoginPage} />
         <Route path={ADMIN_BASE} component={() => <AdminProtected minRole="agent"><AdminDashboard /></AdminProtected>} />
         <Route path={adminPath("/products")} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
+        <Route path={ADMIN_BASE + "/store-site/home-editor"} component={() => <AdminProtected minRole="president"><AdminHomeEditor /></AdminProtected>} />
         <Route path={adminPath("/store-site")} component={() => <AdminProtected minRole="manager"><AdminStoreSite /></AdminProtected>} />
         <Route path={adminPath("/assets")} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
         <Route path={adminPath("/audit")} component={() => <Redirect to={adminPath("/audit-logs")} replace />} />

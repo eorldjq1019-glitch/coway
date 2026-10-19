@@ -12,6 +12,7 @@ export const ROUTE_PROCEDURE_MAP = {
   "/admin": ["admin.me"],
   "/admin/products": ["products.adminList"],
   "/admin/store-site": ["storeAdmin.categoryList"],
+  "/admin/store-site/home-editor": ["homeLayout.editorState"],
   "/admin/assets": ["assets.list"],
   "/admin/audit": ["auditLogs.list"],
   "/admin/audit-logs": ["auditLogs.list"],
@@ -67,6 +68,7 @@ export const PROCEDURE_ROLES = {
   "products.adminList": "manager",
   "showroomScenes.list": "manager",
   "storeAdmin.categoryList": "manager",
+  "homeLayout.editorState": "president",
   "assets.list": "manager",
   "adminOps.tags": "manager",
   "adminOps.list": "manager",
@@ -84,7 +86,7 @@ export const PROCEDURE_ROLES = {
 export function extractAppRoutes(appTsxContent) {
   const routes = [];
   for (const line of appTsxContent.split("\n")) {
-    const m = line.match(/path=\{adminPath\("([^"]+)"\)\}/);
+    let m = line.match(/path=\{adminPath\("([^"]+)"\)\}/) || line.match(/path=\{ADMIN_BASE \+ "([^"]+)"\}/);
     let p = m ? `/admin${m[1].startsWith("/") ? m[1] : `/${m[1]}`}` : null;
     if (!p && /path=\{ADMIN_BASE\}/.test(line)) p = "/admin";
     if (!p) {
