@@ -77,6 +77,8 @@ describe("UX3 — 관리자 다이얼로그 및 고대비 스타일 검증", () 
     expect(dialog).toBeTruthy();
     expect(dialog?.classList.contains("consult-dialog")).toBe(false);
     expect(dialog?.classList.contains("admin-dialog")).toBe(true);
+    expect(screen.queryByText(/PIPA COMPLIANCE GUARD/i)).toBeNull();
+    expect(screen.getByText(/개인정보 보호 확인/i)).toBeTruthy();
   });
 
   it("PartnerOnboardingQuestWidget 모달이 admin-dialog 클래스를 사용하고 consult-dialog를 사용하지 않음", () => {

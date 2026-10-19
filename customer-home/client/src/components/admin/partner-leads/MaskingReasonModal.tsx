@@ -50,7 +50,7 @@ export function MaskingReasonModal({
         <DialogHeader>
           <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--admin-accent-text)" }}>
             <ShieldCheck size={18} />
-            <span style={{ fontSize: "12px", fontWeight: 800 }}>PIPA COMPLIANCE GUARD</span>
+            <span style={{ fontSize: "12px", fontWeight: 800 }}>개인정보 보호 확인</span>
           </div>
           <DialogTitle style={{ fontSize: "15px", fontWeight: 800, color: "var(--admin-text-main)" }}>
             {`${customerName}${PARTNER_LEAD_TEXTS.modalTitleSuffix}`}
@@ -73,8 +73,6 @@ export function MaskingReasonModal({
                   height: "38px",
                   fontSize: "12px",
                   fontWeight: 600,
-                  borderColor: "var(--admin-card-border)",
-                  color: "var(--admin-text-main)",
                 }}
               >
                 <Icon size={14} className="mr-2" style={{ color: "var(--admin-accent-text)" }} /> {item.label}
