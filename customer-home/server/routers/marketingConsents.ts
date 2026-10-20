@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { router, managerProcedure, presidentProcedure } from "../_core/trpc.js";
+import { router, presidentProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "../db/collections.js";
 import { createAuditLog } from "../db.js";
@@ -34,7 +34,7 @@ function isOlderThanTwoYears(val: unknown): boolean {
 }
 
 export const marketingConsentsRouter = router({
-  list: managerProcedure
+  list: presidentProcedure
     .input(
       z.object({
         source: z.enum(["all", "customer", "partner"]).optional().default("all"),
@@ -164,7 +164,7 @@ export const marketingConsentsRouter = router({
       return { csv, fileName, rowCount: rows.length };
     }),
 
-  optOut: managerProcedure
+  optOut: presidentProcedure
     .input(
       z.object({
         id: z.string(),

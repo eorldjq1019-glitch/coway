@@ -4,7 +4,7 @@ export default [
   {
     id: "products.bulkUpdateTags",
     mode: "ui",
-    page: "/admin/operations",
+    page: "/admin/tags",
     run: async ({ page, adminDb, base }) => {
       const prodSnap = await adminDb.collection("products").limit(1).get();
       if (prodSnap.empty) throw new Error("제품 문서가 없습니다");
@@ -19,8 +19,14 @@ export default [
         createdAt: new Date(),
       }, { merge: true });
 
-      await page.goto(`${base}/admin/operations`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await page.goto(`${base}/admin/tags`, { waitUntil: "domcontentloaded", timeout: 20000 });
       await page.waitForTimeout(500);
+
+      // 제품에 일괄 적용 탭으로 전환
+      const bulkTab = page.locator("button:has-text('제품에 일괄 적용')").first();
+      await bulkTab.waitFor({ state: "visible", timeout: 10000 });
+      await bulkTab.click();
+      await page.waitForTimeout(300);
 
       const section = page.locator(".admin-bulk-tag-card").first();
       await section.waitFor({ state: "visible", timeout: 10000 });

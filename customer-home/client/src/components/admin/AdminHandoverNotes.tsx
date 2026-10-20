@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
-import { MessageSquare, Send, CheckCircle, Clock, Filter } from "lucide-react";
+import { MessageSquare, Send, CheckCircle, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
@@ -65,7 +65,7 @@ export function AdminHandoverNotes({ branchId: branchIdProp }: Props) {
       <div className="admin-handover-head">
         <div>
           <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", display: "flex", alignItems: "center", gap: "6px" }}>
-            <MessageSquare size={16} color="var(--admin-accent-text)" /> 지점 교대 인계 & 비상 공지 허브
+            <MessageSquare size={16} color="var(--admin-accent-text)" /> 지점 교대 인계·비상 공지
           </strong>
           <small style={{ color: "var(--admin-text-muted)" }}>근무자 간 고객 특이사항 및 긴급 공지를 공유하고 확인을 기록합니다.</small>
         </div>
@@ -125,11 +125,31 @@ export function AdminHandoverNotes({ branchId: branchIdProp }: Props) {
           const isUrgent = item.body.startsWith("[URGENT]");
           const isImportant = item.body.startsWith("[IMPORTANT]");
           const cls = isUrgent ? "priority-urgent" : isImportant ? "priority-important" : "";
+          const badgeLabel = isUrgent ? "긴급" : isImportant ? "중요" : "일반";
+          const badgeStyle = isUrgent
+            ? { background: "var(--admin-danger-soft)", color: "var(--admin-danger-text)", border: "1px solid var(--admin-danger-border)" }
+            : isImportant
+            ? { background: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", border: "1px solid var(--admin-warning-border)" }
+            : { background: "var(--admin-card)", color: "var(--admin-text-muted)", border: "1px solid var(--admin-card-border)" };
 
           return (
             <div key={item.id} className={`admin-handover-item ${cls}`}>
               <div>
                 <div className="admin-handover-meta">
+                  <span
+                    data-testid="priority-badge"
+                    style={{
+                      fontSize: "10px",
+                      fontWeight: 700,
+                      padding: "1px 6px",
+                      borderRadius: "4px",
+                      marginRight: "6px",
+                      display: "inline-block",
+                      ...badgeStyle,
+                    }}
+                  >
+                    {badgeLabel}
+                  </span>
                   <strong>{item.authorId}</strong> · <Clock size={11} /> {fmtKst(item.createdAt)}
                   {item.acknowledgedBy && (
                     <span className="admin-ack-badge">✓ 확인 완료: {item.acknowledgedBy}</span>

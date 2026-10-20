@@ -14,7 +14,6 @@ const AdminHomeEditor = lazy(() => import("./pages/AdminHomeEditor"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs"));
 const AdminTagManager = lazy(() => import("./pages/AdminTagManager"));
-const AdminOperationsMonitor = lazy(() => import("./pages/AdminOperationsMonitor"));
 const AdminCustomers = lazy(() => import("./pages/AdminCustomers"));
 const AdminGrowthStudio = lazy(() => import("./pages/AdminGrowthStudio"));
 const AdminAssetsGallery = lazy(() => import("./pages/AdminAssetsGallery"));
@@ -44,11 +43,9 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 
 function PageLoading() {
   const [location] = useLocation();
-
   if (location.startsWith(ADMIN_BASE)) {
     return <AdminLoadingScreen />;
   }
-
   return <AdminLoadingScreen />;
 }
 
@@ -72,10 +69,10 @@ function Router() {
           path={adminPath("/branches")}
           component={() => <AdminProtected minRole="president"><AdminBranchManager /></AdminProtected>}
         />
-        <Route path={adminPath("/operations")} component={() => <AdminProtected minRole="manager"><AdminOperationsMonitor /></AdminProtected>} />
+        <Route path={ADMIN_BASE + "/operations"} component={() => <Redirect to={adminPath("/")} replace />} />
         <Route path={adminPath("/inbox")} component={() => <AdminProtected minRole="agent"><AdminInbox /></AdminProtected>} />
         <Route path={adminPath("/customers")} component={() => <AdminProtected minRole="agent"><AdminCustomers /></AdminProtected>} />
-        <Route path={adminPath("/marketing-consents")} component={() => <AdminProtected minRole="manager"><AdminMarketingConsents /></AdminProtected>} />
+        <Route path={adminPath("/marketing-consents")} component={() => <AdminProtected minRole="president"><AdminMarketingConsents /></AdminProtected>} />
         <Route path={adminPath("/callcenter")} component={() => <AdminProtected minRole="super_admin"><AdminCallCenter /></AdminProtected>} />
         <Route path={adminPath("/growth")} component={() => <AdminProtected minRole="manager"><AdminGrowthStudio /></AdminProtected>} />
         <Route path={adminPath("/partner-leads")} component={() => <AdminProtected minRole="agent"><AdminPartnerLeads /></AdminProtected>} />

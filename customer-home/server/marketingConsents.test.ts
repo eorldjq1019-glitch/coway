@@ -101,7 +101,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
 
   it("list는 옵트아웃 및 미동의자를 제외하고 마스킹된 목록을 반환한다", async () => {
     const caller = marketingConsentsRouter.createCaller({
-      user: { openId: "m1", role: "manager", branchId: "branch-a" },
+      user: { openId: "m1", role: "president", branchId: "branch-a" },
     } as any);
 
     const res = await caller.list({});
@@ -145,7 +145,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
 
   it("매니저가 optOut 호출 시 marketingOptOutAt이 기록되고 다음 list에서 제외된다", async () => {
     const caller = marketingConsentsRouter.createCaller({
-      user: { openId: "m1", role: "manager", branchId: "branch-a" },
+      user: { openId: "m1", role: "president", branchId: "branch-a" },
     } as any);
 
     const optRes = await caller.optOut({

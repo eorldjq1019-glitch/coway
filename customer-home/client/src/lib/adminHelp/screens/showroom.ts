@@ -65,13 +65,14 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "표시 이름과 영문 고유 키(예: pet-care)를 입력해 새 태그를 등록합니다.", minRole: "manager" },
       { text: "태그별 적용 제품 수를 확인하고 활성화/비활성화 상태를 전환합니다.", minRole: "manager" },
       { text: "비활성 태그는 제품 편집 및 일괄 부여 선택 목록에서 제외됩니다.", minRole: "manager" },
+      { text: "제품에 일괄 적용 탭에서 제품을 다중 선택해 태그를 부여하거나 해제합니다.", minRole: "manager" },
     ],
     cautions: [
       { text: "삭제나 이름 수정 버튼이 없으며 한 번 생성된 고유 키는 변경할 수 없습니다.", minRole: "manager" },
       { text: "제품 목록 조회가 실패할 경우 적용 수 대신 실패로 표시됩니다.", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminTagManager.tsx"],
-    sourceHash: "2d7f5112729b",
-    reviewedAt: "2026-10-19",
+    sourceHash: "ed4f70cf889b",
+    reviewedAt: "2026-10-20",
   },
 };

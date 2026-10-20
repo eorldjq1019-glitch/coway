@@ -10,7 +10,6 @@ export function preloadAdminPages(): void {
     import("../pages/AdminDashboard").catch(() => {});
     import("../pages/AdminAuditLogs").catch(() => {});
     import("../pages/AdminTagManager").catch(() => {});
-    import("../pages/AdminOperationsMonitor").catch(() => {});
     import("../pages/AdminCustomers").catch(() => {});
     import("../pages/AdminGrowthStudio").catch(() => {});
     import("../pages/AdminAssetsGallery").catch(() => {});

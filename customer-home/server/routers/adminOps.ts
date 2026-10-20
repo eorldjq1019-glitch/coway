@@ -148,8 +148,8 @@ export const adminOpsRouter = router({
     return { success: true };
   }),
   runDuePublications: firebaseAdminProcedure.mutation(async () => runDuePublications()),
-  scheduledPublications: firebaseAdminProcedure.query(({ ctx }) => listScheduledPublications(ctx.user?.openId)),
-  cancelScheduledPublication: firebaseAdminProcedure.input(z.object({ taskUid: z.string().max(65) })).mutation(async ({ input, ctx }) => { const publication = await getScheduledPublicationByTaskUid(input.taskUid); if (!publication || publication.status !== "scheduled") throw new Error("취소할 수 없는 예약 작업입니다."); await updateScheduledPublicationStatus(input.taskUid, "cancelled"); await createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action: "publication.cancel", entityType: "scene", entityId: publication.sceneId, beforeJson: publication, afterJson: { status: "cancelled" } }); return { success: true }; }),
+  scheduledPublications: presidentProcedure.query(({ ctx }) => listScheduledPublications(ctx.user?.openId)),
+  cancelScheduledPublication: presidentProcedure.input(z.object({ taskUid: z.string().max(65) })).mutation(async ({ input, ctx }) => { const publication = await getScheduledPublicationByTaskUid(input.taskUid); if (!publication || publication.status !== "scheduled") throw new Error("취소할 수 없는 예약 작업입니다."); await updateScheduledPublicationStatus(input.taskUid, "cancelled"); await createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action: "publication.cancel", entityType: "scene", entityId: publication.sceneId, beforeJson: publication, afterJson: { status: "cancelled" } }); return { success: true }; }),
   createScheduledPublication: firebaseAdminProcedure
     .input(z.object({ sceneId: z.string().min(1).max(96), productIds: z.array(z.string().min(1).max(96)).min(1).max(60), publishAt: z.string().datetime() }))
     .mutation(async ({ input, ctx }) => {

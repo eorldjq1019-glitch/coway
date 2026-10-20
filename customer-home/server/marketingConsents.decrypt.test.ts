@@ -31,7 +31,7 @@ describe("FX-MKT1: marketingConsents list 복호화·가림", () => {
       },
     ];
     const caller = marketingConsentsRouter.createCaller({
-      user: { openId: "m1", role: "manager", branchId: "branch-a" },
+      user: { openId: "m1", role: "president", branchId: "branch-a" },
     } as any);
     const res = await caller.list({});
     const item = res.items[0];

@@ -1,5 +1,5 @@
 import {
-  LayoutDashboard, Package, Boxes, UserRound, Timer, Sparkles,
+  LayoutDashboard, Package, Boxes, UserRound, Sparkles,
   UserCheck, Award, BookOpen, Megaphone, BarChart3, Sliders, ShieldCheck,
   ClipboardList, KeyRound, ShieldAlert, Inbox, Network, Image, Tags, BadgePercent, Settings,
   Terminal, Search, Activity, type LucideIcon,
@@ -45,7 +45,6 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "marketing", title: "고객·마케팅", icon: BarChart3, minRole: "manager",
     items: [
       { href: adminPath("/insights"), label: "운영 대시보드", icon: BarChart3, minRole: "manager" },
-      { href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "manager" },
       { href: adminPath("/growth"), label: "성장 운영(프로모션·결합)", icon: Sparkles, minRole: "manager" },
     ],
   },
@@ -67,14 +66,14 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    id: "operations", title: "운영·설정", icon: Settings, minRole: "manager",
+    id: "operations", title: "운영·설정", icon: Settings, minRole: "president",
     items: [
-      { href: adminPath("/operations"), label: "운영 관제·자동화", icon: Timer, minRole: "manager" },
       { href: adminPath("/system"), label: "고객 문구·운영 기준", icon: Settings, minRole: "president", live: true },
       { href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president" },
       { href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president" },
       { href: adminPath("/pricing-rules"), label: "가격 규칙", icon: BadgePercent, minRole: "president" },
       { href: adminPath("/legal"), label: "약관 관리", icon: BookOpen, minRole: "president" },
+      { href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "president" },
       { href: adminPath("/audit-logs"), label: "감사 로그", icon: ShieldAlert, minRole: "president" },
     ],
   },

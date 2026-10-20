@@ -3,6 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEL } from "../selectors.mjs";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 export const ROLE_RANK = {
   pending: 0, rejected: 0, agent: 1, manager: 2, branch_manager: 3, president: 4, super_admin: 5,
 };
@@ -19,10 +22,10 @@ export const ROUTES = [
   { path: "/admin/tags", kind: "page", expectHeading: "제품 운영 태그 사전", minRole: "manager" },
   { path: "/admin/approvals", kind: "page", expectHeading: "지점 관리자 승인 & 역할 관리 센터", minRole: "president" },
   { path: "/admin/branches", kind: "page", expectHeading: "지점·조직도 관리", minRole: "president" },
-  { path: "/admin/operations", kind: "page", expectHeading: "지점 자동화 & 태그 운영 관제 센터", minRole: "manager" },
+  { path: "/admin/operations", kind: "page", expectHeading: "지점 실시간 총괄 관제탑", minRole: "president" },
   { path: "/admin/inbox", kind: "page", expectHeading: "상담원 인박스", minRole: "agent" },
   { path: "/admin/customers", kind: "page", expectHeading: "상담 전환 및 시스템 운영 관리", minRole: "agent" },
-  { path: "/admin/marketing-consents", kind: "page", expectHeading: "마케팅 수신 동의자 관리", minRole: "manager" },
+  { path: "/admin/marketing-consents", kind: "page", expectHeading: "마케팅 수신 동의자 관리", minRole: "president" },
   { path: "/admin/callcenter", kind: "page", expectHeading: "AI 콜센터 & CTI 관제 (데모)", minRole: "super_admin" },
   { path: "/admin/growth", kind: "page", expectHeading: "패키지 프로모션 & 결합 혜택 운영", minRole: "manager" },
   { path: "/admin/partner-leads", kind: "page", expectHeading: "세컨드잡 리드", minRole: "agent" },
@@ -161,11 +164,11 @@ export async function runRoutesAll({ page, base, shotsDir, pageErrors, consoleEr
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   if (process.argv.includes("--selftest")) {
-    if (ROUTES.length !== 31) {
-      console.error(`❌ [routes-all] selftest failed: expected 31 routes, got ${ROUTES.length}`);
+    if (ROUTES.length !== 30) {
+      console.error(`❌ [routes-all] selftest failed: expected 30 routes, got ${ROUTES.length}`);
       process.exit(1);
     }
-    console.log("✅ [routes-all] selftest passed (31 routes defined)");
+    console.log("✅ [routes-all] selftest passed (30 routes defined)");
     process.exit(0);
   }
 }

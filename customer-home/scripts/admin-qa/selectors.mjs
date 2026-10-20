@@ -18,6 +18,9 @@ export const SEL = {
     sessionsBtn: "button[title='내 세션 관리'], button:has-text('내 세션')",
     statusSelect: "select.agent-status-select",
     notifBtn: "button[aria-label='운영 알림 열기']",
+    noteInput: ".admin-handover-input-group input",
+    noteSubmitBtn: "button:has-text('메모 등록')",
+    noteAckBtn: ".admin-handover-item button, button:has-text('확인')",
   },
   "/admin/approvals": {
     heading: "h1",
@@ -40,12 +43,14 @@ export const SEL = {
     slugInput: ".admin-tags-create input[placeholder*='고유 키']",
     createBtn: "button:has-text('태그 등록')",
     toggleBtn: ".admin-tag-row button",
+    bulkTab: "button:has-text('제품에 일괄 적용')",
+    dictionaryTab: "button:has-text('태그 사전')",
   },
   "/admin/operations": {
     heading: "h1",
     noteInput: ".admin-handover-input-group input",
     noteSubmitBtn: "button:has-text('메모 등록')",
-    noteAckBtn: ".admin-handover-notes-list button, button:has-text('확인')",
+    noteAckBtn: ".admin-handover-item button, button:has-text('확인')",
   },
   "/admin/growth": {
     heading: "h1",
@@ -159,7 +164,6 @@ export const ensureWriteSafeAggregator = () => ensureAggregator("write-safe");
 ensureAggregator("write-safe");
 ensureAggregator("destructive");
 ensureAggregator("external");
-
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   if (process.argv.includes("--selftest")) {

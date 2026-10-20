@@ -73,7 +73,7 @@ export function createValidMockFactsLive(baseDir = defaultBaseDir) {
   const mockVisits = REQUIRED_ROLES.flatMap((role) => [
     { role, theme: "light", route: "/inbox", ready: true, shell: true, loginScreen: false, roleLabel: roleLabels[role], darkApplied: false },
     { role, theme: "light", route: "/customers", ready: true, shell: true, loginScreen: false, roleLabel: roleLabels[role], darkApplied: false },
-    { role, theme: "light", route: "/operations", ready: true, shell: true, loginScreen: false, roleLabel: roleLabels[role], darkApplied: false },
+    { role, theme: "light", route: "/tags", ready: true, shell: true, loginScreen: false, roleLabel: roleLabels[role], darkApplied: false },
     { role, theme: role === "president" ? "dark" : "light", route: "/system", ready: true, shell: true, loginScreen: false, roleLabel: roleLabels[role], darkApplied: role === "president" },
   ]);
 
@@ -85,7 +85,7 @@ export function createValidMockFactsLive(baseDir = defaultBaseDir) {
       base: "http://localhost:3002",
       firebaseProject: "coway-2026",
       roles: [...REQUIRED_ROLES],
-      routeCount: 26,
+      routeCount: 25,
     },
     plannedVisits: mockVisits.length,
     visits: mockVisits,

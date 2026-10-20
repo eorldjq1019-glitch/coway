@@ -7,6 +7,7 @@ import { MetricCard } from "@/components/admin/MetricCard";
 import { AdminDashboardLiveFeed } from "@/components/admin/AdminDashboardLiveFeed";
 import { AdminAgentRadarBoard } from "@/components/admin/AdminAgentRadarBoard";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
+import { AdminHandoverNotes } from "@/components/admin/AdminHandoverNotes";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { useAdminDashboardRefresh } from "./adminDashboardRefresh";
 import { useNewLeadAlert } from "@/hooks/useNewLeadAlert";
@@ -41,20 +42,15 @@ function DashboardContent() {
     refetchIntervalInBackground: false,
   });
   const requestsQuery = trpc.adminOps.consultationRequests.useQuery(undefined, {
-    retry: false,
-    refetchInterval: false,
-    refetchIntervalInBackground: false,
+    retry: false, refetchInterval: false, refetchIntervalInBackground: false,
   });
   useAdminDashboardRefresh(requestsQuery.refetch);
   const usersQuery = trpc.admin.listAssignees.useQuery(undefined, {
-    retry: false,
-    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_USERS),
-    refetchIntervalInBackground: false,
+    retry: false, refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_USERS), refetchIntervalInBackground: false,
   });
   const meQuery = trpc.admin.me.useQuery();
 
   const metrics = metricsQuery.data;
-  // 응답이 배열이 아닐 때(에러 페이로드·빈 객체) 대시보드 전체가 죽지 않도록 방어한다.
   const requests = Array.isArray(requestsQuery.data) ? requestsQuery.data : [];
   const users = Array.isArray(usersQuery.data) ? usersQuery.data : [];
   const userRole = meQuery.data?.role ?? "agent";
@@ -146,10 +142,7 @@ function DashboardContent() {
               title={ADMIN_STATE_TEXT.loadFailTitle}
               description={ADMIN_STATE_TEXT.loadFailDesc}
               actionLabel={ADMIN_STATE_TEXT.retry}
-              onAction={() => {
-                metricsQuery.refetch();
-                requestsQuery.refetch();
-              }}
+              onAction={() => { metricsQuery.refetch(); requestsQuery.refetch(); }}
             />
           </div>
         )}
@@ -181,6 +174,11 @@ function DashboardContent() {
         {/* 최근 실시간 인입 피드 */}
         <div className="mt-6">
           <AdminDashboardLiveFeed requests={requests} users={users} onNavigateCustomers={() => (window.location.href = adminPath("/customers"))} />
+        </div>
+
+        {/* 지점 교대 인계·비상 공지 */}
+        <div className="mt-6">
+          <AdminHandoverNotes />
         </div>
       </div>
     </AdminShell>
