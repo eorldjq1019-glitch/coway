@@ -141,9 +141,10 @@ describe("AdminReferralPerformance M5 Permission Tests", () => {
     expect(html).toContain("<th>최근 유입</th>");
     expect(html).toContain("<th>관리</th>");
 
-    const trMatch = html.match(/<tr class="performance-row-tr">([\s\S]*?)<\/tr>/);
+    const tbodyHtml = html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1] ?? "";
+    const trMatch = tbodyHtml.match(/<tr\b[^>]*>([\s\S]*?)<\/tr>/);
     expect(trMatch).not.toBeNull();
-    const tdCount = (trMatch![1].match(/<td\b/g) || []).length;
+    const tdCount = (trMatch?.[1].match(/<td\b/g) || []).length;
     expect(tdCount).toBe(7);
 
     expect(html).toContain("예상");

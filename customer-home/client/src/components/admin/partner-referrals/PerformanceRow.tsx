@@ -50,7 +50,7 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
 
   return (
     <>
-      <tr className="performance-row-tr">
+      <tr>
         <td style={cellStyle}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", fontWeight: 700 }}>
@@ -141,7 +141,7 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
       </tr>
 
       {isExpanded && (
-        <tr className="performance-expanded-tr">
+        <tr>
           <td colSpan={7} style={{ background: "var(--admin-bg)", padding: "16px 20px", borderBottom: "1px solid var(--admin-card-border)" }}>
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
               <PartnerRewardHistory partnerId={item.code} />
