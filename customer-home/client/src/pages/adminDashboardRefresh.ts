@@ -20,9 +20,11 @@ export function useAdminDashboardRefresh(
   options?: UseAdminDashboardRefreshOptions
 ): void {
   const enabled = options?.enabled !== false;
-  const pollInterval =
-    options?.pollInterval ??
-    usePollInterval(ADMIN_POLL_INTERVALS.DASHBOARD_REQUESTS, { essential: true });
+  const defaultPollInterval = usePollInterval(
+    ADMIN_POLL_INTERVALS.DASHBOARD_REQUESTS,
+    { essential: true }
+  );
+  const pollInterval = options?.pollInterval ?? defaultPollInterval;
   const safetyInterval =
     options?.safetyInterval ?? ADMIN_POLL_INTERVALS.DASHBOARD_REQUESTS_SAFETY;
 

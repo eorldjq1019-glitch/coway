@@ -10,6 +10,12 @@ import {
 } from "./db/catalogStats.js";
 import { NOTIFICATION_LIMITS } from "./db/notifications.js";
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(),
+  },
+}));
+
 let consultGetCalls = 0;
 let collectionSpy: any;
 
