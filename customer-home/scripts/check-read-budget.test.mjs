@@ -70,7 +70,7 @@ describe("check-read-budget", () => {
     };
     const res = judgeReadBudget(facts, budget, baseDir);
     expect(res.pass).toBe(false);
-    expect(res.errors).toContain("화면 /admin 읽기 300건 > 예산 100");
+    expect(res.errors).toContain("화면 /admin 읽기 300건 > 예산 100(허용 115)");
   });
 
   it("passes when read count is within budget", () => {
@@ -90,6 +90,20 @@ describe("check-read-budget", () => {
     const res = judgeReadBudget(facts, budget, baseDir);
     expect(res.pass).toBe(true);
     expect(res.errors).toEqual([]);
+  });
+
+  it("allows up to 15% tolerance over budget", () => {
+    const makeFacts = (reads) => ({ lane: { commit: headCommit }, ux: { reads } });
+    expect(judgeReadBudget(makeFacts({ "/admin": 115 }), { "/admin": 100 }, baseDir).pass).toBe(true);
+    const f116 = judgeReadBudget(makeFacts({ "/admin": 116 }), { "/admin": 100 }, baseDir);
+    expect(f116.pass).toBe(false);
+    expect(f116.errors).toContain("화면 /admin 읽기 116건 > 예산 100(허용 115)");
+    const f220 = judgeReadBudget(makeFacts({ "/admin": 220 }), { "/admin": 14 }, baseDir);
+    expect(f220.pass).toBe(false);
+    expect(f220.errors).toContain("화면 /admin 읽기 220건 > 예산 14(허용 17)");
+    const fZero = judgeReadBudget(makeFacts({ "/admin": 1 }), { "/admin": 0 }, baseDir);
+    expect(fZero.pass).toBe(false);
+    expect(fZero.errors).toContain("화면 /admin 읽기 1건 > 예산 0(허용 0)");
   });
 
   it("fails when path is missing from budget", () => {

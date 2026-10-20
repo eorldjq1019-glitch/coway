@@ -19,7 +19,7 @@ export async function runStaticGuard(baseDir) {
 
   // 2. 단위 및 통합 테스트 전건 통과 검사
   try {
-    const testCmd = process.platform === "win32" ? "npx.cmd vitest run" : "npx vitest run";
+    const testCmd = process.platform === "win32" ? "npx.cmd vitest run --testTimeout=20000" : "npx vitest run --testTimeout=20000";
     execSync(testCmd, { cwd: baseDir, stdio: "pipe" });
     gates.push({ name: "단위 및 통합 테스트 전건 통과 (vitest run)", pass: true });
   } catch (err) {

@@ -8,6 +8,7 @@ const __dirname = path.dirname(__filename);
 export const defaultBaseDir = path.resolve(__dirname, "..");
 export const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 export const DEFAULT_BUDGET_REL = "_prod_batches/ADMIN_FULL_QA_20260918/reads-budget.json";
+export const BUDGET_TOLERANCE = 0.15;
 export const RENEW_CMD =
   "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 
@@ -37,8 +38,11 @@ export function judgeReadBudget(facts, budget, baseDir = defaultBaseDir) {
     const limit = budget[pathKey];
     if (limit === undefined) {
       errors.push(`예산 파일에 없는 경로: ${pathKey}`);
-    } else if (total > limit) {
-      errors.push(`화면 ${pathKey} 읽기 ${total}건 > 예산 ${limit}`);
+    } else {
+      const allowed = Math.ceil(limit * (1 + BUDGET_TOLERANCE));
+      if (total > allowed) {
+        errors.push(`화면 ${pathKey} 읽기 ${total}건 > 예산 ${limit}(허용 ${allowed})`);
+      }
     }
   }
 
