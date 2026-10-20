@@ -449,7 +449,6 @@
     "files": [
       "customer-home/server/db/partnerCampaigns.ts",
       "customer-home/client/src/components/admin/PartnerLeaderboard.tsx",
-      "customer-home/client/src/components/admin/ApplicantKanban.tsx",
       "customer-home/client/src/components/admin/LinkQrGenerator.tsx"
     ],
     "grep": [
@@ -468,7 +467,6 @@
     ],
     "wired": [
       "PartnerLeaderboard",
-      "ApplicantKanban",
       "LinkQrGenerator"
     ]
   },
