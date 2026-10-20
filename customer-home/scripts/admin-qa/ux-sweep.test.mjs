@@ -238,10 +238,9 @@ describe("ux-sweep pure logic", () => {
   });
 
   describe("FX-UXG6 — 탭·팝업 대상 및 Esc 닫기 검증", () => {
-    it("TAB_TARGETS 에 13화면 경로가 모두 있고 각 2개 이상", async () => {
+    it("TAB_TARGETS 에 12화면 경로가 모두 있고 각 2개 이상", async () => {
       const { TAB_TARGETS } = await import("./uxTabTargets.mjs");
       const expectedPaths = [
-        "/admin/products",
         "/admin/store-site",
         "/admin/inbox",
         "/admin/customers",
@@ -255,7 +254,7 @@ describe("ux-sweep pure logic", () => {
         "/admin/legal",
         "/admin/system",
       ];
-      expect(Object.keys(TAB_TARGETS)).toHaveLength(13);
+      expect(Object.keys(TAB_TARGETS)).toHaveLength(12);
       for (const p of expectedPaths) {
         expect(TAB_TARGETS[p]).toBeDefined();
         expect(TAB_TARGETS[p].length).toBeGreaterThanOrEqual(2);

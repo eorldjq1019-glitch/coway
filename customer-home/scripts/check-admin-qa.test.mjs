@@ -283,7 +283,7 @@ describe("check-admin-qa gate", () => {
     it("measuredKeys 에서 탭 키 1개 빼면 탭·팝업 측정 누락 1건", () => {
       const now = Date.now();
       const facts = buildValidMockFacts(expected);
-      const targetTabKey = "pc:light:/products#제품 목록";
+      const targetTabKey = "pc:light:/customers#고객 목록";
       facts.ux.measuredKeys = facts.ux.measuredKeys.filter((k) => k !== targetTabKey);
       const res = judgeGate(facts, now, expected);
       expect(res.pass).toBe(false);
