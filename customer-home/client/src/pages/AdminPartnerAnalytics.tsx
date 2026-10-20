@@ -58,6 +58,11 @@ function AnalyticsContent() {
         />
       ) : (
         <>
+          {data?.visits === null && (
+            <p style={{ color: "var(--admin-text-muted)", fontSize: "0.85rem", marginBottom: "1rem" }}>
+              파트너 사이트 방문 수는 회사 전체 수치라 대표만 볼 수 있습니다
+            </p>
+          )}
           <div className="metric-grid">
             {metrics.map(({ key, label, icon: Icon, tone }) => (
               <article key={key} className={`metric-card ${tone}`}>
@@ -65,7 +70,7 @@ function AnalyticsContent() {
                   <p>{label}</p>
                   <Icon size={18} />
                 </div>
-                <strong>{data?.[key] ?? 0}</strong>
+                <strong>{data?.[key] === null ? "—" : (data?.[key] ?? 0)}</strong>
               </article>
             ))}
             <article className="metric-card coral">
@@ -73,7 +78,7 @@ function AnalyticsContent() {
                 <p>신청 전환율</p>
                 <BarChart3 size={18} />
               </div>
-              <strong>{conversion}%</strong>
+              <strong>{data?.visits === null ? "—" : `${conversion}%`}</strong>
             </article>
           </div>
 

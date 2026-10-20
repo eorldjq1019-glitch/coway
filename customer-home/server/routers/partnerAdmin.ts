@@ -94,8 +94,14 @@ export const partnerAdminRouter = router({
   upsertTemplate: firebaseAdminProcedure.input(messageTemplateInputSchema).mutation(({ input }) => upsertMessageTemplate(input)),
   messageQueue: firebaseAdminProcedure.query(() => listMessageQueue()),
   updateMessageJob: firebaseAdminProcedure.input(updateMessageJobInputSchema).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
-  analytics: firebaseAdminProcedure.input(analyticsDaysInputSchema).query(({ input }) => getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000))),
-  advancedAnalytics: firebaseAdminProcedure.query(() => getPartnerAdvancedAnalytics()),
+  analytics: branchScopedProcedure.input(analyticsDaysInputSchema).query(async ({ input, ctx }) => {
+    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    return getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000), ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids);
+  }),
+  advancedAnalytics: branchScopedProcedure.query(async ({ ctx }) => {
+    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    return getPartnerAdvancedAnalytics(ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids);
+  }),
   notifications: firebaseAdminProcedure.query(({ ctx }) => listPartnerAppNotifications((({ president: ["agent", "manager", "admin"], super_admin: ["agent", "manager", "admin"], manager: ["agent", "manager"], branch_manager: ["agent", "manager"] } as Record<string, Array<"agent" | "manager" | "admin">>)[ctx.user?.role ?? ""]) ?? ["agent"])),
   readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
   settings: presidentProcedure.query(async () => {

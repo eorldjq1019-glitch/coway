@@ -67,4 +67,9 @@ export const testGoodRouter = router({
     expect(gateResult.pass).toBe(true);
     expect(gateResult.error).toBeUndefined();
   });
+
+  it("SEC1: partnerAdmin.analytics와 advancedAnalytics는 허용 목록에서 제외되어 지점 스코프가 강제된다", () => {
+    expect(ALLOWED_UNSCOPED["partnerAdmin.analytics"]).toBeUndefined();
+    expect(ALLOWED_UNSCOPED["partnerAdmin.advancedAnalytics"]).toBeUndefined();
+  });
 });
