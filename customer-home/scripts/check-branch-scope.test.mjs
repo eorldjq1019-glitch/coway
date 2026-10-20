@@ -72,4 +72,54 @@ export const testGoodRouter = router({
     expect(ALLOWED_UNSCOPED["partnerAdmin.analytics"]).toBeUndefined();
     expect(ALLOWED_UNSCOPED["partnerAdmin.advancedAnalytics"]).toBeUndefined();
   });
+
+  it("SEC2: 12개 지점 간 누수 프로시저가 ALLOWED_UNSCOPED에서 모두 제거되었다", () => {
+    const leaks = [
+      "adminOps.operationNotes",
+      "partnerAdmin.staffUsers",
+      "partnerAdmin.referralCodes",
+      "partnerAdmin.messageQueue",
+      "partnerAdmin.settlementSummary",
+      "partnerSettlement.listDisputes",
+      "partnerCampaign.leaderboard",
+      "partnerSettlement.listHq",
+      "rewardSettlement.listAdjustments",
+      "pricingRules.specialCodeStats",
+      "adminOps.conversionFunnel",
+      "analytics.summary",
+    ];
+    for (const leak of leaks) {
+      expect(ALLOWED_UNSCOPED[leak]).toBeUndefined();
+    }
+  });
+
+  it("SEC2: 21개 낡은 예외(D)가 ALLOWED_UNSCOPED에서 모두 제거되었다", () => {
+    const legacyD = [
+      "systemConfig.getScaleThresholds", "systemConfig.get",
+      "adminOps.consultationActivities", "adminOps.customerNotificationJobs",
+      "adminOps.installationAssessments", "adminOps.consultationQuotes",
+      "adminOps.privacyRequests", "adminOps.compatibilityRules",
+      "adminOps.conversionExperiments", "adminOps.qualityReviews",
+      "adminOps.businessAccounts", "adminOps.contractHandoffs",
+      "adminOps.integrationSyncJobs", "adminOps.operationalIncidents",
+      "adminOps.recoveryDrills", "adminOps.sceneOrders",
+      "adminOps.scheduledRuns", "adminOps.tagUsage",
+      "adminOps.publicationVersions", "adminOps.notifications",
+      "misc.markerStats",
+    ];
+    for (const key of legacyD) {
+      expect(ALLOWED_UNSCOPED[key]).toBeUndefined();
+    }
+  });
+
+  it("SEC2: 존재하지 않는 프로시저 키가 ALLOWED_UNSCOPED에 추가되면 STALE_UNSCOPED_KEY 위반을 검출한다", () => {
+    const fakeKey = "nonExistentRouter.fakeProcedure";
+    ALLOWED_UNSCOPED[fakeKey] = "존재하지 않는 가짜 예외";
+    try {
+      const violations = checkBranchScope();
+      expect(violations.some((v) => v.includes("[STALE_UNSCOPED_KEY]") && v.includes(fakeKey))).toBe(true);
+    } finally {
+      delete ALLOWED_UNSCOPED[fakeKey];
+    }
+  });
 });

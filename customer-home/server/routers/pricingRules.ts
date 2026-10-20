@@ -158,7 +158,7 @@ export const pricingRulesRouter = router({
       }),
   }),
 
-  specialCodeStats: managerProcedure
+  specialCodeStats: presidentProcedure
     .input(z.object({ from: z.string().optional(), to: z.string().optional() }).optional())
     .query(async ({ input }) => {
       const fromDate = input?.from ? new Date(input.from) : undefined;

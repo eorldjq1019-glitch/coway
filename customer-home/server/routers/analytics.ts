@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { managerProcedure, router } from "../_core/trpc.js";
+import { presidentProcedure, router } from "../_core/trpc.js";
 import { loadAnalyticsSummary } from "../db/analyticsSummary.js";
 
 interface CacheEntry {
@@ -15,7 +15,7 @@ export function clearAnalyticsSummaryCache(): void {
 }
 
 export const analyticsRouter = router({
-  summary: managerProcedure
+  summary: presidentProcedure
     .input(
       z.object({
         app: z.enum(["customer", "partners"]).default("customer"),

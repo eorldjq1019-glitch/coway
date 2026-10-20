@@ -11,6 +11,24 @@ import {
   type OperationNotePriority,
 } from "../db/operationNotes.js";
 import { ymdKst } from "../../shared/kst.js";
+import { assertLeadAccessById } from "../leadAccessHelpers.js";
+
+async function assertOperationEntityAccess(entityType: string | undefined, entityId: string | undefined, user: any) {
+  const isMaster = user?.role === "president" || user?.role === "super_admin";
+  if (isMaster) return;
+  if (!entityType || !entityId) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "대표 이상만 접근 가능합니다." });
+  }
+  if (entityType === "branch") {
+    if (!user?.branchId || entityId !== user.branchId) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 조회할 수 없습니다." });
+    }
+  } else if (entityType === "consultation") {
+    await assertLeadAccessById(entityId, user);
+  } else {
+    throw new TRPCError({ code: "FORBIDDEN", message: "대표 이상만 접근 가능합니다." });
+  }
+}
 
 export const operationNotesProcedures = {
   operationNotes: firebaseAdminProcedure
@@ -24,10 +42,7 @@ export const operationNotesProcedures = {
       })
     )
     .query(async ({ input, ctx }) => {
-      const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
-      if (input.entityType === "branch" && !isMaster && (!ctx.user?.branchId || input.entityId !== ctx.user.branchId)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 조회할 수 없습니다." });
-      }
+      await assertOperationEntityAccess(input.entityType, input.entityId, ctx.user);
       const dateKst = input.dateKst || ymdKst();
       return listOperationNotesByDay({
         entityType: input.entityType,
@@ -48,10 +63,7 @@ export const operationNotesProcedures = {
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
-      if (input.entityType === "branch" && !isMaster && (!ctx.user?.branchId || input.entityId !== ctx.user.branchId)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 작성할 수 없습니다." });
-      }
+      await assertOperationEntityAccess(input.entityType, input.entityId, ctx.user);
       const authorId = ctx.user?.openId ?? "firebase-admin";
       const priority: OperationNotePriority = input.priority ?? "normal";
       await createOperationNote({
@@ -76,13 +88,10 @@ export const operationNotesProcedures = {
     .input(z.object({ noteId: z.string().min(1) }))
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "firebase-admin";
-      const isMaster = ctx.user?.role === "president" || ctx.user?.role === "super_admin";
       const snap = await firestore.collection("operationNotes").doc(input.noteId).get();
       if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "메모를 찾을 수 없습니다." });
       const data = snap.data();
-      if (!isMaster && data?.entityType === "branch" && (!ctx.user?.branchId || data.entityId !== ctx.user.branchId)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 확인할 수 없습니다." });
-      }
+      await assertOperationEntityAccess(data?.entityType, data?.entityId, ctx.user);
       await firestore.collection("operationNotes").doc(input.noteId).set(
         { acknowledgedBy: actorId, acknowledgedAt: new Date() },
         { merge: true }
@@ -104,10 +113,7 @@ export const operationNotesProcedures = {
       const snap = await firestore.collection("operationNotes").doc(input.noteId).get();
       if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "메모를 찾을 수 없습니다." });
       const data = snap.data();
-
-      if (!isMaster && data?.entityType === "branch" && (!ctx.user?.branchId || data.entityId !== ctx.user.branchId)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 수정할 수 없습니다." });
-      }
+      await assertOperationEntityAccess(data?.entityType, data?.entityId, ctx.user);
       const isAuthor = Boolean(data?.authorId && data.authorId === actorId);
       if (!isAuthor && !isMaster) {
         throw new TRPCError({ code: "FORBIDDEN", message: "작성자 본인 또는 대표만 수정할 수 있습니다." });
@@ -142,10 +148,7 @@ export const operationNotesProcedures = {
       const snap = await firestore.collection("operationNotes").doc(input.noteId).get();
       if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "메모를 찾을 수 없습니다." });
       const data = snap.data();
-
-      if (!isMaster && data?.entityType === "branch" && (!ctx.user?.branchId || data.entityId !== ctx.user.branchId)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 인수인계 메모는 삭제할 수 없습니다." });
-      }
+      await assertOperationEntityAccess(data?.entityType, data?.entityId, ctx.user);
       const isAuthor = Boolean(data?.authorId && data.authorId === actorId);
       if (!isAuthor && !isMaster) {
         throw new TRPCError({ code: "FORBIDDEN", message: "작성자 본인 또는 대표만 삭제할 수 있습니다." });

@@ -4,7 +4,7 @@ import { monthKeyKst } from "../../shared/kst.js";
 import { searchPartners } from "../procedures/partnerLookup.js";
 import { branchScopedProcedure, firebaseAdminProcedure, firebaseAgentProcedure, presidentProcedure, publicProcedure, router, superAdminProcedure } from "../_core/trpc.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode, deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead, getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns, listCareerCards, listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications, listReferralCodes, listReferralUsages, listStaffUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner, setCampaignEnabled, setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign, upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate } from "../db.js";
+import { addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode, deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead, getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns, listCareerCards, listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications, listReferralCodes, listReferralUsages, listStaffUsers, listUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner, setCampaignEnabled, setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign, upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate } from "../db.js";
 import { partnerGetSetting, partnerUpsertSetting, savePartnerCommission } from "../db/partnerSettings.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
@@ -23,7 +23,11 @@ const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
 export const partnerAdminRouter = router({
   leads: branchScopedProcedure.query(async ({ ctx }) => listOperationsLeads(250, ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids)),
-  staffUsers: firebaseAgentProcedure.query(() => listStaffUsers()),
+  staffUsers: branchScopedProcedure.query(async ({ ctx }) => {
+    if (ctx.branchScope.kind === "all") return listStaffUsers();
+    const branchIds = ctx.branchScope.ids, all = await listUsers(false);
+    return all.filter((u) => u.branchId && branchIds.includes(u.branchId) && ["agent", "manager", "branch_manager", "president", "developer"].includes(u.role)).map((u) => ({ id: u.id, openId: u.openId, name: u.name ?? "", email: u.email ?? null, role: (u.role === "branch_manager" ? "manager" : u.role) as "agent" | "manager" | "president" | "developer" }));
+  }),
   leadDetail: branchScopedProcedure.input(z.object({ id: z.string().min(1) })).query(async ({ input, ctx }) => {
     const detail = await getOperationsLead(input.id);
     if (!detail) return null;
@@ -60,7 +64,7 @@ export const partnerAdminRouter = router({
     await createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action: "partner.reject", entityType: "consultation", entityId: input.consultationId, afterJson: { rejected: true } });
     return { success: true };
   }),
-  referralCodes: firebaseAdminProcedure.query(async () => resolveOwnerNames(await listReferralCodes())),
+  referralCodes: branchScopedProcedure.query(async ({ ctx }) => resolveOwnerNames(await listReferralCodes(ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids))),
   searchPartners,
   createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input, ctx }) => {
     const branch = await getOrganizationUnitFresh(input.branchId);
@@ -92,7 +96,7 @@ export const partnerAdminRouter = router({
   }),
   templates: firebaseAdminProcedure.query(() => ensureMessageTemplates()),
   upsertTemplate: firebaseAdminProcedure.input(messageTemplateInputSchema).mutation(({ input }) => upsertMessageTemplate(input)),
-  messageQueue: firebaseAdminProcedure.query(() => listMessageQueue()),
+  messageQueue: presidentProcedure.query(() => listMessageQueue()),
   updateMessageJob: firebaseAdminProcedure.input(updateMessageJobInputSchema).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
   analytics: branchScopedProcedure.input(analyticsDaysInputSchema).query(async ({ input, ctx }) => {
     if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
@@ -156,7 +160,7 @@ export const partnerAdminRouter = router({
   revealBankAccount: presidentProcedure.input(z.object({ partnerId: z.string() })).mutation(async ({ input, ctx }) => {
     return (await import("../db/partnerBankAccounts.js")).revealPartnerBankAccount(input.partnerId, { id: ctx.user.openId, name: ctx.user.name || "president", role: ctx.user.role, email: ctx.user.email });
   }),
-  settlementSummary: firebaseAgentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth)),
+  settlementSummary: presidentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth)),
   activePortalTokens: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input, ctx }) => {
     if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
     const bId = await resolvePartnerBranchId(input.partnerId);

@@ -102,7 +102,7 @@ export const partnerCampaignRouter = router({
 
     return {
       topPartners,
-      inactivePartners: await getInactivePartners(30),
+      inactivePartners: await getInactivePartners(30, branchId ? [branchId] : undefined),
     };
   }),
 });

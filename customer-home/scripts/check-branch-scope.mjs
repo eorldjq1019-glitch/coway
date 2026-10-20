@@ -9,120 +9,113 @@ const defaultBaseDir = path.resolve(__dirname, "..");
 /** 지점 스코프 미들웨어/필터를 거치지 않아도 되는 명시적 허용 목록 (사유 필수) */
 export const ALLOWED_UNSCOPED = {
   // 홈 레이아웃 편집기 / 게시 / 롤백 (본사 전용)
-  "homeLayout.editorState": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
-  "homeLayout.saveDraft": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
-  "homeLayout.check": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
-  "homeLayout.publish": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
-  "homeLayout.rollback": "본사 전용(hqEditorProcedure·presidentProcedure) — 지점 범위 대상 아님",
+  "homeLayout.editorState": "본사 전용(hqEditor) 홈 편집 초안/게시본",
+  "homeLayout.saveDraft": "본사 전용(hqEditor) 홈 편집 초안 저장",
+  "homeLayout.check": "본사 전용(hqEditor) 레이아웃 무결성 검사",
+  "homeLayout.publish": "대표 전용(president) 전사 홈 게시본 발행",
+  "homeLayout.rollback": "대표 전용(president) 전사 홈 버전 롤백",
 
   // 본인 정보 / 세션 / 출퇴근 본인 기록
-  "admin.me": "로그인 사용자 본인 프로필 조회",
-  "admin.mySessions": "로그인 사용자 본인의 활성 세션 목록",
-  "attendance.todayStatus": "로그인 상담원 본인의 당일 출근 상태 조회",
-  "misc.me": "공개/인증 본인 계정 정보 조회",
-  "admin.listUsers": "사장님(president) 및 최고관리자 전사 직원 승인 센터",
+  "admin.me": "로그인 본인 프로필", "admin.mySessions": "본인 활성 세션",
+  "attendance.todayStatus": "본인 당일 출근 상태", "misc.me": "본인 계정 정보",
+  "admin.listUsers": "branchId 필터 적용 및 대표 전사 승인 센터",
 
   // 전사 카탈로그 / 쇼룸 마스터 데이터 (지점 구분 없음)
-  "products.published": "공개 제품 카탈로그 마스터 데이터",
-  "products.adminList": "관리자용 제품 카탈로그 마스터 목록",
-  "products.validateReferralCode": "추천인 코드 유효성 단건 검증",
-  "products.sceneOrders": "쇼룸 씬별 제품 배치 순서 마스터",
-  "products.variantDetail": "제품 옵션 상세 단건 조회",
-  "sceneAnchors.list": "3D 쇼룸 앵커 공통 배치 마스터",
-  "adminAssets.list": "쇼룸 미디어 에셋 공통 목록",
-  "storeAdmin.categoryList": "전사 고객 사이트 설정 — 지점 무관",
-  "storeAdmin.bannerList": "전사 고객 사이트 설정 — 지점 무관",
-  "storeAdmin.reviewList": "전사 고객 사이트 설정 — 지점 무관",
-  "store.categories": "공개 메뉴 카탈로그 마스터 데이터 — 지점 무관",
-  "store.banners": "공개 배너 마스터 데이터 — 지점 무관",
-  "store.reviews": "공개 리뷰 마스터 데이터 — 지점 무관",
-  "store.product": "공개 제품 상세 마스터 데이터 — 지점 무관",
+  "products.published": "공개 제품 카탈로그 마스터", "products.adminList": "관리자용 제품 마스터 목록",
+  "products.validateReferralCode": "추천인 코드 유효성 검증", "products.sceneOrders": "쇼룸 씬별 제품 배치 순서",
+  "products.variantDetail": "제품 옵션 상세 마스터", "sceneAnchors.list": "3D 쇼룸 앵커 마스터",
+  "adminAssets.list": "쇼룸 미디어 에셋 목록", "storeAdmin.categoryList": "전사 카테고리 마스터",
+  "storeAdmin.bannerList": "전사 배너 마스터", "storeAdmin.reviewList": "전사 리뷰 마스터",
+  "store.categories": "공개 메뉴 카탈로그", "store.banners": "공개 배너 마스터",
+  "store.reviews": "공개 리뷰 마스터", "store.product": "공개 제품 상세 마스터",
 
   // 전사 시스템 설정 / 헬스체크 / 약관
-  "systemConfigs.health": "인프라 및 서비스 헬스체크",
-  "systemConfigs.public": "프론트엔드 공통 설정 마스터",
-  "systemConfigs.intakeSchema": "상담 신청 폼 스키마 정의",
-  "systemConfigs.portalIntakeSchema": "손님 포털 접수 양식(주민번호 토글 반영본) — intakeSchema 와 같은 공개 범위",
-  "systemConfigs.list": "전사 시스템 환경설정 목록",
-  "systemConfigs.listAgentSafe": "상담원 CTI 위젯 전용 세일즈카피 등 전사 공통 비민감 설정(지점 구분 없음)",
-  "systemConfigs.getScaleThresholds": "전사 확장 임계치 설정 조회(지점 구분 없음)",
-  "systemConfig.getScaleThresholds": "서버 스케일링 임계값 설정",
-  "systemConfig.get": "서버 모니터링 설정",
-  "featureFlags.publicFlags": "공개 기능 플래그",
-  "featureFlags.listAll": "개발자 전용 전체 기능 플래그 목록",
-  "llmOps.getUsageSummary": "개발자 전용 LLM API 사용량 통계",
-  "llmOps.getApiKeysStatus": "개발자 전용 LLM API 키 상태",
-  "leadJunk.remove": "개발자 전용 — 전 지점 정리",
-  "partnerWithdraw.withdraw": "대표 이상 전용 — 전 지점",
-  "legal.get": "약관/법률 문서 단건 조회",
-  "legal.listVersions": "약관 버전 히스토리",
-  "marketingConsents.list": "마케팅 동의 법정 보관 기록",
+  "systemConfigs.health": "인프라 헬스체크", "systemConfigs.public": "프론트엔드 공통 설정",
+  "systemConfigs.intakeSchema": "상담 신청 폼 스키마", "systemConfigs.portalIntakeSchema": "포털 접수 양식 스키마",
+  "systemConfigs.list": "전사 환경설정 목록", "systemConfigs.listAgentSafe": "상담원 공통 비민감 설정",
+  "systemConfigs.getScaleThresholds": "전사 확장 임계치 설정", "featureFlags.publicFlags": "공개 기능 플래그",
+  "featureFlags.listAll": "개발자 전용 기능 플래그", "llmOps.getUsageSummary": "개발자 LLM 사용량 통계",
+  "llmOps.getApiKeysStatus": "개발자 LLM 키 상태", "leadJunk.remove": "개발자 전 지점 정리 mutation",
+  "partnerWithdraw.withdraw": "대표 이상 전 지점 탈퇴", "legal.get": "약관/법률 문서 단건 조회",
+  "legal.listVersions": "약관 버전 히스토리", "marketingConsents.list": "마케팅 동의 보관 기록",
 
   // 고객 포털 / 토큰 단건 조회 / 가격 정책
-  "consultationPortal.get": "암호화 토큰 기반 단건 조회",
-  "consultationPortal.getReissueStatus": "토큰 재발급 상태 단건 조회",
-  "portalMessages.list": "고객 포털 메시지 토큰 조회",
-  "portalMessages.listByConsultationId": "상담 ID 기준 포털 메시지 조회",
-  "sharePlan.resolve": "공유 견적서 토큰 단건 조회",
-  "sharePlan.getVotes": "공유 견적 투표 현황 단건 조회",
-  "growthRules.public": "공개 프로모션 안내·결합 추천(이름·문구·제품 ID만, 지점·개인정보 무관)",
-  "pricingRules.get": "공개 렌탈 가격 정책 마스터",
+  "consultationPortal.get": "암호화 capability 토큰 단건", "consultationPortal.getReissueStatus": "assertLeadAccessById 상담 단위 확인",
+  "portalMessages.list": "포털 토큰 상담 메시지", "portalMessages.listByConsultationId": "canAccessLead 상담 단위 확인",
+  "sharePlan.resolve": "공유 견적서 토큰 단건", "sharePlan.getVotes": "공유 견적 투표 현황 토큰 단건",
+  "growthRules.public": "공개 프로모션 안내·결합 추천 마스터", "pricingRules.get": "공개 렌탈 가격 정책 마스터",
   "pricingRules.validateSpecialCode": "프로모션 코드 단건 검증",
-  "pricingRules.specialCodeStats": "프로모션 코드 전사 통계",
 
-  // D2 owns 범위 외 라우터 (레거시 baseline: CL-D3 이후 단계적 이관)
-  "smsSend.preview": "손님 1명 문자 미리보기 — assertLeadAccessById 로 지점·담당 권한 확인",
-  "smsSend.templates": "서버 고정 문자 템플릿 목록(손님 데이터 없음)",
-  "adminOps.leadDetail": "손님 1명 상세 — assertLeadAccessById 로 지점·담당 권한 확인 후 반환",
-  "reward.getForLead": "assertLeadAccessById 로 상담 단위 지점 검사",
-  "adminOps.findByPhone": "중복 손님 확인 — canAccessLead 로 걸러 접근 불가 손님은 존재 여부만",
-  "adminOps.consultationActivities": "D2 레거시 단건", "adminOps.customerNotificationJobs": "D2 레거시 단건",
-  "adminOps.installationAssessments": "D2 레거시", "adminOps.consultationQuotes": "D2 레거시",
-  "adminOps.privacyRequests": "D2 레거시", "adminOps.promotionRules": "D2 레거시 마스터",
-  "adminOps.compatibilityRules": "D2 레거시", "adminOps.adminCompatibilityRules": "D2 레거시",
-  "adminOps.conversionExperiments": "D2 레거시", "adminOps.conversionFunnel": "D2 레거시",
-  "adminOps.qualityReviews": "D2 레거시", "adminOps.organizationUnits": "D2 레거시 마스터",
-  "adminOps.businessAccounts": "D2 레거시", "adminOps.contractHandoffs": "D2 레거시",
-  "adminOps.integrationSyncJobs": "D2 레거시", "adminOps.operationalIncidents": "D2 레거시",
-  "adminOps.recoveryDrills": "D2 레거시", "adminOps.sceneOrders": "D2 레거시",
-  "adminOps.scheduledPublications": "D2 레거시", "adminOps.scheduledRuns": "D2 레거시",
-  "adminOps.tagUsage": "D2 레거시", "adminOps.publicationVersions": "D2 레거시",
-  "adminOps.notifications": "D2 레거시", "adminOps.operationNotes": "D2 레거시",
-  "adminOps.tags": "D2 레거시", "adminOpsMetrics.getLiveMetrics": "D2 레거시",
-  "adminQuotes.list": "D2 레거시", "adminQuotes.getLatest": "D2 레거시 단건",
-  "adminQuotes.getLatestByConsultationId": "D2 레거시 단건", "analytics.summary": "D2 레거시",
-  "appointments.list": "D2 레거시", "appointments.getUpcomingAlerts": "D2 레거시",
-  "appointments.getLatestEstimate": "D2 레거시 단건", "appointments.getLatestEstimateByConsultationId": "D2 레거시 단건",
-  "appointments.getSatisfaction": "D2 레거시 단건", "appointments.getSatisfactionByConsultationId": "D2 레거시 단건",
-  "crmActivities.list": "D2 레거시", "intake.getPacket": "D2 레거시 단건",
-  "intake.getPacketByConsultationId": "D2 레거시 단건", "intake.getSensitiveRetentionDays": "D2 레거시",
-  "leadSearch.listFilters": "D2 레거시", "leadSearch.systemStatus": "D2 레거시",
-  "leadTimeline.getTimeline": "D2 레거시", "misc.markerStats": "D2 레거시", "operations.list": "D2 레거시",
-  "partnerAdmin.leads": "D2 파트너스", "partnerAdmin.staffUsers": "D2 파트너스",
-  "partnerAdmin.leadDetail": "D2 파트너스", "partnerAdmin.referralCodes": "D2 파트너스",
-  "partnerAdmin.referralPerformance": "D2 파트너스", "partnerAdmin.templates": "D2 파트너스",
-  "partnerAdmin.messageQueue": "D2 파트너스",
-  "partnerAdmin.notifications": "D2 파트너스",
-  "partnerAdmin.content": "D2 파트너스", "partnerAdmin.campaigns": "D2 파트너스",
-  "partnerAdmin.getCampaign": "D2 파트너스", "partnerAdmin.settlementSummary": "D2 파트너스",
-  "partnerCampaign.list": "D2 파트너스", "partnerCampaign.conversions": "D2 파트너스",
-  "partnerCampaign.leaderboard": "D2 파트너스", "partnerPortal.myReferralCode": "D2 파트너스",
-  "partnerPortal.inbox": "D2 파트너스", "partnerPortal.docs": "D2 파트너스",
-  "partnerPortal.getBankAccount": "D2 파트너스", "partnerReview.getReview": "D2 파트너스",
-  "partnerReview.complianceFlags": "D2 파트너스", "partnerSettlement.listForMonth": "D2 파트너스",
-  "partnerSettlement.getMonthly": "D2 파트너스", "partnerSettlement.listDisputes": "D2 파트너스",
-  "partnerSettlement.tiers": "D2 파트너스", "partnerSettlement.commissionTable": "D2 파트너스",
-  "partnerSettlement.listHq": "D2 파트너스",
-  "rewardSettlement.listAdjustments": "전사 차감 후보 — 대표·팀장 검토용, 개인정보 없음",
+  // 단건 상담 권한 검증 / 전사 마스터 (A/B 분류 사유 명시)
+  "smsSend.preview": "assertLeadAccessById 지점·담당 권한 확인", "smsSend.templates": "서버 고정 문자 템플릿 마스터",
+  "adminOps.leadDetail": "assertLeadAccessById 지점·담당 권한 확인", "reward.getForLead": "assertLeadAccessById 상담 단위 지점 검사",
+  "adminOps.findByPhone": "canAccessLead 접근 불가 손님 존재 여부만 반환", "adminOps.promotionRules": "전사 프로모션 정책 마스터",
+  "adminOps.adminCompatibilityRules": "제품 호환성 마스터", "adminOps.organizationUnits": "조직/지점 디렉터리 마스터",
+  "adminOps.scheduledPublications": "본인 예약 게시 목록", "adminOps.tags": "카탈로그 태그 마스터",
+  "adminOpsMetrics.getLiveMetrics": "resolveBranchScope 지점 필터 적용", "adminQuotes.list": "canAccessLead 상담 단위 권한 확인",
+  "adminQuotes.getLatest": "공개 토큰 견적 단건", "adminQuotes.getLatestByConsultationId": "canAccessLead 상담 단위 권한 확인",
+  "appointments.list": "resolveBranchScope 지점 필터 적용", "appointments.getUpcomingAlerts": "resolveBranchScope 지점 필터 적용",
+  "appointments.getLatestEstimate": "공개 토큰 견적 단건", "appointments.getLatestEstimateByConsultationId": "assertLeadAccessById 상담 권한 확인",
+  "appointments.getSatisfaction": "공개 토큰 만족도 단건", "appointments.getSatisfactionByConsultationId": "assertLeadAccessById 상담 권한 확인",
+  "crmActivities.list": "assertLeadAccessById 상담 권한 확인", "intake.getPacket": "공개 토큰 접수 패킷 단건",
+  "intake.getPacketByConsultationId": "assertLeadAccessById 상담 권한 확인", "intake.getSensitiveRetentionDays": "전사 개인정보 보관기간 정책",
+  "leadSearch.listFilters": "로그인 본인 저장 필터", "leadSearch.systemStatus": "개발자 백업·동기화 상태",
+  "leadTimeline.getTimeline": "assertLeadAccess 상담 권한 확인", "operations.list": "개발자 시스템 스케일 알림",
+  "partnerAdmin.leads": "branchScopedProcedure 지점 격리 강제", "partnerAdmin.leadDetail": "branchScopedProcedure 지점 격리 강제",
+  "partnerAdmin.referralPerformance": "branchScopedProcedure 지점 격리 강제", "partnerAdmin.templates": "전사 메시지 템플릿 마스터",
+  "partnerAdmin.notifications": "직급별 공통 앱 공지", "partnerAdmin.content": "전사 공개 CMS 마스터",
+  "partnerAdmin.campaigns": "전사 공개 캠페인 CMS 마스터", "partnerAdmin.getCampaign": "공개 캠페인 단건 조회",
+  "partnerCampaign.list": "resolveBranchScope 지점 필터 적용", "partnerCampaign.conversions": "캠페인+이벤트 지점 이중검사",
+  "partnerPortal.myReferralCode": "본인 추천 코드·링크", "partnerPortal.inbox": "공개 토큰 파트너 알림함",
+  "partnerPortal.docs": "공개 토큰 파트너 문서", "partnerPortal.getBankAccount": "공개 토큰 마스킹 계좌",
+  "partnerReview.getReview": "assertPartnerBranchAccess 지점 권한 검사", "partnerReview.complianceFlags": "branchId 쿼리 필터 적용",
+  "partnerSettlement.listForMonth": "resolveBranchScope 지점 필터 적용", "partnerSettlement.getMonthly": "전사 월 정산 문서(지점 차단)",
+  "partnerSettlement.tiers": "전사 수수료 구간 정책", "partnerSettlement.commissionTable": "전사 수수료표 마스터",
 };
+
+function getExistingProcedures(baseDir) {
+  const routersDir = path.join(baseDir, "server", "routers");
+  const proceduresDir = path.join(baseDir, "server", "procedures");
+  const existing = new Set();
+  if (fs.existsSync(routersDir)) {
+    for (const f of fs.readdirSync(routersDir).filter((x) => x.endsWith(".ts") && !x.includes(".test."))) {
+      const prefix = f.replace(/Router\.ts$/, "").replace(/\.ts$/, "");
+      const content = fs.readFileSync(path.join(routersDir, f), "utf-8");
+      const re = /(\b\w+)\s*:\s*([a-zA-Z0-9_]+Procedure)\b/g;
+      let m;
+      while ((m = re.exec(content)) !== null) existing.add(`${prefix}.${m[1]}`);
+    }
+  }
+  if (fs.existsSync(proceduresDir)) {
+    for (const f of fs.readdirSync(proceduresDir).filter((x) => x.endsWith(".ts") && !x.includes(".test."))) {
+      const content = fs.readFileSync(path.join(proceduresDir, f), "utf-8");
+      const re = /(\b\w+)\s*:\s*([a-zA-Z0-9_]+Procedure)\b/g;
+      let m;
+      while ((m = re.exec(content)) !== null) {
+        existing.add(`adminOps.${m[1]}`);
+        existing.add(`systemConfigs.${m[1]}`);
+      }
+    }
+  }
+  return existing;
+}
 
 /** 라우터 파일들을 분석하여 지점 스코프 미들웨어 또는 필터가 누락된 조회 프로시저를 검출한다. */
 export function checkBranchScope(baseDir = defaultBaseDir) {
   const routersDir = path.join(baseDir, "server", "routers");
   if (!fs.existsSync(routersDir)) return [`[BRANCH_SCOPE_ERROR] 라우터 디렉토리 없음: ${routersDir}`];
 
-  const routerFiles = fs.readdirSync(routersDir).filter((f) => f.endsWith(".ts"));
+  const routerFiles = fs.readdirSync(routersDir).filter((f) => f.endsWith(".ts") && !f.includes(".test."));
   const violations = [];
+  const existingProcs = getExistingProcedures(baseDir);
+
+  if (path.resolve(baseDir) === defaultBaseDir) {
+    for (const key of Object.keys(ALLOWED_UNSCOPED)) {
+      if (!existingProcs.has(key)) {
+        violations.push(`[STALE_UNSCOPED_KEY] ${key}: 존재하지 않는 프로시저가 ALLOWED_UNSCOPED에 등록되어 있음`);
+      }
+    }
+  }
 
   for (const file of routerFiles) {
     const routerPrefix = file.replace(/Router\.ts$/, "").replace(/\.ts$/, "");
@@ -145,6 +138,10 @@ export function checkBranchScope(baseDir = defaultBaseDir) {
         body.includes("enforcedBranchId") ||
         body.includes("resolveBranchScope") ||
         body.includes("callerBranch") ||
+        body.includes("assertLeadAccessById") ||
+        body.includes("assertOperationEntityAccess") ||
+        body.includes("assertPartnerBranchAccess") ||
+        body.includes("canAccessLead") ||
         body.includes("branchId");
       if (hasScopeLogic || ALLOWED_UNSCOPED[fullKey]) continue;
 

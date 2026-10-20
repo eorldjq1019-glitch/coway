@@ -159,13 +159,15 @@ export async function markPartnerAppNotificationRead(id: string | number): Promi
   await firestore.collection("appNotifications").doc(String(id)).update({ isRead: true });
 }
 
-export async function getInactivePartners(days = 30) {
+export async function getInactivePartners(days = 30, branchIds?: string[]) {
   const threshold = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  if (branchIds && branchIds.length === 0) return [];
   try {
     const usages = await firestore.collection("referralUsages").where("createdAt", ">=", threshold).limit(5000).get(), active = new Set(usages.docs.map(u => u.data().referralCode));
     const snap = await firestore.collection("referralCodes").where("enabled", "==", true).limit(500).get();
     return snap.docs.flatMap(d => {
       const x = d.data(), c = x.createdAt?.toDate ? x.createdAt.toDate() : x.createdAt ? new Date(x.createdAt) : null;
+      if (branchIds && (!x.branchId || !branchIds.includes(x.branchId))) return [];
       return active.has(x.code) || active.has(d.id) || !c || !(c < threshold) ? [] : [{ id: d.id, label: x.label, code: x.code, inactiveDays: days }];
     });
   } catch { return []; }

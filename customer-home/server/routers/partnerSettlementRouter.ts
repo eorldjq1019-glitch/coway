@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { router, managerProcedure, presidentProcedure, agentProcedure } from "../_core/trpc.js";
+import { router, managerProcedure, presidentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
 import { auditOnce } from "../db/settlementAudit.js";
 import { flagGuard } from "../_core/flagGuard.js";
@@ -91,7 +91,7 @@ export const partnerSettlementRouter = router({
       return { success: r.failed.length === 0, paidCount: r.paidCount, failed: r.failed };
     }),
 
-  listDisputes: agentProcedure.query(async () => listAttributionDisputes()),
+  listDisputes: presidentProcedure.query(async () => listAttributionDisputes()),
 
   resolveDispute: managerProcedure
     .input(z.object({ disputeId: z.string(), resolvedCode: z.string() }))
@@ -193,5 +193,5 @@ export const partnerSettlementRouter = router({
       return { success: true };
     }),
 
-  listHq: managerProcedure.input(z.object({ yearMonth: z.string() })).query(async ({ input }) => listHqSettlementRows(input.yearMonth)),
+  listHq: presidentProcedure.input(z.object({ yearMonth: z.string() })).query(async ({ input }) => listHqSettlementRows(input.yearMonth)),
 });

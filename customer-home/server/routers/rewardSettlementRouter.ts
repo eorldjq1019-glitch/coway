@@ -62,7 +62,7 @@ export const rewardSettlementRouter = router({
       return res;
     }),
 
-  listAdjustments: managerProcedure
+  listAdjustments: presidentProcedure
     .input(z.object({
       status: z.enum(["candidate", "approved", "applied", "waived"]),
     }))
