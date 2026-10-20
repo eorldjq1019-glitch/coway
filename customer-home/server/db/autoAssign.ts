@@ -7,6 +7,7 @@ import { createNotification } from "./notifications.js";
 import { ymdKst, startOfDayKst, hhmmKst } from "../../shared/kst.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { canLeadStageTransition } from "../../shared/consultationTransitions.js";
+import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { checkPhoneRateGuard } from "./rateGuard.js";
 import { toFirestoreDoc } from "./admin.shared.js";
 import { stripUndefined } from "../../shared/stripUndefined.js";
@@ -177,7 +178,7 @@ export async function autoAssignLead(params: {
     const leadBranchId = leadData?.branchId, agentBranchId = agentData?.branchId;
     if (leadBranchId && (!agentBranchId || leadBranchId !== agentBranchId)) { assignFailedReason = "branch_mismatch"; return; }
     const targetStage = "consulting", stageOk = !curStage || canLeadStageTransition(curStage, targetStage);
-    tx.update(leadRef, { assigneeId: bestAgent.openId, assignedAt: now, ...(stageOk ? { leadStage: targetStage } : {}), updatedAt: now });
+    tx.update(leadRef, { assigneeId: bestAgent.openId, assignedAt: now, ...(stageOk ? { leadStage: targetStage, ...contractedAtPatch(curStage, targetStage, leadData?.contractedAt, now) } : {}), updatedAt: now });
   });
   if (assignFailedReason) {
     if (assignFailedReason === "branch_mismatch") {

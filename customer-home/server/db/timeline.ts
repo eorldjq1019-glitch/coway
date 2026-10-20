@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { assertTransition } from "../../shared/leadStage.js";
+import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { txAuditLog } from "./txAudit.js";
 
 export { scheduleLeadCallback } from "./timelineCallback.js";
@@ -58,6 +59,7 @@ export async function addTimelineActivity(params: {
           leadStage: newStage,
           updatedAt: Timestamp.fromDate(now),
           lastActivityAt: Timestamp.fromDate(now),
+          ...contractedAtPatch(fromStage, newStage, currentDoc?.data?.()?.contractedAt, Timestamp.fromDate(now)),
         },
         { merge: true }
       );

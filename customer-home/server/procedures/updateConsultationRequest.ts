@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { txAuditLog } from "../db/txAudit.js";
 import { toFirestoreDoc } from "../db/admin.shared.js";
+import { contractedAtPatch } from "../../shared/contractedAt.js";
 
 export type UpdateConsultationRequestInput = {
   id: string;
@@ -85,6 +86,7 @@ export async function runUpdateConsultationRequest(
     const updateDoc: Record<string, any> = {
       ...changedFields,
       updatedAt: Timestamp.fromDate(now),
+      ...("leadStage" in changedFields ? contractedAtPatch(current.leadStage, changedFields.leadStage, current.contractedAt, now) : {}),
     };
     tx.update(docRef, toFirestoreDoc(updateDoc));
 

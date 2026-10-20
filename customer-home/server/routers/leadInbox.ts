@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { TRPCError } from "@trpc/server";
+import { z } from "zod"; import { TRPCError } from "@trpc/server";
+
 import { Timestamp } from "firebase-admin/firestore";
 import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
@@ -7,6 +7,7 @@ import { CONSULTATIONS, consultationDoc } from "../db/collections.js";
 import { markFirstContact } from "../db/firstContact.js";
 import { createAuditLog } from "../db.js";
 import { assertTransition } from "../../shared/leadStage.js";
+import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
 import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
@@ -112,7 +113,7 @@ export const leadInboxRouter = router({
       const prevStage = lead.leadStage || "new";
       assertTransition(prevStage, input.stage);
       const now = new Date();
-      await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now), ...(input.stage === "won" ? { wonAt: Timestamp.fromDate(now) } : {}) });
+      await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now), ...(input.stage === "won" ? { wonAt: Timestamp.fromDate(now) } : {}), ...contractedAtPatch(prevStage, input.stage, (lead as any).contractedAt, Timestamp.fromDate(now)) });
       try { await markFirstContact(input.id, now); } catch (e) { console.error("leadInbox.markFirstContact", e); }
       try {
         await createAuditLog({

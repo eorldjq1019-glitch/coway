@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "./collections.js";
 import { appendStatusHistory } from "./statusHistory.js";
 import { assertTransition } from "../../shared/leadStage.js";
+import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { encryptLeadField, computePhoneHash, decryptLeadContact } from "./leadCrypto.js";
 import { hashLeadToken } from "../../shared/tokenHash.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
@@ -108,7 +109,7 @@ export async function updateConsultationLeadStage(input: {
   const currentSnap = await consultationDoc(docId).get();
   const fromStage = currentSnap.data()?.leadStage || "new";
   assertTransition(fromStage, input.leadStage);
-  const updateFields: Record<string, unknown> = { leadStage: input.leadStage, updatedAt: Timestamp.fromDate(new Date()) };
+  const curData = currentSnap.data(), nowTs = Timestamp.fromDate(new Date()), updateFields: Record<string, unknown> = { leadStage: input.leadStage, updatedAt: nowTs, ...contractedAtPatch(fromStage, input.leadStage, curData?.contractedAt, nowTs) };
   if (input.status) updateFields.status = input.status;
   if (input.note) updateFields.operatorNote = input.note;
   await consultationDoc(docId).update(updateFields);

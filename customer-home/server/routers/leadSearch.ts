@@ -10,6 +10,7 @@ import { captureServerError } from "../_core/monitoring.js";
 import { assertLeadAccessById, checkLeadAccess, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
 import { assertTransition, LEAD_STAGES } from "../../shared/leadStage.js";
+import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { decryptLeadContact, computePhoneHash } from "../db/leadCrypto.js";
 import { isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
 
@@ -100,6 +101,7 @@ export const leadSearchRouter = router({
             patch.leadStage = input.status;
             patch.lastActivityAt = now;
             if (input.status === "won") patch.wonAt = now;
+            Object.assign(patch, contractedAtPatch(snap.data()?.leadStage || "new", input.status, snap.data()?.contractedAt, now));
           }
           if (input.tags && input.tags.length > 0) {
             const currentTags = Array.isArray(snap.data()?.tags) ? snap.data()!.tags : [];

@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { DEFAULT_INTAKE_SCHEMA, evaluateIntakePacket, type IntakeSchema, type ContractorType, type IntakeSchemaField, isAllowedSensitiveField } from "../../shared/intakeRules.js";
@@ -11,7 +12,6 @@ import { buildPacketView, rebuildHqOrderedFields } from "./intakePacketView.js";
 import { getEffectiveIntakeSchema, isRrnCollectionEnabled, stripSensitiveValues } from "./intakeSchemaGate.js";
 
 export interface IntakePacket {
-
   consultationId: string; contractorType: ContractorType; schemaVersion: number;
   isReady: boolean; missingKeys: string[]; values: Record<string, any>;
   hqOrderedFields: Array<{ field: IntakeSchemaField; value: any }>; updatedAt: Date;
@@ -156,16 +156,15 @@ export async function getIntakePacket(consultationId: string): Promise<IntakePac
   return buildPacketView(schema, data, stripSensitiveValues(values, rawSchema, enabled));
 }
 
-
-
 export async function submitIntakeToHq(
   consultationId: string, actor: { id: string; name: string; role: string }
 ): Promise<{ success: boolean; schemaVersion: number }> {
   const packet = await getIntakePacket(consultationId);
   if (!packet || !packet.isReady) throw new Error("접수 필수 항목이 아직 완결되지 않아 본사 접수를 진행할 수 없습니다.");
+  const leadRef = firestore.collection("consultationRequests").doc(consultationId); let leadData: any; try { leadData = (await leadRef.get()).data(); } catch (e) { captureServerError(e, { stage: "intakePackets.submitToHqLeadGet" }); }
   const now = Timestamp.now();
   await firestore.collection("consultationRequests").doc(consultationId).update({
-    leadStage: "submitted-to-hq", status: "submitted-to-hq", submittedToHqAt: now, submittedBy: actor.id, schemaVersion: packet.schemaVersion,
+    leadStage: "submitted-to-hq", status: "submitted-to-hq", submittedToHqAt: now, submittedBy: actor.id, schemaVersion: packet.schemaVersion, ...contractedAtPatch(leadData?.leadStage, "submitted-to-hq", leadData?.contractedAt, now),
   });
   await clearEnvelopeExpiresAt(consultationId);
   try {
@@ -173,7 +172,6 @@ export async function submitIntakeToHq(
   } catch (e) { captureServerError(e, { stage: "intakePackets.submitToHqActivity" }); }
   return { success: true, schemaVersion: packet.schemaVersion };
 }
-
 export async function confirmHqTransferred(
   consultationId: string, actor: { id: string; name: string; role: string }
 ): Promise<{ success: boolean }> {
@@ -192,7 +190,8 @@ export async function updateLeadHqStage(
   consultationId: string, stage: "submitted-to-hq" | "hq-review" | "contract-sent" | "install-scheduled" | "installed", actor: { id: string; name: string }
 ): Promise<void> {
   const now = Timestamp.now();
-  await firestore.collection("consultationRequests").doc(consultationId).update({ leadStage: stage, updatedAt: now });
+  const leadRef = firestore.collection("consultationRequests").doc(consultationId); let leadData: any; try { leadData = (await leadRef.get()).data(); } catch (e) { captureServerError(e, { stage: "intakePackets.submitToHqLeadGet" }); }
+  await leadRef.update({ leadStage: stage, updatedAt: now, ...contractedAtPatch(leadData?.leadStage, stage, leadData?.contractedAt, now) });
   try {
     await firestore.collection("consultationActivities").add({ consultationId, type: "stage_changed", channel: "internal", actorId: actor.id, body: `진행 단계 변경: ${stage}`, createdAt: now });
   } catch (e) { captureServerError(e, { stage: "intakePackets.updateStageActivity" }); }
