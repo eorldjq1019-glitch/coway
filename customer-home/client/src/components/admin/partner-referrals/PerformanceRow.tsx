@@ -43,7 +43,7 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <strong className="text-base text-slate-800">{item.code}</strong>
+              <strong className="text-base" style={{ color: "var(--admin-text-main)" }}>{item.code}</strong>
               <button
                 type="button"
                 className="text-xs text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 font-semibold"

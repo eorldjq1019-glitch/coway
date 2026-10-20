@@ -4,7 +4,7 @@ import { firestore } from "../_core/firestore.js";
 import { consultationDoc } from "./collections.js";
 import { fromFirestoreDoc, toFirestoreDoc, type ReferralCode } from "./partnerTypes.js";
 import { getCommissionTiers } from "./partnerSettings.js";
-import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
+import { decryptLeadField } from "./leadCrypto.js";
 import { migrateIssuedReferralCode } from "./partnerIssuedCodeMigration.js";
 import { generateRandomReferralCode } from "./referralCodeGenerator.js";
 import { cachedRead, invalidateRead } from "./readCache.js";
@@ -36,7 +36,7 @@ export async function approveConsultationAsPartner(
   if (!consultSnap.exists) throw new Error("존재하지 않는 상담 신청입니다.");
   const consultData = consultSnap.data() ?? {};
   const rawOwnerName = typeof consultData.name === "string" ? consultData.name : (typeof consultData.customerName === "string" ? consultData.customerName : "");
-  const ownerName = decryptLeadField(rawOwnerName, false) ? maskDisplayName(decryptLeadField(rawOwnerName, false)) : "";
+  const decOwnerName = decryptLeadField(rawOwnerName, false), ownerName = decOwnerName && decOwnerName !== "[복호화 오류]" ? decOwnerName : "";
 
   if (consultData.partnerApprovalStatus === "approved" && (consultData.issuedReferralCode || consultData.referralCode)) {
     const existingCode = String(consultData.issuedReferralCode || consultData.referralCode);

@@ -17,6 +17,7 @@ import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { maskName } from "../../shared/pii.js"; import { ROLE_RANK } from "../../shared/roles.js";
 import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { generateUniqueReferralCode } from "../db/partnerReferrals.js"; import { flagGuard } from "../_core/flagGuard.js";
+import { resolveOwnerNames } from "../db/referralOwnerName.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -87,7 +88,8 @@ export const partnerAdminRouter = router({
   setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => { const result = await setReferralCodeEnabled(input.id, input.enabled); const actorId = ctx.user?.openId ?? "firebase-admin"; await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral_code.set_enabled", entityType: "referral_code", entityId: input.id, afterJson: { enabled: input.enabled } }); return result; }),
   referralPerformance: branchScopedProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input, ctx }) => {
     const branchIds = ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids;
-    const [codes, usages] = await Promise.all([listReferralCodes(branchIds), listReferralUsages(input.code)]);
+    const [rawCodes, usages] = await Promise.all([listReferralCodes(branchIds), listReferralUsages(input.code)]);
+    const codes = await resolveOwnerNames(rawCodes);
     const usagesByCode = new Map<string, typeof usages>();
     for (const u of usages) { const list = usagesByCode.get(u.referralCode) ?? []; list.push(u); usagesByCode.set(u.referralCode, list); }
     const targetCodes = input.code ? codes.filter((c) => c.code === input.code) : codes;

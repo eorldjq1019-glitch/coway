@@ -181,7 +181,7 @@ describe("partnerApproval.race", () => {
     expect(collections.referralCodes.size).toBe(1);
     const codeDoc = collections.referralCodes.get(manualRes.code);
     expect(codeDoc).toBeDefined();
-    expect(codeDoc?.partnerName).toBe("동****");
+    expect(codeDoc?.partnerName).toBe("동시신청자");
 
     // 3. consultation issuedReferralCode 1개
     const consult = collections.consultationRequests.get(consultationId);

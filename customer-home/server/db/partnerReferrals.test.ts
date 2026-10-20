@@ -84,12 +84,12 @@ describe("partnerReferrals approval masking tests", () => {
     const res = await approveConsultationAsPartner("consult-1");
 
     expect(res.success).toBe(true);
-    expect(res.partnerName).toBe("홍**");
+    expect(res.partnerName).toBe("홍길동");
 
     expect(txSetCall).toBeDefined();
-    expect(txSetCall.ownerName).toBe("홍**");
-    expect(txSetCall.label).toBe("홍**");
-    expect(txSetCall.partnerName).toBe("홍**");
+    expect(txSetCall.ownerName).toBe("홍길동");
+    expect(txSetCall.label).toBe("홍길동");
+    expect(txSetCall.partnerName).toBe("홍길동");
   });
 
   it("masks legacy plaintext lead name correctly", async () => {
@@ -106,8 +106,8 @@ describe("partnerReferrals approval masking tests", () => {
     const res = await approveConsultationAsPartner("consult-2");
 
     expect(res.success).toBe(true);
-    expect(res.partnerName).toBe("남***");
-    expect(txSetCall.ownerName).toBe("남***");
-    expect(txSetCall.partnerName).toBe("남***");
+    expect(res.partnerName).toBe("남궁민수");
+    expect(txSetCall.ownerName).toBe("남궁민수");
+    expect(txSetCall.partnerName).toBe("남궁민수");
   });
 });
