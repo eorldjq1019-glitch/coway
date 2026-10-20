@@ -1,6 +1,6 @@
 import { listReferralCodes } from "./partnerReferrals.js";
 import { createAuditLog } from "./admin.js";
-import { getCommissionTiers } from "./partnerSettings.js";
+import { getCommissionTiers, CommissionNotConfiguredError } from "./partnerSettings.js";
 import { getMonthlySettlement } from "./partnerSettlements.js";
 import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
 import { decryptLeadField } from "./leadCrypto.js";
@@ -22,9 +22,25 @@ export function computeReferralPayout(usageCount: number, commissionPerUnit: num
   return { grossAmount, incomeTax, localIncomeTax, netPayout: grossAmount - incomeTax - localIncomeTax };
 }
 
+async function assertCommissionConfigured(): Promise<void> {
+  let tiers: any[];
+  try {
+    tiers = (await getCommissionTiers()) as any[];
+    if (!tiers || !Array.isArray(tiers) || tiers.length === 0) {
+      throw new CommissionNotConfiguredError("수수료 CMS 미설정: 수수료 정책이 설정되지 않아 정산 내보내기를 진행할 수 없습니다.");
+    }
+  } catch (err: any) {
+    if (err?.isCommissionUnset || err?.name === "CommissionNotConfiguredError" || err?.code === "SERVICE_UNAVAILABLE" || err?.message?.includes("수수료 CMS 미설정")) {
+      throw new CommissionNotConfiguredError("수수료 CMS 미설정: 수수료 정책이 설정되지 않아 정산 내보내기를 진행할 수 없습니다.");
+    }
+    throw err;
+  }
+}
+
 export async function exportPartnerSettlementCsv(params: {
   year: number; month: number; actorId: string; actorEmail?: string | null; branchId?: string;
 }): Promise<{ fileName: string; csvContent: string; totalPayout: number; recordCount: number; unregisterCount: number; summary: string }> {
+  await assertCommissionConfigured();
   const ym = `${params.year}-${String(params.month).padStart(2, "0")}`;
   const [codes, monthly, proj] = await Promise.all([
     listReferralCodes().catch(() => []), getMonthlySettlement(ym).catch(() => null),

@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { captureServerError } from "../_core/monitoring.js";
 import * as partnerSettings from "./partnerSettings.js";
 import { computePartnerTotals, type RewardItem } from "./rewardCompute.js";
 import { collectRewardItems } from "./rewardSettlement.js";
@@ -25,7 +26,7 @@ async function fetchCommissionTable(): Promise<unknown> {
   try {
     const raw = await (partnerSettings as any).getCommissionTiers?.();
     if (raw && Array.isArray(raw) && raw.length > 0) return raw;
-  } catch {}
+  } catch (err) { void captureServerError(err, { stage: "settlementProjection.fetchCommissionTable" }); }
   try { return typeof (partnerSettings as any).getCommissionTable === "function" ? await (partnerSettings as any).getCommissionTable() : null; } catch { return null; }
 }
 
@@ -96,7 +97,7 @@ export async function getMonthProjection(
             if (data?.rewardTrack !== "contract" && data?.rewardTrack !== "referral") return null;
             return { id: d.id, consultationId: d.id, partnerCode: data.referralCode || options.partnerCode!, track: data.rewardTrack, status: data.rewardStatus, pricingMode: data.rewardPricingMode || "tier", contractNoLast4: "", contractDate: "", leadStage: data.leadStage ?? "won" };
           }).filter(Boolean) as unknown as RewardItem[];
-        } catch {}
+        } catch (err) { void captureServerError(err, { stage: "settlementProjection.partnerFallback" }); }
       }
     }
 
