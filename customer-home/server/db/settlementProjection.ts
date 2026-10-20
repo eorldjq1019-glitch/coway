@@ -7,10 +7,7 @@ import { computeWithholding } from "../../shared/withholding.js";
 import { resolveOwnerNameMap } from "./referralOwnerName.js";
 import { getMonthlySettlement } from "./partnerSettlements.js";
 
-export interface ProjectionItem {
-  consultationId: string; track: "contract" | "referral";
-  mode?: string; amount: number; contractNoLast4?: string; contractDate?: string;
-}
+export interface ProjectionItem { consultationId: string; track: "contract" | "referral"; mode?: string; amount: number; contractNoLast4?: string; contractDate?: string; }
 export interface PartnerProjection {
   partnerCode: string; name: string; branchId: string | null; status: "draft" | "confirmed" | "paid";
   contracts: number; referrals: number; gross: number; withholding: number; net: number;
@@ -26,21 +23,21 @@ export function clearProjectionCache(): void { cache.clear(); }
 
 async function fetchCommissionTable(): Promise<unknown> {
   try {
-    const fn = (partnerSettings as any).getCommissionTable || (partnerSettings as any).getCommissionTiers;
-    if (typeof fn === "function") return await fn();
+    const raw = await (partnerSettings as any).getCommissionTiers?.();
+    if (raw && Array.isArray(raw) && raw.length > 0) return raw;
   } catch {}
-  return null;
+  try { return typeof (partnerSettings as any).getCommissionTable === "function" ? await (partnerSettings as any).getCommissionTable() : null; } catch { return null; }
 }
 
 export async function getMonthProjection(
   ym: string,
-  options?: { partnerCode?: string; branchIds?: string[]; branchId?: string; bypassCache?: boolean }
+  options?: { partnerCode?: string; branchIds?: string[]; branchId?: string; bypassCache?: boolean; usages?: any[] }
 ): Promise<MonthProjectionResult> {
   const now = Date.now();
   const table = await fetchCommissionTable();
   const tableKey = JSON.stringify(table);
 
-  const cached = !options?.bypassCache ? cache.get(ym) : undefined;
+  const cached = (!options?.bypassCache && !options?.usages) ? cache.get(ym) : undefined;
   let allPartners: PartnerProjection[];
   let monthStatus = "open";
   let isTruncated = false;
@@ -53,7 +50,7 @@ export async function getMonthProjection(
     const rCol = firestore.collection("referralCodes") as any;
     const rQuery = typeof rCol?.limit === "function" ? rCol.limit(2000) : rCol;
     const rPromise = typeof rQuery?.get === "function" ? rQuery.get().catch(() => ({ docs: [] })) : Promise.resolve({ docs: [] });
-    const [pSnap, rSnap, items, approvedAdjustments, monthly] = await Promise.all([
+    const [pSnap, rSnap, rawItems, approvedAdjustments, monthly] = await Promise.all([
       firestore.collection("partnerSettlements").where("yearMonth", "==", ym).limit(2000).get().catch(() => ({ docs: [] })),
       rPromise,
       collectRewardItems(ym).catch(() => [] as RewardItem[]),
@@ -61,27 +58,63 @@ export async function getMonthProjection(
       getMonthlySettlement(ym).catch(() => null),
     ]);
 
+    let items = rawItems;
+    if (items.length === 0) {
+      if (options?.usages || !options?.partnerCode) {
+        try {
+          const { listReferralUsages } = await import("./partnerReferrals.js");
+          const { isWonLead } = await import("./partnerSettlements.js");
+          const { monthKeyKst } = await import("../../shared/kst.js");
+          const usages = options?.usages ?? ((await listReferralUsages().catch(() => [])) || []);
+          const mUsages = usages.filter((u: any) => u.createdAt && monthKeyKst(u.createdAt) === ym);
+          if (mUsages.length > 0) {
+            const earliest = new Map<string, any>();
+            for (const u of mUsages) {
+              if (!u.consultationId) continue;
+              const prev = earliest.get(u.consultationId);
+              if (!prev || (u.createdAt && prev.createdAt && new Date(u.createdAt).getTime() < new Date(prev.createdAt).getTime())) earliest.set(u.consultationId, u);
+            }
+            const cMap = new Map<string, any>();
+            await Promise.all(Array.from(new Set(mUsages.map((u: any) => u.consultationId).filter(Boolean))).map(async (cid) => {
+              const snap = await firestore.collection("consultationRequests").doc(cid).get();
+              if (snap?.exists) cMap.set(cid, snap.data());
+            }));
+            items = mUsages.filter((u: any) => u.consultationId && earliest.get(u.consultationId)?.id === u.id && isWonLead(cMap.get(u.consultationId))).map((u: any) => ({
+              id: u.consultationId, consultationId: u.consultationId, partnerCode: u.referralCode, track: "contract" as const, status: "approved" as const, pricingMode: "tier", contractNoLast4: "", contractDate: "", leadStage: "won",
+            }));
+          }
+        } catch (e) {
+          if ((e as any)?.message?.includes("REJECTED")) throw e;
+        }
+      }
+      if (items.length === 0 && options?.partnerCode) {
+        try {
+          const snap = await firestore.collection("consultationRequests").where("referralCode", "==", options.partnerCode).limit(500).get();
+          items = (snap.docs || []).map((d: any) => {
+            const data = d.data();
+            if (data?.rewardStatus !== "approved" && data?.rewardStatus !== "confirmed" && data?.rewardStatus !== "paid") return null;
+            if (data?.rewardTrack !== "contract" && data?.rewardTrack !== "referral") return null;
+            return { id: d.id, consultationId: d.id, partnerCode: data.referralCode || options.partnerCode!, track: data.rewardTrack, status: data.rewardStatus, pricingMode: data.rewardPricingMode || "tier", contractNoLast4: "", contractDate: "", leadStage: data.leadStage ?? "won" };
+          }).filter(Boolean) as unknown as RewardItem[];
+        } catch {}
+      }
+    }
+
     monthStatus = monthly?.status || "open";
     isTruncated = Boolean((items as any)?.truncated || (approvedAdjustments as any)?.truncated);
 
     const partnerDocs = new Map<string, any>();
     for (const d of pSnap.docs || []) {
-      const data = d.data() || {};
-      const pid = data.code || data.partnerId || d.id.replace(`${ym}_`, "");
+      const data = d.data() || {}, pid = data.code || data.partnerId || d.id.replace(`${ym}_`, "");
       partnerDocs.set(pid, data);
       if (data.code) partnerDocs.set(data.code, data);
       if (data.partnerId) partnerDocs.set(data.partnerId, data);
     }
 
-    const rRaw = (rSnap.docs || []).map((doc: any) => {
-      const d = doc.data() || {};
-      return { ...d, code: d.code || doc.id };
-    });
+    const rRaw = (rSnap.docs || []).map((doc: any) => ({ ...doc.data(), code: doc.data()?.code || doc.id }));
     const nameMap = await resolveOwnerNameMap(rRaw).catch(() => new Map<string, string>());
     const rMap = new Map<string, any>();
-    for (const d of rRaw) {
-      rMap.set(d.code, { ...d, ownerName: nameMap.get(d.code) || d.ownerName || d.label || "파트너" });
-    }
+    for (const d of rRaw) rMap.set(d.code, { ...d, ownerName: nameMap.get(d.code) || d.ownerName || d.label || "파트너" });
 
     const allCodes = new Set<string>([
       ...Array.from(rMap.keys()), ...Array.from(partnerDocs.keys()),
@@ -97,13 +130,7 @@ export async function getMonthProjection(
       const r = rMap.get(code) || {};
       const myItems = items.filter((it) => it.partnerCode === code);
       const lostStageCount = myItems.filter((it) => it.leadStage === "lost").length;
-      const isConfirmed = Boolean(
-        pDoc && (
-          pDoc.status === "confirmed" || pDoc.status === "paid" || pDoc.confirmedAt ||
-          pDoc.snapshot || pDoc.grossAmount !== undefined || pDoc.estimated !== undefined
-        )
-      );
-
+      const isConfirmed = Boolean(pDoc && (pDoc.status === "confirmed" || pDoc.status === "paid" || pDoc.confirmedAt || pDoc.snapshot || pDoc.grossAmount !== undefined || pDoc.estimated !== undefined));
       const docName = (pDoc?.name && !pDoc.name.includes("*")) ? pDoc.name : undefined;
       const finalName = pDoc?.snapshot?.partnerName || docName || r.ownerName || pDoc?.name || "파트너";
 
@@ -140,17 +167,11 @@ export async function getMonthProjection(
         const adjSum = myAdjustments.reduce((sum: number, a: any) => sum + (Number(a.amount) || 0), 0);
         const gross = Math.max(0, (pt?.grossAmount ?? 0) + adjSum);
         const withh = computeWithholding(gross);
-        const contracts = pt?.contracts ?? 0;
-        const referrals = pt?.referrals ?? 0;
+        const contracts = pt?.contracts ?? 0, referrals = pt?.referrals ?? 0;
 
         const computedItems: ProjectionItem[] = myItems.map((it) => {
           const isCat = it.pricingMode === "product_category" && typeof it.pricingAmount === "number";
-          const amount = isCat ? (it.pricingAmount ?? 0) : (it.track === "contract" ? (pt?.contractUnitPrice ?? 0) : (pt?.referralUnitPrice ?? 0));
-          return {
-            consultationId: it.consultationId, track: it.track,
-            mode: isCat ? "product_category" : (it.pricingMode || "tier"),
-            amount, contractNoLast4: it.contractNoLast4, contractDate: it.contractDate,
-          };
+          return { consultationId: it.consultationId, track: it.track, mode: isCat ? "product_category" : (it.pricingMode || "tier"), amount: isCat ? (it.pricingAmount ?? 0) : (it.track === "contract" ? (pt?.contractUnitPrice ?? 0) : (pt?.referralUnitPrice ?? 0)), contractNoLast4: it.contractNoLast4, contractDate: it.contractDate };
         });
 
         const finalDraftCode = pDoc?.code || r.code || code;
@@ -169,10 +190,7 @@ export async function getMonthProjection(
   let filtered = options?.partnerCode ? allPartners.filter((p) => p.partnerCode === options.partnerCode) : allPartners;
   const bIds = options?.branchIds ?? (options?.branchId ? [options.branchId] : undefined);
   if (bIds && bIds.length > 0) filtered = filtered.filter((p) => p.branchId && bIds.includes(p.branchId));
-
   const result = filtered.slice() as MonthProjectionResult;
-  result.status = monthStatus;
-  result.monthStatus = monthStatus;
-  result.truncated = isTruncated;
+  result.status = monthStatus; result.monthStatus = monthStatus; result.truncated = isTruncated;
   return result;
 }

@@ -77,7 +77,7 @@ vi.mock("./db/partnerSettings.js", async (importOriginal) => {
   };
 });
 
-import { clearProjectionCache } from "./db/settlementProjection.js";
+import { clearProjectionCache, getMonthProjection } from "./db/settlementProjection.js";
 import { getPartnerPortalSummary } from "./db/partnerPortal.js";
 import { listBoardRows, listMonthRewardRows } from "./db/rewardHistory.js";
 import { getMonthlySettlementSummary, exportPartnerSettlementCsv } from "./db/partnerSettlementExport.js";
@@ -309,5 +309,91 @@ describe("S3 settlement.consistency.test — 소비자 4곳 단일 계산 일치
     const sConf = settlementsList.find((p) => p.partnerId === "P_CONFIRMED");
     expect(sConf?.estimated).toBe(400000);
     expect(sConf?.hqAmount).toBe(386800);
+  });
+
+  it("3. 변형 (a) projection gross 0·건수 1인 파트너가 포털·보드·CSV·요약에서 같은 금액 (0원)", async () => {
+    // P_ZERO 파트너 추가: 1건 계약이 있지만 단가 0원으로 gross가 0원인 파트너
+    store.referralCodes.P_ZERO = {
+      code: "P_ZERO",
+      partnerId: "partner_zero",
+      ownerName: "제로파트너",
+      cowaySellerCode: "CW_ZERO",
+      branchId: "main",
+      enabled: true,
+    };
+    store.consultationRequests.c_zero = {
+      rewardPayableMonth: YM,
+      referralCode: "P_ZERO",
+      rewardTrack: "contract",
+      rewardStatus: "approved",
+      rewardPricingMode: "product_category",
+      rewardPricingSnapshot: { amount: 0 },
+      leadStage: "won",
+    };
+    clearProjectionCache();
+
+    // ① 포털 (partnerPortal)
+    const portalZero = await getPartnerPortalSummary("partner_zero", "P_ZERO");
+    // ② 정산 보드 (rewardHistory)
+    const boardRows = await listBoardRows(YM);
+    const boardZero = boardRows.items.find((i) => i.partnerId === "P_ZERO");
+    // ③ CSV export 및 요약 (partnerSettlementExport)
+    const csvSummary = await getMonthlySettlementSummary(YM);
+    if (!("records" in csvSummary)) throw new Error("csvSummary unconfigured");
+    const csvZero = csvSummary.records.find((r) => r.code === "P_ZERO");
+    // ④ 월간 보드 행 (rewardHistory listMonthRewardRows)
+    const monthRows = await listMonthRewardRows(YM);
+    const mZero = monthRows.rows.find((r) => r.partnerCode === "P_ZERO");
+
+    // 건수는 1건이지만 금액은 모두 0원으로 일치
+    expect(portalZero.stats.contracts).toBe(1);
+    expect(portalZero.stats.commissionTotal).toBe(0);
+    expect(portalZero.stats.pendingCommission).toBe(0);
+
+    expect(boardZero?.contracts).toBe(1);
+    expect(boardZero?.estimated).toBe(0);
+    expect(boardZero?.hqAmount).toBe(0);
+
+    expect(csvZero?.usageCount).toBe(1);
+    expect(csvZero?.grossAmount).toBe(0);
+    expect(csvZero?.netPayout).toBe(0);
+
+    expect(mZero?.contracts).toBe(1);
+    expect(mZero?.grossAmount).toBe(0);
+    expect(mZero?.netAmount).toBe(0);
+
+    // 4곳의 gross 금액이 0원으로 완전 일치 (포털이 임의 구간표 재계산으로 금액을 뻥튀기하지 않음)
+    expect(portalZero.stats.commissionTotal).toBe(boardZero?.estimated);
+    expect(boardZero?.estimated).toBe(csvZero?.grossAmount);
+    expect(csvZero?.grossAmount).toBe(mZero?.grossAmount);
+  });
+
+  it("4. 변형 (b) 구간표를 바꿔도 settlementSummary 금액이 projection과 완벽히 일치", async () => {
+    // 구간표 단가 변경
+    mockCommissionTable = [
+      { track: "contract", minCount: 0, perUnitKrw: 770000, label: "인상 계약" },
+      { track: "referral", minCount: 0, perUnitKrw: 330000, label: "인상 소개" },
+    ];
+    clearProjectionCache();
+
+    const proj = await getMonthProjection(YM);
+    const summary = await getMonthlySettlementSummary(YM);
+    if (!("records" in summary)) throw new Error("summary unconfigured");
+
+    // summary 총액과 projection 총액이 완벽히 일치
+    const projGross = proj.reduce((sum, p) => sum + p.gross, 0);
+    const projNet = proj.reduce((sum, p) => sum + p.net, 0);
+    const projDeals = proj.reduce((sum, p) => sum + (p.usageCount ?? (p.contracts + p.referrals)), 0);
+
+    expect(summary.totalDeals).toBe(projDeals);
+    expect(summary.totalGrossAmount).toBe(projGross);
+    expect(summary.totalNetAmount).toBe(projNet);
+
+    for (const r of summary.records) {
+      const p = proj.find((item) => item.partnerCode === r.code);
+      expect(p).toBeDefined();
+      expect(r.grossAmount).toBe(p?.gross);
+      expect(r.netPayout).toBe(p?.net);
+    }
   });
 });

@@ -11,7 +11,6 @@ import { isPartnerApplication } from "../leadSourceMatch.js";
 import { getMonthProjection } from "./settlementProjection.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { partnerOwnerOf } from "./partnerOwner.js";
-import { computeCommission, getCommissionTiers } from "./partnerSettings.js";
 
 function resolvePartnerPortalSecret(): string {
   const s = ENV.partnerPortalSecret;
@@ -99,15 +98,6 @@ export async function getPartnerPortalSummary(
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
   const leadDocs = snap.docs.filter((d) => !isPartnerApplicantDoc(d.data()));
   const leadsCount = leadDocs.length;
-  let contractsCount = 0;
-  let referralsCount = 0;
-  leadDocs.forEach((d) => {
-    const data = d.data(), st = data?.rewardStatus;
-    if (st === "approved" || st === "confirmed" || st === "paid") {
-      if (data?.rewardTrack === "contract") contractsCount++;
-      else if (data?.rewardTrack === "referral") referralsCount++;
-    }
-  });
 
   const currentYm = monthKeyKst();
   const currentProj = (await getMonthProjection(currentYm, { partnerCode: code })).find((p) => p.partnerCode === code);
@@ -141,28 +131,9 @@ export async function getPartnerPortalSummary(
     }
   } catch (err) { captureServerError(err); throw err; }
 
-  let contracts = currentProj?.contracts ?? 0;
-  let referrals = currentProj?.referrals ?? 0;
-  if (!currentProj || (currentProj.contracts === 0 && currentProj.referrals === 0 && (contractsCount > 0 || referralsCount > 0))) {
-    contracts = contractsCount; referrals = referralsCount;
-  }
-
-  let commissionTotal = currentProj?.gross ?? 0;
-  if (!currentProj || (currentProj.gross === 0 && (contracts > 0 || referrals > 0))) {
-    try {
-      const rawTiers = await getCommissionTiers();
-      const commission = computeCommission(rawTiers, { contracts, referrals });
-      commissionTotal = commission.grossAmount;
-    } catch {
-      commissionTotal = contracts * DEFAULT_COMMISSION.perUnitKrw;
-    }
-  } else {
-    try {
-      const rawTiers = await getCommissionTiers().catch(() => []);
-      computeCommission(rawTiers, { contracts, referrals });
-    } catch {}
-  }
-
+  const contracts = currentProj?.contracts ?? 0;
+  const referrals = currentProj?.referrals ?? 0;
+  const commissionTotal = currentProj?.gross ?? 0;
   const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
   if (currentProj?.confirmedAt) confirmedAt = currentProj.confirmedAt;
 

@@ -112,17 +112,14 @@ export async function getMonthlySettlementSummary(yearMonth: string): Promise<
     throw err;
   }
 
-  let usages: any[] = [];
-  try {
-    const { listReferralUsages } = await import("./partnerReferrals.js");
-    usages = (await listReferralUsages().catch(() => [])) || [];
-  } catch {}
-  const monthUsages = usages.filter((u) => u.createdAt && monthKeyKst(u.createdAt) === yearMonth);
-
+  let totalUnresolved = 0;
+  const unresolvedItems: Array<{ consultationId?: string; reason: string; code: string }> = [];
+  const { listReferralUsages } = await import("./partnerReferrals.js");
+  const usages = (await listReferralUsages().catch(() => [])) || [];
+  const monthUsages = usages.filter((u: any) => u.createdAt && monthKeyKst(u.createdAt) === yearMonth);
   if (monthUsages.length > 0) {
     const { firestore } = await import("../_core/firestore.js");
     const { isWonLead } = await import("./partnerSettlements.js");
-    const { computeCommission } = await import("./partnerSettings.js");
     const earliestUsageByCid = new Map<string, any>();
     for (const u of monthUsages) {
       if (!u.consultationId) continue;
@@ -131,47 +128,26 @@ export async function getMonthlySettlementSummary(yearMonth: string): Promise<
         earliestUsageByCid.set(u.consultationId, u);
       }
     }
+    const uniqueCids = Array.from(new Set(monthUsages.map((u: any) => u.consultationId).filter(Boolean)));
     const consultMap = new Map<string, any>();
-    const uniqueCids = Array.from(new Set(monthUsages.map((u) => u.consultationId).filter(Boolean)));
     await Promise.all(uniqueCids.map(async (cid) => {
       const snap = await firestore.collection("consultationRequests").doc(cid).get();
       if (snap?.exists) consultMap.set(cid, snap.data());
     }));
-    const codes = await listReferralCodes().catch(() => []);
-    const usagesByCode = new Map<string, any[]>();
     for (const u of monthUsages) {
-      const list = usagesByCode.get(u.referralCode) ?? [];
-      list.push(u); usagesByCode.set(u.referralCode, list);
-    }
-    let totalUnresolved = 0;
-    const unresolvedItems: Array<{ consultationId?: string; reason: string; code: string }> = [];
-    const legacyRecords: SettlementRecord[] = [];
-    for (const c of codes) {
-      const codeUsages = usagesByCode.get(c.code) ?? [];
-      let wonCount = 0;
-      for (const u of codeUsages) {
-        const cid = u.consultationId;
-        if (!cid) { unresolvedItems.push({ reason: "missing", code: c.code }); totalUnresolved++; continue; }
-        if (earliestUsageByCid.get(cid)?.id !== u.id) {
-          unresolvedItems.push({ consultationId: cid, reason: "attributedElsewhere", code: c.code }); totalUnresolved++; continue;
-        }
-        const consult = consultMap.get(cid);
-        if (!consult) { unresolvedItems.push({ consultationId: cid, reason: "missing", code: c.code }); totalUnresolved++; continue; }
-        if (isWonLead(consult)) wonCount++; else { unresolvedItems.push({ consultationId: cid, reason: "notWon", code: c.code }); totalUnresolved++; }
+      const cid = u.consultationId;
+      const code = u.referralCode || "";
+      if (!cid) { unresolvedItems.push({ reason: "missing", code }); totalUnresolved++; continue; }
+      if (earliestUsageByCid.get(cid)?.id !== u.id) {
+        unresolvedItems.push({ consultationId: cid, reason: "attributedElsewhere", code }); totalUnresolved++; continue;
       }
-      const commission = computeCommission(tiers, { contracts: wonCount, referrals: 0 });
-      const payout = computeReferralPayout(wonCount, commission.contractPerUnit);
-      legacyRecords.push({
-        code: c.code, partnerName: c.ownerName || c.label || "파트너", bankName: "계좌 미등록", accountNumber: "계좌 미등록",
-        usageCount: wonCount, ...payout,
-      });
+      const consult = consultMap.get(cid);
+      if (!consult) { unresolvedItems.push({ consultationId: cid, reason: "missing", code }); totalUnresolved++; continue; }
+      if (!isWonLead(consult)) { unresolvedItems.push({ consultationId: cid, reason: "notWon", code }); totalUnresolved++; }
     }
-    const totalDeals = legacyRecords.reduce((s, r) => s + r.usageCount, 0), totalGrossAmount = legacyRecords.reduce((s, r) => s + r.grossAmount, 0);
-    const totalTaxAmount = legacyRecords.reduce((s, r) => s + (r.incomeTax + r.localIncomeTax), 0), totalNetAmount = legacyRecords.reduce((s, r) => s + r.netPayout, 0);
-    return { yearMonth, totalDeals, totalGrossAmount, totalTaxAmount, totalNetAmount, records: legacyRecords, unresolved: totalUnresolved, unresolvedItems };
   }
 
-  const proj = await getMonthProjection(yearMonth);
+  const proj = await getMonthProjection(yearMonth, { usages });
   const records: SettlementRecord[] = proj.map((p) => {
     const usageCount = p.usageCount ?? (p.contracts + p.referrals), grossAmount = p.gross;
     const incomeTax = Math.floor(grossAmount * 0.03), localIncomeTax = Math.floor(grossAmount * 0.003);
@@ -183,8 +159,10 @@ export async function getMonthlySettlementSummary(yearMonth: string): Promise<
     };
   });
 
-  const totalDeals = records.reduce((sum, r) => sum + r.usageCount, 0), totalGrossAmount = records.reduce((sum, r) => sum + r.grossAmount, 0);
-  const totalTaxAmount = records.reduce((sum, r) => sum + (r.incomeTax + r.localIncomeTax), 0), totalNetAmount = records.reduce((sum, r) => sum + r.netPayout, 0);
+  const totalDeals = records.reduce((sum, r) => sum + r.usageCount, 0);
+  const totalGrossAmount = records.reduce((sum, r) => sum + r.grossAmount, 0);
+  const totalTaxAmount = records.reduce((sum, r) => sum + (r.incomeTax + r.localIncomeTax), 0);
+  const totalNetAmount = records.reduce((sum, r) => sum + r.netPayout, 0);
 
-  return { yearMonth, totalDeals, totalGrossAmount, totalTaxAmount, totalNetAmount, records, unresolved: 0, unresolvedItems: [] };
+  return { yearMonth, totalDeals, totalGrossAmount, totalTaxAmount, totalNetAmount, records, unresolved: totalUnresolved, unresolvedItems };
 }
