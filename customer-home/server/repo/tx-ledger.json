@@ -92,6 +92,16 @@
       "raceTest": null
     },
     {
+      "site": "server/db/adminQuotes.ts#saveAdminQuote#1",
+      "line": 111,
+      "domain": "R1",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/agentIntake.ts#confirmAgentConsultation#1",
       "line": 62,
       "domain": "R1",
@@ -155,6 +165,16 @@
       "site": "server/db/approvalRequest.ts#requestApprovalOnce#1",
       "line": 17,
       "domain": "R6",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/attributionResolve.ts#resolveAttributionDispute#1",
+      "line": 10,
+      "domain": "R4",
       "newFn": null,
       "invariant": null,
       "reads": null,
@@ -665,6 +685,16 @@
       "site": "server/db/scaleAlertClaim.ts#claimScaleAlert#1",
       "line": 24,
       "domain": "R6",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/settlementPolicy.ts#appendSettlementPolicyVersion#1",
+      "line": 93,
+      "domain": "R4",
       "newFn": null,
       "invariant": null,
       "reads": null,

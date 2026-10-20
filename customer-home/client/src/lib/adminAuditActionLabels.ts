@@ -108,6 +108,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "settlement.partner_unpaid": "회원 정산 지급 취소",
   "settlement.match_hq": "본사 정산 대사 매칭",
   "settlement.resolve_dispute": "정산 이의신청 처리",
+  "settlement.resolve_attribution_dispute": "정산 귀속 분쟁 처리",
   "settlement.update_commission_table": "수수료표 갱신",
   "settlement.update_tiers": "수수료 단계 갱신",
   "sms.send": "문자 발송",

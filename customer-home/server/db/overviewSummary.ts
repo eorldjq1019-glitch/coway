@@ -5,6 +5,7 @@ import { ymdKst, monthKeyKst } from "../../shared/kst.js";
 import { isWon, toDate } from "../../shared/leadOutcome.js";
 import { listOrganizationUnits } from "./business.org.js";
 import { REDIS_COMMON_OPTS } from "./publicReadCache.js";
+import { captureServerError } from "../_core/monitoring.js";
 
 export interface MonthSummary {
   contractCount: number;
@@ -74,7 +75,7 @@ export async function getOverviewSummary(input: {
   memoryCache.set(days, { data: result, expiresAt: Date.now() + 600_000 });
   try {
     const redis = getRedis();
-    if (redis) redis.set(`overview:v1:days:${days}`, JSON.stringify(result), { ex: 600 }).catch(() => {});
+    if (redis) redis.set(`overview:v1:days:${days}`, JSON.stringify(result), { ex: 600 }).catch((e) => captureServerError(e, { stage: "overview.redis.set" }));
   } catch { /* ignore */ }
   return result;
 }

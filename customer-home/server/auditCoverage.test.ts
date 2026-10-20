@@ -81,6 +81,8 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
     "homeLayout.ts",
     // 감사는 ensureAuditOnce(결정적 키)로 멱등 기록 — DEL1
     "leadJunk.ts",
+    // 감사는 정책 트랜잭션(server/db/settlementPolicy.ts) 안 tx.set 으로 원자적 기록 — S1A
+    "settlementPolicyRouter.ts",
   ]);
 
   it("1. Verifies 5 key mutation procedures behaviorally invoke createAuditLog spy when executed", async () => {

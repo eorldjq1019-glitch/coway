@@ -65,7 +65,7 @@ export function UnansweredLeadsCard({ leads }: UnansweredLeadsCardProps) {
                 )}
                 <Link
                   href={adminPath(`/customers?selected=${lead.id}`)}
-                  className="rounded px-2 py-0.5 border border-[var(--admin-card-border)] bg-[var(--admin-bg)] hover:bg-[var(--admin-card-hover,var(--admin-card-border))] text-[var(--admin-text-main)] transition-colors"
+                  className="rounded px-2 py-0.5 border border-[var(--admin-card-border)] bg-[var(--admin-bg)] hover:bg-[var(--admin-card-border)] text-[var(--admin-text-main)] transition-colors"
                 >
                   상세
                 </Link>

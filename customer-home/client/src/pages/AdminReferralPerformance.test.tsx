@@ -57,6 +57,14 @@ vi.mock("@/lib/trpc", () => ({
         useQuery: () => ({ data: { items: [], monthly: null }, isLoading: false }),
       },
     },
+    settlementPolicy: {
+      state: {
+        useQuery: () => ({
+          data: { state: "tier" },
+          isLoading: false,
+        }),
+      },
+    },
     reward: {
       getForLead: { useQuery: () => ({ data: { track: null } }) },
       listPending: { useQuery: () => ({ data: [] }) },

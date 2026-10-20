@@ -16,6 +16,15 @@ vi.mock("../_core/monitoring.js", () => ({
 
 vi.mock("../_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => (ref?.get ? ref.get() : { exists: false, data: () => ({}) })),
+        set: vi.fn((ref: any, data: any, opts?: any) => {
+          if (ref?.set) return ref.set(data, opts);
+        }),
+      };
+      return await cb(tx);
+    }),
     collection: vi.fn((colName: string) => {
       if (colName === "systemConfigs") {
         return {
@@ -55,6 +64,7 @@ vi.mock("../_core/firestore.js", () => ({
       if (colName === "consultationRequests") {
         return {
           doc: vi.fn(() => ({
+            get: vi.fn().mockResolvedValue({ exists: true, data: () => ({ quoteRevision: 0 }) }),
             set: mockSetLead,
             collection: vi.fn((subCol: string) => {
               if (subCol === "quotes") {
