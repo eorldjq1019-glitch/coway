@@ -2,6 +2,18 @@ import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 
+function sanitizeUndefined<T>(val: T): T {
+  if (val === undefined) return null as any;
+  if (val === null || typeof val !== "object") return val;
+  if (val instanceof Date || (val as any)._seconds !== undefined) return val;
+  if (Array.isArray(val)) return val.map(sanitizeUndefined) as any;
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(val)) {
+    out[k] = v === undefined ? null : sanitizeUndefined(v);
+  }
+  return out as any;
+}
+
 export async function resolveAttributionDispute(
   disputeId: string,
   resolvedCode: string,
@@ -81,16 +93,16 @@ export async function resolveAttributionDispute(
       actorEmail: null,
       entityType: "attribution_dispute",
       entityId: String(disputeId),
-      beforeJson: {
-        disputeStatus: disputeData.status,
-        referralCode: cData.referralCode,
-        rewardStatus: cData.rewardStatus,
-      },
-      afterJson: {
+      beforeJson: sanitizeUndefined({
+        disputeStatus: disputeData.status ?? null,
+        referralCode: cData.referralCode ?? null,
+        rewardStatus: cData.rewardStatus ?? null,
+      }),
+      afterJson: sanitizeUndefined({
         disputeStatus: "resolved",
-        resolvedCode,
-        rewardStatus: finalRewardStatus,
-      },
+        resolvedCode: resolvedCode ?? null,
+        rewardStatus: finalRewardStatus ?? null,
+      }),
       createdAt: nowTs,
     });
   });

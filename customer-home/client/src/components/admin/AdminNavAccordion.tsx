@@ -115,6 +115,7 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
                       <React.Fragment key={item.href}>
                         {showSection && (
                           <div
+                            className="admin-nav-section-title"
                             style={{
                               fontSize: "11px",
                               fontWeight: 600,
