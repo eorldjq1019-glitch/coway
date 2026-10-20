@@ -4,7 +4,6 @@ import { cachedRead } from "./readCache.js";
 import { listReferralCodes, listReferralUsages } from "./partnerReferrals.js";
 import { resolveOwnerNames } from "./referralOwnerName.js";
 import { getPartnerSiteSettings } from "./partnerSettings.js";
-import { listAllAdminProducts } from "./catalogLoad.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { LEAD_STAGE_LABELS, type LeadStage } from "../../shared/leadStage.js";
 import { maskName } from "../../shared/pii.js";
@@ -54,6 +53,27 @@ export async function fetchConsultationStages(consultationIds: string[]): Promis
       if (snap?.exists) {
         const data = snap.data() as Record<string, any> | undefined;
         if (data?.leadStage) map.set(snap.id, String(data.leadStage));
+      }
+    }
+    return map;
+  });
+}
+
+export async function fetchProductSummaries(productIds: string[]): Promise<Map<string, CatalogProductItem>> {
+  const unique = Array.from(new Set(productIds.filter(Boolean))).sort().slice(0, 300);
+  if (unique.length === 0) return new Map();
+  return cachedRead(`referralProducts:${unique.join(",")}`, 60_000, async () => {
+    const refs = unique.map((id) => firestore.collection("products").doc(id));
+    const snaps = await firestore.getAll(...refs);
+    const map = new Map<string, CatalogProductItem>();
+    for (const snap of snaps) {
+      if (snap?.exists) {
+        const data = snap.data() as Record<string, any> | undefined;
+        map.set(snap.id, {
+          id: snap.id,
+          name: typeof data?.name === "string" ? data.name : undefined,
+          category: typeof data?.category === "string" ? data.category : undefined,
+        });
       }
     }
     return map;
@@ -125,12 +145,13 @@ export async function getReferralPerformanceData(opts: {
     .filter((u) => u.createdAt && new Date(u.createdAt as any) >= sixMonthsAgo && u.consultationId)
     .map((u) => u.consultationId as string);
 
-  const [stageMap, settings, products] = await Promise.all([
+  const targetProductIds = allKeys.flatMap((k) => (usagesByCode.get(k) ?? []).flatMap((u) => u.productIds ?? []));
+
+  const [stageMap, settings, catalogMap] = await Promise.all([
     fetchConsultationStages(recentConsultationIds),
     getPartnerSiteSettings().catch(() => null),
-    listAllAdminProducts().catch(() => []),
+    fetchProductSummaries(targetProductIds),
   ]);
-  const catalogMap = new Map((products ?? []).map((p) => [p.id, { id: p.id, name: p.name, category: p.category }]));
   const commission = settings?.commission ?? null;
 
   return allKeys.map((codeKey) => {

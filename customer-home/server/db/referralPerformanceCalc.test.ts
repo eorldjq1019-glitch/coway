@@ -1,11 +1,29 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   unitPriceFor,
   calcUsagePerformance,
   aggregateReferralPerformanceForCode,
+  fetchProductSummaries,
   type CatalogProductItem,
 } from "./referralPerformanceCalc.js";
 import { monthKeyKst } from "../../shared/kst.js";
+import { clearAllReadCache } from "./readCache.js";
+
+const { mockGetAll } = vi.hoisted(() => ({ mockGetAll: vi.fn() }));
+
+vi.mock("../_core/firestore.js", () => ({
+  firestore: {
+    getAll: (...args: any[]) => mockGetAll(...args),
+    collection: (name: string) => ({
+      doc: (id: string) => ({ id, path: `${name}/${id}` }),
+    }),
+  },
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  clearAllReadCache();
+});
 
 const sampleCatalog = new Map<string, CatalogProductItem>([
   ["p-water", { id: "p-water", name: "아이콘 정수기", category: "정수기" }],
@@ -56,17 +74,12 @@ describe("referralPerformanceCalc", () => {
     ];
 
     const res = aggregateReferralPerformanceForCode({
-      code: "CODE-D",
-      usages,
-      catalogMap: sampleCatalog,
-      commission,
-      stageMap,
-      now,
+      code: "CODE-D", usages, catalogMap: sampleCatalog, commission, stageMap, now,
     });
 
     expect(res.usageCount).toBe(2);
-    expect(res.expectedThisMonth).toBe(80000); // 2건 합
-    expect(res.confirmedThisMonth).toBe(40000); // installed 1건 합
+    expect(res.expectedThisMonth).toBe(80000);
+    expect(res.confirmedThisMonth).toBe(40000);
     expect(res.installedCount).toBe(1);
     expect(res.missingPriceCount).toBe(0);
   });
@@ -80,18 +93,13 @@ describe("referralPerformanceCalc", () => {
     ];
 
     const res = aggregateReferralPerformanceForCode({
-      code: "CODE-E",
-      usages,
-      catalogMap: sampleCatalog,
-      commission,
-      stageMap,
-      now,
+      code: "CODE-E", usages, catalogMap: sampleCatalog, commission, stageMap, now,
     });
 
     expect(res.usageCount).toBe(1);
     expect(res.expectedThisMonth).toBe(0);
     expect(res.confirmedThisMonth).toBe(0);
-    expect(res.installedCount).toBe(1); // 전체 설치 건수
+    expect(res.installedCount).toBe(1);
   });
 
   it("(f) KST 월 경계 — UTC 2026-10-31T15:30Z 접수는 11월", () => {
@@ -107,12 +115,12 @@ describe("referralPerformanceCalc", () => {
     const octRes = aggregateReferralPerformanceForCode({
       code: "CODE-F", usages, catalogMap: sampleCatalog, commission, stageMap, now: octNow,
     });
-    expect(octRes.expectedThisMonth).toBe(0); // 10월에는 미반영
+    expect(octRes.expectedThisMonth).toBe(0);
 
     const novRes = aggregateReferralPerformanceForCode({
       code: "CODE-F", usages, catalogMap: sampleCatalog, commission, stageMap, now: novNow,
     });
-    expect(novRes.expectedThisMonth).toBe(30000); // 11월에 반영
+    expect(novRes.expectedThisMonth).toBe(30000);
   });
 
   it("(g) productIds 빈 배열 → 0원·missingPrice false", () => {
@@ -131,5 +139,46 @@ describe("referralPerformanceCalc", () => {
     });
     expect(agg.expectedThisMonth).toBe(0);
     expect(agg.missingPriceCount).toBe(0);
+  });
+});
+
+describe("fetchProductSummaries", () => {
+  it("(a) productIds 가 [] 뿐이면 getAll 0회", async () => {
+    const res = await fetchProductSummaries([]);
+    expect(res.size).toBe(0);
+    expect(mockGetAll).not.toHaveBeenCalled();
+
+    const resEmpty = await fetchProductSummaries(["", ""]);
+    expect(resEmpty.size).toBe(0);
+    expect(mockGetAll).not.toHaveBeenCalled();
+  });
+
+  it("(b) 중복 id 는 한 번만 요청 (정렬·중복제거)", async () => {
+    mockGetAll.mockResolvedValueOnce([
+      { id: "p-bidet", exists: true, data: () => ({ name: "더블케어 비데", category: "비데" }) },
+      { id: "p-water", exists: true, data: () => ({ name: "아이콘 정수기", category: "정수기" }) },
+    ]);
+    const res = await fetchProductSummaries(["p-water", "p-water", "p-bidet"]);
+    expect(mockGetAll).toHaveBeenCalledTimes(1);
+    const passedRefs = mockGetAll.mock.calls[0];
+    expect(passedRefs.map((r: any) => r.id)).toEqual(["p-bidet", "p-water"]);
+    expect(res.size).toBe(2);
+    expect(res.get("p-water")).toEqual({ id: "p-water", name: "아이콘 정수기", category: "정수기" });
+    expect(res.get("p-bidet")).toEqual({ id: "p-bidet", name: "더블케어 비데", category: "비데" });
+  });
+
+  it("(c) 없는 문서 id(exists: false)는 Map 에 없음 → 기존대로 missingPrice", async () => {
+    mockGetAll.mockResolvedValueOnce([
+      { id: "p-water", exists: true, data: () => ({ name: "아이콘 정수기", category: "정수기" }) },
+      { id: "p-missing", exists: false, data: () => ({}) },
+    ]);
+    const catalog = await fetchProductSummaries(["p-water", "p-missing"]);
+    expect(catalog.has("p-water")).toBe(true);
+    expect(catalog.has("p-missing")).toBe(false);
+
+    const commission = { perUnitKrw: 30000 };
+    const res = calcUsagePerformance(["p-missing"], catalog, commission);
+    expect(res.missingPrice).toBe(true);
+    expect(res.amount).toBeNull();
   });
 });
