@@ -1,4 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { clearAllServerCaches } from "./qaCacheReset.js";
+
+vi.mock("./qaCacheReset.js", () => ({
+  clearAllServerCaches: vi.fn(),
+}));
 import express from "express";
 import { Query, DocumentReference, Firestore, Transaction } from "firebase-admin/firestore";
 import {
@@ -208,9 +213,10 @@ describe("qaReadCounter", () => {
     expect(getPayload.total).toBe(7);
     expect(getPayload.byCollection["leads"]).toBe(5);
 
-    postHandler(req, resReset);
+    await postHandler(req, resReset);
     expect(resetPayload.ok).toBe(true);
     expect(getReadCounts().total).toBe(0);
     expect(getReadCounts().byCollection).toEqual({});
+    expect(clearAllServerCaches).toHaveBeenCalledTimes(1);
   });
 });

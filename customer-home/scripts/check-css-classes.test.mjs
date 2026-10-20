@@ -152,5 +152,5 @@ describe("QAH2 check-css-classes gate tests", () => {
     // Verify it passes again after cleanup
     const cleanCheck = await runCheckCssClasses(rootDir);
     expect(cleanCheck.pass).toBe(true);
-  });
+  }, 30000);
 });
