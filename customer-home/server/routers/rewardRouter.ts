@@ -56,6 +56,13 @@ export const rewardRouter = router({
     .input(z.object({
       consultationId: z.string().min(1),
       track: z.enum(["contract", "referral"]),
+      contractItems: z.array(
+        z.object({
+          productId: z.string().min(1).max(64),
+          qty: z.number().int().min(1).max(20),
+        })
+      ).max(20).optional(),
+      quoteRevision: z.number().int().min(0).optional(),
     }))
     .mutation(async ({ input, ctx }) => {
       await assertLeadAccessById(input.consultationId, ctx.user);
@@ -64,6 +71,8 @@ export const rewardRouter = router({
         actorId: ctx.user.openId || ctx.user.id,
         actorRole: ctx.user.role,
         track: input.track,
+        contractItems: input.contractItems,
+        quoteRevision: input.quoteRevision,
       });
       createAuditLog({
         action: "reward.approve",
@@ -76,6 +85,8 @@ export const rewardRouter = router({
           rewardPayableMonth: res.rewardPayableMonth,
           track: input.track,
           requestedTrack: res.requestedTrack ?? null,
+          pricingMode: res.pricingMode ?? null,
+          quoteRevision: input.quoteRevision ?? null,
         },
       }).catch((e) => captureServerError(e, { stage: "reward.approve.audit" }));
       return res;

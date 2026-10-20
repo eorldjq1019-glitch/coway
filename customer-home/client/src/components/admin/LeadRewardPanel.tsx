@@ -109,6 +109,8 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
           rewardTrackRequested: info.rewardTrackRequested,
           rewardTrackReason: info.rewardTrackReason,
           intakeIntent: info.intakeIntent,
+          quoteRevision: info.quoteRevision,
+          quoteItems: info.quoteItems,
         }}
         onDone={invalidate}
       />
@@ -141,7 +143,7 @@ export function LeadRewardPanel({ consultationId }: LeadRewardPanelProps) {
                 else if (voidDialogOpen === "cancel") cancelMut.mutate({ consultationId, reason: r });
               }}
               disabled={isBusy || !isReasonValid(reason)}
-              style={{ backgroundColor: "var(--admin-danger)", color: "var(--admin-on-accent, #ffffff)" }}
+              style={{ backgroundColor: "var(--admin-danger)", color: "var(--admin-on-accent)" }}
             >
               {REWARD_TEXT.dialogConfirm}
             </AlertDialogAction>

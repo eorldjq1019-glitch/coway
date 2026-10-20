@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "./collections.js";
-import { computeRentalQuote, RentalQuoteInput } from "../../shared/rentalQuote.js";
+import { computeRentalQuote } from "../../shared/rentalQuote.js";
 import { GlobalPricingRules, DEFAULT_PRICING_RULES } from "../../shared/pricing.js";
 import { getNextConsultationQuoteNumber } from "./counters.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -30,7 +30,7 @@ export interface SaveAdminQuoteInput {
 export async function saveAdminQuote(
   input: SaveAdminQuoteInput,
   actor: string
-): Promise<{ quoteId: string; quoteNumber: number; monthlyFee: number; monthlyAfterCard: number }> {
+): Promise<{ quoteId: string; quoteNumber: number; quoteRevision: number; monthlyFee: number; monthlyAfterCard: number }> {
   // 1. 전역 가격 규칙 조회
   let rules: GlobalPricingRules = DEFAULT_PRICING_RULES;
   try {
@@ -107,37 +107,46 @@ export async function saveAdminQuote(
     validUntil: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString(),
   };
 
-  await quotesCol.doc(quoteDocId).set(quoteData);
+  let nextRevision = 1;
+  await firestore.runTransaction(async (tx) => {
+    const leadSnap = await tx.get(leadRef);
+    const curRev = leadSnap.exists ? Number(leadSnap.data()?.quoteRevision) || 0 : 0;
+    nextRevision = curRev + 1;
+    const quoteDataWithRev = { ...quoteData, quoteRevision: nextRevision };
 
-  // 6. 고객 포털용 latest estimate 업데이트 및 리드 outdated 해제
-  await leadRef.collection("estimates").doc("latest").set(quoteData);
-  await leadRef.set(
-    {
-      quoteSnapshot: {
-        ...serializableResult,
-        rulesVersion: rules.version || 1,
-        priceTableVersion: priceTable?.version || 1,
-        channel: quoteResult.channelUsed,
-        items: [{ productId: input.productId, term: input.term, careType: input.careType }],
+    tx.set(quotesCol.doc(quoteDocId), quoteDataWithRev);
+    tx.set(leadRef.collection("estimates").doc("latest"), quoteDataWithRev);
+    tx.set(
+      leadRef,
+      {
+        quoteSnapshot: {
+          ...serializableResult,
+          rulesVersion: rules.version || 1,
+          priceTableVersion: priceTable?.version || 1,
+          channel: quoteResult.channelUsed,
+          items: [{ productId: input.productId, name: pData?.name || input.productId, qty: 1, term: input.term, careType: input.careType }],
+        },
+        quoteRevision: nextRevision,
+        quoteOutdated: false,
+        updatedAt: Timestamp.fromDate(now),
       },
-      quoteOutdated: false,
-      updatedAt: Timestamp.fromDate(now),
-    },
-    { merge: true }
-  );
+      { merge: true }
+    );
+  });
 
   // 7. WORM 감사로그
   await firestore.collection("auditLogs").add({
     action: "consultation.quote_saved",
     actor,
     consultationId: input.consultationId,
-    detail: `상담 [${input.consultationId}] 견적 #${quoteNumber} 저장 (월 ${quoteResult.monthlyFee.toLocaleString()}원, 수동할인: ${input.manualDiscount ? `${input.manualDiscount.monthlyAmount}원` : "없음"})`,
+    detail: `상담 [${input.consultationId}] 견적 #${quoteNumber} rev.${nextRevision} 저장 (월 ${quoteResult.monthlyFee.toLocaleString()}원, 수동할인: ${input.manualDiscount ? `${input.manualDiscount.monthlyAmount}원` : "없음"})`,
     timestamp: Timestamp.fromDate(now),
   });
 
   return {
     quoteId: quoteDocId,
     quoteNumber,
+    quoteRevision: nextRevision,
     monthlyFee: quoteResult.monthlyFee,
     monthlyAfterCard: quoteResult.monthlyAfterCard,
   };
@@ -155,6 +164,7 @@ export async function listAdminQuotes(consultationId: string): Promise<any[]> {
     return {
       id: d.id,
       quoteNumber: data.quoteNumber,
+      quoteRevision: data.quoteRevision ?? data.quoteNumber ?? 1,
       productId: data.productId,
       productName: data.productName,
       term: data.term,

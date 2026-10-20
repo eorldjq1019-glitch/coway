@@ -5,7 +5,7 @@ const mockDocSet = vi.fn().mockResolvedValue(undefined);
 const mockAuditAdd = vi.fn().mockResolvedValue({ id: "audit-1" });
 const mockActivityAdd = vi.fn().mockResolvedValue({ id: "act-1" });
 
-const mockLeadData = {
+let dynamicLeadData: any = {
   id: "lead-1",
   customerName: "홍길동",
   branchId: "branch-1",
@@ -23,8 +23,27 @@ const mockProductData = {
   },
 };
 
+const txWrites: Array<{ refPath?: string; data: any }> = [];
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => {
+          if (typeof ref?.get === "function") return ref.get();
+          return { exists: true, data: () => dynamicLeadData };
+        }),
+        set: vi.fn((ref: any, data: any, opts?: any) => {
+          txWrites.push({ data, refPath: ref?._path });
+          if (typeof ref?.set === "function") ref.set(data, opts);
+        }),
+        update: vi.fn((ref: any, data: any) => {
+          txWrites.push({ data, refPath: ref?._path });
+          if (typeof ref?.update === "function") ref.update(data);
+        }),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((col: string) => {
       if (col === "systemConfigs") {
         return {
@@ -48,16 +67,33 @@ vi.mock("./_core/firestore.js", () => ({
       }
       if (col === "consultationRequests") {
         return {
-          doc: vi.fn(() => ({
+          doc: vi.fn((docId?: string) => ({
+            _path: `consultationRequests/${docId || "lead-1"}`,
             get: vi.fn().mockResolvedValue({
               exists: true,
-              data: () => mockLeadData,
+              data: () => dynamicLeadData,
             }),
             set: mockDocSet,
-            collection: vi.fn(() => ({
+            collection: vi.fn((subCol?: string) => ({
               get: vi.fn().mockResolvedValue({ docs: [] }),
-              doc: vi.fn(() => ({ set: mockDocSet })),
+              doc: vi.fn((subDocId?: string) => ({
+                _path: `consultationRequests/${docId || "lead-1"}/${subCol}/${subDocId}`,
+                set: mockDocSet,
+              })),
             })),
+          })),
+        };
+      }
+      if (col === "docCounters") {
+        return {
+          doc: vi.fn((docId?: string) => ({
+            _path: `docCounters/${docId}`,
+            get: vi.fn().mockResolvedValue({
+              exists: true,
+              data: () => ({ currentSeq: 0 }),
+            }),
+            set: mockDocSet,
+            update: mockDocSet,
           })),
         };
       }
@@ -86,6 +122,13 @@ import { recordPortalEvent } from "./db/portalEvents.js";
 describe("M19: 상담원 견적 시뮬레이터 서버 검증 (adminQuotes.test.ts)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    txWrites.length = 0;
+    dynamicLeadData = {
+      id: "lead-1",
+      customerName: "홍길동",
+      branchId: "branch-1",
+      status: "consulting",
+    };
   });
 
   it("1. 수동 할인 상한: manualDiscountMax(15,000원) 초과 시 예외가 발생한다", async () => {
@@ -146,6 +189,7 @@ describe("M19: 상담원 견적 시뮬레이터 서버 검증 (adminQuotes.test.
     );
 
     expect(res.quoteNumber).toBe(1);
+    expect(res.quoteRevision).toBe(1);
     expect(mockAuditAdd).toHaveBeenCalledWith(
       expect.objectContaining({
         action: "consultation.quote_saved",
@@ -165,5 +209,55 @@ describe("M19: 상담원 견적 시뮬레이터 서버 검증 (adminQuotes.test.
         channel: "customer_portal",
       })
     );
+  });
+
+  it("5. 견적 저장마다 revision +1 및 3개 문서(quote, latest estimate, lead) 동일 revision 기록", async () => {
+    // 1차 저장: 기존 quoteRevision 없음 -> 1
+    const res1 = await saveAdminQuote(
+      {
+        consultationId: "lead-1",
+        productId: "p-icon",
+        term: 60,
+        careType: "visit",
+      },
+      "agent-1"
+    );
+    expect(res1.quoteRevision).toBe(1);
+
+    // 상담 하위 3개 쓰기 확인 (quotesCol, estimates/latest, leadRef)
+    const leadWrites1 = txWrites.filter((w) => w.refPath?.startsWith("consultationRequests/"));
+    expect(leadWrites1).toHaveLength(3);
+    const quoteDocWrite = leadWrites1.find((w) => w.refPath?.includes("/quotes/"));
+    const latestEstWrite = leadWrites1.find((w) => w.refPath?.includes("/estimates/latest"));
+    const leadWrite = leadWrites1.find((w) => w.refPath === "consultationRequests/lead-1");
+
+    expect(quoteDocWrite?.data.quoteRevision).toBe(1);
+    expect(latestEstWrite?.data.quoteRevision).toBe(1);
+    expect(leadWrite?.data.quoteRevision).toBe(1);
+
+    // 2차 저장: lead.quoteRevision이 1인 상태에서 저장 -> 2
+    dynamicLeadData.quoteRevision = 1;
+    txWrites.length = 0;
+
+    const res2 = await saveAdminQuote(
+      {
+        consultationId: "lead-1",
+        productId: "p-icon",
+        term: 60,
+        careType: "visit",
+      },
+      "agent-1"
+    );
+    expect(res2.quoteRevision).toBe(2);
+
+    const leadWrites2 = txWrites.filter((w) => w.refPath?.startsWith("consultationRequests/"));
+    expect(leadWrites2).toHaveLength(3);
+    const quoteDocWrite2 = leadWrites2.find((w) => w.refPath?.includes("/quotes/"));
+    const latestEstWrite2 = leadWrites2.find((w) => w.refPath?.includes("/estimates/latest"));
+    const leadWrite2 = leadWrites2.find((w) => w.refPath === "consultationRequests/lead-1");
+
+    expect(quoteDocWrite2?.data.quoteRevision).toBe(2);
+    expect(latestEstWrite2?.data.quoteRevision).toBe(2);
+    expect(leadWrite2?.data.quoteRevision).toBe(2);
   });
 });

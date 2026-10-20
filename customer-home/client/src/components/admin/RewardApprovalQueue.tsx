@@ -148,7 +148,7 @@ export function RewardApprovalQueue() {
                 rejectMut.mutate({ consultationId: targetRejectId, reason: reason.trim() });
               }}
               disabled={isBusy || !isReasonValid(reason)}
-              style={{ backgroundColor: "var(--admin-danger)", color: "var(--admin-on-accent, #ffffff)" }}
+              style={{ backgroundColor: "var(--admin-danger)", color: "var(--admin-on-accent)" }}
             >
               {REWARD_TEXT.dialogConfirm}
             </AlertDialogAction>

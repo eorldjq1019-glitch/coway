@@ -348,6 +348,7 @@ describe("rewardLedger", () => {
       })
     ).rejects.toThrow("StrictTxViolation: Read after write is forbidden in transaction");
   });
+
   it("(m) DEF1: contract-sent·install-scheduled·submitted-to-hq 등 7대 단계 보상 신청 가능", async () => {
     for (const stage of ["contract-sent", "install-scheduled", "submitted-to-hq", "hq-review"]) {
       expect((REWARD_ELIGIBLE_STAGES as readonly string[]).includes(stage)).toBe(true);
@@ -363,6 +364,7 @@ describe("rewardLedger", () => {
       expect(res.rewardStatus).toBe("requested");
     }
   });
+
   it("(n) not_started 상태에서 계약(contract)·소개(referral) 승인 시 rewardPricingMode: 'legacy' 기록", async () => {
     store.consultationRequests = {
       leadContract: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10", rewardTrackRequested: "contract" },
@@ -403,11 +405,145 @@ describe("rewardLedger", () => {
     expect(itemBefore).toEqual(itemAfter);
   });
 
-  it("(q) 정책이 product_category 상태면 approveReward 거부(fail-closed)", async () => {
-    store.siteSettings = { settlement_pricing_policy: { settingValue: JSON.stringify({ versions: [{ version: 1, mode: "product_category", effectiveAt: "2026-01-01T00:00:00.000Z", setBy: "u1", reason: "시작" }] }) } };
-    store.consultationRequests = { lead1: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10" } };
+  it("(q1) 정책 product_category 강제 시 quoteRevision 불일치 -> CONFLICT 및 쓰기 0회", async () => {
+    store.siteSettings = {
+      settlement_pricing_policy: { settingValue: JSON.stringify({ versions: [{ version: 2, mode: "product_category", effectiveAt: "2026-01-01T00:00:00.000Z", setBy: "u1" }] }) },
+      commission: { settingValue: JSON.stringify({ byCategory: { "정수기": 50000 }, perUnitKrw: 30000 }) },
+    };
+    store.products = { p1: { name: "아이콘 정수기", category: "정수기" } };
+    store.consultationRequests = { lead1: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10", quoteRevision: 3 } };
     store.settlements = { "2026-10": { status: "open" } };
-    await expect(approveReward({ consultationId: "lead1", actorId: "mgr-1", actorRole: "manager" })).rejects.toThrow("제품군 단가 승인은 다음 배치에서 지원");
+    lastTxWrites = [];
+
+    await expect(
+      approveReward({
+        consultationId: "lead1",
+        actorId: "mgr-1",
+        actorRole: "manager",
+        track: "contract",
+        quoteRevision: 2,
+        contractItems: [{ productId: "p1", qty: 1 }],
+      })
+    ).rejects.toThrow("견적이 바뀌었습니다. 다시 확인해 주세요");
+
+    expect(lastTxWrites).toHaveLength(0);
   });
 
+  it("(q2) 정상 승인 시 rewardPricingSnapshot·rewardPricingMode: 'product_category' 기록 및 금액 고정", async () => {
+    store.siteSettings = {
+      settlement_pricing_policy: { settingValue: JSON.stringify({ versions: [{ version: 2, mode: "product_category", effectiveAt: "2026-01-01T00:00:00.000Z", setBy: "u1" }] }) },
+      commission: { settingValue: JSON.stringify({ byCategory: { "정수기": 50000, "전기레인지": 260000 }, perUnitKrw: 30000 }) },
+    };
+    store.products = {
+      p1: { name: "아이콘 정수기", category: "정수기" },
+      p2: { name: "노블 인덕션", category: "인덕션" },
+    };
+    store.consultationRequests = { lead1: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10", quoteRevision: 3 } };
+    store.settlements = { "2026-10": { status: "open" } };
+    lastTxWrites = [];
+
+    const res = await approveReward({
+      consultationId: "lead1",
+      actorId: "mgr-1",
+      actorRole: "manager",
+      track: "contract",
+      quoteRevision: 3,
+      contractItems: [
+        { productId: "p1", qty: 2 },
+        { productId: "p2", qty: 1 },
+      ],
+    });
+
+    expect(res.rewardStatus).toBe("approved");
+    expect(res.pricingMode).toBe("product_category");
+    const lead = store.consultationRequests.lead1;
+    expect(lead.rewardStatus).toBe("approved");
+    expect(lead.rewardPricingMode).toBe("product_category");
+    expect(lead.rewardPricingSnapshot).toBeDefined();
+    expect(lead.rewardPricingSnapshot.policyVersion).toBe(2);
+    expect(lead.rewardPricingSnapshot.amount).toBe(360000);
+    expect(lead.rewardPricingSnapshot.quoteRevision).toBe(3);
+    expect(lead.rewardPricingSnapshot.items).toHaveLength(2);
+    expect(lead.rewardPricingSnapshot.items[0]).toEqual({
+      productId: "p1",
+      name: "아이콘 정수기",
+      category: "정수기",
+      unitPrice: 50000,
+      qty: 2,
+    });
+    expect(lead.rewardPricingSnapshot.items[1]).toEqual({
+      productId: "p2",
+      name: "노블 인덕션",
+      category: "인덕션",
+      unitPrice: 260000,
+      qty: 1,
+    });
+  });
+
+  it("(q3) void 후 스냅샷 삭제 및 재승인 재고정", async () => {
+    store.siteSettings = {
+      settlement_pricing_policy: { settingValue: JSON.stringify({ versions: [{ version: 2, mode: "product_category", effectiveAt: "2026-01-01T00:00:00.000Z", setBy: "u1" }] }) },
+      commission: { settingValue: JSON.stringify({ byCategory: { "정수기": 50000 } }) },
+    };
+    store.products = { p1: { name: "아이콘 정수기", category: "정수기" } };
+    store.consultationRequests = {
+      lead1: {
+        leadStage: "installed",
+        rewardStatus: "approved",
+        rewardContractNoKey: "CW123456",
+        rewardContractMonth: "2026-10",
+        quoteRevision: 1,
+        rewardPricingMode: "product_category",
+        rewardPricingSnapshot: { amount: 50000 },
+        rewardContractItems: [{ productId: "p1", qty: 1 }],
+      },
+    };
+    store.rewardContractNos = { CW123456: { holderConsultationId: "lead1", status: "held" } };
+    store.settlements = { "2026-10": { status: "open" } };
+
+    await cancelReward({ consultationId: "lead1", actorId: "mgr-1", reason: "계약 취소" });
+    const voided = store.consultationRequests.lead1;
+    expect(voided.rewardStatus).toBe("void");
+    expect(voided.rewardPricingMode).toBeUndefined();
+    expect(voided.rewardPricingSnapshot).toBeUndefined();
+    expect(voided.rewardContractItems).toBeUndefined();
+
+    voided.referralCode = "REF123";
+    await requestReward({ consultationId: "lead1", contractNoRaw: "CW123456", contractDate: "2026-10-01", actorId: "agent-1" });
+    expect(voided.rewardPricingSnapshot).toBeUndefined();
+
+    await approveReward({
+      consultationId: "lead1",
+      actorId: "mgr-1",
+      actorRole: "manager",
+      track: "contract",
+      quoteRevision: 1,
+      contractItems: [{ productId: "p1", qty: 1 }],
+    });
+    expect(store.consultationRequests.lead1.rewardStatus).toBe("approved");
+    expect(store.consultationRequests.lead1.rewardPricingMode).toBe("product_category");
+    expect(store.consultationRequests.lead1.rewardPricingSnapshot.amount).toBe(50000);
+  });
+
+  it("(q4) 정책 not_started 면 스냅샷 없음 + rewardContractItems 기록", async () => {
+    store.siteSettings = {
+      settlement_pricing_policy: { settingValue: JSON.stringify({ versions: [{ version: 1, mode: "not_started" }] }) },
+    };
+    store.products = { p1: { name: "아이콘 정수기", category: "정수기" } };
+    store.consultationRequests = { lead1: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10" } };
+    store.settlements = { "2026-10": { status: "open" } };
+
+    await approveReward({
+      consultationId: "lead1",
+      actorId: "mgr-1",
+      actorRole: "manager",
+      track: "contract",
+      contractItems: [{ productId: "p1", qty: 2 }],
+    });
+    const lead = store.consultationRequests.lead1;
+    expect(lead.rewardStatus).toBe("approved");
+    expect(lead.rewardPricingMode).toBe("legacy");
+    expect(lead.rewardPricingSnapshot).toBeUndefined();
+    expect(lead.rewardContractItems).toEqual([{ productId: "p1", qty: 2 }]);
+  });
 });

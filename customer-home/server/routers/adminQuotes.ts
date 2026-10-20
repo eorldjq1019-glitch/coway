@@ -83,6 +83,7 @@ export const adminQuotesRouter = router({
       const d = doc.data();
       return {
         id: doc.id,
+        quoteRevision: d?.quoteRevision ?? null,
         productId: d?.productId,
         productName: d?.productName,
         modelName: d?.modelName,

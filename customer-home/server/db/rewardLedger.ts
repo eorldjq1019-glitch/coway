@@ -7,14 +7,13 @@ import { normalizeContractNo, contractNoKey } from "../../shared/rewardContractN
 import { isPartnerApplicantDoc } from "./partnerPortal.js";
 import { WON_STAGES } from "../../shared/leadOutcome.js";
 import { parsePolicyVersions, resolvePolicyMode } from "./settlementPolicy.js";
+import { validateContractItemsInput, calculateProductCategorySnapshot } from "./rewardPricing.js";
 
 export const REWARD_ELIGIBLE_STAGES = WON_STAGES;
 
 export function deriveRewardTrack(d: any): "contract" | "referral" | null {
-  if (!d || isPartnerApplicantDoc(d)) return null;
-  if (!d.referralCode) return null;
-  if (d.referralTrack === "referral") return "referral";
-  return "contract";
+  if (!d || isPartnerApplicantDoc(d) || !d.referralCode) return null;
+  return d.referralTrack === "referral" ? "referral" : "contract";
 }
 
 export function resolvePayableMonth(contractMonth: string, nowMonth: string, statuses: Record<string, string | undefined>): string {
@@ -45,10 +44,8 @@ export async function requestReward(params: {
 
   const requestedTrack = params.requestedTrack ?? "referral";
   const trimmedReason = params.trackReason?.trim();
-  if (requestedTrack === "contract") {
-    if (!trimmedReason || trimmedReason.length < 5 || trimmedReason.length > 200) {
-      throw new TRPCError({ code: "BAD_REQUEST", message: "계약 보상을 요청하려면 이유를 5자 이상 적어 주세요" });
-    }
+  if (requestedTrack === "contract" && (!trimmedReason || trimmedReason.length < 5 || trimmedReason.length > 200)) {
+    throw new TRPCError({ code: "BAD_REQUEST", message: "계약 보상을 요청하려면 이유를 5자 이상 적어 주세요" });
   }
 
   const key = contractNoKey(normalized);
@@ -59,29 +56,22 @@ export async function requestReward(params: {
     const [leadSnap, contractSnap] = await Promise.all([tx.get(leadRef), tx.get(contractRef)]);
     if (!leadSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
     const lead = leadSnap.data() || {};
-    const track = deriveRewardTrack(lead);
-    if (!track) throw new TRPCError({ code: "BAD_REQUEST", message: "추천 코드가 없는 상담은 보상 대상이 아닙니다" });
+    if (!deriveRewardTrack(lead)) throw new TRPCError({ code: "BAD_REQUEST", message: "추천 코드가 없는 상담은 보상 대상이 아닙니다" });
     if (!lead.leadStage || !(REWARD_ELIGIBLE_STAGES as readonly string[]).includes(lead.leadStage)) {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "계약 완료 이후 단계에서만 신청할 수 있습니다" });
     }
-    if (lead.rewardStatus && lead.rewardStatus !== "void") {
-      throw new TRPCError({ code: "CONFLICT", message: "이미 보상이 진행 중인 상담입니다" });
-    }
-    if (contractSnap.exists && contractSnap.data()?.status === "held") {
-      throw new TRPCError({ code: "CONFLICT", message: "이미 다른 상담에 쓰인 계약번호입니다" });
-    }
+    if (lead.rewardStatus && lead.rewardStatus !== "void") throw new TRPCError({ code: "CONFLICT", message: "이미 보상이 진행 중인 상담입니다" });
+    if (contractSnap.exists && contractSnap.data()?.status === "held") throw new TRPCError({ code: "CONFLICT", message: "이미 다른 상담에 쓰인 계약번호입니다" });
 
-    const finalReason = trimmedReason ? trimmedReason : undefined;
     tx.set(contractRef, { normalized, holderConsultationId: params.consultationId, status: "held", updatedAt: new Date() });
     tx.update(leadRef, {
-      rewardTrack: "referral", rewardTrackRequested: requestedTrack,
-      rewardTrackReason: finalReason ?? FieldValue.delete(), rewardTrackDecidedBy: FieldValue.delete(),
-      rewardStatus: "requested", rewardContractNo: normalized, rewardContractNoKey: key,
-      rewardContractDate: params.contractDate, rewardContractMonth: params.contractDate.slice(0, 7),
-      rewardRequestedBy: params.actorId, rewardRequestedAt: new Date().toISOString(),
-      rewardVoidReason: FieldValue.delete(), rewardVoidedBy: FieldValue.delete(), rewardVoidedAt: FieldValue.delete(),
-      rewardApprovedBy: FieldValue.delete(), rewardApprovedAt: FieldValue.delete(), rewardPayableMonth: FieldValue.delete(),
-      rewardPricingMode: FieldValue.delete(),
+      rewardTrack: "referral", rewardTrackRequested: requestedTrack, rewardTrackReason: trimmedReason || FieldValue.delete(),
+      rewardTrackDecidedBy: FieldValue.delete(), rewardStatus: "requested", rewardContractNo: normalized, rewardContractNoKey: key,
+      rewardContractDate: params.contractDate, rewardContractMonth: params.contractDate.slice(0, 7), rewardRequestedBy: params.actorId,
+      rewardRequestedAt: new Date().toISOString(), rewardVoidReason: FieldValue.delete(), rewardVoidedBy: FieldValue.delete(),
+      rewardVoidedAt: FieldValue.delete(), rewardApprovedBy: FieldValue.delete(), rewardApprovedAt: FieldValue.delete(),
+      rewardPayableMonth: FieldValue.delete(), rewardPricingMode: FieldValue.delete(), rewardPricingSnapshot: FieldValue.delete(),
+      rewardContractItems: FieldValue.delete(),
     });
   });
 
@@ -90,28 +80,20 @@ export async function requestReward(params: {
 
 export async function approveReward(params: {
   consultationId: string; actorId: string; actorRole?: string | null; track?: "contract" | "referral";
+  contractItems?: Array<{ productId: string; qty: number }>; quoteRevision?: number;
 }) {
   const leadRef = firestore.collection("consultationRequests").doc(params.consultationId);
   const nowMonth = monthKeyKst();
   const [y, m] = nowMonth.split("-").map(Number);
   const nextMonth = `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, "0")}`;
-  let finalPayableMonth = "";
-  let finalTrack: "contract" | "referral" = "referral";
-  let requestedTrack: string | null = null;
+  let finalPayableMonth = "", finalTrack: "contract" | "referral" = "referral", requestedTrack: string | null = null;
+  let finalPricingMode: "legacy" | "tier" | "product_category" = "legacy";
+  const deduplicatedItems = validateContractItemsInput(params.contractItems);
 
   await firestore.runTransaction(async (tx) => {
-    const policySnap = await tx.get(firestore.collection("siteSettings").doc("settlement_pricing_policy"));
     const leadSnap = await tx.get(leadRef);
     if (!leadSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
     const lead = leadSnap.data() || {};
-    const contractMonth = lead.rewardContractMonth || lead.rewardContractDate?.slice(0, 7) || nowMonth;
-
-    const [cSnap, nSnap, xSnap] = await Promise.all([
-      tx.get(firestore.collection("settlements").doc(contractMonth)),
-      tx.get(firestore.collection("settlements").doc(nowMonth)),
-      tx.get(firestore.collection("settlements").doc(nextMonth)),
-    ]);
-
     if (lead.rewardStatus !== "requested") throw new TRPCError({ code: "CONFLICT", message: "승인 대기 상태가 아닙니다" });
     if (!lead.leadStage || !(REWARD_ELIGIBLE_STAGES as readonly string[]).includes(lead.leadStage)) {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "계약 완료 이후 단계가 아닙니다(취소됐다면 반려하세요)" });
@@ -120,28 +102,56 @@ export async function approveReward(params: {
       throw new TRPCError({ code: "FORBIDDEN", message: "신청한 사람은 승인할 수 없습니다" });
     }
 
-    const policyState = resolvePolicyMode(parsePolicyVersions(policySnap.exists ? policySnap.data()?.settingValue : undefined));
-    if (policyState.state === "product_category") {
-      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "제품군 단가 승인은 다음 배치에서 지원" });
-    }
-    const finalPricingMode: "legacy" | "tier" = policyState.state === "tier" ? "tier" : "legacy";
-
     finalTrack = params.track ?? (lead.rewardTrackRequested === "contract" ? "contract" : "referral");
     requestedTrack = lead.rewardTrackRequested ?? null;
+    const contractMonth = lead.rewardContractMonth || lead.rewardContractDate?.slice(0, 7) || nowMonth;
 
-    const statuses: Record<string, string | undefined> = {
+    const [policySnap, commSnap, cSnap, nSnap, xSnap, ...prodSnaps] = await Promise.all([
+      tx.get(firestore.collection("siteSettings").doc("settlement_pricing_policy")),
+      tx.get(firestore.collection("siteSettings").doc("commission")),
+      tx.get(firestore.collection("settlements").doc(contractMonth)),
+      tx.get(firestore.collection("settlements").doc(nowMonth)),
+      tx.get(firestore.collection("settlements").doc(nextMonth)),
+      ...deduplicatedItems.map((it) => tx.get(firestore.collection("products").doc(it.productId))),
+    ]);
+
+    const policyState = resolvePolicyMode(parsePolicyVersions(policySnap.exists ? policySnap.data()?.settingValue : undefined));
+    let snapshot: any = null;
+
+    if (policyState.state === "product_category" && finalTrack === "contract") {
+      const curRev = Number(lead.quoteRevision) || 0;
+      if ((params.quoteRevision ?? 0) !== curRev) {
+        throw new TRPCError({ code: "CONFLICT", message: "견적이 바뀌었습니다. 다시 확인해 주세요" });
+      }
+      const productsMap = new Map<string, any>();
+      prodSnaps.forEach((ps) => productsMap.set(ps.id, ps.exists ? { id: ps.id, ...ps.data() } : null));
+      const commRaw = commSnap.exists ? commSnap.data() : null;
+      const commData = commRaw?.settingValue ? JSON.parse(commRaw.settingValue) : commRaw;
+      snapshot = calculateProductCategorySnapshot({
+        policyVersion: policyState.version ?? 1, quoteRevision: curRev, approvedBy: params.actorId,
+        approvedAt: new Date().toISOString(), contractItems: deduplicatedItems, productsMap, commission: commData,
+      });
+      finalPricingMode = "product_category";
+    } else {
+      finalPricingMode = policyState.state === "tier" ? "tier" : "legacy";
+    }
+
+    finalPayableMonth = resolvePayableMonth(contractMonth, nowMonth, {
       [contractMonth]: cSnap.data()?.status, [nowMonth]: nSnap.data()?.status, [nextMonth]: xSnap.data()?.status,
-    };
-    finalPayableMonth = resolvePayableMonth(contractMonth, nowMonth, statuses);
+    });
 
-    tx.update(leadRef, {
+    const updateData: Record<string, any> = {
       rewardStatus: "approved", rewardTrack: finalTrack, rewardTrackDecidedBy: params.actorId,
       rewardPayableMonth: finalPayableMonth, rewardApprovedBy: params.actorId, rewardApprovedAt: new Date().toISOString(),
       rewardPricingMode: finalPricingMode,
-    });
+    };
+    if (finalPricingMode === "product_category" && snapshot) updateData.rewardPricingSnapshot = snapshot;
+    else if (deduplicatedItems.length > 0) updateData.rewardContractItems = deduplicatedItems;
+
+    tx.update(leadRef, updateData);
   });
 
-  return { rewardStatus: "approved" as const, rewardPayableMonth: finalPayableMonth, track: finalTrack, requestedTrack };
+  return { rewardStatus: "approved" as const, rewardPayableMonth: finalPayableMonth, track: finalTrack, requestedTrack, pricingMode: finalPricingMode };
 }
 
 export async function voidReward(params: { consultationId: string; actorId: string; reason: string; allowed: ("requested" | "approved")[] }) {
@@ -151,21 +161,19 @@ export async function voidReward(params: { consultationId: string; actorId: stri
     const leadSnap = await tx.get(leadRef);
     if (!leadSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
     const lead = leadSnap.data() || {};
-    let contractSnap: any = null;
-    let contractRef: any = null;
+    let contractSnap: any = null, contractRef: any = null;
     if (lead.rewardContractNoKey) {
       contractRef = firestore.collection("rewardContractNos").doc(lead.rewardContractNoKey);
       contractSnap = await tx.get(contractRef);
     }
-
     if (!lead.rewardStatus || !params.allowed.includes(lead.rewardStatus)) {
       throw new TRPCError({ code: "CONFLICT", message: "이 상태에서는 처리할 수 없습니다(확정 이후는 정산 화면에서)" });
     }
 
     tx.update(leadRef, {
-      rewardStatus: "void", rewardVoidReason: params.reason,
-      rewardVoidedBy: params.actorId, rewardVoidedAt: new Date().toISOString(),
-      rewardPricingMode: FieldValue.delete(),
+      rewardStatus: "void", rewardVoidReason: params.reason, rewardVoidedBy: params.actorId,
+      rewardVoidedAt: new Date().toISOString(), rewardPricingMode: FieldValue.delete(),
+      rewardPricingSnapshot: FieldValue.delete(), rewardContractItems: FieldValue.delete(),
     });
 
     if (contractRef && contractSnap?.exists && contractSnap.data()?.holderConsultationId === params.consultationId) {
@@ -182,12 +190,10 @@ function checkReason(r?: string) {
   return reason;
 }
 
-export async function rejectReward(params: { consultationId: string; actorId: string; reason: string }) {
-  return voidReward({ ...params, reason: checkReason(params.reason), allowed: ["requested"] });
-}
+export const rejectReward = (p: { consultationId: string; actorId: string; reason: string }) =>
+  voidReward({ ...p, reason: checkReason(p.reason), allowed: ["requested"] });
 
-export async function cancelReward(params: { consultationId: string; actorId: string; reason: string }) {
-  return voidReward({ ...params, reason: checkReason(params.reason), allowed: ["requested", "approved"] });
-}
+export const cancelReward = (p: { consultationId: string; actorId: string; reason: string }) =>
+  voidReward({ ...p, reason: checkReason(p.reason), allowed: ["requested", "approved"] });
 
 export { listPendingRewards, getRewardForLead } from "./rewardLedgerRead.js";

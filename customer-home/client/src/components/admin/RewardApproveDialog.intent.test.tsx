@@ -20,6 +20,22 @@ vi.mock("@/lib/trpc", () => ({
         }),
       },
     },
+    settlementPolicy: {
+      state: {
+        useQuery: () => ({
+          data: { state: "not_started" },
+          isLoading: false,
+        }),
+      },
+    },
+    products: {
+      adminList: {
+        useQuery: () => ({
+          data: [],
+          isLoading: false,
+        }),
+      },
+    },
   },
 }));
 
