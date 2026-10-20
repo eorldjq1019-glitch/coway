@@ -9,7 +9,7 @@
   left: 10px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--admin-text-muted, #a6a6a6);
+  color: var(--admin-sidebar-text-muted, #a6a6a6);
   pointer-events: none;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .admin-nav-search-input::placeholder {
-  color: var(--admin-text-muted, #a6a6a6);
+  color: var(--admin-sidebar-text-muted, #a6a6a6);
   opacity: 0.6;
 }
 
@@ -102,7 +102,7 @@
 .admin-nav-section-title {
   font-size: 11px;
   font-weight: 600;
-  color: var(--admin-text-muted);
+  color: var(--admin-sidebar-text-muted, #a6a6a6);
   padding: 6px 10px 2px;
   letter-spacing: -0.01em;
   user-select: none;
@@ -145,7 +145,7 @@
 
 .nav-item-icon {
   flex-shrink: 0;
-  color: var(--admin-text-muted, #a6a6a6);
+  color: var(--admin-sidebar-text-muted, #a6a6a6);
   opacity: 0.85;
 }
 

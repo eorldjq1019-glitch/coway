@@ -40,12 +40,17 @@ async function assertCommissionConfigured(): Promise<void> {
 export async function exportPartnerSettlementCsv(params: {
   year: number; month: number; actorId: string; actorEmail?: string | null; branchId?: string;
 }): Promise<{ fileName: string; csvContent: string; totalPayout: number; recordCount: number; unregisterCount: number; summary: string }> {
-  await assertCommissionConfigured();
+
   const ym = `${params.year}-${String(params.month).padStart(2, "0")}`;
-  const [codes, monthly, proj] = await Promise.all([
+  const [codes, monthly] = await Promise.all([
     listReferralCodes().catch(() => []), getMonthlySettlement(ym).catch(() => null),
-    getMonthProjection(ym, { branchIds: params.branchId ? [params.branchId] : undefined }),
+
   ]);
+  const isConfirmedMonth = monthly?.status === "confirmed" || monthly?.status === "paid";
+  if (!isConfirmedMonth) {
+    await assertCommissionConfigured();
+  }
+  const proj = await getMonthProjection(ym, { branchIds: params.branchId ? [params.branchId] : undefined });
 
   if (!proj || proj.length === 0) throw new Error("스냅샷이 존재하지 않아 CSV를 생성할 수 없습니다.");
 

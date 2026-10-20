@@ -204,6 +204,7 @@ describe("COWAY-FIX-C: settlement.failclosed.test.ts", () => {
   });
 
   it("Variant 2: 스냅샷 부재 시 CSV 생성 실패 (현재 자료 재계산 금지)", { timeout: 5000 }, async () => {
+    settlementsStore[ym] = { yearMonth: ym, status: "confirmed" };
     await expect(exportPartnerSettlementCsv({ year: 2026, month: 10, actorId: "admin-1" })).rejects.toThrow("스냅샷이 존재하지 않아 CSV를 생성할 수 없습니다.");
   });
 

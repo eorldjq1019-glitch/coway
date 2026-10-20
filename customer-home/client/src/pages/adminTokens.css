@@ -3,6 +3,7 @@
   --admin-bg: #f6f6f6; --admin-card: #ffffff; --admin-card-border: #e5e5e5;
   --admin-accent: #111111; --admin-accent-glow: rgba(17, 17, 17, 0.12);
   --admin-text-main: #111111; --admin-text-muted: #5f5f5f;
+  --admin-sidebar-text-muted: #a6a6a6;
   /* 라이트 테마: 텍스트용 accent — #111111 은 #f6f6f6 에서 17.9:1 (WCAG AAA ✓) */
   --admin-accent-text: #111111;
   /* accent 배경 위 고대비 텍스트 (#ffffff 은 #111111 에서 18.5:1) */

@@ -24,7 +24,7 @@ vi.mock("../_core/firestore.js", () => ({
     }),
     collection: (name: string) => {
       const makeQuery = () => {
-        const store = name === "referralCodes" ? referralCodesStore : partnerSettlementsStore;
+        const store = name === "referralCodes" ? referralCodesStore : name === "partnerSettlements" ? partnerSettlementsStore : name === "settlements" ? settlementsStore : new Map();
         const q: any = {
           where: vi.fn(() => q), limit: vi.fn(() => q), orderBy: vi.fn(() => q), startAfter: vi.fn(() => q),
           get: vi.fn(async () => ({ docs: Array.from(store.entries()).map(([id, d]) => ({ id, data: () => d, exists: true })), empty: store.size === 0 })),
@@ -35,11 +35,11 @@ vi.mock("../_core/firestore.js", () => ({
         doc: (id: string) => ({
           id, path: `${name}/${id}`,
           get: vi.fn(async () => {
-            const store = name === "referralCodes" ? referralCodesStore : name === "settlements" ? settlementsStore : partnerSettlementsStore;
+            const store = name === "referralCodes" ? referralCodesStore : name === "settlements" ? settlementsStore : name === "partnerSettlements" ? partnerSettlementsStore : new Map();
             return { exists: store.has(id), data: () => store.get(id) };
           }),
           set: vi.fn(async (d: any) => {
-            const store = name === "referralCodes" ? referralCodesStore : name === "settlements" ? settlementsStore : partnerSettlementsStore;
+            const store = name === "referralCodes" ? referralCodesStore : name === "settlements" ? settlementsStore : name === "partnerSettlements" ? partnerSettlementsStore : new Map();
             store.set(id, { ...(store.get(id) || {}), ...d });
           }),
         }),
@@ -57,6 +57,7 @@ vi.mock("./leadCrypto.js", () => ({
 vi.mock("./rewardSettlement.js", () => ({ collectRewardItems: vi.fn().mockResolvedValue([]) }));
 vi.mock("./partnerSettings.js", () => ({
   getCommissionTable: vi.fn().mockResolvedValue([]),
+  getCommissionTiers: vi.fn().mockResolvedValue([]),
   computeCommission: vi.fn().mockReturnValue({ grossAmount: 0, contractPerUnit: 0 }),
 }));
 vi.mock("./partnerBankAccounts.js", () => ({ getDecryptedBankAccountForExport: vi.fn().mockResolvedValue({ bankName: "국민", accountNumber: "1234" }) }));

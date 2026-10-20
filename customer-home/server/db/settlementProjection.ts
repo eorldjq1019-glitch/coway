@@ -118,13 +118,18 @@ export async function getMonthProjection(
     for (const d of rRaw) rMap.set(d.code, { ...d, ownerName: nameMap.get(d.code) || d.ownerName || d.label || "파트너" });
 
     const allCodes = new Set<string>([
-      ...Array.from(rMap.keys()), ...Array.from(partnerDocs.keys()),
+      ...Array.from(rMap.keys()),
+      ...(pSnap.docs || []).map((d: any) => {
+        const data = d.data() || {};
+        return data.code || data.partnerId || d.id.replace(`${ym}_`, "");
+      }).filter(Boolean),
       ...items.map((it) => it.partnerCode),
       ...approvedAdjustments.map((a: any) => a.partnerCode).filter(Boolean),
     ]);
     const sortedCodes = Array.from(allCodes).filter(Boolean).sort((a, b) => a.localeCompare(b));
 
     allPartners = [];
+    const seenCodes = new Set<string>();
 
     for (const code of sortedCodes) {
       const pDoc = partnerDocs.get(code);
@@ -146,6 +151,8 @@ export async function getMonthProjection(
         const pAt = pDoc.paidAt?.toDate ? pDoc.paidAt.toDate().toISOString() : (pDoc.paidAt ? String(pDoc.paidAt) : null);
 
         const finalCode = s.code || pDoc?.code || r.code || code;
+        if (seenCodes.has(finalCode)) continue;
+        seenCodes.add(finalCode);
         allPartners.push({
           partnerCode: finalCode, name: finalName, branchId: s.branchId || pDoc.branchId || r.branchId || null,
           status: pDoc.status === "paid" ? "paid" : "confirmed", contracts, referrals, gross, withholding, net,
@@ -176,6 +183,8 @@ export async function getMonthProjection(
         });
 
         const finalDraftCode = pDoc?.code || r.code || code;
+        if (seenCodes.has(finalDraftCode)) continue;
+        seenCodes.add(finalDraftCode);
         allPartners.push({
           partnerCode: finalDraftCode, name: finalName, branchId: r.branchId || pDoc?.branchId || null,
           status: "draft", contracts, referrals, gross, withholding: withh.total, net: gross - withh.total,
