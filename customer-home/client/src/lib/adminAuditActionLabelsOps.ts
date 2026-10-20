@@ -12,6 +12,7 @@ export const OPS_AUDIT_ACTION_MAP: Record<string, string> = {
   "store.banner_delete": "배너 삭제",
   "store.banner_reorder": "배너 순서 변경",
   "store.review_delete": "리뷰 삭제",
+  "settlement.policy_change": "정산 정책 변경",
   "systemConfig.updateScaleThresholds": "시스템 앵커 임계치 변경",
   "system_config.save": "시스템 설정 저장",
   "system_config.sensitive_retention_update": "민감정보 보존 기한 갱신",

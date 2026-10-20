@@ -16,6 +16,7 @@ import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
 import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
 import { CatalogSeedButton } from "@/components/admin/CatalogSeedButton";
 import { AdminHomeVideoPanel } from "@/components/admin/AdminHomeVideoPanel";
+import { SettlementPolicyCard } from "@/components/admin/SettlementPolicyCard";
 import { CapacityPanel } from "@/components/admin/CapacityPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
 import { SecurityAlerts } from "@/components/admin/SecurityAlerts";

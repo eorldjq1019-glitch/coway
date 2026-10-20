@@ -6,6 +6,7 @@ import { monthKeyKst, ymdKst } from "../../shared/kst.js";
 import { normalizeContractNo, contractNoKey } from "../../shared/rewardContractNo.js";
 import { isPartnerApplicantDoc } from "./partnerPortal.js";
 import { WON_STAGES } from "../../shared/leadOutcome.js";
+import { parsePolicyVersions, resolvePolicyMode } from "./settlementPolicy.js";
 
 export const REWARD_ELIGIBLE_STAGES = WON_STAGES;
 
@@ -80,6 +81,7 @@ export async function requestReward(params: {
       rewardRequestedBy: params.actorId, rewardRequestedAt: new Date().toISOString(),
       rewardVoidReason: FieldValue.delete(), rewardVoidedBy: FieldValue.delete(), rewardVoidedAt: FieldValue.delete(),
       rewardApprovedBy: FieldValue.delete(), rewardApprovedAt: FieldValue.delete(), rewardPayableMonth: FieldValue.delete(),
+      rewardPricingMode: FieldValue.delete(),
     });
   });
 
@@ -98,6 +100,7 @@ export async function approveReward(params: {
   let requestedTrack: string | null = null;
 
   await firestore.runTransaction(async (tx) => {
+    const policySnap = await tx.get(firestore.collection("siteSettings").doc("settlement_pricing_policy"));
     const leadSnap = await tx.get(leadRef);
     if (!leadSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
     const lead = leadSnap.data() || {};
@@ -117,6 +120,12 @@ export async function approveReward(params: {
       throw new TRPCError({ code: "FORBIDDEN", message: "신청한 사람은 승인할 수 없습니다" });
     }
 
+    const policyState = resolvePolicyMode(parsePolicyVersions(policySnap.exists ? policySnap.data()?.settingValue : undefined));
+    if (policyState.state === "product_category") {
+      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "제품군 단가 승인은 다음 배치에서 지원" });
+    }
+    const finalPricingMode: "legacy" | "tier" = policyState.state === "tier" ? "tier" : "legacy";
+
     finalTrack = params.track ?? (lead.rewardTrackRequested === "contract" ? "contract" : "referral");
     requestedTrack = lead.rewardTrackRequested ?? null;
 
@@ -128,6 +137,7 @@ export async function approveReward(params: {
     tx.update(leadRef, {
       rewardStatus: "approved", rewardTrack: finalTrack, rewardTrackDecidedBy: params.actorId,
       rewardPayableMonth: finalPayableMonth, rewardApprovedBy: params.actorId, rewardApprovedAt: new Date().toISOString(),
+      rewardPricingMode: finalPricingMode,
     });
   });
 
@@ -155,6 +165,7 @@ export async function voidReward(params: { consultationId: string; actorId: stri
     tx.update(leadRef, {
       rewardStatus: "void", rewardVoidReason: params.reason,
       rewardVoidedBy: params.actorId, rewardVoidedAt: new Date().toISOString(),
+      rewardPricingMode: FieldValue.delete(),
     });
 
     if (contractRef && contractSnap?.exists && contractSnap.data()?.holderConsultationId === params.consultationId) {

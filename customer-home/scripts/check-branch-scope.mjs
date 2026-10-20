@@ -31,6 +31,8 @@ export const ALLOWED_UNSCOPED = {
 
   // 전사 시스템 설정 / 헬스체크 / 약관
   "systemConfigs.health": "인프라 헬스체크", "systemConfigs.public": "프론트엔드 공통 설정",
+  "settlementPolicy.state": "전사 정산 정책, 지점 무관",
+  "settlementPolicy.history": "전사 정산 정책, 지점 무관",
   "systemConfigs.intakeSchema": "상담 신청 폼 스키마", "systemConfigs.portalIntakeSchema": "포털 접수 양식 스키마",
   "systemConfigs.list": "전사 환경설정 목록", "systemConfigs.listAgentSafe": "상담원 공통 비민감 설정",
   "systemConfigs.getScaleThresholds": "전사 확장 임계치 설정", "featureFlags.publicFlags": "공개 기능 플래그",

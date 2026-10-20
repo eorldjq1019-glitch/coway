@@ -12,7 +12,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
       { text: "비상 셧다운 킬스위치는 누르면 비상 모드가 켜져 관리자 메뉴 노출 및 데이터 내보내기가 일괄 차단됩니다(고객 접수는 미차단).", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloper.tsx", "client/src/pages/AdminDeveloperSections.tsx"],
-    sourceHash: "d5cb314b57df",
+    sourceHash: "9a74b1b8c049",
     reviewedAt: "2026-10-21",
   },
   "/developer/integrations": {
@@ -26,7 +26,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
       { text: "API 키와 시크릿은 저장 후 마스킹되어 안전하게 보관됩니다.", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
-    sourceHash: "71d194460adc",
+    sourceHash: "43dc019c1f1f",
     reviewedAt: "2026-10-21",
   },
   "/developer/seo": {
@@ -41,7 +41,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
       { text: "정적 셸 스냅샷 갱신은 수 분 소요될 수 있으며 검색엔진 수집 결과에 즉시 반영됩니다.", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
-    sourceHash: "71d194460adc",
+    sourceHash: "43dc019c1f1f",
     reviewedAt: "2026-10-21",
   },
   "/developer/safety": {
@@ -57,7 +57,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
       { text: "만료된 개인정보는 배치 시 영구 파기되어 복구할 수 없습니다.", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
-    sourceHash: "71d194460adc",
+    sourceHash: "43dc019c1f1f",
     reviewedAt: "2026-10-21",
   },
   "/developer/features": {
@@ -65,13 +65,14 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     summary: "고객 홈 유튜브 영상 설정 및 런타임 기능 플래그를 제어하는 화면입니다.",
     tasks: [
       { text: "고객 홈 유튜브 영상 패널에서 고객 홈에 노출되는 유튜브 영상 URL을 설정하거나 기본값으로 복원합니다.", minRole: "super_admin" },
+      { text: "정산 정책 원장 카드에서 현재 정산 정책 상태를 확인하고 정산 구간 방식으로 전환합니다.", minRole: "super_admin" },
       { text: "기능 스위치 카드에서 분류·상태·대상을 한국어로 확인하고 핵심 기능 스위치를 토글합니다.", minRole: "super_admin" },
     ],
     cautions: [
       { text: "기능 플래그 토글은 전사 접속자에게 즉시 반영되므로 변경 전 영향도를 확인하세요.", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
-    sourceHash: "71d194460adc",
+    sourceHash: "43dc019c1f1f",
     reviewedAt: "2026-10-21",
   },
   "/developer/monitoring": {
@@ -88,7 +89,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
       { text: "이상 징후 발생 시 감사 로그(/audit-logs) 메뉴에서 상세 접근 IP와 조작 이력을 함께 확인하세요.", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
-    sourceHash: "71d194460adc",
+    sourceHash: "43dc019c1f1f",
     reviewedAt: "2026-10-21",
   },
 };

@@ -11,6 +11,7 @@ import {
 } from "./db/rewardLedger.js";
 import { contractNoKey } from "../shared/rewardContractNo.js";
 import { TRPCError } from "@trpc/server";
+import { toRewardItem } from "./db/rewardCompute.js";
 
 const store: Record<string, Record<string, any>> = {};
 let lastTxWrites: Array<{ type: string; path: string; data: any }> = [];
@@ -362,4 +363,51 @@ describe("rewardLedger", () => {
       expect(res.rewardStatus).toBe("requested");
     }
   });
+  it("(n) not_started 상태에서 계약(contract)·소개(referral) 승인 시 rewardPricingMode: 'legacy' 기록", async () => {
+    store.consultationRequests = {
+      leadContract: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10", rewardTrackRequested: "contract" },
+      leadReferral: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10", rewardTrackRequested: "referral" },
+    };
+    store.settlements = { "2026-10": { status: "open" } };
+    await approveReward({ consultationId: "leadContract", actorId: "president-1", actorRole: "president" });
+    expect(store.consultationRequests.leadContract.rewardStatus).toBe("approved");
+    expect(store.consultationRequests.leadContract.rewardPricingMode).toBe("legacy");
+    await approveReward({ consultationId: "leadReferral", actorId: "president-1", actorRole: "president" });
+    expect(store.consultationRequests.leadReferral.rewardStatus).toBe("approved");
+    expect(store.consultationRequests.leadReferral.rewardPricingMode).toBe("legacy");
+  });
+
+  it("(o) void 후 rewardPricingMode 필드 삭제, 재승인 시 다시 'legacy'", async () => {
+    store.consultationRequests = {
+      lead1: { leadStage: "installed", rewardStatus: "approved", rewardContractNoKey: "CW123456", rewardPricingMode: "legacy" },
+    };
+    store.rewardContractNos = { CW123456: { holderConsultationId: "lead1", status: "held" } };
+    store.settlements = { "2026-10": { status: "open" } };
+    await cancelReward({ consultationId: "lead1", actorId: "mgr-1", reason: "취소 후 재신청" });
+    expect(store.consultationRequests.lead1.rewardStatus).toBe("void");
+    expect(store.consultationRequests.lead1.rewardPricingMode).toBeUndefined();
+    store.consultationRequests.lead1.referralCode = "REF123";
+    await requestReward({ consultationId: "lead1", contractNoRaw: "CW123456", contractDate: "2026-10-01", actorId: "agent-1" });
+    expect(store.consultationRequests.lead1.rewardStatus).toBe("requested");
+    expect(store.consultationRequests.lead1.rewardPricingMode).toBeUndefined();
+    await approveReward({ consultationId: "lead1", actorId: "mgr-1", actorRole: "manager" });
+    expect(store.consultationRequests.lead1.rewardStatus).toBe("approved");
+    expect(store.consultationRequests.lead1.rewardPricingMode).toBe("legacy");
+  });
+
+  it("(p) 기존 금액 계산 결과 불변(대표 fixture 하나로 toRewardItem 전후 동일)", () => {
+    const fixtureBefore = { rewardStatus: "approved", referralCode: "COWAY001", rewardTrack: "contract", rewardContractNo: "CW-998877", rewardContractDate: "2026-10-15", leadStage: "installed" };
+    const fixtureAfter = { ...fixtureBefore, rewardPricingMode: "legacy" };
+    const itemBefore = toRewardItem("lead-calc", fixtureBefore);
+    const itemAfter = toRewardItem("lead-calc", fixtureAfter);
+    expect(itemBefore).toEqual(itemAfter);
+  });
+
+  it("(q) 정책이 product_category 상태면 approveReward 거부(fail-closed)", async () => {
+    store.siteSettings = { settlement_pricing_policy: { settingValue: JSON.stringify({ versions: [{ version: 1, mode: "product_category", effectiveAt: "2026-01-01T00:00:00.000Z", setBy: "u1", reason: "시작" }] }) } };
+    store.consultationRequests = { lead1: { leadStage: "installed", rewardStatus: "requested", rewardContractMonth: "2026-10" } };
+    store.settlements = { "2026-10": { status: "open" } };
+    await expect(approveReward({ consultationId: "lead1", actorId: "mgr-1", actorRole: "manager" })).rejects.toThrow("제품군 단가 승인은 다음 배치에서 지원");
+  });
+
 });
