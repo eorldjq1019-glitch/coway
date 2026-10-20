@@ -2,9 +2,9 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "451ee936-bdeb-424c-adff-08ddb1afd0c2",
-    "startedAt": "2026-10-19T19:48:15.019Z",
-    "commit": "efe00d2a045dc176a2448b3be5dd4901c527ae68",
+    "nonce": "5f509df1-a707-4ca8-b724-a2a62abdc1e9",
+    "startedAt": "2026-10-20T13:00:57.045Z",
+    "commit": "a87318438e06ef461441c9c394865685a8a4ba31",
     "mode": "emulator"
   },
   "routes": {
@@ -97,14 +97,6 @@
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/branches.png",
       "pass": true
     },
-    "/admin/operations": {
-      "heading": "지점 자동화 & 태그 운영 관제 센터",
-      "expectHeading": "지점 자동화 & 태그 운영 관제 센터",
-      "pageErrors": [],
-      "consoleErrors": [],
-      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/operations.png",
-      "pass": true
-    },
     "/admin/inbox": {
       "heading": "상담원 인박스",
       "expectHeading": "상담원 인박스",
@@ -139,8 +131,8 @@
       "denied": true
     },
     "/admin/growth": {
-      "heading": "패키지 프로모션 & 결합 혜택 운영",
-      "expectHeading": "패키지 프로모션 & 결합 혜택 운영",
+      "heading": "고객 혜택·추천 설정",
+      "expectHeading": "고객 혜택·추천 설정",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/growth.png",
@@ -453,7 +445,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:78ef361eba51ebde4de62af7:ce4be7cbf6dc831733159a4208a261f5:4846087f41629a0179a70609b435506f",
+        "actual": "enc:v1:6718e6688f4738ab3413b0e8:af2b24b343297a1c5554c688422f48ed:916f1656e1730d556f7236e3fd765396",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -749,8 +741,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "CW6EA3U9",
-        "expected": "CW6EA3U9"
+        "actual": "CWDH97JQ",
+        "expected": "CWDH97JQ"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -828,12 +820,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1792439230,
-          "_nanoseconds": 39000000
+          "_seconds": 1792501177,
+          "_nanoseconds": 176000000
         },
         "expected": {
-          "_seconds": 1792439230,
-          "_nanoseconds": 39000000
+          "_seconds": 1792501177,
+          "_nanoseconds": 176000000
         }
       },
       "consoleErrors": [],
@@ -1739,8 +1731,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1792439292728",
-        "expected": "qa_cfg_1792439292728"
+        "actual": "qa_cfg_1792501248825",
+        "expected": "qa_cfg_1792501248825"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1994,7 +1986,7 @@
   },
   "summary": {
     "routes": {
-      "total": 30,
+      "total": 29,
       "fail": 0
     },
     "scenarios": {
@@ -2045,7 +2037,6 @@
       "pc:light:/tags",
       "pc:light:/approvals",
       "pc:light:/branches",
-      "pc:light:/operations",
       "pc:light:/inbox",
       "pc:light:/inbox#전체",
       "pc:light:/inbox#대리접수 대기",
@@ -2068,9 +2059,10 @@
       "pc:light:/growth#결합 추천 룰",
       "pc:light:/partner-leads",
       "pc:light:/partner-leads#전체",
-      "pc:light:/partner-leads#신규 대기",
+      "pc:light:/partner-leads#접수",
+      "pc:light:/partner-leads#면접·상담",
       "pc:light:/partner-leads#승인 완료",
-      "pc:light:/partner-leads#거절됨",
+      "pc:light:/partner-leads#거절",
       "pc:light:/partner-referrals",
       "pc:light:/partner-hub",
       "pc:light:/partner-hub#운영 분석",
@@ -2134,7 +2126,6 @@
       "pc:dark:/tags",
       "pc:dark:/approvals",
       "pc:dark:/branches",
-      "pc:dark:/operations",
       "pc:dark:/inbox",
       "pc:dark:/inbox#전체",
       "pc:dark:/inbox#대리접수 대기",
@@ -2157,9 +2148,10 @@
       "pc:dark:/growth#결합 추천 룰",
       "pc:dark:/partner-leads",
       "pc:dark:/partner-leads#전체",
-      "pc:dark:/partner-leads#신규 대기",
+      "pc:dark:/partner-leads#접수",
+      "pc:dark:/partner-leads#면접·상담",
       "pc:dark:/partner-leads#승인 완료",
-      "pc:dark:/partner-leads#거절됨",
+      "pc:dark:/partner-leads#거절",
       "pc:dark:/partner-referrals",
       "pc:dark:/partner-hub",
       "pc:dark:/partner-hub#운영 분석",
@@ -2223,7 +2215,6 @@
       "m375:light:/tags",
       "m375:light:/approvals",
       "m375:light:/branches",
-      "m375:light:/operations",
       "m375:light:/inbox",
       "m375:light:/inbox#전체",
       "m375:light:/inbox#대리접수 대기",
@@ -2246,9 +2237,10 @@
       "m375:light:/growth#결합 추천 룰",
       "m375:light:/partner-leads",
       "m375:light:/partner-leads#전체",
-      "m375:light:/partner-leads#신규 대기",
+      "m375:light:/partner-leads#접수",
+      "m375:light:/partner-leads#면접·상담",
       "m375:light:/partner-leads#승인 완료",
-      "m375:light:/partner-leads#거절됨",
+      "m375:light:/partner-leads#거절",
       "m375:light:/partner-referrals",
       "m375:light:/partner-hub",
       "m375:light:/partner-hub#운영 분석",
@@ -2312,7 +2304,6 @@
       "m375:dark:/tags",
       "m375:dark:/approvals",
       "m375:dark:/branches",
-      "m375:dark:/operations",
       "m375:dark:/inbox",
       "m375:dark:/inbox#전체",
       "m375:dark:/inbox#대리접수 대기",
@@ -2335,9 +2326,10 @@
       "m375:dark:/growth#결합 추천 룰",
       "m375:dark:/partner-leads",
       "m375:dark:/partner-leads#전체",
-      "m375:dark:/partner-leads#신규 대기",
+      "m375:dark:/partner-leads#접수",
+      "m375:dark:/partner-leads#면접·상담",
       "m375:dark:/partner-leads#승인 완료",
-      "m375:dark:/partner-leads#거절됨",
+      "m375:dark:/partner-leads#거절",
       "m375:dark:/partner-referrals",
       "m375:dark:/partner-hub",
       "m375:dark:/partner-hub#운영 분석",
@@ -2378,10 +2370,323 @@
       "m375:dark:/system#약정",
       "m375:dark:/system#가족 상의",
       "m375:dark:/system#관리"
-    ]
+    ],
+    "reads": {
+      "/admin": {
+        "total": 331,
+        "byCollection": {
+          "users": 30,
+          "agentAttendances": 18,
+          "consultationRequests": 69,
+          "operatorNotifications": 6,
+          "productPositions": 27,
+          "productRentalPlans": 36,
+          "products": 143,
+          "organizationUnits": 2,
+          "operationNotes": 0
+        }
+      },
+      "/admin/products": {
+        "total": 226,
+        "byCollection": {
+          "system_feature_flags": 2,
+          "users": 6,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "productRentalPlans": 36,
+          "productPositions": 27,
+          "products": 143,
+          "systemConfigs": 2,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/store-site": {
+        "total": 220,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "storeCategories": 0,
+          "operatorNotifications": 6,
+          "productRentalPlans": 36,
+          "productPositions": 27,
+          "products": 143,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/assets": {
+        "total": 17,
+        "byCollection": {
+          "users": 6,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "mediaAssets": 1,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/audit-logs": {
+        "total": 116,
+        "byCollection": {
+          "users": 6,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "auditLogs": 100,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/developer-console": {
+        "total": 2,
+        "byCollection": {
+          "users": 2
+        }
+      },
+      "/admin/tags": {
+        "total": 224,
+        "byCollection": {
+          "users": 6,
+          "catalogTags": 2,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "productPositions": 27,
+          "productRentalPlans": 36,
+          "products": 143,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/approvals": {
+        "total": 33,
+        "byCollection": {
+          "system_feature_flags": 2,
+          "users": 21,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/branches": {
+        "total": 13,
+        "byCollection": {
+          "users": 3,
+          "organizationUnits": 2,
+          "agentAttendances": 2,
+          "operatorNotifications": 6
+        }
+      },
+      "/admin/inbox": {
+        "total": 19,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "consultationRequests": 5,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/customers": {
+        "total": 261,
+        "byCollection": {
+          "users": 21,
+          "agentAttendances": 2,
+          "productRentalPlans": 36,
+          "productPositions": 27,
+          "operatorNotifications": 6,
+          "consultationRequests": 24,
+          "products": 143,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/marketing-consents": {
+        "total": 46,
+        "byCollection": {
+          "users": 6,
+          "consultationRequests": 28,
+          "system_feature_flags": 2,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/callcenter": {
+        "total": 2,
+        "byCollection": {
+          "users": 2
+        }
+      },
+      "/admin/growth": {
+        "total": 222,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "productCompatibilityRules": 1,
+          "promotionRules": 1,
+          "operatorNotifications": 6,
+          "productPositions": 27,
+          "productRentalPlans": 36,
+          "products": 143,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/partner-leads": {
+        "total": 55,
+        "byCollection": {
+          "users": 18,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "consultationRequests": 26,
+          "compliance_flags": 1,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/partner-referrals": {
+        "total": 49,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "referralUsages": 0,
+          "referralCodes": 26,
+          "operatorNotifications": 6,
+          "siteSettings": 2,
+          "organizationUnits": 2,
+          "settlements": 6,
+          "rewardAdjustments": 0,
+          "consultationRequests": 0,
+          "attributionDisputes": 1,
+          "partnerSettlements": 0
+        }
+      },
+      "/admin/partner-hub": {
+        "total": 53,
+        "byCollection": {
+          "users": 6,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "organizationUnits": 2,
+          "partnerSettlements": 0,
+          "referralCodes": 16,
+          "appNotifications": 1,
+          "trackingEvents": 0,
+          "referralUsages": 0,
+          "consultationRequests": 20
+        }
+      },
+      "/admin/partner-content": {
+        "total": 16,
+        "byCollection": {
+          "system_feature_flags": 2,
+          "users": 4,
+          "agentAttendances": 2,
+          "contentItems": 0,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/partner-frontend": {
+        "total": 14,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "partnerHeroSlides": 0,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/partner-campaigns": {
+        "total": 69,
+        "byCollection": {
+          "users": 5,
+          "agentAttendances": 2,
+          "campaigns": 2,
+          "trackingEvents": 0,
+          "operatorNotifications": 6,
+          "consultationRequests": 44,
+          "referralCodes": 8,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/partner-messages": {
+        "total": 21,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "messageJobs": 0,
+          "messageTemplates": 7,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/partner-analytics": {
+        "total": 51,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "referralUsages": 0,
+          "trackingEvents": 0,
+          "partnerSettlements": 0,
+          "referralCodes": 16,
+          "consultationRequests": 20,
+          "appNotifications": 1,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/partner-settings": {
+        "total": 30,
+        "byCollection": {
+          "users": 4,
+          "siteSettings": 16,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/insights": {
+        "total": 46,
+        "byCollection": {
+          "users": 15,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "consultationRequests": 20,
+          "analytics_events": 1,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/pricing-rules": {
+        "total": 17,
+        "byCollection": {
+          "users": 4,
+          "systemConfigs": 2,
+          "agentAttendances": 2,
+          "special_codes": 1,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/legal": {
+        "total": 19,
+        "byCollection": {
+          "system_feature_flags": 2,
+          "users": 4,
+          "legal_docs": 2,
+          "agentAttendances": 2,
+          "history": 1,
+          "operatorNotifications": 6,
+          "organizationUnits": 2
+        }
+      },
+      "/admin/system": {
+        "total": 17,
+        "byCollection": {
+          "users": 4,
+          "agentAttendances": 2,
+          "operatorNotifications": 6,
+          "systemConfigurations": 1,
+          "systemConfigs": 2,
+          "organizationUnits": 2
+        }
+      }
+    }
   },
   "uxRoles": {
-    "total": 112,
+    "total": 108,
     "contrast": 0,
     "clip": 0,
     "overlap": 0,
@@ -2401,7 +2706,6 @@
       "role:manager:pc:/admin/tags",
       "role:manager:pc:/admin/approvals",
       "role:manager:pc:/admin/branches",
-      "role:manager:pc:/admin/operations",
       "role:manager:pc:/admin/inbox",
       "role:manager:pc:/admin/customers",
       "role:manager:pc:/admin/marketing-consents",
@@ -2429,7 +2733,6 @@
       "role:manager:m375:/admin/tags",
       "role:manager:m375:/admin/approvals",
       "role:manager:m375:/admin/branches",
-      "role:manager:m375:/admin/operations",
       "role:manager:m375:/admin/inbox",
       "role:manager:m375:/admin/customers",
       "role:manager:m375:/admin/marketing-consents",
@@ -2457,7 +2760,6 @@
       "role:agent:pc:/admin/tags",
       "role:agent:pc:/admin/approvals",
       "role:agent:pc:/admin/branches",
-      "role:agent:pc:/admin/operations",
       "role:agent:pc:/admin/inbox",
       "role:agent:pc:/admin/customers",
       "role:agent:pc:/admin/marketing-consents",
@@ -2485,7 +2787,6 @@
       "role:agent:m375:/admin/tags",
       "role:agent:m375:/admin/approvals",
       "role:agent:m375:/admin/branches",
-      "role:agent:m375:/admin/operations",
       "role:agent:m375:/admin/inbox",
       "role:agent:m375:/admin/customers",
       "role:agent:m375:/admin/marketing-consents",
