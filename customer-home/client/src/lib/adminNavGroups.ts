@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Package, Boxes, UserRound, Sparkles,
   UserCheck, Award, BookOpen, Megaphone, BarChart3, Sliders, ShieldCheck,
-  ClipboardList, KeyRound, ShieldAlert, Inbox, Network, Image, Tags, BadgePercent, Settings,
+  KeyRound, ShieldAlert, Inbox, Network, BadgePercent, Settings,
   Terminal, Search, Activity, type LucideIcon,
 } from "lucide-react";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
@@ -16,6 +16,7 @@ export interface NavItem {
   minRole: "agent" | "manager" | "president" | "super_admin";
   live?: boolean;
   keywords?: string;
+  section?: string;
 }
 
 export interface NavGroup {
@@ -34,58 +35,51 @@ export function matchesNavSearch(item: NavItem, query: string): boolean {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    id: "today", title: "오늘 업무", icon: LayoutDashboard, minRole: "agent",
+    id: "today", title: "업무", icon: LayoutDashboard, minRole: "agent",
     items: [
-      { href: ADMIN_BASE, label: "지점 현황", icon: LayoutDashboard, minRole: "agent", live: true },
-      { href: adminPath("/inbox"), label: "내 상담 목록", icon: Inbox, minRole: "agent", live: true },
-      { href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent" },
-    ],
-  },
-  {
-    id: "marketing", title: "고객·마케팅", icon: BarChart3, minRole: "manager",
-    items: [
-      { href: adminPath("/insights"), label: "운영 대시보드", icon: BarChart3, minRole: "manager" },
-      { href: adminPath("/growth"), label: "고객 혜택·추천 설정", icon: Sparkles, minRole: "manager" },
+      { section: "상담", href: ADMIN_BASE, label: "지점 현황", icon: LayoutDashboard, minRole: "agent", live: true },
+      { section: "상담", href: adminPath("/inbox"), label: "내 상담 목록", icon: Inbox, minRole: "agent", live: true },
+      { section: "상담", href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent" },
+      { section: "실적", href: adminPath("/insights"), label: "운영 대시보드", icon: BarChart3, minRole: "manager" },
     ],
   },
   {
     id: "showroom", title: "고객 사이트", icon: Boxes, minRole: "manager",
     items: [
-      { href: adminPath("/store-site"), label: "고객 사이트 관리", icon: Sliders, minRole: "manager" },
-      { href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
-      { href: adminPath("/assets"), label: "이미지 자산 라이브러리", icon: Image, minRole: "manager" },
-      { href: adminPath("/tags"), label: "태그 사전", icon: Tags, minRole: "manager" },
+      { section: "화면·제품", href: adminPath("/store-site"), label: "고객 사이트 관리", icon: Sliders, minRole: "manager" },
+      { section: "화면·제품", href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
+      { section: "혜택", href: adminPath("/growth"), label: "고객 혜택·추천 설정", icon: Sparkles, minRole: "manager" },
     ],
   },
   {
     id: "partners", title: "세컨드잡", icon: Megaphone, minRole: "agent",
     items: [
-      { href: adminPath("/partner-leads"), label: "세컨드잡 리드", icon: UserCheck, minRole: "agent" },
-      { href: adminPath("/partner-referrals"), label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
-      { href: adminPath("/partner-hub"), label: "세컨드잡 운영", icon: Sliders, minRole: "manager", keywords: "운영 분석 콘텐츠 홈 화면 추천 캠페인 발송 준비 목록 사이트 설정" },
+      { section: "지원자", href: adminPath("/partner-leads"), label: "세컨드잡 리드", icon: UserCheck, minRole: "agent" },
+      { section: "실적·정산", href: adminPath("/partner-referrals"), label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
+      { section: "운영", href: adminPath("/partner-hub"), label: "세컨드잡 운영", icon: Sliders, minRole: "manager", keywords: "운영 분석 콘텐츠 홈 화면 추천 캠페인 발송 준비 목록 사이트 설정" },
     ],
   },
   {
-    id: "operations", title: "운영·설정", icon: Settings, minRole: "president",
+    id: "operations", title: "운영 설정", icon: Settings, minRole: "president",
     items: [
-      { href: adminPath("/system"), label: "고객 문구·운영 기준", icon: Settings, minRole: "president", live: true },
-      { href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president" },
-      { href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president" },
-      { href: adminPath("/pricing-rules"), label: "가격 규칙", icon: BadgePercent, minRole: "president" },
-      { href: adminPath("/legal"), label: "약관 관리", icon: BookOpen, minRole: "president" },
-      { href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "president" },
-      { href: adminPath("/audit-logs"), label: "감사 로그", icon: ShieldAlert, minRole: "president" },
+      { section: "조직·권한", href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president" },
+      { section: "조직·권한", href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president" },
+      { section: "가격·문구", href: adminPath("/system"), label: "고객 문구·운영 기준", icon: Settings, minRole: "president", live: true },
+      { section: "가격·문구", href: adminPath("/pricing-rules"), label: "가격 규칙", icon: BadgePercent, minRole: "president" },
+      { section: "가격·문구", href: adminPath("/legal"), label: "약관 관리", icon: BookOpen, minRole: "president" },
+      { section: "고객 정보·기록", href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "president" },
+      { section: "고객 정보·기록", href: adminPath("/audit-logs"), label: "감사 로그", icon: ShieldAlert, minRole: "president" },
     ],
   },
   {
     id: "super_admin", title: "개발자", icon: KeyRound, minRole: "super_admin",
     items: [
-      { href: adminPath("/developer/home"), label: "개발자 홈", icon: Terminal, minRole: "super_admin", live: true },
-      { href: adminPath("/developer/integrations"), label: "연동·API", icon: Network, minRole: "super_admin" },
-      { href: adminPath("/developer/seo"), label: "검색·SEO", icon: Search, minRole: "super_admin" },
-      { href: adminPath("/developer/safety"), label: "운영 규칙·안전", icon: ShieldCheck, minRole: "super_admin" },
-      { href: adminPath("/developer/features"), label: "기능 스위치", icon: Sliders, minRole: "super_admin" },
-      { href: adminPath("/developer/monitoring"), label: "모니터링·기록", icon: Activity, minRole: "super_admin" },
+      { section: "연동", href: adminPath("/developer/integrations"), label: "연동·API", icon: Network, minRole: "super_admin" },
+      { section: "연동", href: adminPath("/developer/seo"), label: "검색·SEO", icon: Search, minRole: "super_admin" },
+      { section: "운영", href: adminPath("/developer/home"), label: "개발자 홈", icon: Terminal, minRole: "super_admin", live: true },
+      { section: "운영", href: adminPath("/developer/safety"), label: "운영 규칙·안전", icon: ShieldCheck, minRole: "super_admin" },
+      { section: "운영", href: adminPath("/developer/features"), label: "기능 스위치", icon: Sliders, minRole: "super_admin" },
+      { section: "운영", href: adminPath("/developer/monitoring"), label: "모니터링·기록", icon: Activity, minRole: "super_admin" },
     ],
   },
 ];

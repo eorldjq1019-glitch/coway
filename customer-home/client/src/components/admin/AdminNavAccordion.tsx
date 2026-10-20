@@ -1,4 +1,4 @@
-import { useState, useContext, useMemo } from "react";
+import React, { useState, useContext, useMemo } from "react";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { normalizeRole } from "@shared/roles";
@@ -108,18 +108,37 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
 
               {isOpen && (
                 <div className="admin-nav-group-items">
-                  {group.visibleItems.map((item) => (
-                    <button
-                      key={item.href}
-                      type="button"
-                      className={cn("admin-nav-item", currentPath === item.href && "is-active")}
-                      onClick={() => onNavigate(item.href)}
-                    >
-                      <item.icon size={14} className="nav-item-icon" />
-                      <span className="nav-item-label">{item.label}</span>
-                      {item.live && <span className="nav-live-badge">실시간</span>}
-                    </button>
-                  ))}
+                  {group.visibleItems.map((item, idx) => {
+                    const prevSection = idx > 0 ? group.visibleItems[idx - 1].section : undefined;
+                    const showSection = !isSearching && Boolean(item.section) && item.section !== prevSection;
+                    return (
+                      <React.Fragment key={item.href}>
+                        {showSection && (
+                          <div
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              color: "var(--admin-text-muted)",
+                              padding: "6px 10px 2px",
+                              letterSpacing: "-0.01em",
+                              userSelect: "none",
+                            }}
+                          >
+                            {item.section}
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          className={cn("admin-nav-item", currentPath === item.href && "is-active")}
+                          onClick={() => onNavigate(item.href)}
+                        >
+                          <item.icon size={14} className="nav-item-icon" />
+                          <span className="nav-item-label">{item.label}</span>
+                          {item.live && <span className="nav-live-badge">실시간</span>}
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -1,5 +1,5 @@
 export const OPS_AUDIT_ACTION_MAP: Record<string, string> = {
-  "capacity.save_limits": "용량 관제 한도 저장",
+  "capacity.save_limits": "사용량 한도 저장",
   "growth.promotion_status": "성장 운영 프로모션 켜기/끄기",
   "growth.promotion_products": "성장 운영 프로모션 대상 제품",
   "growth.compat_toggle": "성장 운영 결합 추천 켜기/끄기",

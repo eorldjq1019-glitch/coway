@@ -19,7 +19,7 @@ export function extractNavRoutesFromAccordion(content) {
     }
   }
   const uniqueRoutes = [...new Set(routes)];
-  if (uniqueRoutes.length !== 25) throw new Error(`메뉴 경로 추출 실패: ${uniqueRoutes.length}개`);
+  if (uniqueRoutes.length !== 23) throw new Error(`메뉴 경로 추출 실패: ${uniqueRoutes.length}개`);
   return uniqueRoutes;
 }
 

@@ -1,5 +1,5 @@
 {
- "routesTotal": 29,
+ "routesTotal": 27,
  "groups": {
   "write-safe": [
    "admin.registerProfile",

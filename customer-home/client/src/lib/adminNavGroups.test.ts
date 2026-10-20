@@ -4,10 +4,10 @@ import { normalizeRole } from "@shared/roles";
 import { DEVELOPER_SECTIONS } from "./developerSections";
 import { ADMIN_BASE, adminPath } from "./adminPath";
 
-describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
-  it("그룹 순서 id가 [today, marketing, showroom, partners, operations, super_admin] 이어야 한다", () => {
+describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
+  it("그룹 순서 id가 [today, showroom, partners, operations, super_admin] 5개여야 한다", () => {
     const groupIds = NAV_GROUPS.map((g) => g.id);
-    expect(groupIds).toEqual(["today", "marketing", "showroom", "partners", "operations", "super_admin"]);
+    expect(groupIds).toEqual(["today", "showroom", "partners", "operations", "super_admin"]);
   });
 
   it("어떤 그룹도 항목 7개 초과가 없어야 한다", () => {
@@ -69,7 +69,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
       matchedSections.push(sectionName);
     }
 
-    expect(matchedSections).toEqual([...DEVELOPER_SECTIONS]);
+    expect(matchedSections).toEqual(["integrations", "seo", "home", "safety", "features", "monitoring"]);
   });
 
   it("president 계정에는 개발자 그룹이 노출되지 않아야 한다", () => {
@@ -89,9 +89,10 @@ describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
     expect(devRank >= (ROLE_RANK[devGroup!.minRole] ?? 0)).toBe(true);
   });
 
-  it("운영·설정 그룹의 시스템 설정 이름이 '고객 문구·운영 기준'이어야 한다", () => {
+  it("운영 설정 그룹의 시스템 설정 이름이 '고객 문구·운영 기준'이어야 한다", () => {
     const opsGroup = NAV_GROUPS.find((g) => g.id === "operations");
     expect(opsGroup).toBeDefined();
+    expect(opsGroup?.title).toBe("운영 설정");
     const systemItem = opsGroup?.items.find((i) => i.href === adminPath("/system"));
     expect(systemItem).toBeDefined();
     expect(systemItem?.label).toBe("고객 문구·운영 기준");
@@ -102,6 +103,34 @@ describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
     expect(showroomGroup).toBeDefined();
     expect(showroomGroup?.title).toBe("고객 사이트");
     const labels = showroomGroup?.items.map((i) => i.label);
-    expect(labels).toEqual(["고객 사이트 관리", "제품 관리", "이미지 자산 라이브러리", "태그 사전"]);
+    expect(labels).toEqual(["고객 사이트 관리", "제품 관리", "고객 혜택·추천 설정"]);
+  });
+
+  it("이미지 자산 라이브러리 및 태그 사전 항목이 메뉴에 존재하지 않아야 한다", () => {
+    const allHrefs = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.href));
+    expect(allHrefs).not.toContain(adminPath("/assets"));
+    expect(allHrefs).not.toContain(adminPath("/tags"));
+  });
+
+  it("각 그룹 항목에 정의된 소제목(section)이 규격대로 지정되어 있어야 한다", () => {
+    const todayGroup = NAV_GROUPS.find((g) => g.id === "today");
+    expect(todayGroup?.title).toBe("업무");
+    expect(todayGroup?.items.map((i) => i.section)).toEqual(["상담", "상담", "상담", "실적"]);
+
+    const showroomGroup = NAV_GROUPS.find((g) => g.id === "showroom");
+    expect(showroomGroup?.items.map((i) => i.section)).toEqual(["화면·제품", "화면·제품", "혜택"]);
+
+    const partnersGroup = NAV_GROUPS.find((g) => g.id === "partners");
+    expect(partnersGroup?.items.map((i) => i.section)).toEqual(["지원자", "실적·정산", "운영"]);
+
+    const opsGroup = NAV_GROUPS.find((g) => g.id === "operations");
+    expect(opsGroup?.items.map((i) => i.section)).toEqual([
+      "조직·권한", "조직·권한",
+      "가격·문구", "가격·문구", "가격·문구",
+      "고객 정보·기록", "고객 정보·기록",
+    ]);
+
+    const devGroup = NAV_GROUPS.find((g) => g.id === "super_admin");
+    expect(devGroup?.items.map((i) => i.section)).toEqual(["연동", "연동", "운영", "운영", "운영", "운영"]);
   });
 });

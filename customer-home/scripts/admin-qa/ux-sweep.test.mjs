@@ -200,9 +200,9 @@ describe("ux-sweep pure logic", () => {
   });
 
   describe("FX-UXG4 칸반 카드 드로어 열기 표식 검증", () => {
-    it("ux-sweep.mjs 에 [data-lead-card] 가 있고 cursor: pointer 선택자가 없음, AdminKanbanCRM.tsx 에 data-lead-card 가 있음", () => {
+    it("ux-sweep.mjs 에 [data-lead-card] 가 있고 cursor: pointer 선택자가 없음, KanbanCard.tsx 에 data-lead-card 가 있음", () => {
       const sweepCode = fs.readFileSync(path.resolve(__dirname, "ux-sweep.mjs"), "utf8");
-      const kanbanCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/AdminKanbanCRM.tsx"), "utf8");
+      const kanbanCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/kanban/KanbanCard.tsx"), "utf8");
 
       expect(sweepCode).toContain("[data-lead-card]");
       expect(sweepCode).not.toContain("cursor: pointer");

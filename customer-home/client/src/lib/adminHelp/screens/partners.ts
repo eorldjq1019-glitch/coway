@@ -45,7 +45,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 개발자 센터에서 정산 스위치가 꺼져 있으면 메뉴 및 정산이 제한됩니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminReferralPerformance.tsx"],
-    sourceHash: "a48a0ef09725",
+    sourceHash: "d97f3540710e",
     reviewedAt: "2026-10-21",
   },
   "/partner-hub": {

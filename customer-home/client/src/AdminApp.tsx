@@ -13,10 +13,8 @@ const AdminStoreSite = lazy(() => import("./pages/AdminStoreSite"));
 const AdminHomeEditor = lazy(() => import("./pages/AdminHomeEditor"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs"));
-const AdminTagManager = lazy(() => import("./pages/AdminTagManager"));
 const AdminCustomers = lazy(() => import("./pages/AdminCustomers"));
 const AdminGrowthStudio = lazy(() => import("./pages/AdminGrowthStudio"));
-const AdminAssetsGallery = lazy(() => import("./pages/AdminAssetsGallery"));
 const AdminProductCatalog = lazy(() => import("./pages/AdminProductCatalog"));
 const AdminUserApproval = lazy(() => import("./pages/AdminUserApproval"));
 const AdminBranchManager = lazy(() => import("./pages/AdminBranchManager"));
@@ -58,12 +56,12 @@ function Router() {
         <Route path={adminPath("/products")} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
         <Route path={ADMIN_BASE + "/store-site/home-editor"} component={() => <AdminProtected minRole="president"><AdminHomeEditor /></AdminProtected>} />
         <Route path={adminPath("/store-site")} component={() => <AdminProtected minRole="manager"><AdminStoreSite /></AdminProtected>} />
-        <Route path={adminPath("/assets")} component={() => <AdminProtected minRole="manager"><AdminAssetsGallery /></AdminProtected>} />
+        <Route path={adminPath("/assets")} component={() => <Redirect to={adminPath("/products")} replace />} />
         <Route path={adminPath("/audit")} component={() => <Redirect to={adminPath("/audit-logs")} replace />} />
         <Route path={adminPath("/audit-logs")} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
         <Route path={adminPath("/developer-console")} component={() => <Redirect to={adminPath("/developer/home")} replace />} />
         <Route path={adminPath("/developer/:section")} component={() => <AdminProtected minRole="super_admin"><AdminDeveloper /></AdminProtected>} />
-        <Route path={adminPath("/tags")} component={() => <AdminProtected minRole="manager"><AdminTagManager /></AdminProtected>} />
+        <Route path={adminPath("/tags")} component={() => <Redirect to={adminPath("/products")} replace />} />
         <Route path={adminPath("/approvals")} component={() => <AdminProtected minRole="president"><AdminUserApproval /></AdminProtected>} />
         <Route
           path={adminPath("/branches")}

@@ -15,11 +15,9 @@ export const ROUTES = [
   { path: "/admin", kind: "page", expectHeading: "지점 현황", minRole: "agent" },
   { path: "/admin/products", kind: "page", expectHeading: "제품 마스터 관리", minRole: "manager" },
   { path: "/admin/store-site", kind: "page", expectHeading: "고객 사이트 관리", minRole: "manager" },
-  { path: "/admin/assets", kind: "page", expectHeading: "이미지 자산 보관함", minRole: "manager" },
   { path: "/admin/audit", kind: "aux", expectHeading: "시스템 보안 감사 로그" },
   { path: "/admin/audit-logs", kind: "page", expectHeading: "시스템 보안 감사 로그", minRole: "president" },
   { path: "/admin/developer-console", kind: "page", expectHeading: "개발자 기능 제어 센터", minRole: "super_admin" },
-  { path: "/admin/tags", kind: "page", expectHeading: "제품 운영 태그 사전", minRole: "manager" },
   { path: "/admin/approvals", kind: "page", expectHeading: "지점 관리자 승인 & 역할 관리 센터", minRole: "president" },
   { path: "/admin/branches", kind: "page", expectHeading: "지점·조직도 관리", minRole: "president" },
   { path: "/admin/inbox", kind: "page", expectHeading: "내 상담 목록", minRole: "agent" },
@@ -163,11 +161,11 @@ export async function runRoutesAll({ page, base, shotsDir, pageErrors, consoleEr
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   if (process.argv.includes("--selftest")) {
-    if (ROUTES.length !== 29) {
-      console.error(`❌ [routes-all] selftest failed: expected 29 routes, got ${ROUTES.length}`);
+    if (ROUTES.length !== 27) {
+      console.error(`❌ [routes-all] selftest failed: expected 27 routes, got ${ROUTES.length}`);
       process.exit(1);
     }
-    console.log("✅ [routes-all] selftest passed (29 routes defined)");
+    console.log("✅ [routes-all] selftest passed (27 routes defined)");
     process.exit(0);
   }
 }

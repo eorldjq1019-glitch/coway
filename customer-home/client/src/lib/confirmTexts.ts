@@ -172,7 +172,7 @@ export function normalizePartners(rawData: any[]): PartnerSettlementRow[] {
   const mapped = rawData.map((p: any) => ({
     partnerId: p.partnerId || p.id || "",
     name: p.name || "파트너",
-    code: p.cowaySellerCode || p.code || "CW0000",
+    code: p.cowaySellerCode || p.partnerId || p.code || "-",
     contracts: p.contracts ?? 0,
     referrals: p.referrals ?? 0,
     gross: p.gross ?? p.grossAmount ?? p.estimated ?? 0,

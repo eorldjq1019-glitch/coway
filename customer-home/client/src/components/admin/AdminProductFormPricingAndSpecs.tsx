@@ -2,7 +2,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { ProductFormData } from "./AdminProductFormTypes";
 import { hasPriceCells, resolveMonthlyFee, deriveRentalPlans } from "@/lib/productFormFee";
-import { AdminProductTagPicker } from "./AdminProductTagPicker";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { formatWon } from "@/lib/formatMoney";
 
@@ -113,7 +112,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
       </section>
 
       <section className="form-section">
-        <h4>스펙 & 태그 & 부가설명</h4>
+        <h4>스펙 & 부가설명</h4>
         <div className="form-row-2">
           <label>
             <span>핵심 스펙 1</span>
@@ -124,10 +123,6 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
             <Input value={formData.spec2} onChange={(e) => update("spec2", e.target.value)} placeholder="예: 100℃ 초고온수 맞춤 추출" />
           </label>
         </div>
-        <label>
-          <span>운영 태그</span>
-          <AdminProductTagPicker value={formData.tags} onChange={(v) => update("tags", v)} />
-        </label>
         <label>
           <span>상세 설명</span>
           <textarea
