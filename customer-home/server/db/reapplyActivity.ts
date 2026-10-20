@@ -8,10 +8,18 @@ function summarizeSource(source: unknown): string {
   if (source && typeof source === "object") {
     const s = source as Record<string, unknown>;
     const landingSlug = typeof s.landingSlug === "string" && s.landingSlug.trim() ? s.landingSlug.trim() : null;
-    const landingFromPath = typeof s.landing === "string" && s.landing.startsWith("/p/") ? s.landing.slice(3).trim() : null;
-    const slug = landingSlug || landingFromPath;
-    if (slug) {
-      return `랜딩 ${slug}`;
+    if (landingSlug) {
+      return `랜딩 ${landingSlug}`;
+    }
+    if (typeof s.landing === "string" && s.landing.trim()) {
+      const trimmedLanding = s.landing.trim();
+      if (trimmedLanding.startsWith("/p/")) {
+        const slug = trimmedLanding.slice(3).trim();
+        if (slug) {
+          return `랜딩 ${slug}`;
+        }
+      }
+      return `랜딩 ${trimmedLanding}`;
     }
     if (typeof s.path === "string" && s.path.trim()) {
       return s.path.trim();

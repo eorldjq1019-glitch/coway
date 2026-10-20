@@ -68,6 +68,25 @@ describe("recordReapplyActivity 단위 테스트 (DUP2)", () => {
     expect(callArg.metadataJson.utm).toEqual(expect.objectContaining({ utm_source: "instagram" }));
   });
 
+  it("(b-2) 2차: 슬러그 없는 /promo source → body 에 '랜딩 /promo', metadata.utm.utm_source 'ig'", async () => {
+    mockCreateConsultationActivity.mockResolvedValueOnce(undefined);
+    const input = {
+      source: {
+        channel: "promo",
+        landing: "/promo",
+        utm_source: "ig",
+      },
+    };
+
+    await recordReapplyActivity("lead-promo-root", input);
+
+    expect(mockCreateConsultationActivity).toHaveBeenCalledTimes(1);
+    const callArg = mockCreateConsultationActivity.mock.calls[0][0];
+    expect(callArg.type).toBe("reapplied");
+    expect(callArg.body).toContain("랜딩 /promo");
+    expect(callArg.metadataJson.utm?.utm_source).toBe("ig");
+  });
+
   it("(c) 문자열 source → body 에 해당 문자열 표기", async () => {
     mockCreateConsultationActivity.mockResolvedValueOnce(undefined);
     const input = {
