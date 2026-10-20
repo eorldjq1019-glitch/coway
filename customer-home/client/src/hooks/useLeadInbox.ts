@@ -1,67 +1,54 @@
-import { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import { useCallback, useMemo, useEffect, useRef } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
+import { useAdminDashboardRefresh } from "@/pages/adminDashboardRefresh";
 
 export interface UseLeadInboxOptions {
   source?: string;
   scope?: "my" | "branch" | "all" | "unassigned";
   refetchInterval?: number;
   onNewLeads?: (leads: any[]) => void;
+  /** 단위 테스트나 외부 주입용 최신 변경 시각 */
+  latestUpdatedAt?: string | null;
 }
 
 export function useLeadInbox(options: UseLeadInboxOptions = {}) {
-  const { source, scope = "all", refetchInterval = ADMIN_POLL_INTERVALS.LEAD_INBOX_LIST, onNewLeads } = options;
+  const {
+    source,
+    scope = "all",
+    refetchInterval = ADMIN_POLL_INTERVALS.LEAD_INBOX_LIST,
+    onNewLeads,
+    latestUpdatedAt,
+  } = options;
   const isDirectScope = scope === "my" || scope === "unassigned";
 
   const utils = trpc.useUtils();
 
   const pollInterval = usePollInterval(refetchInterval, { essential: true });
-  const safetyInterval = usePollInterval(3 * 60_000);
 
   const query = trpc.leadInbox.list.useQuery(
     { source, scope },
     {
-      refetchInterval: isDirectScope ? pollInterval : safetyInterval,
+      refetchInterval: false,
       refetchIntervalInBackground: false,
       staleTime: 5000,
     }
   );
 
-  const latestQuery = trpc.leadInbox.latestChange.useQuery(
-    { scope: scope === "branch" ? "branch" : "all", source },
-    {
-      enabled: !isDirectScope,
-      refetchInterval: isDirectScope ? false : pollInterval,
-      refetchIntervalInBackground: false,
-      staleTime: 5000,
-    }
-  );
+  useAdminDashboardRefresh(query.refetch, {
+    pollInterval,
+    latestUpdatedAt,
+    latestInput: {
+      scope: scope === "branch" ? "branch" : "all",
+      ...(source ? { source } : {}),
+    },
+  });
 
   const items = useMemo(() => query.data?.items ?? [], [query.data?.items]);
 
   const prevIdsRef = useRef<Set<string>>(new Set());
   const isFirstRun = useRef(true);
-
-  const lastSeenUpdatedAtRef = useRef<string | null | undefined>(undefined);
-
-  useEffect(() => {
-    lastSeenUpdatedAtRef.current = undefined;
-  }, [source, scope]);
-
-  useEffect(() => {
-    if (isDirectScope || latestQuery.data === undefined) return;
-    const currentLatest = latestQuery.data?.latestUpdatedAt ?? null;
-    if (lastSeenUpdatedAtRef.current === undefined) {
-      lastSeenUpdatedAtRef.current = currentLatest;
-      return;
-    }
-    const hasChanged = currentLatest !== lastSeenUpdatedAtRef.current;
-    if (hasChanged) {
-      lastSeenUpdatedAtRef.current = currentLatest;
-      query.refetch();
-    }
-  }, [isDirectScope, latestQuery.data, query]);
 
   useEffect(() => {
     if (!onNewLeads || items.length === 0) return;
