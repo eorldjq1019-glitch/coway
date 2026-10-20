@@ -82,10 +82,6 @@ vi.mock("@/components/admin/ComplianceFlags", () => ({
   ComplianceFlags: () => <div data-testid="compliance-flags" />,
 }));
 
-vi.mock("@/components/admin/ApplicantKanban", () => ({
-  ApplicantKanban: () => <div data-testid="applicant-kanban" />,
-}));
-
 vi.mock("./AdminShell", () => ({
   default: ({ children }: any) => <div data-testid="admin-shell">{children}</div>,
 }));
