@@ -74,7 +74,7 @@ export const CapacityPanel: React.FC = () => {
       <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <Server className="h-5 w-5 text-[var(--admin-accent-text)]" />
-          <h3 className="text-sm font-bold text-[var(--admin-text-main)]">용량 관제</h3>
+          <h3 className="text-sm font-bold text-[var(--admin-text-main)]">사용량 현황</h3>
           <span className="text-xs text-[var(--admin-text-muted)]">({fmtKst(data?.measuredAt)})</span>
         </div>
         <button

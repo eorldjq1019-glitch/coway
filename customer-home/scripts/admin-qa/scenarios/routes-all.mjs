@@ -12,7 +12,7 @@ export const ROLE_RANK = {
 
 export const ROUTES = [
   { path: "/admin/login", kind: "aux", expectHeading: "관리자 로그인" },
-  { path: "/admin", kind: "page", expectHeading: "지점 실시간 총괄 관제탑", minRole: "agent" },
+  { path: "/admin", kind: "page", expectHeading: "지점 현황", minRole: "agent" },
   { path: "/admin/products", kind: "page", expectHeading: "제품 마스터 관리", minRole: "manager" },
   { path: "/admin/store-site", kind: "page", expectHeading: "고객 사이트 관리", minRole: "manager" },
   { path: "/admin/assets", kind: "page", expectHeading: "이미지 자산 보관함", minRole: "manager" },
@@ -22,10 +22,10 @@ export const ROUTES = [
   { path: "/admin/tags", kind: "page", expectHeading: "제품 운영 태그 사전", minRole: "manager" },
   { path: "/admin/approvals", kind: "page", expectHeading: "지점 관리자 승인 & 역할 관리 센터", minRole: "president" },
   { path: "/admin/branches", kind: "page", expectHeading: "지점·조직도 관리", minRole: "president" },
-  { path: "/admin/inbox", kind: "page", expectHeading: "상담원 인박스", minRole: "agent" },
+  { path: "/admin/inbox", kind: "page", expectHeading: "내 상담 목록", minRole: "agent" },
   { path: "/admin/customers", kind: "page", expectHeading: "상담 전환 및 시스템 운영 관리", minRole: "agent" },
   { path: "/admin/marketing-consents", kind: "page", expectHeading: "마케팅 수신 동의자 관리", minRole: "president" },
-  { path: "/admin/callcenter", kind: "page", expectHeading: "AI 콜센터 & CTI 관제 (데모)", minRole: "super_admin" },
+  { path: "/admin/callcenter", kind: "page", expectHeading: "콜센터 (데모)", minRole: "super_admin" },
   { path: "/admin/growth", kind: "page", expectHeading: "고객 혜택·추천 설정", minRole: "manager" },
   { path: "/admin/partner-leads", kind: "page", expectHeading: "세컨드잡 리드", minRole: "agent" },
   { path: "/admin/partner-referrals", kind: "page", expectHeading: "추천인 실적 & 3.3% 세무 정산", minRole: "agent" },

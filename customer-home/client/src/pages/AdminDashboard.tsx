@@ -93,7 +93,7 @@ function DashboardContent() {
   ];
 
   return (
-    <AdminShell eyebrow="CONTROL TOWER" title="지점 총괄 관제 대시보드">
+    <AdminShell eyebrow="CONTROL TOWER" title="지점 현황">
       <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
       {activeNewLead && (
         <div style={{ marginBottom: "12px" }}>
@@ -103,8 +103,8 @@ function DashboardContent() {
       <div className="admin-dashboard-shell">
         <header className="admin-dashboard-header">
           <div>
-            <h1>지점 실시간 총괄 관제탑</h1>
-            <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 관제합니다.</p>
+            <h1>지점 현황</h1>
+            <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 확인합니다.</p>
           </div>
           <div className="admin-dashboard-actions">
             <Button size="sm" style={{ background: "var(--admin-accent)", color: "var(--admin-on-accent)", fontWeight: 700 }} onClick={() => setManualModalOpen(true)}>
@@ -127,7 +127,7 @@ function DashboardContent() {
               <RefreshCw size={14} className={`mr-1 ${metricsQuery.isFetching ? "animate-spin" : ""}`} /> 새로고침
             </Button>
             <Button variant="outline" size="sm" onClick={() => (window.location.href = adminPath("/inbox"))}>
-              <PhoneCall size={14} className="mr-1" /> 상담원 인박스
+              <PhoneCall size={14} className="mr-1" /> 내 상담 목록
             </Button>
             {userRole === "president" && (
               <Button size="sm" style={{ background: "var(--admin-accent)", color: "var(--admin-on-accent)" }} onClick={() => (window.location.href = adminPath("/approvals"))}>
@@ -168,7 +168,7 @@ function DashboardContent() {
           ))}
         </div>
 
-        {/* 지점 상담원 실시간 관제 레이더 */}
+        {/* 상담원 근무 현황 */}
         <div className="mt-6">
           <AdminAgentRadarBoard />
         </div>

@@ -43,7 +43,7 @@ describe("screensContent", () => {
     expect(presidentTasks.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("getScreenHelp(ADMIN_BASE + '/inbox')가 상담원 인박스 도움말을 반환한다", () => {
+  it("getScreenHelp(ADMIN_BASE + '/inbox')가 내 상담 목록 도움말을 반환한다", () => {
     const inboxHelp = getScreenHelp(`${ADMIN_BASE}/inbox`);
     expect(inboxHelp).toBeDefined();
     expect(inboxHelp?.route).toBe("/inbox");

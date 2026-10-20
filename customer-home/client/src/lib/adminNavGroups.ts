@@ -36,8 +36,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "today", title: "오늘 업무", icon: LayoutDashboard, minRole: "agent",
     items: [
-      { href: ADMIN_BASE, label: "지점 총괄 관제", icon: LayoutDashboard, minRole: "agent", live: true },
-      { href: adminPath("/inbox"), label: "상담원 인박스", icon: Inbox, minRole: "agent", live: true },
+      { href: ADMIN_BASE, label: "지점 현황", icon: LayoutDashboard, minRole: "agent", live: true },
+      { href: adminPath("/inbox"), label: "내 상담 목록", icon: Inbox, minRole: "agent", live: true },
       { href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent" },
     ],
   },
@@ -85,7 +85,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: adminPath("/developer/seo"), label: "검색·SEO", icon: Search, minRole: "super_admin" },
       { href: adminPath("/developer/safety"), label: "운영 규칙·안전", icon: ShieldCheck, minRole: "super_admin" },
       { href: adminPath("/developer/features"), label: "기능 스위치", icon: Sliders, minRole: "super_admin" },
-      { href: adminPath("/developer/monitoring"), label: "관제·로그", icon: Activity, minRole: "super_admin" },
+      { href: adminPath("/developer/monitoring"), label: "모니터링·기록", icon: Activity, minRole: "super_admin" },
     ],
   },
 ];

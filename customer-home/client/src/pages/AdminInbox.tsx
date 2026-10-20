@@ -48,13 +48,13 @@ export const AdminInbox: React.FC = () => {
   const isLimitReached = leads.length >= 300 || totalCount >= 300;
 
   return (
-    <AdminShell eyebrow="LEAD INBOX" title={t("inbox.title", { defaultValue: "상담원 인박스" })}>
+    <AdminShell eyebrow="LEAD INBOX" title={t("inbox.title", { defaultValue: "내 상담 목록" })}>
       <div className="flex h-full flex-col gap-4 p-3 sm:gap-6 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 text-xl font-bold text-[var(--admin-text-main)]">
               <Inbox className="h-6 w-6 text-[var(--admin-accent-text)]" />
-              <span>{t("inbox.title", { defaultValue: "상담원 인박스" })}</span>
+              <span>{t("inbox.title", { defaultValue: "내 상담 목록" })}</span>
             </h2>
             <p className="text-xs text-[var(--admin-text-muted)]">{t("inbox.subtitle", { defaultValue: "내게 배정된 상담과 실시간 SLA 마감 리스트" })}</p>
           </div>
@@ -64,7 +64,7 @@ export const AdminInbox: React.FC = () => {
               className={`rounded-md px-2.5 py-1 text-xs font-medium border transition-colors ${realtimeMode ? "border-[var(--admin-success-border)] bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]" : "border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}
               title={realtimeMode ? "Realtime polling: 15s" : "Normal polling: 60s"}
             >
-              Live {realtimeMode ? "ON" : "OFF"}
+              {realtimeMode ? "자동 새로고침 켜짐" : "자동 새로고침 꺼짐"}
             </button>
             <AdminInboxExportButton />
             <HqReportExportButton />
@@ -109,11 +109,11 @@ export const AdminInbox: React.FC = () => {
         />
 
         {isLoading ? (
-          <ExperienceState kind="loading" title="리드 인박스 조회 중" description="배정된 상담 목록을 불러오고 있습니다..." />
+          <ExperienceState kind="loading" title="상담 목록을 불러오는 중" description="배정된 상담 목록을 불러오고 있습니다..." />
         ) : isError ? (
           <ExperienceState kind="error" title={ADMIN_STATE_TEXT.loadFailTitle} description={errorMessage} actionLabel={ADMIN_STATE_TEXT.retry} onAction={refetchAll} />
         ) : leads.length === 0 ? (
-          <ExperienceState kind="empty" title="인박스가 비어 있습니다" description={t("inbox.empty", { defaultValue: "배정된 상담 리드가 없습니다." })} />
+          <ExperienceState kind="empty" title="배정된 상담이 없습니다" description={t("inbox.empty", { defaultValue: "배정된 상담 리드가 없습니다." })} />
         ) : (
           <>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

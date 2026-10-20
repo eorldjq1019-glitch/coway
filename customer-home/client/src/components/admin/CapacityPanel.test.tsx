@@ -116,7 +116,7 @@ describe("CapacityPanel Component", () => {
   it("1. 4지표 렌더·단위 표기(USD/GB/쉼표)", () => {
     render(<CapacityPanel />);
 
-    expect(screen.getByText("용량 관제")).toBeDefined();
+    expect(screen.getByText("사용량 현황")).toBeDefined();
     expect(screen.getByText("(2026.10.19 10:30)")).toBeDefined();
 
     expect(screen.getByText("Vercel 이번 달 지출")).toBeDefined();

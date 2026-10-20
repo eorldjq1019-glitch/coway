@@ -109,7 +109,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
           rows={3}
           value={reviewNotes}
           onChange={(e) => setReviewNotes(e.target.value)}
-          placeholder="승인 또는 거절/보류 시 파트너 인박스로 전달될 사유를 입력하세요."
+          placeholder="승인 또는 거절/보류 시 파트너 메시지함으로 전달될 사유를 입력하세요."
           className="w-full rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2.5 text-xs text-[var(--admin-text-main)] placeholder-[var(--admin-text-muted)] focus:outline-none focus:border-[var(--admin-accent)]"
         />
       </div>

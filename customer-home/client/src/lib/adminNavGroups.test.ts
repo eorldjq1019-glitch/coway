@@ -16,7 +16,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
     }
   });
 
-  it("상담원(agent)에게 보이는 항목이 [지점 총괄 관제, 상담원 인박스, 상담 관리, 세컨드잡 리드, 추천인 실적 & 정산] 순서여야 한다", () => {
+  it("상담원(agent)에게 보이는 항목이 [지점 현황, 내 상담 목록, 상담 관리, 세컨드잡 리드, 추천인 실적 & 정산] 순서여야 한다", () => {
     const agentRank = ROLE_RANK["agent"] ?? 1;
     const agentVisibleItems = NAV_GROUPS
       .filter((g) => agentRank >= (ROLE_RANK[g.minRole] ?? 1))
@@ -24,8 +24,8 @@ describe("Admin Navigation Groups (FX-R3 & IA1)", () => {
       .map((item) => item.label);
 
     expect(agentVisibleItems).toEqual([
-      "지점 총괄 관제",
-      "상담원 인박스",
+      "지점 현황",
+      "내 상담 목록",
       "상담 관리",
       "세컨드잡 리드",
       "추천인 실적 & 정산",

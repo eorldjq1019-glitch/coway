@@ -165,7 +165,7 @@ describe("AdminInbox — 미배정 탭 및 스코프 통합 (ADMIN_FIX_3_UNASSIG
     );
   });
 
-  it("6. 인박스 목록이 300건 이상이면 300+ 상한 텍스트가 표시된다", () => {
+  it("6. 상담 목록이 300건 이상이면 300+ 상한 텍스트가 표시된다", () => {
     const manyLeads = Array.from({ length: 300 }, (_, i) => ({
       id: `lead-${i}`,
       name: `리드_${i}`,

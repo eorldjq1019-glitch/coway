@@ -51,8 +51,8 @@ export const DEVELOPER_SECTION_META: Record<DeveloperSection, DeveloperSectionMe
   },
   monitoring: {
     id: "monitoring",
-    title: "관제·로그",
-    description: "LLM 사용량, 보안 경보, 시스템 상태 및 클라이언트 에러 관제",
+    title: "모니터링·기록",
+    description: "LLM 사용량, 보안 경보, 시스템 상태 및 화면 오류 기록",
     href: adminPath("/developer/monitoring"),
   },
 };

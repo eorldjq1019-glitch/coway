@@ -154,7 +154,7 @@ describe("Admin Pages Shell & Sidebar Integration (M55-A)", () => {
   it("AdminInbox 렌더 시 AdminShell, 내비게이션 및 상태 탭(대리접수 대기 배지)이 렌더된다", () => {
     render(<AdminInbox />);
     expect(screen.getAllByText(/우리집 운영센터/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(/상담원 인박스/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/내 상담 목록/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/대리접수 대기/)).toBeDefined();
     expect(screen.getByText("3")).toBeDefined(); // agentPendingCount badge
   });

@@ -39,7 +39,7 @@ export function AdminAgentRadarBoard({ branchId: propBranchId }: Props) {
       <div className="admin-radar-head">
         <div className="admin-radar-title">
           <Users size={16} color="var(--admin-accent-text)" />
-          <span>지점 상담원 실시간 관제 레이더</span>
+          <span>상담원 근무 현황</span>
         </div>
         <div className="admin-radar-metrics">
           <span>출근: <strong className="admin-radar-metric-pill">{onDutyCount} / {agents.length}명</strong></span>

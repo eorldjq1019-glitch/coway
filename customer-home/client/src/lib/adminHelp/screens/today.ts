@@ -5,7 +5,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     route: "/",
     summary: "오늘 들어온 상담 수와 상담원 근무 상태를 한눈에 보는 첫 화면입니다.",
     tasks: [
-      { text: "숫자 카드 9개를 누르기 → 상담원 인박스로 이동합니다." },
+      { text: "숫자 카드 9개를 누르기 → 내 상담 목록으로 이동합니다." },
       { text: "새로고침 → 숫자를 다시 불러옵니다(2분 자동 폴링 ON/OFF로 켜고 끌 수 있으며 선택이 기억됩니다)." },
       { text: "+ 신규 고객 등록(Alt+N) → 전화로 온 고객을 직접 등록합니다." },
       { text: "최근 접수 상담 줄의 배정 → 상담 관리 화면으로 이동합니다." },
@@ -19,14 +19,14 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 평균 첫 응답 기록이 없으면 — 로 표기됩니다." },
     ],
     sourceFiles: ["client/src/pages/AdminDashboard.tsx"],
-    sourceHash: "62cff74a362e",
+    sourceHash: "242e51499856",
     reviewedAt: "2026-10-20",
   },
   "/inbox": {
     route: "/inbox",
     summary: "나에게 배정된 상담을 카드로 보고 바로 처리하는 곳입니다.",
     tasks: [
-      { text: "내 배정/지점 전체 탭 및 필터로 목록을 좁히며 Live 자동 갱신을 켭니다." },
+      { text: "내 배정/지점 전체 탭 및 필터로 목록을 좁히며 자동 새로고침을 켭니다." },
       { text: "카드를 누르면 상담 관리 창이 열려 진행 단계와 일정을 확인합니다." },
       { text: "대리 접수 건의 확인 문자 문구를 만들어 복사합니다." },
       { text: "취소 확정 및 파기/마스킹 요청을 확인창을 거쳐 처리합니다." },
@@ -38,7 +38,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 미배정 탭은 담당자가 지정되지 않은 상담 목록입니다." },
     ],
     sourceFiles: ["client/src/pages/AdminInbox.tsx"],
-    sourceHash: "40ee97892cb0",
+    sourceHash: "231ca2f60f5e",
     reviewedAt: "2026-10-17",
   },
   "/customers": {

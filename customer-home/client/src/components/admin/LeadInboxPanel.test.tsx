@@ -17,7 +17,7 @@ let mockLeads: any[] = [];
 const defaultDict: Record<string, string> = {
   "agent.badge": "AI 에이전트", "agent.pendingConfirmation": "대리 접수 대기",
   "agent.confirmed": "대리 접수 확정", "agent.expired": "대리 접수 만료",
-  "agent.createConfirmSms": "확인 문자 문구 생성", "inbox.title": "인박스",
+  "agent.createConfirmSms": "확인 문자 문구 생성", "inbox.title": "내 상담 목록",
   "inbox.subtitle": "상담 리드", "inbox.myLeads": "내 리드", "inbox.branchLeads": "지점 리드",
   "inbox.landingBadge": "랜딩 접수",
 };

@@ -4,7 +4,7 @@ import { AdminAiCallCenterBoard } from "@/demo/callcenter/AdminAiCallCenterBoard
 export default function AdminCallCenter() {
   return (
     <AdminShell
-      title="AI 콜센터 & CTI 관제 (데모)"
+      title="콜센터 (데모)"
       eyebrow="COWAY VOICE AI DEMO"
     >
       <div style={{ color: "var(--admin-text-main)" }}>

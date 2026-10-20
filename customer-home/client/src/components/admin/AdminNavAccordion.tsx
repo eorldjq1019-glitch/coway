@@ -117,7 +117,7 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
                     >
                       <item.icon size={14} className="nav-item-icon" />
                       <span className="nav-item-label">{item.label}</span>
-                      {item.live && <span className="nav-live-badge">LIVE</span>}
+                      {item.live && <span className="nav-live-badge">실시간</span>}
                     </button>
                   ))}
                 </div>

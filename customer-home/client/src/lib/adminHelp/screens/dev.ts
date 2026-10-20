@@ -6,7 +6,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     summary: "기술 시스템 전체 요약, 비상 셧다운 킬스위치 및 개발자 섹션 바로가기 화면입니다.",
     tasks: [
       { text: "전사 비상 셧다운 킬스위치에서 긴급 상황 시 관리자 시스템 접근을 차단합니다.", minRole: "super_admin" },
-      { text: "개발자 제어 영역 안내 카드를 통해 연동, SEO, 안전·운영, 기능 플래그, 관제·로그 섹션으로 이동합니다.", minRole: "super_admin" },
+      { text: "개발자 제어 영역 안내 카드를 통해 연동, SEO, 안전·운영, 기능 플래그, 모니터링·기록 섹션으로 이동합니다.", minRole: "super_admin" },
     ],
     cautions: [
       { text: "비상 셧다운 킬스위치는 누르면 비상 모드가 켜져 관리자 메뉴 노출 및 데이터 내보내기가 일괄 차단됩니다(고객 접수는 미차단).", minRole: "super_admin" },
@@ -76,9 +76,9 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
   },
   "/developer/monitoring": {
     route: "/developer/monitoring",
-    summary: "용량 관제, LLM 사용량, 보안 경보, 시스템 상태 및 클라이언트 에러를 실시간 관제하는 화면입니다.",
+    summary: "사용량 현황, LLM 사용량, 보안 경보, 시스템 상태 및 클라이언트 에러를 실시간 확인하는 화면입니다.",
     tasks: [
-      { text: "용량 관제에서 Vercel 지출·DB 용량·동시 접속·월 방문자가 주의(75%)·위험(90%)을 넘었는지 확인하고, 넘으면 요금제·한도를 조정합니다.", minRole: "super_admin" },
+      { text: "사용량 현황에서 Vercel 지출·DB 용량·동시 접속·월 방문자가 주의(75%)·위험(90%)을 넘었는지 확인하고, 넘으면 요금제·한도를 조정합니다.", minRole: "super_admin" },
       { text: "LLM 사용량 패널에서 토큰 소비량과 호출 추이를 모니터링합니다.", minRole: "super_admin" },
       { text: "보안 점검 & 경보 카드와 시스템 상태 위젯에서 비정상 접근 시도와 백업 상태를 점검합니다.", minRole: "super_admin" },
       { text: "클라이언트 오류 패널에서 사용자 브라우저 런타임 에러 발생 통계와 순위를 확인합니다.", minRole: "super_admin" },
