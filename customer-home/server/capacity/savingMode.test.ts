@@ -12,6 +12,12 @@ import { ymdKst } from "../../shared/kst.js";
 import { capacityRouter } from "../routers/capacity.js";
 import { featureFlagsRouter } from "../routers/featureFlagsRouter.js";
 
+vi.mock("../_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn(),
+  },
+}));
+
 describe("savingMode", () => {
   beforeEach(() => {
     _resetSavingModeForTests();
