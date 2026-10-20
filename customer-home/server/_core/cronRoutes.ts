@@ -6,6 +6,7 @@ import { runDuePublications } from "./scheduledTick.js";
 import { cleanupStaleSensitiveEnvelopes } from "../db/sensitiveEnvelopes.js";
 import { retrySyncFailures } from "../db/syncFailures.js";
 import { runDailyAggregation } from "../db/dailyAggregation.js";
+import { ymdKst, startOfDayKst } from "../../shared/kst.js";
 import { captureServerError } from "./monitoring.js";
 
 export function verifyCronAuth(req: Request, res: Response): boolean {
@@ -84,7 +85,7 @@ export function registerCronRoutes(app: Express): void {
     await runStep("purge-client-errors", async () => (await import("../db/clientErrors.js")).purgeClientErrors());
     await runStep("purge-analytics-events", async () => (await import("../db/analyticsEvents.js")).purgeExpiredAnalyticsEvents());
     await runStep("expire-agent-pending", async () => (await import("../db/agentIntake.js")).expireUnconfirmedAgentIntakes());
-    await runStep("aggregate-daily", () => runDailyAggregation());
+    await runStep("aggregate-daily", async () => { await runDailyAggregation(ymdKst(new Date(startOfDayKst().getTime() - 86400000))); await runDailyAggregation(); });
     await runStep("scale-thresholds", async () => (await import("../db/scaleThresholds.js")).runScaleThresholdChecks());
     await runStep("run-publications", () => runDuePublications());
     await runStep("retry-sync", () => retrySyncFailures(50));

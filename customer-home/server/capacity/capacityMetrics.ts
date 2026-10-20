@@ -1,5 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { getPool, withRead } from "../_core/db/index.js";
+import { ENV } from "../_core/env.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { getMonthVisitorsStatus } from "../db/dailyVisitors.js";
 
@@ -79,33 +81,57 @@ export async function collectVercelSpendMetric(limits: CapacityLimits, measuredA
   return { key: "vercel_spend", used: 0, limit: 0, percent: 0, unit: "USD", source: "vercel_webhook", measuredAt, status: "unknown" };
 }
 
+export function classifyDbError(err: unknown): "env_missing" | "tls" | "timeout" | "auth" | "unknown" {
+  if (!err) return "unknown";
+  const str = String((err as any)?.message || err).toLowerCase();
+  const code = String((err as any)?.code || "").toLowerCase();
+  const name = String((err as any)?.name || "").toLowerCase();
+
+  if (str.includes("supabase_db_url") || str.includes("env_missing") || code === "db_err_unavailable") return "env_missing";
+  if (str.includes("timeout") || str.includes("timed out") || str.includes("etimedout") || name === "timeouterror" || name === "aborterror" || code === "etimedout" || code === "57014") return "timeout";
+  if (str.includes("password") || str.includes("auth") || str.includes("credential") || str.includes("permission denied") || code === "28p01" || code === "28000") return "auth";
+  if (str.includes("tls") || str.includes("ssl") || str.includes("cert") || code.includes("cert") || str.includes("self-signed")) return "tls";
+  return "unknown";
+}
+
 export async function collectSupabaseMetrics(limits: CapacityLimits, measuredAt: string): Promise<{ dbSize: CapacityMetric; connections: CapacityMetric }> {
   let dbSize = 0, dbStatus: CapacityMetricStatus = "unknown", connActive = 0, connLimit = 100, connStatus: CapacityMetricStatus = "unknown";
-  try {
-    const pool = getPool();
-    if (pool) {
-      const qRes = await withRead(async (client) => {
-        const sRes = await client.query<{ size_bytes: string | number }>("select pg_database_size(current_database()) as size_bytes");
-        const cRes = await client.query<{ active: number }>("select count(*)::int as active from pg_stat_activity");
-        const mRes = await client.query<{ max_conn: number }>("select current_setting('max_connections')::int as max_conn");
-        return { size: Number(sRes.rows[0]?.size_bytes ?? 0), active: Number(cRes.rows[0]?.active ?? 0), max: Number(mRes.rows[0]?.max_conn ?? 100) };
-      });
-      dbSize = qRes.size;
-      const sizePct = limits.supabaseDbSizeBytes > 0 ? Math.round((dbSize / limits.supabaseDbSizeBytes) * 100) : 0;
-      dbStatus = evaluateThresholdStatus(sizePct, limits.warnPercent, limits.criticalPercent);
+  let reason: string | undefined;
 
-      connActive = qRes.active;
-      connLimit = qRes.max;
-      const connPct = connLimit > 0 ? Math.round((connActive / connLimit) * 100) : 0;
-      connStatus = evaluateThresholdStatus(connPct, limits.warnPercent, limits.criticalPercent);
+  if (!ENV.supabaseDbUrl) {
+    reason = "env_missing";
+  } else {
+    try {
+      const pool = getPool();
+      if (pool) {
+        const qRes = await withRead(async (client) => {
+          const sRes = await client.query<{ size_bytes: string | number }>("select pg_database_size(current_database()) as size_bytes");
+          const cRes = await client.query<{ active: number }>("select count(*)::int as active from pg_stat_activity");
+          const mRes = await client.query<{ max_conn: number }>("select current_setting('max_connections')::int as max_conn");
+          return { size: Number(sRes.rows[0]?.size_bytes ?? 0), active: Number(cRes.rows[0]?.active ?? 0), max: Number(mRes.rows[0]?.max_conn ?? 100) };
+        });
+        dbSize = qRes.size;
+        const sizePct = limits.supabaseDbSizeBytes > 0 ? Math.round((dbSize / limits.supabaseDbSizeBytes) * 100) : 0;
+        dbStatus = evaluateThresholdStatus(sizePct, limits.warnPercent, limits.criticalPercent);
+
+        connActive = qRes.active;
+        connLimit = qRes.max;
+        const connPct = connLimit > 0 ? Math.round((connActive / connLimit) * 100) : 0;
+        connStatus = evaluateThresholdStatus(connPct, limits.warnPercent, limits.criticalPercent);
+      }
+    } catch (err: unknown) {
+      reason = classifyDbError(err);
+      void captureServerError(new Error(reason), { stage: "capacity.supabaseMetrics", reason });
     }
-  } catch { /* SUPABASE_DB_URL 미설정 시 unknown 유지 */ }
+  }
 
   const sizePercent = limits.supabaseDbSizeBytes > 0 ? Math.round((dbSize / limits.supabaseDbSizeBytes) * 100) : 0;
   const connPercent = connLimit > 0 ? Math.round((connActive / connLimit) * 100) : 0;
+  const meta = reason ? { reason } : undefined;
+
   return {
-    dbSize: { key: "supabase_db_size", used: dbSize, limit: limits.supabaseDbSizeBytes, percent: sizePercent, unit: "bytes", source: "supabase", measuredAt, status: dbStatus },
-    connections: { key: "supabase_connections", used: connActive, limit: connLimit, percent: connPercent, unit: "count", source: "supabase", measuredAt, status: connStatus },
+    dbSize: { key: "supabase_db_size", used: dbSize, limit: limits.supabaseDbSizeBytes, percent: sizePercent, unit: "bytes", source: "supabase", measuredAt, status: dbStatus, ...(meta ? { metadata: meta } : {}) },
+    connections: { key: "supabase_connections", used: connActive, limit: connLimit, percent: connPercent, unit: "count", source: "supabase", measuredAt, status: connStatus, ...(meta ? { metadata: meta } : {}) },
   };
 }
 

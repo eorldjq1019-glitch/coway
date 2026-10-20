@@ -2,7 +2,8 @@ import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "./collections.js";
 import { ymdKst } from "../../shared/kst.js";
-import { countDailyVisitors } from "./dailyVisitors.js";
+import { countDailyVisitors, classifyVisitorError } from "./dailyVisitors.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
 
 /**
@@ -25,6 +26,7 @@ export interface DailyAggregatedStats {
   uniqueVisitors?: number;
   uniqueVisitorsCapped?: boolean;
   visitorsStatus?: "ok" | "error";
+  visitorsError?: string;
   computedAt: string;
 }
 
@@ -45,7 +47,13 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
       .limit(500)
       .get(),
     firestore.collection("products").limit(200).get(),
-    countDailyVisitors(dateStr).catch(() => ({ visitors: 0, capped: false, source: "rest" as const, status: "error" as const })),
+    countDailyVisitors(dateStr).catch((err) => ({
+      visitors: 0,
+      capped: false,
+      source: "rest" as const,
+      status: "error" as const,
+      reason: classifyVisitorError(err),
+    })),
   ]);
 
   let totalLeads = 0;
@@ -79,6 +87,16 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
   }
 
   const isVisitorError = visitorRes.status === "error";
+  const visitorsError = isVisitorError ? (visitorRes.reason || "unknown") : undefined;
+
+  if (isVisitorError && visitorsError) {
+    await captureServerError(new Error(visitorsError), {
+      stage: "dailyAggregation.visitors",
+      date: dateStr,
+      reason: visitorsError,
+    });
+  }
+
   const result: DailyAggregatedStats = {
     date: dateStr,
     totalLeads,
@@ -90,7 +108,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     totalProducts,
     publishedProducts,
     ...(isVisitorError
-      ? { visitorsStatus: "error" as const }
+      ? { visitorsStatus: "error" as const, visitorsError }
       : {
           uniqueVisitors: visitorRes.visitors,
           uniqueVisitorsCapped: visitorRes.capped,

@@ -110,7 +110,7 @@ export async function processSmsSend(docId: string, phone: string, text: string)
 export async function runCapacityCheck(nightlyStartMs: number = Date.now()): Promise<{ ok: boolean; skipped?: boolean }> {
   if (Date.now() - nightlyStartMs > 20000) return { ok: true, skipped: true };
 
-  await backfillDailyVisitors(monthKeyKst(new Date()), 2).catch(() => []);
+  await backfillDailyVisitors(monthKeyKst(new Date()), 7).catch(() => []);
 
   const { metrics, limits } = await getCapacityMetrics();
   for (const m of metrics) {
