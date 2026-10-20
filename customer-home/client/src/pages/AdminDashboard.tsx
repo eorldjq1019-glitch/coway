@@ -21,6 +21,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { adminPath } from "@/lib/adminPath";
 import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
+import { ROLE_RANK } from "@shared/roles";
 import "./AdminDashboard.css";
 
 function DashboardContent() {
@@ -54,6 +55,7 @@ function DashboardContent() {
   const requests = Array.isArray(requestsQuery.data) ? requestsQuery.data : [];
   const users = Array.isArray(usersQuery.data) ? usersQuery.data : [];
   const userRole = meQuery.data?.role ?? "agent";
+  const isManagerOrAbove = Boolean(meQuery.data?.role && (ROLE_RANK[userRole] ?? 0) >= (ROLE_RANK.manager ?? 2));
 
   const { triggerAlert } = useNewLeadAlert();
   useLeadInbox({
@@ -177,9 +179,11 @@ function DashboardContent() {
         </div>
 
         {/* 지점 교대 인계·비상 공지 */}
-        <div className="mt-6">
-          <AdminHandoverNotes />
-        </div>
+        {isManagerOrAbove && (
+          <div className="mt-6">
+            <AdminHandoverNotes />
+          </div>
+        )}
       </div>
     </AdminShell>
   );

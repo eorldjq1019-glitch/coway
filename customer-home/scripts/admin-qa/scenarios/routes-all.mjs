@@ -27,7 +27,7 @@ export const ROUTES = [
   { path: "/admin/customers", kind: "page", expectHeading: "상담 전환 및 시스템 운영 관리", minRole: "agent" },
   { path: "/admin/marketing-consents", kind: "page", expectHeading: "마케팅 수신 동의자 관리", minRole: "president" },
   { path: "/admin/callcenter", kind: "page", expectHeading: "AI 콜센터 & CTI 관제 (데모)", minRole: "super_admin" },
-  { path: "/admin/growth", kind: "page", expectHeading: "패키지 프로모션 & 결합 혜택 운영", minRole: "manager" },
+  { path: "/admin/growth", kind: "page", expectHeading: "고객 혜택·추천 설정", minRole: "manager" },
   { path: "/admin/partner-leads", kind: "page", expectHeading: "세컨드잡 리드", minRole: "agent" },
   { path: "/admin/partner-referrals", kind: "page", expectHeading: "추천인 실적 & 3.3% 세무 정산", minRole: "agent" },
   { path: "/admin/partner-hub", kind: "page", expectHeading: "세컨드잡 운영 허브", minRole: "manager" },

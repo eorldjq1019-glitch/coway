@@ -7,19 +7,29 @@ import path from "node:path";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 
+const { mockNotes, mockState, mockOperationNotesQuery } = vi.hoisted(() => {
+  const notes = [
+    { id: "note-1", authorId: "agent-1", createdAt: new Date().toISOString(), body: "[URGENT] 긴급 정수기 누수 공지" },
+    { id: "note-2", authorId: "agent-2", createdAt: new Date().toISOString(), body: "[IMPORTANT] 매트리스 케어 인계" },
+    { id: "note-3", authorId: "agent-3", createdAt: new Date().toISOString(), body: "[NORMAL] 일반 업무 인계" },
+  ];
+  return {
+    mockNotes: notes,
+    mockState: { role: "president" as string | undefined },
+    mockOperationNotesQuery: vi.fn(() => ({ data: notes })),
+  };
+});
+
 afterEach(() => {
   cleanup();
+  mockState.role = "president";
+  mockOperationNotesQuery.mockClear();
 });
 
 vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
-const mockNotes = [
-  { id: "note-1", authorId: "agent-1", createdAt: new Date().toISOString(), body: "[URGENT] 긴급 정수기 누수 공지" },
-  { id: "note-2", authorId: "agent-2", createdAt: new Date().toISOString(), body: "[IMPORTANT] 매트리스 케어 인계" },
-  { id: "note-3", authorId: "agent-3", createdAt: new Date().toISOString(), body: "[NORMAL] 일반 업무 인계" },
-];
 
 const mockTags = [
   { id: "tag-1", slug: "pet-care", label: "반려동물", active: 1 },
@@ -35,12 +45,12 @@ vi.mock("@/lib/trpc", () => ({
       products: { adminList: { invalidate: vi.fn() } },
     }),
     admin: {
-      me: { useQuery: () => ({ data: { role: "president", branchId: "b1" } }) },
+      me: { useQuery: () => ({ data: mockState.role ? { role: mockState.role, branchId: "b1" } : undefined }) },
       listAssignees: { useQuery: () => ({ data: [] }) },
     },
     adminOps: {
       organizationUnits: { useQuery: () => ({ data: [{ id: "b1", name: "본사", level: "hq", active: 1 }] }) },
-      operationNotes: { useQuery: () => ({ data: mockNotes }) },
+      operationNotes: { useQuery: mockOperationNotesQuery },
       addOperationNote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       acknowledgeOperationNote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       tags: { useQuery: () => ({ data: mockTags, isLoading: false, isError: false }) },
@@ -67,6 +77,20 @@ vi.mock("./AdminShell", () => ({
   default: ({ children }: any) => <div data-testid="admin-shell">{children}</div>,
 }));
 
+vi.mock("./AdminAuth", () => ({
+  AdminProtected: ({ children }: any) => <>{children}</>,
+}));
+vi.mock("@/hooks/useLeadInbox", () => ({
+  useLeadInbox: vi.fn(),
+}));
+vi.mock("@/hooks/useNewLeadAlert", () => ({
+  useNewLeadAlert: () => ({ triggerAlert: vi.fn() }),
+}));
+vi.mock("@/lib/i18n/useI18n", () => ({
+  useI18n: () => ({ t: (k: string) => k }),
+}));
+
+import AdminDashboard from "./AdminDashboard";
 import { AdminHandoverNotes } from "@/components/admin/AdminHandoverNotes";
 import { TagManagerContent } from "./AdminTagManager";
 
@@ -107,5 +131,25 @@ describe("RD1: 운영관제 화면 제거 및 기능 제자리 재배치", () =>
     const appFile = path.resolve(__dirname, "../AdminApp.tsx");
     const content = fs.readFileSync(appFile, "utf-8");
     expect(content).toMatch(/path=\{ADMIN_BASE\s*\+\s*["']\/operations["']\}\s+component=\{[^}]*Redirect\s+to=\{adminPath\("\/"\)\}\s+replace/);
+  });
+
+  it("AdminDashboard: agent 역할일 때 인계 메모 카드가 렌더링되지 않고 operationNotes가 호출되지 않는다", () => {
+    mockState.role = "agent";
+    mockOperationNotesQuery.mockClear();
+
+    render(<AdminDashboard />);
+
+    expect(screen.queryByText(/지점 교대 인계·비상 공지/)).toBeNull();
+    expect(mockOperationNotesQuery).not.toHaveBeenCalled();
+  });
+
+  it("AdminDashboard: manager 역할일 때 인계 메모 카드가 렌더링되고 operationNotes가 호출된다", () => {
+    mockState.role = "manager";
+    mockOperationNotesQuery.mockClear();
+
+    render(<AdminDashboard />);
+
+    expect(screen.getByText(/지점 교대 인계·비상 공지/)).toBeDefined();
+    expect(mockOperationNotesQuery).toHaveBeenCalled();
   });
 });
