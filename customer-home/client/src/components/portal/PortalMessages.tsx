@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
-import { MessageSquare, Send, User, ShieldCheck } from "lucide-react";
+import { MessageSquare, Send, User, ShieldCheck, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { track } from "@/lib/track";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { onDemandRefetch, CUSTOMER_STALE_TIMES } from "@/lib/customerRefetch";
 import { useMessageKey } from "./useMessageKey";
 
 interface PortalMessagesProps {
@@ -28,7 +29,7 @@ export function PortalMessages({
   const utils = trpc.useUtils();
   const listQuery = trpc.portalMessages.list.useQuery(
     { portalToken: portalToken || "" },
-    { enabled: Boolean(portalToken), refetchInterval: 60000, refetchIntervalInBackground: false }
+    { enabled: Boolean(portalToken), ...onDemandRefetch(CUSTOMER_STALE_TIMES.PORTAL_MESSAGES) }
   );
 
   const markReadMut = trpc.portalMessages.markRead.useMutation();
@@ -76,9 +77,22 @@ export function PortalMessages({
           <MessageSquare size={14} className="text-primary" />
           {t("portalMsg.title")}
         </h3>
-        <span className="text-[11px] text-muted-foreground">
-          {t("portalMsg.asyncNotice")}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-muted-foreground hidden sm:inline">
+            {t("portalMsg.asyncNotice")}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => listQuery.refetch()}
+            disabled={listQuery.isFetching}
+            className="h-7 px-2 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+          >
+            <RefreshCw size={12} className={listQuery.isFetching ? "animate-spin" : ""} />
+            {t("reports.refresh")}
+          </Button>
+        </div>
       </div>
 
       {/* 메시지 리스트 */}

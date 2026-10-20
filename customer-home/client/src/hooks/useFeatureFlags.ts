@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { isEmergencyExempt } from "@shared/featureFlagWiring";
-import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
+import { onDemandRefetch, CUSTOMER_STALE_TIMES } from "@/lib/customerRefetch";
 
 interface FlagItem {
   key: string;
@@ -10,11 +10,10 @@ interface FlagItem {
 }
 
 export function useFeatureFlags() {
-  const query = trpc.featureFlags.publicFlags.useQuery(undefined, {
-    refetchInterval: usePollInterval(ADMIN_POLL_INTERVALS.FEATURE_FLAGS),
-    refetchIntervalInBackground: false,
-    staleTime: 60000,
-  });
+  const query = trpc.featureFlags.publicFlags.useQuery(
+    undefined,
+    onDemandRefetch(CUSTOMER_STALE_TIMES.FEATURE_FLAGS)
+  );
 
   const isEmergency = Boolean(query.data?.isEmergency);
   const flags: FlagItem[] = query.data?.flags ?? [];
@@ -47,4 +46,3 @@ export function useFeatureFlags() {
     isLoading: query.isLoading,
   };
 }
-

@@ -1,5 +1,6 @@
 import React from "react";
 import { trpc } from "@/lib/trpc";
+import { onDemandRefetch, CUSTOMER_STALE_TIMES } from "@/lib/customerRefetch";
 import { Users, ThumbsUp, ThumbsDown, MessageSquare, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
@@ -8,13 +9,12 @@ interface Props {
 }
 
 export function FamilyVotes({ token }: Props) {
-  // 30초 간격 폴링으로 실시간 가족 의견 수신
+  // 대형 서비스 방식: 화면 열 때·탭 복귀 때만 재조회 (사장님 10-21)
   const { data: votes = [], isLoading } = trpc.sharePlan.getVotes.useQuery(
     { token },
     {
-      refetchInterval: 30000,
-      refetchIntervalInBackground: false,
       enabled: Boolean(token),
+      ...onDemandRefetch(CUSTOMER_STALE_TIMES.FAMILY_VOTES),
     }
   );
 

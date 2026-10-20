@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
+import { onDemandRefetch, CUSTOMER_STALE_TIMES } from "@/lib/customerRefetch";
 import { useRoute } from "wouter";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { CATEGORY_KEY } from "@/lib/i18n/categoryMapping";
@@ -41,7 +42,7 @@ export default function CustomerPortal() {
   const [match2, params2] = useRoute("/:lang/my-consultation/:token");
   const token = (match1 ? params1?.token : match2 ? params2?.token : "") ?? "";
   const input = useMemo(() => ({ token }), [token]);
-  const request = trpc.consultationPortal.get.useQuery(input, { enabled: Boolean(token), retry: false, refetchInterval: 60000, refetchIntervalInBackground: false });
+  const request = trpc.consultationPortal.get.useQuery(input, { enabled: Boolean(token), retry: false, ...onDemandRefetch(CUSTOMER_STALE_TIMES.PORTAL) });
   const productsQuery = trpc.products.published.useQuery(undefined, { staleTime: 30_000 });
   const [preferredAt, setPreferredAt] = useState("");
   const [message, setMessage] = useState("");
