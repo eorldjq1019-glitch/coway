@@ -1,11 +1,10 @@
 {
   "/admin": 331,
+  "/admin/overview": 61,
   "/admin/products": 226,
   "/admin/store-site": 220,
-  "/admin/assets": 17,
   "/admin/audit-logs": 116,
   "/admin/developer-console": 2,
-  "/admin/tags": 224,
   "/admin/approvals": 33,
   "/admin/branches": 13,
   "/admin/inbox": 19,

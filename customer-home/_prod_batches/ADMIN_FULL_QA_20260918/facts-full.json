@@ -2,9 +2,9 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "c05425e8-1e78-48e9-9435-cd3c6f838cab",
-    "startedAt": "2026-10-20T13:37:30.240Z",
-    "commit": "8085746fcb762ee31466d0110ff5f50a4d9dcf6f",
+    "nonce": "5cc57389-ac8c-42d7-b4d8-c654ff71d618",
+    "startedAt": "2026-10-20T21:26:41.286Z",
+    "commit": "966bc7faa99a25ff35663efc9e831f79fee14cf5",
     "mode": "emulator"
   },
   "routes": {
@@ -17,8 +17,8 @@
       "pass": true
     },
     "/admin": {
-      "heading": "지점 실시간 총괄 관제탑",
-      "expectHeading": "지점 실시간 총괄 관제탑",
+      "heading": "지점 현황",
+      "expectHeading": "지점 현황",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/admin.png",
@@ -38,14 +38,6 @@
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/store-site.png",
-      "pass": true
-    },
-    "/admin/assets": {
-      "heading": "이미지 자산 보관함",
-      "expectHeading": "이미지 자산 보관함",
-      "pageErrors": [],
-      "consoleErrors": [],
-      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/assets.png",
       "pass": true
     },
     "/admin/audit": {
@@ -73,14 +65,6 @@
       "pass": true,
       "denied": true
     },
-    "/admin/tags": {
-      "heading": "제품 운영 태그 사전",
-      "expectHeading": "제품 운영 태그 사전",
-      "pageErrors": [],
-      "consoleErrors": [],
-      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/tags.png",
-      "pass": true
-    },
     "/admin/approvals": {
       "heading": "지점 관리자 승인 & 역할 관리 센터",
       "expectHeading": "지점 관리자 승인 & 역할 관리 센터",
@@ -98,8 +82,8 @@
       "pass": true
     },
     "/admin/inbox": {
-      "heading": "상담원 인박스",
-      "expectHeading": "상담원 인박스",
+      "heading": "내 상담 목록",
+      "expectHeading": "내 상담 목록",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/inbox.png",
@@ -187,8 +171,8 @@
       "pass": true
     },
     "/admin/partner-messages": {
-      "heading": "발송 준비 목록 (자동 발송 없음)",
-      "expectHeading": "발송 준비 목록",
+      "heading": "문자 발송 준비",
+      "expectHeading": "문자 발송 준비",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-messages.png",
@@ -240,6 +224,14 @@
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/system.png",
+      "pass": true
+    },
+    "/admin/overview": {
+      "heading": "전체 현황",
+      "expectHeading": "전체 현황",
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/overview.png",
       "pass": true
     }
   },
@@ -337,8 +329,8 @@
     },
     "adminOps.createTag": {
       "pass": true,
-      "mode": "ui",
-      "ui": "태그 등록 완료 (status: 200)",
+      "mode": "api",
+      "ui": "태그 등록 완료 (api 모드)",
       "doc": {
         "pass": true,
         "actual": "QA_태그_01",
@@ -350,8 +342,8 @@
     },
     "adminOps.updateTag": {
       "pass": true,
-      "mode": "ui",
-      "ui": "태그 비활성화 완료 (status: 200)",
+      "mode": "api",
+      "ui": "태그 비활성화 완료 (api 모드)",
       "doc": {
         "pass": true,
         "actual": 0,
@@ -445,7 +437,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:46b7012413c6ab15c95defca:7a32590a9f5014a4a5cbdac7f6081f8c:0b0358aec89fe7ceff0b1cc8b6710ee5",
+        "actual": "enc:v1:266fc909e8a81a2c15e5a06d:5d165a8560601bf8886f7e509134195a:e7cadd757d741107359b58dfc8796b88",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -741,8 +733,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "CWJXVDKE",
-        "expected": "CWJXVDKE"
+        "actual": "CWH9YDAW",
+        "expected": "CWH9YDAW"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -820,12 +812,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1792503374,
-          "_nanoseconds": 95000000
+          "_seconds": 1792531536,
+          "_nanoseconds": 501000000
         },
         "expected": {
-          "_seconds": 1792503374,
-          "_nanoseconds": 95000000
+          "_seconds": 1792531536,
+          "_nanoseconds": 501000000
         }
       },
       "consoleErrors": [],
@@ -1350,8 +1342,8 @@
     },
     "products.bulkUpdateTags": {
       "pass": true,
-      "mode": "ui",
-      "ui": "제품 태그 일괄 부여 완료 (status: 200) [거부경로: 미선택 시 버튼 비활성 부수효과 0회 확인]",
+      "mode": "api",
+      "ui": "제품 태그 일괄 부여 완료 (api 모드)",
       "doc": {
         "pass": true,
         "actual": "air-dresser",
@@ -1731,8 +1723,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1792503446969",
-        "expected": "qa_cfg_1792503446969"
+        "actual": "qa_cfg_1792531598785",
+        "expected": "qa_cfg_1792531598785"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1986,7 +1978,7 @@
   },
   "summary": {
     "routes": {
-      "total": 29,
+      "total": 28,
       "fail": 0
     },
     "scenarios": {
@@ -2003,7 +1995,7 @@
     "skipped": 0
   },
   "ux": {
-    "total": 356,
+    "total": 336,
     "contrast": 0,
     "clip": 0,
     "overlap": 0,
@@ -2018,9 +2010,6 @@
       "pc:light:[알림창]",
       "pc:light:[내세션]",
       "pc:light:/products",
-      "pc:light:/products#제품 목록",
-      "pc:light:/products#이미지 자산",
-      "pc:light:/products#태그 사전",
       "pc:light:[새제품]",
       "pc:light:[새제품#기본 정보]",
       "pc:light:[새제품#색상]",
@@ -2031,10 +2020,8 @@
       "pc:light:/store-site#메뉴 카테고리",
       "pc:light:/store-site#배너·혜택",
       "pc:light:/store-site#리뷰",
-      "pc:light:/assets",
       "pc:light:/audit-logs",
       "pc:light:/developer-console",
-      "pc:light:/tags",
       "pc:light:/approvals",
       "pc:light:/branches",
       "pc:light:/inbox",
@@ -2069,7 +2056,6 @@
       "pc:light:/partner-hub#콘텐츠 스튜디오",
       "pc:light:/partner-hub#세컨드잡 홈 화면",
       "pc:light:/partner-hub#추천 캠페인",
-      "pc:light:/partner-hub#발송 준비 목록",
       "pc:light:/partner-hub#사이트 설정",
       "pc:light:/partner-content",
       "pc:light:/partner-content#교육",
@@ -2103,13 +2089,11 @@
       "pc:light:/system#약정",
       "pc:light:/system#가족 상의",
       "pc:light:/system#관리",
+      "pc:light:/overview",
       "pc:dark:/",
       "pc:dark:[알림창]",
       "pc:dark:[내세션]",
       "pc:dark:/products",
-      "pc:dark:/products#제품 목록",
-      "pc:dark:/products#이미지 자산",
-      "pc:dark:/products#태그 사전",
       "pc:dark:[새제품]",
       "pc:dark:[새제품#기본 정보]",
       "pc:dark:[새제품#색상]",
@@ -2120,10 +2104,8 @@
       "pc:dark:/store-site#메뉴 카테고리",
       "pc:dark:/store-site#배너·혜택",
       "pc:dark:/store-site#리뷰",
-      "pc:dark:/assets",
       "pc:dark:/audit-logs",
       "pc:dark:/developer-console",
-      "pc:dark:/tags",
       "pc:dark:/approvals",
       "pc:dark:/branches",
       "pc:dark:/inbox",
@@ -2158,7 +2140,6 @@
       "pc:dark:/partner-hub#콘텐츠 스튜디오",
       "pc:dark:/partner-hub#세컨드잡 홈 화면",
       "pc:dark:/partner-hub#추천 캠페인",
-      "pc:dark:/partner-hub#발송 준비 목록",
       "pc:dark:/partner-hub#사이트 설정",
       "pc:dark:/partner-content",
       "pc:dark:/partner-content#교육",
@@ -2192,13 +2173,11 @@
       "pc:dark:/system#약정",
       "pc:dark:/system#가족 상의",
       "pc:dark:/system#관리",
+      "pc:dark:/overview",
       "m375:light:/",
       "m375:light:[알림창]",
       "m375:light:[내세션]",
       "m375:light:/products",
-      "m375:light:/products#제품 목록",
-      "m375:light:/products#이미지 자산",
-      "m375:light:/products#태그 사전",
       "m375:light:[새제품]",
       "m375:light:[새제품#기본 정보]",
       "m375:light:[새제품#색상]",
@@ -2209,10 +2188,8 @@
       "m375:light:/store-site#메뉴 카테고리",
       "m375:light:/store-site#배너·혜택",
       "m375:light:/store-site#리뷰",
-      "m375:light:/assets",
       "m375:light:/audit-logs",
       "m375:light:/developer-console",
-      "m375:light:/tags",
       "m375:light:/approvals",
       "m375:light:/branches",
       "m375:light:/inbox",
@@ -2247,7 +2224,6 @@
       "m375:light:/partner-hub#콘텐츠 스튜디오",
       "m375:light:/partner-hub#세컨드잡 홈 화면",
       "m375:light:/partner-hub#추천 캠페인",
-      "m375:light:/partner-hub#발송 준비 목록",
       "m375:light:/partner-hub#사이트 설정",
       "m375:light:/partner-content",
       "m375:light:/partner-content#교육",
@@ -2281,13 +2257,11 @@
       "m375:light:/system#약정",
       "m375:light:/system#가족 상의",
       "m375:light:/system#관리",
+      "m375:light:/overview",
       "m375:dark:/",
       "m375:dark:[알림창]",
       "m375:dark:[내세션]",
       "m375:dark:/products",
-      "m375:dark:/products#제품 목록",
-      "m375:dark:/products#이미지 자산",
-      "m375:dark:/products#태그 사전",
       "m375:dark:[새제품]",
       "m375:dark:[새제품#기본 정보]",
       "m375:dark:[새제품#색상]",
@@ -2298,10 +2272,8 @@
       "m375:dark:/store-site#메뉴 카테고리",
       "m375:dark:/store-site#배너·혜택",
       "m375:dark:/store-site#리뷰",
-      "m375:dark:/assets",
       "m375:dark:/audit-logs",
       "m375:dark:/developer-console",
-      "m375:dark:/tags",
       "m375:dark:/approvals",
       "m375:dark:/branches",
       "m375:dark:/inbox",
@@ -2336,7 +2308,6 @@
       "m375:dark:/partner-hub#콘텐츠 스튜디오",
       "m375:dark:/partner-hub#세컨드잡 홈 화면",
       "m375:dark:/partner-hub#추천 캠페인",
-      "m375:dark:/partner-hub#발송 준비 목록",
       "m375:dark:/partner-hub#사이트 설정",
       "m375:dark:/partner-content",
       "m375:dark:/partner-content#교육",
@@ -2369,32 +2340,32 @@
       "m375:dark:/system#가격",
       "m375:dark:/system#약정",
       "m375:dark:/system#가족 상의",
-      "m375:dark:/system#관리"
+      "m375:dark:/system#관리",
+      "m375:dark:/overview"
     ],
     "reads": {
       "/admin": {
-        "total": 331,
+        "total": 330,
         "byCollection": {
           "users": 30,
+          "agentAttendances": 17,
           "consultationRequests": 69,
-          "agentAttendances": 18,
           "operatorNotifications": 6,
           "productRentalPlans": 36,
           "productPositions": 27,
           "products": 143,
-          "organizationUnits": 2,
-          "operationNotes": 0
+          "operationNotes": 0,
+          "organizationUnits": 2
         }
       },
       "/admin/products": {
-        "total": 226,
+        "total": 224,
         "byCollection": {
-          "system_feature_flags": 2,
           "users": 6,
           "agentAttendances": 2,
           "operatorNotifications": 6,
-          "productPositions": 27,
           "productRentalPlans": 36,
+          "productPositions": 27,
           "products": 143,
           "systemConfigs": 2,
           "organizationUnits": 2
@@ -2405,21 +2376,11 @@
         "byCollection": {
           "users": 4,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "storeCategories": 0,
+          "operatorNotifications": 6,
           "productRentalPlans": 36,
           "productPositions": 27,
           "products": 143,
-          "organizationUnits": 2
-        }
-      },
-      "/admin/assets": {
-        "total": 17,
-        "byCollection": {
-          "users": 6,
-          "agentAttendances": 2,
-          "operatorNotifications": 6,
-          "mediaAssets": 1,
           "organizationUnits": 2
         }
       },
@@ -2439,23 +2400,9 @@
           "users": 2
         }
       },
-      "/admin/tags": {
-        "total": 224,
-        "byCollection": {
-          "users": 6,
-          "agentAttendances": 2,
-          "catalogTags": 2,
-          "operatorNotifications": 6,
-          "productRentalPlans": 36,
-          "productPositions": 27,
-          "products": 143,
-          "organizationUnits": 2
-        }
-      },
       "/admin/approvals": {
-        "total": 33,
+        "total": 31,
         "byCollection": {
-          "system_feature_flags": 2,
           "users": 21,
           "agentAttendances": 2,
           "operatorNotifications": 6,
@@ -2476,18 +2423,19 @@
         "byCollection": {
           "users": 4,
           "agentAttendances": 2,
-          "consultationRequests": 5,
           "operatorNotifications": 6,
+          "consultationRequests": 5,
           "organizationUnits": 2
         }
       },
       "/admin/customers": {
-        "total": 261,
+        "total": 263,
         "byCollection": {
+          "system_feature_flags": 2,
           "users": 21,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "consultationRequests": 24,
+          "operatorNotifications": 6,
           "productPositions": 27,
           "productRentalPlans": 36,
           "products": 143,
@@ -2495,11 +2443,10 @@
         }
       },
       "/admin/marketing-consents": {
-        "total": 46,
+        "total": 44,
         "byCollection": {
           "users": 6,
           "consultationRequests": 28,
-          "system_feature_flags": 2,
           "agentAttendances": 2,
           "operatorNotifications": 6,
           "organizationUnits": 2
@@ -2512,15 +2459,16 @@
         }
       },
       "/admin/growth": {
-        "total": 222,
+        "total": 224,
         "byCollection": {
+          "system_feature_flags": 2,
           "users": 4,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "promotionRules": 1,
           "productCompatibilityRules": 1,
-          "productPositions": 27,
+          "operatorNotifications": 6,
           "productRentalPlans": 36,
+          "productPositions": 27,
           "products": 143,
           "organizationUnits": 2
         }
@@ -2532,19 +2480,19 @@
           "agentAttendances": 2,
           "consultationRequests": 26,
           "operatorNotifications": 6,
-          "organizationUnits": 2,
-          "compliance_flags": 1
+          "compliance_flags": 1,
+          "organizationUnits": 2
         }
       },
       "/admin/partner-referrals": {
-        "total": 49,
+        "total": 55,
         "byCollection": {
           "users": 4,
           "agentAttendances": 2,
           "referralUsages": 0,
           "referralCodes": 26,
           "operatorNotifications": 6,
-          "siteSettings": 2,
+          "siteSettings": 8,
           "organizationUnits": 2,
           "attributionDisputes": 1,
           "consultationRequests": 0,
@@ -2554,24 +2502,23 @@
         }
       },
       "/admin/partner-hub": {
-        "total": 53,
+        "total": 46,
         "byCollection": {
           "users": 6,
           "agentAttendances": 2,
           "operatorNotifications": 6,
-          "partnerSettlements": 0,
+          "siteSettings": 2,
           "organizationUnits": 2,
-          "referralCodes": 16,
           "appNotifications": 1,
           "referralUsages": 0,
           "trackingEvents": 0,
-          "consultationRequests": 20
+          "consultationRequests": 20,
+          "referralCodes": 7
         }
       },
       "/admin/partner-content": {
-        "total": 16,
+        "total": 14,
         "byCollection": {
-          "system_feature_flags": 2,
           "users": 4,
           "agentAttendances": 2,
           "contentItems": 0,
@@ -2580,8 +2527,9 @@
         }
       },
       "/admin/partner-frontend": {
-        "total": 14,
+        "total": 16,
         "byCollection": {
+          "system_feature_flags": 2,
           "users": 4,
           "agentAttendances": 2,
           "partnerHeroSlides": 0,
@@ -2594,37 +2542,38 @@
         "byCollection": {
           "users": 5,
           "agentAttendances": 2,
+          "trackingEvents": 0,
           "campaigns": 2,
           "operatorNotifications": 6,
           "consultationRequests": 44,
-          "trackingEvents": 0,
-          "referralCodes": 8,
-          "organizationUnits": 2
+          "organizationUnits": 2,
+          "referralCodes": 8
         }
       },
       "/admin/partner-messages": {
-        "total": 21,
+        "total": 14,
         "byCollection": {
           "users": 4,
           "agentAttendances": 2,
-          "messageJobs": 0,
-          "messageTemplates": 7,
           "operatorNotifications": 6,
           "organizationUnits": 2
         }
       },
       "/admin/partner-analytics": {
-        "total": 51,
+        "total": 55,
         "byCollection": {
           "users": 4,
+          "siteSettings": 2,
           "agentAttendances": 2,
-          "partnerSettlements": 0,
           "appNotifications": 1,
-          "referralCodes": 16,
           "operatorNotifications": 6,
           "trackingEvents": 0,
           "referralUsages": 0,
           "consultationRequests": 20,
+          "settlements": 2,
+          "partnerSettlements": 0,
+          "rewardAdjustments": 0,
+          "referralCodes": 16,
           "organizationUnits": 2
         }
       },
@@ -2661,12 +2610,11 @@
         }
       },
       "/admin/legal": {
-        "total": 19,
+        "total": 17,
         "byCollection": {
-          "system_feature_flags": 2,
           "users": 4,
-          "legal_docs": 2,
           "agentAttendances": 2,
+          "legal_docs": 2,
           "history": 1,
           "operatorNotifications": 6,
           "organizationUnits": 2
@@ -2682,11 +2630,22 @@
           "systemConfigs": 2,
           "organizationUnits": 2
         }
+      },
+      "/admin/overview": {
+        "total": 61,
+        "byCollection": {
+          "system_feature_flags": 2,
+          "users": 4,
+          "agentAttendances": 3,
+          "operatorNotifications": 6,
+          "consultationRequests": 44,
+          "organizationUnits": 2
+        }
       }
     }
   },
   "uxRoles": {
-    "total": 108,
+    "total": 104,
     "contrast": 0,
     "clip": 0,
     "overlap": 0,
@@ -2700,10 +2659,8 @@
       "role:manager:pc:/admin",
       "role:manager:pc:/admin/products",
       "role:manager:pc:/admin/store-site",
-      "role:manager:pc:/admin/assets",
       "role:manager:pc:/admin/audit-logs",
       "role:manager:pc:/admin/developer-console",
-      "role:manager:pc:/admin/tags",
       "role:manager:pc:/admin/approvals",
       "role:manager:pc:/admin/branches",
       "role:manager:pc:/admin/inbox",
@@ -2724,13 +2681,12 @@
       "role:manager:pc:/admin/pricing-rules",
       "role:manager:pc:/admin/legal",
       "role:manager:pc:/admin/system",
+      "role:manager:pc:/admin/overview",
       "role:manager:m375:/admin",
       "role:manager:m375:/admin/products",
       "role:manager:m375:/admin/store-site",
-      "role:manager:m375:/admin/assets",
       "role:manager:m375:/admin/audit-logs",
       "role:manager:m375:/admin/developer-console",
-      "role:manager:m375:/admin/tags",
       "role:manager:m375:/admin/approvals",
       "role:manager:m375:/admin/branches",
       "role:manager:m375:/admin/inbox",
@@ -2751,13 +2707,12 @@
       "role:manager:m375:/admin/pricing-rules",
       "role:manager:m375:/admin/legal",
       "role:manager:m375:/admin/system",
+      "role:manager:m375:/admin/overview",
       "role:agent:pc:/admin",
       "role:agent:pc:/admin/products",
       "role:agent:pc:/admin/store-site",
-      "role:agent:pc:/admin/assets",
       "role:agent:pc:/admin/audit-logs",
       "role:agent:pc:/admin/developer-console",
-      "role:agent:pc:/admin/tags",
       "role:agent:pc:/admin/approvals",
       "role:agent:pc:/admin/branches",
       "role:agent:pc:/admin/inbox",
@@ -2778,13 +2733,12 @@
       "role:agent:pc:/admin/pricing-rules",
       "role:agent:pc:/admin/legal",
       "role:agent:pc:/admin/system",
+      "role:agent:pc:/admin/overview",
       "role:agent:m375:/admin",
       "role:agent:m375:/admin/products",
       "role:agent:m375:/admin/store-site",
-      "role:agent:m375:/admin/assets",
       "role:agent:m375:/admin/audit-logs",
       "role:agent:m375:/admin/developer-console",
-      "role:agent:m375:/admin/tags",
       "role:agent:m375:/admin/approvals",
       "role:agent:m375:/admin/branches",
       "role:agent:m375:/admin/inbox",
@@ -2804,7 +2758,8 @@
       "role:agent:m375:/admin/insights",
       "role:agent:m375:/admin/pricing-rules",
       "role:agent:m375:/admin/legal",
-      "role:agent:m375:/admin/system"
+      "role:agent:m375:/admin/system",
+      "role:agent:m375:/admin/overview"
     ],
     "diag": {
       "manager": {
