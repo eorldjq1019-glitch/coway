@@ -10,6 +10,7 @@ export interface ReferralOwnerResolvable {
   ownerConsultationId?: string | null;
   partnerId?: string | null;
   consultationId?: string | null;
+  partnerName?: string | null;
   [key: string]: unknown;
 }
 
@@ -28,7 +29,7 @@ export async function resolveOwnerNames<T extends ReferralOwnerResolvable>(
   if (!Array.isArray(codes) || codes.length === 0) return codes ?? [];
 
   const targets = codes.filter((c) => {
-    const masked = isMasked(c.ownerName) || (!c.ownerName && isMasked(c.label));
+    const masked = isMasked(c.ownerName) || isMasked(c.partnerName) || (!c.ownerName && !c.partnerName && isMasked(c.label));
     return Boolean(masked && getConsultationId(c));
   });
 
@@ -46,7 +47,7 @@ export async function resolveOwnerNames<T extends ReferralOwnerResolvable>(
     const map: Record<string, string> = {};
     for (const snap of snaps) {
       if (!snap || !snap.exists) continue;
-      const data = (typeof snap.data === "function" ? snap.data() : {}) as Record<string, unknown>;
+      const data = (snap.data() ?? {}) as Record<string, unknown>;
       const rawName = typeof data.name === "string" && data.name
         ? data.name
         : (typeof data.customerName === "string" ? data.customerName : "");
@@ -81,9 +82,36 @@ export async function resolveOwnerNames<T extends ReferralOwnerResolvable>(
       ownerName: realName,
       label: newLabel,
     };
-    if (typeof (item as any).partnerName === "string" && (isMasked((item as any).partnerName) || (item as any).partnerName === item.ownerName)) {
+    if (typeof (item as any).partnerName === "string" && (isMasked((item as any).partnerName) || (item as any).partnerName === item.ownerName || !item.ownerName)) {
       updated.partnerName = realName;
     }
     return updated;
   });
+}
+
+export async function resolveOwnerNameMap<T extends ReferralOwnerResolvable>(
+  rows: T[]
+): Promise<Map<string, string>> {
+  const resolved = await resolveOwnerNames(rows);
+  const map = new Map<string, string>();
+  for (const r of resolved) {
+    if (r.code) {
+      map.set(r.code, (r.ownerName || r.partnerName || r.label || "파트너").trim());
+    }
+  }
+  return map;
+}
+
+export async function resolvePartnerName(code: string): Promise<string> {
+  if (!code) return "파트너";
+  try {
+    const snap = await firestore.collection("referralCodes").doc(code).get();
+    if (!snap?.exists) return "파트너";
+    const data = (snap.data() ?? {}) as Record<string, unknown>;
+    const item: ReferralOwnerResolvable = { ...data, code };
+    const [resolved] = await resolveOwnerNames([item]);
+    return (resolved?.ownerName || resolved?.partnerName || resolved?.label || "파트너").trim();
+  } catch {
+    return "파트너";
+  }
 }

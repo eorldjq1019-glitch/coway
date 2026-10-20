@@ -4,7 +4,7 @@ import { firestore } from "../_core/firestore.js"; import { computeWithholding }
 import { listReferralUsages } from "./partnerReferrals.js"; import { getCommissionTable, computeCommission } from "./partnerSettings.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js"; import { encryptLeadField } from "./leadCrypto.js"; import { resolvePartnerOwnerByCode } from "./partnerOwner.js";
-import { getPartnerLabel } from "./partnerExportName.js";
+import { resolveOwnerNameMap, resolvePartnerName } from "./referralOwnerName.js";
 
 export type SettlementStatus = "open" | "closed" | "confirmed" | "paid";
 export interface MonthlySettlementRecord {
@@ -95,7 +95,7 @@ export async function confirmSettlement(ym: string, confirmedBy: string, idempot
   const now = new Date();
   if (options?.partnerId) {
     const pid = options.partnerId, pRef = firestore.collection("partnerSettlements").doc(`${ym}_${pid}`); let ret: { snapshot?: any; isIdempotent?: boolean } = {};
-    const [ownerConsultationId, partnerLabel] = await Promise.all([resolvePartnerOwnerByCode(pid), getPartnerLabel(pid)]);
+    const [ownerConsultationId, partnerLabel] = await Promise.all([resolvePartnerOwnerByCode(pid), resolvePartnerName(pid)]);
     const bank = await getDecryptedBankAccountForExport(ownerConsultationId ?? pid);
     await firestore.runTransaction(async (tx) => {
       const existingDoc = await tx.get(pRef) as DocumentSnapshot;
@@ -181,15 +181,15 @@ export async function listPartnerSettlementsForMonth(ym: string, branchId?: stri
   let pQuery: any = firestore.collection("partnerSettlements").where("yearMonth", "==", ym), rQuery: any = firestore.collection("referralCodes");
   if (branchId) { pQuery = pQuery.where("branchId", "==", branchId); rQuery = rQuery.where("branchId", "==", branchId); }
   const [pDocs, rDocs] = await Promise.all([fetchAllDocs(pQuery), fetchAllDocs(rQuery)]);
-  const map = new Map<string, PartnerSettlementMonthItem>();
-  for (const d of rDocs) {
-    const r = d.data(); const pid = r.code || d.id;
-    map.set(pid, { partnerId: pid, name: r.ownerName || r.label || "파트너", cowaySellerCode: r.cowaySellerCode || "", contracts: 0, estimated: 0, hqAmount: 0, confirmedAt: null, unmapped: !r.cowaySellerCode, branchId: r.branchId });
+  const rRaw = rDocs.map((d) => ({ ...(d.data() || {}), code: d.data()?.code || d.id }));
+  const nameMap = await resolveOwnerNameMap(rRaw), map = new Map<string, PartnerSettlementMonthItem>();
+  for (const d of rDocs) { const r = d.data(), pid = r.code || d.id;
+    map.set(pid, { partnerId: pid, name: nameMap.get(pid) || r.ownerName || r.label || "파트너", cowaySellerCode: r.cowaySellerCode || "", contracts: 0, estimated: 0, hqAmount: 0, confirmedAt: null, unmapped: !r.cowaySellerCode, branchId: r.branchId });
   }
   for (const d of pDocs) {
     const p = d.data(); const pid = p.partnerId || d.id.replace(`${ym}_`, ""); const ex = map.get(pid);
     map.set(pid, {
-      partnerId: pid, name: p.name || p.snapshot?.partnerName || ex?.name || "파트너", cowaySellerCode: p.cowaySellerCode || ex?.cowaySellerCode || "",
+      partnerId: pid, name: ((p.name || p.snapshot?.partnerName) && !(p.name || p.snapshot?.partnerName).includes("*")) ? (p.name || p.snapshot?.partnerName) : (ex?.name || p.name || p.snapshot?.partnerName || "파트너"), cowaySellerCode: p.cowaySellerCode || ex?.cowaySellerCode || "",
       contracts: p.contracts ?? p.snapshot?.contracts ?? ex?.contracts ?? 0, estimated: p.estimated ?? p.grossAmount ?? p.snapshot?.grossAmount ?? ex?.estimated ?? 0,
       hqAmount: p.hqAmount ?? p.netAmount ?? p.snapshot?.netPayout ?? ex?.hqAmount ?? 0, confirmedAt: p.confirmedAt?.toDate ? p.confirmedAt.toDate().toISOString() : (p.confirmedAt ?? ex?.confirmedAt ?? null),
       unmapped: !(p.cowaySellerCode || ex?.cowaySellerCode), branchId: p.branchId || ex?.branchId,

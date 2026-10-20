@@ -3,7 +3,8 @@ import { consultationDoc } from "./collections.js";
 import { cachedRead } from "./readCache.js";
 import { listReferralCodes, listReferralUsages } from "./partnerReferrals.js";
 import { resolveOwnerNames } from "./referralOwnerName.js";
-import { getPartnerSiteSettings } from "./partnerSettings.js";
+import { partnerGetSetting } from "./partnerSettings.js";
+import { captureServerError } from "../_core/monitoring.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { LEAD_STAGE_LABELS, type LeadStage } from "../../shared/leadStage.js";
 import { maskName } from "../../shared/pii.js";
@@ -150,12 +151,19 @@ export async function getReferralPerformanceData(opts: {
 
   const targetProductIds = allKeys.flatMap((k) => (usagesByCode.get(k) ?? []).flatMap((u) => u.productIds ?? []));
 
-  const [stageMap, settings, catalogMap] = await Promise.all([
+  const [stageMap, commissionRaw, catalogMap] = await Promise.all([
     fetchConsultationStages(recentConsultationIds),
-    getPartnerSiteSettings().catch(() => null),
+    partnerGetSetting("commission").catch(() => ""),
     fetchProductSummaries(targetProductIds),
   ]);
-  const commission = settings?.commission ?? null;
+  let commission: CommissionSettings | null = null;
+  if (commissionRaw) {
+    try {
+      commission = JSON.parse(commissionRaw);
+    } catch (e) {
+      captureServerError(e, { stage: "referralPerformanceCalc.commission" });
+    }
+  }
 
   return allKeys.map((codeKey) => {
     const meta = codeLookup.get(codeKey);

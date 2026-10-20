@@ -60,7 +60,7 @@ export const partnerAdminRouter = router({
     await createAuditLog({ actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, action: "partner.reject", entityType: "consultation", entityId: input.consultationId, afterJson: { rejected: true } });
     return { success: true };
   }),
-  referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
+  referralCodes: firebaseAdminProcedure.query(async () => resolveOwnerNames(await listReferralCodes())),
   searchPartners,
   createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input, ctx }) => {
     const branch = await getOrganizationUnitFresh(input.branchId);

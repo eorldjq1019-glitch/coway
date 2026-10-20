@@ -3,6 +3,7 @@ import { firestore } from "../_core/firestore.js";
 import { getCommissionTable } from "./partnerSettings.js";
 import { computePartnerTotals } from "./rewardCompute.js";
 import { collectRewardItems } from "./rewardSettlement.js";
+import { resolveOwnerNameMap } from "./referralOwnerName.js";
 
 export async function listMonthRewardRows(ym: string) {
   const monthSnap = await firestore.collection("settlements").doc(ym).get();
@@ -95,11 +96,16 @@ export async function listBoardRows(ym: string, branchId?: string) {
   for (const row of monthRes.rows) {
     rowMap.set(row.partnerCode, row);
   }
+  const rRaw = (rSnap.docs || []).map((doc) => {
+    const d = doc.data() || {};
+    return { ...d, code: d.code || doc.id };
+  });
+  const nameMap = await resolveOwnerNameMap(rRaw);
   const rMap = new Map<string, any>();
   for (const doc of rSnap.docs || []) {
     const d = doc.data() || {};
     const code = d.code || doc.id;
-    if (code) rMap.set(code, { ...d, code });
+    if (code) rMap.set(code, { ...d, code, ownerName: nameMap.get(code) || d.ownerName });
   }
 
   const codes = branchId
