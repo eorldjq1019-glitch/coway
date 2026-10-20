@@ -26,7 +26,8 @@ export function detectLanguageFromPath(pathname?: string): LanguageCode {
 
 export function interpolate(template: string, vars?: Record<string, string | number>): string {
   if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (match, paramKey) => {
+  return template.replace(/\{\{(\w+)\}\}|\{(\w+)\}/g, (match, doubleKey, singleKey) => {
+    const paramKey = doubleKey ?? singleKey;
     if (Object.prototype.hasOwnProperty.call(vars, paramKey) && vars[paramKey] !== undefined) {
       return String(vars[paramKey]);
     }

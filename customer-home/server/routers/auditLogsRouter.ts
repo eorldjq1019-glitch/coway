@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { presidentProcedure, superAdminProcedure, developerProcedure, router } from "../_core/trpc.js";
-import { listAuditLogs } from "../db/admin.js";
+import { listAuditLogs, listUsers } from "../db/admin.js";
 import { listAuditLogsSince } from "../db/auditLogs.js";
 import { createAuditLog } from "../db.js";
 import { ymdKst } from "../../shared/kst.js";
 import { escapeCsv } from "../../shared/csvEscape.js";
 import { summarizeSecurity } from "../../shared/securityAlerts.js";
+import { getRoleLabel } from "../../shared/roleLabels.js";
 
 export const auditLogsRouter = router({
   list: presidentProcedure
@@ -136,6 +137,21 @@ export const auditLogsRouter = router({
   securityAlerts: developerProcedure.query(async () => {
     const limit = 2000;
     const logs = await listAuditLogsSince(new Date(Date.now() - 24 * 3600 * 1000), limit);
-    return summarizeSecurity(logs, limit);
+    const summary = summarizeSecurity(logs, limit);
+    const users = await listUsers(true);
+    const userMap = new Map(users.map((u) => [u.openId, u]));
+    const enrich = <T extends { actorId: string }>(item: T) => {
+      const u = userMap.get(item.actorId);
+      return {
+        ...item,
+        actorName: u?.name ?? null,
+        actorRoleLabel: u?.role ? getRoleLabel(u.role) : null,
+      };
+    };
+    return {
+      ...summary,
+      unmaskTop: summary.unmaskTop.map(enrich),
+      lateNight: summary.lateNight.map(enrich),
+    };
   }),
 });

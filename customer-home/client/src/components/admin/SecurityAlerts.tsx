@@ -73,7 +73,9 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({ className = "" }
                   <ul className="space-y-1">
                     {data.unmaskTop.map((item, idx) => (
                       <li key={idx} className="flex items-center justify-between text-[11px]">
-                        <span className="font-mono text-[var(--admin-text-main)]">{item.who}</span>
+                        <span className={item.actorName ? "text-[var(--admin-text-main)]" : "font-mono text-[var(--admin-text-main)]"}>
+                          {item.actorName ? `${item.actorName} (${item.actorRoleLabel ?? "기타"})` : item.who}
+                        </span>
                         <div className="flex items-center gap-1.5">
                           <span
                             className={
@@ -108,7 +110,9 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({ className = "" }
                   <ul className="space-y-1">
                     {data.lateNight.map((item, idx) => (
                       <li key={idx} className="flex items-center justify-between text-[11px]">
-                        <span className="font-mono text-[var(--admin-text-main)]">{item.who}</span>
+                        <span className={item.actorName ? "text-[var(--admin-text-main)]" : "font-mono text-[var(--admin-text-main)]"}>
+                          {item.actorName ? `${item.actorName} (${item.actorRoleLabel ?? "기타"})` : item.who}
+                        </span>
                         <span className="font-bold text-[var(--admin-warning-text)]">
                           {item.count}
                         </span>

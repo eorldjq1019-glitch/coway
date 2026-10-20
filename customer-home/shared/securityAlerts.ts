@@ -16,8 +16,21 @@ export interface AuditLogItem {
 }
 
 export interface SecuritySummary {
-  unmaskTop: Array<{ who: string; count: number; over: boolean }>;
-  lateNight: Array<{ who: string; count: number }>;
+  unmaskTop: Array<{
+    actorId: string;
+    who: string;
+    count: number;
+    over: boolean;
+    actorName?: string | null;
+    actorRoleLabel?: string | null;
+  }>;
+  lateNight: Array<{
+    actorId: string;
+    who: string;
+    count: number;
+    actorName?: string | null;
+    actorRoleLabel?: string | null;
+  }>;
   truncated: boolean;
 }
 
@@ -34,8 +47,8 @@ export function maskEmail(e: string | null): string {
 }
 
 export function summarizeSecurity(logs: AuditLogItem[], limit: number): SecuritySummary {
-  const unmaskMap = new Map<string, { email: string | null; count: number }>();
-  const lateNightMap = new Map<string, { email: string | null; count: number }>();
+  const unmaskMap = new Map<string, { actorId: string; email: string | null; count: number }>();
+  const lateNightMap = new Map<string, { actorId: string; email: string | null; count: number }>();
 
   for (const log of logs) {
     if (log.action === "consultation.unmask_phone") {
@@ -44,7 +57,7 @@ export function summarizeSecurity(logs: AuditLogItem[], limit: number): Security
         existing.count += 1;
         if (!existing.email && log.actorEmail) existing.email = log.actorEmail;
       } else {
-        unmaskMap.set(log.actorId, { email: log.actorEmail ?? null, count: 1 });
+        unmaskMap.set(log.actorId, { actorId: log.actorId, email: log.actorEmail ?? null, count: 1 });
       }
     }
 
@@ -56,7 +69,7 @@ export function summarizeSecurity(logs: AuditLogItem[], limit: number): Security
           existing.count += 1;
           if (!existing.email && log.actorEmail) existing.email = log.actorEmail;
         } else {
-          lateNightMap.set(log.actorId, { email: log.actorEmail ?? null, count: 1 });
+          lateNightMap.set(log.actorId, { actorId: log.actorId, email: log.actorEmail ?? null, count: 1 });
         }
       }
     }
@@ -66,6 +79,7 @@ export function summarizeSecurity(logs: AuditLogItem[], limit: number): Security
     .sort((a, b) => b.count - a.count)
     .slice(0, 5)
     .map((item) => ({
+      actorId: item.actorId,
       who: maskEmail(item.email),
       count: item.count,
       over: item.count >= UNMASK_THRESHOLD_24H,
@@ -75,6 +89,7 @@ export function summarizeSecurity(logs: AuditLogItem[], limit: number): Security
     .sort((a, b) => b.count - a.count)
     .slice(0, 5)
     .map((item) => ({
+      actorId: item.actorId,
       who: maskEmail(item.email),
       count: item.count,
     }));
