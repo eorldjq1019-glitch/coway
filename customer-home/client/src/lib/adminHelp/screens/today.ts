@@ -10,7 +10,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "+ 신규 고객 등록(Alt+N) → 전화로 온 고객을 직접 등록합니다." },
       { text: "최근 접수 상담 줄의 배정 → 상담 관리 화면으로 이동합니다." },
       { text: "승인 센터 → 직원 승인 화면으로 이동합니다.", minRole: "president" },
-      { text: "지점 교대 인계·비상 공지 카드에서 특이사항을 등록하고 동료 확인을 기록합니다." },
+      { text: "지점 교대 인계·비상 공지 카드에서 특이사항을 등록하고 동료 확인을 기록합니다.", minRole: "manager" },
     ],
     cautions: [
       { text: "골든타임 초과는 접수 후 30분 초과 신규 건이며 최근 300건 기준입니다." },
@@ -19,7 +19,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 평균 첫 응답 기록이 없으면 — 로 표기됩니다." },
     ],
     sourceFiles: ["client/src/pages/AdminDashboard.tsx"],
-    sourceHash: "7d4de866b55e",
+    sourceHash: "62cff74a362e",
     reviewedAt: "2026-10-20",
   },
   "/inbox": {
