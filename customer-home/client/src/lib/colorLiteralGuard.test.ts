@@ -74,12 +74,7 @@ describe("M29/M35d: colorLiteralGuard - UI 및 CSS 내 색상 리터럴 완전 �
 
   it("고객 화면 .css 파일 내 색상 리터럴 0건 강제 (index.css 토큰 정의부 제외)", () => {
     const targetCssFiles = [
-      path.resolve(CLIENT_SRC, "pages/HomeUx.css"),
       path.resolve(CLIENT_SRC, "pages/CustomerPortal.css"),
-      path.resolve(CLIENT_SRC, "components/home/1an/HousingSelectionScreen.css"),
-      path.resolve(CLIENT_SRC, "components/home/1an/MobileCartSheet.css"),
-      path.resolve(CLIENT_SRC, "components/home/1an/MobileProductModelSheet.css"),
-      path.resolve(CLIENT_SRC, "components/home/1an/ShowroomRealsceneView.css"),
     ];
 
     const violations: Array<{ file: string; line: number; match: string; text: string }> = [];

@@ -12,8 +12,11 @@ import { useReferralAttribution } from "./hooks/useReferralAttribution";
 import { FlagProvider } from "./contexts/FlagContext";
 import { LEGACY_SHOWROOM_PATH } from "./store/legacyPath";
 import { LANGUAGES } from "./lib/i18n/languages";
+import "./components/home/HomeDialogs.css";
+import "./components/home/common/LanguageSelector.css";
+import "./components/home/ui/PrimaryCta.css";
 
-const Home = lazy(() => import("./pages/Home"));
+
 const CustomerPortal = lazy(() => import("./pages/CustomerPortal"));
 const PartnerPortal = lazy(() => import("./pages/PartnerPortal"));
 const SharedPlanPage = lazy(() => import("./pages/SharedPlanPage"));
@@ -55,7 +58,7 @@ function Router() {
     <Suspense fallback={<PageLoading />}>
       <Switch>
         <Route path={"/"} component={StoreHome} />
-        <Route path={"/r/:token"} component={Home} />
+        <Route path={"/r/:token"}>{({ token }) => <Redirect to={"/plan/" + token} />}</Route>
         <Route path={"/plan/:token"} component={SharedPlanPage} />
         <Route path={"/confirm/:token"} component={ConfirmIntake} />
         <Route path={"/confirm"} component={ConfirmIntake} />
@@ -73,14 +76,14 @@ function Router() {
         <Route path={"/m/:code"} component={StoreMemberLanding} />
         <Route path={"/guide/:slug"} component={StoreGuide} />
         <Route path={"/guide"} component={StoreGuide} />
-        <Route path={LEGACY_SHOWROOM_PATH} component={Home} />
+        <Route path={LEGACY_SHOWROOM_PATH}>{() => <Redirect to="/" />}</Route>
         <Route path={"/:lang/privacy"} component={LegalPage} />
         <Route path={"/:lang/terms"} component={LegalPage} />
         <Route path={"/promo"} component={Promo} />
         <Route path={"/:lang/promo"} component={Promo} />
         <Route path={"/p/:slug"} component={Promo} />
         <Route path={"/:lang/p/:slug"} component={Promo} />
-        <Route path={"/:lang/r/:token"} component={Home} />
+        <Route path={"/:lang/r/:token"}>{({ token }) => <Redirect to={"/plan/" + token} />}</Route>
         <Route path={"/:lang/my-consultation/:token"} component={CustomerPortal} />
         <Route path={"/:lang/partner/p/:token"} component={PartnerPortal} />
         <Route path={"/home-preview"} component={StoreHomePreview} />

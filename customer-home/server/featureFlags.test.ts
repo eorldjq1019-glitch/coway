@@ -12,17 +12,6 @@ vi.mock("./_core/firestore.js", () => ({
 
 const mockFlags: featureFlagsDb.FeatureFlag[] = [
   {
-    key: "showroom_3d",
-    name: "3D 홈투어 쇼룸",
-    description: "3D 배치 뷰어",
-    category: "SHOWROOM",
-    isEnabled: true,
-    disabledMessage: "3D 쇼룸 점검 중",
-    targetScope: "ALL",
-    updatedBy: "system",
-    updatedAt: new Date(),
-  },
-  {
     key: "online_quote",
     name: "온라인 견적",
     description: "견적서 산출",
@@ -68,7 +57,7 @@ describe("Feature Flags & Developer Kill-Switch Guard", () => {
     const res = await caller.publicFlags();
 
     expect(res.isEmergency).toBe(false);
-    expect(res.flags.find((f) => f.key === "showroom_3d")?.isEnabled).toBe(true);
+    expect(res.flags.find((f) => f.key === "showroom_3d")).toBeUndefined();
     expect(res.flags.find((f) => f.key === "online_quote")?.isEnabled).toBe(true);
     expect(res.flags.find((f) => f.key === "ai_callcenter")?.isEnabled).toBe(true);
   });
@@ -83,7 +72,7 @@ describe("Feature Flags & Developer Kill-Switch Guard", () => {
     const res = await caller.publicFlags();
 
     expect(res.flags.find((f) => f.key === "ai_callcenter")?.isEnabled).toBe(false);
-    expect(res.flags.find((f) => f.key === "showroom_3d")?.isEnabled).toBe(true);
+    expect(res.flags.find((f) => f.key === "showroom_3d")).toBeUndefined();
   });
 
   it("🚨 비상 셧다운 킬스위치 발동 시 모든 서비스가 일괄 차단(false)되어야 한다", async () => {
@@ -96,7 +85,7 @@ describe("Feature Flags & Developer Kill-Switch Guard", () => {
     const res = await caller.publicFlags();
 
     expect(res.isEmergency).toBe(true);
-    expect(res.flags.find((f) => f.key === "showroom_3d")?.isEnabled).toBe(true);
+    expect(res.flags.find((f) => f.key === "showroom_3d")).toBeUndefined();
     expect(res.flags.find((f) => f.key === "online_quote")?.isEnabled).toBe(true);
     expect(res.flags.find((f) => f.key === "ai_callcenter")?.isEnabled).toBe(false);
     expect(res.flags.find((f) => f.key === "emergency_killswitch")?.isEnabled).toBe(true);
@@ -117,7 +106,7 @@ describe("Feature Flags & Developer Kill-Switch Guard", () => {
     } as any);
 
     await expect(
-      caller.toggle({ key: "showroom_3d", isEnabled: false })
+      caller.toggle({ key: "online_quote", isEnabled: false })
     ).rejects.toThrow("Firestore write error: quota exceeded");
 
     expect(auditSpy).not.toHaveBeenCalled();

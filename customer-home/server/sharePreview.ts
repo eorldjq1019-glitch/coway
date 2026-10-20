@@ -39,7 +39,7 @@ export function buildSharedPlanHead(
   const title = "우리집 렌탈 가이드 · 추천 플랜";
   const description = `${products} · ${plan.term} · 월 ${monthly}원~ (생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원 💧) | ${plan.brandMessage}`;
   const canonicalOrigin = ENV.canonicalOrigin?.replace(/\/$/, "");
-  const canonical = canonicalOrigin ? `${canonicalOrigin}/r/${token}` : undefined;
+  const canonical = canonicalOrigin ? `${canonicalOrigin}/plan/${token}` : undefined;
   const image = canonicalOrigin ? `${canonicalOrigin}/manus-storage/rental-exterior_bb502fb8.jpg` : undefined;
 
   const tags = [

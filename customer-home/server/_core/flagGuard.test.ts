@@ -31,7 +31,7 @@ const makeMockFlags = (opts?: {
     updatedAt: new Date(),
   },
   {
-    key: opts?.key ?? "showroom_3d",
+    key: opts?.key ?? "online_quote",
     name: "테스트 기능",
     description: "",
     category: "SYSTEM" as const,
@@ -50,9 +50,9 @@ describe("flagGuard tRPC Middleware & Fail-Closed/Open Isolation", () => {
 
   it("1. 킬스위치 ON → 가드가 FORBIDDEN 에러를 던져야 한다", async () => {
     vi.spyOn(featureFlagsDb, "listFeatureFlags").mockResolvedValue(
-      makeMockFlags({ emergency: true, key: "showroom_3d", isEnabled: true })
+      makeMockFlags({ emergency: true, key: "online_quote", isEnabled: true })
     );
-    const caller = createTestCaller("showroom_3d");
+    const caller = createTestCaller("online_quote");
     await expect(caller.action()).rejects.toThrowError(/긴급 서버 점검|FORBIDDEN/);
   });
 
@@ -87,7 +87,7 @@ describe("flagGuard tRPC Middleware & Fail-Closed/Open Isolation", () => {
     vi.spyOn(featureFlagsDb, "listFeatureFlags").mockRejectedValue(
       new Error("Firestore connection timeout")
     );
-    const caller = createTestCaller("showroom_3d");
+    const caller = createTestCaller("online_quote");
     const res = await caller.action();
     expect(res).toEqual({ status: "ok" });
   });

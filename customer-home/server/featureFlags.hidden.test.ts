@@ -25,7 +25,7 @@ describe("featureFlags.hidden", () => {
     const keys = res.flags.map((f) => f.key);
 
     expect(keys).not.toContain("partner_code_auto_issue");
-    expect(keys).toContain("showroom_3d");
+    expect(keys).not.toContain("showroom_3d");
     expect(keys).toContain("online_quote");
   });
 

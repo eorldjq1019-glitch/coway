@@ -101,9 +101,7 @@ describe("HD2B tests", () => {
 
     const baseline: Record<string, string[]> = {
       "backdrop-blur": [],
-      "animate-pulse": [
-        "client/src/components/home/1an/EmptyCatalogNotice.tsx", // 로딩 중에만 보이는 자리
-      ],
+      "animate-pulse": [],
       "linear-gradient": [],
       "bg-gradient-to": [
         "client/src/store/product/ProductTabs.tsx", // 더보기 가림 — 기능
@@ -186,9 +184,7 @@ describe("HD2B tests", () => {
     expect(Math.round(darkBadgeContrast * 10) / 10).toBe(5.0);
 
     const chipPath = path.resolve(homeComponentsDir, "1an/BundleUpsellChip.tsx");
-    const chipCode = fs.readFileSync(chipPath, "utf8");
-    expect(chipCode).toContain("text-[var(--accent-orange-text)]");
-    expect(chipCode).not.toContain("text-slate-300");
+    expect(fs.existsSync(chipPath), "BundleUpsellChip.tsx 없어야 함").toBe(false);
   });
 
   it("HomeProductFinder·HomeBestCard 사진에 로딩 반짝임 및 onError 오류 대체", () => {

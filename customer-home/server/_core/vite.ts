@@ -41,7 +41,8 @@ export async function setupVite(app: Express, server: Server) {
     appType: "custom",
   });
 
-  app.get("/r/:token", async (req, res, next) => {
+  app.get("/r/:token", (req, res) => res.redirect(302, `/plan/${req.params.token}`));
+  app.get("/plan/:token", async (req, res, next) => {
     try {
       const plan = await getActiveSharedRentalPlan(req.params.token);
       if (!plan) return next();
@@ -132,7 +133,8 @@ export function serveStatic(app: Express, opts?: { staticDirs?: string[] }) {
 
   const staticDirs = opts?.staticDirs ?? defaultStaticDirs.filter((d) => fs.existsSync(d));
 
-  app.get("/r/:token", async (req, res, next) => {
+  app.get("/r/:token", (req, res) => res.redirect(302, `/plan/${req.params.token}`));
+  app.get("/plan/:token", async (req, res, next) => {
     try {
       const plan = await getActiveSharedRentalPlan(req.params.token);
       if (!plan) return next();

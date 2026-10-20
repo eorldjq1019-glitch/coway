@@ -5,7 +5,6 @@ import { trpc } from "@/lib/trpc";
 import {
   renderStudioComposition, loadImage, blobToBase64, prepareImageUpload, BACKGROUND_PRESETS,
 } from "./studioCompose";
-import { LegacyShowroomFold } from "../LegacyShowroomFold";
 import { LEGACY_SHOWROOM_TEXTS } from "@/lib/legacyShowroomTexts";
 import "./AdminImageStudioModal.css";
 
@@ -87,32 +86,6 @@ export function AdminImageStudioModal({
     }
   };
 
-  const handleApplyToScene = async () => {
-    if (!productId?.trim() || !cutoutUrl || !canvasRef.current) {
-      toast.error(!productId?.trim() ? "Please save product first" : "AI cutout required");
-      return;
-    }
-    setIsSaving(true);
-    try {
-      const blob = await new Promise<Blob | null>((res) => canvasRef.current?.toBlob(res, "image/jpeg", 0.92));
-      if (!blob) throw new Error("Canvas conversion failed");
-      const base64 = await blobToBase64(blob);
-      const safeId = productId.trim().replace(/[^\w.-]/g, "_");
-      const res = await uploadMutation.mutateAsync({
-        assetType: "product", entityId: safeId, fileName: `composed_${Date.now().toString(36)}.jpg`,
-        mimeType: "image/jpeg", byteSize: blob.size, base64, removeBackground: false,
-      });
-      if (!res.original?.url) throw new Error("Server returned no URL");
-      onSaveComposedImage(res.original.url);
-      toast.success("공간 합성 실사 씬이 제품에 완벽하게 적용되었습니다!");
-      onClose();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed");
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -169,15 +142,6 @@ export function AdminImageStudioModal({
 
             <footer className="studio-actions">
               <button type="button" className="btn-cancel" onClick={onClose}>취소</button>
-              <LegacyShowroomFold>
-                <button
-                  type="button" className="btn-save-compose" onClick={handleApplyToScene}
-                  disabled={!cutoutUrl || isSaving || !productId?.trim()}
-                  title={!productId?.trim() ? "Save product first" : !cutoutUrl ? "AI cutout required" : undefined}
-                >
-                  {isSaving ? "Saving..." : <><Check size={14} /> 실사 쇼룸 씬으로 적용</>}
-                </button>
-              </LegacyShowroomFold>
             </footer>
           </div>
         </div>

@@ -5,7 +5,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
     route: "/products",
     summary: "고객 사이트(스토어)에 나오는 제품(이름·사진·가격표)을 등록·수정하는 곳입니다.",
     tasks: [
-      { text: "검색, 분류, 공간, 공개 여부 필터로 제품 목록을 조회합니다.", minRole: "manager" },
+      { text: "검색, 분류, 공개 여부 필터로 제품 목록을 조회합니다.", minRole: "manager" },
       { text: "새 제품 등록 및 수정을 통해 기본·색상·상세·가격표·프로모션 정보를 입력하고 저장합니다.", minRole: "manager" },
       { text: "상세 정보 탭에서 상세 설명 이미지·스펙표를 고칩니다(새 고객 사이트 제품 상세에 나갑니다).", minRole: "manager" },
       { text: "새 제품은 기본 비공개이며 체크 후 저장해야 고객 사이트에 공개됩니다.", minRole: "manager" },

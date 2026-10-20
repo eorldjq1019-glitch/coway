@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react";
 import { Plus, Search, Edit2, Trash2, Eye, EyeOff, Layers, Filter, Droplets, Droplet, Wind, Bath, BedDouble, BedSingle, Bed, Armchair, CreditCard, Shirt, Recycle, CookingPot, CloudRain, Snowflake, Waves } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SCENE_OPTIONS } from "./AdminProductFormTypes";
 import type { DbCatalogProduct } from "../../../../server/db/catalogTypes";
 import { AdminProductListPager } from "./AdminProductListPager";
 import { AdminPlaceholderLinkBadge } from "./AdminPlaceholderLinkBadge";
@@ -30,14 +29,12 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
   const cardDiscount = minEntryCardDiscount(rules?.cards);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [sceneFilter, setSceneFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [visibilityFilter, setVisibilityFilter] = useState<"all" | "visible" | "hidden">("all");
   const [missingDimensionsOnly, setMissingDimensionsOnly] = useState(false);
   const [brokenImageIds, setBrokenImageIds] = useState<Set<string>>(new Set());
 
   const categories = useMemo(() => Array.from(new Set(products.map((p) => p.category).filter(Boolean))), [products]);
-  const sceneMap = useMemo(() => new Map<string, string>(SCENE_OPTIONS.map((s) => [s.id, s.label.split(" ")[0]])), []);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { all: products.length };
@@ -51,13 +48,12 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
       const matchSearch = !q || [p.name, p.model, p.id, p.category].some((f) => f?.toLowerCase().includes(q));
-      const matchScene = sceneFilter === "all" || p.sceneId === sceneFilter;
-      const matchCat = categoryFilter === "all" || p.category === categoryFilter;
+            const matchCat = categoryFilter === "all" || p.category === categoryFilter;
       const matchVis = visibilityFilter === "all" || (visibilityFilter === "visible" ? p.visible : !p.visible);
       const hasDims = Boolean((p as any).dimensions?.widthMm && (p as any).dimensions?.heightMm && (p as any).dimensions?.depthMm);
-      return matchSearch && matchScene && matchCat && matchVis && (!missingDimensionsOnly || !hasDims);
+      return matchSearch && matchCat && matchVis && (!missingDimensionsOnly || !hasDims);
     });
-  }, [products, search, sceneFilter, categoryFilter, visibilityFilter, missingDimensionsOnly]);
+  }, [products, search, categoryFilter, visibilityFilter, missingDimensionsOnly]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -65,7 +61,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
 
   useEffect(() => {
     setPage(1);
-  }, [search, sceneFilter, categoryFilter, visibilityFilter, missingDimensionsOnly]);
+  }, [search, categoryFilter, visibilityFilter, missingDimensionsOnly]);
 
   return (
     <section className="admin-product-list-card">
@@ -115,7 +111,7 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
             <tr>
               <th>이미지</th>
               <th>제품정보</th>
-              <th>공간/분류</th>
+              <th>분류</th>
               <th>월 렌탈료</th>
               <th>상태</th>
               <th>관리</th>
@@ -154,7 +150,6 @@ export function AdminProductList({ products, selectedProductId, onSelectProduct,
                     <div className="product-sub-info"><span>{product.model}</span></div>
                   </td>
                   <td>
-                    <span className="scene-tag">{sceneMap.get(product.sceneId) || product.sceneId}</span>
                     <span className="category-tag">{categoryLabel(product.category)}</span>
                   </td>
                   <td>

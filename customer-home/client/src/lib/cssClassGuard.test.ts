@@ -76,40 +76,24 @@ describe("M28b: CSS 클래스 가드 - 커스텀 클래스 정의 누락 회귀 
     expect(missingUsages, `정의 누락된 커스텀 클래스 발견: ${JSON.stringify(missingUsages, null, 2)}`).toEqual([]);
   });
 
-  it("M33b / COWAY_LIGHT_DEFAULT: HousingSelectionScreen.tsx에 data-theme=\"showroom\" 속성이 제거되어 기본 라이트가 유지되어야 한다", () => {
+  it("M33b / COWAY_LIGHT_DEFAULT: HousingSelectionScreen.tsx 및 HousingSelectionScreen.css 부재 단언 (재등장 방지)", () => {
     const tsxPath = path.resolve(__dirname, "../components/home/1an/HousingSelectionScreen.tsx");
-    const tsxContent = fs.readFileSync(tsxPath, "utf-8");
-    expect(tsxContent.includes('data-theme="showroom"')).toBe(false);
-  });
-
-  it("M33b: HousingSelectionScreen.css에 하드코딩 글자색 패턴(f2f7f4|a7f3d0 등)이 직접 쓰이지 않고 토큰화되어야 한다", () => {
     const cssPath = path.resolve(__dirname, "../components/home/1an/HousingSelectionScreen.css");
-    const cssContent = fs.readFileSync(cssPath, "utf-8");
-    const rawHexColorPattern = /color:\s*#(fff|f2f7f4|ecfdf5|a7f3d0|d1fae5|6ee7b7)\b/i;
-    const matches = cssContent.match(rawHexColorPattern);
-    expect(matches).toBeNull();
+    expect(fs.existsSync(tsxPath), "HousingSelectionScreen.tsx 없어야 함").toBe(false);
+    expect(fs.existsSync(cssPath), "HousingSelectionScreen.css 없어야 함").toBe(false);
   });
 
-  it("M39: 쇼룸 컨테이너 3종 CSS(HybridShowroom1An.css, ShowroomFloorplanView.css, ShowroomRealsceneView.css)에 100dvh fallback이 선언되어 있어야 한다", () => {
+  it("M39: 삭제된 옛 쇼룸 컨테이너 3종 CSS 및 Home.tsx 부재 단언 (재등장 방지)", () => {
     const files = [
       "../components/home/1an/HybridShowroom1An.css",
       "../components/home/1an/ShowroomFloorplanView.css",
       "../components/home/1an/ShowroomRealsceneView.css",
+      "../pages/Home.tsx",
     ];
     for (const rel of files) {
       const filePath = path.resolve(__dirname, rel);
-      const content = fs.readFileSync(filePath, "utf-8");
-      expect(content, `${rel}에 100vh 선언 필요`).toContain("100vh");
-      expect(content, `${rel}에 100dvh 선언 필요`).toContain("100dvh");
+      expect(fs.existsSync(filePath), `${rel} 파일이 없어야 함`).toBe(false);
     }
-  });
-
-  it("M39b: 쇼룸 main 뒤에 SiteFooter 렌더", () => {
-    const homePath = path.resolve(__dirname, "../pages/Home.tsx");
-    const homeContent = fs.readFileSync(homePath, "utf-8");
-    expect(homeContent).toContain("SiteFooter");
-    const showroomSection = homeContent.slice(homeContent.indexOf("hybrid-1an-tour"));
-    expect(showroomSection).toContain("<SiteFooter");
   });
 
   it("HOTFIX8-C: index.css 및 index.html에 fonts.googleapis.com이 0건이어야 한다", () => {

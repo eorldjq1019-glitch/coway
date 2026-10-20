@@ -4,7 +4,8 @@ import "../server/db/featureFlagsExtra.js";
 
 describe("featureFlagWiring", () => {
   it("분류", () => {
-    expect(flagWiringOf("showroom_3d")).toBe("client");
+    expect(flagWiringOf("showroom_3d")).toBe("none");
+    expect(flagWiringOf("online_quote")).toBe("client");
     expect(flagWiringOf("excel_data_export")).toBe("server");
     expect(flagWiringOf("ai_callcenter")).toBe("menu");
     expect(flagWiringOf("partner_code_auto_issue")).toBe("server");

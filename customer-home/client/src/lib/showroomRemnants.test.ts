@@ -22,8 +22,6 @@ const OWNS_ADMIN_FILES = [
   "client/src/components/admin/AdminLeadCtiSection.tsx",
   "client/src/lib/leadDrawerText.ts",
   "client/src/components/admin/AdminProductForm.tsx",
-  "client/src/components/admin/AdminProductFormPlacement.tsx",
-  "client/src/components/admin/AdminProductSceneImagesTab.tsx",
   "client/src/components/admin/AdminProductVariantsTab.tsx",
   "client/src/components/admin/AdminProductList.tsx",
   "client/src/components/admin/studio/AdminImageStudioModal.tsx",
@@ -91,5 +89,39 @@ describe("SHR1: 3D 쇼룸 잔재 문구 검증", () => {
 
     fireEvent.click(trigger);
     expect(screen.queryByTestId("fold-child")).toBeNull();
+  });
+  it("CustomerApp: component={Home} 0건 및 /r/:token 라우트 Redirect 검증", () => {
+    const appPath = path.resolve(__dirname, "../CustomerApp.tsx");
+    const content = fs.readFileSync(appPath, "utf-8");
+    expect(content).not.toContain("component={Home}");
+    expect(content).toMatch(/path=\{"\/r\/:token"\}[\s\S]*?<Redirect\s+to=/);
+  });
+
+  it("옛 3D 쇼룸 고아 파일 부재 단언 (재발 방지)", () => {
+    const baseDir = path.resolve(__dirname, "../../..");
+    const orphanFiles = [
+      "client/src/components/admin/AdminSceneAnchorEditor.tsx",
+      "client/src/components/admin/AdminSceneAnchorEditor.css",
+      "client/src/components/admin/AdminSceneCategoryList.tsx",
+      "client/src/components/admin/AdminScenePlacementPanel.tsx",
+      "client/src/components/admin/sceneAnchorEditorData.ts",
+      "client/src/pages/AdminSceneEditor.css",
+      "client/src/pages/Home.tsx",
+      "client/src/pages/HomeUx.css",
+      "client/src/components/admin/AdminLegacySceneFields.tsx",
+      "client/src/components/admin/AdminProductFormPlacement.tsx",
+      "client/src/components/admin/AdminProductSceneImagesTab.tsx",
+    ];
+    for (const rel of orphanFiles) {
+      const full = path.join(baseDir, rel);
+      expect(fs.existsSync(full), `${rel} 파일이 삭제되어 존재하지 않아야 함`).toBe(false);
+    }
+  });
+
+  it("AdminProductForm: '옛 쇼룸' 및 '옛 3D 쇼룸' 문자열 0건 검증", () => {
+    const formPath = path.resolve(__dirname, "../components/admin/AdminProductForm.tsx");
+    const content = fs.readFileSync(formPath, "utf-8");
+    expect(content).not.toContain("옛 쇼룸");
+    expect(content).not.toContain("옛 3D 쇼룸");
   });
 });

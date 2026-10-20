@@ -275,10 +275,10 @@ describe("ux-sweep pure logic", () => {
       expect(sweepCode).toContain('page.on("dialog"');
     });
 
-    it("세 컴포넌트 파일에 Escape 와 removeEventListener 가 있음", () => {
+    it("컴포넌트 파일에 Escape 와 removeEventListener 가 있음 (AdminSceneCategoryList 삭제 반영)", () => {
       const bellCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/NotificationBell.tsx"), "utf8");
       const sessionsCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/MySessionsPanel.tsx"), "utf8");
-      const categoryCode = fs.readFileSync(path.resolve(__dirname, "../../client/src/components/admin/AdminSceneCategoryList.tsx"), "utf8");
+      const categoryPath = path.resolve(__dirname, "../../client/src/components/admin/AdminSceneCategoryList.tsx");
 
       expect(bellCode).toContain("Escape");
       expect(bellCode).toContain("removeEventListener");
@@ -286,8 +286,7 @@ describe("ux-sweep pure logic", () => {
       expect(sessionsCode).toContain("Escape");
       expect(sessionsCode).toContain("removeEventListener");
 
-      expect(categoryCode).toContain("Escape");
-      expect(categoryCode).toContain("removeEventListener");
+      expect(fs.existsSync(categoryPath)).toBe(false);
     });
   });
 

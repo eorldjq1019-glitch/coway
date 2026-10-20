@@ -21,11 +21,6 @@ export interface FeatureFlag {
 
 export const DEFAULT_FLAGS: FeatureFlag[] = [
   {
-    key: "showroom_3d", name: "3D 홈투어 쇼룸", description: "고객용 3D/2.5D 실감형 가전 배치 뷰어 및 공간 탐색",
-    category: "SHOWROOM", isEnabled: true, disabledMessage: "현재 3D 쇼룸 시스템 점검 중입니다. 2D 카탈로그를 이용해 주세요.",
-    targetScope: "ALL", updatedBy: "system", updatedAt: new Date(),
-  },
-  {
     key: "online_quote", name: "온라인 견적 & 간편 렌탈 신청", description: "생수 1병 값 실시간 견적서 산출 및 즉시 상담 인입 폼",
     category: "COMMERCE", isEnabled: true, disabledMessage: "현재 온라인 상담 신청 시스템 점검 중입니다. 지점 유선 번호로 문의해 주세요.",
     targetScope: "CLIENT_ONLY", updatedBy: "system", updatedAt: new Date(),

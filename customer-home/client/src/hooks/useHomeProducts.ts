@@ -50,13 +50,7 @@ function mapToHomeProduct(product: any, isAdminPreview: boolean = false): any {
 }
 
 export function useHomeProducts(isAdminPreview: boolean = false) {
-  const publishedOrders = trpc.products.sceneOrders.useQuery({}, { staleTime: 30_000, retry: false });
   const dbProductsQuery = trpc.products.published.useQuery(undefined, { staleTime: 30_000, retry: false });
-
-  const publishedRank = useMemo(
-    () => new Map((publishedOrders.data ?? []).map((item) => [`${item.sceneId}:${item.productId}`, item.sortOrder])),
-    [publishedOrders.data]
-  );
 
   const status = useMemo<CatalogStatus>(() => {
     if (isAdminPreview) {
@@ -82,8 +76,7 @@ export function useHomeProducts(isAdminPreview: boolean = false) {
         .filter((product) => product.visible && (isAdminPreview || (product as any).status !== "discontinued"))
         .sort(
           (a, b) =>
-            (publishedRank.get(`${a.sceneId}:${a.id}`) ?? Number.MAX_SAFE_INTEGER) -
-            (publishedRank.get(`${b.sceneId}:${b.id}`) ?? Number.MAX_SAFE_INTEGER)
+            (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0)
         );
       return ordered.map((p) => mapToHomeProduct(p, isAdminPreview));
     }
@@ -92,14 +85,13 @@ export function useHomeProducts(isAdminPreview: boolean = false) {
       const active = dbProductsQuery.data.filter((p: any) => isAdminPreview || p.status !== "discontinued");
       const ordered = [...active].sort(
         (a, b) =>
-          (publishedRank.get(`${a.sceneId}:${a.id}`) ?? Number.MAX_SAFE_INTEGER) -
-          (publishedRank.get(`${b.sceneId}:${b.id}`) ?? Number.MAX_SAFE_INTEGER)
+          (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0)
       );
       return ordered.map((p) => mapToHomeProduct(p, isAdminPreview));
     }
 
     return [];
-  }, [dbProductsQuery.data, publishedRank, isAdminPreview]);
+  }, [dbProductsQuery.data, isAdminPreview]);
 
-  return { products, publishedRank, status, refetch: dbProductsQuery.refetch };
+  return { products, publishedRank: new Map(), status, refetch: dbProductsQuery.refetch };
 }

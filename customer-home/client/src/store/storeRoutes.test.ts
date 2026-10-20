@@ -40,7 +40,7 @@ describe("storeRoutes in CustomerApp.tsx", () => {
 
   it("루트 및 /:lang이 StoreHome으로 교체되고 /store 리다이렉트와 LEGACY_SHOWROOM_PATH가 등록됨", () => {
     expect(content).toContain(`path={"/"} component={StoreHome}`);
-    expect(content).toContain(`path={LEGACY_SHOWROOM_PATH} component={Home}`);
+    expect(content).toContain(`path={LEGACY_SHOWROOM_PATH}>{() => <Redirect to="/" />}</Route>`);
     expect(content).toContain(`path={"/:lang"} component={StoreLangHome}`);
     expect(content).toContain(`<Route path={"/store"}>{() => <Redirect to="/" />}</Route>`);
     const legacyIndex = content.indexOf("LEGACY_SHOWROOM_PATH");
