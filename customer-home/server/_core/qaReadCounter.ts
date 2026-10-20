@@ -1,6 +1,7 @@
 import { Query, DocumentReference, Firestore, Transaction } from "firebase-admin/firestore";
 import type { Express, Request, Response } from "express";
 import { getProcessEnv } from "./env.js";
+import { recordReads, maybeFlush } from "./readMeter.js";
 
 let totalReads = 0;
 let collectionReads: Record<string, number> = {};
@@ -15,6 +16,15 @@ let originalTxGetAll: any = null;
 export function isReadCounterEnabled(): boolean {
   const env = getProcessEnv();
   return env["QA_READ_COUNTER"] === "1" && Boolean(env["FIRESTORE_EMULATOR_HOST"]);
+}
+
+export function isReadMeterEnabled(): boolean {
+  const env = getProcessEnv();
+  return (
+    env["NODE_ENV"] === "production" &&
+    env["READ_METER"] !== "0" &&
+    !env["FIRESTORE_EMULATOR_HOST"]
+  );
 }
 
 export function getReadCounts(): { total: number; byCollection: Record<string, number> } {
@@ -39,6 +49,9 @@ export function addReads(collection: string, count: number): void {
   totalReads += count;
   const col = collection || "unknown";
   collectionReads[col] = (collectionReads[col] || 0) + count;
+  if (isReadMeterEnabled()) {
+    recordReads(count);
+  }
 }
 
 function extractCollectionFromDoc(ref: any): string {
@@ -58,7 +71,7 @@ function extractCollectionFromQuery(query: any): string {
 }
 
 export function installReadCounter(_firestoreInstance?: any): void {
-  if (!isReadCounterEnabled()) return;
+  if (!isReadCounterEnabled() && !isReadMeterEnabled()) return;
   if (installed) return;
   installed = true;
 
@@ -68,6 +81,9 @@ export function installReadCounter(_firestoreInstance?: any): void {
     const count = typeof snapshot?.size === "number" ? snapshot.size : 0;
     const col = extractCollectionFromQuery(this);
     addReads(col, count);
+    if (isReadMeterEnabled()) {
+      maybeFlush().catch(() => null);
+    }
     return snapshot;
   };
 
@@ -76,6 +92,9 @@ export function installReadCounter(_firestoreInstance?: any): void {
     const snapshot = await originalDocGet.apply(this, args);
     const col = extractCollectionFromDoc(this);
     addReads(col, 1);
+    if (isReadMeterEnabled()) {
+      maybeFlush().catch(() => null);
+    }
     return snapshot;
   };
 
@@ -87,6 +106,9 @@ export function installReadCounter(_firestoreInstance?: any): void {
         const col = extractCollectionFromDoc(snap?.ref);
         addReads(col, 1);
       }
+    }
+    if (isReadMeterEnabled()) {
+      maybeFlush().catch(() => null);
     }
     return snapshots;
   };
@@ -101,6 +123,9 @@ export function installReadCounter(_firestoreInstance?: any): void {
       const col = extractCollectionFromDoc(res?.ref || refOrQuery);
       addReads(col, 1);
     }
+    if (isReadMeterEnabled()) {
+      maybeFlush().catch(() => null);
+    }
     return res;
   };
 
@@ -112,6 +137,9 @@ export function installReadCounter(_firestoreInstance?: any): void {
         const col = extractCollectionFromDoc(snap?.ref);
         addReads(col, 1);
       }
+    }
+    if (isReadMeterEnabled()) {
+      maybeFlush().catch(() => null);
     }
     return snapshots;
   };

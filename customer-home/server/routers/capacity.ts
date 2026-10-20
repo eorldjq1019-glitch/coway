@@ -3,12 +3,14 @@ import { developerProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db/auditLogs.js";
 import { getCapacityMetrics } from "../capacity/capacityMetrics.js";
+import { getSavingModeState } from "../capacity/savingMode.js";
 
 const saveLimitsInputSchema = z.object({
   warnPercent: z.number().int().min(1).max(100).optional(),
   criticalPercent: z.number().int().min(1).max(100).optional(),
   monthlyVisitorsLimit: z.number().int().min(1).optional(),
   supabaseDbSizeBytes: z.number().int().min(1).optional(),
+  firestoreDailyReadsLimit: z.number().int().min(10000).max(10000000).optional(),
   capacityAlertPhone: z
     .string()
     .regex(/^\d{10,11}$/, "전화번호는 숫자 10~11자리만 가능합니다.")
@@ -18,7 +20,14 @@ const saveLimitsInputSchema = z.object({
 
 export const capacityRouter = router({
   status: developerProcedure.query(async () => {
-    return await getCapacityMetrics();
+    const [capacityData, savingMode] = await Promise.all([
+      getCapacityMetrics(),
+      getSavingModeState(),
+    ]);
+    return {
+      ...capacityData,
+      savingMode,
+    };
   }),
 
   saveLimits: developerProcedure
@@ -31,6 +40,9 @@ export const capacityRouter = router({
       if (input.criticalPercent !== undefined) payload.criticalPercent = input.criticalPercent;
       if (input.monthlyVisitorsLimit !== undefined) payload.monthlyVisitorsLimit = input.monthlyVisitorsLimit;
       if (input.supabaseDbSizeBytes !== undefined) payload.supabaseDbSizeBytes = input.supabaseDbSizeBytes;
+      if (input.firestoreDailyReadsLimit !== undefined) {
+        payload.firestoreDailyReadsLimit = input.firestoreDailyReadsLimit;
+      }
       if (input.capacityAlertPhone !== undefined) {
         payload.capacityAlertPhone = input.capacityAlertPhone ?? "";
       }

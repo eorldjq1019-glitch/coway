@@ -2,40 +2,7 @@ import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Server, RefreshCw, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
-import type { CapacityMetric } from "../../../../server/capacity/capacityMetrics";
-
-function fmtKst(iso?: string | null): string {
-  if (!iso) return "-";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "-";
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d).map((x) => [x.type, x.value]));
-  return `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}`;
-}
-
-function maskPhone(p?: string | null): string {
-  const c = (p ?? "").replace(/-/g, "");
-  return c.length >= 10 ? `${c.slice(0, 3)}-****-${c.slice(-4)}` : c;
-}
-
-const METRIC_NAMES: Record<string, string> = {
-  vercel_spend: "Vercel 이번 달 지출", supabase_db_size: "DB 용량",
-  supabase_connections: "DB 동시 접속", monthly_visitors: "이번 달 방문자",
-};
-
-function formatUsage(m: CapacityMetric): string {
-  if (m.unit === "USD") return `$${m.used.toFixed(2)} / $${m.limit.toFixed(2)}`;
-  if (m.unit === "bytes") return `${(m.used / 1024 ** 3).toFixed(1)} GB / ${(m.limit / 1024 ** 3).toFixed(1)} GB`;
-  return `${m.used.toLocaleString()} / ${m.limit.toLocaleString()}`;
-}
-
-function getUnknownReason(m: CapacityMetric): string {
-  if (m.key === "vercel_spend") return "Vercel 지출 웹훅이 아직 들어오지 않았습니다(Vercel 대시보드 Spend Management 에서 웹훅 연결 필요)";
-  if (m.key === "monthly_visitors") {
-    const dates = m.metadata?.missingOrCappedDates as string[] | undefined;
-    if (dates && dates.length > 0) return `집계가 빠진 날이 있습니다: ${dates.slice(0, 3).join(", ")}`;
-  }
-  return "측정 실패";
-}
+import { fmtKst, maskPhone, METRIC_NAMES, formatUsage, getUnknownReason } from "@/lib/capacityPanelTexts";
 
 export const CapacityPanel: React.FC = () => {
   const statusQuery = trpc.capacity.status.useQuery();
@@ -43,6 +10,7 @@ export const CapacityPanel: React.FC = () => {
   const data = statusQuery.data;
   const limits = data?.limits;
   const metrics = data?.metrics ?? [];
+  const savingMode = (data as any)?.savingMode;
 
   const [isOpen, setIsOpen] = useState(false);
   const [prevLimits, setPrevLimits] = useState(limits);
@@ -50,6 +18,7 @@ export const CapacityPanel: React.FC = () => {
   const [criticalPercent, setCriticalPercent] = useState(limits?.criticalPercent ?? 90);
   const [dbLimitGb, setDbLimitGb] = useState(((limits?.supabaseDbSizeBytes ?? 8 * 1024 ** 3) / 1024 ** 3).toString());
   const [visitorsLimit, setVisitorsLimit] = useState((limits?.monthlyVisitorsLimit ?? 300000).toString());
+  const [readsLimit, setReadsLimit] = useState((limits?.firestoreDailyReadsLimit ?? 300000).toString());
   const [phone, setPhone] = useState(limits?.capacityAlertPhone ? maskPhone(limits.capacityAlertPhone) : "");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -59,12 +28,16 @@ export const CapacityPanel: React.FC = () => {
     setCriticalPercent(limits.criticalPercent ?? 90);
     setDbLimitGb(((limits.supabaseDbSizeBytes ?? 8 * 1024 ** 3) / 1024 ** 3).toString());
     setVisitorsLimit((limits.monthlyVisitorsLimit ?? 300000).toString());
+    setReadsLimit((limits.firestoreDailyReadsLimit ?? 300000).toString());
     setPhone(limits.capacityAlertPhone ? maskPhone(limits.capacityAlertPhone) : "");
   }
 
   const warnCount = metrics.filter((m) => m.status === "warn" || m.status === "critical").length;
   const warnLimit = limits?.warnPercent ?? 75;
   const critLimit = limits?.criticalPercent ?? 90;
+  const todayReads = savingMode?.todayReads ?? 0;
+  const currentLimit = savingMode?.limit ?? limits?.firestoreDailyReadsLimit ?? 300000;
+  const isSavingOn = Boolean(savingMode?.on);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,13 +51,17 @@ export const CapacityPanel: React.FC = () => {
     else if (phone.includes("*")) pVal = limits?.capacityAlertPhone ?? null;
     else pVal = phone.replace(/-/g, "");
 
+    const payload: any = {
+      warnPercent,
+      criticalPercent,
+      supabaseDbSizeBytes: Math.round(parseFloat(dbLimitGb) * 1024 ** 3),
+      monthlyVisitorsLimit: parseInt(visitorsLimit, 10),
+      firestoreDailyReadsLimit: parseInt(readsLimit, 10) || 300000,
+      capacityAlertPhone: pVal,
+    };
+
     try {
-      await saveMutation.mutateAsync({
-        warnPercent, criticalPercent,
-        supabaseDbSizeBytes: Math.round(parseFloat(dbLimitGb) * 1024 ** 3),
-        monthlyVisitorsLimit: parseInt(visitorsLimit, 10),
-        capacityAlertPhone: pVal,
-      });
+      await saveMutation.mutateAsync(payload);
       toast.success("한도 설정이 저장되었습니다.");
       statusQuery.refetch();
     } catch (err: any) {
@@ -107,6 +84,15 @@ export const CapacityPanel: React.FC = () => {
           <RefreshCw className={`h-3 w-3 ${statusQuery.isFetching ? "animate-spin" : ""}`} />
           <span>새로고침</span>
         </button>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card-inner)] p-3 text-xs font-semibold">
+        <span className="text-[var(--admin-text-main)]">
+          오늘 Firestore 읽기 {todayReads.toLocaleString()} / 기준 {currentLimit.toLocaleString()}
+        </span>
+        <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${isSavingOn ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)]" : "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]"}`}>
+          {isSavingOn ? "절약 모드 켜짐" : "절약 모드 꺼짐"}
+        </span>
       </div>
 
       {warnCount > 0 && (
@@ -168,6 +154,10 @@ export const CapacityPanel: React.FC = () => {
               <div>
                 <label className="text-[11px] font-medium text-[var(--admin-text-muted)]">월 방문자 한도</label>
                 <input type="number" value={visitorsLimit} onChange={(e) => setVisitorsLimit(e.target.value)} className="mt-1 w-full rounded border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-main)]" />
+              </div>
+              <div>
+                <label className="text-[11px] font-medium text-[var(--admin-text-muted)]">Firestore 일일 읽기 기준</label>
+                <input type="number" min="10000" max="10000000" value={readsLimit} onChange={(e) => setReadsLimit(e.target.value)} className="mt-1 w-full rounded border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-main)]" />
               </div>
             </div>
             <div>

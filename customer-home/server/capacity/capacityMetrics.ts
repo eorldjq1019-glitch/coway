@@ -23,6 +23,7 @@ export interface CapacityLimits {
   criticalPercent: number;
   supabaseDbSizeBytes: number;
   monthlyVisitorsLimit: number;
+  firestoreDailyReadsLimit: number;
   capacityAlertPhone?: string;
 }
 
@@ -31,6 +32,7 @@ export const DEFAULT_CAPACITY_LIMITS: CapacityLimits = {
   criticalPercent: 90,
   supabaseDbSizeBytes: 8 * 1024 * 1024 * 1024,
   monthlyVisitorsLimit: 300000,
+  firestoreDailyReadsLimit: 300000,
 };
 
 export async function getCapacityLimits(): Promise<CapacityLimits> {
@@ -44,6 +46,7 @@ export async function getCapacityLimits(): Promise<CapacityLimits> {
         criticalPercent: num(d?.criticalPercent, DEFAULT_CAPACITY_LIMITS.criticalPercent),
         supabaseDbSizeBytes: num(d?.supabaseDbSizeBytes, DEFAULT_CAPACITY_LIMITS.supabaseDbSizeBytes),
         monthlyVisitorsLimit: num(d?.monthlyVisitorsLimit, DEFAULT_CAPACITY_LIMITS.monthlyVisitorsLimit),
+        firestoreDailyReadsLimit: num(d?.firestoreDailyReadsLimit, DEFAULT_CAPACITY_LIMITS.firestoreDailyReadsLimit),
         capacityAlertPhone: typeof d?.capacityAlertPhone === "string" ? d.capacityAlertPhone : undefined,
       };
     }

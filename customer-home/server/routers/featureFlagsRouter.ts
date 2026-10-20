@@ -3,14 +3,24 @@ import { router, publicProcedure, developerProcedure } from "../_core/trpc.js";
 import { listFeatureFlags, setFeatureFlag, DEFAULT_FLAGS } from "../db/featureFlags.js";
 import { createAuditLog } from "../db/admin.js";
 import { isEmergencyExempt } from "../../shared/featureFlagWiring.js";
+import { getSavingModeState } from "../capacity/savingMode.js";
 
 export const featureFlagsRouter = router({
   // 1. 공개 플래그 상태 조회 (고객용/상담사용 화면 분기용)
   publicFlags: publicProcedure.query(async () => {
     const all = await listFeatureFlags().catch(() => DEFAULT_FLAGS);
     const isEmergency = all.find(f => f.key === "emergency_killswitch")?.isEnabled ?? false;
+    let savingMode = false;
+    try {
+      const state = await getSavingModeState(undefined, false);
+      savingMode = Boolean(state?.on);
+    } catch (err) {
+      void err;
+      savingMode = false;
+    }
     return {
       isEmergency,
+      savingMode,
       flags: all
         .filter((f) => !f.hiddenFromPublic)
         .map(f => ({
