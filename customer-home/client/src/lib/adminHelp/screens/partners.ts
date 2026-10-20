@@ -26,7 +26,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     route: "/partner-referrals",
     summary: "추천 코드별 실적을 보고, 세컨드잡 보상을 승인하고, 월 정산을 마감·확정·지급 처리하는 곳입니다.",
     tasks: [
-      { text: "추천 코드나 이름으로 검색하고 행을 펼쳐 최근 6개월 실적(계약·소개 건수, 금액, 지급 상태)과 최근 유입 상담을 확인합니다." },
+      { text: "추천 코드·파트너명으로 검색하여 건수(전체·설치), 이번 달 실적(접수 예상·설치 확정), 상태, 최근 유입일을 확인하고, 행을 펼쳐 최근 6개월 보상 이력과 제품군별 실적 단가를 확인합니다." },
       { text: "맨 위 '추천 코드 발급'(대표 이상 — 이름·전화·지점 넣으면 CW로 시작하는 코드 발급, 발급 뒤 고객용 링크+광고 고지 문구 복사)으로 새 코드를 생성합니다.", minRole: "president" },
       { text: "코드 목록의 [탈퇴 처리](대표 이상 — 사유 입력, 이후 그 링크 상담은 본사 실적, 지난 실적·정산은 유지, 되돌리기는 개발자)로 파트너 활동을 종료합니다.", minRole: "president" },
       { text: "링크 복사는 회원 전용 주소(사이트 주소 뒤 /m/코드)를 복사합니다. 고객이 링크를 누르면 30일 동안 그 사람 추천으로 기억(코드 자체는 기한 없음)되며, 이 기간 상담 접수 시 해당 회원 실적으로 들어갑니다(예전 ?ref= 링크도 호환)." },
@@ -46,7 +46,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminReferralPerformance.tsx"],
     sourceHash: "a48a0ef09725",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-20",
   },
   "/partner-hub": {
     route: "/partner-hub",

@@ -87,22 +87,8 @@ export const partnerAdminRouter = router({
   }),
   setReferralCodeEnabled: superAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => { const result = await setReferralCodeEnabled(input.id, input.enabled); const actorId = ctx.user?.openId ?? "firebase-admin"; await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "referral_code.set_enabled", entityType: "referral_code", entityId: input.id, afterJson: { enabled: input.enabled } }); return result; }),
   referralPerformance: branchScopedProcedure.input(z.object({ code: z.string().optional() })).query(async ({ input, ctx }) => {
-    const branchIds = ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids;
-    const [rawCodes, usages] = await Promise.all([listReferralCodes(branchIds), listReferralUsages(input.code)]);
-    const codes = await resolveOwnerNames(rawCodes);
-    const usagesByCode = new Map<string, typeof usages>();
-    for (const u of usages) { const list = usagesByCode.get(u.referralCode) ?? []; list.push(u); usagesByCode.set(u.referralCode, list); }
-    const targetCodes = input.code ? codes.filter((c) => c.code === input.code) : codes;
-    const codeLookup = new Map(codes.map((c) => [c.code, c]));
-    const allKeys = ctx.branchScope.kind === "all"
-      ? Array.from(new Set([...targetCodes.map((c) => c.code), ...(input.code ? [input.code] : Array.from(usagesByCode.keys()))]))
-      : targetCodes.map((c) => c.code);
-    return allKeys.map((codeKey) => {
-      const meta = codeLookup.get(codeKey);
-      const itemUsages = usagesByCode.get(codeKey) ?? [];
-      const totalMonthly = itemUsages.reduce((sum, u) => sum + (Number(u.monthlyTotal) || 0), 0);
-      return { code: codeKey, label: meta?.label ?? codeKey, ownerName: meta?.ownerName ?? null, enabled: meta?.enabled ?? true, usageCount: itemUsages.length, totalMonthly, recentUsages: itemUsages.slice(0, 5).map((u) => (ROLE_RANK[ctx.user?.role ?? ""] ?? 0) < ROLE_RANK.manager ? { ...u, customerName: maskName(u.customerName) } : u), createdAt: meta?.createdAt ?? null };
-    }).sort((a, b) => b.usageCount - a.usageCount || b.totalMonthly - a.totalMonthly);
+    const { getReferralPerformanceData } = await import("../db/referralPerformanceCalc.js");
+    return getReferralPerformanceData({ branchScope: ctx.branchScope, userRole: ctx.user?.role, code: input.code });
   }),
   templates: firebaseAdminProcedure.query(() => ensureMessageTemplates()),
   upsertTemplate: firebaseAdminProcedure.input(messageTemplateInputSchema).mutation(({ input }) => upsertMessageTemplate(input)),

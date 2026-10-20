@@ -56,9 +56,9 @@ export function ReferralPerformanceTable({
               <th>코드</th>
               <th>파트너 / 지점</th>
               <th>건수</th>
-              <th>월 매출</th>
+              <th>이번 달 실적</th>
               <th>상태</th>
-              <th>등록일</th>
+              <th>최근 유입</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -77,28 +77,16 @@ export function ReferralPerformanceTable({
               </tr>
             ) : filteredItems.length > 0 ? (
               filteredItems.map((item) => (
-                <tr key={item.code}>
-                  <td colSpan={7} style={{ padding: 0, border: "none" }}>
-                    <PerformanceRow
-                      item={item}
-                      isExpanded={expandedCodes.has(item.code)}
-                      onToggleExpand={() => toggleExpand(item.code)}
-                      onCopyCode={onCopyCode}
-                      onCopyLink={onCopyLink}
-                    />
-                    {isPresidentOrAbove && onSelectChangeCode && (
-                      <div style={{ display: "flex", justifyContent: "flex-end", padding: "4px 16px 12px", background: "var(--admin-bg)" }}>
-                        <button
-                          type="button"
-                          style={{ fontSize: "12px", color: "var(--admin-accent-text)", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}
-                          onClick={() => onSelectChangeCode(item)}
-                        >
-                          {REFERRAL_UI_TEXT.changeCodeBtn}
-                        </button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
+                <PerformanceRow
+                  key={item.code}
+                  item={item}
+                  isExpanded={expandedCodes.has(item.code)}
+                  onToggleExpand={() => toggleExpand(item.code)}
+                  onCopyCode={onCopyCode}
+                  onCopyLink={onCopyLink}
+                  isPresidentOrAbove={isPresidentOrAbove}
+                  onSelectChangeCode={onSelectChangeCode}
+                />
               ))
             ) : (
               <tr>

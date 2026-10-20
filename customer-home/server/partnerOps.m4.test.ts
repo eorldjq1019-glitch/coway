@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    getAll: async (...refs: any[]) => refs.map((r: any) => ({ id: r?.id, exists: false, data: () => ({}) })),
     collection: (name: string) => ({
       doc: (id: string) => ({
         id,
@@ -83,8 +84,10 @@ describe("FX-MD4", () => {
     h.codes.mockResolvedValue([{ code: "C1", label: "L", enabled: true }]);
     h.usages.mockResolvedValue([{ referralCode: "C1", customerName: "홍길동", monthlyTotal: 1 }]);
     const agent = await partnerAdminRouter.createCaller(caller("agent")).referralPerformance({});
+    expect(agent[0].usages[0].customerName).not.toBe("홍길동");
     expect(agent[0].recentUsages[0].customerName).not.toBe("홍길동");
     const mgr = await partnerAdminRouter.createCaller(caller("manager")).referralPerformance({});
+    expect(mgr[0].usages[0].customerName).toBe("홍길동");
     expect(mgr[0].recentUsages[0].customerName).toBe("홍길동");
   });
 
