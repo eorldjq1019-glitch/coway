@@ -1,4 +1,4 @@
-import { Clock, PhoneCall, FileText, MapPin, MessageSquare, Tag } from "lucide-react";
+import { Clock, PhoneCall, FileText, MapPin, MessageSquare, Tag, RotateCcw } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
 import "./AdminLeadTimeline.css";
@@ -13,6 +13,7 @@ const TYPE_ICONS: Record<string, any> = {
   visit: MapPin,
   status_change: Tag,
   note: MessageSquare,
+  reapplied: RotateCcw,
 };
 
 export function AdminLeadTimeline({ consultationId }: Props) {

@@ -17,6 +17,7 @@ import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { hashIp } from "../db/partnerCompliance.js";
 import { onDuplicateConsultation, onReferralConsultation } from "../db/referralGuards.js";
 import { runPostCreateEffects, handleFailure, getConsentLegalMeta } from "../db/consultationPostCreate.js";
+import { recordReapplyActivity } from "../db/reapplyActivity.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -81,8 +82,12 @@ export async function createConsultationCore(input: any) {
       consentTextHash,
       now,
     });
-    if (atomicResult.isDuplicate) await onDuplicateConsultation({ existingId: atomicResult.id, newCode: effectiveReferralCode ?? null });
-    if (atomicResult.isDuplicate) return { id: atomicResult.id, isDuplicate: true } as any;
+    if (atomicResult.isDuplicate) {
+      await onDuplicateConsultation({ existingId: atomicResult.id, newCode: effectiveReferralCode ?? null });
+      await recordReapplyActivity(atomicResult.id, input);
+      return { id: atomicResult.id, isDuplicate: true } as any;
+    }
+
     id = atomicResult.id;
     portalToken = atomicResult.portalToken || "";
     portalExpiresAt = atomicResult.portalExpiresAt || new Date();
