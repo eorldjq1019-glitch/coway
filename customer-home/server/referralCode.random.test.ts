@@ -9,6 +9,29 @@ const mockCreateReferralCode = vi.fn();
 const mockListOrganizationUnits = vi.fn();
 const mockGenerateUniqueReferralCode = vi.fn();
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((col: string) => {
+      if (col === "organizationUnits") {
+        return {
+          doc: (id: string) => ({
+            get: async () => {
+              const units = (await mockListOrganizationUnits()) || [];
+              const u = units.find((x: any) => x.id === id);
+              return {
+                id,
+                exists: Boolean(u),
+                data: () => u,
+              };
+            },
+          }),
+        };
+      }
+      return { doc: () => ({ get: async () => ({ exists: false }) }) };
+    }),
+  },
+}));
+
 vi.mock("./db.js", () => ({
   createAuditLog: (...args: any[]) => mockCreateAuditLog(...args),
   createReferralCode: (...args: any[]) => mockCreateReferralCode(...args),
@@ -28,9 +51,13 @@ vi.mock("./db.js", () => ({
   ensureMessageTemplates: vi.fn(),
 }));
 
-vi.mock("./db/business.org.js", () => ({
-  listOrganizationUnits: () => mockListOrganizationUnits(),
-}));
+vi.mock("./db/business.org.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/business.org.js")>();
+  return {
+    ...actual,
+    listOrganizationUnits: () => mockListOrganizationUnits(),
+  };
+});
 
 vi.mock("./db/partnerReferrals.js", () => ({
   generateUniqueReferralCode: () => mockGenerateUniqueReferralCode(),

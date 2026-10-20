@@ -12,8 +12,25 @@ export type InsertContractHandoff = Omit<ContractHandoff, "id" | "createdAt" | "
 export type IntegrationSyncJob = { id: string; connector: string; entityType: string; entityId: string; action: string; payloadJson: unknown; status: "pending" | "retrying" | "succeeded" | "failed" | "paused"; attemptCount: number; lastError?: string | null; nextRetryAt?: Date | null; createdAt: Date; updatedAt: Date };
 export type InsertIntegrationSyncJob = Omit<IntegrationSyncJob, "id" | "createdAt" | "updatedAt"> & { id?: string; createdAt?: Date; updatedAt?: Date };
 
+export async function getOrganizationUnitFresh(id: string): Promise<OrganizationUnit | null> {
+  if (!id) return null;
+  const doc = await firestore.collection("organizationUnits").doc(id).get();
+  if (!doc.exists) return null;
+  const d = doc.data() ?? {};
+  if (d.deleted === true || d.deletedAt || d.isDeleted === true) return null;
+  return {
+    id: doc.id,
+    name: d.name ?? "",
+    unitType: d.unitType ?? "headquarters",
+    code: d.code ?? "",
+    parentId: d.parentId ?? null,
+    active: d.active ?? 1,
+    createdAt: toDate(d.createdAt) ?? new Date(),
+  };
+}
+
 export async function listOrganizationUnits(): Promise<OrganizationUnit[]> {
-  return cachedRead("orgUnits", 300_000, async () => {
+  return cachedRead("orgUnits", 60_000, async () => {
     const snap = await firestore.collection("organizationUnits").orderBy("name").get();
     return snap.docs.map((doc) => {
       const d = doc.data();

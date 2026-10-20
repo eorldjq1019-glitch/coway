@@ -17,6 +17,7 @@ import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { adminOpsLeadProcedures } from "../procedures/adminOpsLead.js";
 import { runUpdateConsultationRequest } from "../procedures/updateConsultationRequest.js";
+import { invalidateRead } from "../db/readCache.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,
@@ -115,10 +116,9 @@ export const adminOpsRouter = router({
     if (input.active !== undefined) patch.active = typeof input.active === "boolean" ? (input.active ? 1 : 0) : input.active;
     try {
       await updateOrganizationUnit(input.id, patch);
+      invalidateRead("orgUnits");
     } catch (err: any) {
-      if (err?.message === "이미 사용 중인 고유 코드입니다.") {
-        throw new TRPCError({ code: "BAD_REQUEST", message: err.message });
-      }
+      if (err?.message === "이미 사용 중인 고유 코드입니다.") throw new TRPCError({ code: "BAD_REQUEST", message: err.message });
       throw err;
     }
     const actorId = ctx.user?.openId ?? "firebase-admin";

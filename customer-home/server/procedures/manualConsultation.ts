@@ -9,7 +9,7 @@ import { encryptLeadField, computePhoneHash, maskDisplayName } from "../db/leadC
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { normalizeRole } from "../_core/roles.js";
-import { listOrganizationUnits } from "../db/business.org.js";
+import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { getUserByOpenId } from "../db/admin.users.js";
 import { getSlaMinutes } from "../db/slaConfig.js";
 
@@ -44,9 +44,8 @@ export const createManualConsultation = firebaseAgentProcedure
 
     if (isMaster) {
       if (typeof input.branchId === "string" && input.branchId.trim().length > 0) {
-        const units = await listOrganizationUnits();
-        const found = units.find((u) => u.id === input.branchId && u.active === 1 && u.unitType === "branch");
-        if (!found) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
+        const found = await getOrganizationUnitFresh(input.branchId);
+        if (!found || found.active !== 1 || found.unitType !== "branch") throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
         finalBranchId = found.id;
       } else {
         finalBranchId = null;

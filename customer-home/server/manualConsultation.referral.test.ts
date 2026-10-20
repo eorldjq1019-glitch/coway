@@ -5,8 +5,28 @@ const mockAddActivity = vi.fn();
 const mockCreateAuditLog = vi.fn();
 const mockValidateReferralCode = vi.fn();
 
+const orgUnitMap: Record<string, any> = {
+  gangnam: { name: "강남지점", unitType: "branch", active: 1 },
+  busan: { name: "부산지점", unitType: "branch", active: 1 },
+};
+
 vi.mock("./_core/firestore.js", () => ({
-  firestore: {},
+  firestore: {
+    collection: vi.fn((col: string) => {
+      if (col === "organizationUnits") {
+        return {
+          doc: (id: string) => ({
+            get: async () => ({
+              id,
+              exists: Boolean(orgUnitMap[id]),
+              data: () => orgUnitMap[id],
+            }),
+          }),
+        };
+      }
+      return { doc: () => ({ get: async () => ({ exists: false }) }) };
+    }),
+  },
 }));
 
 vi.mock("./db/collections.js", () => ({
@@ -23,12 +43,16 @@ vi.mock("./db.js", () => ({
   validateReferralCode: (...args: any[]) => mockValidateReferralCode(...args),
 }));
 
-vi.mock("./db/business.org.js", () => ({
-  listOrganizationUnits: vi.fn().mockResolvedValue([
-    { id: "gangnam", name: "강남지점", unitType: "branch", active: 1 },
-    { id: "busan", name: "부산지점", unitType: "branch", active: 1 },
-  ]),
-}));
+vi.mock("./db/business.org.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/business.org.js")>();
+  return {
+    ...actual,
+    listOrganizationUnits: vi.fn().mockResolvedValue([
+      { id: "gangnam", name: "강남지점", unitType: "branch", active: 1 },
+      { id: "busan", name: "부산지점", unitType: "branch", active: 1 },
+    ]),
+  };
+});
 
 import { router } from "./_core/trpc.js";
 import { createManualConsultation } from "./procedures/manualConsultation.js";

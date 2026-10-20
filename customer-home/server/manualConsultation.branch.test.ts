@@ -4,8 +4,30 @@ const mockSet = vi.fn();
 const mockAddActivity = vi.fn();
 const mockCreateAuditLog = vi.fn();
 
+const orgUnitMap: Record<string, any> = {
+  gangnam: { name: "강남지점", unitType: "branch", active: 1 },
+  busan: { name: "부산지점", unitType: "branch", active: 1 },
+  inactive_branch: { name: "휴업지점", unitType: "branch", active: 0 },
+  hq_unit: { name: "본사조직", unitType: "headquarters", active: 1 },
+};
+
 vi.mock("./_core/firestore.js", () => ({
-  firestore: {},
+  firestore: {
+    collection: vi.fn((col: string) => {
+      if (col === "organizationUnits") {
+        return {
+          doc: (id: string) => ({
+            get: async () => ({
+              id,
+              exists: Boolean(orgUnitMap[id]),
+              data: () => orgUnitMap[id],
+            }),
+          }),
+        };
+      }
+      return { doc: () => ({ get: async () => ({ exists: false }) }) };
+    }),
+  },
 }));
 
 vi.mock("./db/collections.js", () => ({
@@ -22,14 +44,18 @@ vi.mock("./db.js", () => ({
   validateReferralCode: vi.fn().mockResolvedValue({ valid: true }),
 }));
 
-vi.mock("./db/business.org.js", () => ({
-  listOrganizationUnits: vi.fn().mockResolvedValue([
-    { id: "gangnam", name: "강남지점", unitType: "branch", active: 1 },
-    { id: "busan", name: "부산지점", unitType: "branch", active: 1 },
-    { id: "inactive_branch", name: "휴업지점", unitType: "branch", active: 0 },
-    { id: "hq_unit", name: "본사조직", unitType: "headquarters", active: 1 },
-  ]),
-}));
+vi.mock("./db/business.org.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/business.org.js")>();
+  return {
+    ...actual,
+    listOrganizationUnits: vi.fn().mockResolvedValue([
+      { id: "gangnam", name: "강남지점", unitType: "branch", active: 1 },
+      { id: "busan", name: "부산지점", unitType: "branch", active: 1 },
+      { id: "inactive_branch", name: "휴업지점", unitType: "branch", active: 0 },
+      { id: "hq_unit", name: "본사조직", unitType: "headquarters", active: 1 },
+    ]),
+  };
+});
 
 const mockUsers: Record<string, any> = {
   "agent-gangnam": { openId: "agent-gangnam", name: "강남요원", branchId: "gangnam" },

@@ -6,7 +6,7 @@ import { bumpSessionVersion, createAuditLog, getUserByOpenId, listAssignees, lis
 import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 import { purgeLeadImmediately } from "../db/retention.js";
 import { decidePurgeMode } from "../../shared/userPurge.js";
-import { listOrganizationUnits } from "../db/business.org.js";
+import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { handleSameAccountDedupe } from "../db/admin.userDocs.js";
@@ -123,8 +123,8 @@ export const adminRouter = router({
       const callerRole = normalizeRole(ctx.user?.role), callerRank = ROLE_RANK[callerRole] ?? 0, targetRank = ROLE_RANK[normalizeRole(target.role)] ?? 0;
       if (targetRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 지점은 변경할 수 없습니다." });
       if (input.branchId !== null) {
-        const orgs = await listOrganizationUnits();
-        if (!orgs.some((o) => o.id === input.branchId)) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
+        const org = await getOrganizationUnitFresh(input.branchId);
+        if (!org) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
       }
       await upsertUser({ openId: input.openId, branchId: input.branchId });
       await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.set_branch", entityType: "user", entityId: input.openId, beforeJson: { branchId: target.branchId ?? null }, afterJson: { branchId: input.branchId } });

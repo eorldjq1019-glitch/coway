@@ -13,28 +13,22 @@ vi.mock("../firebaseToken.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../firebaseToken.js")>();
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
 });
+vi.mock("../_core/firestore.js", () => ({
+  firestore: {
+    collection: vi.fn((col: string) => (col === "organizationUnits" ? {
+      doc: (id: string) => ({ get: async () => ({ id, exists: id === "gangnam", data: () => (id === "gangnam" ? { name: "강남지점", unitType: "branch", code: "GN", active: 1 } : undefined) }) }),
+    } : { doc: () => ({ get: async () => ({ exists: false }) }) })),
+  },
+}));
 
 function makeContext(token: string): TrpcContext {
-  return {
-    user: null,
-    req: { headers: { authorization: `Bearer ${token}` } } as unknown as TrpcContext["req"],
-    res: {} as TrpcContext["res"],
-  };
+  return { user: null, req: { headers: { authorization: `Bearer ${token}` } } as unknown as TrpcContext["req"], res: {} as TrpcContext["res"] };
 }
 
 describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
-  const presidentUser: User = {
-    id: "u-pres", openId: "open-pres", email: "pres@coway.test", role: "president", branchId: "gangnam",
-    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
-  };
-  const managerUser: User = {
-    id: "u-mgr", openId: "open-mgr", email: "mgr@coway.test", role: "manager", branchId: "gangnam",
-    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
-  };
-  const pendingUser: User = {
-    id: "u-pending", openId: "open-pending", email: "pending@coway.test", role: "pending",
-    createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
-  };
+  const presidentUser: User = { id: "u-pres", openId: "open-pres", email: "pres@coway.test", role: "president", branchId: "gangnam", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+  const managerUser: User = { id: "u-mgr", openId: "open-mgr", email: "mgr@coway.test", role: "manager", branchId: "gangnam", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
+  const pendingUser: User = { id: "u-pending", openId: "open-pending", email: "pending@coway.test", role: "pending", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() };
 
   const users: Record<string, User> = {
     "open-pres": presidentUser,

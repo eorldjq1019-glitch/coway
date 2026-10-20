@@ -15,7 +15,7 @@ import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { generatePartnerPortalToken, recordPortalToken, resolvePartnerBranchId } from "../db/partnerPortal.js";
 import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { maskName } from "../../shared/pii.js"; import { ROLE_RANK } from "../../shared/roles.js";
-import { listOrganizationUnits } from "../db/business.org.js";
+import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { generateUniqueReferralCode } from "../db/partnerReferrals.js"; import { flagGuard } from "../_core/flagGuard.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
@@ -62,7 +62,7 @@ export const partnerAdminRouter = router({
   referralCodes: firebaseAdminProcedure.query(() => listReferralCodes()),
   searchPartners,
   createReferralCode: presidentProcedure.input(referralCodeInputSchema).mutation(async ({ input, ctx }) => {
-    const units = await listOrganizationUnits(), branch = units.find((u) => u.id === input.branchId);
+    const branch = await getOrganizationUnitFresh(input.branchId);
     if (!branch) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
     const code = await generateUniqueReferralCode();
     const label = `${branch.name} ${input.ownerName}`;
