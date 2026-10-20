@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const defaultBaseDir = path.resolve(__dirname, "..");
 export const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
-export const DEFAULT_BUDGET_REL = "scripts/admin-qa/reads-budget.json";
+export const DEFAULT_BUDGET_REL = "_prod_batches/ADMIN_FULL_QA_20260918/reads-budget.json";
 export const RENEW_CMD =
   "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 
