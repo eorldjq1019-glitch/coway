@@ -10,6 +10,10 @@ interface CacheEntry {
 const summaryCache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 60 * 1000; // 60초 메모리 캐시
 
+export function clearAnalyticsSummaryCache(): void {
+  summaryCache.clear();
+}
+
 export const analyticsRouter = router({
   summary: managerProcedure
     .input(

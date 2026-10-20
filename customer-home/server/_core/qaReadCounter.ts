@@ -2,6 +2,7 @@ import { Query, DocumentReference, Firestore, Transaction } from "firebase-admin
 import type { Express, Request, Response } from "express";
 import { getProcessEnv } from "./env.js";
 import { recordReads, maybeFlush } from "./readMeter.js";
+import { clearAllServerCaches } from "./qaCacheReset.js";
 
 let totalReads = 0;
 let collectionReads: Record<string, number> = {};
@@ -161,6 +162,7 @@ export function readCounterRoutes(app: Express): void {
     res.json(getReadCounts());
   });
   app.post("/api/__qa/reads/reset", (_req: Request, res: Response) => {
+    clearAllServerCaches();
     resetReadCounts();
     res.json({ ok: true, total: 0, byCollection: {} });
   });
