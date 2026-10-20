@@ -5,11 +5,25 @@ import { ymdKst } from "../../shared/kst.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { computePhoneHash, decryptLeadField } from "./leadCrypto.js";
 
+export function leadKind(source: unknown): "partner" | "customer" {
+  return source === "partner_application" ? "partner" : "customer";
+}
+
+function isDocMatch(data: any, source: unknown, isAgent: boolean): boolean {
+  if (leadKind(data?.source) !== leadKind(source)) return false;
+  return isAgent
+    ? data?.source === "agent"
+    : !(data?.source === "agent" && (data?.status === "agent_pending_confirmation" || data?.status === "expired"));
+}
+
 export async function findLegacyLeadIdOutsideTx(
   phoneNorm: string,
   thirtyDaysAgo: Date,
-  isPersonForm: boolean = true
+  isPersonFormOrSource: boolean | unknown = true,
+  sourceArg?: unknown
 ): Promise<string | null> {
+  const isPerson = typeof isPersonFormOrSource === "boolean" ? isPersonFormOrSource : isPersonFormOrSource !== "agent";
+  const source = sourceArg !== undefined ? sourceArg : (typeof isPersonFormOrSource !== "boolean" ? isPersonFormOrSource : undefined);
   try {
     const snap = await firestore
       .collection("consultationRequests")
@@ -21,7 +35,8 @@ export async function findLegacyLeadIdOutsideTx(
       const data = d.data();
       const docPhone = data?.phone;
       if (docPhone && normalizePhoneKr(decryptLeadField(docPhone)) === phoneNorm) {
-        if (!isPersonForm) {
+        if (leadKind(data?.source) !== leadKind(source)) continue;
+        if (!isPerson) {
           if (data?.source === "agent") return d.id;
         } else {
           const isAgentPendingOrExpired = data?.source === "agent" && (data?.status === "agent_pending_confirmation" || data?.status === "expired");
@@ -42,9 +57,9 @@ export async function findDuplicateInTx(
   now: Date,
   guardRef: any,
   legacyDocId?: string | null,
-  source?: string | { source?: string } | boolean
+  source?: string | { source?: string } | boolean | unknown
 ) {
-  const isAgent = typeof source === "object" ? source?.source === "agent" : source === "agent";
+  const isAgent = typeof source === "object" && source !== null ? (source as any)?.source === "agent" : source === "agent";
   const isPersonForm = typeof source === "boolean" ? source : !isAgent;
 
   let guardFiltered = false;
@@ -55,11 +70,7 @@ export async function findDuplicateInTx(
     const cSnap = await tx.get(cRef);
     if (cSnap?.exists) {
       const cData = cSnap.data();
-      const isMatch = isAgent
-        ? cData?.source === "agent"
-        : !(cData?.source === "agent" && (cData?.status === "agent_pending_confirmation" || cData?.status === "expired"));
-
-      if (isMatch) {
+      if (isDocMatch(cData, source, isAgent)) {
         tx.update(cRef, {
           reopenedAt: now,
           reopenCount: FieldValue.increment(1),
@@ -84,11 +95,7 @@ export async function findDuplicateInTx(
 
   let doc: any = null;
   for (const d of normSnap?.docs || []) {
-    const dData = d.data();
-    const isMatch = isAgent
-      ? dData?.source === "agent"
-      : !(dData?.source === "agent" && (dData?.status === "agent_pending_confirmation" || dData?.status === "expired"));
-    if (isMatch) {
+    if (isDocMatch(d.data(), source, isAgent)) {
       doc = d;
       break;
     }
@@ -96,14 +103,8 @@ export async function findDuplicateInTx(
 
   if (!doc && legacyDocId) {
     const legSnap = await tx.get(firestore.collection("consultationRequests").doc(legacyDocId));
-    if (legSnap?.exists) {
-      const legData = legSnap.data();
-      const isMatch = isAgent
-        ? legData?.source === "agent"
-        : !(legData?.source === "agent" && (legData?.status === "agent_pending_confirmation" || legData?.status === "expired"));
-      if (isMatch) {
-        doc = legSnap;
-      }
+    if (legSnap?.exists && isDocMatch(legSnap.data(), source, isAgent)) {
+      doc = legSnap;
     }
   }
 
@@ -131,7 +132,7 @@ export async function checkDuplicateLead(
   phone: string,
   now: Date,
   consultationId?: string,
-  source?: string
+  source?: string | Record<string, unknown>
 ): Promise<{ isDuplicate: boolean; docId?: string; reapplyCount?: number }> {
   try {
     const phoneNorm = normalizePhoneKr(phone);
@@ -140,7 +141,7 @@ export async function checkDuplicateLead(
     const dateKey = ymdKst(now);
     const guardRef = firestore.collection("leadGuards").doc(`${phoneHash}_${dateKey}`);
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000);
-    const legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo, source !== "agent");
+    const legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo, source !== "agent", source);
 
     return await firestore.runTransaction(async (tx) => {
       const res = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId, source);

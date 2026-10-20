@@ -15,12 +15,7 @@ import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypt
 import { sealTokenFields } from "./leadTokenSeal.js";
 import { getSlaMinutes } from "./slaConfig.js";
 import { isWithinWorkHours } from "./workHours.js";
-import {
-  findLegacyLeadIdOutsideTx,
-  findDuplicateInTx,
-  checkDuplicateLead,
-  recordLeadGuard,
-} from "./autoAssign.dedup.js";
+import { findLegacyLeadIdOutsideTx, findDuplicateInTx, checkDuplicateLead, recordLeadGuard } from "./autoAssign.dedup.js";
 
 export { checkDuplicateLead, recordLeadGuard };
 
@@ -65,12 +60,12 @@ export async function createConsultationAtomic(input: any): Promise<{
   const phoneHash = computePhoneHash(phoneNorm);
   const dateKey = ymdKst(now), guardRef = firestore.collection("leadGuards").doc(`${phoneHash}_${dateKey}`);
   const consultationId = input.idempotencyKey || crypto.randomUUID(), consultRef = firestore.collection("consultationRequests").doc(consultationId);
-  const isAgent = input.source === "agent";
-  const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000), legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo, !isAgent);
+  const effectiveSource = input.source || "home_tour", isAgent = effectiveSource === "agent";
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 86400000), legacyDocId = await findLegacyLeadIdOutsideTx(phoneNorm, thirtyDaysAgo, !isAgent, effectiveSource);
 
   const slaMinutes = await getSlaMinutes(input.priority);
   const result = await firestore.runTransaction(async (tx) => {
-    const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId, input.source);
+    const dup = await findDuplicateInTx(tx, phoneHash, phoneNorm, now, guardRef, legacyDocId, effectiveSource);
     if (dup.isDuplicate && dup.docId) return { id: dup.docId, isDuplicate: true };
 
     if (!isAgent) {
@@ -94,15 +89,15 @@ export async function createConsultationAtomic(input: any): Promise<{
       preferredContactMethod: input.preferredContactMethod ?? "전화", preferredDays: input.preferredDays ?? null,
       preferredChannel: finalChannel, contactPreference, portalToken, portalExpiresAt, confirmationToken, completionToken, customerToken,
       slaDueAt, status: initialStatus, leadStage: "new", priority: input.priority ?? "normal",
-      source: input.source || (input.sourceToken ? "partner_application" : "home_tour"),
-      partnerApprovalStatus: input.partnerApprovalStatus ?? (input.source === "partner_application" ? "pending" : null),
+      source: effectiveSource,
+      partnerApprovalStatus: input.partnerApprovalStatus ?? (effectiveSource === "partner_application" ? "pending" : null),
       referralCode: input.referralCode ?? null, issuedReferralCode: null, ipHash: input.ipHash ?? null, intakeIntent: input.intakeIntent ?? null,
       utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
       assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null, noResponseCount: 0,
       ...(isAgent ? { consent: false, consentState: "agent_asserted", agentConfirmExpiresAt: new Date(now.getTime() + 72 * 3600000), consentAgreedAt: null, consentAt: null, consentVersion: null, consentTextHash: null } : { consentAgreedAt: now, consentAt: now, consentVersion: input.consentVersion ?? null, consentTextHash: input.consentTextHash ?? null }),
       marketingConsentAt: input.marketingConsent ? now : null, nightConsentAt: input.nightConsent ? now : null,
       planJson: input.planJson || { productIds: [], monthlyTotal: 0 }, sourceToken: input.sourceToken ?? null, agent: input.agent ?? null,
-      origin: input.origin || (input.source === "agent" ? "agent" : "home_tour"), contractReadiness: "consultation", timezone: input.timezone || "Asia/Seoul",
+      origin: input.origin || (effectiveSource === "agent" ? "agent" : "home_tour"), contractReadiness: "consultation", timezone: input.timezone || "Asia/Seoul",
       reapplyCount: 1, idempotencyKey: consultationId, createdAt: now, updatedAt: now, branchId: input.branchId ?? null,
     });
     if (input.quoteSnapshot != null) docData.quoteSnapshot = input.quoteSnapshot;
