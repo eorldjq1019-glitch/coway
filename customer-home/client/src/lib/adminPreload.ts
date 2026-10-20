@@ -9,10 +9,8 @@ export function preloadAdminPages(): void {
     import("../pages/AdminHomeEditor").catch(() => {});
     import("../pages/AdminDashboard").catch(() => {});
     import("../pages/AdminAuditLogs").catch(() => {});
-    import("../pages/AdminTagManager").catch(() => {});
     import("../pages/AdminCustomers").catch(() => {});
     import("../pages/AdminGrowthStudio").catch(() => {});
-    import("../pages/AdminAssetsGallery").catch(() => {});
     import("../pages/AdminProductCatalog").catch(() => {});
     import("../pages/AdminUserApproval").catch(() => {});
     import("../pages/AdminBranchManager").catch(() => {});

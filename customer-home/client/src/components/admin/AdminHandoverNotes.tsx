@@ -66,8 +66,7 @@ export function AdminHandoverNotes({ branchId: branchIdProp }: Props) {
     if (!nextCursorState || loadingMore || !branchId) return;
     setLoadingMore(true);
     try {
-      const client = (utils as any).client?.adminOps ?? (trpc as any).adminOps;
-      const fetcher = client.operationNotes.query ? client.operationNotes.query : (utils.adminOps.operationNotes as any).fetch;
+      const fetcher = (utils.adminOps.operationNotes as any)?.fetch ?? (utils as any).client?.adminOps?.operationNotes?.query;
       const res = await fetcher({ entityType: "branch", entityId: branchId, dateKst: selectedDate, pageSize: 10, cursor: nextCursorState });
       if (res?.items) { setExtraItems((prev) => [...prev, ...res.items]); setNextCursorState(res.nextCursor ?? null); }
     } catch { toast.error("추가 메모 조회 실패"); } finally { setLoadingMore(false); }

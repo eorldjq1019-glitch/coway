@@ -1,7 +1,7 @@
 {
   "total": 113,
-  "properCount": 58,
-  "simpleCount": 55,
+  "properCount": 59,
+  "simpleCount": 54,
   "proper": [
     "activities(하위)",
     "agentAttendances",
@@ -33,6 +33,7 @@
     "messageJobs",
     "messages(하위)",
     "messageTemplates",
+    "operationNotes",
     "operatorNotifications",
     "partnerPortalTokens",
     "partnerReviews",
@@ -85,7 +86,6 @@
     "llmUsages",
     "onboardingProgress",
     "operationalIncidents",
-    "operationNotes",
     "organizationUnits",
     "partner_documents",
     "partnerBankAccounts",

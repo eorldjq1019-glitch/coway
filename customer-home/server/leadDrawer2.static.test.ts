@@ -108,7 +108,7 @@ describe("FX-DRW2 정적 검사 및 순수 함수 검증 (server/leadDrawer2.sta
   });
 
   it("⑤ AdminKanbanCRM.tsx 에 referralCode 읽기", () => {
-    const p = path.join(rootDir, "client/src/components/admin/AdminKanbanCRM.tsx");
+    const p = path.join(rootDir, "client/src/components/admin/kanban/KanbanCard.tsx");
     const content = fs.readFileSync(p, "utf-8");
     expect(content).toContain("referralCode");
     expect(content).toContain("data-user-content");

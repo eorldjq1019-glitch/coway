@@ -104,7 +104,7 @@ import {
   listOperationNotesByDay,
   normalizeOperationNote,
 } from "./operationNotes.js";
-import { operationNotesProcedures } from "../routers/operationNotesProcedures.js";
+import { operationNotesProcedures } from "../procedures/operationNotes.js";
 
 const testRouter = router(operationNotesProcedures);
 

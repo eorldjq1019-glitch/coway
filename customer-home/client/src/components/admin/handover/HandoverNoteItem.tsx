@@ -122,7 +122,7 @@ export function HandoverNoteItem({ item, currentUser, onAcknowledge, onUpdate, o
             <Button size="sm" variant="ghost" onClick={() => setIsEditing(true)} style={{ height: "26px", fontSize: "11px", padding: "0 6px" }} aria-label={HANDOVER_TEXTS.editBtn}>
               <Edit2 size={12} />
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(HANDOVER_TEXTS.deleteConfirm)) onDelete(item.id); }} style={{ height: "26px", fontSize: "11px", padding: "0 6px", color: "var(--admin-danger)" }} aria-label={HANDOVER_TEXTS.deleteBtn}>
+            <Button size="sm" variant="ghost" onClick={() => { if (window.confirm(HANDOVER_TEXTS.deleteConfirm)) onDelete(item.id); }} style={{ height: "26px", fontSize: "11px", padding: "0 6px", color: "var(--admin-danger-text)" }} aria-label={HANDOVER_TEXTS.deleteBtn}>
               <Trash2 size={12} />
             </Button>
           </>

@@ -18,7 +18,7 @@ import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { adminOpsLeadProcedures } from "../procedures/adminOpsLead.js";
 import { runUpdateConsultationRequest } from "../procedures/updateConsultationRequest.js";
 import { invalidateRead } from "../db/readCache.js";
-import { operationNotesProcedures } from "./operationNotesProcedures.js";
+import { operationNotesProcedures } from "../procedures/operationNotes.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,

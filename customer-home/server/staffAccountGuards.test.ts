@@ -4,6 +4,7 @@ import type { TrpcContext } from "./_core/context.js";
 import type { User } from "./db.js";
 import * as adminDb from "./db/admin.js";
 import * as notifDb from "./db/admin.notifications.js";
+import * as opNotesDb from "./db/operationNotes.js";
 import * as firebaseToken from "./firebaseToken.js";
 import { assertMergeAllowed } from "./_core/adminMergeGuard.js";
 
@@ -56,7 +57,7 @@ describe("SEC2: staffAccountGuards.test.ts", () => {
     vi.spyOn(adminDb, "bumpSessionVersion").mockResolvedValue(2);
     vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
     vi.spyOn(adminDb, "countUserActivity").mockResolvedValue(0);
-    vi.spyOn(notifDb, "listOperationNotes").mockResolvedValue([]);
+    vi.spyOn(opNotesDb, "listOperationNotesByDay").mockResolvedValue({ items: [], nextCursor: null });
   });
 
   it("(a) 대표가 다른 대표 삭제 → 거부, 쓰기 0회", async () => {
@@ -116,11 +117,11 @@ describe("SEC2: staffAccountGuards.test.ts", () => {
     const mgrCaller = callerAs(mgrUser);
     await expect(mgrCaller.adminOps.operationNotes({ entityType: "branch", entityId: "jongno" })).rejects.toThrow("타 지점");
     const sameRes = await mgrCaller.adminOps.operationNotes({ entityType: "branch", entityId: "gangnam" });
-    expect(sameRes).toEqual([]);
+    expect(sameRes).toEqual({ items: [], nextCursor: null });
 
     const presCaller = callerAs(presUser);
     const otherRes = await presCaller.adminOps.operationNotes({ entityType: "branch", entityId: "jongno" });
-    expect(otherRes).toEqual([]);
+    expect(otherRes).toEqual({ items: [], nextCursor: null });
   });
 
   it("(i) 지점 없는 대표의 병합 → 판정 통과", () => {

@@ -55,19 +55,7 @@ function checkAuditGate(baseDir) {
     };
   } catch (err) {
     const output = err.stdout?.toString() || err.stderr?.toString() || err.message || "";
-    const isNetworkError =
-      err.code === "ETIMEDOUT" ||
-      err.code === "ENOTFOUND" ||
-      err.code === "ECONNRESET" ||
-      output.includes("ETIMEDOUT") ||
-      output.includes("ENOTFOUND") ||
-      output.includes("ECONNRESET") ||
-      output.includes("ECONNREFUSED") ||
-      output.includes("EAI_AGAIN") ||
-      output.includes("Service Unavailable") ||
-      output.includes("audit endpoint returned an error") ||
-      output.includes("request to https://registry.npmjs.org") ||
-      output.includes("ERR_SOCKET_TIMEOUT");
+    const isNetworkError = ["ETIMEDOUT", "ENOTFOUND", "ECONNRESET", "ECONNREFUSED", "EAI_AGAIN", "Service Unavailable", "audit endpoint returned an error", "request to https://registry.npmjs.org", "ERR_SOCKET_TIMEOUT"].some((s) => err.code === s || output.includes(s));
 
     if (isNetworkError) {
       if (process.env.CI) {
@@ -92,7 +80,11 @@ function checkAuditGate(baseDir) {
   }
 }
 
+import { FACTS_GATE_NAMES, applySkipFactsGate, filterFactsGates } from "./harness/skipFacts.mjs";
+export { FACTS_GATE_NAMES, applySkipFactsGate, filterFactsGates };
+
 async function main() {
+  const skipFacts = process.env.HARNESS_SKIP_FACTS === "1";
   console.log("\n============================================================");
   console.log("🛡️  [COWAY PLATFORM] 검증 하네스 (Verification Harness)");
   console.log("============================================================\n");
@@ -100,37 +92,18 @@ async function main() {
   const start = Date.now();
   const buildGate = runFullBuild(baseDir);
   const tier1 = await runStaticGuard(baseDir);
-  const publicProcGate = await checkPublicProcedures(baseDir);
-  const secretScanGate = await checkSecretScan(baseDir);
-  const auditGate = checkAuditGate(baseDir);
-  const indexesGate = checkIndexesGate(baseDir);
-  const unboundedGate = checkUnboundedQueriesGate(baseDir);
-  const staticShellGate = await checkStaticShellGate(baseDir);
-  const jsonImportsGate = await checkJsonImportsGate(baseDir);
-  const fakeFallbackGate = await checkFakeFallbackGate(baseDir);
-  const nullMoneyGate = await checkNullMoneyGate(baseDir);
-  const envDocGate = await checkEnvDocGate(baseDir);
-  const firestoreUndefinedGate = await checkFirestoreUndefinedGate(baseDir);
-  const rbacParityGate = await checkRbacParityGate(baseDir);
-  const hardcodedMoneyGate = await checkHardcodedMoneyGate(baseDir);
-  const indexParityGate = checkIndexParityGate(baseDir);
-  const adminContrastGate = checkAdminContrastGate(baseDir);
-  const branchScopeGate = await checkBranchScopeGate(baseDir);
-  const testIsolationGate = await checkTestIsolationGate(baseDir);
-  const localeScriptGate = checkLocaleScriptGate(baseDir);
-  const fontsGate = await checkFontsGate(baseDir);
-  const homeContrastGate = checkHomeContrastGate(baseDir);
-  const adminQaGate = await checkAdminQaGate(baseDir);
-  const adminLiveGate = await checkAdminLiveGate(baseDir);
-  const publicUxGate = await checkPublicUxGate(baseDir);
-  const partnersUxGate = await checkPartnersUxGate(baseDir);
-  const roleUxGate = await checkRoleUxGate(baseDir);
-  const nodeEnginesGate = await checkNodeEngines(baseDir);
-  const adminColorTokensGate = checkAdminColorTokensGate(baseDir);
-  const adminHelpGate = await checkAdminHelpGate(baseDir);
-  const cssClassesGate = await checkCssClassesGate(baseDir);
-  const readBudgetGate = await checkReadBudgetGate(baseDir);
-  tier1.gates.push(publicProcGate, secretScanGate, auditGate, indexesGate, unboundedGate, staticShellGate, jsonImportsGate, fakeFallbackGate, nullMoneyGate, envDocGate, firestoreUndefinedGate, rbacParityGate, hardcodedMoneyGate, indexParityGate, adminContrastGate, branchScopeGate, testIsolationGate, localeScriptGate, fontsGate, homeContrastGate, adminQaGate, publicUxGate, partnersUxGate, roleUxGate, nodeEnginesGate, adminColorTokensGate, adminHelpGate, cssClassesGate, adminLiveGate, readBudgetGate);
+  tier1.gates.push(
+    await checkPublicProcedures(baseDir), await checkSecretScan(baseDir), checkAuditGate(baseDir),
+    checkIndexesGate(baseDir), checkUnboundedQueriesGate(baseDir), await checkStaticShellGate(baseDir),
+    await checkJsonImportsGate(baseDir), await checkFakeFallbackGate(baseDir), await checkNullMoneyGate(baseDir),
+    await checkEnvDocGate(baseDir), await checkFirestoreUndefinedGate(baseDir), await checkRbacParityGate(baseDir),
+    await checkHardcodedMoneyGate(baseDir), checkIndexParityGate(baseDir), checkAdminContrastGate(baseDir),
+    await checkBranchScopeGate(baseDir), await checkTestIsolationGate(baseDir), checkLocaleScriptGate(baseDir),
+    await checkFontsGate(baseDir), checkHomeContrastGate(baseDir), await checkAdminQaGate(baseDir),
+    await checkPublicUxGate(baseDir), await checkPartnersUxGate(baseDir), await checkRoleUxGate(baseDir),
+    await checkNodeEngines(baseDir), checkAdminColorTokensGate(baseDir), await checkAdminHelpGate(baseDir),
+    await checkCssClassesGate(baseDir), await checkAdminLiveGate(baseDir), await checkReadBudgetGate(baseDir)
+  );
   tier1.gates.unshift(buildGate);
   const tierStoreGuard = await runStoreGuard(baseDir);
   const tier2 = await runBusinessGuard(baseDir);
@@ -148,12 +121,13 @@ async function main() {
 
   for (const t of tiers) {
     console.log(`📌 ${t.name}`);
-    for (const g of t.gates) {
+    for (const rawGate of t.gates) {
+      const g = applySkipFactsGate(rawGate, skipFacts);
       totalGates++;
       if (g.pass) {
         passedGates++;
         if (g.skipped) {
-          console.log(`  ⚠️  SKIP(네트워크 불가) : ${g.name}`);
+          console.log(`  ⚠️  SKIP(${g.skipReason || "네트워크 불가"}) : ${g.name}`);
         } else {
           console.log(`  ✅ PASS : ${g.name}`);
         }

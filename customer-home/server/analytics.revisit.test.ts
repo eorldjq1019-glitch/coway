@@ -5,7 +5,7 @@ const events: Array<{ sid: string; ts: number; type: string; name: string }> = [
 vi.mock("./_core/trpc.js", async () => {
   const { initTRPC } = await import("@trpc/server");
   const t = initTRPC.create();
-  return { router: t.router, managerProcedure: t.procedure };
+  return { router: t.router, managerProcedure: t.procedure, presidentProcedure: t.procedure };
 });
 vi.mock("./db/analyticsEvents.js", () => ({
   getAnalyticsEvents: async () => events,

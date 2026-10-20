@@ -16,7 +16,9 @@ vi.mock("./_core/monitoring.js", () => ({
 
 const makeQuery = (): any => ({
   where: vi.fn(() => makeQuery()),
+  orderBy: vi.fn(() => makeQuery()),
   limit: vi.fn(() => makeQuery()),
+  startAfter: vi.fn(() => makeQuery()),
   get: vi.fn(async () => ({ docs: [], size: 0 })),
 });
 

@@ -94,7 +94,6 @@ vi.mock("@/lib/i18n/useI18n", () => ({
 
 import AdminDashboard from "./AdminDashboard";
 import { AdminHandoverNotes } from "@/components/admin/AdminHandoverNotes";
-import { TagManagerContent } from "./AdminTagManager";
 
 describe("RD1: 운영관제 화면 제거 및 기능 제자리 재배치", () => {
   it("AdminHandoverNotes: '지점 교대 인계·비상 공지' 제목과 긴급/중요/일반 색 배지가 렌더링된다", () => {
@@ -115,18 +114,11 @@ describe("RD1: 운영관제 화면 제거 및 기능 제자리 재배치", () =>
     expect(content).toContain("<AdminHandoverNotes />");
   });
 
-  it("AdminTagManager: [태그 사전]과 [제품에 일괄 적용] 두 탭이 존재하고 탭 전환 시 일괄 관리자가 렌더링된다", () => {
-    render(<TagManagerContent withoutShell />);
-    expect(screen.getByRole("button", { name: "태그 사전" })).toBeDefined();
-    const bulkTab = screen.getByRole("button", { name: "제품에 일괄 적용" });
-    expect(bulkTab).toBeDefined();
-
-    // 초기 상태는 태그 사전 등록 폼 노출
-    expect(screen.getByText("새 운영 태그 등록")).toBeDefined();
-
-    // 제품에 일괄 적용 탭 클릭
-    fireEvent.click(bulkTab);
-    expect(screen.getByText("제품 태그 일괄 배치 관리자")).toBeDefined();
+  it("AdminTagManager / AdminBulkTagManager: NAV1 리다이렉트 개편으로 화면 파일이 삭제되어 존재하지 않음", () => {
+    const tagManagerFile = path.resolve(__dirname, "AdminTagManager.tsx");
+    const bulkTagManagerFile = path.resolve(__dirname, "../components/admin/AdminBulkTagManager.tsx");
+    expect(fs.existsSync(tagManagerFile)).toBe(false);
+    expect(fs.existsSync(bulkTagManagerFile)).toBe(false);
   });
 
   it("AdminApp: /operations 라우트가 대시보드(/)로 Redirect 되도록 설정되어 있다", () => {

@@ -244,13 +244,14 @@ describe("AdminOpsDashboard 통합 테스트", () => {
   });
 
   it("⑧ 메뉴에 '성과 리포트'·'방문자 행동 분석' 없고 '운영 대시보드' 있음", () => {
-    const marketingGroup = NAV_GROUPS.find((g) => g.id === "marketing");
-    expect(marketingGroup).toBeDefined();
+    const todayGroup = NAV_GROUPS.find((g) => g.id === "today");
+    expect(todayGroup).toBeDefined();
 
-    const labels = marketingGroup!.items.map((i) => i.label);
+    const labels = todayGroup!.items.map((i) => i.label);
     expect(labels).toContain("운영 대시보드");
-    expect(labels).not.toContain("성과 리포트");
-    expect(labels).not.toContain("방문자 행동 분석");
+    const allLabels = NAV_GROUPS.flatMap((g) => g.items).map((i) => i.label);
+    expect(allLabels).not.toContain("성과 리포트");
+    expect(allLabels).not.toContain("방문자 행동 분석");
   });
 
   it("⑨ manager 미만(agent)은 /insights 접근 불가 (AdminApp 라우트 minRole='manager')", () => {

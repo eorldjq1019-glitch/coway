@@ -182,6 +182,8 @@ vi.mock("../_core/firestore.js", () => {
             get: vi.fn(async () => ({ exists: false, data: () => null })),
           })),
           where: vi.fn(() => fallbackCol),
+          orderBy: vi.fn(() => fallbackCol),
+          startAfter: vi.fn(() => fallbackCol),
           limit: vi.fn(() => fallbackCol),
           get: vi.fn(async () => ({ size: 0, docs: [] })),
         };

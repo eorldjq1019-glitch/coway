@@ -4,6 +4,16 @@ import { execSync } from "child_process";
 import { checkI18n } from "../check-i18n.mjs";
 import { checkLineLimit } from "./line-limit.mjs";
 
+export function extractFailedTestFiles(output, max = 30) {
+  if (!output || typeof output !== "string") return [];
+  const files = new Set();
+  for (const m of output.matchAll(/(?:FAIL|❯)\s+([^\s>(]+\.(?:test|spec)\.[jt]sx?)/g)) {
+    files.add(m[1].replace(/\\/g, "/"));
+    if (files.size >= max) break;
+  }
+  return Array.from(files).slice(0, max);
+}
+
 export async function runStaticGuard(baseDir) {
   const gates = [];
 
@@ -24,7 +34,9 @@ export async function runStaticGuard(baseDir) {
     gates.push({ name: "단위 및 통합 테스트 전건 통과 (vitest run)", pass: true });
   } catch (err) {
     const out = err.stdout ? err.stdout.toString() : err.message;
-    gates.push({ name: "단위 및 통합 테스트 전건 통과 (vitest run)", pass: false, error: out.slice(0, 300) });
+    const failedFiles = extractFailedTestFiles(out, 30);
+    const errorMsg = failedFiles.length > 0 ? `실패 시험 (${failedFiles.length}개): ${failedFiles.join(", ")}` : out.slice(0, 300);
+    gates.push({ name: "단위 및 통합 테스트 전건 통과 (vitest run)", pass: false, error: errorMsg });
   }
 
   // 3. 200줄 룰 래칫 검사

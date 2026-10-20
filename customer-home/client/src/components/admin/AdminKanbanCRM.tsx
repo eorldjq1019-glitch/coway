@@ -158,7 +158,7 @@ export function AdminKanbanCRM() {
             <p style={{ margin: "0 0 16px", fontSize: "12px", color: "var(--admin-text-muted)" }}>'{drag.confirmWonDialog.leadName}' 상담을 <strong>[계약 체결]</strong> 상태로 변경하시겠습니까?</p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
               <button type="button" onClick={() => drag.setConfirmWonDialog(null)} style={{ padding: "6px 12px", borderRadius: "6px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px", cursor: "pointer" }}>취소</button>
-              <button type="button" onClick={() => { const d = drag.confirmWonDialog!; drag.setConfirmWonDialog(null); drag.executeChange(d.leadId, "won", "계약 체결"); }} style={{ padding: "6px 14px", borderRadius: "6px", background: "var(--admin-accent-text, #10b981)", border: "none", color: "#fff", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>확인</button>
+              <button type="button" onClick={() => { const d = drag.confirmWonDialog!; drag.setConfirmWonDialog(null); drag.executeChange(d.leadId, "won", "계약 체결"); }} style={{ padding: "6px 14px", borderRadius: "6px", background: "var(--admin-accent-text, #10b981)", border: "none", color: "var(--admin-on-accent)", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>확인</button>
             </div>
           </div>
         </div>

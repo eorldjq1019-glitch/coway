@@ -17,8 +17,6 @@ const ALLOWED_LEGACY_SHOWROOM_FILES = new Set([
 
 const OWNS_ADMIN_FILES = [
   "client/src/pages/AdminGrowthStudio.tsx",
-  "client/src/pages/AdminTagManager.tsx",
-  "client/src/pages/AdminAssetsGallery.tsx",
   "client/src/components/admin/AdminLeadCtiSection.tsx",
   "client/src/lib/leadDrawerText.ts",
   "client/src/components/admin/AdminProductForm.tsx",

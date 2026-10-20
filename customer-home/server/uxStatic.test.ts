@@ -83,10 +83,9 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     expect(content).toContain("auditActionLabel(");
   });
 
-  it("AdminTagManager.tsx contains data-user-content", () => {
+  it("AdminTagManager.tsx is removed (NAV1 /tags redirect)", () => {
     const file = path.join(rootDir, "client/src/pages/AdminTagManager.tsx");
-    const content = fs.readFileSync(file, "utf-8");
-    expect(content).toContain("data-user-content");
+    expect(fs.existsSync(file)).toBe(false);
   });
 
   it("AdminShell.css contains --foreground: var(--admin-text-main) in both theme blocks (2 times)", () => {
@@ -103,10 +102,9 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     expect(content).not.toContain("color: #ffffff");
   });
 
-  it("AdminTagManager.css contains 0 occurrences of #2b2420", () => {
+  it("AdminTagManager.css is removed (NAV1 /tags redirect)", () => {
     const file = path.join(rootDir, "client/src/pages/AdminTagManager.css");
-    const content = fs.readFileSync(file, "utf-8");
-    expect(content).not.toContain("#2b2420");
+    expect(fs.existsSync(file)).toBe(false);
   });
 
   it("AdminDashboardLiveFeed.tsx contains 0 occurrences of label: req.leadStage", () => {
