@@ -5,7 +5,7 @@ import { computeWithholding } from "../../shared/withholding.js";
 
 export function recalcSnapshot(snapshot: any): any {
   const live = (snapshot?.items || []).filter((i: any) => i && i.cancelled !== true);
-  let gross = live.reduce((s: number, i: any) => s + (Number(i.unitPrice) || 0), 0);
+  let gross = live.reduce((s: number, i: any) => s + (Number(i.amount ?? i.unitPrice) || 0), 0);
   if (Array.isArray(snapshot?.adjustments)) {
     for (const a of snapshot.adjustments) gross += Number(a.amount) || 0;
   }
@@ -134,10 +134,8 @@ export async function cancelConfirmedReward(params: {
     const aRef = firestore.collection("rewardAdjustments").doc(consultationId);
 
     const [pSnap, mSnap, noSnap, aSnap] = await Promise.all([
-      pRef ? tx.get(pRef) : Promise.resolve(null),
-      mRef ? tx.get(mRef) : Promise.resolve(null),
-      noRef ? tx.get(noRef) : Promise.resolve(null),
-      tx.get(aRef),
+      pRef ? tx.get(pRef) : Promise.resolve(null), mRef ? tx.get(mRef) : Promise.resolve(null),
+      noRef ? tx.get(noRef) : Promise.resolve(null), tx.get(aRef),
     ]);
     const now = new Date().toISOString();
 
@@ -179,10 +177,14 @@ export async function cancelConfirmedReward(params: {
       if (aSnap?.exists) throw new TRPCError({ code: "CONFLICT", message: "이미 차감 후보가 있습니다" });
       const pData = pSnap?.exists ? pSnap.data() || {} : {};
       const item = (pData.snapshot?.items || []).find((i: any) => i.consultationId === consultationId);
-      const uPrice = Number(cData.rewardUnitPrice ?? item?.unitPrice) || 0;
+      const rawAmount = cData.rewardAmount ?? item?.amount ?? cData.rewardUnitPrice ?? item?.unitPrice;
+      const deductAmount = Number(rawAmount) || 0;
+      if (deductAmount <= 0) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "공제 대상 금액이 0원이거나 확인할 수 없어 차감 후보를 생성할 수 없습니다" });
+      }
 
       tx.set(aRef, {
-        consultationId, partnerCode: cData.referralCode || "", amount: -Math.abs(uPrice),
+        consultationId, partnerCode: cData.referralCode || "", amount: -Math.abs(deductAmount),
         sourceSettlementId: setKey || "", status: "candidate", reason: trimmed, createdBy: actorId, createdAt: now,
       });
       tx.update(cRef, { rewardAdjustmentId: consultationId, updatedAt: now });

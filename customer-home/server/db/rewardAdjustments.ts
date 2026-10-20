@@ -4,26 +4,21 @@ import { firestore } from "../_core/firestore.js";
 export async function listAdjustments(
   status: "candidate" | "approved" | "applied" | "waived"
 ): Promise<any[]> {
-  const snap = await firestore.collection("rewardAdjustments").where("status", "==", status).limit(300).get();
-  const items = (snap.docs || []).map((doc: any) => {
+  const snap = await firestore.collection("rewardAdjustments").where("status", "==", status).limit(301).get();
+  const docs = snap.docs || [];
+  const isTruncated = docs.length > 300;
+  const targetDocs = isTruncated ? docs.slice(0, 300) : docs;
+  const items = targetDocs.map((doc: any) => {
     const d = doc.data() || {};
     return {
-      id: doc.id,
-      consultationId: d.consultationId,
-      partnerCode: d.partnerCode,
-      amount: d.amount,
-      sourceSettlementId: d.sourceSettlementId,
-      status: d.status,
-      reason: d.reason,
-      createdBy: d.createdBy,
-      createdAt: d.createdAt,
-      applyMonth: d.applyMonth,
-      resolvedBy: d.resolvedBy,
-      resolvedAt: d.resolvedAt,
-      resolveReason: d.resolveReason,
+      id: doc.id, consultationId: d.consultationId, partnerCode: d.partnerCode, amount: d.amount,
+      sourceSettlementId: d.sourceSettlementId, status: d.status, reason: d.reason,
+      createdBy: d.createdBy, createdAt: d.createdAt, applyMonth: d.applyMonth,
+      resolvedBy: d.resolvedBy, resolvedAt: d.resolvedAt, resolveReason: d.resolveReason,
     };
   });
   items.sort((a: any, b: any) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime());
+  if (isTruncated) (items as any).truncated = true;
   return items;
 }
 
@@ -77,9 +72,15 @@ export async function resolveAdjustment(params: {
 }
 
 export async function listApprovedAdjustmentsForMonth(applyMonth: string, tx?: any): Promise<any[]> {
-  const query = firestore.collection("rewardAdjustments").where("applyMonth", "==", applyMonth).limit(300);
+  const query = firestore.collection("rewardAdjustments").where("applyMonth", "==", applyMonth).limit(301);
   const snap = tx ? await tx.get(query) : await query.get();
   const docs = snap.docs || [];
+  if (docs.length > 300) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "이번 달 공제 대상이 300건을 넘어 자동 마감할 수 없습니다 — 개발자 확인 필요",
+    });
+  }
   return docs
     .map((d: any) => ({ id: d.id, ...d.data() }))
     .filter((d: any) => d.status === "approved");

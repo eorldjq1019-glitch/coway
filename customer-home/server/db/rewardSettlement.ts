@@ -11,12 +11,25 @@ import { toRewardItem, computePartnerTotals, summarizeMonth, type RewardItem } f
 import { listApprovedAdjustmentsForMonth } from "./rewardAdjustments.js";
 
 export function rewardMonthQuery(ym: string) {
-  return firestore.collection("consultationRequests").where("rewardPayableMonth", "==", ym).limit(2000);
+  return firestore.collection("consultationRequests").where("rewardPayableMonth", "==", ym).limit(2001);
 }
 
 export async function collectRewardItems(ym: string, tx?: any): Promise<RewardItem[]> {
   const snap = tx ? await tx.get(rewardMonthQuery(ym)) : await rewardMonthQuery(ym).get();
-  return (snap.docs || []).map((d: any) => toRewardItem(d.id, d.data())).filter(Boolean) as RewardItem[];
+  const docs = snap.docs || [];
+  if (docs.length > 2000) {
+    if (tx) {
+      throw new TRPCError({
+        code: "PRECONDITION_FAILED",
+        message: "이번 달 대상이 2,000건을 넘어 자동 마감할 수 없습니다 — 개발자 확인 필요",
+      });
+    }
+  }
+  const items = docs.map((d: any) => toRewardItem(d.id, d.data())).filter(Boolean) as RewardItem[];
+  if (docs.length > 2000) {
+    (items as any).truncated = true;
+  }
+  return items;
 }
 
 export async function closeMonthRewards(ym: string, closedBy: string, idempotencyKey?: string) {
@@ -60,8 +73,10 @@ export async function confirmPartnerRewards(
       throw new TRPCError({ code: "CONFLICT", message: "이미 확정된 회원입니다" });
     }
     const monthRef = firestore.collection("settlements").doc(ym);
-    const [monthSnap, items, approvedAdjustments] = await Promise.all([
+    const codeRef = firestore.collection("referralCodes").doc(partnerCode);
+    const [monthSnap, codeSnap, items, approvedAdjustments] = await Promise.all([
       tx.get(monthRef),
+      tx.get(codeRef),
       collectRewardItems(ym, tx),
       listApprovedAdjustmentsForMonth(ym, tx),
     ]);
@@ -69,6 +84,9 @@ export async function confirmPartnerRewards(
     if (!mData || mData.status !== "closed") {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "마감된 달만 회원별 확정할 수 있습니다" });
     }
+    const codeData = codeSnap.exists ? codeSnap.data() : null;
+    const branchId = codeData?.branchId ? String(codeData.branchId) : null;
+
     const myApproved = items.filter((it) => it.partnerCode === partnerCode && it.status === "approved");
     if (myApproved.length === 0) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "확정할 보상이 없습니다" });
 
@@ -95,6 +113,15 @@ export async function confirmPartnerRewards(
     const withh = computeWithholding(gross);
     const netPayout = gross - withh.total;
     const now = new Date();
+    const snapshotItems = myApproved.map((it) => {
+      const isProductCat = it.pricingMode === "product_category" && typeof it.pricingAmount === "number";
+      const itemPrice = isProductCat ? it.pricingAmount : (it.track === "contract" ? pt.contractUnitPrice : pt.referralUnitPrice);
+      const mode = isProductCat ? "product_category" : (it.pricingMode || "tier");
+      return {
+        consultationId: it.consultationId, track: it.track, contractNoLast4: it.contractNoLast4, contractDate: it.contractDate,
+        unitPrice: itemPrice, amount: itemPrice, mode,
+      };
+    });
     const snapshot = {
       partnerId: partnerCode, code: partnerCode, partnerName: partnerLabel, bankName: bank?.bankName || "계좌 미등록",
       accountNumber: bank?.accountNumber && bank.accountNumber !== "계좌 미등록" ? encryptLeadField(bank.accountNumber) : "계좌 미등록",
@@ -103,28 +130,26 @@ export async function confirmPartnerRewards(
       withholding: withh.total, netPayout,
       usageCount: pt.contracts + pt.referrals,
       adjustments: myAdjustments,
-      items: myApproved.map((it) => ({
-        consultationId: it.consultationId, track: it.track, contractNoLast4: it.contractNoLast4, contractDate: it.contractDate,
-        unitPrice: it.track === "contract" ? pt.contractUnitPrice : pt.referralUnitPrice,
-      })),
+      items: snapshotItems,
+      branchId,
       confirmedAt: now, status: "confirmed" as const,
     };
     tx.set(partnerRef, {
       partnerId: partnerCode, yearMonth: ym, status: "confirmed", confirmedBy, confirmedAt: Timestamp.fromDate(now),
       updatedAt: Timestamp.fromDate(now), snapshot, contracts: pt.contracts, referrals: pt.referrals,
-      grossAmount: gross, netAmount: netPayout, ...(idempotencyKey ? { idempotencyKey } : {}),
+      grossAmount: gross, netAmount: netPayout, branchId, ...(idempotencyKey ? { idempotencyKey } : {}),
     }, { merge: true });
     for (const it of myApproved) {
+      const isProductCat = it.pricingMode === "product_category" && typeof it.pricingAmount === "number";
+      const uPrice = isProductCat ? it.pricingAmount : (it.track === "contract" ? pt.contractUnitPrice : pt.referralUnitPrice);
       tx.update(firestore.collection("consultationRequests").doc(it.consultationId), {
         rewardStatus: "confirmed", rewardSettlementId: `${ym}_${partnerCode}`,
-        rewardUnitPrice: it.track === "contract" ? pt.contractUnitPrice : pt.referralUnitPrice,
+        rewardUnitPrice: uPrice, rewardAmount: uPrice,
       });
     }
     for (const adj of myAdjustments) {
       tx.update(firestore.collection("rewardAdjustments").doc(adj.consultationId), {
-        status: "applied",
-        appliedSettlementId: `${ym}_${partnerCode}`,
-        appliedAt: Timestamp.fromDate(now),
+        status: "applied", appliedSettlementId: `${ym}_${partnerCode}`, appliedAt: Timestamp.fromDate(now),
       });
     }
     tx.update(monthRef, { confirmedPartners: (mData.confirmedPartners ?? 0) + 1, updatedAt: Timestamp.fromDate(now) });

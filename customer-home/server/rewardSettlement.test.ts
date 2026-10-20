@@ -369,4 +369,43 @@ describe("rewardSettlement", () => {
     );
     expect(state.writeCount).toBe(writeCountBefore);
   });
+
+  it("(k) 2001건 대상 시 월 마감 거부(PRECONDITION_FAILED) 및 쓰기 0회", async () => {
+    store.settlements = { "2026-10": { yearMonth: "2026-10", status: "open" } };
+    store.consultationRequests = {};
+    for (let i = 1; i <= 2001; i++) {
+      store.consultationRequests[`c_${i}`] = {
+        rewardPayableMonth: "2026-10",
+        referralCode: "P1",
+        rewardTrack: "contract",
+        rewardStatus: "approved",
+        rewardContractNo: `NO_${i}`,
+      };
+    }
+    const initialWrites = state.writeCount;
+    await expect(closeMonthRewards("2026-10", "admin-1")).rejects.toThrow(
+      "이번 달 대상이 2,000건을 넘어 자동 마감할 수 없습니다 — 개발자 확인 필요"
+    );
+    expect(state.writeCount).toBe(initialWrites);
+    expect(store.settlements["2026-10"].status).toBe("open");
+  });
+
+  it("(l) 회원 확정 시 partnerSettlements 및 snapshot에 지점(branchId) 기록", async () => {
+    store.settlements = { "2026-10": { yearMonth: "2026-10", status: "closed", totalPartners: 1, confirmedPartners: 0 } };
+    store.referralCodes = {
+      P_BRANCH: { partnerName: "강남 파트너", partnerId: "P_BRANCH", branchId: "branch-gangnam" },
+    };
+    store.consultationRequests = {
+      c_b1: {
+        rewardPayableMonth: "2026-10",
+        referralCode: "P_BRANCH",
+        rewardTrack: "contract",
+        rewardStatus: "approved",
+        rewardContractNo: "NO_B1",
+      },
+    };
+    const res = await confirmPartnerRewards("2026-10", "P_BRANCH", "admin-1");
+    expect(res.snapshot.branchId).toBe("branch-gangnam");
+    expect(store.partnerSettlements["2026-10_P_BRANCH"].branchId).toBe("branch-gangnam");
+  });
 });

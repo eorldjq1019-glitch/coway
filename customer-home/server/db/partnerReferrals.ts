@@ -9,7 +9,6 @@ import { migrateIssuedReferralCode } from "./partnerIssuedCodeMigration.js";
 import { generateRandomReferralCode } from "./referralCodeGenerator.js";
 import { cachedRead, invalidateRead } from "./readCache.js";
 export const clearReferralCache = () => invalidateRead("referral");
-
 export type { ReferralCode };
 export type ReferralUsage = {
   id: string; referralCode: string; consultationId: string; customerName: string; monthlyTotal: number; productIds: string[]; createdAt: Date;
@@ -23,14 +22,12 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
   }
   throw new Error("추천인 코드 생성에 실패했습니다. 다시 시도해 주세요.");
 }
-
 export interface ApprovePartnerResult {
   success: boolean; referralCode: string; code: string; branchId?: string; partnerName?: string; newlyApproved: boolean; skippedReason?: string;
 }
 
 export async function approveConsultationAsPartner(
-  consultationId: string,
-  opts?: { mode?: "manual" | "auto"; enabledAt?: Date }
+  consultationId: string, opts?: { mode?: "manual" | "auto"; enabledAt?: Date }
 ): Promise<ApprovePartnerResult> {
   const consultRef = consultationDoc(consultationId), consultSnap = await consultRef.get();
   if (!consultSnap.exists) throw new Error("존재하지 않는 상담 신청입니다.");
@@ -195,6 +192,4 @@ export async function recordAttributionDispute(params: { phone: string; firstCod
   return docRef.id;
 }
 
-export async function resolveAttributionDispute(disputeId: string, resolvedCode: string, resolvedBy: string): Promise<void> {
-  await firestore.collection("attributionDisputes").doc(String(disputeId)).set({ status: "resolved", resolvedCode, resolvedBy, resolvedAt: Timestamp.fromDate(new Date()) }, { merge: true });
-}
+export { resolveAttributionDispute } from "./attributionResolve.js";

@@ -9,6 +9,9 @@ export type RewardItem = {
   contractNoLast4: string;
   contractDate: string;
   leadStage: string | null;
+  pricingMode?: string;
+  pricingAmount?: number;
+  rewardAmount?: number;
 };
 
 export function toRewardItem(id: string, d: any): RewardItem | null {
@@ -21,6 +24,13 @@ export function toRewardItem(id: string, d: any): RewardItem | null {
 
   const rawContractNo = typeof d.rewardContractNo === "string" ? d.rewardContractNo : "";
   const contractNoLast4 = rawContractNo ? rawContractNo.slice(-4) : "";
+  const rawMode = typeof d.rewardPricingMode === "string" ? d.rewardPricingMode : undefined;
+  const pricingMode = rawMode === "product_category" || rawMode === "tier" ? rawMode : undefined;
+  const snapshotAmount =
+    rawMode === "product_category" && d.rewardPricingSnapshot && typeof d.rewardPricingSnapshot.amount === "number"
+      ? d.rewardPricingSnapshot.amount
+      : undefined;
+  const rewardAmount = typeof d.rewardAmount === "number" ? d.rewardAmount : snapshotAmount;
 
   return {
     consultationId: id,
@@ -30,6 +40,9 @@ export function toRewardItem(id: string, d: any): RewardItem | null {
     contractNoLast4,
     contractDate: typeof d.rewardContractDate === "string" ? d.rewardContractDate : "",
     leadStage: typeof d.leadStage === "string" ? d.leadStage : null,
+    ...(pricingMode ? { pricingMode } : {}),
+    ...(typeof snapshotAmount === "number" ? { pricingAmount: snapshotAmount } : {}),
+    ...(typeof rewardAmount === "number" ? { rewardAmount } : {}),
   };
 }
 
@@ -43,6 +56,8 @@ export type PartnerTotals = {
   withholding: number;
   netAmount: number;
   items: RewardItem[];
+  tierContracts?: number;
+  tierReferrals?: number;
 };
 
 export function computePartnerTotals(items: RewardItem[], table: unknown): PartnerTotals[] {
@@ -58,23 +73,36 @@ export function computePartnerTotals(items: RewardItem[], table: unknown): Partn
 
   for (const partnerCode of sortedCodes) {
     const partnerItems = groups.get(partnerCode) || [];
-    const contracts = partnerItems.filter((it) => it.track === "contract").length;
-    const referrals = partnerItems.filter((it) => it.track === "referral").length;
+    const fixedItems = partnerItems.filter(
+      (it) => it.pricingMode === "product_category" && typeof it.pricingAmount === "number"
+    );
+    const tierItems = partnerItems.filter(
+      (it) => !(it.pricingMode === "product_category" && typeof it.pricingAmount === "number")
+    );
 
-    const breakdown = computeCommission(table, { contracts, referrals });
-    const withholding = computeWithholding(breakdown.grossAmount).total;
-    const netAmount = breakdown.grossAmount - withholding;
+    const tierContracts = tierItems.filter((it) => it.track === "contract").length;
+    const tierReferrals = tierItems.filter((it) => it.track === "referral").length;
+    const totalContracts = partnerItems.filter((it) => it.track === "contract").length;
+    const totalReferrals = partnerItems.filter((it) => it.track === "referral").length;
+
+    const breakdown = computeCommission(table, { contracts: tierContracts, referrals: tierReferrals });
+    const fixedGross = fixedItems.reduce((sum, it) => sum + (it.pricingAmount ?? 0), 0);
+    const grossAmount = fixedGross + breakdown.grossAmount;
+    const withholding = computeWithholding(grossAmount).total;
+    const netAmount = grossAmount - withholding;
 
     results.push({
       partnerCode,
-      contracts,
-      referrals,
+      contracts: totalContracts,
+      referrals: totalReferrals,
       contractUnitPrice: breakdown.contractPerUnit,
       referralUnitPrice: breakdown.referralPerUnit,
-      grossAmount: breakdown.grossAmount,
+      grossAmount,
       withholding,
       netAmount,
       items: partnerItems,
+      tierContracts,
+      tierReferrals,
     });
   }
 

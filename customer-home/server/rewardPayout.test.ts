@@ -448,6 +448,61 @@ describe("server/rewardPayout", () => {
       expect(writeCount).toBe(0);
     });
 
+    it("paid 스냅샷 금액 공제: 확정 스냅샷 item.amount 또는 rewardAmount 우선 공제", async () => {
+      store.consultationRequests = {
+        c_snap: {
+          rewardStatus: "paid",
+          rewardSettlementId: "2026-10_p1",
+          rewardAmount: 350000,
+          rewardUnitPrice: 200000,
+          referralCode: "p1",
+        },
+      };
+      store.partnerSettlements = {
+        "2026-10_p1": {
+          snapshot: {
+            items: [{ consultationId: "c_snap", amount: 350000, unitPrice: 200000 }],
+          },
+        },
+      };
+
+      const res = await cancelConfirmedReward({
+        consultationId: "c_snap",
+        actorId: "admin",
+        reason: "스냅샷 금액 공제 확인",
+      });
+      expect(res.result).toBe("adjustment");
+      expect(store.rewardAdjustments.c_snap.amount).toBe(-350000);
+    });
+
+    it("0원 공제 거부: 공제액 0원이면 PRECONDITION_FAILED 거부 및 쓰기 0회", async () => {
+      store.consultationRequests = {
+        c_zero: {
+          rewardStatus: "paid",
+          rewardSettlementId: "2026-10_p1",
+          rewardUnitPrice: 0,
+          referralCode: "p1",
+        },
+      };
+      store.partnerSettlements = {
+        "2026-10_p1": {
+          snapshot: {
+            items: [{ consultationId: "c_zero", amount: 0, unitPrice: 0 }],
+          },
+        },
+      };
+
+      const beforeWrites = writeCount;
+      await expect(
+        cancelConfirmedReward({
+          consultationId: "c_zero",
+          actorId: "admin",
+          reason: "0원 취소 시도",
+        })
+      ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+      expect(writeCount).toBe(beforeWrites);
+    });
+
     it("requested → CONFLICT", async () => {
       store.consultationRequests = {
         c_req: {
