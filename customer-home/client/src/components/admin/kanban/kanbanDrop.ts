@@ -83,6 +83,7 @@ export function dropTarget(
 export const SOURCE_LABELS: Record<string, string> = {
   form: "신청서",
   promo: "행사 페이지",
+  store: "제품 페이지",
   agent: "AI 대리 접수",
   partner_application: "세컨드잡 지원",
   home_tour: "홈페이지",
@@ -95,7 +96,7 @@ export function getLeadSourceLabel(source?: any): string {
   const rawKey =
     typeof source === "string"
       ? source
-      : source.utm_source || source.cta || source.type || "";
+      : source.channel || source.cta || source.type || "";
   const normalized = String(rawKey).trim().toLowerCase();
   return SOURCE_LABELS[normalized] || "기타";
 }

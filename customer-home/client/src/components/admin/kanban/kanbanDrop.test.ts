@@ -60,12 +60,17 @@ describe("kanbanDrop dropTarget", () => {
   });
 
   it("출처 라벨 한글 매핑 검증", () => {
-    expect(getLeadSourceLabel({ utm_source: "form" })).toBe("신청서");
-    expect(getLeadSourceLabel({ cta: "promo" })).toBe("행사 페이지");
-    expect(getLeadSourceLabel({ utm_source: "agent" })).toBe("AI 대리 접수");
-    expect(getLeadSourceLabel({ cta: "partner_application" })).toBe("세컨드잡 지원");
-    expect(getLeadSourceLabel({ cta: "home_tour" })).toBe("홈페이지");
+    // 2차 필수 시험: promo 객체, store 객체, { cta: "form" }, { utm_source: "ig" } 만
+    expect(getLeadSourceLabel({ channel: "promo", landing: "/promo", utm_source: "ig" })).toBe("행사 페이지");
+    expect(getLeadSourceLabel({ cta: "form", channel: "store" })).toBe("제품 페이지");
+    expect(getLeadSourceLabel({ cta: "form" })).toBe("신청서");
+    expect(getLeadSourceLabel({ utm_source: "ig" })).toBe("기타");
+
+    // 문자열 및 기타 검증 유지
+    expect(getLeadSourceLabel("partner_application")).toBe("세컨드잡 지원");
+    expect(getLeadSourceLabel("agent")).toBe("AI 대리 접수");
+    expect(getLeadSourceLabel("home_tour")).toBe("홈페이지");
     expect(getLeadSourceLabel(null)).toBe("기타");
-    expect(getLeadSourceLabel({ utm_source: "unknown" })).toBe("기타");
+    expect(getLeadSourceLabel({ channel: "unknown" })).toBe("기타");
   });
 });

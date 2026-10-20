@@ -12,7 +12,7 @@ const mockLead = {
   leadStage: "new",
   createdAt: new Date().toISOString(),
   preferredAt: new Date().toISOString(),
-  source: { utm_source: "form" },
+  source: { cta: "form" },
   planJson: { monthlyTotal: 34900 },
 };
 
