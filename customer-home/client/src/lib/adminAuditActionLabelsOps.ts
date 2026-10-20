@@ -3,6 +3,8 @@ export const OPS_AUDIT_ACTION_MAP: Record<string, string> = {
   "growth.promotion_status": "성장 운영 프로모션 켜기/끄기",
   "growth.promotion_products": "성장 운영 프로모션 대상 제품",
   "growth.compat_toggle": "성장 운영 결합 추천 켜기/끄기",
+  "operation_note.update": "지점 인계 메모 수정",
+  "operation_note.delete": "지점 인계 메모 삭제",
   "store.category_upsert": "메뉴 카테고리 저장",
   "store.category_delete": "메뉴 카테고리 삭제",
   "store.category_reorder": "메뉴 카테고리 순서 변경",

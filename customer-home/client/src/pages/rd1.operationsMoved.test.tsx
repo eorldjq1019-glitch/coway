@@ -53,6 +53,8 @@ vi.mock("@/lib/trpc", () => ({
       operationNotes: { useQuery: mockOperationNotesQuery },
       addOperationNote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       acknowledgeOperationNote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      updateOperationNote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      deleteOperationNote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       tags: { useQuery: () => ({ data: mockTags, isLoading: false, isError: false }) },
       createTag: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       updateTag: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },

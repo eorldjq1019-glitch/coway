@@ -19,23 +19,8 @@ export type InsertOperatorNotification = Omit<OperatorNotification, "id" | "crea
   createdAt?: Date;
 };
 
-export type OperationNote = {
-  id: string;
-  entityType: string;
-  entityId: string;
-  authorId: string;
-  body: string;
-  acknowledgedBy?: string | null;
-  acknowledgedAt?: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-export type InsertOperationNote = Omit<OperationNote, "id" | "createdAt" | "updatedAt"> & {
-  id?: string;
-  createdAt?: Date;
-  updatedAt?: Date;
-};
+export type { OperationNote, InsertOperationNote, OperationNotePriority } from "./operationNotes.js";
+export { createOperationNote } from "./operationNotes.js";
 
 export async function createOperatorNotification(input: InsertOperatorNotification): Promise<void> {
   await firestore.collection("operatorNotifications").add(toFirestoreDoc({
@@ -68,26 +53,4 @@ export async function markOperatorNotificationRead(id: string | number, recipien
   if (data?.recipientId === recipientId) {
     await docRef.update({ readAt: Timestamp.fromDate(new Date()) });
   }
-}
-
-export async function createOperationNote(input: InsertOperationNote): Promise<void> {
-  const now = new Date();
-  await firestore.collection("operationNotes").add(toFirestoreDoc({
-    entityType: input.entityType,
-    entityId: input.entityId,
-    authorId: input.authorId,
-    body: input.body,
-    createdAt: input.createdAt ?? now,
-    updatedAt: input.updatedAt ?? now,
-  }));
-}
-
-export async function listOperationNotes(entityType: string, entityId: string): Promise<OperationNote[]> {
-  const snapshot = await firestore
-    .collection("operationNotes")
-    .where("entityType", "==", entityType)
-    .where("entityId", "==", entityId)
-    .orderBy("createdAt", "desc")
-    .get();
-  return snapshot.docs.map((doc) => fromFirestoreDoc<OperationNote>(doc));
 }
