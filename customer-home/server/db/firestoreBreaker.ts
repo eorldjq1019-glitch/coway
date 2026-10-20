@@ -20,6 +20,14 @@ export function isFirestoreQuotaError(e: unknown): boolean {
   return err.code === 8 || (typeof err.message === "string" && (err.message.includes("RESOURCE_EXHAUSTED") || err.message.includes("Quota exceeded")));
 }
 
+export function isFirestoreIndexError(e: unknown): boolean {
+  if (!e || typeof e !== "object") return false;
+  const err = e as { code?: unknown; message?: unknown };
+  if (err.code !== 9 && err.code !== "9") return false;
+  const msg = typeof err.message === "string" ? err.message : "";
+  return msg.includes("requires an index") || msg.toLowerCase().includes("index");
+}
+
 export function isFirestoreOutageError(e: unknown): boolean {
   if (isFirestoreQuotaError(e)) return true;
   if (!e || typeof e !== "object") return false;

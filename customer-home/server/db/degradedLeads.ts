@@ -2,9 +2,9 @@ import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { encryptLeadField, computePhoneHash } from "./leadCrypto.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
-import { isFirestoreBreakerOpen, tripFirestoreBreaker, isFirestoreQuotaError, isFirestoreOutageError } from "./firestoreBreaker.js";
+import { isFirestoreBreakerOpen, tripFirestoreBreaker, isFirestoreQuotaError, isFirestoreOutageError, isFirestoreIndexError } from "./firestoreBreaker.js";
 
-export { isFirestoreQuotaError, isFirestoreOutageError };
+export { isFirestoreQuotaError, isFirestoreOutageError, isFirestoreIndexError };
 
 export async function saveFailoverLeadToSupabase(row: {
   id: string; payload_enc: string; phone_hash: string | null; source: string | null; ip_hash: string | null; status: string; created_at: string;
@@ -159,29 +159,34 @@ export async function withDegradedIntake<T>(
   try {
     return await run();
   } catch (e) {
-    if (!isFirestoreOutageError(e)) {
-      throw e;
+    const isIndex = isFirestoreIndexError(e);
+    if (!isFirestoreOutageError(e) && !isIndex) throw e;
+    if (isIndex) {
+      try {
+        const { captureServerError } = await import("../_core/monitoring.js");
+        captureServerError(e, { stage: "consultations.missingIndex", message: e instanceof Error ? e.message : String(e) });
+      } catch { /* ignore */ }
+    } else {
+      try {
+        const { ENV } = await import("../_core/env.js");
+        if (ENV?.upstashRedisRestUrl) await tripFirestoreBreaker(e instanceof Error ? e.message : String(e));
+      } catch { /* ignore */ }
     }
-    try {
-      const { ENV } = await import("../_core/env.js");
-      if (ENV?.upstashRedisRestUrl) {
-        await tripFirestoreBreaker(e instanceof Error ? e.message : String(e));
-      }
-    } catch { /* ignore */ }
     let saveResult: { supabase: boolean; firestore: boolean } | null = null;
     try {
       saveResult = await saveDegradedLead(input, meta);
     } catch {
       try {
         const { captureServerError } = await import("../_core/monitoring.js");
-        captureServerError(e, { stage: "consultations.degradedIntake", failoverFailed: true });
+        captureServerError(e, { stage: isIndex ? "consultations.missingIndex" : "consultations.degradedIntake", failoverFailed: true });
       } catch { /* ignore */ }
       throw e;
     }
     try {
       const { captureServerError } = await import("../_core/monitoring.js");
       captureServerError(e, {
-        stage: "consultations.degradedIntake",
+        stage: isIndex ? "consultations.missingIndex" : "consultations.degradedIntake",
+        message: e instanceof Error ? e.message : String(e),
         supabaseSaved: saveResult.supabase,
         firestoreSaved: saveResult.firestore,
       });
