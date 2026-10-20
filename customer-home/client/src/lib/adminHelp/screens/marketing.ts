@@ -16,7 +16,7 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminOpsDashboard.tsx"],
     sourceHash: "7f193cb4c2a0",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-20",
   },
   "/marketing-consents": {
     route: "/marketing-consents",
@@ -36,18 +36,18 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
   },
   "/growth": {
     route: "/growth",
-    summary: "제품 상세에 노출할 프로모션 혜택 안내와 결합 추천 규칙을 만들고 켜고 끄는 곳입니다.",
+    summary: "제품 상세에 노출할 프로모션 혜택 안내와 결합 추천 규칙을 만들고 수정·삭제·켜기/끄기로 운영하는 곳입니다.",
     tasks: [
-      { text: "전체 지점의 최근 7일 제품 상세 조회·플랜 저장·접수·체결 합계 지표를 확인합니다.", minRole: "manager" },
-      { text: "묶음 프로모션 탭에서 혜택 문구와 대상 제품을 정해 생성하고 켜기/끄기로 관리합니다.", minRole: "manager" },
-      { text: "결합 추천 룰 탭에서 2개 이상 제품을 골라 함께 보면 좋은 제품 추천을 운영합니다.", minRole: "manager" },
+      { text: "상단 안내의 링크를 통해 전환 지표 및 퍼널 분석을 운영 대시보드에서 확인합니다.", minRole: "manager" },
+      { text: "묶음 프로모션 탭에서 혜택 문구, 대상 제품, 최소 수량을 설정하고 등록·수정·삭제합니다.", minRole: "manager" },
+      { text: "결합 추천 룰 탭에서 2개 이상 제품을 골라 함께 추천할 규칙을 설정하고 수정·삭제합니다.", minRole: "manager" },
     ],
     cautions: [
       { text: "프로모션 문구는 고객 화면에 그대로 노출되므로 실제 혜택인지 확인 후 켜세요.", minRole: "manager" },
-      { text: "수정/삭제 없이 켜기/끄기 토글로 제어하며 고객 화면 반영까지 수 분이 걸릴 수 있습니다.", minRole: "manager" },
+      { text: "규칙 삭제는 대표 이상 권한이 필요하며 삭제 시 즉시 고객 화면 캐시가 갱신됩니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminGrowthStudio.tsx"],
-    sourceHash: "54614d22aedf",
-    reviewedAt: "2026-10-19",
+    sourceHash: "4ac43d839404",
+    reviewedAt: "2026-10-20",
   },
 };

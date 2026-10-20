@@ -1,11 +1,17 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { firebaseAdminProcedure, publicProcedure, router } from "../_core/trpc.js";
+import { firebaseAdminProcedure, presidentProcedure, publicProcedure, router } from "../_core/trpc.js";
 import { cachedPublicRead } from "../db/publicReadCache.js";
 import {
   createAuditLog, listProductCompatibilityRules, listPromotionRules,
   updateProductCompatibilityRule, updatePromotionRule,
 } from "../db.js";
+import {
+  updatePromotionRule as editPromotionRule,
+  deletePromotionRule as removePromotionRule,
+  updateCompatibilityRule as editCompatibilityRule,
+  deleteCompatibilityRule as removeCompatibilityRule,
+} from "../db/businessRulesEdit.js";
 
 const idInput = z.string().min(1).max(128);
 
@@ -93,6 +99,66 @@ export const growthRulesRouter = router({
     .mutation(async ({ input, ctx }) => {
       await updateProductCompatibilityRule(input.id, { active: input.active ? 1 : 0 });
       await audit(ctx, "growth.compat_toggle", "productCompatibilityRule", input.id, { active: input.active });
+      return { ok: true };
+    }),
+
+  updatePromotionRule: firebaseAdminProcedure
+    .input(
+      z.object({
+        id: idInput,
+        name: z.string().min(1).max(160).optional(),
+        description: z.string().max(2000).nullable().optional(),
+        productIds: z.array(z.string().min(1).max(96)).max(30).optional(),
+        minProductCount: z.number().int().min(2).max(10).optional(),
+        benefitMessage: z.string().min(1).max(1000).optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await editPromotionRule(input.id, {
+        name: input.name,
+        description: input.description,
+        productIds: input.productIds,
+        minProductCount: input.minProductCount,
+        benefitMessage: input.benefitMessage,
+      });
+      await audit(ctx, "growth.promotion_update", "promotionRule", input.id, input);
+      return { ok: true };
+    }),
+
+  deletePromotionRule: presidentProcedure
+    .input(z.object({ id: idInput }))
+    .mutation(async ({ input, ctx }) => {
+      await removePromotionRule(input.id);
+      await audit(ctx, "growth.promotion_delete", "promotionRule", input.id, { deleted: true });
+      return { ok: true };
+    }),
+
+  updateCompatibilityRule: firebaseAdminProcedure
+    .input(
+      z.object({
+        id: idInput,
+        name: z.string().min(1).max(160).optional(),
+        description: z.string().max(2000).nullable().optional(),
+        productIds: z.array(z.string().min(1).max(96)).min(2).max(12).optional(),
+        message: z.string().min(1).max(1000).optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await editCompatibilityRule(input.id, {
+        name: input.name,
+        description: input.description,
+        productIds: input.productIds,
+        message: input.message,
+      });
+      await audit(ctx, "growth.compat_update", "productCompatibilityRule", input.id, input);
+      return { ok: true };
+    }),
+
+  deleteCompatibilityRule: presidentProcedure
+    .input(z.object({ id: idInput }))
+    .mutation(async ({ input, ctx }) => {
+      await removeCompatibilityRule(input.id);
+      await audit(ctx, "growth.compat_delete", "productCompatibilityRule", input.id, { deleted: true });
       return { ok: true };
     }),
 });
