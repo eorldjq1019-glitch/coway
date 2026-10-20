@@ -140,6 +140,16 @@ describe("referralPerformanceCalc", () => {
     expect(agg.expectedThisMonth).toBe(0);
     expect(agg.missingPriceCount).toBe(0);
   });
+
+  it("(h) byCategory {전기레인지: 260000} + 제품 category '인덕션' → 260000(기본 200000 아님)", () => {
+    const commission = { byCategory: { 전기레인지: 260000 }, perUnitKrw: 200000 };
+    expect(unitPriceFor("인덕션", commission)).toBe(260000);
+  });
+
+  it("(i) 단가표에 '인덕션' 키가 직접 있으면 그 값 우선", () => {
+    const commission = { byCategory: { 전기레인지: 260000, 인덕션: 300000 }, perUnitKrw: 200000 };
+    expect(unitPriceFor("인덕션", commission)).toBe(300000);
+  });
 });
 
 describe("fetchProductSummaries", () => {

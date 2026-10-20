@@ -9,6 +9,7 @@ import { LEAD_STAGE_LABELS, type LeadStage } from "../../shared/leadStage.js";
 import { maskName } from "../../shared/pii.js";
 import { ROLE_RANK } from "../../shared/roles.js";
 import type { BranchScope } from "../../shared/branchScope.js";
+import { toCommissionCategory } from "../../shared/commissionCategory.js";
 
 export interface CommissionSettings { perUnitKrw?: number | null; byCategory?: Record<string, number>; }
 export interface CatalogProductItem { id: string; name?: string; category?: string; }
@@ -24,6 +25,8 @@ export interface ReferralPerformanceItem {
 export function unitPriceFor(category: string | undefined | null, commission: CommissionSettings | null | undefined): number | null {
   if (!commission) return null;
   if (category && commission.byCategory && typeof commission.byCategory[category] === "number") return commission.byCategory[category];
+  const mapped = category ? toCommissionCategory(category) : "";
+  if (mapped && commission.byCategory && typeof commission.byCategory[mapped] === "number") return commission.byCategory[mapped];
   if (typeof commission.perUnitKrw === "number") return commission.perUnitKrw;
   return null;
 }
