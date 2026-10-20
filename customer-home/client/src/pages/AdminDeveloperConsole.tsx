@@ -6,6 +6,12 @@ import { toast } from "sonner";
 import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import { adminPath } from "@/lib/adminPath";
+import {
+  formatFlagCategory,
+  formatFlagScope,
+  formatFlagStatus,
+  formatFlagSwitch,
+} from "@/lib/featureFlagLabels";
 import "./AdminDeveloperConsole.css";
 import { FLAG_WIRING_LABEL, flagWiringOf, isEmergencyExempt, type FlagWiring } from "../../../shared/featureFlagWiring";
 
@@ -127,22 +133,22 @@ export function DeveloperFeaturesControl() {
             <div key={flag.key} className={`dev-feature-card ${isEffectiveOn ? "is-on" : "is-off"}`}>
               <div className="card-top-row">
                 <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                  <span className="card-category-badge">{flag.category}</span>
+                  <span className="card-category-badge">{formatFlagCategory(flag.category)}</span>
                   <span className="card-status-badge" style={{ fontSize: "11px", fontWeight: 700, color: WIRING_COLOR[flagWiringOf(flag.key)], padding: "2px 6px" }}>
                     {FLAG_WIRING_LABEL[flagWiringOf(flag.key)]}
                   </span>
                 </div>
                 <span className={`card-status-badge ${isEffectiveOn ? "live" : "locked"}`}>
-                  {isEffectiveOn ? <Unlock size={11} /> : <Lock size={11} />} {isEffectiveOn ? "LIVE" : "LOCKED"}
+                  {isEffectiveOn ? <Unlock size={11} /> : <Lock size={11} />} {formatFlagStatus(isEffectiveOn ? "LIVE" : "LOCKED")}
                 </span>
               </div>
               <div className="card-content">
                 <h4>{flag.name}</h4><p>{flag.description}</p>
               </div>
               <div className="card-bottom-row">
-                <span className="scope-tag">{flag.targetScope}</span>
+                <span className="scope-tag">{formatFlagScope(flag.targetScope)}</span>
                 <button className={`dev-switch-btn ${flag.isEnabled ? "on" : "off"}`} disabled={toggleMutation.isPending || isEmergencyActive} onClick={() => setPendingToggle({ key: flag.key, currentVal: flag.isEnabled })}>
-                  <span className="switch-knob" /><span className="switch-text">{flag.isEnabled ? "ON" : "OFF"}</span>
+                  <span className="switch-knob" /><span className="switch-text">{formatFlagSwitch(flag.isEnabled)}</span>
                 </button>
               </div>
             </div>

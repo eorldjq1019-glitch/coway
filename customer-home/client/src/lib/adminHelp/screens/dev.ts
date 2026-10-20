@@ -13,7 +13,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminDeveloper.tsx", "client/src/pages/AdminDeveloperSections.tsx"],
     sourceHash: "d5cb314b57df",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-21",
   },
   "/developer/integrations": {
     route: "/developer/integrations",
@@ -27,7 +27,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
     sourceHash: "71d194460adc",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-21",
   },
   "/developer/seo": {
     route: "/developer/seo",
@@ -42,7 +42,7 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
     sourceHash: "71d194460adc",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-21",
   },
   "/developer/safety": {
     route: "/developer/safety",
@@ -58,21 +58,21 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
     sourceHash: "71d194460adc",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-21",
   },
   "/developer/features": {
     route: "/developer/features",
     summary: "고객 홈 유튜브 영상 설정 및 런타임 기능 플래그를 제어하는 화면입니다.",
     tasks: [
       { text: "고객 홈 유튜브 영상 패널에서 고객 홈에 노출되는 유튜브 영상 URL을 설정하거나 기본값으로 복원합니다.", minRole: "super_admin" },
-      { text: "런타임 기능 플래그 제어 카드에서 온라인 견적 등 핵심 기능 스위치를 토글합니다.", minRole: "super_admin" },
+      { text: "기능 스위치 카드에서 분류·상태·대상을 한국어로 확인하고 핵심 기능 스위치를 토글합니다.", minRole: "super_admin" },
     ],
     cautions: [
       { text: "기능 플래그 토글은 전사 접속자에게 즉시 반영되므로 변경 전 영향도를 확인하세요.", minRole: "super_admin" },
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
     sourceHash: "71d194460adc",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-21",
   },
   "/developer/monitoring": {
     route: "/developer/monitoring",
@@ -89,6 +89,6 @@ export const DEV_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminDeveloperSections.tsx"],
     sourceHash: "71d194460adc",
-    reviewedAt: "2026-10-19",
+    reviewedAt: "2026-10-21",
   },
 };

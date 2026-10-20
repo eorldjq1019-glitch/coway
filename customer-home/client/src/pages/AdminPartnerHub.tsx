@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { BookOpen, LayoutTemplate, Megaphone, MessageSquare, BarChart3, Sliders, Settings2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { isSmsSendActive } from "@/components/admin/partner-messages/messageLabels";
 import { ROLE_RANK } from "@shared/roles";
 import AdminShell from "./AdminShell";
 import { AdminProtected } from "./AdminAuth";
@@ -25,12 +26,17 @@ type TabId = typeof TABS[number]["id"];
 
 function PartnerHubContent() {
   const me = trpc.admin.me.useQuery();
+  const flagsQuery = trpc.featureFlags.publicFlags.useQuery();
   const userRole = me.data?.role ?? "agent";
   const userRank = ROLE_RANK[userRole] ?? 0;
+  const smsActive = isSmsSendActive(flagsQuery.data?.flags, flagsQuery.isLoading);
 
   const visibleTabs = useMemo(() => {
-    return TABS.filter((tab) => userRank >= (ROLE_RANK[tab.minRole] ?? 0));
-  }, [userRank]);
+    return TABS.filter((tab) => {
+      if (tab.id === "messages" && !smsActive) return false;
+      return userRank >= (ROLE_RANK[tab.minRole] ?? 0);
+    });
+  }, [userRank, smsActive]);
 
   const [selectedTab, setSelectedTab] = useState<TabId | null>(() => {
     if (typeof window === "undefined") return null;
