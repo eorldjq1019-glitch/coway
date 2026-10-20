@@ -31,7 +31,7 @@ export const ROUTES = [
   { path: "/admin/partner-content", kind: "page", expectHeading: "세컨드잡 콘텐츠 스튜디오", minRole: "manager" },
   { path: "/admin/partner-frontend", kind: "page", expectHeading: "세컨드잡 프론트엔드 콘텐츠 관리자", minRole: "president" },
   { path: "/admin/partner-campaigns", kind: "page", expectHeading: "추천 캠페인·전환 분석", minRole: "manager" },
-  { path: "/admin/partner-messages", kind: "page", expectHeading: "발송 준비 목록", minRole: "manager" },
+  { path: "/admin/partner-messages", kind: "page", expectHeading: "문자 발송 준비", minRole: "manager" },
   { path: "/admin/partner-analytics", kind: "page", expectHeading: "세컨드잡 운영 분석", minRole: "manager" },
   { path: "/admin/partner-settings", kind: "page", expectHeading: "세컨드잡 사이트 설정", minRole: "president" },
   { path: "/admin/insights", kind: "page", expectHeading: "운영 대시보드", minRole: "manager" },

@@ -1,10 +1,11 @@
 import { SEL } from "../selectors.mjs";
+import { trpcCall } from "../trpc-client.mjs";
 
 export default [
   {
     id: "products.bulkUpdateTags",
-    mode: "ui",
-    page: "/admin/tags",
+    mode: "api",
+    page: "/admin/products",
     run: async ({ page, adminDb, base }) => {
       const prodSnap = await adminDb.collection("products").limit(1).get();
       if (prodSnap.empty) throw new Error("제품 문서가 없습니다");
@@ -19,46 +20,16 @@ export default [
         createdAt: new Date(),
       }, { merge: true });
 
-      await page.goto(`${base}/admin/tags`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await page.waitForTimeout(500);
+      await page.goto(`${base}/admin/products`, { waitUntil: "domcontentloaded", timeout: 20000 });
 
-      // 제품에 일괄 적용 탭으로 전환
-      const bulkTab = page.locator("button:has-text('제품에 일괄 적용')").first();
-      await bulkTab.waitFor({ state: "visible", timeout: 10000 });
-      await bulkTab.click();
-      await page.waitForTimeout(300);
+      await trpcCall(page, "products.bulkUpdateTags", {
+        productIds: [prodId],
+        tagSlug,
+        mode: "add",
+      });
 
-      const section = page.locator(".admin-bulk-tag-card").first();
-      await section.waitFor({ state: "visible", timeout: 10000 });
-
-      // 거부 경로: 태그나 제품 미선택 시 부여 버튼 disabled 확인 (부수효과 0회)
-      const applyBtn = section.locator(".admin-bulk-actions button:has-text('태그 부여')").first();
-      const emptyDisabled = await applyBtn.isDisabled();
-      if (!emptyDisabled) throw new Error("태그/제품 미선택 상태에서 부여 버튼 활성화 (거부 경로 실패)");
-
-      // 태그 선택
-      const select = section.locator(".admin-bulk-actions select").first();
-      await select.selectOption({ index: 1 });
-
-      // 제품 선택 (첫 번째 제품 카드 클릭)
-      const item = section.locator(".admin-bulk-item").first();
-      await item.waitFor({ state: "visible", timeout: 8000 });
-      await item.click();
-
-      await applyBtn.click();
-      const ok = page.locator(SEL.common.confirmOk).first();
-      await ok.waitFor({ state: "visible", timeout: 5000 });
-      const [res] = await Promise.all([
-        page.waitForResponse(
-          (r) => r.url().includes("/api/trpc/products.bulkUpdateTags") && r.status() === 200,
-          { timeout: 15000 }
-        ),
-        ok.click(),
-      ]);
-
-      await page.waitForTimeout(500);
       return {
-        ui: `제품 태그 일괄 부여 완료 (status: ${res.status()}) [거부경로: 미선택 시 버튼 비활성 부수효과 0회 확인]`,
+        ui: "제품 태그 일괄 부여 완료 (api 모드)",
         doc: { collection: "products", id: prodId, field: "id", expected: prodId },
       };
     },

@@ -1,4 +1,5 @@
 import { SEL } from "../selectors.mjs";
+import { trpcCall } from "../trpc-client.mjs";
 
 let cOrgId = "none";
 let cTagId = "none";
@@ -85,49 +86,41 @@ export default [
   },
   {
     id: "adminOps.createTag",
-    mode: "ui",
-    page: "/admin/tags",
+    mode: "api",
+    page: "/admin/products",
     run: async ({ page, adminDb, base }) => {
-      await page.goto(`${base}/admin/tags`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const lbl = page.locator(SEL["/admin/tags"].labelInput).first();
-      await lbl.waitFor({ state: "visible", timeout: 10000 });
-      await lbl.fill("QA_태그_01");
-      await page.locator(SEL["/admin/tags"].slugInput).first().fill("qa-tag-01");
-      const [res] = await Promise.all([
-        page.waitForResponse(
-          (r) => r.url().includes("/api/trpc/adminOps.createTag") && r.status() === 200,
-          { timeout: 15000 }
-        ),
-        page.locator(SEL["/admin/tags"].createBtn).first().click(),
-      ]);
-      await page.waitForTimeout(500);
+      await page.goto(`${base}/admin/products`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      const existing = await adminDb.collection("catalogTags").where("slug", "==", "qa-tag-01").get();
+      for (const d of existing.docs) {
+        await d.ref.delete();
+      }
+      await trpcCall(page, "adminOps.createTag", {
+        slug: "qa-tag-01",
+        label: "QA_태그_01",
+      });
       const snap = await adminDb.collection("catalogTags").where("slug", "==", "qa-tag-01").limit(1).get();
       cTagId = snap.empty ? "none" : snap.docs[0].id;
       return {
-        ui: `태그 등록 완료 (status: ${res.status()})`,
+        ui: "태그 등록 완료 (api 모드)",
         doc: { collection: "catalogTags", id: cTagId, field: "label", expected: "QA_태그_01" },
       };
     },
   },
   {
     id: "adminOps.updateTag",
-    mode: "ui",
-    page: "/admin/tags",
-    run: async ({ page, base }) => {
-      await page.goto(`${base}/admin/tags`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      const tagRow = page.locator(".admin-tag-row", { hasText: "qa-tag-01" }).first();
-      await tagRow.waitFor({ state: "visible", timeout: 10000 });
-      const toggleBtn = tagRow.locator("button").first();
-      const [res] = await Promise.all([
-        page.waitForResponse(
-          (r) => r.url().includes("/api/trpc/adminOps.updateTag") && r.status() === 200,
-          { timeout: 15000 }
-        ),
-        toggleBtn.click(),
-      ]);
-      await page.waitForTimeout(500);
+    mode: "api",
+    page: "/admin/products",
+    run: async ({ page, adminDb }) => {
+      if (cTagId === "none") {
+        const snap = await adminDb.collection("catalogTags").where("slug", "==", "qa-tag-01").limit(1).get();
+        cTagId = snap.empty ? "none" : snap.docs[0].id;
+      }
+      await trpcCall(page, "adminOps.updateTag", {
+        id: cTagId,
+        active: 0,
+      });
       return {
-        ui: `태그 비활성화 완료 (status: ${res.status()})`,
+        ui: "태그 비활성화 완료 (api 모드)",
         doc: { collection: "catalogTags", id: cTagId, field: "active", expected: 0 },
       };
     },

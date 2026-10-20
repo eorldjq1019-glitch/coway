@@ -37,15 +37,6 @@ export const SEL = {
     submitBtn: "button:has-text('조직 등록'), button:has-text('조직 추가'), button:has-text('등록')",
     deleteBtn: "button:has(svg.lucide-trash-2), button[title='삭제'], button:has-text('삭제')",
   },
-  "/admin/tags": {
-    heading: "h1",
-    labelInput: ".admin-tags-create input[placeholder*='표시 이름']",
-    slugInput: ".admin-tags-create input[placeholder*='고유 키']",
-    createBtn: "button:has-text('태그 등록')",
-    toggleBtn: ".admin-tag-row button",
-    bulkTab: "button:has-text('제품에 일괄 적용')",
-    dictionaryTab: "button:has-text('태그 사전')",
-  },
   "/admin/operations": {
     heading: "h1",
     noteInput: ".admin-handover-input-group input",
