@@ -58,7 +58,10 @@ export const SettlementPartnerRow: React.FC<SettlementPartnerRowProps> = ({
         <span className="font-semibold text-[var(--admin-text-main)]">{row.name}</span>
         <span className="text-[11px] font-mono text-[var(--admin-text-muted)]">({row.code})</span>
         {row.unmapped && (
-          <span className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--admin-danger-soft)] text-[var(--admin-danger-text)] font-bold">
+          <span
+            title={SETTLEMENT_REWARD_TEXT.unmappedTitle}
+            className="text-[11px] px-1.5 py-0.5 rounded bg-[var(--admin-danger-soft)] text-[var(--admin-danger-text)] font-bold"
+          >
             {SETTLEMENT_REWARD_TEXT.unmapped}
           </span>
         )}

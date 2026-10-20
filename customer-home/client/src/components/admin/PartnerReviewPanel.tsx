@@ -4,7 +4,6 @@ import { ShieldCheck, FileCheck, CheckCircle2, XCircle, AlertCircle } from "luci
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
-import { PartnerOnboardingQuestWidget } from "./PartnerOnboardingQuestWidget";
 
 export interface PartnerReviewPanelProps {
   partnerId: string;
@@ -52,9 +51,6 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
 
   return (
     <div className={`rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] space-y-4 ${className}`}>
-      {/* 퀘스트 위젯 배선 */}
-      <PartnerOnboardingQuestWidget />
-
       <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-5 w-5 text-[var(--admin-accent-text)]" />

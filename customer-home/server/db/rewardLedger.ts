@@ -11,7 +11,8 @@ export const REWARD_ELIGIBLE_STAGES = ["won", "contract-sent", "install-schedule
 export function deriveRewardTrack(d: any): "contract" | "referral" | null {
   if (!d || isPartnerApplicantDoc(d)) return null;
   if (!d.referralCode) return null;
-  return "referral";
+  if (d.referralTrack === "referral") return "referral";
+  return "contract";
 }
 
 export function resolvePayableMonth(contractMonth: string, nowMonth: string, statuses: Record<string, string | undefined>): string {

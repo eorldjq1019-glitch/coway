@@ -3,7 +3,6 @@ import { Plus, Trash2, Save, Upload, Edit3, X } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ASSET_UPLOAD_TEXT, UPLOAD_MAX_BYTES } from "@/lib/assetUploadText";
-import { PartnerOnboardingQuestWidget } from "./PartnerOnboardingQuestWidget";
 import type { PartnerCareerCard } from "../../../../server/db/partnerFrontendContent";
 import "../../pages/AdminPartnerFrontend.css";
 
@@ -83,9 +82,6 @@ export function AdminPartnerCareerSection() {
 
   return (
     <section className="partner-card-manager">
-      {/* 1. 신규 파트너스 첫 14일 Quick-Win 3단계 도전 퀘스트 위젯 */}
-      <PartnerOnboardingQuestWidget />
-
       <div className="partner-section-header">
         <div>
           <h2>세컨드잡 커리어 카드 관리</h2>
