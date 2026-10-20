@@ -222,6 +222,7 @@ describe("CapacityPanel Component", () => {
       supabaseDbSizeBytes: 16 * 1024 * 1024 * 1024,
       monthlyVisitorsLimit: 500000,
       capacityAlertPhone: "01098765432",
+      firestoreDailyReadsLimit: 300000,
     });
     expect(mockToast.success).toHaveBeenCalledWith("한도 설정이 저장되었습니다.");
   });
