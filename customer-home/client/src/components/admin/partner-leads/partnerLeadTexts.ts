@@ -1,4 +1,38 @@
 export const PARTNER_LEAD_TEXTS = {
+  // Page Heading & Toolbar
+  title: "세컨드잡 지원자 관리",
+  subtitle: "지점 세컨드잡 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.",
+  refreshBtn: "새로고침",
+  pipelineTablistAria: "세컨드잡 진행 단계 파이프라인",
+
+  // Pipeline & Filter Tabs
+  tabAll: "전체",
+  tabNew: "접수",
+  tabInterview: "면접·상담",
+  tabApproved: "승인 완료",
+  tabRejected: "거절",
+
+  // Search & Sort
+  searchPlaceholder: "이름, 연락처, 담당자, 추천 코드로 검색",
+  searchClear: "검색 초기화",
+  sortLabel: "정렬 기준",
+  sortLatest: "최신순",
+  sortOldest: "오래된순",
+
+  // Empty State & Portal Link Status
+  emptyFiltered: "조건과 일치하는 세컨드잡 지원자가 없습니다.",
+  portalLinkSent: "포털 링크 발송 완료",
+  portalLinkNotSent: "⚠️ 포털 링크 미발송 (안내 문자 필요)",
+
+  // Confirm dialogs & Toasts
+  confirmApprove: "세컨드잡 신청을 승인하고 추천인 코드를 발급하시겠습니까?",
+  confirmReject: "세컨드잡 신청을 정말 거절하시겠습니까?",
+  toastApprovedPrefix: "추천인 코드 [",
+  toastApprovedSuffix: "] 발급 완료",
+  toastRejected: "세컨드잡 신청을 거절했습니다.",
+  toastMemoSaved: "상담 메모가 저장되었습니다.",
+  statusAriaLabelSuffix: " 신청 상태",
+
   // Drawer Header & Status
   titleSuffix: "세컨드잡 지원자 상세",
   close: "닫기",

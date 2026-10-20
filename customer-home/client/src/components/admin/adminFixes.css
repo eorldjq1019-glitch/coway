@@ -546,3 +546,70 @@ html.admin-dark .admin-product-status.is-off {
   max-height: 280px;
   overflow-y: auto;
 }
+
+/* 7. 세컨드잡 파이프라인 밑줄 탭 (상담 관리와 통일) */
+.partner-pipeline-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--admin-card-border);
+  margin-bottom: 16px;
+  overflow-x: auto;
+  align-items: center;
+}
+
+.partner-pipeline-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.partner-pipeline-tab:hover {
+  color: var(--admin-text-main);
+}
+
+.partner-pipeline-tab.is-active,
+.partner-pipeline-tab[aria-selected="true"] {
+  border-bottom-color: var(--admin-accent-text);
+  color: var(--admin-accent-text);
+  font-weight: 700;
+}
+
+.partner-link-badge-row {
+  padding: 0 12px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.partner-link-sent {
+  background: var(--admin-success-soft);
+  color: var(--admin-success-text);
+  border: 1px solid var(--admin-success-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.partner-link-unsent {
+  background: var(--admin-warning-soft);
+  color: var(--admin-warning-text);
+  border: 1px solid var(--admin-warning-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}

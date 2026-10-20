@@ -5,6 +5,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     route: "/partner-leads",
     summary: "세컨드잡(파트너) 지원자를 검토하고 승인·거절하는 곳입니다.",
     tasks: [
+      { text: "단계 탭을 눌러 걸러 보기(전체·접수·면접·상담·승인 완료·거절)와 기간 퀵바로 지원자를 조회합니다." },
       { text: "사람(지원자)을 누르면 오른쪽 서랍이 열립니다(ESC·바깥 클릭으로 닫기)." },
       { text: "[번호 보기]를 눌러 세컨드잡 사유(지원 안내 통화·면접 일정·승인·코드 안내·정산 안내)를 선택하면 번호가 보이며 [전화 걸기]·[번호 복사]를 할 수 있습니다." },
       { text: "세컨드잡 활동을 검토하여 [정식 승인]하거나 [거절]하며, 승인 후 추천 코드와 [공정위 안심 추천링크 복사]를 활용합니다.", minRole: "manager" },
@@ -18,8 +19,8 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 심사 기록 남기기는 의견용이며 승인은 정식 파트너 승인으로 합니다." },
     ],
     sourceFiles: ["client/src/pages/AdminPartnerLeads.tsx"],
-    sourceHash: "269ded31488f",
-    reviewedAt: "2026-10-19",
+    sourceHash: "f0a781bf2cd1",
+    reviewedAt: "2026-10-20",
   },
   "/partner-referrals": {
     route: "/partner-referrals",

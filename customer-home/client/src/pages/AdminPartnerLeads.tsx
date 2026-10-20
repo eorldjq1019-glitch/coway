@@ -1,143 +1,144 @@
-import { useMemo, useState } from "react";
-import { RefreshCw, Search, Layers, Clock, CheckCircle2, Ban } from "lucide-react";
+import { useState } from "react";
+import { RefreshCw, Search, Ban } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
-import { fmtKst } from "@/lib/adminDate";
 import { ROLE_RANK } from "@shared/roles";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import AdminShell from "./AdminShell";
-import { filterLeads, sortByAppliedDesc } from "@/components/admin/partner-leads/leadFilterUtils";
 import { PartnerLeadRow, type PartnerLeadItem } from "@/components/admin/partner-leads/PartnerLeadRow";
 import { PartnerLeadDetailPanel } from "@/components/admin/partner-leads/PartnerLeadDetailPanel";
 import { PartnerTokenIssuer } from "@/components/admin/PartnerTokenIssuer";
-import { ApplicantKanban, type KanbanApplicant } from "@/components/admin/ApplicantKanban";
 import { PartnerReviewPanel } from "@/components/admin/PartnerReviewPanel";
 import { ComplianceFlags } from "@/components/admin/ComplianceFlags";
 import { AdminInboxExportButton } from "@/components/admin/AdminInboxExportButton";
+import { AdminLeadDateQuickBar } from "@/components/admin/AdminLeadDateQuickBar";
+import { PartnerPipelineTabs } from "@/components/admin/partner-leads/PartnerPipelineTabs";
+import { usePartnerLeadFilters } from "@/components/admin/partner-leads/usePartnerLeadFilters";
 import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
+import { PARTNER_LEAD_TEXTS } from "@/components/admin/partner-leads/partnerLeadTexts";
 import "./AdminPartnerLeads.css";
 
 function PartnerLeadsContent() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [priorityFilter, setPriorityFilter] = useState("all");
 
   const leadInbox = useLeadInbox({ source: "partner" });
   const staff = trpc.partnerAdmin.staffUsers.useQuery();
   const utils = trpc.useUtils();
   const detail = trpc.partnerAdmin.leadDetail.useQuery({ id: selectedId ?? "" }, { enabled: Boolean(selectedId) });
 
-  const refresh = () => Promise.all([
-    leadInbox.refetch(),
-    selectedId ? utils.partnerAdmin.leadDetail.invalidate({ id: selectedId }) : Promise.resolve(),
-  ]);
+  const refresh = () => Promise.all([leadInbox.refetch(), selectedId ? utils.partnerAdmin.leadDetail.invalidate({ id: selectedId }) : Promise.resolve()]);
 
   const update = trpc.partnerAdmin.updateLead.useMutation({ onSuccess: refresh, onError: (e) => toast.error(e.message) });
   const addNote = trpc.partnerAdmin.addLeadNote.useMutation({
-    onSuccess: () => { setNote(""); refresh(); toast.success("상담 메모가 저장되었습니다."); },
+    onSuccess: () => { setNote(""); refresh(); toast.success(PARTNER_LEAD_TEXTS.toastMemoSaved); },
     onError: (e) => toast.error(e.message),
   });
-
   const approvePartner = trpc.partnerAdmin.approvePartner.useMutation({
-    onSuccess: (data) => { refresh(); toast.success(`추천인 코드 [${data.referralCode || data.code}] 발급 완료`); },
+    onSuccess: (d) => { refresh(); toast.success(`${PARTNER_LEAD_TEXTS.toastApprovedPrefix}${d.referralCode || d.code}${PARTNER_LEAD_TEXTS.toastApprovedSuffix}`); },
     onError: (e) => toast.error(e.message),
   });
-
   const rejectPartner = trpc.partnerAdmin.rejectPartner.useMutation({
-    onSuccess: () => { refresh(); toast.info("세컨드잡 신청을 거절했습니다."); },
+    onSuccess: () => { refresh(); toast.info(PARTNER_LEAD_TEXTS.toastRejected); },
     onError: (e) => toast.error(e.message),
   });
 
-  const partnerCode = (detail.data as any)?.lead?.issuedReferralCode || (detail.data as any)?.lead?.referralCode || (detail.data as any)?.referralCode;
-  const items = sortByAppliedDesc((leadInbox.leads ?? []) as unknown as PartnerLeadItem[]);
-  const counts = useMemo(() => ({
-    all: items.length, new: items.filter((i) => i.status === "new").length,
-    approved: items.filter((i) => i.partnerApprovalStatus === "approved").length, rejected: items.filter((i) => i.partnerApprovalStatus === "rejected").length,
-  }), [items]);
-
-  const filtered = useMemo(() => filterLeads(items, query, statusFilter, priorityFilter), [items, query, statusFilter, priorityFilter]);
-
-  const kanbanApplicants = useMemo<KanbanApplicant[]>(() => items.map((i) => ({
-    id: i.id,
-    name: i.name || "지원자",
-    phone: i.phone || "",
-    stage: i.partnerApprovalStatus === "approved" ? "contracted" : i.status === "qualified" || i.status === "contacted" ? "interview" : "applied",
-    appliedAt: i.createdAt ? fmtKst(i.createdAt, { month: "2-digit", day: "2-digit" }) : "",
-  })), [items]);
+  const rawLeads = (leadInbox.leads ?? []) as unknown as PartnerLeadItem[];
+  const filters = usePartnerLeadFilters(rawLeads);
 
   const me = trpc.admin.me.useQuery();
   const userRole = me.data?.role ?? "agent";
   const isManagerOrAbove = (ROLE_RANK[userRole] ?? 0) >= (ROLE_RANK.manager ?? 2);
 
+  const detailLead = (detail.data as any)?.lead;
+  const partnerCode = detailLead?.issuedReferralCode || detailLead?.referralCode || (detail.data as any)?.referralCode;
+
   return (
     <div className="partner-screen">
       <div className="partner-heading">
         <div>
-          <h1>세컨드잡 지원자 관리</h1>
-          <span>지점 세컨드잡 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.</span>
+          <h1>{PARTNER_LEAD_TEXTS.title}</h1>
+          <span>{PARTNER_LEAD_TEXTS.subtitle}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           <AdminInboxExportButton source="partner" />
-          <button className="partner-refresh" onClick={refresh} aria-label="새로고침"><RefreshCw size={15} /> 새로고침</button>
+          <button type="button" className="partner-refresh" onClick={refresh} aria-label={PARTNER_LEAD_TEXTS.refreshBtn}>
+            <RefreshCw size={15} /> {PARTNER_LEAD_TEXTS.refreshBtn}
+          </button>
         </div>
       </div>
 
       {isManagerOrAbove && <div style={{ marginBottom: "16px" }}><ComplianceFlags /></div>}
-      <div style={{ marginBottom: "16px" }}><ApplicantKanban applicants={kanbanApplicants} /></div>
 
-      <div style={{ display: "flex", gap: "8px", marginBottom: "16px", overflowX: "auto" }}>
-        <button type="button" className={`product-category-tab ${statusFilter === "all" ? "is-active" : ""}`} onClick={() => setStatusFilter("all")}>
-          <Layers size={14} /> 전체 ({counts.all})
-        </button>
-        <button type="button" className={`product-category-tab ${statusFilter === "new" ? "is-active" : ""}`} onClick={() => setStatusFilter("new")}>
-          <Clock size={14} /> 신규 대기 ({counts.new})
-        </button>
-        <button type="button" className={`product-category-tab ${statusFilter === "approved" ? "is-active" : ""}`} onClick={() => setStatusFilter("approved")}>
-          <CheckCircle2 size={14} /> 승인 완료 ({counts.approved})
-        </button>
-        <button type="button" className={`product-category-tab ${statusFilter === "rejected" ? "is-active" : ""}`} onClick={() => setStatusFilter("rejected")}>
-          <Ban size={14} /> 거절됨 ({counts.rejected})
-        </button>
-      </div>
+      <AdminLeadDateQuickBar
+        range={filters.dateRange}
+        onRangeChange={filters.setDateRange}
+        leadCountByMonth={filters.leadCountByMonth}
+      />
+      <PartnerPipelineTabs
+        activeTab={filters.stageFilter}
+        onTabChange={filters.setStageFilter}
+        counts={filters.counts}
+      />
 
       <div className="partner-toolbar">
         <div className="partner-search-box">
           <Search size={15} />
-          <input type="text" placeholder="이름, 연락처, 희망지역, 유입경로 실시간 검색..." value={query} onChange={(e) => setQuery(e.target.value)} />
-          {query && <button onClick={() => setQuery("")}><Ban size={13} /></button>}
+          <input
+            type="text"
+            placeholder={PARTNER_LEAD_TEXTS.searchPlaceholder}
+            value={filters.query}
+            onChange={(e) => filters.setQuery(e.target.value)}
+            aria-label={PARTNER_LEAD_TEXTS.searchPlaceholder}
+          />
+          {filters.query && (
+            <button type="button" onClick={() => filters.setQuery("")} aria-label={PARTNER_LEAD_TEXTS.searchClear}>
+              <Ban size={13} />
+            </button>
+          )}
         </div>
+        <select
+          className="admin-filter-select"
+          value={filters.sortOrder}
+          onChange={(e) => filters.setSortOrder(e.target.value as "latest" | "oldest")}
+          aria-label={PARTNER_LEAD_TEXTS.sortLabel}
+        >
+          <option value="latest">{PARTNER_LEAD_TEXTS.sortLatest}</option>
+          <option value="oldest">{PARTNER_LEAD_TEXTS.sortOldest}</option>
+        </select>
       </div>
 
       <div className="partner-split-layout">
         <div className="partner-lead-list">
-          {filtered.map((lead) => (
+          {filters.filteredLeads.map((lead) => (
             <div key={lead.id} className="partner-lead-card">
               <PartnerLeadRow
                 lead={lead}
                 isSelected={selectedId === lead.id}
-                onSelect={(id) => setSelectedId(id)}
+                onSelect={setSelectedId}
                 onStatusChange={(id, status) => update.mutate({ id, status: status as any })}
               />
               {lead.partnerApprovalStatus === "approved" && (
-                <div style={{ padding: "0 12px 8px", display: "flex", alignItems: "center", gap: "6px", fontSize: "12px" }}>
+                <div className="partner-link-badge-row">
                   {(lead as any).portalLinkSentAt ? (
-                    <span style={{ background: "var(--admin-success-soft)", color: "var(--admin-success-text)", border: "1px solid var(--admin-success-soft)", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
-                      포털 링크 발송 완료
-                    </span>
+                    <span className="partner-link-sent">{PARTNER_LEAD_TEXTS.portalLinkSent}</span>
                   ) : (
-                    <span style={{ background: "var(--admin-warning-soft)", color: "var(--admin-warning-text)", border: "1px solid var(--admin-warning-soft)", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
-                      ⚠️ 포털 링크 미발송 (안내 문자 필요)
-                    </span>
+                    <span className="partner-link-unsent">{PARTNER_LEAD_TEXTS.portalLinkNotSent}</span>
                   )}
                 </div>
               )}
             </div>
           ))}
           {leadInbox.isLoading && <div className="partner-empty-state"><p>{PARTNER_LEADS_TEXT.loading}</p></div>}
-          {leadInbox.isError && <div className="partner-empty-state"><p>{PARTNER_LEADS_TEXT.loadError}</p><button className="partner-refresh" onClick={refresh}>새로고침</button></div>}
-          {!leadInbox.isLoading && !leadInbox.isError && !filtered.length && <div className="partner-empty-state"><p>조건과 일치하는 세컨드잡 지원자가 없습니다.</p></div>}
+          {leadInbox.isError && (
+            <div className="partner-empty-state">
+              <p>{PARTNER_LEADS_TEXT.loadError}</p>
+              <button type="button" className="partner-refresh" onClick={refresh}>{PARTNER_LEAD_TEXTS.refreshBtn}</button>
+            </div>
+          )}
+          {!leadInbox.isLoading && !leadInbox.isError && !filters.filteredLeads.length && (
+            <div className="partner-empty-state"><p>{PARTNER_LEAD_TEXTS.emptyFiltered}</p></div>
+          )}
         </div>
 
         <PartnerLeadDetailPanel
@@ -151,17 +152,15 @@ function PartnerLeadsContent() {
           setNote={setNote}
           onAddNote={() => selectedId && addNote.mutate({ consultationId: selectedId, body: note })}
           isAddingNote={addNote.isPending}
-          onUpdateLead={(params) => update.mutate(params)}
+          onUpdateLead={(p) => update.mutate(p)}
           onApprovePartner={(id) => {
-            if (approvePartner.isPending || !isManagerOrAbove) return;
-            if (window.confirm("세컨드잡 신청을 승인하고 추천인 코드를 발급하시겠습니까?")) {
+            if (!approvePartner.isPending && isManagerOrAbove && window.confirm(PARTNER_LEAD_TEXTS.confirmApprove)) {
               approvePartner.mutate({ consultationId: id });
             }
           }}
           isApproving={approvePartner.isPending}
           onRejectPartner={(id) => {
-            if (rejectPartner.isPending || !isManagerOrAbove) return;
-            if (window.confirm("세컨드잡 신청을 정말 거절하시겠습니까?")) {
+            if (!rejectPartner.isPending && isManagerOrAbove && window.confirm(PARTNER_LEAD_TEXTS.confirmReject)) {
               rejectPartner.mutate({ consultationId: id });
             }
           }}
@@ -171,17 +170,16 @@ function PartnerLeadsContent() {
         >
           {selectedId && isManagerOrAbove && (
             <div style={{ marginTop: "12px", display: "flex", flexDirection: "column", gap: "12px" }}>
-              <PartnerReviewPanel
-                partnerId={selectedId}
-                partnerName={(detail.data as any)?.lead?.name}
-                onReviewed={refresh}
-              />
+              <PartnerReviewPanel partnerId={selectedId} partnerName={detailLead?.name} onReviewed={refresh} />
               {!partnerCode ? <p>{PARTNER_LEADS_TEXT.noCode}</p> : (
                 <PartnerTokenIssuer
-                  partnerId={selectedId} consultationId={selectedId} code={partnerCode}
-                  initialPortalLinkSentAt={(detail.data as any)?.lead?.portalLinkSentAt} onSentChanged={refresh}
-                  branchId={(detail.data as any)?.lead?.branchId || (detail.data as any)?.branchId || "main"}
-                  partnerName={(detail.data as any)?.lead?.name || (detail.data as any)?.name}
+                  partnerId={selectedId}
+                  consultationId={selectedId}
+                  code={partnerCode}
+                  initialPortalLinkSentAt={detailLead?.portalLinkSentAt}
+                  onSentChanged={refresh}
+                  branchId={detailLead?.branchId || (detail.data as any)?.branchId || "main"}
+                  partnerName={detailLead?.name || (detail.data as any)?.name}
                 />
               )}
             </div>
