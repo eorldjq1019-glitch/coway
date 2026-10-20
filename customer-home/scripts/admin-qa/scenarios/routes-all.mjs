@@ -38,6 +38,7 @@ export const ROUTES = [
   { path: "/admin/pricing-rules", kind: "page", expectHeading: "전역 가격 규칙 및 특판 코드 관리", minRole: "president" },
   { path: "/admin/legal", kind: "page", expectHeading: "약관 관리", minRole: "president" },
   { path: "/admin/system", kind: "page", expectHeading: "고객 문구·운영 기준", minRole: "president" },
+  { path: "/admin/overview", kind: "page", expectHeading: "전체 현황", minRole: "president" },
 ];
 
 async function fetchRole(page) {

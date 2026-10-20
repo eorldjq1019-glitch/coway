@@ -55,6 +55,7 @@ import { homeLayoutRouter } from "./routers/homeLayout.js";
 import { opsDashboardRouter } from "./routers/opsDashboard.js";
 import { leadJunkRouter } from "./routers/leadJunk.js";
 import { partnerWithdrawRouter } from "./routers/partnerWithdraw.js";
+import { overviewRouter } from "./routers/overview.js";
 
 export const appRouter = router({
   opsDashboard: opsDashboardRouter,
@@ -113,6 +114,7 @@ export const appRouter = router({
   homeLayout: homeLayoutRouter,
   leadJunk: leadJunkRouter,
   partnerWithdraw: partnerWithdrawRouter,
+  overview: overviewRouter,
 });
 
 export type AppRouter = typeof appRouter;

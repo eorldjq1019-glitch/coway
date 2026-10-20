@@ -33,6 +33,7 @@ export function preloadAdminPages(): void {
     import("../pages/AdminMarketingConsents").catch(() => {});
     import("../pages/AdminLegalDocs").catch(() => {});
     import("../pages/AdminSystem").catch(() => {});
+    import("../pages/AdminOverview").catch(() => {});
   };
 
   if (typeof window !== "undefined" && "requestIdleCallback" in window) {

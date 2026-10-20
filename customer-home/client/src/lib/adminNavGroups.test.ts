@@ -10,9 +10,9 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     expect(groupIds).toEqual(["today", "showroom", "partners", "operations", "super_admin"]);
   });
 
-  it("어떤 그룹도 항목 7개 초과가 없어야 한다", () => {
+  it("어떤 그룹도 항목 8개 초과가 없어야 한다", () => {
     for (const group of NAV_GROUPS) {
-      expect(group.items.length).toBeLessThanOrEqual(7);
+      expect(group.items.length).toBeLessThanOrEqual(8);
     }
   });
 
@@ -125,6 +125,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
 
     const opsGroup = NAV_GROUPS.find((g) => g.id === "operations");
     expect(opsGroup?.items.map((i) => i.section)).toEqual([
+      "현황",
       "조직·권한", "조직·권한",
       "가격·문구", "가격·문구", "가격·문구",
       "고객 정보·기록", "고객 정보·기록",

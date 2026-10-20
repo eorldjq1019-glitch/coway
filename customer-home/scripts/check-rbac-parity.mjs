@@ -10,6 +10,7 @@ export { ROLE_RANK };
 // Route -> Primary tRPC procedures defining access control
 export const ROUTE_PROCEDURE_MAP = {
   "/admin": ["admin.me"],
+  "/admin/overview": ["overview.summary"],
   "/admin/products": ["products.adminList"],
   "/admin/store-site": ["storeAdmin.categoryList"],
   "/admin/store-site/home-editor": ["homeLayout.editorState"],
@@ -43,11 +44,11 @@ export const ROUTE_PROCEDURE_MAP = {
   "/admin/legal": ["legal.list"],
   "/admin/system": ["systemConfigs.list"],
 };
-
 export const PROCEDURE_ROLES = {
   "admin.me": "agent",
   "admin.listUsers": "manager",
   "admin.setUserRole": "president",
+  "overview.summary": "president",
   "admin.updateUserRole": "president",
   "admin.approveUser": "president",
   "auditLogs.list": "president",

@@ -62,6 +62,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "operations", title: "운영 설정", icon: Settings, minRole: "president",
     items: [
+      { section: "현황", href: adminPath("/overview"), label: "전체 현황", icon: LayoutDashboard, minRole: "president" },
       { section: "조직·권한", href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president" },
       { section: "조직·권한", href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president" },
       { section: "가격·문구", href: adminPath("/system"), label: "고객 문구·운영 기준", icon: Settings, minRole: "president", live: true },

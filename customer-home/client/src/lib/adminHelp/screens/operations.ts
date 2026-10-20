@@ -1,6 +1,23 @@
 import type { ScreenHelp } from "../types";
 
 export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
+  "/overview": {
+    route: "/overview",
+    summary: "상담 접수, 계약, 렌탈료 현황 및 실시간 운영 지표를 한눈에 확인하는 곳입니다.",
+    tasks: [
+      { text: "오늘 신규 상담, 미응답 상담, 진행 중 상담 및 근무 인원을 확인합니다.", minRole: "president" },
+      { text: "이번 달 총 계약 체결 건수와 예상 월 렌탈료 합계를 조회합니다.", minRole: "president" },
+      { text: "기간별(7일/30일/90일) 일별 상담 및 계약 추이 그래프를 확인합니다.", minRole: "president" },
+      { text: "지점별 상담 유입 및 계약 성과를 비교 분석합니다.", minRole: "president" },
+    ],
+    cautions: [
+      { text: "이번 달 계약 및 월 렌탈료는 선택한 조회 기간과 관계없이 이번 달 누적치입니다.", minRole: "president" },
+      { text: "월 렌탈료는 확정된 최신 견적 또는 플랜 기준 추산액입니다.", minRole: "president" },
+    ],
+    sourceFiles: ["client/src/pages/AdminOverview.tsx"],
+    sourceHash: "caa06376aa58",
+    reviewedAt: "2026-10-21",
+  },
   "/system": {
     route: "/system",
     summary: "고객 접수 양식, 세일즈 상담 문안, 홈 판매처 혜택 3칸을 설정하는 곳입니다.",

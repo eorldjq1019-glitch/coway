@@ -11,7 +11,7 @@ const expectedPath = path.resolve(__dirname, "../_prod_batches/ADMIN_FULL_QA_202
 const expected = JSON.parse(fs.readFileSync(expectedPath, "utf8"));
 
 function buildValidMockFacts(exp) {
-  const routesTotal = exp?.routesTotal ?? 27;
+  const routesTotal = exp?.routesTotal ?? 28;
   const routes = Object.fromEntries(
     Array.from({ length: routesTotal }, (_, i) => [`/route${i + 1}`, { pass: true, mode: "ui" }])
   );
@@ -127,11 +127,11 @@ describe("check-admin-qa gate", () => {
     expect(res.errors).toHaveLength(0);
   });
 
-  it("routesTotal 27 정상 통과", () => {
+  it("routesTotal 28 정상 통과", () => {
     const now = Date.now();
     const facts = buildValidMockFacts(expected);
-    expect(Object.keys(facts.routes)).toHaveLength(27);
-    expect(facts.summary.routes.total).toBe(27);
+    expect(Object.keys(facts.routes)).toHaveLength(28);
+    expect(facts.summary.routes.total).toBe(28);
     const res = judgeGate(facts, now, expected);
     expect(res.pass).toBe(true);
     expect(res.errors).toHaveLength(0);
