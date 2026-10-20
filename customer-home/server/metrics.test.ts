@@ -65,6 +65,20 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
     expect(metrics.goldenTimeViolations).toBe(2);
   });
 
+  it("2b. DEF1: contract-sent·install-scheduled·installed·submitted-to-hq 단계도 계약 완료로 집계된다", () => {
+    const fixedNow = new Date("2026-09-04T15:00:00+09:00");
+    const sample = [
+      { id: "c-sent", leadStage: "contract-sent", createdAt: fixedNow },
+      { id: "c-sched", leadStage: "install-scheduled", createdAt: fixedNow },
+      { id: "c-inst", leadStage: "installed", createdAt: fixedNow },
+      { id: "c-hq", leadStage: "submitted-to-hq", createdAt: fixedNow },
+    ];
+    const metrics = computeMetricsFromDocs(sample, [], fixedNow);
+    expect(metrics.totalToday).toBe(4);
+    expect(metrics.completionRate).toBe(100);
+    expect(metrics.goldenTimeViolations).toBe(0);
+  });
+
   it("3. 오늘 예정된 재통화 및 첫 응답 시간 산출 검증", () => {
     const fixedNow = new Date("2026-09-04T15:00:00+09:00");
     const sample = [

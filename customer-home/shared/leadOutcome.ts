@@ -1,4 +1,4 @@
-// 계약 이후 단계 — 다음 단계로 넘어가도 계약으로 센다
+// 온라인 대리점 기준: 계약 체결 이후 모든 단계를 계약으로 센다(사장님 10-21). 설치 완료를 따로 세지 않는다
 export const WON_STAGES = [
   "won",
   "contract_ready",
@@ -10,13 +10,16 @@ export const WON_STAGES = [
 ] as const;
 export type WonStage = (typeof WON_STAGES)[number];
 
+export function isWonStage(stage: unknown): stage is WonStage {
+  return typeof stage === "string" && (WON_STAGES as readonly string[]).includes(stage);
+}
+
 export function stageOf(lead: any): string | null {
   return lead?.leadStage ?? lead?.status ?? null;
 }
 
 export function isWon(lead: any): boolean {
-  const stage = stageOf(lead);
-  return stage != null && (WON_STAGES as readonly string[]).includes(stage);
+  return isWonStage(stageOf(lead));
 }
 
 export function toDate(v: any): Date | null {

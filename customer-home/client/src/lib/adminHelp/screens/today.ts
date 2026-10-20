@@ -20,7 +20,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminDashboard.tsx"],
     sourceHash: "242e51499856",
-    reviewedAt: "2026-10-20",
+    reviewedAt: "2026-10-21",
   },
   "/inbox": {
     route: "/inbox",
@@ -58,10 +58,10 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "본사 전산 등록 후 본사 이관 완료 처리를 눌러야 주민번호 보관본 자동 삭제가 예약됩니다." },
       { text: "문구 복사 버튼은 클립보드 복사만 수행하며 실제 전송은 문자 칸에서 발송합니다." },
-      { text: "계약 완료 변경 시 계약 건수와 정산에 즉시 반영되며 개인정보 파기는 취소 불가합니다.", minRole: "president" },
+      { text: "계약 체결 이후 단계(계약 완료 등)로 변경 시 계약 건수와 정산에 즉시 반영되며 개인정보 파기는 취소 불가합니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminCustomers.tsx"],
     sourceHash: "2b4ed490ba4f",
-    reviewedAt: "2026-10-20",
+    reviewedAt: "2026-10-21",
   },
 };

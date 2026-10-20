@@ -15,7 +15,8 @@ export type PerformanceItem = {
   monthKey?: string;
   expectedThisMonth: number;
   confirmedThisMonth: number;
-  installedCount: number;
+  contractCount?: number;
+  installedCount?: number;
   lastUsageAt?: Date | string | null;
   missingPriceCount: number;
   usages: PerformanceUsage[];
@@ -89,16 +90,16 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
             {item.usageCount.toLocaleString()}건
           </span>
           <span style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginLeft: "4px" }}>
-            (설치 {item.installedCount?.toLocaleString() ?? 0})
+            (계약 {(item.contractCount ?? item.installedCount ?? 0).toLocaleString()})
           </span>
         </td>
 
         <td style={cellStyle}>
           <div style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>
-            예상 <strong style={{ color: "var(--admin-text-main)", fontWeight: 700 }}>₩{(item.expectedThisMonth ?? 0).toLocaleString()}</strong>
+            예상(접수) <strong style={{ color: "var(--admin-text-main)", fontWeight: 700 }}>₩{(item.expectedThisMonth ?? 0).toLocaleString()}</strong>
           </div>
           <div style={{ fontSize: "12px", color: "var(--admin-accent-text)", marginTop: "2px" }}>
-            확정 <strong style={{ fontWeight: 700 }}>₩{(item.confirmedThisMonth ?? 0).toLocaleString()}</strong>
+            확정(계약) <strong style={{ fontWeight: 700 }}>₩{(item.confirmedThisMonth ?? 0).toLocaleString()}</strong>
           </div>
           {(item.missingPriceCount ?? 0) > 0 && (
             <div style={{ fontSize: "11px", color: "var(--admin-danger-text, #ef4444)", fontWeight: 600, marginTop: "2px" }}>

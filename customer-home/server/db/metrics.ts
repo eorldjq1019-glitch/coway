@@ -6,6 +6,7 @@ import { ymdKst, startOfDayKst } from "../../shared/kst.js";
 import type { BranchScope } from "../../shared/branchScope.js";
 import { REDIS_COMMON_OPTS } from "./publicReadCache.js";
 import { isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
+import { isWon } from "../../shared/leadOutcome.js";
 
 export interface OpsLiveMetrics {
   todayNewLeads: number;
@@ -86,13 +87,13 @@ export function computeMetricsFromDocs(
       totalToday++;
       if (data.leadStage === "new" || !data.leadStage) todayNewLeads++;
       if (data.assigneeId || data.assignedToUserId) todayAssigned++;
-      if (data.leadStage === "won") todayCompleted++;
+      if (isWon(data)) todayCompleted++;
     }
 
     if (data.leadStage === "consulting" || data.leadStage === "installation_review") inProgress++;
 
     // 골든타임 30분 판정: 생성 후 30분이 지났는데 아직 new 단계이거나 미접촉 상태
-    const isNewOrUnassigned = (data.leadStage === "new" || !data.leadStage) || (!(data.assigneeId || data.assignedToUserId) && data.leadStage !== "won" && data.leadStage !== "lost");
+    const isNewOrUnassigned = (data.leadStage === "new" || !data.leadStage) || (!(data.assigneeId || data.assignedToUserId) && !isWon(data) && data.leadStage !== "lost");
     if (isNewOrUnassigned && createdAt < thirtyMinAgo) goldenTimeViolations++;
 
     // 오늘 재통화 예정

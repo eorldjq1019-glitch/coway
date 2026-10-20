@@ -347,4 +347,19 @@ describe("rewardLedger", () => {
       })
     ).rejects.toThrow("StrictTxViolation: Read after write is forbidden in transaction");
   });
+  it("(m) DEF1: contract-sent·install-scheduled·submitted-to-hq 등 7대 단계 보상 신청 가능", async () => {
+    for (const stage of ["contract-sent", "install-scheduled", "submitted-to-hq", "hq-review"]) {
+      expect((REWARD_ELIGIBLE_STAGES as readonly string[]).includes(stage)).toBe(true);
+      store.consultationRequests = {
+        leadX: { leadStage: stage, referralCode: "REF123", customerName: "홍길동" },
+      };
+      const res = await requestReward({
+        consultationId: "leadX",
+        contractNoRaw: "CW" + stage.replace(/[^a-zA-Z0-9]/g, "") + "123",
+        contractDate: "2026-10-01",
+        actorId: "agent-1",
+      });
+      expect(res.rewardStatus).toBe("requested");
+    }
+  });
 });

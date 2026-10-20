@@ -5,6 +5,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { AdminKanbanCRM } from "./AdminKanbanCRM";
 
+let inboxItems: any[] = [];
+let mockBentoProps: any = null;
+
 const mockLead = {
   id: "lead-kanban-1",
   name: "김철수",
@@ -28,7 +31,7 @@ vi.mock("@/lib/trpc", () => ({
 
 vi.mock("@/hooks/useLeadInbox", () => ({
   useLeadInbox: () => ({
-    items: [mockLead],
+    items: inboxItems,
     isLoading: false,
     isError: false,
     error: null,
@@ -38,7 +41,10 @@ vi.mock("@/hooks/useLeadInbox", () => ({
 }));
 
 vi.mock("./AdminBentoKpiGrid", () => ({
-  AdminBentoKpiGrid: () => <div data-testid="mock-bento" />,
+  AdminBentoKpiGrid: (props: any) => {
+    mockBentoProps = props;
+    return <div data-testid="mock-bento" />;
+  },
 }));
 
 vi.mock("./AdminInboxExportButton", () => ({
@@ -55,6 +61,8 @@ vi.mock("./ClaimLeadButton", () => ({
 
 beforeEach(() => {
   cleanup();
+  inboxItems = [mockLead];
+  mockBentoProps = null;
 });
 
 describe("AdminKanbanCRM", () => {
@@ -74,9 +82,23 @@ describe("AdminKanbanCRM", () => {
   it("출처 칩에 'form' 영문 대신 '신청서' 한글 라벨이 표시된다", () => {
     const { container } = render(<AdminKanbanCRM />);
     expect(screen.getByText("신청서")).toBeDefined();
-    // 카드 영역 내에서 'form' 단독 텍스트 노드가 없어야 함
     const chips = container.querySelectorAll("[data-source-chip]");
     expect(chips.length).toBeGreaterThan(0);
     expect(chips[0]?.textContent).toBe("신청서");
+  });
+
+  it("DEF1: contract-sent·install-scheduled·installed·submitted-to-hq 단계도 closedLeads(계약)로 집계", () => {
+    const nowIso = new Date().toISOString();
+    inboxItems = [
+      { id: "c1", leadStage: "contract-sent", createdAt: nowIso },
+      { id: "c2", leadStage: "install-scheduled", createdAt: nowIso },
+      { id: "c3", leadStage: "installed", createdAt: nowIso },
+      { id: "c4", leadStage: "submitted-to-hq", createdAt: nowIso },
+      { id: "c5", leadStage: "new", createdAt: nowIso },
+    ];
+    render(<AdminKanbanCRM />);
+    expect(mockBentoProps).toBeDefined();
+    expect(mockBentoProps.totalLeads).toBe(5);
+    expect(mockBentoProps.closedLeads).toBe(4);
   });
 });

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { ymdKst } from "@shared/kst";
+import { isWon } from "@shared/leadOutcome";
 import { useLeadInbox } from "@/hooks/useLeadInbox";
 import { AdminBentoKpiGrid } from "./AdminBentoKpiGrid";
 import { AdminInboxExportButton } from "./AdminInboxExportButton";
@@ -43,10 +44,10 @@ export function AdminKanbanCRM() {
   const filteredRequests = useMemo(() => allRequests.filter((r) => inRange(r.createdAt || r.preferredAt, dateRange)), [allRequests, dateRange]);
   const totalLeads = filteredRequests.length;
   const contactingLeads = filteredRequests.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
-  const closedLeads = filteredRequests.filter((r) => r.leadStage === "won").length;
+  const closedLeads = filteredRequests.filter(isWon).length;
 
   return (
-    <div style={{ marginBottom: "24px" }}>
+    <div style={{ marginBottom: "24px" }} data-lead-card-board="">
       <AdminLeadDateQuickBar range={dateRange} onRangeChange={setDateRange} leadCountByMonth={leadCountByMonth} />
       <AdminBentoKpiGrid totalLeads={totalLeads} contactingLeads={contactingLeads} closedLeads={closedLeads} />
 
@@ -76,7 +77,7 @@ export function AdminKanbanCRM() {
           {filteredRequests.length === 0 ? (
             <ExperienceState kind="empty" title={DATE_RANGE_TEXTS.emptyTitle} description={DATE_RANGE_TEXTS.emptyDesc} className="my-6" />
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", alignItems: "flex-start" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px", alignItems: "start" }}>
               {STAGES.map((stage) => {
                 const stageItems = filteredRequests.filter((r) => kanbanColumnOf(r.leadStage) === stage.id);
                 return (

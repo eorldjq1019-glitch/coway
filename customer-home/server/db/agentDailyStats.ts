@@ -1,6 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { ymdKst } from "../../shared/kst.js";
+import { isWon } from "../../shared/leadOutcome.js";
 
 export async function incrementTodayCalls(openId: string): Promise<void> {
   const date = ymdKst();
@@ -32,7 +33,7 @@ export async function getMonthlyWonRevenue(): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   for (const doc of snap.docs) {
     const d = doc.data();
-    if (d.leadStage !== "won" && d.leadStage !== "installed") continue;
+    if (!isWon(d)) continue;
     const owner = d.assigneeId ?? d.assignedToUserId;
     if (!owner) continue;
     const fee = Number(d.quoteSnapshot?.monthlyFee ?? d.planJson?.monthlyTotal) || 0;

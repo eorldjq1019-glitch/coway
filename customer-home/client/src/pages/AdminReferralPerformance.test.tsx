@@ -16,6 +16,7 @@ const mockPerformanceItems = [
     monthKey: "2026-10",
     expectedThisMonth: 360000,
     confirmedThisMonth: 180000,
+    contractCount: 4,
     installedCount: 4,
     lastUsageAt: "2026-10-15T10:00:00.000Z",
     missingPriceCount: 0,
@@ -129,7 +130,7 @@ describe("AdminReferralPerformance M5 Permission Tests", () => {
     expect(html).toContain("코드 변경");
   });
 
-  it("4. 표 구조 검증: 머리 7칸, 첫 행 td 7개, 예상/확정 금액 표시, 합산 월 렌탈료 부재", () => {
+  it("4. 표 구조 검증: 머리 7칸, 첫 행 td 7개, 예상(접수)/확정(계약) 금액 표시, 설치 표기 배제", () => {
     mockUserRole = "president";
     const html = renderToString(<AdminReferralPerformance />);
 
@@ -147,10 +148,12 @@ describe("AdminReferralPerformance M5 Permission Tests", () => {
     const tdCount = (trMatch?.[1].match(/<td\b/g) || []).length;
     expect(tdCount).toBe(7);
 
-    expect(html).toContain("예상");
-    expect(html).toContain("확정");
+    expect(html).toContain("예상(접수)");
+    expect(html).toContain("확정(계약)");
     expect(html).toContain("360,000");
     expect(html).toContain("180,000");
+    expect(html).toContain("(계약");
+    expect(html).not.toContain("(설치");
 
     expect(html).not.toContain("합산 월 렌탈료");
     expect(html).not.toContain("월 매출");

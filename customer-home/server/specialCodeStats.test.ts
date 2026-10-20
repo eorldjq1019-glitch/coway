@@ -58,9 +58,9 @@ describe("M20: 특판 코드 성과 집계 검증 (specialCodeStats.test.ts)", (
     ];
 
     mockConsultations = [
-      { specialCode: "VIP2026", status: "contracted", createdAt: "2026-03-02T11:00:00Z" },
-      { specialCode: "VIP2026", status: "consulting", createdAt: "2026-03-03T11:00:00Z" },
-      { specialCode: "SPRING", status: "consulting", createdAt: "2026-03-04T11:00:00Z" },
+      { specialCode: "VIP2026", leadStage: "won", createdAt: "2026-03-02T11:00:00Z" },
+      { specialCode: "VIP2026", leadStage: "consulting", createdAt: "2026-03-03T11:00:00Z" },
+      { specialCode: "SPRING", leadStage: "consulting", createdAt: "2026-03-04T11:00:00Z" },
     ];
   });
 
@@ -81,15 +81,12 @@ describe("M20: 특판 코드 성과 집계 검증 (specialCodeStats.test.ts)", (
   });
 
   it("2. 기간 경계: 지정된 기간 밖의 유입 및 상담은 집계에서 제외된다", async () => {
-    // 2026-03-02 00:00:00 ~ 2026-03-03 23:59:59
     const from = new Date("2026-03-02T00:00:00Z");
     const to = new Date("2026-03-03T23:59:59Z");
 
     const stats = await getSpecialCodeStats(from, to);
     const vip = stats.find((s) => s.code === "VIP2026");
-    // 03-01(제외), 03-02(포함), 03-05(제외) -> 유입 1건
     expect(vip?.inflowCount).toBe(1);
-    // 03-02(포함), 03-03(포함) -> 상담 2건
     expect(vip?.consultationCount).toBe(2);
   });
 
@@ -104,5 +101,30 @@ describe("M20: 특판 코드 성과 집계 검증 (specialCodeStats.test.ts)", (
     expect(vip?.consultationCount).toBe(0);
     expect(vip?.contractCount).toBe(0);
     expect(vip?.consultationRate).toBe(0);
+  });
+
+  it("4. DEF1: props.code 로 저장된 이벤트도 정상 유입으로 집계된다", async () => {
+    mockAnalyticsEvents = [
+      { name: "special_enter", props: { code: "PROPS_CODE" }, timestamp: "2026-03-02T10:00:00Z" },
+    ];
+    mockConsultations = [];
+    const stats = await getSpecialCodeStats();
+    const item = stats.find((s) => s.code === "PROPS_CODE");
+    expect(item).toBeDefined();
+    expect(item?.inflowCount).toBe(1);
+  });
+
+  it("5. DEF1: contract-sent·install-scheduled·installed·submitted-to-hq 단계도 계약으로 센다", async () => {
+    mockAnalyticsEvents = [];
+    mockConsultations = [
+      { specialCode: "VIP2026", leadStage: "contract-sent", createdAt: "2026-03-02T11:00:00Z" },
+      { specialCode: "VIP2026", leadStage: "install-scheduled", createdAt: "2026-03-02T12:00:00Z" },
+      { specialCode: "VIP2026", leadStage: "installed", createdAt: "2026-03-02T13:00:00Z" },
+      { specialCode: "VIP2026", leadStage: "submitted-to-hq", createdAt: "2026-03-02T14:00:00Z" },
+    ];
+    const stats = await getSpecialCodeStats();
+    const vip = stats.find((s) => s.code === "VIP2026");
+    expect(vip?.consultationCount).toBe(4);
+    expect(vip?.contractCount).toBe(4);
   });
 });

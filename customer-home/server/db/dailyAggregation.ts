@@ -2,6 +2,7 @@ import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { CONSULTATIONS } from "./collections.js";
 import { ymdKst } from "../../shared/kst.js";
+import { isWon } from "../../shared/leadOutcome.js";
 import { countDailyVisitors, classifyVisitorError } from "./dailyVisitors.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
@@ -39,13 +40,7 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
   const startOfDay = new Date(`${dateStr}T00:00:00+09:00`);
   const endOfDay = new Date(`${dateStr}T23:59:59.999+09:00`);
 
-  const [leadsSnap, productsSnap, visitorRes] = await Promise.all([
-    firestore
-      .collection(CONSULTATIONS)
-      .where("createdAt", ">=", Timestamp.fromDate(startOfDay))
-      .where("createdAt", "<=", Timestamp.fromDate(endOfDay))
-      .limit(500)
-      .get(),
+  const [productsSnap, visitorRes] = await Promise.all([
     firestore.collection("products").limit(200).get(),
     countDailyVisitors(dateStr).catch((err) => ({
       visitors: 0,
@@ -56,6 +51,27 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     })),
   ]);
 
+  // DEF1: 하루 500건 절단 제거 — 페이지네이션으로 전량 조회
+  const PAGE_SIZE = 500;
+  const leadsDocs: any[] = [];
+  let lastDoc: any = null;
+  while (true) {
+    let q: any = firestore
+      .collection(CONSULTATIONS)
+      .where("createdAt", ">=", Timestamp.fromDate(startOfDay))
+      .where("createdAt", "<=", Timestamp.fromDate(endOfDay))
+      .orderBy("createdAt")
+      .limit(PAGE_SIZE);
+    if (lastDoc && typeof q.startAfter === "function") {
+      q = q.startAfter(lastDoc);
+    }
+    const snap = await q.get();
+    if (!snap?.docs || snap.docs.length === 0) break;
+    leadsDocs.push(...snap.docs);
+    if (snap.docs.length < PAGE_SIZE || typeof q.startAfter !== "function") break;
+    lastDoc = snap.docs[snap.docs.length - 1];
+  }
+
   let totalLeads = 0;
   let newLeads = 0;
   let wonLeads = 0;
@@ -63,8 +79,8 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
   const leadsByStage: Record<string, number> = {};
   const leadsByBranch: Record<string, number> = {};
 
-  for (const doc of leadsSnap.docs) {
-    const data = doc.data();
+  for (const doc of leadsDocs) {
+    const data = typeof doc.data === "function" ? doc.data() : doc;
     if (isPartnerApplication(data)) continue;
     if (data.isPurged === true) continue;
     totalLeads++;
@@ -75,14 +91,14 @@ export async function runDailyAggregation(targetDateStr?: string): Promise<Daily
     }
     leadsByStage[stage] = (leadsByStage[stage] || 0) + 1;
     if (stage === "new") newLeads++;
-    if (stage === "won" || stage === "completed") wonLeads++;
+    if (isWon(data)) wonLeads++;
     if (data.referralCode) partnerReferrals++;
   }
 
-  let totalProducts = productsSnap.size;
+  let totalProducts = productsSnap?.size ?? 0;
   let publishedProducts = 0;
-  for (const doc of productsSnap.docs) {
-    const data = doc.data();
+  for (const doc of (productsSnap?.docs ?? [])) {
+    const data = (typeof doc.data === "function" ? doc.data() : doc) as Record<string, any>;
     if (data.visible === true || data.visible === 1) publishedProducts++;
   }
 

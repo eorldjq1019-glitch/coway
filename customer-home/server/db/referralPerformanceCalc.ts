@@ -11,6 +11,7 @@ import { maskName } from "../../shared/pii.js";
 import { ROLE_RANK } from "../../shared/roles.js";
 import type { BranchScope } from "../../shared/branchScope.js";
 import { toCommissionCategory } from "../../shared/commissionCategory.js";
+import { isWonStage } from "../../shared/leadOutcome.js";
 
 export interface CommissionSettings { perUnitKrw?: number | null; byCategory?: Record<string, number>; }
 export interface CatalogProductItem { id: string; name?: string; category?: string; }
@@ -19,7 +20,7 @@ export interface UsagePerformanceResult { products: UsageProductSummary[]; amoun
 export interface DisplayUsage { id?: string; customerName: string; products: UsageProductSummary[]; amount: number | null; stage: string; createdAt?: Date | string | null; }
 export interface ReferralPerformanceItem {
   code: string; label: string; ownerName: string | null; enabled: boolean; usageCount: number;
-  monthKey: string; expectedThisMonth: number; confirmedThisMonth: number; installedCount: number;
+  monthKey: string; expectedThisMonth: number; confirmedThisMonth: number; contractCount: number; installedCount?: number;
   lastUsageAt: Date | string | null; missingPriceCount: number; usages: DisplayUsage[]; createdAt: Date | string | null;
 }
 
@@ -93,18 +94,18 @@ export function aggregateReferralPerformanceForCode(params: {
   const currentMonthKey = monthKeyKst(now);
   const sorted = usages.slice().sort((a, b) => (b.createdAt ? new Date(b.createdAt as any).getTime() : 0) - (a.createdAt ? new Date(a.createdAt as any).getTime() : 0));
   const isAgent = (ROLE_RANK[userRole] ?? 0) < ROLE_RANK.manager;
-  let expectedThisMonth = 0, confirmedThisMonth = 0, installedCount = 0, missingPriceCount = 0;
+  let expectedThisMonth = 0, confirmedThisMonth = 0, contractCount = 0, missingPriceCount = 0;
 
   for (const u of sorted) {
-    const stage = (u.consultationId && stageMap.get(u.consultationId)) || "new", isInstalled = stage === "installed";
-    if (isInstalled) installedCount += 1;
+    const stage = (u.consultationId && stageMap.get(u.consultationId)) || "new", isContracted = isWonStage(stage);
+    if (isContracted) contractCount += 1;
     const calc = calcUsagePerformance(u.productIds, catalogMap, commission);
     const uMonth = u.createdAt ? monthKeyKst(u.createdAt) : "";
     if (uMonth === currentMonthKey) {
       if (calc.missingPrice) missingPriceCount += 1;
       else if (typeof calc.amount === "number") {
         expectedThisMonth += calc.amount;
-        if (isInstalled) confirmedThisMonth += calc.amount;
+        if (isContracted) confirmedThisMonth += calc.amount;
       }
     }
   }
@@ -119,7 +120,7 @@ export function aggregateReferralPerformanceForCode(params: {
 
   return {
     code, label, ownerName, enabled, usageCount: sorted.length, monthKey: currentMonthKey,
-    expectedThisMonth, confirmedThisMonth, installedCount, lastUsageAt: sorted[0]?.createdAt ?? null,
+    expectedThisMonth, confirmedThisMonth, contractCount, installedCount: contractCount, lastUsageAt: sorted[0]?.createdAt ?? null,
     missingPriceCount, usages: recentList, createdAt,
   };
 }

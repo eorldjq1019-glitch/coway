@@ -4,8 +4,8 @@ import {
   computeAgentPerformanceMetrics,
 } from "./db/analyticsLeads.js";
 
-describe("M7: Lead Analytics & Funnel Calculations Test", () => {
-  it("1. 5단계 퍼널 분석 시 단계별 전환율 및 이탈률을 정확히 산출한다", () => {
+describe("M7: Lead Analytics & Funnel Calculations Test (DEF1)", () => {
+  it("1. 4단계 퍼널 분석 시 단계별 전환율 및 이탈률을 정확히 산출한다 (설치 완료 단계 제외)", () => {
     const mockLeads = [
       // 신규에서 멈춤 (접수만)
       { id: "l1", leadStage: "new" },
@@ -18,13 +18,13 @@ describe("M7: Lead Analytics & Funnel Calculations Test", () => {
       // 계약 체결 단계
       { id: "l6", leadStage: "won" },
       { id: "l7", leadStage: "contract_ready" },
-      // 설치 완료 단계
+      // 설치 단계 (계약 기준 포함)
       { id: "l8", leadStage: "installed", installedAt: new Date() },
     ];
 
     const funnel = computeFunnelMetrics(mockLeads);
 
-    expect(funnel).toHaveLength(5);
+    expect(funnel).toHaveLength(4);
     // 1단계: 접수 = 8건 (100%)
     expect(funnel[0].count).toBe(8);
     expect(funnel[0].conversionRate).toBe(100);
@@ -44,11 +44,6 @@ describe("M7: Lead Analytics & Funnel Calculations Test", () => {
     expect(funnel[3].count).toBe(3);
     expect(funnel[3].conversionRate).toBe(38); // 3/8 = 37.5% -> 38%
     expect(funnel[3].dropoffRate).toBe(25);    // (4-3)/4 = 25% 이탈
-
-    // 5단계: 설치 완료 = 1건 (l8)
-    expect(funnel[4].count).toBe(1);
-    expect(funnel[4].conversionRate).toBe(13); // 1/8 = 12.5% -> 13%
-    expect(funnel[4].dropoffRate).toBe(67);    // (3-1)/3 = 66.6% -> 67% 이탈
   });
 
   it("2. 상담원별 실적 지표(배정 건수, 계약 전환율, 평균 첫 응답, SLA 준수율) 산출 검증", () => {
@@ -108,10 +103,22 @@ describe("M7: Lead Analytics & Funnel Calculations Test", () => {
 
   it("3. 빈 데이터 처리 시 0 또는 안전한 기본값 반환", () => {
     const emptyFunnel = computeFunnelMetrics([]);
-    expect(emptyFunnel).toHaveLength(5);
+    expect(emptyFunnel).toHaveLength(4);
     expect(emptyFunnel[0].count).toBe(0);
 
     const emptyPerf = computeAgentPerformanceMetrics([], []);
     expect(emptyPerf).toHaveLength(0);
+  });
+
+  it("4. DEF1: contract-sent·install-scheduled·submitted-to-hq 단계도 퍼널 계약 체결로 집계", () => {
+    const leads = [
+      { id: "l1", leadStage: "contract-sent" },
+      { id: "l2", leadStage: "install-scheduled" },
+      { id: "l3", leadStage: "submitted-to-hq" },
+    ];
+    const funnel = computeFunnelMetrics(leads);
+    expect(funnel).toHaveLength(4);
+    expect(funnel[3].count).toBe(3);
+    expect(funnel[3].conversionRate).toBe(100);
   });
 });

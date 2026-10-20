@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, UserCheck, ShieldAlert, Activity, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { STAGE_LABELS } from "./AdminCustomerTable";
+import { isWon } from "@shared/leadOutcome";
 import "./AdminDashboardLiveFeed.css";
 
 interface Props {
@@ -46,7 +47,7 @@ export function AdminDashboardLiveFeed({ requests, users, onNavigateCustomers }:
   const agentStats = agents.map((agent) => {
     const assigned = requestList.filter((r) => r.assigneeId === agent.openId || r.assigneeName === agent.name);
     const inProgress = assigned.filter((r) => r.leadStage === "consulting" || r.leadStage === "installation_review").length;
-    const completed = assigned.filter((r) => r.leadStage === "won").length;
+    const completed = assigned.filter(isWon).length;
     const statusInfo = WORK_STATUS_MAP[agent.workStatus || "off_duty"] || WORK_STATUS_MAP.off_duty;
 
     return {

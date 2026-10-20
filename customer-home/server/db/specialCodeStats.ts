@@ -1,6 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "./collections.js";
 import { memo } from "./readMemo.js";
+import { isWon } from "../../shared/leadOutcome.js";
 
 export interface SpecialCodeStatItem {
   code: string;
@@ -43,7 +44,7 @@ export async function getSpecialCodeStats(
       codeMap.set(doc.id.toUpperCase(), data.label || doc.id);
     }
 
-    // 2. analytics_events 에서 special_enter 집계
+    // 2. analytics_events 에서 special_enter 집계 (props 및 레거시 properties 지원)
     const inflowMap = new Map<string, number>();
     try {
       const eventsSnap = await getDocsSafe(firestore.collection("analytics_events"), effectiveFrom, 5000);
@@ -56,7 +57,7 @@ export async function getSpecialCodeStats(
         if (fromDate && evDate < fromDate) continue;
         if (toDate && evDate > toDate) continue;
 
-        const code = (d.properties?.code || d.metadata?.code || d.code || "").toUpperCase();
+        const code = (d.props?.code || d.properties?.code || d.metadata?.code || d.code || "").toUpperCase();
         if (code) {
           inflowMap.set(code, (inflowMap.get(code) || 0) + 1);
           if (!codeMap.has(code)) codeMap.set(code, code);
@@ -66,7 +67,7 @@ export async function getSpecialCodeStats(
       // collection missing or query fallback
     }
 
-    // 3. consultationRequests 에서 상담 신청 및 계약 집계
+    // 3. consultationRequests 에서 상담 신청 및 계약 집계 (DEF1: isWon 단일 기준)
     const consultMap = new Map<string, number>();
     const contractMap = new Map<string, number>();
 
@@ -86,7 +87,7 @@ export async function getSpecialCodeStats(
         if (!spCode) continue;
 
         consultMap.set(spCode, (consultMap.get(spCode) || 0) + 1);
-        if (d.status === "contracted" || d.status === "won" || d.leadStage === "won") {
+        if (isWon(d)) {
           contractMap.set(spCode, (contractMap.get(spCode) || 0) + 1);
         }
         if (!codeMap.has(spCode)) codeMap.set(spCode, spCode);

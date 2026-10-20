@@ -5,8 +5,9 @@ import { normalizeRole } from "../_core/roles.js";
 import { monthKeyKst, ymdKst } from "../../shared/kst.js";
 import { normalizeContractNo, contractNoKey } from "../../shared/rewardContractNo.js";
 import { isPartnerApplicantDoc } from "./partnerPortal.js";
+import { WON_STAGES } from "../../shared/leadOutcome.js";
 
-export const REWARD_ELIGIBLE_STAGES = ["won", "contract-sent", "install-scheduled", "installed"] as const;
+export const REWARD_ELIGIBLE_STAGES = WON_STAGES;
 
 export function deriveRewardTrack(d: any): "contract" | "referral" | null {
   if (!d || isPartnerApplicantDoc(d)) return null;

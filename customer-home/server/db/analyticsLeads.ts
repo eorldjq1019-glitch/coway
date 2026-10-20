@@ -29,17 +29,15 @@ export function computeFunnelMetrics(leads: any[]): FunnelStep[] {
       { stage: "contacted", name: "상담 접촉", count: 0, conversionRate: 0, dropoffRate: 0 },
       { stage: "quoted", name: "견적/진단", count: 0, conversionRate: 0, dropoffRate: 0 },
       { stage: "contracted", name: "계약 체결", count: 0, conversionRate: 0, dropoffRate: 0 },
-      { stage: "installed", name: "설치 완료", count: 0, conversionRate: 0, dropoffRate: 0 },
     ];
   }
 
-  let contacted = 0, quoted = 0, contracted = 0, installed = 0;
+  let contacted = 0, quoted = 0, contracted = 0;
   for (const l of leads) {
     const stage = l.leadStage || l.status || "new";
     if (stage !== "new" && stage !== "cancelled" && stage !== "lost") contacted++;
-    if (["quote_sent", "installation_review", "won", "contract_ready", "installed"].includes(stage)) quoted++;
-    if (["won", "contract_ready", "installed"].includes(stage)) contracted++;
-    if (stage === "installed" || l.installedAt) installed++;
+    if (["quote_sent", "installation_review"].includes(stage) || isWon(l)) quoted++;
+    if (isWon(l)) contracted++;
   }
 
   const steps = [
@@ -47,7 +45,6 @@ export function computeFunnelMetrics(leads: any[]): FunnelStep[] {
     { stage: "contacted", name: "상담 접촉", count: contacted },
     { stage: "quoted", name: "견적/진단", count: quoted },
     { stage: "contracted", name: "계약 체결", count: contracted },
-    { stage: "installed", name: "설치 완료", count: installed },
   ];
 
   return steps.map((s, idx) => {

@@ -51,6 +51,16 @@ describe("agentDailyStats", () => {
     expect(m.get("b")).toBe(30000);
   });
 
+  it("getMonthlyWonRevenue: DEF1 contract-sent·install-scheduled·submitted-to-hq 단계도 계약으로 센다", async () => {
+    wonDocs = [
+      { leadStage: "contract-sent", assigneeId: "c", quoteSnapshot: { monthlyFee: 15000 } },
+      { leadStage: "install-scheduled", assigneeId: "c", quoteSnapshot: { monthlyFee: 25000 } },
+      { leadStage: "submitted-to-hq", assigneeId: "c", quoteSnapshot: { monthlyFee: 10000 } },
+    ];
+    const m = await getMonthlyWonRevenue();
+    expect(m.get("c")).toBe(50000);
+  });
+
   it("getTodayCallCounts: 문서 없으면 0", async () => {
     docsByCollection = { agentAttendances: { "x_2026-10-13": { dailyCallsCompleted: 3 } } };
     const m = await getTodayCallCounts(["x", "y"]);

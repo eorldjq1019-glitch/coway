@@ -1,6 +1,7 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
+import { isWon, WON_STAGES } from "../../shared/leadOutcome.js";
 import { ENV } from "../_core/env.js";
 
 export async function createMarkerClick(input: {
@@ -111,8 +112,8 @@ export async function getConversionFunnelStats(
     firestore.collection("sharedRentalPlans").where("createdAt", ">=", fromTs).count().get(),
     firestore
       .collection("consultationRequests")
+      .where("leadStage", "in", [...WON_STAGES])
       .where("createdAt", ">=", fromTs)
-      .where("leadStage", "==", "won")
       .count()
       .get(),
     typeof (consultQuery as any).get === "function" ? (consultQuery as any).get() : null,
@@ -124,7 +125,7 @@ export async function getConversionFunnelStats(
   if (consultSnap && Array.isArray(consultSnap.docs)) {
     const valid = consultSnap.docs.filter((d: any) => !isPartnerApplication(d));
     consultationsCount = valid.length;
-    wonCount = valid.filter((d: any) => d.data?.()?.leadStage === "won").length;
+    wonCount = valid.filter((d: any) => isWon(d.data?.())).length;
   } else if (typeof (consultQuery as any).count === "function") {
     const cSnap = await (consultQuery as any).count().get();
     consultationsCount = cSnap?.data ? cSnap.data().count : 0;
