@@ -1,0 +1,71 @@
+import { describe, it, expect } from "vitest";
+import { dropTarget, getLeadSourceLabel } from "./kanbanDrop";
+
+describe("kanbanDrop dropTarget", () => {
+  it("new -> consulting 전이 성공 (ok)", () => {
+    const res = dropTarget("new", "consulting");
+    expect(res.ok).toBe(true);
+    if (res.ok && "targetStage" in res) {
+      expect(res.targetStage).toBe("consulting");
+      expect(res.stageLabel).toBe("통화 상담 중");
+    }
+  });
+
+  it("won -> new 불가 + 문구 확인", () => {
+    const res = dropTarget("won", "new");
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.reason).toContain("계약 체결에서 신규 접수로는 바로 옮길 수 없습니다(상세 창에서 단계를 바꿔 주세요)");
+    }
+  });
+
+  it("remote-request 열 불가", () => {
+    const res = dropTarget("new", "remote-request");
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.reason).toContain("비대면 요청");
+    }
+  });
+
+  it("같은 열 no-op", () => {
+    const resNew = dropTarget("new", "new");
+    expect(resNew.ok).toBe(true);
+    if (resNew.ok && "noop" in resNew) {
+      expect(resNew.noop).toBe(true);
+    }
+
+    const resWon = dropTarget("installed", "won");
+    expect(resWon.ok).toBe(true);
+    if (resWon.ok && "noop" in resWon) {
+      expect(resWon.noop).toBe(true);
+    }
+  });
+
+  it("lost 열은 선택 필요 표시 (requiresChoice)", () => {
+    const res = dropTarget("new", "lost");
+    expect(res.ok).toBe(true);
+    if (res.ok && "requiresChoice" in res) {
+      expect(res.requiresChoice).toBe(true);
+      expect(res.choices).toContain("on_hold");
+      expect(res.choices).toContain("lost");
+    }
+  });
+
+  it("installed(계약 체결 열) -> consulting 불가", () => {
+    const res = dropTarget("installed", "consulting");
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.reason).toContain("바로 옮길 수 없습니다");
+    }
+  });
+
+  it("출처 라벨 한글 매핑 검증", () => {
+    expect(getLeadSourceLabel({ utm_source: "form" })).toBe("신청서");
+    expect(getLeadSourceLabel({ cta: "promo" })).toBe("행사 페이지");
+    expect(getLeadSourceLabel({ utm_source: "agent" })).toBe("AI 대리 접수");
+    expect(getLeadSourceLabel({ cta: "partner_application" })).toBe("세컨드잡 지원");
+    expect(getLeadSourceLabel({ cta: "home_tour" })).toBe("홈페이지");
+    expect(getLeadSourceLabel(null)).toBe("기타");
+    expect(getLeadSourceLabel({ utm_source: "unknown" })).toBe("기타");
+  });
+});
