@@ -5,6 +5,7 @@ import { listReferralUsages } from "./partnerReferrals.js"; import { getCommissi
 import { monthKeyKst } from "../../shared/kst.js";
 import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js"; import { encryptLeadField } from "./leadCrypto.js"; import { resolvePartnerOwnerByCode } from "./partnerOwner.js";
 import { resolveOwnerNameMap, resolvePartnerName } from "./referralOwnerName.js";
+import { getMonthProjection } from "./settlementProjection.js";
 
 export type SettlementStatus = "open" | "closed" | "confirmed" | "paid";
 export interface MonthlySettlementRecord {
@@ -163,37 +164,17 @@ export async function markPaid(ym: string, paidBy: string, idempotencyKey?: stri
 
 export async function raiseSettlementDispute(yearMonth: string, partnerId: string, reason: string): Promise<void> { await firestore.collection("settlement_disputes").add({ yearMonth, partnerId, reason, status: "open", createdAt: Timestamp.fromDate(new Date()) }); }
 
-async function fetchAllDocs(baseQuery: any): Promise<any[]> {
-  const docs: any[] = []; let lastId: string | null = null, pages = 0;
-  while (true) {
-    if (pages++ > 1000) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "페이지 상한" });
-    let q = baseQuery.orderBy(FieldPath.documentId());
-    if (lastId) q = q.startAfter(lastId);
-    const snap = await q.limit(500).get();
-    if (snap.empty || !snap.docs?.length) break;
-    docs.push(...snap.docs); lastId = snap.docs[snap.docs.length - 1].id;
-    if (snap.docs.length < 500) break;
-  }
-  return docs;
-}
-
 export async function listPartnerSettlementsForMonth(ym: string, branchId?: string): Promise<PartnerSettlementMonthItem[]> {
-  let pQuery: any = firestore.collection("partnerSettlements").where("yearMonth", "==", ym), rQuery: any = firestore.collection("referralCodes");
-  if (branchId) { pQuery = pQuery.where("branchId", "==", branchId); rQuery = rQuery.where("branchId", "==", branchId); }
-  const [pDocs, rDocs] = await Promise.all([fetchAllDocs(pQuery), fetchAllDocs(rQuery)]);
-  const rRaw = rDocs.map((d) => ({ ...(d.data() || {}), code: d.data()?.code || d.id }));
-  const nameMap = await resolveOwnerNameMap(rRaw), map = new Map<string, PartnerSettlementMonthItem>();
-  for (const d of rDocs) { const r = d.data(), pid = r.code || d.id;
-    map.set(pid, { partnerId: pid, name: nameMap.get(pid) || r.ownerName || r.label || "파트너", cowaySellerCode: r.cowaySellerCode || "", contracts: 0, estimated: 0, hqAmount: 0, confirmedAt: null, unmapped: !r.cowaySellerCode, branchId: r.branchId });
-  }
-  for (const d of pDocs) {
-    const p = d.data(); const pid = p.partnerId || d.id.replace(`${ym}_`, ""); const ex = map.get(pid);
-    map.set(pid, {
-      partnerId: pid, name: ((p.name || p.snapshot?.partnerName) && !(p.name || p.snapshot?.partnerName).includes("*")) ? (p.name || p.snapshot?.partnerName) : (ex?.name || p.name || p.snapshot?.partnerName || "파트너"), cowaySellerCode: p.cowaySellerCode || ex?.cowaySellerCode || "",
-      contracts: p.contracts ?? p.snapshot?.contracts ?? ex?.contracts ?? 0, estimated: p.estimated ?? p.grossAmount ?? p.snapshot?.grossAmount ?? ex?.estimated ?? 0,
-      hqAmount: p.hqAmount ?? p.netAmount ?? p.snapshot?.netPayout ?? ex?.hqAmount ?? 0, confirmedAt: p.confirmedAt?.toDate ? p.confirmedAt.toDate().toISOString() : (p.confirmedAt ?? ex?.confirmedAt ?? null),
-      unmapped: !(p.cowaySellerCode || ex?.cowaySellerCode), branchId: p.branchId || ex?.branchId,
-    });
-  }
-  return Array.from(map.values());
+  const proj = await getMonthProjection(ym, { branchIds: branchId ? [branchId] : undefined });
+  return proj.map((p) => ({
+    partnerId: p.partnerCode,
+    name: p.name,
+    cowaySellerCode: p.cowaySellerCode || "",
+    contracts: p.contracts,
+    estimated: p.gross,
+    hqAmount: p.net,
+    confirmedAt: p.confirmedAt ?? null,
+    unmapped: !p.cowaySellerCode,
+    branchId: p.branchId || undefined,
+  }));
 }

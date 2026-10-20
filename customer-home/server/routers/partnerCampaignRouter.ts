@@ -88,8 +88,8 @@ export const partnerCampaignRouter = router({
     }
 
     const topPartners = monthlyList
-      .filter((p) => Boolean(p.confirmedAt) || p.hqAmount > 0)
-      .sort((a, b) => (b.hqAmount || 0) - (a.hqAmount || 0))
+      .filter((p) => Boolean(p.confirmedAt) || (p.estimated ?? p.hqAmount ?? 0) > 0 || (p.contracts ?? 0) > 0)
+      .sort((a, b) => ((b.estimated ?? b.hqAmount) || 0) - ((a.estimated ?? a.hqAmount) || 0))
       .slice(0, 3)
       .map((p, idx) => ({
         rank: idx + 1,
@@ -97,7 +97,8 @@ export const partnerCampaignRouter = router({
         code: p.cowaySellerCode || p.partnerId,
         leads: leadCount.get(p.partnerId) ?? 0,
         closed: p.contracts ?? 0,
-        amount: p.hqAmount || 0,
+        amount: p.estimated ?? p.hqAmount ?? 0,
+        confirmed: Boolean(p.confirmedAt),
       }));
 
     return {

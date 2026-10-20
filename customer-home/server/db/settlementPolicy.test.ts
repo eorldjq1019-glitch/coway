@@ -166,23 +166,22 @@ describe("settlementPolicy", () => {
     expect(state).toEqual({ state: "not_started" });
   });
 
-  it("5. 잠금 동안(PRODUCT_CATEGORY_START_ENABLED = false) product_category 요청 거부", async () => {
-    expect(PRODUCT_CATEGORY_START_ENABLED).toBe(false);
+  it("5. 잠금 해제 후(PRODUCT_CATEGORY_START_ENABLED = true) product_category 시작 성공 및 version 1 기록", async () => {
+    expect(PRODUCT_CATEGORY_START_ENABLED).toBe(true);
 
-    await expect(
-      appendSettlementPolicyVersion({
-        mode: "product_category",
-        actor: { uid: "dev1" },
-        reason: "제품군 단가 시작 시도",
-      })
-    ).rejects.toThrow(TRPCError);
+    const res = await appendSettlementPolicyVersion({
+      mode: "product_category",
+      actor: { uid: "dev1" },
+      reason: "제품군 단가 전환 시작",
+    });
 
-    await expect(
-      appendSettlementPolicyVersion({
-        mode: "product_category",
-        actor: { uid: "dev1" },
-        reason: "제품군 단가 시작 시도",
-      })
-    ).rejects.toThrow("정산 화면 통합이 끝나야 시작할 수 있습니다");
+    expect(res.version).toBe(1);
+    expect(res.mode).toBe("product_category");
+
+    const state = await getSettlementPolicyState();
+    expect(state.state).toBe("product_category");
+    if (state.state !== "not_started") {
+      expect(state.version).toBe(1);
+    }
   });
 });

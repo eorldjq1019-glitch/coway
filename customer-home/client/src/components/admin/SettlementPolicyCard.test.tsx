@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import React from "react";
 import { SettlementPolicyCard } from "./SettlementPolicyCard";
 
@@ -117,5 +117,33 @@ describe("SettlementPolicyCard", () => {
     expect(screen.getByText("정산 구간")).toBeDefined();
     expect(screen.getByText("super_admin_1")).toBeDefined();
     expect(screen.getByText("정산 구간 방식으로 변경")).toBeDefined();
+  });
+
+  it("4. 잠금 해제(productCategoryEnabled: true) 시 '제품군 단가 시작' 활성화 및 클릭 시 확인 대화상자와 사유 입력 후 시작", async () => {
+    mockStateData = { state: "not_started", productCategoryEnabled: true };
+    render(<SettlementPolicyCard />);
+
+    const productCatBtn = screen.getByRole("button", { name: "제품군 단가 시작" }) as HTMLButtonElement;
+    expect(productCatBtn.disabled).toBe(false);
+
+    fireEvent.click(productCatBtn);
+
+    expect(screen.getByText("제품군 단가 방식 시작 확인")).toBeDefined();
+    expect(
+      screen.getByText("지금부터 승인되는 계약 건은 제품군 단가로 고정됩니다. 이미 승인된 건은 기존 방식 그대로입니다.")
+    ).toBeDefined();
+
+    const input = screen.getByPlaceholderText("전환 사유를 5자 이상 입력하세요") as HTMLInputElement;
+    const confirmBtn = screen.getByRole("button", { name: "시작하기" }) as HTMLButtonElement;
+    expect(confirmBtn.disabled).toBe(true);
+
+    fireEvent.change(input, { target: { value: "제품군 단가 시작 승인" } });
+    expect(confirmBtn.disabled).toBe(false);
+
+    fireEvent.click(confirmBtn);
+    expect(mockSetModeMutate).toHaveBeenCalledWith({
+      mode: "product_category",
+      reason: "제품군 단가 시작 승인",
+    });
   });
 });

@@ -1,11 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { generatePartnerPortalToken, verifyPartnerPortalToken, getPartnerPortalSummary, getPartnerPortalInbox } from "./db/partnerPortal.js";
 import { compute5YearRetentionExpiry } from "./db/partnerDocs.js";
+import { monthKeyKst } from "../shared/kst.js";
 
+const currentMonth = monthKeyKst();
 const initialConsultations = [
-  { id: "lead_a1", referralCode: "CODE_A", name: "홍길동", phone: "01012345678", status: "contract", leadStage: "won", rewardStatus: "approved", rewardTrack: "contract" },
+  { id: "lead_a1", referralCode: "CODE_A", name: "홍길동", phone: "01012345678", status: "contract", leadStage: "won", rewardStatus: "approved", rewardTrack: "contract", rewardPayableMonth: currentMonth },
   { id: "lead_a2", referralCode: "CODE_A", name: "김철수", phone: "01087654321", status: "new", leadStage: "new" },
-  { id: "lead_b1", referralCode: "CODE_B", name: "이영희", phone: "01099998888", status: "contract", leadStage: "won", rewardStatus: "approved", rewardTrack: "contract" },
+  { id: "lead_b1", referralCode: "CODE_B", name: "이영희", phone: "01099998888", status: "contract", leadStage: "won", rewardStatus: "approved", rewardTrack: "contract", rewardPayableMonth: currentMonth },
 ];
 
 const initialSettlements = [
@@ -64,6 +66,7 @@ vi.mock("./db/partnerSettings.js", async (importOriginal) => {
   return {
     ...actual,
     getCommissionTiers: vi.fn(async () => mockTiers),
+    getCommissionTable: vi.fn(async () => mockTiers),
   };
 });
 

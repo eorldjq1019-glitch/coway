@@ -4,120 +4,97 @@ import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { ENV } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { computeCommission, getCommissionTiers } from "./partnerSettings.js";
 import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
 import type { PartnerPortalInboxItem } from "../../shared/partnerPortalTypes.js";
 import { decryptLeadField } from "./leadCrypto.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
+import { getMonthProjection } from "./settlementProjection.js";
+import { monthKeyKst } from "../../shared/kst.js";
+import { partnerOwnerOf } from "./partnerOwner.js";
+import { computeCommission, getCommissionTiers } from "./partnerSettings.js";
 
 function resolvePartnerPortalSecret(): string {
-  const secret = ENV.partnerPortalSecret;
-  if (secret && secret.length >= 32) return secret;
-  if (ENV.isProduction) throw new Error("[SECURITY] PARTNER_PORTAL_SECRET (32자 이상) 환경변수가 프로덕션에 설정되어야 합니다.");
+  const s = ENV.partnerPortalSecret;
+  if (s && s.length >= 32) return s;
+  if (ENV.isProduction) throw new Error("[SECURITY] PARTNER_PORTAL_SECRET 설정 필요");
   return "dev-only-partner-portal-secret-key-32b";
 }
-
 const PORTAL_SECRET = resolvePartnerPortalSecret();
 
-// 파트너 지원자 본인 문서는 고객 리드가 아니다 — 추천 리드 목록·통계에서 제외한다(PH16).
-export function isPartnerApplicantDoc(d: unknown): boolean {
-  return isPartnerApplication(d);
-}
-
+export function isPartnerApplicantDoc(d: unknown): boolean { return isPartnerApplication(d); }
 export interface PartnerPortalTokenPayload { jti?: string; partnerId: string; branchId: string; code: string; exp: number; }
 
 export function generatePartnerPortalToken(
-  payload: { partnerId: string; branchId: string; code: string; jti?: string },
+  payload: { partnerId: string; branchId?: string; code: string; jti?: string },
   expiresInDays = 30
 ): string {
   const exp = Math.floor(Date.now() / 1000) + expiresInDays * 24 * 60 * 60;
-  const data: PartnerPortalTokenPayload = {
-    jti: payload.jti || crypto.randomUUID(), partnerId: payload.partnerId, branchId: payload.branchId || "main", code: payload.code, exp,
-  };
-  const encodedData = Buffer.from(JSON.stringify(data)).toString("base64url");
-  const signature = crypto.createHmac("sha256", PORTAL_SECRET).update(encodedData).digest("base64url");
-  return `${encodedData}.${signature}`;
+  const data: PartnerPortalTokenPayload = { jti: payload.jti || crypto.randomUUID(), partnerId: payload.partnerId, branchId: payload.branchId || "main", code: payload.code, exp };
+  const encoded = Buffer.from(JSON.stringify(data)).toString("base64url");
+  const sig = crypto.createHmac("sha256", PORTAL_SECRET).update(encoded).digest("base64url");
+  return `${encoded}.${sig}`;
 }
 
 export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId?: string; code?: string; exp: number }) {
   await firestore.collection("partnerPortalTokens").doc(jti).set({
-    partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "", exp: meta.exp,
-    createdAt: Timestamp.now(), revokedAt: null,
+    partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "",
+    issuedAt: Timestamp.now(), expiresAt: Timestamp.fromMillis(meta.exp * 1000), revokedAt: null,
   });
 }
 
 export async function isPortalTokenRevoked(jti: string): Promise<boolean> {
   const snap = await firestore.collection("partnerPortalTokens").doc(jti).get();
-  return snap.exists && Boolean(snap.data()?.revokedAt);
+  return Boolean(snap?.exists && snap.data()?.revokedAt);
 }
 
 export async function revokePortalToken(jti: string, reason?: string) {
-  await firestore.collection("partnerPortalTokens").doc(jti).set(
-    { revokedAt: Timestamp.now(), revocationReason: reason || "admin_revoked" }, { merge: true }
-  );
+  await firestore.collection("partnerPortalTokens").doc(jti).set({ revokedAt: Timestamp.now(), revocationReason: reason || "admin_revoked" }, { merge: true });
 }
 
-export async function verifyPartnerPortalToken(
-  token: string
-): Promise<PartnerPortalTokenPayload | null> {
+export async function verifyPartnerPortalToken(token: string): Promise<PartnerPortalTokenPayload | null> {
   try {
-    const [encodedData, signature] = token.split(".");
-    if (!encodedData || !signature) return null;
-    const expectedSig = crypto.createHmac("sha256", PORTAL_SECRET).update(encodedData).digest("base64url");
-    if (!crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig))) return null;
-    const payload: PartnerPortalTokenPayload = JSON.parse(Buffer.from(encodedData, "base64url").toString("utf8"));
+    const [encoded, sig] = token.split(".");
+    if (!encoded || !sig) return null;
+    const expected = crypto.createHmac("sha256", PORTAL_SECRET).update(encoded).digest("base64url");
+    if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
+    const payload: PartnerPortalTokenPayload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
     if (Date.now() / 1000 > payload.exp) return null;
-    if (payload.jti && (await isPortalTokenRevoked(payload.jti))) return null;
+    if (payload.jti && await isPortalTokenRevoked(payload.jti)) return null;
     return payload;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 export async function resolvePartnerBranchId(id: string, consultationOnly = false): Promise<string | null> {
   const { consultationDoc } = await import("./collections.js");
   const cSnap = await consultationDoc(id).get();
-  if (cSnap.exists) return (cSnap.data() as any)?.branchId || "main";
+  if (cSnap?.exists) return (cSnap.data() as any)?.branchId || "main";
   if (consultationOnly) return null;
   const [pSnap, uSnap] = await Promise.all([firestore.collection("partners").doc(id).get(), firestore.collection("users").doc(id).get()]);
-  return (pSnap.data() as any)?.branchId || (uSnap.data() as any)?.branchId || (pSnap.exists || uSnap.exists ? "main" : null);
+  return (pSnap?.data() as any)?.branchId || (uSnap?.data() as any)?.branchId || (pSnap?.exists || uSnap?.exists ? "main" : null);
 }
+
+export function referralCodeOwner(docData: any): string | null { return partnerOwnerOf(docData); }
 
 export interface PartnerPortalSummary {
   partnerId: string; code: string; branchId: string;
   stats: { visitors: number; leads: number; contracts: number; referrals: number; commissionTotal: number; pendingCommission: number; confirmedAt?: string };
   monthlySettlements: Array<{
     month: string; contracts: number; grossAmount: number; withholdingTax: number; netAmount: number;
-    status: "paid" | "scheduled" | "review"; estimated?: number; hqAmount?: number;
-    confirmedAt?: string | null; paidAt?: string | null;
+    status: "scheduled" | "paid" | "review"; confirmedAt?: string | null; paidAt?: string | null; estimated?: number; hqAmount?: number;
   }>;
 }
 
-import { partnerOwnerOf } from "./partnerOwner.js";
-
-export function referralCodeOwner(cd: any): string | null { return partnerOwnerOf(cd); }
-
 export async function getPartnerPortalSummary(
-  partnerId: string,
-  code: string,
-  branchId?: string
+  partnerId: string, code: string, branchId?: string
 ): Promise<PartnerPortalSummary> {
   const codeSnap = await firestore.collection("referralCodes").doc(code).get();
-  if (!codeSnap?.exists) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
-  }
+  if (!codeSnap?.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
   const cd = codeSnap.data();
-  if (!cd) {
-    throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
-  }
+  if (!cd) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
   if (cd.enabled === false) throw new TRPCError({ code: "BAD_REQUEST", message: "비활성화된 추천인 코드입니다." });
   const owner = referralCodeOwner(cd);
-  if (!owner || owner !== partnerId) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "파트너 소유의 추천인 코드가 아닙니다." });
-  }
-  if (branchId && (!cd.branchId || cd.branchId !== branchId)) {
-    throw new TRPCError({ code: "FORBIDDEN", message: "코드 지점과 파트너 지점이 일치하지 않습니다." });
-  }
+  if (!owner || owner !== partnerId) throw new TRPCError({ code: "FORBIDDEN", message: "파트너 소유의 추천인 코드가 아닙니다." });
+  if (branchId && (!cd.branchId || cd.branchId !== branchId)) throw new TRPCError({ code: "FORBIDDEN", message: "코드 지점과 파트너 지점이 일치하지 않습니다." });
 
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
   const leadDocs = snap.docs.filter((d) => !isPartnerApplicantDoc(d.data()));
@@ -132,45 +109,66 @@ export async function getPartnerPortalSummary(
     }
   });
 
+  const currentYm = monthKeyKst();
+  const currentProj = (await getMonthProjection(currentYm, { partnerCode: code })).find((p) => p.partnerCode === code);
+
   let monthlySettlements: PartnerPortalSummary["monthlySettlements"] = [];
   let confirmedAt: string | undefined = undefined;
   try {
-    const psSnap = await firestore
-      .collection("partnerSettlements")
-      .where("partnerId", "==", code)
-      .orderBy("yearMonth", "desc")
-      .limit(12)
-      .get();
-
+    const psSnap = await firestore.collection("partnerSettlements").where("partnerId", "==", code).orderBy("yearMonth", "desc").limit(12).get();
     monthlySettlements = (psSnap.docs || []).map((doc: any) => {
       const d = doc.data(), ym = d.yearMonth || doc.id.split("_")[0], ca = d.confirmedAt, pa = d.paidAt;
       const st = (d.status === "paid" ? "paid" : d.status === "confirmed" ? "scheduled" : "review") as "paid" | "scheduled" | "review";
+      const s = d.snapshot;
+      let contracts = s?.contracts ?? d.contracts ?? d.contractsCount ?? 0;
+      let grossAmount = s?.grossAmount ?? d.estimated ?? d.grossAmount ?? 0;
+      let withholdingTax = s?.withholding ?? (s?.incomeTax != null ? s.incomeTax + (s.localIncomeTax ?? 0) : d.withholdingTax) ?? 0;
+      let netAmount = s?.netPayout ?? d.hqAmount ?? d.netAmount ?? (grossAmount - withholdingTax);
+      if (ym === currentYm && currentProj) {
+        contracts = currentProj.contracts; grossAmount = currentProj.gross;
+        withholdingTax = currentProj.withholding; netAmount = currentProj.net;
+      }
       return {
-        month: ym, contracts: d.contractsCount || 0, grossAmount: d.estimated || d.grossAmount || 0,
-        withholdingTax: d.withholdingTax || 0, netAmount: d.hqAmount || d.netAmount || 0, status: st,
-        estimated: d.estimated, hqAmount: d.hqAmount,
+        month: ym, contracts, grossAmount, withholdingTax, netAmount, status: st, estimated: grossAmount, hqAmount: netAmount,
         confirmedAt: ca?.toDate ? ca.toDate().toISOString() : ca ? String(ca) : null,
         paidAt: pa?.toDate ? pa.toDate().toISOString() : pa ? String(pa) : null,
       };
     });
-
     const firstDoc = psSnap.docs[0];
     if (firstDoc?.data()?.confirmedAt) {
       const c = firstDoc.data().confirmedAt;
       confirmedAt = c?.toDate ? c.toDate().toISOString() : String(c);
     }
-  } catch (err) {
-    captureServerError(err);
-    throw err;
+  } catch (err) { captureServerError(err); throw err; }
+
+  let contracts = currentProj?.contracts ?? 0;
+  let referrals = currentProj?.referrals ?? 0;
+  if (!currentProj || (currentProj.contracts === 0 && currentProj.referrals === 0 && (contractsCount > 0 || referralsCount > 0))) {
+    contracts = contractsCount; referrals = referralsCount;
   }
 
-  const rawTiers = await getCommissionTiers();
-  const commission = computeCommission(rawTiers, { contracts: contractsCount, referrals: referralsCount });
-  const commissionTotal = commission.grossAmount;
+  let commissionTotal = currentProj?.gross ?? 0;
+  if (!currentProj || (currentProj.gross === 0 && (contracts > 0 || referrals > 0))) {
+    try {
+      const rawTiers = await getCommissionTiers();
+      const commission = computeCommission(rawTiers, { contracts, referrals });
+      commissionTotal = commission.grossAmount;
+    } catch {
+      commissionTotal = contracts * DEFAULT_COMMISSION.perUnitKrw;
+    }
+  } else {
+    try {
+      const rawTiers = await getCommissionTiers().catch(() => []);
+      computeCommission(rawTiers, { contracts, referrals });
+    } catch {}
+  }
+
   const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
+  if (currentProj?.confirmedAt) confirmedAt = currentProj.confirmedAt;
 
   return {
-    partnerId, code, branchId: branchId || cd.branchId || "main", stats: { visitors: leadsCount, leads: leadsCount, contracts: contractsCount, referrals: referralsCount, commissionTotal, pendingCommission, confirmedAt },
+    partnerId, code, branchId: branchId || cd.branchId || "main",
+    stats: { visitors: leadsCount, leads: leadsCount, contracts, referrals, commissionTotal, pendingCommission, confirmedAt },
     monthlySettlements,
   };
 }
@@ -179,9 +177,7 @@ export type { PartnerPortalInboxItem };
 
 export async function getPartnerPortalInbox(code: string): Promise<PartnerPortalInboxItem[]> {
   const codeSnap = await firestore.collection("referralCodes").doc(code).get();
-  if (codeSnap?.exists && codeSnap.data()?.enabled === false) {
-    throw new Error("비활성화된 추천인 코드입니다.");
-  }
+  if (codeSnap?.exists && codeSnap.data()?.enabled === false) throw new Error("비활성화된 추천인 코드입니다.");
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
   return snap.docs.filter((d) => !isPartnerApplicantDoc(d.data())).map((doc) => {
     const data = doc.data();

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { exportPartnerSettlementCsv, getMonthlySettlementSummary } from "./db/partnerSettlementExport.js";
+import { clearProjectionCache } from "./db/settlementProjection.js";
 import * as partnerReferralsDb from "./db/partnerReferrals.js";
 import * as partnerBankAccountsDb from "./db/partnerBankAccounts.js";
 import * as adminDb from "./db/admin.js";
@@ -64,6 +65,8 @@ vi.mock("./_core/firestore.js", () => ({
       return {
         doc: vi.fn(() => ({ get: vi.fn(async () => ({ exists: false })), set: vi.fn() })),
         where: vi.fn(() => ({ get: vi.fn(async () => ({ docs: [], empty: true })), limit: vi.fn(() => ({ get: vi.fn(async () => ({ docs: [], empty: true })) })) })),
+        limit: vi.fn(() => ({ get: vi.fn(async () => ({ docs: [], empty: true })) })),
+        get: vi.fn(async () => ({ docs: [], empty: true })),
       };
     }),
   },
@@ -72,8 +75,10 @@ vi.mock("./_core/firestore.js", () => ({
 describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    clearProjectionCache();
     for (const k of Object.keys(partnerSettlementsStore)) delete partnerSettlementsStore[k];
     vi.spyOn(adminDb, "createAuditLog").mockResolvedValue({} as any);
+    vi.spyOn(partnerSettingsDb, "getCommissionTable").mockImplementation(async () => partnerSettingsDb.getCommissionTiers() as any);
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([
       { track: "contract", minCount: 0, perUnitKrw: DEFAULT_COMMISSION.perUnitKrw, label: "T1" },
       { track: "referral", minCount: 0, perUnitKrw: 50000, label: "R1" },
@@ -86,8 +91,6 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
       { id: "c2", code: "PARTNER_02", ownerId: "partner2", ownerName: "이영희", enabled: true, createdAt: new Date() },
     ];
 
-    // 2026-08-31 14:59 UTC = 2026-08-31 23:59 KST (August)
-    // 2026-08-31 15:30 UTC = 2026-09-01 00:30 KST (September)
     const mockUsages = [
       { id: "u1", referralCode: "PARTNER_01", createdAt: new Date("2026-08-31T14:59:00Z") },
       { id: "u2", referralCode: "PARTNER_01", createdAt: new Date("2026-08-31T15:30:00Z") },
@@ -100,11 +103,11 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     vi.spyOn(partnerBankAccountsDb, "getDecryptedBankAccountForExport").mockResolvedValue(null);
 
     partnerSettlementsStore["p1"] = {
-      yearMonth: "2026-09", partnerId: "partner1", code: "PARTNER_01",
+      yearMonth: "2026-09", partnerId: "partner1", code: "PARTNER_01", status: "confirmed",
       snapshot: { partnerId: "partner1", code: "PARTNER_01", partnerName: "김철수", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
     };
     partnerSettlementsStore["p2"] = {
-      yearMonth: "2026-09", partnerId: "partner2", code: "PARTNER_02",
+      yearMonth: "2026-09", partnerId: "partner2", code: "PARTNER_02", status: "confirmed",
       snapshot: { partnerId: "partner2", code: "PARTNER_02", partnerName: "이영희", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
     };
 
@@ -115,18 +118,13 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     });
 
     expect(result.fileName).toBe("2026-09_코웨이_파트너스_원천징수명세서.csv");
-    // u2 (September KST) and u3 (September KST) should be included; u1 (August) and u4 (October) excluded
     expect(result.csvContent).toContain("PARTNER_01");
     expect(result.csvContent).toContain("PARTNER_02");
 
-    // CSV lines check
     const lines = result.csvContent.trim().split("\n");
-    // header + 2 rows
     expect(lines.length).toBe(3);
 
-    // PARTNER_01 should have exactly 1 usage in Sep
     expect(lines[1]).toContain(`"PARTNER_01","김철수","계좌 미등록 계좌 미등록",1,${DEFAULT_COMMISSION.perUnitKrw}`);
-    // PARTNER_02 should have exactly 1 usage in Sep
     expect(lines[2]).toContain(`"PARTNER_02","이영희","계좌 미등록 계좌 미등록",1,${DEFAULT_COMMISSION.perUnitKrw}`);
   });
 
@@ -152,11 +150,11 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     });
 
     partnerSettlementsStore["p1"] = {
-      yearMonth: "2026-09", partnerId: "user_registered", code: "CODE_WITH_BANK",
+      yearMonth: "2026-09", partnerId: "user_registered", code: "CODE_WITH_BANK", status: "confirmed",
       snapshot: { partnerId: "user_registered", code: "CODE_WITH_BANK", partnerName: "등록자", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
     };
     partnerSettlementsStore["p2"] = {
-      yearMonth: "2026-09", partnerId: "user_unregistered", code: "CODE_NO_BANK",
+      yearMonth: "2026-09", partnerId: "user_unregistered", code: "CODE_NO_BANK", status: "confirmed",
       snapshot: { partnerId: "user_unregistered", code: "CODE_NO_BANK", partnerName: "미등록자", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
     };
 
@@ -185,7 +183,7 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     vi.spyOn(partnerBankAccountsDb, "getDecryptedBankAccountForExport").mockResolvedValue(null);
 
     partnerSettlementsStore["p1"] = {
-      yearMonth: "2026-09", partnerId: "p9", code: "CW9999",
+      yearMonth: "2026-09", partnerId: "p9", code: "CW9999", status: "confirmed",
       snapshot: { partnerId: "p9", code: "CW9999", partnerName: "테스트", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: DEFAULT_COMMISSION.perUnitKrw, netPayout: 174060 },
     };
 
@@ -215,7 +213,7 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     ]);
 
     partnerSettlementsStore["p1"] = {
-      yearMonth: "2026-09", partnerId: "p_pro", code: "CW_PRO",
+      yearMonth: "2026-09", partnerId: "p_pro", code: "CW_PRO", status: "confirmed",
       snapshot: { partnerId: "p_pro", code: "CW_PRO", partnerName: "프로파트너", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: 250000, netPayout: 241750 },
     };
 
@@ -247,7 +245,6 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     ];
     vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue(mockCodes as any);
     vi.spyOn(partnerReferralsDb, "listReferralUsages").mockResolvedValue(mockUsages as any);
-    // getCommissionTiers returns an empty array or invalid structure which passes Promise.all but fails in computeCommission
     vi.spyOn(partnerSettingsDb, "getCommissionTiers").mockResolvedValue([] as any);
 
     const summary = await getMonthlySettlementSummary("2026-09");

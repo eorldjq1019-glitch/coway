@@ -4,8 +4,8 @@ import { firestore } from "../_core/firestore.js";
 
 export const SETTLEMENT_POLICY_KEY = "settlement_pricing_policy";
 
-// S3(정산 소비자 통합) 배포 후 true — 그 전엔 제품군 단가로 시작 불가
-export const PRODUCT_CATEGORY_START_ENABLED = false;
+// S3 단일 계산 통합 완료 — 사장님이 개발자 화면에서 '제품군 단가 시작' 을 눌러야 적용
+export const PRODUCT_CATEGORY_START_ENABLED = true;
 
 export type SettlementPricingMode = "product_category" | "tier";
 
