@@ -3,9 +3,22 @@ import { pickAssigneeIds } from "./db/assignPool.js";
 import { getRoundRobinAssignee } from "./db/core.js";
 
 describe("pickAssigneeIds", () => {
-  const makeDoc = (id: string, role: string, branchId?: unknown, email?: unknown, openId?: unknown) => ({
+  const makeDoc = (
+    id: string,
+    role: string,
+    branchId?: unknown,
+    email?: unknown,
+    openId?: unknown,
+    systemAccount?: unknown,
+  ) => ({
     id,
-    data: () => ({ role, branchId, ...(email !== undefined ? { email } : {}), ...(openId !== undefined ? { openId } : {}) }),
+    data: () => ({
+      role,
+      branchId,
+      ...(email !== undefined ? { email } : {}),
+      ...(openId !== undefined ? { openId } : {}),
+      ...(systemAccount !== undefined ? { systemAccount } : {}),
+    }),
   });
 
   it("case 1: branchId가 없거나 null이면 전체 id 정렬 반환", () => {
@@ -143,9 +156,40 @@ describe("pickAssigneeIds", () => {
       makeDoc("doc-qa-gn", "agent", "gangnam", "qa@gangnam.local", "openid-qa-gn"),
       makeDoc("doc-hq", "president", null, "pres@coway.com", "openid-pres"),
     ];
-    // gangnam 지점 2명 -> 그 둘의 openId 만 반환 (테스트 계정 제외)
     expect(pickAssigneeIds(docs, "gangnam")).toEqual(["openid-gn-alpha", "openid-gn-beta"]);
-    // busan 지점 없음 -> 본사 계정 openId 반환
     expect(pickAssigneeIds(docs, "busan")).toEqual(["openid-pres"]);
+  });
+
+  it("case 15 (ASG1 ①): 시스템 계정만 있는 지점은 제외되고 본사 폴백", () => {
+    const docs = [
+      makeDoc("user-sys-agent", "agent", "gangnam", "sys-agent@coway.com", "openid-sys-agent", true),
+      makeDoc("user-real-pres", "president", null, "pres@coway.com", "openid-real-pres"),
+    ];
+    expect(pickAssigneeIds(docs, "gangnam")).toEqual(["openid-real-pres"]);
+  });
+
+  it("case 16 (ASG1 ②): 시스템 계정 president는 본사 후보에서도 제외", () => {
+    const docs = [
+      makeDoc("user-sys-pres", "president", null, "sys-pres@coway.com", "openid-sys-pres", true),
+      makeDoc("user-real-super", "super_admin", "headquarters", "super@coway.com", "openid-real-super"),
+      makeDoc("user-real-agent", "agent", "gangnam", "agent@coway.com", "openid-real-agent"),
+    ];
+    expect(pickAssigneeIds(docs, "busan")).toEqual(["openid-real-super"]);
+
+    const docsOnlySysHq = [
+      makeDoc("user-sys-pres", "president", null, "sys-pres@coway.com", "openid-sys-pres", true),
+      makeDoc("user-real-agent", "agent", "gangnam", "agent@coway.com", "openid-real-agent"),
+    ];
+    expect(pickAssigneeIds(docsOnlySysHq, "busan")).toEqual(["openid-real-agent"]);
+  });
+
+  it("case 17 (ASG1 ③): 전부 시스템 계정이면 빈 배열 반환", () => {
+    const docs = [
+      makeDoc("user-sys1", "agent", "gangnam", "sys1@coway.com", "openid-sys1", true),
+      makeDoc("user-sys2", "president", null, "sys2@coway.com", "openid-sys2", true),
+    ];
+    expect(pickAssigneeIds(docs)).toEqual([]);
+    expect(pickAssigneeIds(docs, "gangnam")).toEqual([]);
+    expect(pickAssigneeIds(docs, "busan")).toEqual([]);
   });
 });

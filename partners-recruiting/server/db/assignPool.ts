@@ -17,9 +17,10 @@ export function pickAssigneeIds(docs: StaffDocLike[], branchId?: string | null):
       role: typeof data.role === "string" ? data.role : "",
       branchId: typeof data.branchId === "string" && data.branchId ? data.branchId : null,
       email: data.email,
+      systemAccount: data.systemAccount === true,
     };
   });
-  const staff = mapped.filter((s) => !isTestAccountEmail(s.email));
+  const staff = mapped.filter((s) => !isTestAccountEmail(s.email) && !s.systemAccount);
   if (staff.length === 0) return [];
 
   let pool = staff;
@@ -30,4 +31,3 @@ export function pickAssigneeIds(docs: StaffDocLike[], branchId?: string | null):
   }
   return pool.map((s) => s.id).sort();
 }
-
