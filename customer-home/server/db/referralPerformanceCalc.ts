@@ -19,7 +19,7 @@ export interface DisplayUsage { id?: string; customerName: string; products: Usa
 export interface ReferralPerformanceItem {
   code: string; label: string; ownerName: string | null; enabled: boolean; usageCount: number;
   monthKey: string; expectedThisMonth: number; confirmedThisMonth: number; installedCount: number;
-  lastUsageAt: Date | string | null; missingPriceCount: number; usages: DisplayUsage[]; recentUsages: DisplayUsage[]; createdAt: Date | string | null;
+  lastUsageAt: Date | string | null; missingPriceCount: number; usages: DisplayUsage[]; createdAt: Date | string | null;
 }
 
 export function unitPriceFor(category: string | undefined | null, commission: CommissionSettings | null | undefined): number | null {
@@ -52,7 +52,7 @@ export async function fetchConsultationStages(consultationIds: string[]): Promis
     const map = new Map<string, string>();
     for (const snap of snaps) {
       if (snap?.exists) {
-        const data = (typeof snap.data === "function" ? snap.data() : {}) as Record<string, any>;
+        const data = snap.data() as Record<string, any> | undefined;
         if (data?.leadStage) map.set(snap.id, String(data.leadStage));
       }
     }
@@ -96,7 +96,7 @@ export function aggregateReferralPerformanceForCode(params: {
   return {
     code, label, ownerName, enabled, usageCount: sorted.length, monthKey: currentMonthKey,
     expectedThisMonth, confirmedThisMonth, installedCount, lastUsageAt: sorted[0]?.createdAt ?? null,
-    missingPriceCount, usages: recentList, recentUsages: recentList, createdAt,
+    missingPriceCount, usages: recentList, createdAt,
   };
 }
 

@@ -85,10 +85,8 @@ describe("FX-MD4", () => {
     h.usages.mockResolvedValue([{ referralCode: "C1", customerName: "홍길동", monthlyTotal: 1 }]);
     const agent = await partnerAdminRouter.createCaller(caller("agent")).referralPerformance({});
     expect(agent[0].usages[0].customerName).not.toBe("홍길동");
-    expect(agent[0].recentUsages[0].customerName).not.toBe("홍길동");
     const mgr = await partnerAdminRouter.createCaller(caller("manager")).referralPerformance({});
     expect(mgr[0].usages[0].customerName).toBe("홍길동");
-    expect(mgr[0].recentUsages[0].customerName).toBe("홍길동");
   });
 
   it("메시지: sent→ready CONFLICT·쓰기 0회, draft→ready 정상", async () => {

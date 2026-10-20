@@ -19,7 +19,6 @@ export type PerformanceItem = {
   lastUsageAt?: Date | string | null;
   missingPriceCount: number;
   usages: PerformanceUsage[];
-  recentUsages?: PerformanceUsage[];
   createdAt?: Date | string | null;
   totalMonthly?: number;
 };

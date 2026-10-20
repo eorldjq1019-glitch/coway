@@ -20,7 +20,6 @@ const mockPerformanceItems = [
     lastUsageAt: "2026-10-15T10:00:00.000Z",
     missingPriceCount: 0,
     usages: [],
-    recentUsages: [],
     createdAt: null,
   },
 ];
