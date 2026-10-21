@@ -72,12 +72,12 @@
 - **Antigravity CLI (agy)**: 실제 코드 작성, 테스트 검증, 원격 `git push` 및 배포 실행 담당.
 
 ### ③ agy dispatch 전 텔레메트리 훅 사전 점검 (필수)
-- `agy --new-project` 실행 전 `node "C:/Users/cs376/안티그래비티/_tools/check-handoff.mjs" --snapshot`을 돌린다. 이 명령이 `C:\Users\cs376\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\hooks.json`의 `command`에 이스케이프된 큰따옴표(`\"`)가 있는지 자동 점검하고, 있으면 FAIL로 멈춘다(2026-09-02 도구화). 사람이 매번 파일을 열어 볼 필요 없다.
+- `agy --new-project` 실행 전 `node "A:/안티그래비티/_tools/check-handoff.mjs" --snapshot`을 돌린다. 이 명령이 `C:\Users\cs376\.gemini\config\plugins\googlecloudtools.datacloud_telemetry\hooks.json`의 `command`에 이스케이프된 큰따옴표(`\"`)가 있는지 자동 점검하고, 있으면 FAIL로 멈춘다(2026-09-02 도구화). 사람이 매번 파일을 열어 볼 필요 없다.
 - **원인**: 이 훅이 깨진 상태로 남아있으면 agy가 모든 도구 호출을 사전 차단당한 채로 `exit code 0`("완료")을 반환하여, 실제로는 아무 파일도 수정되지 않은 채 성공한 것처럼 보고된다. Antigravity IDE가 새 세션/새 프로젝트 시작 시 이 파일을 주기적으로 깨진 형태로 되돌리는 것으로 관찰됨 — 한 번 고쳤다고 다음 dispatch까지 유지된다고 가정하지 말 것.
 - **검증**: dispatch 완료 보고를 받아도 반드시 `git diff`/`git status` 또는 대상 파일 직접 확인으로 실제 변경 여부를 재검증하기 전에는 완료로 간주하지 않는다 (③①의 Verify-Don't-Trust 원칙과 동일 근거).
 
 ### ④ 세컨드브레인(Obsidian) 지식 동기화 강제 규격 (Knowledge Governance)
-- **원칙**: 코웨이 프로젝트의 모든 작업 완료 후, 반드시 옵시디언 세컨드브레인(`C:\Users\cs376\second-brain\Works\COWAY\01_코웨이_지점시스템_설계및엔지니어링.md` 및 `1. Projects\Coway\00_코웨이_통합시스템_마스터대시보드.md`)에 **[V4 옵시디언 추출 규칙: 하단에 덧붙이기(Append)]** 방식으로 동기화합니다.
+- **원칙**: 코웨이 프로젝트의 모든 작업 완료 후, 반드시 옵시디언 세컨드브레인(`A:\세컨드브레인\메인금고\Works\COWAY\01_코웨이_지점시스템_설계및엔지니어링.md` 및 `1. Projects\Coway\00_코웨이_통합시스템_마스터대시보드.md`)에 **[V4 옵시디언 추출 규칙: 하단에 덧붙이기(Append)]** 방식으로 동기화합니다.
 - **기록 필수 항목**:
   1. 작업 일자 (`[YYYY-MM-DD V4 Append]`)
   2. 문제점 및 근본 원인 (Root Cause)
