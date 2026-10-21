@@ -18,6 +18,37 @@ function createProjectError(message) {
   return err;
 }
 
+export function pinnedProjectEnv() {
+  return {
+    FIREBASE_PROJECT_ID: DS_PROD_PROJECT_ID,
+    GCLOUD_PROJECT: DS_PROD_PROJECT_ID,
+  };
+}
+
+export function readProjectEnvViolations(env = {}) {
+  const violations = [];
+  const targetEnv = env || {};
+
+  const fbVal = targetEnv.FIREBASE_PROJECT_ID;
+  if (!fbVal || fbVal !== DS_PROD_PROJECT_ID) {
+    violations.push(
+      `FIREBASE_PROJECT_ID must be strictly '${DS_PROD_PROJECT_ID}', got: ${JSON.stringify(fbVal)}`
+    );
+  }
+
+  for (const key of ENV_PROJECT_KEYS) {
+    if (key === "FIREBASE_PROJECT_ID") continue;
+    const val = targetEnv[key];
+    if (val !== undefined && val !== null && val !== "" && val !== DS_PROD_PROJECT_ID) {
+      violations.push(
+        `${key} must be strictly '${DS_PROD_PROJECT_ID}', got: ${JSON.stringify(val)}`
+      );
+    }
+  }
+
+  return violations;
+}
+
 export function assertProdProject({ env = process.env, serviceAccountJson } = {}) {
   if (env && env.FIRESTORE_EMULATOR_HOST) {
     throw createProjectError("FIRESTORE_EMULATOR_HOST is set; emulator is forbidden in prod");

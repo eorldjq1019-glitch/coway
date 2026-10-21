@@ -4,6 +4,7 @@ import net from "node:net";
 import { spawn, spawnSync } from "node:child_process";
 import { startPartnersServer } from "../../admin-qa/partnersServer.mjs";
 import { assertEmulatorLane } from "../../admin-qa/lane-guard.mjs";
+import { pinnedProjectEnv } from "../lib/project.mjs";
 
 export async function getFreePort() {
   return new Promise((resolve) => {
@@ -52,7 +53,7 @@ export async function startLaneApps({
       PORT: String(customerPort),
       MFA_ENFORCE: "false",
       HEALTH_TOKEN: healthToken,
-      FIREBASE_PROJECT_ID: "coway-2026",
+      ...pinnedProjectEnv(),
       FIRESTORE_EMULATOR_HOST: fsProxyHost,
       SUPABASE_DB_URL: pgProxyUrl,
       QA_READ_COUNTER: "1",

@@ -1,3 +1,5 @@
+import { readProjectEnvViolations } from "../lib/project.mjs";
+
 export const LANE_ENV_KEYS = [
   "DS_LANE_FS_PROXY",
   "DS_LANE_FS_DIRECT",
@@ -33,10 +35,7 @@ function extractHost(val) {
 export function assertLaneEnv(env = process.env, { throwOnError = false } = {}) {
   const violations = [];
 
-  const projectId = env.FIREBASE_PROJECT_ID;
-  if (projectId !== "coway-2026") {
-    violations.push(`FIREBASE_PROJECT_ID must be strictly 'coway-2026', got: ${JSON.stringify(projectId)}`);
-  }
+  violations.push(...readProjectEnvViolations(env));
 
   const saJson = env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (saJson && typeof saJson === "string" && saJson.trim() !== "") {

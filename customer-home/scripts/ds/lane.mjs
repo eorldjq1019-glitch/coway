@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 import { executeLane } from "./lane/run.mjs";
+import { pinnedProjectEnv } from "./lib/project.mjs";
 
-if (!process.env.FIREBASE_PROJECT_ID) {
-  process.env.FIREBASE_PROJECT_ID = "coway-2026";
+const pinned = pinnedProjectEnv();
+for (const [key, val] of Object.entries(pinned)) {
+  if (!process.env[key]) {
+    process.env[key] = val;
+  }
 }
 process.env.FIREBASE_SERVICE_ACCOUNT_JSON = "";
 process.env.GOOGLE_APPLICATION_CREDENTIALS = "";

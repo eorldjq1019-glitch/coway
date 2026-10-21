@@ -80,6 +80,59 @@ describe("project-pinned.gate", () => {
     expect(res.pass).toBe(true);
   });
 
+  it("(a) 임시 루트의 scripts/ds/lib/project.mjs 에 FIREBASE_PROJECT_ID 포함 시 PASS", async () => {
+    fs.mkdirSync(path.join(tmpDir, "scripts", "ds", "lib"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, "scripts", "ds", "lib", "project.mjs"),
+      `export const x = ["FIREBASE_PROJECT_ID", "GCLOUD_PROJECT"];`
+    );
+    const res = await checkProjectPinned(tmpDir);
+    expect(res.pass).toBe(true);
+    expect(res.violations).toEqual([]);
+  });
+
+  it("(b) scripts/ds/lane/x.mjs 에 금지 이름 포함 시 위반 1건", async () => {
+    fs.mkdirSync(path.join(tmpDir, "scripts", "ds", "lane"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, "scripts", "ds", "lane", "x.mjs"),
+      `const a = process.env.FIREBASE_PROJECT_ID;`
+    );
+    const res = await checkProjectPinned(tmpDir);
+    expect(res.pass).toBe(false);
+    expect(res.violations.length).toBe(1);
+    expect(res.violations[0]).toContain("FIREBASE_PROJECT_ID");
+  });
+
+  it("(c) projectX.mjs 및 sub/project.mjs 는 금지 이름 허용 대상이 아님", async () => {
+    fs.mkdirSync(path.join(tmpDir, "scripts", "ds", "lib", "sub"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, "scripts", "ds", "lib", "projectX.mjs"),
+      `const a = "FIREBASE_PROJECT_ID";`
+    );
+    fs.writeFileSync(
+      path.join(tmpDir, "scripts", "ds", "lib", "sub", "project.mjs"),
+      `const b = "FIREBASE_PROJECT_ID";`
+    );
+    const res = await checkProjectPinned(tmpDir);
+    expect(res.pass).toBe(false);
+    expect(res.violations.length).toBe(2);
+  });
+
+  it("(d) lib/project.mjs 라도 1·3·5번 규칙 위반 시 FAIL", async () => {
+    fs.mkdirSync(path.join(tmpDir, "scripts", "ds", "lib"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpDir, "scripts", "ds", "lib", "project.mjs"),
+      `
+      const badId = "coway-8b64e";
+      const staging = "coway-2026-staging";
+      const otherProj = { projectId: "other" };
+      `
+    );
+    const res = await checkProjectPinned(tmpDir);
+    expect(res.pass).toBe(false);
+    expect(res.violations.length).toBeGreaterThanOrEqual(3);
+  });
+
   it("실제 저장소 scripts/ds/** 검증 PASS", async () => {
     const baseDir = path.resolve(__dirname, "..", "..", "..");
     const res = await checkProjectPinned(baseDir);

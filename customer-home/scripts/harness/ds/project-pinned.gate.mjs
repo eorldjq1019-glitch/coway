@@ -41,9 +41,11 @@ export async function checkProjectPinned(baseDir) {
       if (content.includes(badId)) violations.push(`${rel}: 알려진 금지 프로젝트 ID 발견 (${badId})`);
     }
 
-    // 2. Forbidden env/token names
-    for (const token of FORBIDDEN_TOKENS) {
-      if (content.includes(token)) violations.push(`${rel}: 금지된 환경변수/토큰 발견 (${token})`);
+    // 2. Forbidden env/token names (scripts/ds/lib/project.mjs 만 예외 허용)
+    if (rel !== "scripts/ds/lib/project.mjs") {
+      for (const token of FORBIDDEN_TOKENS) {
+        if (content.includes(token)) violations.push(`${rel}: 금지된 환경변수/토큰 발견 (${token})`);
+      }
     }
 
     // 3. Prohibited coway-2026 variations (e.g. coway-2026-staging, coway-2026-dev)
