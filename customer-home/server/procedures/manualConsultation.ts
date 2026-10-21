@@ -11,6 +11,7 @@ import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
 import { normalizeRole } from "../_core/roles.js";
 import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { getUserByOpenId } from "../db/admin.users.js";
+import { assertAssignableUser } from "../db/assignableGuard.js";
 import { getSlaMinutes } from "../db/slaConfig.js";
 
 export const manualConsultationInput = z.object({
@@ -49,6 +50,9 @@ export const createManualConsultation = firebaseAgentProcedure
         finalBranchId = found.id;
       } else {
         finalBranchId = null;
+      }
+      if (input.assigneeId) {
+        await assertAssignableUser(input.assigneeId);
       }
       if (finalBranchId !== null && input.assigneeId) {
         const assignee = await getUserByOpenId(input.assigneeId);

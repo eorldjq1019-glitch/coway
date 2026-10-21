@@ -247,4 +247,34 @@ describe("RBAC Tier & Permission Security", () => {
       expect(res).toEqual({ success: true });
     });
   });
+  describe("AS1: setAssignPause tier gate & date validation", () => {
+    it("blocks agent and manager (FORBIDDEN), allows president", async () => {
+      vi.spyOn(adminDb, "upsertUser").mockResolvedValue(undefined as any);
+      vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+
+      await expect(
+        callerAs(agentUser).admin.setAssignPause({ userId: "open-target", until: "2099-12-31" })
+      ).rejects.toThrow();
+
+      await expect(
+        callerAs(managerUser).admin.setAssignPause({ userId: "open-target", until: "2099-12-31" })
+      ).rejects.toThrow();
+
+      const res = await callerAs(presidentUser).admin.setAssignPause({ userId: "open-target", until: "2099-12-31" });
+      expect(res).toEqual({ success: true, assignPausedUntil: "2099-12-31" });
+    });
+
+    it("rejects past dates with BAD_REQUEST", async () => {
+      await expect(
+        callerAs(presidentUser).admin.setAssignPause({ userId: "open-target", until: "2020-01-01" })
+      ).rejects.toThrow("과거 날짜는 지정할 수 없습니다.");
+    });
+
+    it("allows clearing pause with null", async () => {
+      vi.spyOn(adminDb, "upsertUser").mockResolvedValue(undefined as any);
+      vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
+      const res = await callerAs(presidentUser).admin.setAssignPause({ userId: "open-target", until: null });
+      expect(res).toEqual({ success: true, assignPausedUntil: null });
+    });
+  });
 });

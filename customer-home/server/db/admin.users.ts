@@ -7,10 +7,10 @@ import { reassignLeads } from "./userMergeLeads.js";
 export { createAuditLog, listAuditLogs, type AuditLog, type InsertAuditLog } from "./auditLogs.js";
 
 export type UserRole = "pending" | "rejected" | "revoked" | "resigned" | "agent" | "manager" | "branch_manager" | "president" | "super_admin";
-export type User = { id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
-export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
+export type User = { id: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; assignPausedUntil?: string | null; };
+export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; phone?: string | null; branchId?: string | null; workStatus?: string | null; requestedRole?: "agent" | "manager" | null; sessionVersion?: number; sessionInvalidatedAt?: number | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; assignPausedUntil?: string | null; };
 export type Assignee = { id: string; openId: string; name: string; role: UserRole; status: string; branchId?: string | null };
-export type PublicUser = { id: string; openId: string; email?: string | null; name?: string | null; role: UserRole; phone?: string | null; branchId?: string | null; createdAt: Date; approvedAt?: Date | null; mfaEnabled: boolean; workStatus?: string | null; requestedRole?: string | null; lastSignedIn?: Date | string | null; duplicateEmail?: boolean; isPurged?: boolean; systemAccount?: boolean; };
+export type PublicUser = { id: string; openId: string; email?: string | null; name?: string | null; role: UserRole; phone?: string | null; branchId?: string | null; createdAt: Date; approvedAt?: Date | null; mfaEnabled: boolean; workStatus?: string | null; requestedRole?: string | null; lastSignedIn?: Date | string | null; duplicateEmail?: boolean; isPurged?: boolean; systemAccount?: boolean; assignPausedUntil?: string | null; };
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) throw new Error("User openId is required for upsert");
@@ -32,6 +32,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       ...(user.loginMethod !== undefined ? { loginMethod: user.loginMethod ?? null } : {}),
       ...(user.sessionVersion !== undefined ? { sessionVersion: user.sessionVersion } : {}),
       ...(user.sessionInvalidatedAt !== undefined ? { sessionInvalidatedAt: user.sessionInvalidatedAt } : {}),
+      ...(user.assignPausedUntil !== undefined ? { assignPausedUntil: user.assignPausedUntil ?? null } : {}),
     });
   } else {
     const role: UserRole = isOwner ? "super_admin" : (user.role ?? "pending");
@@ -61,11 +62,13 @@ export async function bumpSessionVersion(userId: string): Promise<number> {
 }
 
 export async function getUserByOpenId(openId: string): Promise<User | undefined> {
-  const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (!snapshot.empty) return fromFirestoreDoc<User>(snapshot.docs[0]);
-  const byDocId = await firestore.collection("users").doc(openId).get();
-  if (!byDocId.exists) return undefined;
-  return fromFirestoreDoc<User>(byDocId);
+  const col: any = firestore.collection("users");
+  if (typeof col?.where === "function") {
+    const s = await col.where("openId", "==", openId).limit(1).get();
+    if (!s.empty) return fromFirestoreDoc<User>(s.docs[0]);
+  }
+  const byId = typeof col?.doc === "function" ? await col.doc(openId).get() : null;
+  return byId?.exists ? fromFirestoreDoc<User>(byId) : undefined;
 }
 
 function toPublicUser(docOrUser: any): PublicUser {
@@ -81,6 +84,7 @@ function toPublicUser(docOrUser: any): PublicUser {
     lastSignedIn: d.lastSignedIn?.toDate ? d.lastSignedIn.toDate() : (d.lastSignedIn ? new Date(d.lastSignedIn) : null),
     duplicateEmail: Boolean(d.duplicateEmail), isPurged: Boolean(d.isPurged),
     ...(d.systemAccount === true ? { systemAccount: true } : {}),
+    assignPausedUntil: typeof d.assignPausedUntil === "string" ? d.assignPausedUntil : null,
   };
 }
 

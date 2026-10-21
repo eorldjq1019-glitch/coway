@@ -146,8 +146,23 @@ describe("M35c: attendance & autoAssign onlyOnDuty candidate integration", () =>
     expect(mockConsultationStore.get("consult-100")?.assignedAt).toBeInstanceOf(Date);
   });
 
-  it("출근한 상담원이 한 명도 없으면 배정 대기 상태를 반환한다", async () => {
+  it("출근자가 0명이어도 활성 상담원이 있으면 all_active로 순번 배정된다", async () => {
+    mockUserStore.set("agent-1", { openId: "agent-1", role: "agent", status: "active", branchId: "b1" });
+    mockUserStore.set("agent-2", { openId: "agent-2", role: "agent", status: "active", branchId: "b1" });
+    mockConsultationStore.set("consult-200", { status: "new", branchId: "b1" });
+
+    // 출근(on_duty) 기록이 없는 상태(출근자 0명)
     const result = await autoAssignLead({ consultationId: "consult-200", customerName: "박민수", branchId: "b1" });
+    expect(result.assigned).toBe(true);
+    expect(result.assigneeId).toBe("agent-1");
+    expect(mockConsultationStore.get("consult-200")?.assigneeId).toBe("agent-1");
+    expect(mockConsultationStore.get("consult-200")?.leadStage).toBe("consulting");
+  });
+
+  it("출근자 및 활성 상담원이 모두 없으면 배정 대기(no_agent_available) 상태를 반환한다", async () => {
+    const { listUsers } = await import("./db.js");
+    vi.mocked(listUsers).mockResolvedValueOnce([]);
+    const result = await autoAssignLead({ consultationId: "consult-300", customerName: "박민수", branchId: "b1" });
     expect(result.assigned).toBe(false);
     expect(result.assigneeId).toBeNull();
     expect(result.reason).toBe("no_agent_available");

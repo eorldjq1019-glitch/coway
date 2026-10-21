@@ -5,6 +5,7 @@ import { assertLeadAccessById } from "../leadAccessHelpers.js";
 import { txAuditLog } from "../db/txAudit.js";
 import { toFirestoreDoc } from "../db/admin.shared.js";
 import { contractedAtPatch } from "../../shared/contractedAt.js";
+import { assertAssignableUser } from "../db/assignableGuard.js";
 
 export type UpdateConsultationRequestInput = {
   id: string;
@@ -24,6 +25,9 @@ export async function runUpdateConsultationRequest(
   ctx: { user?: any }
 ): Promise<{ success: true }> {
   await assertLeadAccessById(input.id, ctx.user);
+  if (input.assigneeId) {
+    await assertAssignableUser(input.assigneeId);
+  }
 
   const { id, nextActionAt, slaDueAt, leadStage, assigneeId, assigneeName, ...patch } = input;
 

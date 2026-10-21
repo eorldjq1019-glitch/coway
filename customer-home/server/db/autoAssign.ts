@@ -16,6 +16,7 @@ import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypt
 import { sealTokenFields } from "./leadTokenSeal.js";
 import { getSlaMinutes } from "./slaConfig.js";
 import { isWithinWorkHours } from "./workHours.js";
+import { pickAssignCandidates } from "./assignCandidates.js";
 import { findLegacyLeadIdOutsideTx, findDuplicateInTx, checkDuplicateLead, recordLeadGuard } from "./autoAssign.dedup.js";
 
 export { checkDuplicateLead, recordLeadGuard };
@@ -129,26 +130,22 @@ export async function autoAssignLead(params: {
   }
 
   const allUsers = await listUsers();
-  let candidateAgents = (Array.isArray(allUsers) ? allUsers : []).filter(
-    (u) => u.role === "agent" && ((u as any).status ?? "active") === "active" && !isTestAccountEmail((u as { email?: unknown }).email)
-  );
-  if (params.branchId) {
-    const branchMatched = candidateAgents.filter((u) => u.branchId === params.branchId);
-    if (branchMatched.length > 0) candidateAgents = branchMatched;
-  }
-
+  const todayStr = ymdKst(new Date());
+  let onDutyIds: string[] = [];
   if (config.onlyOnDuty) {
-    const todayStr = ymdKst(new Date());
     try {
       const attSnap = await firestore.collection("agentAttendances").where("date", "==", todayStr).get();
-      const onDutyIds = (attSnap?.docs || []).filter((d) => ["on_duty", "remote"].includes(d.data()?.workStatus ?? d.data()?.status)).map((d) => d.data()?.openId || d.id?.replace(`_${todayStr}`, "")).filter(Boolean);
-      candidateAgents = candidateAgents.filter((a) => onDutyIds.includes(a.openId) || onDutyIds.includes(a.id));
+      onDutyIds = (attSnap?.docs || []).filter((d) => ["on_duty", "remote"].includes(d.data()?.workStatus ?? d.data()?.status)).map((d) => d.data()?.openId || d.id?.replace(`_${todayStr}`, "")).filter(Boolean);
     } catch (e) { captureServerError(e, { stage: "autoAssign.dutyLookup" }); }
   }
 
+  const { candidates: candidateAgents, basis } = pickAssignCandidates({
+    users: allUsers as any, onDutyIds, branchId: params.branchId, todayKst: todayStr, preferOnDuty: config.onlyOnDuty,
+  });
+
   if (candidateAgents.length === 0) {
     if (params.notifyWhenNoAgent !== false) {
-      try { await createNotification({ type: "system", title: "상담 자동 배정 대기", message: `현재 출근 중인 상담원이 없어 ${maskDisplayName(params.customerName)} 고객님의 상담이 미배정 상태입니다.`, targetRoles: ["manager", "branch_manager", "president"], branchId: params.branchId ?? null }); } catch (e) { captureServerError(e, { stage: "autoAssign.notifyUnassigned" }); }
+      try { await createNotification({ type: "system", title: "상담 자동 배정 대기", message: "배정할 수 있는 상담원이 없습니다(전원 휴가이거나 상담원 계정 없음)", targetRoles: ["manager", "branch_manager", "president"], branchId: params.branchId ?? null }); } catch (e) { captureServerError(e, { stage: "autoAssign.notifyUnassigned" }); }
     }
     return { assigned: false, assigneeId: null, reason: "no_agent_available" };
   }
@@ -174,7 +171,10 @@ export async function autoAssignLead(params: {
     const userSnap = await tx.get(usersRef.where("openId", "==", bestAgent.openId).limit(1));
     const agentDoc = userSnap.docs[0], agentData = agentDoc && agentDoc.exists ? agentDoc.data() : undefined;
     if (!agentDoc?.exists) { assignFailedReason = "agent_not_found"; return; }
-    if (agentData?.role !== "agent" || (agentData?.status ?? "active") !== "active") { assignFailedReason = "agent_inactive_or_transferred"; return; }
+    const txToday = ymdKst(now);
+    const txOnLeave = typeof agentData?.assignPausedUntil === "string" && agentData.assignPausedUntil.trim() >= txToday;
+    const txSysOrTest = agentData?.systemAccount === true || isTestAccountEmail(agentData?.email);
+    if (agentData?.role !== "agent" || (agentData?.status ?? "active") !== "active" || txSysOrTest || txOnLeave) { assignFailedReason = "agent_inactive_or_transferred"; return; }
     const leadBranchId = leadData?.branchId, agentBranchId = agentData?.branchId;
     if (leadBranchId && (!agentBranchId || leadBranchId !== agentBranchId)) { assignFailedReason = "branch_mismatch"; return; }
     const targetStage = "consulting", stageOk = !curStage || canLeadStageTransition(curStage, targetStage);
@@ -189,7 +189,7 @@ export async function autoAssignLead(params: {
     return { assigned: false, assigneeId: null, reason: assignFailedReason };
   }
   try {
-    await createAuditLog({ actorId: "system-auto-assign", action: "lead.auto_assigned", entityType: "consultation", entityId: params.consultationId, afterJson: { assigneeId: bestAgent.openId, agentName: bestAgent.name } });
+    await createAuditLog({ actorId: "system-auto-assign", action: "lead.auto_assigned", entityType: "consultation", entityId: params.consultationId, afterJson: { assigneeId: bestAgent.openId, agentName: bestAgent.name, basis } });
     await createNotification({ type: "lead_claim", title: "신규 상담 배정", message: `${maskDisplayName(params.customerName)} 고객님의 상담이 자동 배정되었습니다.`, recipientId: bestAgent.openId, targetRoles: ["agent"], branchId: params.branchId ?? null });
   } catch (e) { captureServerError(e, { stage: "autoAssign.postAssign" }); }
   return { assigned: true, assigneeId: bestAgent.openId };

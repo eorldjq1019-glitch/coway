@@ -19,8 +19,10 @@ vi.mock("./_core/firestore.js", () => {
 });
 
 describe("listOnDutyAgents Deduplication and KST Formatting", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     mockDocs.length = 0;
+    const { clearAttendanceCache } = await import("./db/attendance.js");
+    clearAttendanceCache();
   });
 
   it("deduplicates agents by openId preferring doc.id === openId, and formats lastCheckInAt in Asia/Seoul", async () => {
@@ -72,4 +74,40 @@ describe("listOnDutyAgents Deduplication and KST Formatting", () => {
     expect(qaAgent?.lastCheckInTime).toMatch(/12:30|00:30/);
     expect(qaAgent?.lastCheckInTime).toContain("12:30");
   }, 30_000);
+
+  it("systemAccount === true 및 .local 이메일 계정을 목록에서 제외한다", async () => {
+    const { listOnDutyAgents } = await import("./db/attendance.js");
+    mockDocs.push(
+      {
+        id: "agent_sys_01",
+        data: () => ({
+          openId: "agent_sys_01",
+          name: "점검 계정",
+          systemAccount: true,
+          role: "agent",
+        }),
+      },
+      {
+        id: "agent_local_02",
+        data: () => ({
+          openId: "agent_local_02",
+          name: "로컬 테스트 계정",
+          email: "qa-test@coway.local",
+          role: "agent",
+        }),
+      },
+      {
+        id: "agent_normal_03",
+        data: () => ({
+          openId: "agent_normal_03",
+          name: "정상 상담원",
+          email: "agent@coway.com",
+          role: "agent",
+        }),
+      }
+    );
+
+    const result = await listOnDutyAgents();
+    expect(result.map((a) => a.openId)).toEqual(["agent_normal_03"]);
+  });
 });

@@ -1,3 +1,4 @@
+import { isTestAccountEmail } from "../../shared/testAccount.js";
 import { firestore } from "../_core/firestore.js";
 import { upsertUser } from "./admin.users.js";
 import { ymdKst } from "../../shared/kst.js";
@@ -99,6 +100,7 @@ export type AgentStatusItem = {
   todayCallCount: number;
   monthlyRevenueWon: number;
   lastCheckInTime?: string | null;
+  assignPausedUntil?: string | null;
 };
 
 export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusItem[]> {
@@ -112,6 +114,8 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
     const byOpenId = new Map<string, typeof snap.docs[0]>();
     for (const doc of snap.docs) {
       const data = doc.data();
+      if (data?.systemAccount === true) continue;
+      if (isTestAccountEmail(data?.email)) continue;
       const k = data.openId || doc.id;
       if (!byOpenId.has(k) || doc.id === k) byOpenId.set(k, doc);
     }
@@ -132,6 +136,7 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
         todayCallCount: calls.get(openId) ?? 0,
         monthlyRevenueWon: revenue.get(openId) ?? 0,
         lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : null,
+        assignPausedUntil: typeof data.assignPausedUntil === "string" ? data.assignPausedUntil : null,
       };
     });
   });

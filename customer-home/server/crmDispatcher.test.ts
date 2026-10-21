@@ -1,8 +1,10 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { ymdKst } from "../shared/kst.js";
 
 const activitiesStore: any[] = [];
 const auditStore: any[] = [];
 const consultationStore = new Map<string, any>();
+const userStore = new Map<string, any>();
 let mockAgents: any[] = [];
 const mockSet = vi.fn(async (id: string, data: any, options?: { merge?: boolean }) => {
   const prev = consultationStore.get(id) || {};
@@ -24,6 +26,27 @@ vi.mock("./db/collections.js", () => ({
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    collection: vi.fn((colName: string) => ({
+      where: vi.fn((field: string, op: string, val: any) => ({
+        limit: vi.fn(() => ({
+          get: vi.fn(async () => {
+            const matched: any[] = [];
+            for (const [id, data] of userStore.entries()) {
+              if (data[field] === val || id === val) {
+                matched.push({ id, data: () => data });
+              }
+            }
+            return { empty: matched.length === 0, size: matched.length, docs: matched };
+          }),
+        })),
+      })),
+      doc: vi.fn((docId: string) => ({
+        get: vi.fn(async () => ({
+          exists: userStore.has(docId),
+          data: () => userStore.get(docId),
+        })),
+      })),
+    })),
     runTransaction: vi.fn(async (fn: any) => {
       const tx = {
         get: vi.fn(async (docRef: any) => {
@@ -61,15 +84,23 @@ describe("crmDispatcher 배정 엔진 및 SMS 템플릿 검증", () => {
     activitiesStore.length = 0;
     auditStore.length = 0;
     consultationStore.clear();
+    userStore.clear();
     mockAgents = [];
     mockSet.mockClear();
+
+    // 기본 활성 상담원 등록
+    userStore.set("agent-busy", { openId: "agent-busy", name: "바쁜상담원", role: "agent", status: "active" });
+    userStore.set("agent-free", { openId: "agent-free", name: "한가한상담원", role: "agent", status: "active" });
+    userStore.set("agent-mid", { openId: "agent-mid", name: "보통상담원", role: "agent", status: "active" });
+    userStore.set("agent-1", { openId: "agent-1", name: "상담원1", role: "agent", status: "active" });
   });
 
-  it("출근 상담원이 없으면 배정에 실패한다", async () => {
+  it("출근 상담원이 없으면 배정에 실패하고 쓰기가 0회 실행된다", async () => {
     mockAgents = [];
     await expect(
       dispatchNextAvailableAgent("gangnam", "c-100")
-    ).rejects.toThrow("현재 해당 지점에 근무 중(출근)인 상담원이 없습니다.");
+    ).rejects.toThrow("배정할 수 있는 상담원이 없습니다(전원 휴가·점검 계정 제외).");
+    expect(mockSet).not.toHaveBeenCalled();
   });
 
   it("Least-Loaded 알고리즘으로 당일 콜수가 가장 적은 상담원에게 배정된다", async () => {
@@ -96,6 +127,46 @@ describe("crmDispatcher 배정 엔진 및 SMS 템플릿 검증", () => {
     expect(activitiesStore).toHaveLength(1);
     expect(activitiesStore[0].consultationId).toBe("c-100");
     expect(activitiesStore[0].note).toContain("한가한상담원");
+  });
+
+  it("휴가자(assignPausedUntil >= today)는 제외하고 배정된다", async () => {
+    const today = ymdKst();
+    mockAgents = [
+      { openId: "agent-busy", name: "바쁜상담원", todayCallCount: 1, assignPausedUntil: today },
+      { openId: "agent-free", name: "한가한상담원", todayCallCount: 5, assignPausedUntil: null },
+    ];
+
+    const result = await dispatchNextAvailableAgent("gangnam", "c-101");
+    expect(result.assignedToUserId).toBe("agent-free");
+    expect(mockSet).toHaveBeenCalledWith(
+      "c-101",
+      expect.objectContaining({ assignedToUserId: "agent-free" }),
+      { merge: true }
+    );
+  });
+
+  it("전원 휴가인 경우 배정에 실패하고 쓰기가 0회 실행된다", async () => {
+    const today = ymdKst();
+    mockAgents = [
+      { openId: "agent-busy", name: "바쁜상담원", todayCallCount: 1, assignPausedUntil: today },
+    ];
+
+    await expect(
+      dispatchNextAvailableAgent("gangnam", "c-102")
+    ).rejects.toThrow("배정할 수 있는 상담원이 없습니다(전원 휴가·점검 계정 제외).");
+    expect(mockSet).not.toHaveBeenCalled();
+  });
+
+  it("점검 계정 또는 비활성 계정이 선택될 경우 assertAssignableUser에 의해 차단되고 쓰기가 0회 실행된다", async () => {
+    mockAgents = [
+      { openId: "agent-sys", name: "점검상담원", todayCallCount: 0 },
+    ];
+    userStore.set("agent-sys", { openId: "agent-sys", name: "점검상담원", role: "agent", status: "active", systemAccount: true });
+
+    await expect(
+      dispatchNextAvailableAgent("gangnam", "c-103")
+    ).rejects.toThrow("점검 계정이나 비활성 계정에는 상담을 배정할 수 없습니다.");
+    expect(mockSet).not.toHaveBeenCalled();
   });
 
   it("SMS 템플릿 준비 시 고객명 치환, 전화번호 마스킹 및 감사로그가 생성된다", async () => {

@@ -4,6 +4,7 @@ import { agentProcedure, managerProcedure, developerProcedure, router } from "..
 import { firestore } from "../_core/firestore.js";
 import { normalizePhone } from "../../shared/phone.js";
 import { createAuditLog, getUserByOpenId } from "../db.js";
+import { assertAssignableUser } from "../db/assignableGuard.js";
 import { saveUserFilter, listUserFilters, deleteUserFilter } from "../db/savedFilters.js";
 import { ENV } from "../_core/env.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -60,6 +61,7 @@ export const leadSearchRouter = router({
       if (input.ids.length > 500) throw new TRPCError({ code: "BAD_REQUEST", message: "한 번에 최대 500건까지 일괄 수정할 수 있습니다." });
       const now = new Date(), updateData: Record<string, unknown> = { updatedAt: now };
       if (input.assigneeId) {
+        await assertAssignableUser(input.assigneeId);
         const assignee = await getUserByOpenId(input.assigneeId);
         if (!assignee) throw new TRPCError({ code: "BAD_REQUEST", message: "담당자를 찾을 수 없습니다" });
         updateData.assigneeId = input.assigneeId; updateData.assigneeName = assignee.name ?? null; updateData.assignedToUserId = input.assigneeId;

@@ -771,7 +771,7 @@
   "systemConfig.normalSlaLabel": "Normal Lead SLA (mins)",
   "systemConfig.autoAssignSection": "Auto Assignment & Working Hours",
   "systemConfig.autoAssignToggle": "Enable real-time auto assignment",
-  "systemConfig.onlyOnDutyToggle": "Assign to on-duty agents only",
+  "systemConfig.onlyOnDutyToggle": "출근한 상담원 우선(없으면 전체 순번)",
   "systemConfig.workStartLabel": "Assignment Start",
   "systemConfig.workEndLabel": "Assignment End",
   "systemConfig.presidentSecretSection": "President-Only Secret Configuration",
@@ -1612,5 +1612,12 @@
   "leadSearch.stageOnHold": "On Hold",
   "admin.customers.searchTruncated": "Search results exceed 600 items. Displaying top 600 recent matches. Please search with exact phone number.",
   "confirmIntake.goHome": "Go to Home",
-  "confirmIntake.contactHint": "If you need assistance, please contact your assigned advisor."
+  "confirmIntake.contactHint": "If you need assistance, please contact your assigned advisor.",
+  "agentPause.label": "배정 제외(휴가)",
+  "agentPause.dateInputLabel": "배정 제외 복귀일",
+  "agentPause.save": "저장",
+  "agentPause.clear": "해제",
+  "agentPause.saved": "배정 제외가 설정되었습니다.",
+  "agentPause.cleared": "배정 제외가 해제되었습니다.",
+  "agentPause.failed": "배정 제외 설정에 실패했습니다."
 }

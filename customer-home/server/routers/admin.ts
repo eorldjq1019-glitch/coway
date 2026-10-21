@@ -115,6 +115,19 @@ export const adminRouter = router({
   setUserRole: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) })).mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   updateUserRole: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) })).mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   approveUser: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager"]).default("agent") })).mutation(async ({ input, ctx }) => handleSetUserRole({ openId: input.openId, role: input.role }, ctx)),
+  setAssignPause: presidentProcedure
+    .input(z.object({ userId: z.string().min(1), until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜 형식(YYYY-MM-DD)이 올바르지 않습니다.").nullable() }))
+    .mutation(async ({ input, ctx }) => {
+      const target = await getUserByOpenId(input.userId);
+      if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
+      if (input.until !== null) {
+        const { ymdKst } = await import("../../shared/kst.js");
+        if (input.until < ymdKst(new Date())) throw new TRPCError({ code: "BAD_REQUEST", message: "과거 날짜는 지정할 수 없습니다." });
+      }
+      await upsertUser({ openId: target.openId, assignPausedUntil: input.until });
+      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: ("user." + "set_assign_pause") as any, entityType: "user", entityId: target.openId, beforeJson: { assignPausedUntil: (target as any).assignPausedUntil ?? null }, afterJson: { assignPausedUntil: input.until } });
+      return { success: true, assignPausedUntil: input.until };
+    }),
   setUserBranch: presidentProcedure
     .input(z.object({ openId: z.string().min(1), branchId: z.string().min(1).nullable() }))
     .mutation(async ({ input, ctx }) => {

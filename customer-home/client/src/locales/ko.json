@@ -775,7 +775,7 @@
   "systemConfig.normalSlaLabel": "일반 접수 처리 한도 (분)",
   "systemConfig.autoAssignSection": "상담 자동 배정 및 근무시간",
   "systemConfig.autoAssignToggle": "신규 인입 실시간 자동 배정 활성화",
-  "systemConfig.onlyOnDutyToggle": "현재 출근 중인 상담원에게만 배정",
+  "systemConfig.onlyOnDutyToggle": "출근한 상담원 우선(없으면 전체 순번)",
   "systemConfig.workStartLabel": "배정 시작 시각",
   "systemConfig.workEndLabel": "배정 마감 시각",
   "systemConfig.presidentSecretSection": "사장님(대표) 전용 시스템 연동 키",
@@ -1778,5 +1778,12 @@
   "admin.developer.features": "기능 스위치",
   "admin.developer.monitoring": "모니터링·기록",
   "admin.idleBanner": "오래 조작이 없어 자동 새로고침을 일부 멈췄습니다 — 아무 데나 누르면 다시 시작",
-  "admin.idleBanner.resume": "다시 시작"
+  "admin.idleBanner.resume": "다시 시작",
+  "agentPause.label": "배정 제외(휴가)",
+  "agentPause.dateInputLabel": "배정 제외 복귀일",
+  "agentPause.save": "저장",
+  "agentPause.clear": "해제",
+  "agentPause.saved": "배정 제외가 설정되었습니다.",
+  "agentPause.cleared": "배정 제외가 해제되었습니다.",
+  "agentPause.failed": "배정 제외 설정에 실패했습니다."
 }

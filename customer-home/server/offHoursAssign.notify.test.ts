@@ -94,9 +94,9 @@ describe("FX-U1B: offHoursAssign notification suppression", () => {
     vi.clearAllMocks();
   });
 
-  it("출근 상담원 0명 + 대기 2건 → assignPendingOffHours 실행 시 createNotification 0회", async () => {
+  it("배정 가능 상담원 0명(전원 휴가) + 대기 2건 → assignPendingOffHours 실행 시 createNotification 0회", async () => {
     mockListUsers.mockResolvedValue([
-      { openId: "agent-1", role: "agent", status: "active", branchId: "b1" },
+      { openId: "agent-1", role: "agent", status: "active", branchId: "b1", assignPausedUntil: "2026-10-14" },
     ]);
     mockAttendanceDocs = [];
     mockPendingConsultations = [
@@ -111,7 +111,7 @@ describe("FX-U1B: offHoursAssign notification suppression", () => {
 
   it("autoAssignLead 를 기본값으로 직접 부르면(상담 생성 경로) createNotification 1회", async () => {
     mockListUsers.mockResolvedValue([
-      { openId: "agent-1", role: "agent", status: "active", branchId: "b1" },
+      { openId: "agent-1", role: "agent", status: "active", branchId: "b1", assignPausedUntil: "2026-10-14" },
     ]);
     mockAttendanceDocs = [];
 

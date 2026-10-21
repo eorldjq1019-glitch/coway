@@ -8,6 +8,9 @@ import { captureServerError } from "../_core/monitoring.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { maskDisplayName } from "./leadCrypto.js";
 import { canStatusTransition } from "../../shared/consultationTransitions.js";
+import { pickNextAvailableAgent } from "./assignCandidates.js";
+import { assertAssignableUser } from "./assignableGuard.js";
+import { ymdKst } from "../../shared/kst.js";
 
 export type SmsTemplateType = "quote_schedule" | "missed_call" | "showroom_link";
 
@@ -33,13 +36,9 @@ export async function dispatchNextAvailableAgent(branchId: string, consultationI
   assigneeName: string;
 }> {
   const onDutyAgents = await listOnDutyAgents(branchId);
-  if (!onDutyAgents || onDutyAgents.length === 0) {
-    throw new Error("현재 해당 지점에 근무 중(출근)인 상담원이 없습니다.");
-  }
-
-  // Least-Loaded: 오늘 당일 통화/배정 수가 가장 적은 상담원 선택
-  const sorted = [...onDutyAgents].sort((a, b) => (a.todayCallCount ?? 0) - (b.todayCallCount ?? 0));
-  const chosen = sorted[0];
+  const chosen = pickNextAvailableAgent(onDutyAgents || [], ymdKst());
+  if (!chosen) throw new Error("배정할 수 있는 상담원이 없습니다(전원 휴가·점검 계정 제외).");
+  await assertAssignableUser(chosen.openId);
 
   const docRef = consultationDoc(consultationId);
   const now = new Date();

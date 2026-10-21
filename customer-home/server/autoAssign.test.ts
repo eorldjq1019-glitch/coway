@@ -78,15 +78,35 @@ describe("M4: autoAssignLead Unit Tests", () => {
     expect(mockCreateAuditLog).toHaveBeenCalled();
   });
 
-  it("3. 출근 중인 상담원이 없는 경우 미배정 처리 및 관리자 알림 발행", async () => {
+  it("3. 출근 기록 없음 + 활성 상담원 1명 → 그 상담원에게 배정(basis all_active)", async () => {
     mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
-    mockListUsers.mockResolvedValue([{ openId: "agent_A", name: "김상담", role: "agent", status: "active" }]);
+    mockListUsers.mockResolvedValue([{ openId: "agent_A", name: "김상담", role: "agent", status: "active", branchId: "branch-A" }]);
     mockGet.mockResolvedValueOnce({ empty: true, docs: [] });
+    mockGet.mockResolvedValueOnce({ size: 0 });
+    mockLeadData = { status: "new", leadStage: "new", branchId: "branch-A" };
+    mockAgentData = { role: "agent", status: "active", branchId: "branch-A" };
 
-    const result = await autoAssignLead({ consultationId: "consult-102", customerName: "박고객" });
+    const result = await autoAssignLead({ consultationId: "consult-102", customerName: "박고객", branchId: "branch-A" });
+    expect(result.assigned).toBe(true);
+    expect(result.assigneeId).toBe("agent_A");
+    expect(mockCreateAuditLog).toHaveBeenCalledWith(expect.objectContaining({
+      afterJson: expect.objectContaining({ assigneeId: "agent_A", basis: "all_active" }),
+    }));
+  });
+
+  it("3-1. 후보 0명(전원 휴가 또는 상담원 없음)인 경우 미배정 처리 및 관리자 알림 발행", async () => {
+    mockGet.mockResolvedValueOnce({ exists: true, data: () => ({ enabled: true, mode: "roundRobin", onlyOnDuty: true }) });
+    mockListUsers.mockResolvedValue([]);
+
+    const result = await autoAssignLead({ consultationId: "consult-102-none", customerName: "박고객" });
     expect(result.assigned).toBe(false);
     expect(result.reason).toBe("no_agent_available");
-    expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({ type: "system", title: "상담 자동 배정 대기", targetRoles: ["manager", "branch_manager", "president"] }));
+    expect(mockCreateNotification).toHaveBeenCalledWith(expect.objectContaining({
+      type: "system",
+      title: "상담 자동 배정 대기",
+      message: "배정할 수 있는 상담원이 없습니다(전원 휴가이거나 상담원 계정 없음)",
+      targetRoles: ["manager", "branch_manager", "president"],
+    }));
   });
 
   it("4. agent status === 'revoked' 인 경우 배정 실패 (assigned: false)", async () => {
