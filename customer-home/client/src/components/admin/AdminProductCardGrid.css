@@ -81,16 +81,7 @@
   opacity: 0.8;
 }
 
-/* Card Grid Wrapper with light storefront tokens */
 .admin-product-card-grid-wrapper {
-  --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
-  --border: 214.3 31.8% 91.4%;
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-  --foreground: 222.2 84% 4.9%;
-  --primary: 221.2 83.2% 53.3%;
-  --primary-foreground: 210 40% 98%;
   margin-top: 16px;
 }
 
@@ -117,10 +108,36 @@
   border-radius: 8px;
 }
 
+/* 고객 카드는 흰 배경 기준 디자인이므로 관리자 다크 테마에서도 카드 미리보기 영역만 고객 화면 토큰(라이트)을 적용 */
 .admin-product-card-container {
   position: relative;
   border-radius: 8px;
   cursor: pointer;
+  color-scheme: light;
+  background: #ffffff;
+  color: #111111;
+  --background: #ffffff;
+  --foreground: #111111;
+  --card: #ffffff;
+  --card-foreground: #111111;
+  --popover: #ffffff;
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #111111;
+  --muted: #f4f4f4;
+  --muted-foreground: #6b6b6b;
+  --accent: #f0f0f0;
+  --accent-foreground: #111111;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #111111;
+  --accent-orange: #ea580c;
+  --accent-orange-strong: #c2410c;
+  --accent-orange-text: #9a3412;
 }
 
 .admin-card-overlay-header {
