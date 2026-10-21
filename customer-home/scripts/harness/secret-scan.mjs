@@ -9,8 +9,8 @@ export async function checkSecretScan(baseDir) {
   const dirs = ["server", "client", "shared", "scripts"];
   // 시크릿 폴백 리터럴 (빈 문자열 기본값 || "" 은 제외하고 실제 비어있지 않은 리터럴 감지)
   const patFallback = new RegExp("process\\.env\\.[A-Z_]*(SECRET|KEY|TOKEN|PASSWORD)[A-Z_]*\\s*\\|\\|\\s*['\"]([^'\"]+)['\"]", "i");
-  // 실제 하드코딩된 시크릿 패턴 (30자 이상 Google API Key, Stripe Live Key, PEM Private Key 블록, 40자 이상 JWT)
-  const patSecret = new RegExp("(?:AIza[0-9A-Za-z_-]{30,}|sk_live_[0-9a-zA-Z]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{40,})");
+  // 실제 하드코딩된 시크릿 패턴 (30자 이상 Google API Key, Stripe Live Key, PEM Private Key 블록, 40자 이상 JWT, 20자 이상 Supabase Secret)
+  const patSecret = new RegExp("(?:AIza[0-9A-Za-z_-]{30,}|sk_live_[0-9a-zA-Z]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{40,}|sb_secret_[A-Za-z0-9_-]{20,})");
 
   const violations = [];
 
@@ -26,7 +26,7 @@ export async function checkSecretScan(baseDir) {
       } else if (ent.isFile()) {
         const ext = path.extname(ent.name);
         if (![".ts", ".tsx", ".js", ".mjs", ".cjs"].includes(ext)) continue;
-        if (ent.name.includes(".test.") || ent.name.includes(".spec.") || ent.name.startsWith("test")) continue;
+        if (ent.name.includes(".test.") || ent.name.includes(".spec.")) continue;
         if (ent.name === "secret-scan.mjs") continue;
 
         const content = fs.readFileSync(full, "utf8");
@@ -38,7 +38,6 @@ export async function checkSecretScan(baseDir) {
               file: path.relative(baseDir, full),
               line: idx + 1,
               type: "secret_fallback_literal",
-              snippet: line.trim(),
             });
           }
           if (patSecret.test(line)) {
@@ -46,7 +45,6 @@ export async function checkSecretScan(baseDir) {
               file: path.relative(baseDir, full),
               line: idx + 1,
               type: "hardcoded_secret_token",
-              snippet: line.trim().slice(0, 100),
             });
           }
         });
@@ -59,7 +57,7 @@ export async function checkSecretScan(baseDir) {
   }
 
   if (violations.length > 0) {
-    const details = violations.map((v) => `${v.file}:${v.line} (${v.type}) -> ${v.snippet}`).join("\n");
+    const details = violations.map((v) => `${v.file}:${v.line} (${v.type})`).join("\n");
     return {
       name: "시크릿 무결성 및 폴백 방지 검사",
       pass: false,
