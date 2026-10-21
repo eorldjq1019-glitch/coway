@@ -104,6 +104,11 @@ export default [
       await textarea.fill("# 개인정보처리방침\n코웨이 QA 검증 최신 개정본");
       const dateInput = page.locator("input[type='date']").first();
       await dateInput.fill("2026-10-01");
+      await page.waitForFunction(
+        (el) => el && el.value === "2026-10-01",
+        await dateInput.elementHandle(),
+        { timeout: 5000 }
+      );
       await page.waitForTimeout(200);
 
       await saveBtn.click();

@@ -165,6 +165,12 @@
   border: 1px solid var(--admin-warning-border);
 }
 
+.admin-product-card-container .admin-card-badge-hidden {
+  background: color-mix(in srgb, var(--accent-orange) 12%, var(--card));
+  color: var(--accent-orange-text);
+  border-color: color-mix(in srgb, var(--accent-orange) 30%, transparent);
+}
+
 .admin-card-actions {
   display: inline-flex;
   gap: 4px;
