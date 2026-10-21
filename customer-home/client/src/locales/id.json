@@ -771,7 +771,7 @@
   "systemConfig.normalSlaLabel": "Batas SLA Normal (menit)",
   "systemConfig.autoAssignSection": "Penugasan Otomatis & Jam Kerja",
   "systemConfig.autoAssignToggle": "Aktifkan penugasan otomatis real-time",
-  "systemConfig.onlyOnDutyToggle": "출근한 상담원 우선(없으면 전체 순번)",
+  "systemConfig.onlyOnDutyToggle": "Utamakan agen bertugas (fallback ke semua urutan)",
   "systemConfig.workStartLabel": "Mulai Penugasan",
   "systemConfig.workEndLabel": "Selesai Penugasan",
   "systemConfig.presidentSecretSection": "Pengaturan Rahasia Khusus Presiden",
@@ -1613,11 +1613,11 @@
   "admin.customers.searchTruncated": "Hasil pencarian melebihi 600 item. Hanya menampilkan 600 hasil terbaru. Silakan cari dengan nomor telepon yang tepat.",
   "confirmIntake.goHome": "Beranda",
   "confirmIntake.contactHint": "Jika Anda membutuhkan bantuan, silakan hubungi konsultan Anda.",
-  "agentPause.label": "배정 제외(휴가)",
-  "agentPause.dateInputLabel": "배정 제외 복귀일",
-  "agentPause.save": "저장",
-  "agentPause.clear": "해제",
-  "agentPause.saved": "배정 제외가 설정되었습니다.",
-  "agentPause.cleared": "배정 제외가 해제되었습니다.",
-  "agentPause.failed": "배정 제외 설정에 실패했습니다."
+  "agentPause.label": "Pengecualian Penugasan (Cuti)",
+  "agentPause.dateInputLabel": "Tanggal Kembali",
+  "agentPause.save": "Simpan",
+  "agentPause.clear": "Hapus",
+  "agentPause.saved": "Pengecualian penugasan telah diatur.",
+  "agentPause.cleared": "Pengecualian penugasan telah dibatalkan.",
+  "agentPause.failed": "Gagal mengatur pengecualian penugasan."
 }

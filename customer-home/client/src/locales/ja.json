@@ -771,7 +771,7 @@
   "systemConfig.normalSlaLabel": "通常受付処理上限 (分)",
   "systemConfig.autoAssignSection": "自動配分＆勤務時間",
   "systemConfig.autoAssignToggle": "新規インバウンドのリアルタイム自動配分を有効化",
-  "systemConfig.onlyOnDutyToggle": "출근한 상담원 우선(없으면 전체 순번)",
+  "systemConfig.onlyOnDutyToggle": "出勤中の相談員を優先（不在時は全順番）",
   "systemConfig.workStartLabel": "配分開始時刻",
   "systemConfig.workEndLabel": "配分終了時刻",
   "systemConfig.presidentSecretSection": "代表(代表取締役)専用シークレット設定",
@@ -1613,11 +1613,11 @@
   "admin.customers.searchTruncated": "検索結果が600件を超えているため、直近600件のみ表示されます。正確な電話番号で検索してください。",
   "confirmIntake.goHome": "ホームへ",
   "confirmIntake.contactHint": "お問い合わせが必要な場合は、担当の相談員にご連絡ください。",
-  "agentPause.label": "배정 제외(휴가)",
-  "agentPause.dateInputLabel": "배정 제외 복귀일",
-  "agentPause.save": "저장",
-  "agentPause.clear": "해제",
-  "agentPause.saved": "배정 제외가 설정되었습니다.",
-  "agentPause.cleared": "배정 제외가 해제되었습니다.",
-  "agentPause.failed": "배정 제외 설정에 실패했습니다."
+  "agentPause.label": "割当除外（休暇）",
+  "agentPause.dateInputLabel": "割当除外の復帰日",
+  "agentPause.save": "保存",
+  "agentPause.clear": "解除",
+  "agentPause.saved": "割当除外が設定されました。",
+  "agentPause.cleared": "割当除外が解除されました。",
+  "agentPause.failed": "割当除外の設定に失敗しました。"
 }

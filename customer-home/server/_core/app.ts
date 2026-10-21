@@ -25,6 +25,7 @@ import { jsonErrorHandler } from "./errorHandler.js";
 import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
 import { readCounterRoutes } from "./qaReadCounter.js";
 import { maintenanceGate } from "./maintenanceGate.js";
+import { publicCacheControl } from "./publicCacheControl.js";
 interface HelmetCspOptions { contentSecurityPolicy?: { reportOnly?: boolean; directives?: Record<string, string[]> }; }
 
 export function helmet(options?: HelmetCspOptions) {
@@ -176,24 +177,13 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   });
 
   // tRPC API
-  const PUBLIC_CACHEABLE = new Set(["products.published", "systemConfigs.public", "legal.get", "featureFlags.publicFlags", "pricingRules.get", "growthRules.public"]);
   app.use(
     "/api/trpc",
     createExpressMiddleware({
       router: appRouter,
       createContext,
       responseMeta({ paths, type, errors }) {
-        const canCache = errors.length === 0 && type === "query" && paths && paths.every((p) => PUBLIC_CACHEABLE.has(p));
-        if (!canCache) return { headers: { "cache-control": "no-store" } };
-        const isProducts = paths.includes("products.published");
-        const isPublicFlags = paths.includes("featureFlags.publicFlags");
-        let cacheControl = "public, s-maxage=60, stale-while-revalidate=300";
-        if (isProducts) {
-          cacheControl = "public, s-maxage=5, stale-while-revalidate=10";
-        } else if (isPublicFlags) {
-          cacheControl = "public, s-maxage=10, stale-while-revalidate=20";
-        }
-        return { headers: { "cache-control": cacheControl } };
+        return { headers: { "cache-control": publicCacheControl(paths, type, errors.length) } };
       },
       onError({ error, path }) {
         if (!shouldCaptureTrpcError(error)) return;
