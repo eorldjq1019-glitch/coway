@@ -102,7 +102,7 @@ function Router() {
 function AdminAppContent() {
   const { isEmergency } = useFeatureFlags();
   const [location] = useLocation();
-  const meQuery = trpc.auth.me.useQuery(undefined, { retry: 1 });
+  const meQuery = trpc.auth.me.useQuery(undefined, { enabled: Boolean(isEmergency), retry: 1 });
   const isSuperAdmin = meQuery.data?.role === "super_admin";
   const isLoginPage = location === adminPath("/login");
 

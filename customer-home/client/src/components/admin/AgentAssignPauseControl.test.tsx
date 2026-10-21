@@ -3,8 +3,7 @@ import React from "react";
 (globalThis as any).React = React;
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent, screen, cleanup } from "@testing-library/react";
-import { AgentAssignPauseControl } from "./AgentAssignPauseControl";
-import type { PublicUser } from "@/../../server/db/admin.users";
+import { AgentAssignPauseControl, type AgentUserItem } from "./AgentAssignPauseControl";
 
 const mockMutate = vi.fn();
 
@@ -38,14 +37,11 @@ vi.mock("sonner", () => ({
 }));
 
 describe("AS1: AgentAssignPauseControl 단위 테스트", () => {
-  const baseAgent: PublicUser = {
+  const baseAgent: AgentUserItem = {
     id: "user-1",
     openId: "agent-1",
     role: "agent",
-    createdAt: new Date(),
-    mfaEnabled: false,
     name: "김상담",
-    email: "agent@coway.test",
     assignPausedUntil: null,
   };
 
@@ -65,7 +61,7 @@ describe("AS1: AgentAssignPauseControl 단위 테스트", () => {
   });
 
   it("2. 휴가 설정된 상담원은 상태(10-25까지 배정 제외) 및 해제 버튼 표시", () => {
-    const pausedAgent: PublicUser = {
+    const pausedAgent: AgentUserItem = {
       ...baseAgent,
       assignPausedUntil: "2026-10-25",
     };
@@ -90,7 +86,7 @@ describe("AS1: AgentAssignPauseControl 단위 테스트", () => {
   });
 
   it("4. 해제 버튼 클릭 시 mutate 1회(until: null) 호출", () => {
-    const pausedAgent: PublicUser = {
+    const pausedAgent: AgentUserItem = {
       ...baseAgent,
       assignPausedUntil: "2026-10-25",
     };

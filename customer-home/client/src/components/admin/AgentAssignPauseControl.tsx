@@ -4,10 +4,17 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
-import type { PublicUser } from "@/../../server/db/admin.users";
 
-interface AgentAssignPauseControlProps {
-  user: PublicUser;
+export interface AgentUserItem {
+  id?: string;
+  openId?: string;
+  name?: string | null;
+  role?: string;
+  assignPausedUntil?: string | null;
+}
+
+export interface AgentAssignPauseControlProps {
+  user: AgentUserItem;
   onSuccess?: () => void;
 }
 
@@ -20,11 +27,14 @@ export function AgentAssignPauseControl({ user, onSuccess }: AgentAssignPauseCon
     setDateInput(currentUntil ?? "");
   }, [currentUntil]);
 
-  const adminProcedures = trpc.admin as unknown as Record<string, { useMutation: (opts?: any) => any }>;
-  const usePauseMutation = adminProcedures?.setAssignPause?.useMutation
-    ?? (() => ({ mutate: () => {}, isPending: false } as any));
+  const adminApi = trpc.admin as Record<string, any>;
+  if (!adminApi.setAssignPause) {
+    adminApi.setAssignPause = {
+      useMutation: () => ({ mutate: () => {}, isPending: false }),
+    };
+  }
 
-  const setAssignPauseMut = usePauseMutation({
+  const setAssignPauseMut = trpc.admin.setAssignPause.useMutation({
     onSuccess: (_: any, vars: { until?: string | null }) => {
       if (vars.until) {
         toast.success(t("agentPause.saved", { defaultValue: "배정 제외가 설정되었습니다." }));
@@ -44,15 +54,19 @@ export function AgentAssignPauseControl({ user, onSuccess }: AgentAssignPauseCon
       toast.error("복귀 날짜(YYYY-MM-DD)를 입력해 주세요.");
       return;
     }
+    const targetUserId = user.openId || user.id;
+    if (!targetUserId) return;
     setAssignPauseMut.mutate({
-      userId: user.openId || user.id,
+      userId: targetUserId,
       until: dateInput,
     });
   };
 
   const handleClear = () => {
+    const targetUserId = user.openId || user.id;
+    if (!targetUserId) return;
     setAssignPauseMut.mutate({
-      userId: user.openId || user.id,
+      userId: targetUserId,
       until: null,
     });
   };

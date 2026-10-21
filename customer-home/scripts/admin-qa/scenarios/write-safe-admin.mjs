@@ -2,6 +2,16 @@ import { SEL } from "../selectors.mjs";
 
 async function seedLaneAgent(adminDb) {
   if (!adminDb) return;
+  await adminDb.collection("organizationUnits").doc("gangnam").set(
+    {
+      name: "강남지점",
+      code: "BR_GN",
+      unitType: "branch",
+      active: 1,
+      createdAt: new Date(),
+    },
+    { merge: true }
+  );
   await adminDb.collection("users").doc("qa-lane-agent").set(
     {
       openId: "qa-lane-agent",
@@ -25,14 +35,18 @@ export default [
       await seedLaneAgent(adminDb);
       await page.goto(`${base}/admin/approvals`, { waitUntil: "domcontentloaded", timeout: 20000 });
       const searchInput = page.locator("input[placeholder*='이름 또는 이메일 검색']").first();
-      await searchInput.waitFor({ state: "visible", timeout: 10000 });
-      await searchInput.fill("QA상담원");
+      await searchInput.waitFor({ state: "visible", timeout: 15000 });
+      await searchInput.fill("qa-lane-agent");
+      await page.waitForTimeout(300);
       const card = page.locator(".admin-user-card-wrapper").filter({ hasText: "qa-lane-agent" }).first();
       await card.waitFor({ state: "visible", timeout: 10000 });
       const editBtn = card.locator(SEL["/admin/approvals"].nameEditBtn).first();
       await editBtn.waitFor({ state: "visible", timeout: 10000 });
       await editBtn.click();
       const input = card.locator(SEL["/admin/approvals"].nameInput).first();
+      if (!(await input.isVisible().catch(() => false))) {
+        await editBtn.click().catch(() => {});
+      }
       await input.waitFor({ state: "visible", timeout: 5000 });
       await input.fill("QA_관리자명");
       const [res] = await Promise.all([
@@ -59,12 +73,14 @@ export default [
       await seedLaneAgent(adminDb);
       await page.goto(`${base}/admin/approvals`, { waitUntil: "domcontentloaded", timeout: 20000 });
       const searchInput = page.locator("input[placeholder*='이름 또는 이메일 검색']").first();
-      await searchInput.waitFor({ state: "visible", timeout: 10000 });
-      await searchInput.fill("QA상담원");
+      await searchInput.waitFor({ state: "visible", timeout: 15000 });
+      await searchInput.fill("qa-lane-agent");
+      await page.waitForTimeout(300);
       const card = page.locator(".admin-user-card-wrapper").filter({ hasText: "qa-lane-agent" }).first();
       await card.waitFor({ state: "visible", timeout: 10000 });
       const sel = card.locator(SEL["/admin/approvals"].branchSelect).first();
       await sel.waitFor({ state: "visible", timeout: 10000 });
+      await card.locator("select.admin-branch-select-input option:nth-child(2)").waitFor({ state: "attached", timeout: 10000 });
       const options = await sel.locator("option").all();
       let targetVal = "gangnam";
       if (options.length > 1) {

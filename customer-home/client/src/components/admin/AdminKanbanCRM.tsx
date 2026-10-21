@@ -83,6 +83,7 @@ export function AdminKanbanCRM() {
                 return (
                   <div
                     key={stage.id}
+                    data-kanban-column={stage.id}
                     onDragOver={(e) => drag.handleDragOver(stage.id, e)}
                     onDragLeave={(e) => drag.handleDragLeave(stage.id, e)}
                     onDrop={(e) => drag.handleDrop(stage.id, e)}
@@ -134,14 +135,33 @@ export function AdminKanbanCRM() {
       {drag.choiceDialog && (
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "var(--admin-card)", border: "1px solid var(--admin-card-border)", borderRadius: "12px", padding: "20px", maxWidth: "340px", width: "90%" }}>
-            <h4 style={{ margin: "0 0 8px", fontSize: "15px", fontWeight: 700, color: "var(--admin-text-main)" }}>보류 / 취소 선택</h4>
-            <p style={{ margin: "0 0 16px", fontSize: "12px", color: "var(--admin-text-muted)" }}>'{drag.choiceDialog.leadName}' 상담의 변경할 상태를 선택해 주세요.</p>
+            <h4 style={{ margin: "0 0 8px", fontSize: "15px", fontWeight: 700, color: "var(--admin-text-main)" }}>
+              {drag.choiceDialog.isWonLead ? "계약 취소 및 보류" : "보류 / 취소 선택"}
+            </h4>
+            <p style={{ margin: "0 0 12px", fontSize: "12px", color: "var(--admin-text-muted)" }}>'{drag.choiceDialog.leadName}' 상담의 변경할 상태를 선택해 주세요.</p>
+            {drag.choiceDialog.isWonLead && (
+              <div style={{ marginBottom: "12px" }}>
+                <textarea
+                  data-testid="admin-cancel-reason-input"
+                  placeholder="계약 취소 사유를 2자 이상 입력해 주세요 (필수)"
+                  value={drag.cancelReason}
+                  onChange={(e) => drag.setCancelReason(e.target.value)}
+                  style={{ width: "100%", height: "60px", fontSize: "12px", padding: "6px 8px", borderRadius: "6px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", color: "var(--admin-text-main)", resize: "none", boxSizing: "border-box" }}
+                />
+              </div>
+            )}
             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
               <button type="button" onClick={() => { const d = drag.choiceDialog!; drag.setChoiceDialog(null); drag.executeChange(d.leadId, "on_hold", "보류/재연락"); }} style={{ padding: "8px 12px", borderRadius: "6px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", color: "var(--admin-text-main)", fontSize: "13px", cursor: "pointer", fontWeight: 600 }}>
                 ⏸️ 보류 (재연락 예정)
               </button>
-              <button type="button" onClick={() => { const d = drag.choiceDialog!; drag.setChoiceDialog(null); drag.executeChange(d.leadId, "lost", "취소/실패"); }} style={{ padding: "8px 12px", borderRadius: "6px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", color: "var(--admin-danger, #ef4444)", fontSize: "13px", cursor: "pointer", fontWeight: 600 }}>
-                ❌ 취소 (실패/거절)
+              <button
+                type="button"
+                data-testid="admin-btn-cancel-won"
+                disabled={Boolean(drag.choiceDialog.isWonLead && drag.cancelReason.trim().length < 2)}
+                onClick={() => { const d = drag.choiceDialog!; drag.setChoiceDialog(null); drag.executeChange(d.leadId, "lost", "계약 취소", drag.cancelReason.trim()); }}
+                style={{ padding: "8px 12px", borderRadius: "6px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", color: "var(--admin-danger, #ef4444)", fontSize: "13px", cursor: drag.choiceDialog.isWonLead && drag.cancelReason.trim().length < 2 ? "not-allowed" : "pointer", fontWeight: 600, opacity: drag.choiceDialog.isWonLead && drag.cancelReason.trim().length < 2 ? 0.5 : 1 }}
+              >
+                {drag.choiceDialog.isWonLead ? "❌ 계약 취소 (고객 취소)" : "❌ 취소 (실패/거절)"}
               </button>
               <button type="button" onClick={() => drag.setChoiceDialog(null)} style={{ padding: "6px 12px", borderRadius: "6px", background: "transparent", border: "none", color: "var(--admin-text-muted)", fontSize: "12px", cursor: "pointer" }}>
                 그만두기 (닫기)

@@ -1,5 +1,4 @@
 import { z } from "zod"; import { TRPCError } from "@trpc/server";
-
 import { Timestamp } from "firebase-admin/firestore";
 import { firebaseAgentProcedure, router } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
@@ -8,6 +7,7 @@ import { markFirstContact } from "../db/firstContact.js";
 import { createAuditLog } from "../db.js";
 import { assertTransition } from "../../shared/leadStage.js";
 import { contractedAtPatch } from "../../shared/contractedAt.js";
+import { isWonStage } from "../../shared/leadOutcome.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
 import { assertLeadAccessById, leadSourceChannel, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
@@ -16,14 +16,12 @@ import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
 import { listMyLeadDocs } from "../db/leadInbox.js";
 import { applyPartnerSourceQuery } from "../db/leadSourceQuery.js";
 import { latestChange } from "../procedures/leadInboxLatest.js";
+
 function applyLeadFilters(q: FirebaseFirestore.Query, input: any): FirebaseFirestore.Query {
   if (input?.status === "unassigned") q = q.where("assignedToUserId", "==", null);
   else if (input?.status === "in_progress") q = q.where("leadStage", "in", ["qualified", "consulting", "quote_sent", "installation_review", "submitted-to-hq", "hq-review", "contract-sent", "install-scheduled"]);
   else if (input?.status === "agent_pending_confirmation") q = q.where("status", "==", "agent_pending_confirmation");
-  if (input?.updatedAfter) {
-    const threshold = new Date(input.updatedAfter);
-    if (!isNaN(threshold.getTime())) q = q.where("updatedAt", ">", Timestamp.fromDate(threshold));
-  }
+  if (input?.updatedAfter && !isNaN(new Date(input.updatedAfter).getTime())) q = q.where("updatedAt", ">", Timestamp.fromDate(new Date(input.updatedAfter)));
   return q;
 }
 
@@ -44,12 +42,9 @@ export const leadInboxRouter = router({
           applyLeadFilters(firestore.collection(CONSULTATIONS).where("branchId", "==", "unassigned"), input).orderBy("updatedAt", "desc").limit(300).get(),
         ]);
         const seen = new Set<string>();
-        rawDocs = [];
-        for (const d of [...snap1.docs, ...snap2.docs]) if (!seen.has(d.id)) { seen.add(d.id); rawDocs.push(d); }
-        rawDocs.sort((a, b) => {
-          const parseT = (d: any) => d.data()?.updatedAt?.toMillis ? d.data().updatedAt.toMillis() : (d.data()?.updatedAt ? new Date(d.data().updatedAt).getTime() : 0);
-          return parseT(b) - parseT(a);
-        });
+        rawDocs = [...snap1.docs, ...snap2.docs].filter((d) => (seen.has(d.id) ? false : (seen.add(d.id), true)));
+        const parseT = (d: any) => d.data()?.updatedAt?.toMillis ? d.data().updatedAt.toMillis() : (d.data()?.updatedAt ? new Date(d.data().updatedAt).getTime() : 0);
+        rawDocs.sort((a, b) => parseT(b) - parseT(a));
         if (rawDocs.length > 300) rawDocs = rawDocs.slice(0, 300);
       } else if (input?.scope === "my" && ctx.user?.openId) {
         rawDocs = await listMyLeadDocs(ctx.user.openId, scope.kind === "only" ? scope.branchId : undefined, input?.updatedAfter);
@@ -72,54 +67,66 @@ export const leadInboxRouter = router({
       if (input?.source === "partner") rawDocs = rawDocs.filter((d: any) => isPartnerApplication(d) && d.data()?.isPurged !== true && d.data()?.status !== "deleted");
       else if (input?.source) rawDocs = rawDocs.filter((d: any) => !isHiddenFromCustomerLeads(d) && sourceMatches(leadSourceChannel(d.data()?.source), input.source));
       else rawDocs = rawDocs.filter((d: any) => !isHiddenFromCustomerLeads(d));
-      if (input?.marketingConsent) {
-        rawDocs = rawDocs.filter((d: any) => d.data()?.marketingConsentAt != null);
-      }
+      if (input?.marketingConsent) rawDocs = rawDocs.filter((d: any) => d.data()?.marketingConsentAt != null);
 
-      let agentPendingCount = 0;
-      if (scope.kind === "unassigned") {
-        agentPendingCount = rawDocs.filter((d: any) => d.data()?.status === "agent_pending_confirmation").length;
-      } else {
+      let agentPendingCount = rawDocs.filter((d: any) => d.data()?.status === "agent_pending_confirmation").length;
+      if (scope.kind !== "unassigned") {
         try {
           let countQ: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
           if (scope.kind === "only") countQ = countQ.where("branchId", "==", scope.branchId);
-          const countSnap = await (countQ as any).count().get();
-          agentPendingCount = countSnap.data().count;
-        } catch {
-          agentPendingCount = rawDocs.filter((d: any) => d.data()?.status === "agent_pending_confirmation").length;
-        }
+          agentPendingCount = (await (countQ as any).count().get()).data().count;
+        } catch (e) { void e; }
       }
-
       return { items: rawDocs.map(toLeadListItem), timestamp: new Date().toISOString(), agentPendingCount };
     }),
 
   agentPendingCount: firebaseAgentProcedure.query(async ({ ctx }) => {
     const scope = resolveBranchScope(ctx.user);
-    let countQ: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
-    if (scope.kind === "only") countQ = countQ.where("branchId", "==", scope.branchId);
-    try {
-      const countSnap = await (countQ as any).count().get();
-      return { count: countSnap.data().count };
-    } catch {
-      const snap = await countQ.get();
-      return { count: snap.size };
-    }
+    let q: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS).where("status", "==", "agent_pending_confirmation");
+    if (scope.kind === "only") q = q.where("branchId", "==", scope.branchId);
+    try { return { count: (await (q as any).count().get()).data().count }; }
+    catch { return { count: (await q.get()).size }; }
   }),
 
   updateStage: firebaseAgentProcedure
     .input(z.object({ id: z.string().min(1), stage: z.string().min(1), note: z.string().optional() }))
     .mutation(async ({ input, ctx }) => {
-      const lead = await assertLeadAccessById(input.id, ctx.user);
-      const prevStage = lead.leadStage || "new";
+      const lead = await assertLeadAccessById(input.id, ctx.user), prevStage = lead.leadStage || "new";
       assertTransition(prevStage, input.stage);
+      const isWonCancel = isWonStage(prevStage) && input.stage === "lost", trimmedNote = input.note?.trim() ?? "";
+      if (isWonCancel && trimmedNote.length < 2) throw new TRPCError({ code: "BAD_REQUEST", message: "계약 취소 사유를 2자 이상 입력해야 합니다." });
+      if (isWonCancel && (lead as any).rewardStatus) {
+        const actorId = ctx.user?.openId ?? "agent", rStatus = (lead as any).rewardStatus;
+        if (rStatus === "confirmed" || rStatus === "paid") {
+          const { cancelConfirmedReward } = await import("../db/rewardPayout.js");
+          await cancelConfirmedReward({ consultationId: input.id, actorId, reason: trimmedNote });
+        } else if (rStatus === "requested" || rStatus === "approved") {
+          const { voidReward } = await import("../db/rewardLedger.js");
+          await voidReward({ consultationId: input.id, actorId, reason: trimmedNote, allowed: ["requested", "approved"] });
+        }
+      }
       const now = new Date();
-      await consultationDoc(input.id).update({ leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now), ...(input.stage === "won" ? { wonAt: Timestamp.fromDate(now) } : {}), ...contractedAtPatch(prevStage, input.stage, (lead as any).contractedAt, Timestamp.fromDate(now)) });
+      await consultationDoc(input.id).update({
+        leadStage: input.stage, updatedAt: Timestamp.fromDate(now), lastActivityAt: Timestamp.fromDate(now),
+        ...(input.stage === "won" ? { wonAt: Timestamp.fromDate(now) } : {}),
+        ...contractedAtPatch(prevStage, input.stage, (lead as any).contractedAt, Timestamp.fromDate(now)),
+      });
       try { await markFirstContact(input.id, now); } catch (e) { console.error("leadInbox.markFirstContact", e); }
+      if (isWonCancel) {
+        try {
+          const { addCrmActivity } = await import("../db/crmActivities.js");
+          await addCrmActivity({
+            consultationId: input.id, type: "status_change", actorId: ctx.user?.openId ?? "agent",
+            actorName: ctx.user?.name ?? ctx.user?.email ?? "상담원", note: `계약 취소: ${trimmedNote}`,
+            metadata: { prevStage, nextStage: "lost", cancelReason: trimmedNote }, createdAt: now,
+          });
+        } catch (e) { console.error("leadInbox.addCrmActivity", e); }
+      }
       try {
         await createAuditLog({
           actorId: ctx.user?.openId ?? "agent", actorEmail: ctx.user?.email ?? null,
           action: "lead.stage_change", entityType: "consultation", entityId: input.id,
-          beforeJson: { stage: prevStage }, afterJson: { stage: input.stage },
+          beforeJson: { stage: prevStage }, afterJson: { stage: input.stage, ...(isWonCancel ? { cancelReason: trimmedNote } : {}) },
         });
       } catch { /* 감사 실패가 본 작업을 막지 않는다 */ }
       return { success: true };
@@ -131,10 +138,7 @@ export const leadInboxRouter = router({
       const scope = resolveBranchScope(ctx.user);
       let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
       if (scope.kind === "only") query = query.where("branchId", "==", scope.branchId);
-      if (input.updatedAfter) {
-        const threshold = new Date(input.updatedAfter);
-        if (!isNaN(threshold.getTime())) query = query.where("updatedAt", ">", Timestamp.fromDate(threshold));
-      }
+      if (input.updatedAfter && !isNaN(new Date(input.updatedAfter).getTime())) query = query.where("updatedAt", ">", Timestamp.fromDate(new Date(input.updatedAfter)));
       const snap = await query.orderBy("updatedAt", "desc").limit(100).get();
       return { items: snap.docs.filter((d: any) => !isHiddenFromCustomerLeads(d)).map(toLeadListItem), timestamp: new Date().toISOString() };
     }),
@@ -159,23 +163,17 @@ export const leadInboxRouter = router({
     .mutation(async ({ input, ctx }) => {
       const actorId = ctx.user?.openId ?? "agent", actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
       const lead = await assertLeadAccessById(input.id, ctx.user);
-      if (lead.status === "cancelled" || lead.status === "completed") {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
-      }
+      if (lead.status === "cancelled" || lead.status === "completed") throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
       const docRef = consultationDoc(input.id), now = Date.now(), lockOn = await isConsultationLockEnabled();
       const result = await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);
         if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
         const data = snap.data();
-        if (data?.status === "cancelled" || data?.status === "completed") {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
-        }
+        if (data?.status === "cancelled" || data?.status === "completed") throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
         const existingLock = data?.lockedBy;
         if (existingLock && existingLock.openId !== actorId && lockOn) {
           const lockedTime = existingLock.lockedAt?.toMillis ? existingLock.lockedAt.toMillis() : new Date(existingLock.lockedAt).getTime();
-          if ((now - lockedTime) / (1000 * 60) < 15) {
-            throw new TRPCError({ code: "CONFLICT", message: `이미 다른 상담원(${existingLock.name || "담당자"})이 선점 중입니다.` });
-          }
+          if ((now - lockedTime) / (1000 * 60) < 15) throw new TRPCError({ code: "CONFLICT", message: `이미 다른 상담원(${existingLock.name || "담당자"})이 선점 중입니다.` });
         }
         const lockPayload = { openId: actorId, name: actorName, lockedAt: Timestamp.fromMillis(now) };
         tx.update(docRef, { assigneeId: actorId, assignedAt: Timestamp.fromMillis(now), lockedBy: lockPayload, updatedAt: Timestamp.fromMillis(now) });
@@ -188,12 +186,10 @@ export const leadInboxRouter = router({
 
   processCancel: firebaseAgentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await assertLeadAccessById(input.id, ctx.user);
-    const { processConsultationCancel } = await import("../db/consultations.js");
-    return await processConsultationCancel(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
+    return (await import("../db/consultations.js")).processConsultationCancel(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
   }),
   processDeletion: firebaseAgentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await assertLeadAccessById(input.id, ctx.user);
-    const { processConsultationDeletion } = await import("../db/consultations.js");
-    return await processConsultationDeletion(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
+    return (await import("../db/consultations.js")).processConsultationDeletion(input.id, ctx.user?.openId ?? "agent", ctx.user?.email);
   }),
 });

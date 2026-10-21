@@ -1,9 +1,10 @@
 import { LeadStage, canTransition } from "@shared/leadStage";
+import { isWonStage } from "@shared/leadOutcome";
 import { KanbanColumn, kanbanColumnOf, KANBAN_COLUMN_LABELS } from "../kanbanColumn";
 
 export type DropTargetResult =
   | { ok: true; noop: true }
-  | { ok: true; requiresChoice: true; choices: readonly ("on_hold" | "lost")[] }
+  | { ok: true; requiresChoice: true; choices: readonly ("on_hold" | "lost")[]; isWonLead?: boolean }
   | { ok: true; targetStage: LeadStage; stageLabel: string; requiresConfirmation?: boolean }
   | { ok: false; reason: string };
 
@@ -52,6 +53,7 @@ export function dropTarget(
       ok: true,
       requiresChoice: true,
       choices: ["on_hold", "lost"] as const,
+      isWonLead: isWonStage(currentStage),
     };
   }
 

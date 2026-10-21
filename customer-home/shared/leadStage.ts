@@ -67,14 +67,14 @@ export const ALLOWED_TRANSITIONS: Record<LeadStage, readonly LeadStage[]> = {
   consulting: ["quote_sent", "installation_review", "won", "lost", "on_hold", "submitted-to-hq"],
   quote_sent: ["consulting", "installation_review", "won", "lost", "on_hold", "contract-sent", "submitted-to-hq"],
   installation_review: ["consulting", "quote_sent", "won", "lost", "on_hold", "submitted-to-hq", "install-scheduled"],
-  won: ["submitted-to-hq", "contract-sent", "on_hold"],
+  won: ["submitted-to-hq", "contract-sent", "on_hold", "lost"],
   lost: ["new", "consulting"],
   on_hold: ["new", "qualified", "consulting", "quote_sent", "installation_review", "lost"],
   "submitted-to-hq": ["hq-review", "contract-sent", "on_hold", "lost"],
   "hq-review": ["submitted-to-hq", "contract-sent", "install-scheduled", "on_hold", "lost"],
   "contract-sent": ["install-scheduled", "installed", "won", "on_hold", "lost"],
   "install-scheduled": ["installed", "on_hold", "lost"],
-  installed: ["won"],
+  installed: ["won", "lost"],
 };
 
 export function canTransition(from: string, to: string): boolean {

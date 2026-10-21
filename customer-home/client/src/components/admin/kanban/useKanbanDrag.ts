@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { toast } from "sonner";
 import { KanbanColumn } from "../kanbanColumn";
 import { dropTarget } from "./kanbanDrop";
@@ -18,6 +18,7 @@ export interface ChoiceDialogState {
   leadId: string;
   leadName: string;
   fromStage: string;
+  isWonLead?: boolean;
 }
 
 export interface ConfirmWonDialogState {
@@ -28,48 +29,47 @@ export interface ConfirmWonDialogState {
 
 export function useKanbanDrag(options: UseKanbanDragOptions) {
   const { onUpdateStage, onRefresh } = options;
+  const draggedLeadRef = useRef<DraggedLeadInfo | null>(null);
 
   const [draggedLead, setDraggedLead] = useState<DraggedLeadInfo | null>(null);
   const [dragOverColumn, setDragOverColumn] = useState<KanbanColumn | null>(null);
   const [updatingLeadId, setUpdatingLeadId] = useState<string | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
 
   const [choiceDialog, setChoiceDialog] = useState<ChoiceDialogState | null>(null);
   const [confirmWonDialog, setConfirmWonDialog] = useState<ConfirmWonDialogState | null>(null);
 
   const handleDragStart = useCallback((lead: any, e: React.DragEvent) => {
-    setDraggedLead({
+    const info: DraggedLeadInfo = {
       id: lead.id,
       leadStage: lead.leadStage,
       name: lead.name || lead.customerName || "고객",
-    });
+    };
+    draggedLeadRef.current = info;
+    setDraggedLead(info);
     try {
-      e.dataTransfer.setData(
-        "application/json",
-        JSON.stringify({ id: lead.id, leadStage: lead.leadStage })
-      );
+      e.dataTransfer.setData("application/json", JSON.stringify(info));
       e.dataTransfer.effectAllowed = "move";
-    } catch {
-      // ignore
-    }
+    } catch {}
   }, []);
 
   const handleDragEnd = useCallback(() => {
     setDraggedLead(null);
     setDragOverColumn(null);
+    setTimeout(() => { draggedLeadRef.current = null; }, 150);
   }, []);
 
   const handleDragOver = useCallback(
     (col: KanbanColumn, e: React.DragEvent) => {
       e.preventDefault();
-      if (!draggedLead) return;
-      const res = dropTarget(draggedLead.leadStage, col);
+      const currentLead = draggedLeadRef.current || draggedLead;
+      if (!currentLead) return;
+      const res = dropTarget(currentLead.leadStage, col);
       if (!res.ok) {
         e.dataTransfer.dropEffect = "none";
       } else {
         e.dataTransfer.dropEffect = "move";
-        if (dragOverColumn !== col) {
-          setDragOverColumn(col);
-        }
+        if (dragOverColumn !== col) setDragOverColumn(col);
       }
     },
     [draggedLead, dragOverColumn]
@@ -78,9 +78,7 @@ export function useKanbanDrag(options: UseKanbanDragOptions) {
   const handleDragLeave = useCallback(
     (col: KanbanColumn, e: React.DragEvent) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-        if (dragOverColumn === col) {
-          setDragOverColumn(null);
-        }
+        if (dragOverColumn === col) setDragOverColumn(null);
       }
     },
     [dragOverColumn]
@@ -106,10 +104,22 @@ export function useKanbanDrag(options: UseKanbanDragOptions) {
     async (col: KanbanColumn, e: React.DragEvent) => {
       e.preventDefault();
       setDragOverColumn(null);
-      const lead = draggedLead;
+      let lead = draggedLeadRef.current || draggedLead;
+      if (!lead) {
+        try {
+          const raw = e.dataTransfer?.getData("application/json");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed?.id) lead = parsed;
+          }
+        } catch {}
+      }
       setDraggedLead(null);
 
-      if (!lead) return;
+      if (!lead) {
+        toast.error("카드를 다시 끌어 놓아 주세요.");
+        return;
+      }
       if (updatingLeadId) return;
 
       const res = dropTarget(lead.leadStage, col);
@@ -117,14 +127,14 @@ export function useKanbanDrag(options: UseKanbanDragOptions) {
         toast.error(res.reason);
         return;
       }
-      if ("noop" in res && res.noop) {
-        return;
-      }
+      if ("noop" in res && res.noop) return;
       if ("requiresChoice" in res && res.requiresChoice) {
+        setCancelReason("");
         setChoiceDialog({
           leadId: lead.id,
           leadName: lead.name || "고객",
           fromStage: lead.leadStage || "new",
+          isWonLead: Boolean(res.isWonLead),
         });
         return;
       }
@@ -145,23 +155,16 @@ export function useKanbanDrag(options: UseKanbanDragOptions) {
 
   const getColumnStyle = useCallback(
     (col: KanbanColumn): React.CSSProperties => {
-      if (!draggedLead) return {};
-      const res = dropTarget(draggedLead.leadStage, col);
+      const currentLead = draggedLeadRef.current || draggedLead;
+      if (!currentLead) return {};
+      const res = dropTarget(currentLead.leadStage, col);
       if (!res.ok) {
-        return {
-          opacity: 0.45,
-          cursor: "not-allowed",
-          filter: "grayscale(25%)",
-        };
+        return { opacity: 0.45, cursor: "not-allowed", filter: "grayscale(25%)" };
       }
-      if ("noop" in res && res.noop) {
-        return {};
-      }
+      if ("noop" in res && res.noop) return {};
       const isOver = dragOverColumn === col;
       return {
-        outline: isOver
-          ? "2px dashed var(--admin-accent-text, #3b82f6)"
-          : "1px dashed var(--admin-card-border)",
+        outline: isOver ? "2px dashed var(--admin-accent-text, #3b82f6)" : "1px dashed var(--admin-card-border)",
         background: isOver ? "rgba(59, 130, 246, 0.08)" : undefined,
         transition: "all 0.15s ease",
       };
@@ -173,6 +176,8 @@ export function useKanbanDrag(options: UseKanbanDragOptions) {
     draggedLead,
     dragOverColumn,
     updatingLeadId,
+    cancelReason,
+    setCancelReason,
     choiceDialog,
     confirmWonDialog,
     setChoiceDialog,

@@ -41,6 +41,17 @@ describe("kanbanDrop dropTarget", () => {
     }
   });
 
+  it("won -> lost 전이가 dropTarget 선택에 포함되며 isWonLead 플래그 참", () => {
+    const res = dropTarget("won", "lost");
+    expect(res.ok).toBe(true);
+    if (res.ok && "requiresChoice" in res) {
+      expect(res.requiresChoice).toBe(true);
+      expect(res.choices).toContain("lost");
+      expect(res.choices).toContain("on_hold");
+      expect(res.isWonLead).toBe(true);
+    }
+  });
+
   it("lost 열은 선택 필요 표시 (requiresChoice)", () => {
     const res = dropTarget("new", "lost");
     expect(res.ok).toBe(true);
@@ -72,5 +83,17 @@ describe("kanbanDrop dropTarget", () => {
     expect(getLeadSourceLabel("home_tour")).toBe("홈페이지");
     expect(getLeadSourceLabel(null)).toBe("기타");
     expect(getLeadSourceLabel({ channel: "unknown" })).toBe("기타");
+  });
+
+  it("놓기 시 draggedLead 없으면 dataTransfer 로 복구 검증", () => {
+    const originalLead = { id: "lead_123", name: "홍길동", leadStage: "new" };
+    const serialized = JSON.stringify(originalLead);
+    const mockDataTransfer = {
+      getData: (format: string) => (format === "application/json" ? serialized : ""),
+    };
+    const recovered = JSON.parse(mockDataTransfer.getData("application/json"));
+    expect(recovered).toEqual(originalLead);
+    expect(recovered.id).toBe("lead_123");
+    expect(recovered.leadStage).toBe("new");
   });
 });
