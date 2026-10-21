@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, useLocation } from "wouter";
@@ -8,6 +8,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { SiteHeader } from "./components/SiteHeader";
 import { ConsultBar } from "./components/ConsultBar";
 import { ReferralVerifier } from "./components/ReferralVerifier";
+import MaintenanceScreen from "./components/MaintenanceScreen";
 
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Home = lazy(() => import("@/pages/Home"));
@@ -57,4 +58,66 @@ function Router() {
     </>
   );
 }
-export default function App() { return <ErrorBoundary><ThemeProvider defaultTheme="light" switchable><TooltipProvider><Toaster /><ReferralVerifier /><Suspense fallback={<RouteLoading />}><Router /></Suspense></TooltipProvider></ThemeProvider></ErrorBoundary>; }
+export default function App() {
+  const [isMaintenance, setIsMaintenance] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/maintenance")
+      .then((res) => {
+        if (res.status === 503) {
+          setIsMaintenance(true);
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (data?.active) {
+          setIsMaintenance(true);
+        }
+      })
+      .catch(() => {});
+
+    const origFetch = window.fetch;
+    window.fetch = async (...args) => {
+      const res = await origFetch(...args);
+      if (res.status === 503) {
+        try {
+          const clone = res.clone();
+          const json = await clone.json();
+          if (json?.error === "MAINTENANCE") {
+            setIsMaintenance(true);
+          }
+        } catch {}
+      }
+      return res;
+    };
+
+    return () => {
+      window.fetch = origFetch;
+    };
+  }, []);
+
+  if (isMaintenance) {
+    return (
+      <ErrorBoundary>
+        <ThemeProvider defaultTheme="light" switchable>
+          <MaintenanceScreen />
+        </ThemeProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  return (
+    <ErrorBoundary>
+      <ThemeProvider defaultTheme="light" switchable>
+        <TooltipProvider>
+          <Toaster />
+          <ReferralVerifier />
+          <Suspense fallback={<RouteLoading />}>
+            <Router />
+          </Suspense>
+        </TooltipProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}

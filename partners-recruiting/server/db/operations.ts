@@ -143,43 +143,6 @@ export async function getOperationsLead(id: string | number) {
   return { lead, notes, events, jobs };
 }
 
-export async function updateOperationsLead(
-  input: {
-    id: string | number;
-    status?: LeadStatus;
-    priority?: LeadPriority;
-    resultType?: string | null;
-    assignedToUserId?: string | number | null;
-    nextFollowUpAt?: Date | null;
-    preferredDays?: string | null;
-  },
-  actorUserId: string | number
-) {
-  const leadId = String(input.id);
-  const update: Record<string, unknown> = {};
-  if (input.status) update.status = input.status;
-  if (input.priority) update.priority = input.priority;
-  if (input.resultType !== undefined) update.resultType = input.resultType;
-  if (input.assignedToUserId !== undefined) update.assignedToUserId = input.assignedToUserId ? String(input.assignedToUserId) : null;
-  if (input.nextFollowUpAt !== undefined) update.nextFollowUpAt = input.nextFollowUpAt ? Timestamp.fromDate(input.nextFollowUpAt) : null;
-  if (input.preferredDays !== undefined) update.preferredDays = input.preferredDays;
-
-  if (Object.keys(update).length > 0) {
-    update.updatedAt = Timestamp.fromDate(new Date());
-    await firestore.collection(CONSULTATIONS).doc(leadId).update(update);
-  }
-
-  await firestore.collection(CONSULTATION_EVENTS).add({
-    consultationId: leadId,
-    actorUserId: String(actorUserId),
-    eventType: "lead_updated",
-    detail: JSON.stringify(update),
-    createdAt: Timestamp.fromDate(new Date()),
-  });
-
-  return getOperationsLead(leadId);
-}
-
 export async function addOperationsNote(consultationId: string | number, authorUserId: string | number, body: string) {
   const leadId = String(consultationId);
   const authorId = String(authorUserId);

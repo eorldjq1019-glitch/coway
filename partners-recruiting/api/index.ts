@@ -7,6 +7,7 @@ import { shouldCaptureTrpcError } from "../server/_core/trpcErrorPolicy.js";
 import { registerCspReport } from "../server/_core/app.js";
 import { validateCoreEnv } from "../server/_core/env.js";
 import { handlePartnersTrack } from "../server/track.js";
+import { maintenanceGate, isEmergencyActive } from "../server/_core/maintenanceGate.js";
 
 validateCoreEnv();
 
@@ -22,6 +23,13 @@ app.use((err: any, _req: express.Request, res: express.Response, next: express.N
     return res.status(413).json({ error: "PAYLOAD_TOO_LARGE", message: "요청 본문 크기가 1MB 한도를 초과했습니다." });
   }
   next(err);
+});
+
+app.use(maintenanceGate);
+
+app.get("/api/maintenance", async (_req, res) => {
+  const active = await isEmergencyActive();
+  res.json({ active });
 });
 
 app.use(

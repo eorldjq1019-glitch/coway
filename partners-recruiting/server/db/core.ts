@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { USERS, CONSULTATIONS, CONSULTATION_EVENTS, TRACKING_EVENTS, SITE_SETTINGS, OPERATOR_NOTIFICATIONS } from "../../shared/collections.js";
+const AGENT_ATTENDANCES = "agentAttendances";
 import { createConsultationCore } from "../../../customer-home/shared/consultationCore.js";
 import { privacyConsentSections, PRIVACY_CONSENT_VERSION } from "../../shared/privacyConsent.js";
 import { encryptLeadField, decryptLeadField } from "./leadCrypto.js";
 import { hashLeadToken } from "../../../customer-home/shared/tokenHash.js";
 import { tryComputePhoneHash } from "../../../customer-home/shared/phoneHash.js";
-import { pickAssigneeIds } from "./assignPool.js";
+import { pickAssigneeIds, getYmdKst } from "./assignPool.js";
 import { lookupUserName } from "./userNameLookup.js";
 import { PORTAL_TTL_MS } from "./operationsSurveys.js";
 
@@ -68,12 +69,10 @@ export async function getUserById(id: string | number): Promise<User | undefined
   const doc = await firestore.collection(USERS).doc(String(id)).get();
   return doc.exists ? fromFirestoreDoc<User>(doc) : undefined;
 }
-
 export async function getUserByEmail(email: string): Promise<User | undefined> {
   const snapshot = await firestore.collection(USERS).where("email", "==", email).limit(1).get();
   return snapshot.docs[0] ? fromFirestoreDoc<User>(snapshot.docs[0]) : undefined;
 }
-
 export function getRoundRobinAssignee<T extends string | number>(staffIds: T[], activeLeadCount: number): T | null {
   if (!staffIds.length) return null;
   return staffIds[activeLeadCount % staffIds.length] ?? null;
@@ -104,8 +103,14 @@ export async function createConsultation(input: {
     else console.warn(`[createConsultation] consentVersion mismatch: received "${input.consentVersion}", expected "${PRIVACY_CONSENT_VERSION}"`);
   }
   const consentTextHash = createHash("sha256").update(JSON.stringify(privacyConsentSections)).digest("hex");
+  const todayKst = getYmdKst();
+  let onDutyIds: string[] = [];
+  try {
+    const attSnap = await firestore.collection(AGENT_ATTENDANCES).where("date", "==", todayKst).get();
+    onDutyIds = (attSnap?.docs || []).filter((d) => ["on_duty", "remote"].includes(d.data()?.workStatus ?? d.data()?.status)).map((d) => d.data()?.openId || d.id?.replace(`_${todayKst}`, "")).filter(Boolean);
+  } catch (err) { console.warn("[createConsultation] attendance lookup failed:", err); }
   const staffSnap = await firestore.collection(USERS).where("role", "in", ["agent", "manager", "president", "developer"]).get();
-  const staffIds = pickAssigneeIds(staffSnap.docs, input.branchId);
+  const staffIds = pickAssigneeIds(staffSnap.docs, input.branchId, { onDutyIds, todayKst });
   const leadCountSnap = await firestore.collection(CONSULTATIONS).where("status", "in", ["new", "contacted", "qualified"]).count().get();
   const assignedToUserId = getRoundRobinAssignee(staffIds, leadCountSnap.data().count);
 
@@ -172,7 +177,6 @@ export async function getConsultationCompletion(completionToken: string) {
   const assigneeName = await lookupUserName(lead.assignedToUserId);
   return { preferredTime: lead.preferredTime, preferredTimeSlot: lead.preferredTimeSlot ?? null, preferredContactMethod: lead.preferredContactMethod, assigneeName };
 }
-
 export async function recordTrackingEvent(input: { eventType: TrackingEventType; path: string; visitorId: string; referralCode?: string; utmSource?: string; utmMedium?: string; utmCampaign?: string; }): Promise<void> {
   await firestore.collection(TRACKING_EVENTS).add(toFirestoreDoc({ eventType: input.eventType, path: input.path, visitorId: input.visitorId, referralCode: input.referralCode ?? null, utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null, createdAt: new Date() }));
 }
@@ -189,7 +193,6 @@ export async function getSetting(settingKey: string): Promise<string> {
   const snap = await firestore.collection(SITE_SETTINGS).where("settingKey", "==", settingKey).limit(1).get();
   return (snap.docs[0]?.data()?.settingValue as string | undefined) ?? "";
 }
-
 export async function upsertSetting(settingKey: string, settingValue: string): Promise<void> {
   await firestore.collection(SITE_SETTINGS).doc(settingKey).set({ settingKey, settingValue, updatedAt: Timestamp.fromDate(new Date()) }, { merge: true });
 }
