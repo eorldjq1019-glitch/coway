@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { router, managerProcedure, presidentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
 import { auditOnce } from "../db/settlementAudit.js";
-import { flagGuard } from "../_core/flagGuard.js";
+
 import { getMonthlySettlement } from "../db/partnerSettlements.js";
 import { closeMonthRewards, confirmPartnerRewards, confirmMonthRewards } from "../db/rewardSettlement.js";
 import { payAllRemaining } from "../db/rewardPayout.js";
@@ -16,7 +16,7 @@ import { type SettlementStatus } from "../../shared/settlementStatus.js";
 import { ymdKst } from "../../shared/kst.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
 
-const payoutGuard = flagGuard("payout_settlement");
+
 
 export const partnerSettlementRouter = router({
   listForMonth: managerProcedure
@@ -46,7 +46,7 @@ export const partnerSettlementRouter = router({
     }),
 
   close: presidentProcedure
-    .use(payoutGuard)
+
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const res = await closeMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
@@ -59,7 +59,7 @@ export const partnerSettlementRouter = router({
     }),
 
   confirm: presidentProcedure
-    .use(payoutGuard)
+
     .input(z.object({ yearMonth: z.string(), partnerId: z.string().optional(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const result: any = input.partnerId ? await confirmPartnerRewards(input.yearMonth, input.partnerId, ctx.user.openId, input.idempotencyKey) : await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
@@ -76,7 +76,7 @@ export const partnerSettlementRouter = router({
     }),
 
   markPaid: presidentProcedure
-    .use(payoutGuard)
+
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const r = await payAllRemaining({ yearMonth: input.yearMonth, actorId: ctx.user.openId });

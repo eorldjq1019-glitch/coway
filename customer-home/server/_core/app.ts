@@ -24,6 +24,7 @@ import { assertRateLimit } from "../rateLimit.js";
 import { jsonErrorHandler } from "./errorHandler.js";
 import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
 import { readCounterRoutes } from "./qaReadCounter.js";
+import { maintenanceGate } from "./maintenanceGate.js";
 interface HelmetCspOptions { contentSecurityPolicy?: { reportOnly?: boolean; directives?: Record<string, string[]> }; }
 
 export function helmet(options?: HelmetCspOptions) {
@@ -134,6 +135,9 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   }
 
   // ④ Remaining routes
+  // Maintenance Gate: if emergency_killswitch is on, block remaining /api/*
+  app.use(maintenanceGate);
+
   registerStorageProxy(app);
   registerOAuthRoutes(app);
   registerCronRoutes(app);
@@ -181,8 +185,14 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
       responseMeta({ paths, type, errors }) {
         const canCache = errors.length === 0 && type === "query" && paths && paths.every((p) => PUBLIC_CACHEABLE.has(p));
         if (!canCache) return { headers: { "cache-control": "no-store" } };
-        const shortCache = paths.includes("products.published");
-        const cacheControl = shortCache ? "public, s-maxage=5, stale-while-revalidate=10" : "public, s-maxage=60, stale-while-revalidate=300";
+        const isProducts = paths.includes("products.published");
+        const isPublicFlags = paths.includes("featureFlags.publicFlags");
+        let cacheControl = "public, s-maxage=60, stale-while-revalidate=300";
+        if (isProducts) {
+          cacheControl = "public, s-maxage=5, stale-while-revalidate=10";
+        } else if (isPublicFlags) {
+          cacheControl = "public, s-maxage=10, stale-while-revalidate=20";
+        }
         return { headers: { "cache-control": cacheControl } };
       },
       onError({ error, path }) {

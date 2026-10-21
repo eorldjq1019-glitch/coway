@@ -103,6 +103,7 @@ export function SafetySection() {
   const utils = trpc.useUtils();
   return (
     <div className="space-y-6">
+      <SettlementPolicyCard />
       <AdminRetentionCard isPresident={true} />
       <ScaleThresholdsCard isPresident={true} />
       <SystemOperationsForm />

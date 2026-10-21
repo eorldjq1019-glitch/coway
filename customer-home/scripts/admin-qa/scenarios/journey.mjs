@@ -40,7 +40,7 @@ const ALL_STEPS = [
           port: 3021,
         });
       }
-      await adminDb.collection("system_feature_flags").doc("payout_settlement").set({ key: "payout_settlement", isEnabled: true, updatedAt: new Date() }, { merge: true });
+
       await trpcCall(page, "featureFlags.toggle", { key: "partner_code_auto_issue", isEnabled: true });
       return { ui: "자동 발급 스위치 ON 및 준비 완료", doc: { collection: "system_feature_flags", id: "partner_code_auto_issue", field: "isEnabled", expected: true } };
     },

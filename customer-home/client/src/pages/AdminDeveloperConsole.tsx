@@ -52,7 +52,7 @@ export function DeveloperKillswitchCard() {
         <div className="emergency-icon-wrap"><AlertOctagon size={28} /></div>
         <div className="emergency-info">
           <h3>🚨 전사 비상 셧다운 킬스위치 (Emergency Master Switch)</h3>
-          <p>{isEmergencyActive ? "현재 전사 비상 점검 모드가 발동 중입니다." : "긴급 보안 위협 시 관리자 메뉴 노출 및 데이터 내보내기를 일괄 차단합니다. (고객 인입은 미차단)"}</p>
+          <p>{isEmergencyActive ? "현재 전사 비상 점검 모드가 발동 중입니다." : "누르면 고객 사이트와 관리자 화면 전체에 '점검 중입니다'가 뜨고 모든 서버 요청이 멈춥니다(상담 접수 포함). 개발자 계정만 들어와서 해제할 수 있습니다. 반영까지 최대 1분."}</p>
         </div>
         <button className={`emergency-toggle-btn ${isEmergencyActive ? "is-kill" : ""}`} disabled={toggleMutation.isPending} onClick={() => setConfirmOpen(true)}>
           <Power size={16} /> {isEmergencyActive ? "비상 모드 해제" : "전사 긴급 셧다운"}

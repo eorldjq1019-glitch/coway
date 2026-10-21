@@ -7,13 +7,13 @@ const t = initTRPC.context<TrpcContext>().create();
 /**
  * 플래그 조회 실패(Firestore 장애/타임아웃 등) 시 즉시 차단해야 하는 보안/금융 민감 플래그 (Fail-Closed).
  * - excel_data_export: 대용량 고객 개인정보(PII) 유출 위험을 원천 차단하기 위함
- * - payout_settlement: 파트너스 커미션 및 3.3% 원천징수 자금 집행 사고를 차단하기 위함 (라우터 연결은 차기 배치)
+
  * 
  * 위 목록 외의 일반 비즈니스 플래그는 조회 장애 시에도 기존 서비스가 중단되지 않도록 통과(Fail-Open) 처리한다.
  */
 export const FAIL_CLOSED_FLAGS = [
   "excel_data_export",
-  "payout_settlement",
+
   "partner_doc_upload",
   "rrn_collection",
   "sms_send",

@@ -80,9 +80,7 @@ describe("rewardSettlementRouter", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockFeatureFlags.mockResolvedValue([
-      { key: "payout_settlement", isEnabled: true, disabledMessage: "off" },
-    ]);
+    mockFeatureFlags.mockResolvedValue([]);
     for (const k of Object.keys(referralCodesStore)) delete referralCodesStore[k];
     referralCodesStore["RC_SAME"] = { code: "RC_SAME", branchId: "gangnam" };
     referralCodesStore["RC_OTHER"] = { code: "RC_OTHER", branchId: "jongno" };
@@ -95,14 +93,18 @@ describe("rewardSettlementRouter", () => {
     ).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
   });
 
-  it("2. 플래그 꺼짐이면 payoutGuard 차단 (FORBIDDEN)", async () => {
-    mockFeatureFlags.mockResolvedValue([
-      { key: "payout_settlement", isEnabled: false, disabledMessage: "정산 지급 기능이 비활성화되었습니다." },
-    ]);
+  it("2. payout_settlement 플래그 없이 president 권한대로 정상 동작하고 agent는 FORBIDDEN", async () => {
     const caller = rewardSettlementRouter.createCaller(presidentCtx);
+    const res = await caller.setPartnerPaid({ yearMonth: "2026-10", partnerId: "RC_SAME", paid: true });
+    expect(res.status).toBe("paid");
+
+    const agentCtx = {
+      user: { id: "u-agent", openId: "open-agent", role: "agent", branchId: "gangnam", email: "agent@coway.test" },
+    } as any;
+    const agentCaller = rewardSettlementRouter.createCaller(agentCtx);
     await expect(
-      caller.setPartnerPaid({ yearMonth: "2026-10", partnerId: "RC_SAME", paid: true })
-    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+      agentCaller.setPartnerPaid({ yearMonth: "2026-10", partnerId: "RC_SAME", paid: true })
+    ).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
   });
 
   it("3. partnerHistory 다른 지점 FORBIDDEN · 같은 지점 통과", async () => {

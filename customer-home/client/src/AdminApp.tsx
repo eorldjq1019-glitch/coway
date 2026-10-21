@@ -6,6 +6,9 @@ import { Route, Switch, Redirect, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { FlagProvider } from "./contexts/FlagContext";
+import { useFeatureFlags } from "./hooks/useFeatureFlags";
+import { trpc } from "@/lib/trpc";
+import MaintenanceScreen from "./components/MaintenanceScreen";
 import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import { AdminLoadingScreen } from "./components/admin/AdminLoadingScreen";
 
@@ -96,6 +99,38 @@ function Router() {
   );
 }
 
+function AdminAppContent() {
+  const { isEmergency } = useFeatureFlags();
+  const [location] = useLocation();
+  const meQuery = trpc.auth.me.useQuery(undefined, { retry: 1 });
+  const isSuperAdmin = meQuery.data?.role === "super_admin";
+  const isLoginPage = location === adminPath("/login");
+
+  if (isEmergency && !isSuperAdmin && !isLoginPage) {
+    return <MaintenanceScreen role={meQuery.data?.role} isAdmin={true} />;
+  }
+
+  return (
+    <>
+      {isEmergency && isSuperAdmin && (
+        <div
+          role="alert"
+          className="bg-red-600 text-white px-4 py-2 text-center text-sm font-medium sticky top-0 z-[9999] flex items-center justify-center gap-2"
+        >
+          <span>비상 점검 중 — 고객 사이트와 관리자 기능이 멈춰 있습니다.</span>
+          <a
+            href={adminPath("/developer/home")}
+            className="underline font-bold hover:text-red-100"
+          >
+            개발자 → 개발자 홈에서 해제
+          </a>
+        </div>
+      )}
+      <Router />
+    </>
+  );
+}
+
 function AdminApp() {
   return (
     <ErrorBoundary>
@@ -103,7 +138,7 @@ function AdminApp() {
         <TooltipProvider>
           <Toaster />
           <FlagProvider>
-            <Router />
+            <AdminAppContent />
           </FlagProvider>
         </TooltipProvider>
       </ThemeProvider>

@@ -51,7 +51,7 @@ vi.mock("./_core/firestore.js", () => ({
 
 const mockPayAllRemaining = vi.fn();
 vi.mock("./db/rewardPayout.js", () => ({ payAllRemaining: (...args: any[]) => mockPayAllRemaining(...args) }));
-vi.mock("./db/featureFlags.js", () => ({ listFeatureFlags: async () => [{ key: "payout_settlement", isEnabled: true }] }));
+vi.mock("./db/featureFlags.js", () => ({ listFeatureFlags: async () => [] }));
 vi.mock("./db/llmUsage.js", () => ({ recordLlmUsage: vi.fn(), summarizeLlmUsage: vi.fn() }));
 
 import { llmOpsRouter } from "./routers/llmOps.js";

@@ -28,10 +28,10 @@ describe("adminNavFlags - Feature Flag Navigation Filter", () => {
   it("정산 및 파트너스 플래그 매핑 무결성 검증", () => {
     expect(NAV_FLAG_MAP["/callcenter"]).toBe("ai_callcenter");
     expect(NAV_FLAG_MAP["/partner-leads"]).toBe("partner_recruiting");
-    expect(NAV_FLAG_MAP["/partner-referrals"]).toBe("payout_settlement");
+    expect(NAV_FLAG_MAP["/partner-referrals"]).toBeUndefined();
     expect(NAV_FLAG_MAP["/partner-hub"]).toBe("partner_recruiting");
-    expect(isNavVisible("/partner-referrals", { payout_settlement: false })).toBe(false);
-    expect(isNavVisible("/partner-referrals", { payout_settlement: true })).toBe(true);
+    expect(isNavVisible("/partner-referrals", {})).toBe(true);
+
     expect(isNavVisible("/partner-leads", { partner_recruiting: false })).toBe(false);
   });
 

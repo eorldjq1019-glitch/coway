@@ -8,7 +8,7 @@
 export const NAV_FLAG_MAP: Record<string, string> = {
   "/callcenter": "ai_callcenter",
   "/partner-leads": "partner_recruiting",
-  "/partner-referrals": "payout_settlement",
+
   "/partner-hub": "partner_recruiting",
 };
 

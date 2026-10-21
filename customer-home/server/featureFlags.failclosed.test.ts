@@ -43,14 +43,14 @@ describe("featureFlags 조회 실패", () => {
   it("성공 뒤 실패해도 마지막 성공값을 유지한다", async () => {
     getMock.mockResolvedValueOnce({
       empty: false,
-      docs: [{ id: "payout_settlement", data: () => ({ isEnabled: false }) }],
+      docs: [{ id: "excel_data_export", data: () => ({ isEnabled: false }) }],
     });
     const { listFeatureFlags } = await load();
     await listFeatureFlags();
     vi.setSystemTime(new Date("2026-10-13T00:00:31Z"));
     getMock.mockRejectedValue(new Error("down"));
     const second = await listFeatureFlags();
-    expect(second.find((f) => f.key === "payout_settlement")?.isEnabled).toBe(false);
+    expect(second.find((f) => f.key === "excel_data_export")?.isEnabled).toBe(false);
   });
 
   it("첫 조회 실패 상태에서 publicFlags 가 오류 없이 응답한다", async () => {

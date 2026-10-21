@@ -57,8 +57,8 @@ describe("tRPC responseMeta Cache-Control Headers", () => {
 
     const cacheHeader = res.headers.get("cache-control");
     expect(cacheHeader).toBeDefined();
-    expect(cacheHeader).toContain("s-maxage=60");
-    expect(cacheHeader).toContain("stale-while-revalidate=300");
+    expect(cacheHeader).toContain("s-maxage=10");
+    expect(cacheHeader).toContain("stale-while-revalidate=20");
   });
 
   it("3. 비공개/미인증 차단 엔드포인트는 no-store 반환", async () => {

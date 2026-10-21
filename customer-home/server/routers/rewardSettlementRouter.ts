@@ -2,18 +2,18 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, managerProcedure, presidentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
-import { flagGuard } from "../_core/flagGuard.js";
+
 import { firestore } from "../_core/firestore.js";
 import { resolveBranchScope, assertLeadAccessById } from "../leadAccessHelpers.js";
 import { setPartnerPaid, cancelConfirmedReward } from "../db/rewardPayout.js";
 import { listAdjustments, resolveAdjustment } from "../db/rewardAdjustments.js";
 import { partnerRewardHistory, monthRewardSummary } from "../db/rewardHistory.js";
 
-const payoutGuard = flagGuard("payout_settlement");
+
 
 export const rewardSettlementRouter = router({
   setPartnerPaid: presidentProcedure
-    .use(payoutGuard)
+
     .input(z.object({
       yearMonth: z.string().regex(/^\d{4}-\d{2}$/),
       partnerId: z.string(),

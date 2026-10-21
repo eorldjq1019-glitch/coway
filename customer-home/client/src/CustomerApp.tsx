@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { lazyWithReload as lazy } from "./lib/lazyWithReload";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,6 +10,8 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { useReferralAttribution } from "./hooks/useReferralAttribution";
 import { FlagProvider } from "./contexts/FlagContext";
+import { useFeatureFlags } from "./hooks/useFeatureFlags";
+import MaintenanceScreen from "./components/MaintenanceScreen";
 import { LEGACY_SHOWROOM_PATH } from "./store/legacyPath";
 import { LANGUAGES } from "./lib/i18n/languages";
 import "./components/home/HomeDialogs.css";
@@ -54,6 +56,10 @@ function StoreLangHome({ params }: { params: { lang?: string } }) {
 }
 
 function Router() {
+  const { isEmergency } = useFeatureFlags();
+  if (isEmergency) {
+    return <MaintenanceScreen />;
+  }
   return (
     <Suspense fallback={<PageLoading />}>
       <Switch>
