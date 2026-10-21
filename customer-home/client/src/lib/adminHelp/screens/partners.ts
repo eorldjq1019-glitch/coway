@@ -37,6 +37,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "지급 뒤 계약이 취소된 건은 차감 후보로 올라옵니다. 적용할 달을 골라 차감하거나 면제합니다.", minRole: "president" },
       { text: "국세청 양식 CSV 다운로드로 세무 신고용 정산 자료를 내보냅니다.", minRole: "president" },
       { text: "정산 내역 전체 받기(기간 지정)로 최대 24개월 범위의 정산 내역 전체를 CSV로 일괄 다운로드합니다.", minRole: "president" },
+      { text: "PDF로 저장(인쇄 창에서 PDF로 저장 선택)으로 기간별 정산 내역 전체를 인쇄용 표로 출력하거나 보관합니다.", minRole: "president" },
     ],
     cautions: [
       { text: "계약 체결 이후 단계만으로는 보상이 생기지 않습니다. 상담 상세에서 계약번호로 신청하고 팀장 이상이 승인해야 정산에 들어갑니다." },

@@ -31,6 +31,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "대리 접수 건의 확인 문자 문구를 만들어 복사합니다." },
       { text: "취소 확정 및 파기/마스킹 요청을 확인창을 거쳐 처리합니다." },
       { text: "고객 데이터 엑셀 및 본사 보고용 내보내기를 사유 입력 후 실행합니다.", minRole: "president" },
+      { text: "PDF로 저장(인쇄 창에서 PDF로 저장 선택)으로 고객 상담 내역을 인쇄용 표로 출력하거나 보관합니다.", minRole: "president" },
     ],
     cautions: [
       { text: "파기 및 마스킹 처리는 되돌릴 수 없습니다." },
@@ -39,7 +40,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminInbox.tsx"],
     sourceHash: "231ca2f60f5e",
-    reviewedAt: "2026-10-17",
+    reviewedAt: "2026-10-21",
   },
   "/customers": {
     route: "/customers",
