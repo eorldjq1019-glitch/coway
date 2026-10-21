@@ -54,6 +54,7 @@ describe("AdminHandoverNotes UI 시험", () => {
           {
             id: "note-mine",
             authorId: "agent-gangnam",
+            authorName: "강남상담원",
             body: "내가 작성한 인계 메모",
             priority: "normal",
             createdAt: new Date().toISOString(),
@@ -61,6 +62,9 @@ describe("AdminHandoverNotes UI 시험", () => {
           {
             id: "note-other",
             authorId: "agent-other",
+            authorName: "동료상담원",
+            acknowledgedBy: "agent-ack",
+            acknowledgedByName: "확인팀장",
             body: "동료가 작성한 인계 메모",
             priority: "urgent",
             createdAt: new Date().toISOString(),
@@ -95,19 +99,15 @@ describe("AdminHandoverNotes UI 시험", () => {
 
   it("2. 과거 날짜면 등록 입력창이 없고 '오늘로 돌아가기' 버튼이 노출된다", () => {
     render(<AdminHandoverNotes branchId="branch-gangnam" />);
-    // 오늘 날짜 상태에서는 입력창 노출
     expect(screen.getByPlaceholderText(HANDOVER_TEXTS.inputPlaceholder)).toBeDefined();
 
-    // 전날 버튼 클릭 (과거 날짜 이동)
     const prevBtn = screen.getByRole("button", { name: HANDOVER_TEXTS.prevDay });
     fireEvent.click(prevBtn);
 
-    // 과거 날짜에서는 입력창이 숨겨지고 안내 문구 및 '오늘로 돌아가기' 버튼 표시
     expect(screen.queryByPlaceholderText(HANDOVER_TEXTS.inputPlaceholder)).toBeNull();
     const backBtn = screen.getByRole("button", { name: HANDOVER_TEXTS.backToToday });
     expect(backBtn).toBeDefined();
 
-    // '오늘로 돌아가기' 클릭 시 다시 오늘로 복귀하여 입력창 노출
     fireEvent.click(backBtn);
     expect(screen.getByPlaceholderText(HANDOVER_TEXTS.inputPlaceholder)).toBeDefined();
   });
@@ -115,11 +115,9 @@ describe("AdminHandoverNotes UI 시험", () => {
   it("3. 일반 팀장은 남의 메모에 수정·삭제 버튼이 없고, 본인 메모에만 노출된다", () => {
     render(<AdminHandoverNotes branchId="branch-gangnam" />);
 
-    // 수정 버튼(aria-label="수정")과 삭제 버튼(aria-label="삭제")을 찾음
     const editButtons = screen.queryAllByRole("button", { name: HANDOVER_TEXTS.editBtn });
     const deleteButtons = screen.queryAllByRole("button", { name: HANDOVER_TEXTS.deleteBtn });
 
-    // 본인 메모(note-mine) 1건에만 노출되어야 하므로 각각 정확히 1개여야 함
     expect(editButtons.length).toBe(1);
     expect(deleteButtons.length).toBe(1);
   });
@@ -131,8 +129,18 @@ describe("AdminHandoverNotes UI 시험", () => {
     const editButtons = screen.queryAllByRole("button", { name: HANDOVER_TEXTS.editBtn });
     const deleteButtons = screen.queryAllByRole("button", { name: HANDOVER_TEXTS.deleteBtn });
 
-    // 2건(본인 + 남의 것) 모두에 수정·삭제 노출
     expect(editButtons.length).toBe(2);
     expect(deleteButtons.length).toBe(2);
+  });
+
+  it("5. 화면에 authorId 문자열이 보이지 않고 authorName 이 보인다", () => {
+    render(<AdminHandoverNotes branchId="branch-gangnam" />);
+
+    expect(screen.getByText("강남상담원")).toBeDefined();
+    expect(screen.getByText("동료상담원")).toBeDefined();
+    expect(screen.queryByText("agent-gangnam")).toBeNull();
+    expect(screen.queryByText("agent-other")).toBeNull();
+    expect(screen.queryByText("agent-ack")).toBeNull();
+    expect(screen.getByText(/확인팀장/)).toBeDefined();
   });
 });

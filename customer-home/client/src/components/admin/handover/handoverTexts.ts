@@ -17,6 +17,7 @@ export const HANDOVER_TEXTS = {
   ackBtn: "확인",
   ackDonePrefix: "✓ 확인 완료:",
   editedLabel: "(수정됨)",
+  unregisteredStaff: "이름 미등록 직원",
   prevDay: "◀ 전날",
   today: "오늘",
   nextDay: "다음날 ▶",

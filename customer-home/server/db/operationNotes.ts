@@ -1,6 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc } from "./admin.shared.js";
 import { kstDayStart } from "../../shared/kstRange.js";
+import { attachNoteNames } from "./operationNoteNames.js";
 
 export type OperationNotePriority = "urgent" | "important" | "normal";
 
@@ -18,6 +19,8 @@ export type OperationNote = {
   editedBy?: string | null;
   deletedAt?: Date | null;
   deletedBy?: string | null;
+  authorName?: string;
+  acknowledgedByName?: string | null;
 };
 
 export type InsertOperationNote = {
@@ -115,9 +118,11 @@ export async function listOperationNotesByDay(params: {
   const currentDocs = hasMore ? rawDocs.slice(0, pageSize) : rawDocs;
   const nextCursor = hasMore && currentDocs.length > 0 ? currentDocs[currentDocs.length - 1].id : null;
 
-  const items = currentDocs
+  const rawItems = currentDocs
     .filter((doc) => !doc.data()?.deletedAt)
     .map((doc) => normalizeOperationNote(doc.data(), doc.id));
+
+  const items = await attachNoteNames(rawItems);
 
   return { items, nextCursor };
 }

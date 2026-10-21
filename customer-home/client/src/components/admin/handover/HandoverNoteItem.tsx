@@ -16,6 +16,8 @@ export interface HandoverNoteData {
   createdAt: Date | string;
   updatedAt?: Date | string;
   editedBy?: string | null;
+  authorName?: string;
+  acknowledgedByName?: string | null;
 }
 
 interface Props {
@@ -72,6 +74,9 @@ export function HandoverNoteItem({ item, currentUser, onAcknowledge, onUpdate, o
     setIsEditing(false);
   };
 
+  const authorDisplayName = item.authorName || HANDOVER_TEXTS.unregisteredStaff;
+  const ackDisplayName = item.acknowledgedByName || HANDOVER_TEXTS.unregisteredStaff;
+
   return (
     <div className={`admin-handover-item ${cls}`}>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -79,24 +84,24 @@ export function HandoverNoteItem({ item, currentUser, onAcknowledge, onUpdate, o
           <span data-testid="priority-badge" style={{ fontSize: "10px", fontWeight: 700, padding: "1px 6px", borderRadius: "4px", marginRight: "6px", display: "inline-block", ...badgeStyle }}>
             {badgeLabel}
           </span>
-          <strong>{item.authorId}</strong> · <Clock size={11} /> {fmtTimeKst(item.createdAt)}
+          <strong>{authorDisplayName}</strong> · <Clock size={11} /> {fmtTimeKst(item.createdAt)}
           {isEdited && <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{HANDOVER_TEXTS.editedLabel}</span>}
-          {item.acknowledgedBy && <span className="admin-ack-badge">{HANDOVER_TEXTS.ackDonePrefix} {item.acknowledgedBy}</span>}
+          {item.acknowledgedBy && <span className="admin-ack-badge">{HANDOVER_TEXTS.ackDonePrefix} {ackDisplayName}</span>}
         </div>
 
         {isEditing ? (
           <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
             <Input value={editBody} onChange={(e) => setEditBody(e.target.value)} style={{ fontSize: "13px" }} />
-            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-              <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "2px" }}>
+            <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+              <label style={{ fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "2px", whiteSpace: "nowrap", cursor: "pointer" }}>
                 <input type="radio" name={`p-${item.id}`} checked={editPriority === "urgent"} onChange={() => setEditPriority("urgent")} />
                 {HANDOVER_TEXTS.priorityUrgent}
               </label>
-              <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "2px" }}>
+              <label style={{ fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "2px", whiteSpace: "nowrap", cursor: "pointer" }}>
                 <input type="radio" name={`p-${item.id}`} checked={editPriority === "important"} onChange={() => setEditPriority("important")} />
                 {HANDOVER_TEXTS.priorityImportant}
               </label>
-              <label style={{ fontSize: "11px", display: "flex", alignItems: "center", gap: "2px" }}>
+              <label style={{ fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "2px", whiteSpace: "nowrap", cursor: "pointer" }}>
                 <input type="radio" name={`p-${item.id}`} checked={editPriority === "normal"} onChange={() => setEditPriority("normal")} />
                 {HANDOVER_TEXTS.priorityNormal}
               </label>

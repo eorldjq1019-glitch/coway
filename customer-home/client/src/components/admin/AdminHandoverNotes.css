@@ -15,6 +15,24 @@
   display: flex;
   gap: 8px;
   margin-bottom: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.admin-handover-radios {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.admin-handover-radio-label {
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
 }
 .admin-handover-list {
   display: grid;
@@ -69,4 +87,3 @@
 .admin-shell-dark .admin-handover-meta { color: var(--admin-text-muted, #8ba396); }
 .admin-shell-dark .admin-handover-item.priority-urgent { background: rgba(220, 38, 38, 0.15); }
 .admin-shell-dark .admin-handover-item.priority-important { background: rgba(217, 119, 6, 0.15); }
-
