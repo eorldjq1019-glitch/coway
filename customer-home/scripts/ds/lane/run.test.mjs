@@ -1,5 +1,42 @@
 import { describe, it, expect, vi } from "vitest";
 import { executeLane } from "./run.mjs";
+import { buildEmulatorConfig, createEmulatorConfig } from "./emulator.mjs";
+
+describe("ds.lane.emulator config", () => {
+  it("builds pure emulator config with specified ports and ui disabled", () => {
+    const config = buildEmulatorConfig({
+      firestorePort: 51001,
+      websocketPort: 51002,
+      hubPort: 51003,
+      loggingPort: 51004,
+    });
+    expect(config.emulators.firestore.host).toBe("127.0.0.1");
+    expect(config.emulators.firestore.port).toBe(51001);
+    expect(config.emulators.firestore.websocketPort).toBe(51002);
+    expect(config.emulators.hub.host).toBe("127.0.0.1");
+    expect(config.emulators.hub.port).toBe(51003);
+    expect(config.emulators.logging.port).toBe(51004);
+    expect(config.emulators.ui.enabled).toBe(false);
+  });
+
+  it("generates config where 4400, 4500, 9150, 8080 are absent and all four ports are distinct", async () => {
+    const config = await createEmulatorConfig();
+    const ports = [
+      config.emulators.firestore.port,
+      config.emulators.firestore.websocketPort,
+      config.emulators.hub.port,
+      config.emulators.logging.port,
+    ];
+    const reserved = [4400, 4500, 9150, 8080];
+    for (const p of ports) {
+      expect(reserved).not.toContain(p);
+    }
+    expect(new Set(ports).size).toBe(4);
+    expect(config.emulators.hub.host).toBe("127.0.0.1");
+    expect(config.emulators.firestore.host).toBe("127.0.0.1");
+    expect(config.emulators.ui.enabled).toBe(false);
+  });
+});
 
 describe("ds.lane.run", () => {
   const cleanEnv = {
