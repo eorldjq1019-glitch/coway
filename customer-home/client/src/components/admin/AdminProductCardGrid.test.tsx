@@ -17,23 +17,85 @@ describe("AdminProductCardGrid", () => {
     dimensions: { widthMm: 180, depthMm: 340, heightMm: 385 },
   };
 
-  it("카드 클릭 시 Link 이동 없이 onSelectProduct 1회 호출", () => {
+  it("data-testid 존재 확인 및 카드·수정·삭제 버튼 렌더링", () => {
     const onSelect = vi.fn();
+    const onDelete = vi.fn();
     render(
       <AdminProductCardGrid
         products={[dummyProduct as any]}
         onSelectProduct={onSelect}
+        onDeleteProduct={onDelete}
+      />
+    );
+
+    const card = screen.getByTestId("admin-product-card");
+    expect(card).toBeDefined();
+    expect(card.getAttribute("data-product-id")).toBe("p-test-1");
+    expect(card.getAttribute("data-product-name")).toBe(dummyProduct.name);
+    expect(card.textContent).toContain(dummyProduct.name);
+
+    const editBtn = screen.getByTestId("admin-product-edit-btn");
+    expect(editBtn).toBeDefined();
+
+    const deleteBtn = screen.getByTestId("admin-product-delete-btn");
+    expect(deleteBtn).toBeDefined();
+  });
+
+  it("카드 클릭 시 onSelectProduct 1회만 호출", () => {
+    const onSelect = vi.fn();
+    const onDelete = vi.fn();
+    render(
+      <AdminProductCardGrid
+        products={[dummyProduct as any]}
+        onSelectProduct={onSelect}
+        onDeleteProduct={onDelete}
       />
     );
 
     const cardContainer = screen.getByText("CHP-1234D").closest(".admin-product-card-container");
-    expect(cardContainer).toBeDefined();
-
+    expect(cardContainer).not.toBeNull();
     if (cardContainer) {
       fireEvent.click(cardContainer);
       expect(onSelect).toHaveBeenCalledTimes(1);
       expect(onSelect).toHaveBeenCalledWith(dummyProduct);
+      expect(onDelete).not.toHaveBeenCalled();
     }
+  });
+
+  it("수정 버튼 클릭 시 onSelectProduct 1회만 호출 (카드 클릭과 중복 없음)", () => {
+    const onSelect = vi.fn();
+    const onDelete = vi.fn();
+    render(
+      <AdminProductCardGrid
+        products={[dummyProduct as any]}
+        onSelectProduct={onSelect}
+        onDeleteProduct={onDelete}
+      />
+    );
+
+    const editBtn = screen.getByTestId("admin-product-edit-btn");
+    fireEvent.click(editBtn);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelect).toHaveBeenCalledWith(dummyProduct);
+    expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it("삭제 버튼 클릭 시 onDeleteProduct 1회만 호출 (onSelectProduct 미호출)", () => {
+    const onSelect = vi.fn();
+    const onDelete = vi.fn();
+    render(
+      <AdminProductCardGrid
+        products={[dummyProduct as any]}
+        onSelectProduct={onSelect}
+        onDeleteProduct={onDelete}
+      />
+    );
+
+    const deleteBtn = screen.getByTestId("admin-product-delete-btn");
+    fireEvent.click(deleteBtn);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onDelete).toHaveBeenCalledWith(dummyProduct.id, dummyProduct.name);
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("Ctrl/Cmd/휠 클릭 시에는 onSelectProduct를 호출하지 않고 새 탭 이동 허용", () => {

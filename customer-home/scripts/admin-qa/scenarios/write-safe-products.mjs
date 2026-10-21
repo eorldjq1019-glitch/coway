@@ -68,21 +68,21 @@ export default [
       await searchInp.fill("QA 테스트 제품");
       await page.waitForTimeout(500);
 
-      const rows = page.locator("table.admin-product-table tbody tr", { hasText: "QA 테스트 제품" });
+      const cards = page.locator("[data-testid='admin-product-card']", { hasText: "QA 테스트 제품" });
       try {
-        await rows.first().waitFor({ state: "visible", timeout: 10000 });
+        await cards.first().waitFor({ state: "visible", timeout: 10000 });
       } catch (err) {
-        const count = await rows.count();
-        throw new Error(`[products.delete] row not visible (count=${count}): ${err.message}`);
+        const count = await cards.count();
+        throw new Error(`[products.delete] card not visible (count=${count}): ${err.message}`);
       }
 
-      let count = await rows.count();
-      let targetRow = rows.first();
+      let count = await cards.count();
+      let targetCard = cards.first();
       if (count > 1) {
-        const exactRows = page.locator("table.admin-product-table tbody tr", { hasText: cProdId });
-        const exactCount = await exactRows.count();
+        const exactCards = page.locator("[data-testid='admin-product-card']", { hasText: cProdId });
+        const exactCount = await exactCards.count();
         if (exactCount === 1) {
-          targetRow = exactRows.first();
+          targetCard = exactCards.first();
           count = 1;
         }
       }
@@ -90,12 +90,12 @@ export default [
       if (count !== 1) {
         const texts = [];
         for (let i = 0; i < count; i++) {
-          texts.push(await rows.nth(i).innerText().catch(() => ""));
+          texts.push(await cards.nth(i).innerText().catch(() => ""));
         }
-        throw new Error(`[products.delete] expected 1 row, got ${count}: ${texts.join(" | ")}`);
+        throw new Error(`[products.delete] expected 1 card, got ${count}: ${texts.join(" | ")}`);
       }
 
-      const delBtn = targetRow.locator(".table-actions button").nth(1);
+      const delBtn = targetCard.locator("[data-testid='admin-product-delete-btn']").first();
       await delBtn.waitFor({ state: "visible", timeout: 5000 });
 
       await delBtn.click();
@@ -108,6 +108,12 @@ export default [
         ),
         ok.click(),
       ]);
+      await targetCard.waitFor({ state: "detached", timeout: 10000 }).catch(async () => {
+        const remaining = await page.locator("[data-testid='admin-product-card']", { hasText: cProdId }).count();
+        if (remaining > 0) {
+          throw new Error(`[products.delete] card still visible after deletion (id=${cProdId})`);
+        }
+      });
       await page.waitForTimeout(500);
       return {
         ui: `제품 삭제 완료 (status: ${res.status()})`,

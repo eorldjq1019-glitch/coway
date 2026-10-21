@@ -119,10 +119,12 @@ export const SEL = {
   },
   "/admin/products": {
     heading: "h1",
+    card: "[data-testid='admin-product-card']",
     addProductBtn: "button:has-text('제품 추가'), button:has-text('새 제품 등록')",
     nameInput: "input[name='name'], input[placeholder*='제품명']",
     saveBtn: "button:has-text('제품 저장'), button:has-text('저장')",
-    deleteBtn: "button:has(svg.lucide-trash-2)",
+    editBtn: "[data-testid='admin-product-edit-btn']",
+    deleteBtn: "[data-testid='admin-product-delete-btn'], button:has(svg.lucide-trash-2)",
   },
   "/admin/scenes": {
     heading: ".admin-breadcrumb strong",

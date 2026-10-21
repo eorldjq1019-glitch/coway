@@ -59,45 +59,21 @@ export function AdminProductCardGrid({
             <div
               key={product.id}
               className={`admin-product-card-item ${isHidden ? "is-hidden-product" : ""} ${isSelected ? "is-selected-card" : ""}`}
+              data-testid="admin-product-card"
+              data-product-id={product.id}
+              data-product-name={product.name}
             >
               <div
                 className="admin-product-card-container"
                 onClickCapture={(e) => handleCardClickCapture(e, product)}
               >
-                <div className="admin-card-overlay-header">
-                  {isHidden ? (
+                {isHidden && (
+                  <div className="admin-card-overlay-header">
                     <span className="admin-card-badge-hidden">
                       <EyeOff size={11} /> 숨김
                     </span>
-                  ) : <span />}
-                  <div className="admin-card-actions">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="admin-card-action-btn"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectProduct(product);
-                      }}
-                    >
-                      <Edit2 size={12} /> 수정
-                    </Button>
-                    {onDeleteProduct && (
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        className="admin-card-action-btn"
-                        disabled={isDeleting}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteProduct(product.id, product.name);
-                        }}
-                      >
-                        <Trash2 size={12} />
-                      </Button>
-                    )}
                   </div>
-                </div>
+                )}
 
                 <StoreProductCard product={product} rules={rules} />
               </div>
@@ -115,6 +91,35 @@ export function AdminProductCardGrid({
                   onSelectProduct={onSelectProduct}
                   products={allProducts ?? products}
                 />
+                <div className="admin-card-actions">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="admin-card-action-btn"
+                    data-testid="admin-product-edit-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectProduct(product);
+                    }}
+                  >
+                    <Edit2 size={12} /> 수정
+                  </Button>
+                  {onDeleteProduct && (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="admin-card-action-btn"
+                      data-testid="admin-product-delete-btn"
+                      disabled={isDeleting}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteProduct(product.id, product.name);
+                      }}
+                    >
+                      <Trash2 size={12} /> 삭제
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           );

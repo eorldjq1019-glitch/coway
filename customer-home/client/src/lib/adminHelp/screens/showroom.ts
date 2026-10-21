@@ -5,7 +5,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
     route: "/products",
     summary: "고객 사이트(스토어)에 나오는 제품(이름·사진·가격표)을 등록·수정하는 곳입니다.",
     tasks: [
-      { text: "고객 사이트 분류 탭(대분류→소분류)과 카드로 보고 카드를 눌러 수정", minRole: "manager" },
+      { text: "고객 사이트 분류 탭(대분류→소분류)과 카드로 보고 카드나 하단 수정 버튼을 눌러 수정", minRole: "manager" },
       { text: "새 제품 등록 및 수정을 통해 기본·색상·상세·가격표·프로모션 정보를 입력하고 저장합니다.", minRole: "manager" },
       { text: "상세 정보 탭에서 상세 설명 이미지·스펙표를 고칩니다(새 고객 사이트 제품 상세에 나갑니다).", minRole: "manager" },
       { text: "새 제품은 기본 비공개이며 체크 후 저장해야 고객 사이트에 공개됩니다.", minRole: "manager" },
@@ -25,7 +25,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       "client/src/components/admin/AdminProductCategoryTabs.tsx",
       "client/src/pages/AdminProductCatalog.tsx",
     ],
-    sourceHash: "b3542abf7fb8",
+    sourceHash: "6175a6382bfb",
     reviewedAt: "2026-10-21",
   },
   "/store-site": {
