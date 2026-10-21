@@ -36,9 +36,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
   const [reasonOpen, setReasonOpen] = useState(false);
 
   useEffect(() => {
-    if (lead.assigneeId !== undefined) {
-      setSelectedAssignee(lead.assigneeId || "");
-    }
+    if (lead.assigneeId !== undefined) setSelectedAssignee(lead.assigneeId || "");
   }, [lead.assigneeId]);
 
   usePiiVisibilityGuard({ onHidden: () => setUnmaskedPhone(null) });
@@ -123,18 +121,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
         <div className="admin-drawer-body" style={{ overflowY: "auto" }}>
           {activeTab === "intake" && (
             <>
-              <AdminLeadSummaryCard
-                lead={lead}
-                unmaskedPhone={unmaskedPhone}
-                maskedPhone={masked}
-                isPresident={isPresident}
-                canForceUnlock={canForceUnlock}
-                isPurgePending={purgeLeadPii.isPending}
-                isUnmaskPending={unmaskMutation.isPending}
-                onToggleUnmask={() => (unmaskedPhone ? setUnmaskedPhone(null) : setReasonOpen(true))}
-                onRequestPurge={() => setShowPurgeModal(true)}
-              />
-
+              <AdminLeadSummaryCard lead={lead} unmaskedPhone={unmaskedPhone} maskedPhone={masked} isPresident={isPresident} canForceUnlock={canForceUnlock} isPurgePending={purgeLeadPii.isPending} isUnmaskPending={unmaskMutation.isPending} onToggleUnmask={() => (unmaskedPhone ? setUnmaskedPhone(null) : setReasonOpen(true))} onRequestPurge={() => setShowPurgeModal(true)} />
               <section className="admin-drawer-section"><LeadStageControl consultationId={consultation.id} currentStage={(consultation as any).leadStage} /></section>
               <section className="admin-drawer-section"><LeadRewardPanel consultationId={consultation.id} /></section>
               <section className="admin-drawer-section"><LeadIntakePanel consultationId={consultation.id} onStatusChanged={refreshLeads} /></section>
@@ -142,19 +129,21 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
               <section className="admin-drawer-section">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
                   <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--admin-text-main)" }}><UserCheck size={14} style={{ display: "inline", marginRight: "4px" }} />담당 배정</span>
-                  <div style={{ display: "flex", gap: "6px" }}>
+                  <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
                     <Button size="sm" variant="outline" onClick={() => autoAssignMut.mutate({ consultationId: consultation.id })} disabled={autoAssignMut.isPending || isLockedByOther} style={{ height: "26px", fontSize: "11px", borderColor: "var(--admin-accent-text)", color: "var(--admin-accent-text)", fontWeight: 700 }}>⚡ 자동 배정</Button>
-                    <select value={selectedAssignee} onChange={(e) => {
-                      const val = e.target.value; setSelectedAssignee(val);
-                      const target = (usersQuery.data ?? []).find((u) => u.openId === val || u.id === val);
-                      updateLead.mutate({ id: consultation.id, assigneeId: val ? val : null, assigneeName: val ? (target?.name ?? null) : null });
-                    }} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", fontSize: "12px", fontWeight: 600, background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
-                      <option value="">미배정 (선택)</option>
-                      {!isCurrentAssigneeInList && selectedAssignee && (
-                        <option value={selectedAssignee}>{lead.assigneeName || selectedAssignee} (현재 담당·목록 밖)</option>
-                      )}
-                      {activeAgents.map((a) => (<option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.status === "on_duty" ? "출근" : "대기"})</option>))}
-                    </select>
+                    {canForceUnlock ? (
+                      <select data-testid="assignee-select" value={selectedAssignee} onChange={(e) => {
+                        const val = e.target.value; setSelectedAssignee(val);
+                        const target = (usersQuery.data ?? []).find((u) => u.openId === val || u.id === val);
+                        updateLead.mutate({ id: consultation.id, assigneeId: val ? val : null, assigneeName: val ? (target?.name ?? null) : null });
+                      }} disabled={isLockedByOther} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--admin-card-border)", fontSize: "12px", fontWeight: 600, background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
+                        <option value="">미배정 (선택)</option>
+                        {!isCurrentAssigneeInList && selectedAssignee && (<option value={selectedAssignee}>{lead.assigneeName || selectedAssignee} (현재 담당·목록 밖)</option>)}
+                        {activeAgents.map((a) => (<option key={a.openId || a.id} value={a.openId || a.id}>{a.name} ({a.status === "on_duty" ? "출근" : "대기"})</option>))}
+                      </select>
+                    ) : (
+                      <span data-testid="assignee-text-only" style={{ fontSize: "12px", color: "var(--admin-text-muted)", fontWeight: 600 }}>{selectedAssignee ? `담당: ${lead.assigneeName || selectedAssignee}` : "미배정 — 내가 받기 또는 자동 배정"}</span>
+                    )}
                   </div>
                 </div>
               </section>
@@ -187,12 +176,7 @@ export function AdminLeadDetailDrawer({ consultation, onClose }: LeadDetailDrawe
           {activeTab === "appointment" && (<section className="admin-drawer-section"><AppointmentCalendar consultationId={consultation.id} viewerRole={meQuery.data?.role} customer={{ name: (consultation.customerName ?? (consultation as any).name ?? ""), phone: consultation.phone ?? "", address: (consultation as any).installAddress ?? (consultation as any).address, assigneeId: consultation.assigneeId ?? undefined, assigneeName: consultation.assigneeName ?? undefined }} /></section>)}
         </div>
 
-        <AdminUserPurgeLeadModal
-          consultationId={consultation.id} customerName={consultation.customerName}
-          isOpen={showPurgeModal} isPending={purgeLeadPii.isPending}
-          onClose={() => setShowPurgeModal(false)}
-          onConfirm={(reason) => purgeLeadPii.mutate({ consultationId: consultation.id, reason })}
-        />
+        <AdminUserPurgeLeadModal consultationId={consultation.id} customerName={consultation.customerName} isOpen={showPurgeModal} isPending={purgeLeadPii.isPending} onClose={() => setShowPurgeModal(false)} onConfirm={(reason) => purgeLeadPii.mutate({ consultationId: consultation.id, reason })} />
         <UnmaskReasonPicker open={reasonOpen} pending={unmaskMutation.isPending} onCancel={() => setReasonOpen(false)} onPick={(reason) => { setReasonOpen(false); unmaskMutation.mutate({ consultationId: consultation.id, reason }); }} />
       </aside>
     </div>

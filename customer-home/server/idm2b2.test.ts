@@ -172,7 +172,7 @@ describe("IDM2B2 — 삭제 완료 재확인·감사 보장·미배정 기록", 
 
     const res = await runUpdateConsultationRequest(
       { id, assigneeId: null, assigneeName: null },
-      { user: { openId: "admin-1" } }
+      { user: { openId: "admin-1", role: "manager" } }
     );
     expect(res.success).toBe(true);
     const act = Array.from(store.values()).find((v) => v.consultationId === id && v.type === "assigned");

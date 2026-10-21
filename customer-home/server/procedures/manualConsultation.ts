@@ -8,7 +8,7 @@ import { requestHash } from "../db/requestHash.js";
 import { encryptLeadField, computePhoneHash, maskDisplayName } from "../db/leadCrypto.js";
 import { maskPhoneNumber } from "../../shared/pii.js";
 import { normalizePhoneKr } from "../../shared/phoneNormalize.js";
-import { normalizeRole } from "../_core/roles.js";
+import { normalizeRole, ROLE_RANK } from "../_core/roles.js";
 import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { getUserByOpenId } from "../db/admin.users.js";
 import { assertAssignableUser } from "../db/assignableGuard.js";
@@ -41,6 +41,14 @@ export const createManualConsultation = firebaseAgentProcedure
     const actorName = ctx.user?.name ?? ctx.user?.email ?? "상담원";
     const callerRole = normalizeRole(ctx.user?.role);
     const isMaster = callerRole === "president" || callerRole === "super_admin";
+    const isManagerOrAbove = (ROLE_RANK[callerRole] ?? 0) >= (ROLE_RANK.manager ?? 2);
+
+    if (!isManagerOrAbove && input.assigneeId && input.assigneeId !== actorId) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: "담당자 지정·변경은 팀장 이상만 할 수 있습니다.",
+      });
+    }
     let finalBranchId: string | null = null;
 
     if (isMaster) {
@@ -95,8 +103,8 @@ export const createManualConsultation = firebaseAgentProcedure
       slaDueAt: Timestamp.fromDate(slaDueAt),
       inboundChannel: input.inboundChannel,
       branchId: finalBranchId,
-      assigneeId: input.assigneeId || actorId,
-      assigneeName: input.assigneeName || actorName,
+      assigneeId: isManagerOrAbove ? (input.assigneeId || actorId) : actorId,
+      assigneeName: isManagerOrAbove ? (input.assigneeName || actorName) : actorName,
       preferredAt: input.preferredAt ? new Date(input.preferredAt) : now,
       planJson: {
         productId: input.productId || null,

@@ -6,6 +6,7 @@ import { txAuditLog } from "../db/txAudit.js";
 import { toFirestoreDoc } from "../db/admin.shared.js";
 import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { assertAssignableUser } from "../db/assignableGuard.js";
+import { canChangeAssignee } from "../db/assignPermission.js";
 
 export type UpdateConsultationRequestInput = {
   id: string;
@@ -49,6 +50,25 @@ export async function runUpdateConsultationRequest(
     const snap = await tx.get(docRef);
     if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
     const current = (snap.data() as Record<string, any>) || {};
+
+    if (input.assigneeId !== undefined) {
+      const currentAssignee = current.assigneeId ?? current.assignedToUserId ?? null;
+      const nextAssignee = input.assigneeId ?? null;
+      if (currentAssignee !== nextAssignee) {
+        const allowed = canChangeAssignee({
+          actorRole: ctx.user?.role,
+          actorId: ctx.user?.openId,
+          currentAssigneeId: currentAssignee,
+          nextAssigneeId: nextAssignee,
+        });
+        if (!allowed) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "담당자 지정·변경은 팀장 이상만 할 수 있습니다.",
+          });
+        }
+      }
+    }
 
     const isAgentPending =
       current.status === "agent_pending_confirmation" ||
