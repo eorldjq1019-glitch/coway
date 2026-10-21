@@ -13,7 +13,7 @@ import { getCurrentTx, runInTxContext } from './txContext.js';
 export interface TxOptions {
   isolation?: 'read committed' | 'serializable';
   readonly?: boolean;
-  expectedEpoch?: number;
+  expectedProtocol?: number;
 }
 
 export async function withTx<T>(
@@ -29,7 +29,7 @@ export async function withTx<T>(
       );
     }
     if (!current.readonly && !current.epochChecked) {
-      await assertWritable(current.client, options?.expectedEpoch);
+      await assertWritable(current.client, options?.expectedProtocol);
       current.epochChecked = true;
     }
     return await runInTxContext(
@@ -37,7 +37,7 @@ export async function withTx<T>(
         ...current,
         depth: current.depth + 1,
       },
-      () => fn(current.client)
+      () => fn(clientCurrent(current.client))
     );
   }
 
@@ -91,7 +91,7 @@ export async function withTx<T>(
       await client.query(`SET LOCAL statement_timeout = ${stmtTimeout};`);
 
       if (!options?.readonly) {
-        await assertWritable(client, options?.expectedEpoch);
+        await assertWritable(client, options?.expectedProtocol);
       }
 
       const result = await runInTxContext(
@@ -150,6 +150,10 @@ export async function withTx<T>(
     throw lastError;
   }
   throw mapPgError(lastError);
+}
+
+function clientCurrent(c: DbClientLike): DbClientLike {
+  return c;
 }
 
 export async function withRead<T>(

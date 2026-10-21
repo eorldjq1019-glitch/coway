@@ -8,6 +8,7 @@ import { registerCspReport } from "../server/_core/app.js";
 import { validateCoreEnv } from "../server/_core/env.js";
 import { handlePartnersTrack } from "../server/track.js";
 import { maintenanceGate, isEmergencyActive } from "../server/_core/maintenanceGate.js";
+import { buildDsHealthHandler } from "../server/ds/health.js";
 
 validateCoreEnv();
 
@@ -46,8 +47,6 @@ app.use(
 
 app.post("/api/track", handlePartnersTrack);
 
-app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
+app.get("/api/health", buildDsHealthHandler());
 
 export default app;

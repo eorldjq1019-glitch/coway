@@ -31,7 +31,7 @@ export const ENV = {
   supabaseDbUrl: process.env.SUPABASE_DB_URL ?? "",
   supabaseDbCa: process.env.SUPABASE_DB_CA ?? "",
   fsdbPoolMax: process.env.FSDB_POOL_MAX ?? "",
-  migrationEpoch: process.env.MIGRATION_EPOCH ?? "",
+  dataPrimary: process.env.DATA_PRIMARY ?? "",
   qaLane: process.env.QA_LANE ?? "",
   isVercel: Boolean(process.env.VERCEL || process.env.VERCEL_ENV),
   // Legacy Forge Fallback

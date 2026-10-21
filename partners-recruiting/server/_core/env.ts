@@ -9,6 +9,7 @@ export const ENV = {
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
   sensitiveEnvelopeKey: process.env.SENSITIVE_ENVELOPE_KEY ?? "",
+  dataPrimary: process.env.DATA_PRIMARY ?? "",
 };
 
 export function validateCoreEnv() {

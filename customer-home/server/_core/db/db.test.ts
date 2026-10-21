@@ -33,7 +33,21 @@ describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', 
         value jsonb NOT NULL
       );
       INSERT INTO fs.meta (key, value)
-      VALUES ('epoch', '{"n": 2, "open": true}'::jsonb)
+      SELECT 'control', jsonb_build_object(
+        'n', 1,
+        'primary', 'supabase',
+        'open', true,
+        'frozenAtUs', null,
+        'protocol', 1,
+        'switching', false,
+        'rehearsal', jsonb_build_object(
+          'token', 'REH-20261022T0600KST',
+          'roundTripId', 'rt1',
+          'startedAtUs', (extract(epoch from clock_timestamp())*1000000)::bigint - 10000000,
+          'deadlineUs', (extract(epoch from clock_timestamp())*1000000)::bigint + 500000000,
+          'phase', 'to_s'
+        )
+      )
       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
     `);
     setPoolForTest(pglite);
@@ -76,7 +90,7 @@ describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', 
         id text PRIMARY KEY,
         name text NOT NULL
       );
-      UPDATE fs.meta SET value = '{"n": 2, "open": false}'::jsonb WHERE key = 'epoch';
+      UPDATE fs.meta SET value = jsonb_set(value, '{open}', 'false'::jsonb) WHERE key = 'control';
     `);
 
     let writeError: unknown = null;
@@ -104,7 +118,7 @@ describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', 
 
   it('blocks writes with code 14 when epoch n mismatches', async () => {
     await pglite.query(
-      `UPDATE fs.meta SET value = '{"n": 999, "open": true}'::jsonb WHERE key = 'epoch';`
+      `UPDATE fs.meta SET value = jsonb_set(value, '{protocol}', '999'::jsonb) WHERE key = 'control';`
     );
 
     await expect(
@@ -297,7 +311,7 @@ describe('db layer: withTx, epoch fencing, deadlines, error mapping, tripwire', 
       CREATE TABLE IF NOT EXISTS test_epoch_nested (
         id text PRIMARY KEY
       );
-      UPDATE fs.meta SET value = '{"n": 2, "open": false}'::jsonb WHERE key = 'epoch';
+      UPDATE fs.meta SET value = jsonb_set(value, '{open}', 'false'::jsonb) WHERE key = 'control';
     `);
 
     let caughtErr: unknown = null;

@@ -3,7 +3,7 @@
 ## 1. 3줄 요약
 - **전체 현황**: 총 58개 변수 (필수 11개 / 선택 38개 / 레거시 9개)
 - **customer-home**: 총 55개 변수 (필수 11개 / 선택 36개 / 레거시 8개)
-- **partners-recruiting**: 총 19개 변수 (필수 5개 / 선택 6개 / 레거시 8개)
+- **partners-recruiting**: 총 20개 변수 (필수 5개 / 선택 7개 / 레거시 8개)
 
 ---
 
@@ -66,7 +66,7 @@
 | `FSDB_POOL_MAX` | customer | 선택 | Firestore 호환 Supabase 풀 최대 연결 수 (기본값 1) | 기본값 1 적용 | customer-home/server/_core/env.ts:33 |
 | `FIRESTORE_EMULATOR_HOST` | customer | 선택 | 로컬 Firestore 에뮬레이터 주소 (관리자 QA 레인 전용, 예: 127.0.0.1:8080). Firestore 트래픽만 에뮬레이터로 감 — Auth·R2·Supabase는 실서비스 | 프로덕션 Firestore 사용 | customer-home/server/_core/env.ts:18 |
 | `GCLOUD_PROJECT` | customer | 선택 | Google Cloud 플랫폼 프로젝트 ID 폴백 | FIREBASE_PROJECT_ID 값 사용 | customer-home/server/_core/env.ts:10 |
-| `MIGRATION_EPOCH` | customer | 선택 | Supabase 마이그레이션 펜싱 에포크 번호 (기본값 2) | 기본값 2 적용 | customer-home/server/_core/env.ts:34 |
+| `DATA_PRIMARY` | 공통 | 선택 | 저장소 주 대조·경고 전용, 쓰기 판정 미사용 | 경고 없음 | customer-home/server/_core/env.ts:34 |
 | `MFA_ENFORCE` | customer | 선택 | 관리자 2단계 인증(MFA) 강제 여부 | 프로덕션 기본 강제 적용 | customer-home/server/_core/env.ts:19 |
 | `MFA_SETUP_GRACE_UNTIL` | customer | 선택 | 관리자 MFA 설정 유예 마감일 (YYYY-MM-DD) | 유예 없이 즉시 강제 | customer-home/server/_core/env.ts:41 |
 | `NODE_ENV` | 공통 | 선택 | 런타임 환경 모드 (production / development / test) | development 모드로 동작 | customer-home/server/_core/env.ts:14 |

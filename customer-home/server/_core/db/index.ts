@@ -32,10 +32,8 @@ export {
 } from './deadline.js';
 
 export {
-  MIGRATION_EPOCH,
-  getMigrationEpoch,
   assertWritable,
-  type EpochMetaValue,
+  type AssertWritableOptions,
 } from './epoch.js';
 
 export {
