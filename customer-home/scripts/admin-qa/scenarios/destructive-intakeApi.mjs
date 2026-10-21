@@ -20,10 +20,12 @@ export default [
       const flagRef = adminDb.collection("system_feature_flags").doc("rrn_collection");
       const flagSnap = await flagRef.get();
       const origData = flagSnap.exists ? flagSnap.data() : null;
-      await flagRef.set({ isEnabled: true }, { merge: true });
+      const origEnabled = origData?.isEnabled === true;
+
+      await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: true });
 
       try {
-        await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
         cConsultId = `qa-intake-${Date.now()}`;
         cToken = `token_intake_${Date.now()}_qa123456`;
         await adminDb.collection("consultationRequests").doc(cConsultId).set({
@@ -36,10 +38,15 @@ export default [
           doc: { collection: "sensitiveEnvelopes", id: cConsultId, field: "last4", expected: "9012" },
         };
       } finally {
-        if (origData) {
-          await flagRef.set(origData);
-        } else {
-          await flagRef.set({ isEnabled: false }, { merge: true });
+        try {
+          await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: origEnabled });
+        } catch (revertErr) {
+          if (origData) {
+            await flagRef.set(origData);
+          } else {
+            await flagRef.set({ isEnabled: false }, { merge: true });
+          }
+          throw revertErr;
         }
       }
     },
@@ -52,7 +59,10 @@ export default [
       const flagRef = adminDb.collection("system_feature_flags").doc("rrn_collection");
       const flagSnap = await flagRef.get();
       const origData = flagSnap.exists ? flagSnap.data() : null;
-      await flagRef.set({ isEnabled: true }, { merge: true });
+      const origEnabled = origData?.isEnabled === true;
+
+      await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: true });
 
       try {
         if (!cConsultId || cConsultId === "qa-intake-lead-01") {
@@ -65,26 +75,7 @@ export default [
           await trpcCall(page, "intake.storeSensitive", { portalToken: cToken, plainText: "123-456-789012" });
         }
 
-        await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
-
-        let res;
-        const start = Date.now();
-        while (Date.now() - start < 35000) {
-          try {
-            res = await trpcCall(page, "intake.revealSensitive", { consultationId: cConsultId });
-            break;
-          } catch (err) {
-            if ((err?.message?.includes("403") || err?.message?.includes("FORBIDDEN")) && Date.now() - start < 33000) {
-              await new Promise((r) => setTimeout(r, 2000));
-              continue;
-            }
-            throw err;
-          }
-        }
-        if (!res) {
-          throw new Error("revealSensitive 재시도 시간(35초) 초과");
-        }
-
+        const res = await trpcCall(page, "intake.revealSensitive", { consultationId: cConsultId });
         const data = res.result?.data ?? res.data;
         const plainText = data?.plainText || "";
         if (plainText !== "123-456-789012") {
@@ -98,10 +89,15 @@ export default [
           doc: { collection: "auditLogs", id: auditDocId, field: "action", expected: "sensitive_envelope_reveal" },
         };
       } finally {
-        if (origData) {
-          await flagRef.set(origData);
-        } else {
-          await flagRef.set({ isEnabled: false }, { merge: true });
+        try {
+          await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: origEnabled });
+        } catch (revertErr) {
+          if (origData) {
+            await flagRef.set(origData);
+          } else {
+            await flagRef.set({ isEnabled: false }, { merge: true });
+          }
+          throw revertErr;
         }
       }
     },
