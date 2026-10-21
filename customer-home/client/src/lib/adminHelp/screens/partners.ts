@@ -59,6 +59,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "콘텐츠 스튜디오 — 교육·공지·FAQ·후기 등 파트너 사이트 공개 콘텐츠를 등록하고 수정합니다.", minRole: "manager" },
       { text: "세컨드잡 홈 화면 — 파트너 첫 화면 히어로 슬라이드와 커리어 성공 카드를 관리합니다.", minRole: "president" },
       { text: "추천 캠페인 — 모집 캠페인 생성, 링크/QR 발급, 성과 분석 및 지원자 CSV를 받습니다.", minRole: "manager" },
+      { text: "프로모션 링크에 이름을 붙여 저장하고 링크별 신청 수를 봅니다(지점 안에서만)", minRole: "manager" },
       { text: "발송 준비 목록 — 알림 템플릿 문안 관리 및 대기 항목의 준비·재시도 상태를 정돈합니다(문자 기능 활성화 시 노출).", minRole: "manager" },
       { text: "사이트 설정 — 카카오 채널 연결, 최고 수익·지원금 문구 및 산출 근거 메모를 저장합니다.", minRole: "president" },
     ],
@@ -68,8 +69,12 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "캠페인 지원자 CSV 파일에는 개인정보가 포함되어 있으므로 보관에 주의하세요.", minRole: "manager" },
       { text: "수익 및 지원금 홍보 문구는 실제 정산 실적 근거 메모가 있어야 첫 화면에 노출됩니다.", minRole: "president" },
     ],
-    sourceFiles: ["client/src/pages/AdminPartnerHub.tsx"],
-    sourceHash: "3637186eef6d",
+    sourceFiles: [
+      "client/src/components/admin/PromoLinkForm.tsx",
+      "client/src/components/admin/PromoLinkList.tsx",
+      "client/src/pages/AdminPartnerHub.tsx",
+    ],
+    sourceHash: "2111707f4b31",
     reviewedAt: "2026-10-21",
   },
 };

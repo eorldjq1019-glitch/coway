@@ -28,6 +28,11 @@ vi.mock("@/components/admin/LinkQrGenerator", () => ({
   LinkQrGenerator: () => <div data-testid="qr-gen">QR Generator</div>,
 }));
 
+vi.mock("@/components/admin/PromoLinkGenerator", () => ({
+  PromoLinkGenerator: () => <div data-testid="promo-link-generator">Promo Link Generator</div>,
+  default: () => <div data-testid="promo-link-generator">Promo Link Generator</div>,
+}));
+
 vi.mock("@/components/admin/PartnerLeaderboard", () => ({
   PartnerLeaderboard: () => <div data-testid="leaderboard">Leaderboard</div>,
 }));

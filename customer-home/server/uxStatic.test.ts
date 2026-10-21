@@ -40,6 +40,20 @@ describe("FX-UX2 Admin UX Static Integrity Verification", () => {
     expect(content).not.toContain("UTM Tracking");
   });
 
+  it("PromoLinkForm and PromoLinkGenerator contain no raw standalone English labels", () => {
+    const formFile = path.join(rootDir, "client/src/components/admin/PromoLinkForm.tsx");
+    const formContent = fs.readFileSync(formFile, "utf-8");
+    expect(formContent).not.toMatch(/>\s*Slug\s*</);
+    expect(formContent).not.toMatch(/>\s*utm_source\s*</);
+    expect(formContent).not.toMatch(/>\s*utm_medium\s*</);
+    expect(formContent).not.toMatch(/>\s*utm_campaign\s*</);
+
+    const genFile = path.join(rootDir, "client/src/components/admin/PromoLinkGenerator.tsx");
+    const genContent = fs.readFileSync(genFile, "utf-8");
+    expect(genContent).not.toMatch(/>\s*Slug\s*</);
+    expect(genContent).not.toMatch(/>\s*utm_source\s*</);
+  });
+
   it("button.tsx outline variant does not contain hardcoded hover:text-[#2a201a] without var fallback", () => {
     const file = path.join(rootDir, "client/src/components/ui/button.tsx");
     const content = fs.readFileSync(file, "utf-8");
