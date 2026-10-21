@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
@@ -99,7 +99,27 @@ describe("DS policy guard (ds-policy.mjs)", () => {
       expect(policy[k].grade, `SPEC §10 collection ${k} must be grade A`).toBe("A");
     }
 
+    expect(policy["authSecrets"]?.copy).toBe("exclude");
     expect(policy["sessions(하위)"]?.copy).toBe("exclude");
     expect(policy["users"]?.excludeFields).toContain("mfa");
+  });
+
+  it("checkDsPolicy fails if authSecrets copy is full", () => {
+    const polPath = path.join(baseDir, "scripts/db/ds-policy.json");
+    const policy = JSON.parse(fs.readFileSync(polPath, "utf8"));
+    policy["authSecrets"].copy = "full";
+
+    const origFunc = fs.readFileSync;
+    vi.spyOn(fs, "readFileSync").mockImplementation((p, ...args) => {
+      if (String(p).includes("ds-policy.json")) return JSON.stringify(policy);
+      return origFunc(p, ...args);
+    });
+    try {
+      const res = checkDsPolicy(baseDir);
+      expect(res.pass).toBe(false);
+      expect(res.error).toContain('collection "authSecrets" must have copy: "exclude"');
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

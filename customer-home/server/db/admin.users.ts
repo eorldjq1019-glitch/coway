@@ -1,9 +1,9 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
-import { reassignLeads } from "./userMergeLeads.js";
+import { reassignLeads } from "./userMergeLeads.js"; import { sanitizeUserRecord, deleteAuthSecretsDoc } from "./authSecrets.js";
 export { createAuditLog, listAuditLogs, type AuditLog, type InsertAuditLog } from "./auditLogs.js";
 
 export type UserRole = "pending" | "rejected" | "revoked" | "resigned" | "agent" | "manager" | "branch_manager" | "president" | "super_admin";
@@ -63,10 +63,8 @@ export async function bumpSessionVersion(userId: string): Promise<number> {
 
 export async function getUserByOpenId(openId: string): Promise<User | undefined> {
   const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
-  if (!snapshot.empty) return fromFirestoreDoc<User>(snapshot.docs[0]);
-  const byDocId = await firestore.collection("users").doc(openId).get();
-  if (!byDocId.exists) return undefined;
-  return fromFirestoreDoc<User>(byDocId);
+  const doc = !snapshot.empty ? snapshot.docs[0] : await firestore.collection("users").doc(openId).get();
+  return (!snapshot.empty || Boolean(doc?.exists)) ? sanitizeUserRecord(fromFirestoreDoc<User>(doc)!) : undefined;
 }
 
 function toPublicUser(docOrUser: any): PublicUser {
@@ -77,7 +75,7 @@ function toPublicUser(docOrUser: any): PublicUser {
     phone: d.phone ?? null, branchId: d.branchId ?? null,
     createdAt: d.createdAt?.toDate ? d.createdAt.toDate() : (d.createdAt ? new Date(d.createdAt) : new Date()),
     approvedAt: d.approvedAt?.toDate ? d.approvedAt.toDate() : (d.approvedAt ? new Date(d.approvedAt) : null),
-    mfaEnabled: Boolean(d.mfaEnabled ?? d.mfa?.enabled ?? (d.mfa?.secretEnc != null)),
+    mfaEnabled: Boolean(d.mfa ? d.mfa.enabled : d.mfaEnabled),
     workStatus: d.workStatus ?? null, requestedRole: d.requestedRole ?? null,
     lastSignedIn: d.lastSignedIn?.toDate ? d.lastSignedIn.toDate() : (d.lastSignedIn ? new Date(d.lastSignedIn) : null),
     duplicateEmail: Boolean(d.duplicateEmail), isPurged: Boolean(d.isPurged),
@@ -164,11 +162,12 @@ export async function purgeUser(openId: string, mode: "hard_delete" | "anonymize
   const docRef = usersRef.doc(openId), byId = await docRef.get();
   if (byId.exists && !refs.some((r) => r.id === openId)) refs.push(docRef as any);
 
+  await deleteAuthSecretsDoc(openId);
   if (mode === "hard_delete") {
     await Promise.all(refs.map((r) => (r.delete ? r.delete() : usersRef.doc(r.id).delete())));
   } else {
     const now = new Date();
-    const updateData = { name: "***", email: null, phone: null, role: "resigned" as UserRole, isPurged: true, purgedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) };
+    const updateData = { name: "***", email: null, phone: null, role: "resigned" as UserRole, isPurged: true, mfa: FieldValue.delete(), mfaEnabled: false, purgedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now) };
     await Promise.all(refs.map((r) => r.update(updateData)));
   }
   clearCache();

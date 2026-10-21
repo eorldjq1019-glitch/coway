@@ -71,6 +71,14 @@
     "tsType": "timestamp",
     "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
   },
+  "authSecrets": {
+    "grade": "B",
+    "copy": "exclude",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "SPEC §11 MFA 비밀"
+  },
   "capacityAlerts": {
     "grade": "B",
     "copy": "full",

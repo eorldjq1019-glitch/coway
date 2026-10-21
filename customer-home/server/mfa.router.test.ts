@@ -6,27 +6,24 @@ import { clearMemoryMfaStore, getUserMfa, updateUserMfaTotpCounter } from "./db/
 import { resetRateLimitForTests } from "./rateLimit.js";
 import { setMfaAuditLoggerForTests, resetMfaAuditLoggerForTests, setUserLookupForTests, resetUserLookupForTests } from "./routers/securityMfa.js";
 
+const mockStore = new Map<string, any>();
 vi.mock("./_core/firestore.js", () => {
+  const getDoc = (p: string) => ({ exists: mockStore.has(p), data: () => mockStore.get(p) || null, id: p.split("/")[1] || p, ref: { path: p, id: p.split("/")[1] || p } });
   const tx = {
-    get: vi.fn(async (ref: any) => {
-      const id = ref?._openId || ref?.id || ref, { getUserMfa } = await import("./db/userMfa.js"), mfa = await getUserMfa(id);
-      const doc = { exists: Boolean(mfa), id, ref: { id, path: `users/${id}` }, data: () => ({ mfa }) };
-      return { exists: Boolean(mfa), id, ref: { id, path: `users/${id}` }, data: () => ({ mfa }), empty: !mfa, docs: mfa ? [doc] : [] };
+    get: vi.fn(async (r: any) => r?._query ? (mockStore.has(`users/${r._id}`) ? { empty: false, docs: [getDoc(`users/${r._id}`)] } : { empty: true, docs: [] }) : getDoc(r?.path || `users/${r}`)),
+    set: vi.fn((r: any, d: any, o?: any) => { const p = r?.path || r; mockStore.set(p, o?.merge ? { ...(mockStore.get(p) || {}), ...d } : { ...d }); }),
+    update: vi.fn((r: any, pth: any) => {
+      const p = r?.path || r, cur = { ...(mockStore.get(p) || {}) };
+      for (const [k, v] of Object.entries(pth)) { if (v && typeof v === "object" && (v as any).constructor?.name?.includes("Delete")) delete cur[k]; else cur[k] = v; }
+      mockStore.set(p, cur);
     }),
-    update: vi.fn(async (ref: any, patch: any) => {
-      const id = ref?.id || ref?._openId || ref, { getUserMfa } = await import("./db/userMfa.js"), mfa = await getUserMfa(id);
-      if (mfa) {
-        if (patch["mfa.backupCodeHashes"]) mfa.backupCodeHashes = [...patch["mfa.backupCodeHashes"]];
-        if (patch["mfa.lastTotpCounter"] !== undefined) mfa.lastTotpCounter = patch["mfa.lastTotpCounter"];
-        mfa.updatedAt = new Date();
-      }
-    }),
+    delete: vi.fn((r: any) => { mockStore.delete(r?.path || r); }),
   };
   return {
     firestore: {
-      collection: vi.fn(() => ({
-        doc: vi.fn((id: string) => ({ id, path: `users/${id}` })),
-        where: vi.fn((_f: string, _op: string, val: string) => ({ limit: vi.fn(() => ({ _openId: val, path: `users/${val}` })) })),
+      collection: vi.fn((col: string) => ({
+        doc: vi.fn((id: string) => { const path = `${col}/${id}`; return { id, path, get: async () => getDoc(path), set: async (d: any, o?: any) => tx.set({ path }, d, o), update: async (p: any) => tx.update({ path }, p), delete: async () => tx.delete({ path }) }; }),
+        where: vi.fn((_f: string, _op: string, val: string) => ({ limit: vi.fn(() => ({ _query: true, _id: val, path: `${col}/${val}`, get: async () => tx.get({ _query: true, _id: val }) })) })),
       })),
       runTransaction: vi.fn(async (cb: any) => cb(tx)),
     },
@@ -37,6 +34,7 @@ vi.mock("./db/admin.users.js", async (orig) => ({ ...(await orig<any>()), bumpSe
 
 describe("Security MFA Router (M47b)", () => {
   beforeEach(() => {
+    mockStore.clear();
     clearMemoryMfaStore();
     resetRateLimitForTests();
     resetUserLookupForTests();

@@ -15,28 +15,25 @@ vi.mock("./db/sessions.js", () => ({
   revokeSessionDoc: vi.fn(async (_uid: string, sid: string) => { revokedSids.add(sid); }),
 }));
 
+const mockStore = new Map<string, any>();
 vi.mock("./_core/firestore.js", () => {
+  const getDoc = (p: string) => ({ exists: mockStore.has(p), data: () => mockStore.get(p) || null, id: p.split("/")[1] || p, ref: { path: p, id: p.split("/")[1] || p } });
   const tx = {
-    get: vi.fn(async (ref: any) => {
-      const id = ref?.id || ref;
-      const { getUserMfa } = await import("./db/userMfa.js");
-      const mfa = await getUserMfa(id);
-      return { exists: Boolean(mfa), data: () => ({ mfa }) };
+    get: vi.fn(async (r: any) => r?._query ? (mockStore.has(`users/${r._id}`) ? { empty: false, docs: [getDoc(`users/${r._id}`)] } : { empty: true, docs: [] }) : getDoc(r?.path || `users/${r}`)),
+    set: vi.fn((r: any, d: any, o?: any) => { const p = r?.path || r; mockStore.set(p, o?.merge ? { ...(mockStore.get(p) || {}), ...d } : { ...d }); }),
+    update: vi.fn((r: any, pth: any) => {
+      const p = r?.path || r, cur = { ...(mockStore.get(p) || {}) };
+      for (const [k, v] of Object.entries(pth)) { if (v && typeof v === "object" && (v as any).constructor?.name?.includes("Delete")) delete cur[k]; else cur[k] = v; }
+      mockStore.set(p, cur);
     }),
-    update: vi.fn(async (ref: any, patch: any) => {
-      const id = ref?.id || ref;
-      const { getUserMfa } = await import("./db/userMfa.js");
-      const mfa = await getUserMfa(id);
-      if (mfa) {
-        if (patch["mfa.backupCodeHashes"]) mfa.backupCodeHashes = [...patch["mfa.backupCodeHashes"]];
-        if (patch["mfa.lastTotpCounter"] !== undefined) mfa.lastTotpCounter = patch["mfa.lastTotpCounter"];
-        mfa.updatedAt = new Date();
-      }
-    }),
+    delete: vi.fn((r: any) => { mockStore.delete(r?.path || r); }),
   };
   return {
     firestore: {
-      collection: vi.fn(() => ({ doc: vi.fn((id: string) => ({ id, path: `users/${id}` })) })),
+      collection: vi.fn((col: string) => ({
+        doc: vi.fn((id: string) => { const path = `${col}/${id}`; return { id, path, get: async () => getDoc(path), set: async (d: any, o?: any) => tx.set({ path }, d, o), update: async (p: any) => tx.update({ path }, p), delete: async () => tx.delete({ path }) }; }),
+        where: vi.fn((_f: string, _op: string, val: string) => ({ limit: vi.fn(() => ({ _query: true, _id: val, path: `${col}/${val}`, get: async () => tx.get({ _query: true, _id: val }) })) })),
+      })),
       runTransaction: vi.fn(async (cb: any) => cb(tx)),
     },
   };
@@ -55,6 +52,7 @@ describe("M47b: MFA Enforcement & Promotion Guard", () => {
   let originalGrace: string;
 
   beforeEach(() => {
+    mockStore.clear();
     clearMemoryMfaStore();
     revokedSids.clear();
     originalGrace = ENV.mfaSetupGraceUntil;

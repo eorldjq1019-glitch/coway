@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, firebaseAuthedProcedure } from "../_core/trpc.js";
-import { generateTotpSecret, generateBackupCodes, checkDelta } from "../_core/mfa.js";
-import { getUserMfa, saveUserMfaEnrollment, confirmUserMfa, disableUserMfa, getDecryptedMfaSecret, replaceUserBackupCodes, logMfaAudit, verifyAndConsumeMfaTokenAtomic } from "../db/userMfa.js";
+import { generateTotpSecret, generateBackupCodes } from "../_core/mfa.js";
+import { disableUserMfa, replaceUserBackupCodes, logMfaAudit, verifyAndConsumeMfaTokenAtomic } from "../db/userMfa.js";
+import { confirmPendingMfaAtomic, startReenrollmentAtomic, type MfaSlot } from "../db/authSecrets.js";
+import { encryptSensitiveData } from "../_core/sensitiveEnvelope.js";
 import QRCode from "qrcode";
 import { assertRateLimit } from "../rateLimit.js";
 import { getSessionCookieOptions } from "../_core/cookies.js";
@@ -20,9 +22,7 @@ export function setMfaAuditLoggerForTests(fn: MfaAuditLogger) { mfaAuditLogger =
 export function resetMfaAuditLoggerForTests() { mfaAuditLogger = logMfaAudit; }
 
 let userLookupFn = getUserByOpenId;
-export function setUserLookupForTests(fn: typeof getUserByOpenId) {
-  userLookupFn = fn;
-}
+export function setUserLookupForTests(fn: typeof getUserByOpenId) { userLookupFn = fn; }
 export function resetUserLookupForTests() { userLookupFn = getUserByOpenId; }
 
 export function getClientIp(req: any): string {
@@ -43,22 +43,24 @@ export const securityMfaRouter = router({
         await assertRateLimit(`mfa:enroll:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
         await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
-        const existingMfa = await getUserMfa(ctx.user.openId);
-        if (existingMfa?.enabled) {
-          if (!input?.currentToken) throw new TRPCError({ code: "BAD_REQUEST", message: "이미 MFA가 활성화되어 있습니다. 재등록을 위해 현재 인증번호 또는 백업 코드를 입력하세요." });
-          await verifyAndConsumeMfaTokenAtomic(ctx.user.openId, input.currentToken, {
-            invalidErrorMessage: "현재 인증번호 또는 백업 코드가 일치하지 않습니다.",
-          });
-          await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reenroll", entityType: "user", entityId: ctx.user.openId });
-        }
-
         const issuer = "Coway 대리점 관리자";
         const label = ctx.user.email || ctx.user.openId;
         const { secret, otpauthUrl } = generateTotpSecret(label, issuer);
         const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
         const rawQrSvg = await QRCode.toString(otpauthUrl, { type: "svg", margin: 1 });
         const qrSvg = rawQrSvg && rawQrSvg.length <= 8192 ? rawQrSvg : null;
-        await saveUserMfaEnrollment(ctx.user.openId, secret, hashedBackupCodes);
+
+        const enc = encryptSensitiveData(secret), now = new Date();
+        const slot: MfaSlot = {
+          secretEnc: { cipherText: enc.cipherText, iv: enc.iv, authTag: enc.authTag, last4: enc.last4 },
+          backupCodeHashes: hashedBackupCodes,
+          createdAt: now,
+        };
+
+        const { reenroll } = await startReenrollmentAtomic(ctx.user.openId, input?.currentToken, slot);
+        if (reenroll) {
+          await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reenroll", entityType: "user", entityId: ctx.user.openId });
+        }
         await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_enroll_start", entityType: "user", entityId: ctx.user.openId });
         return { secret, otpauthUrl, backupCodes, qrSvg };
       }),
@@ -70,22 +72,7 @@ export const securityMfaRouter = router({
         await assertRateLimit(`mfa:enroll:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
         await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
-        const mfa = await getUserMfa(ctx.user.openId);
-        if (!mfa) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA 등록 정보를 찾을 수 없습니다." });
-        if (mfa.enabled) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "이미 MFA가 활성화된 계정입니다." });
-        }
-
-        const secret = getDecryptedMfaSecret(mfa);
-        const delta = checkDelta(input.token, secret);
-        if (!delta || !delta.valid) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호가 일치하지 않습니다." });
-        }
-        if (mfa.lastTotpCounter !== undefined && delta.counter <= mfa.lastTotpCounter) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다. 다음 번호를 기다려주세요." });
-        }
-
-        await confirmUserMfa(ctx.user.openId, delta.counter);
+        await confirmPendingMfaAtomic(ctx.user.openId, input.token);
 
         const sessionToken = await sdk.createSessionToken(ctx.user.openId, {
           name: ctx.user.name || undefined,

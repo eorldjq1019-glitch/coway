@@ -158,6 +158,10 @@ export function checkDsPolicy(baseDir) {
     }
   }
 
+  if (policy["authSecrets"]?.copy !== "exclude") {
+    return { pass: false, error: 'SPEC §11 collection "authSecrets" must have copy: "exclude"' };
+  }
+
   if (policy["sessions(하위)"]?.copy !== "exclude") {
     return { pass: false, error: 'SPEC §11 collection "sessions(하위)" must have copy: "exclude"' };
   }
@@ -167,4 +171,10 @@ export function checkDsPolicy(baseDir) {
   }
 
   return { pass: true };
+}
+
+export function getDsPolicy(baseDir = process.cwd()) {
+  const p = path.resolve(baseDir, "scripts/db/ds-policy.json");
+  if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, "utf8"));
+  return JSON.parse(fs.readFileSync(new URL("./ds-policy.json", import.meta.url), "utf8"));
 }

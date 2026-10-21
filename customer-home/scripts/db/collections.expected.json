@@ -1,6 +1,6 @@
 {
-  "total": 115,
-  "properCount": 64,
+  "total": 116,
+  "properCount": 65,
   "simpleCount": 51,
   "proper": [
     "activities(하위)",
@@ -12,6 +12,7 @@
     "appointments",
     "attributionDisputes",
     "auditLogs",
+    "authSecrets",
     "capacityAlerts",
     "capacityState",
     "capacityWebhookSeen",
