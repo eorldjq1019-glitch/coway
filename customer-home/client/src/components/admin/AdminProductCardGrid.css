@@ -1,0 +1,218 @@
+/* AdminProductCardGrid.css */
+
+.admin-product-category-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.admin-product-category-pills,
+.admin-product-subcategory-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.admin-category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.admin-category-pill:hover {
+  border-color: var(--admin-accent);
+}
+
+.admin-category-pill.is-active {
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
+  border-color: var(--admin-accent);
+}
+
+.admin-category-pill.is-active .pill-count {
+  opacity: 0.9;
+}
+
+.admin-product-subcategory-pills {
+  padding-left: 8px;
+  border-left: 2px solid var(--admin-card-border);
+}
+
+.admin-subcategory-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--admin-card-border);
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.admin-subcategory-pill:hover {
+  color: var(--admin-text-main);
+  border-color: var(--admin-accent);
+}
+
+.admin-subcategory-pill.is-active {
+  background: var(--admin-accent);
+  color: var(--admin-on-accent);
+  border-color: var(--admin-accent);
+  font-weight: 600;
+}
+
+.pill-count {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* Card Grid Wrapper with light storefront tokens */
+.admin-product-card-grid-wrapper {
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --border: 214.3 31.8% 91.4%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  margin-top: 16px;
+}
+
+.admin-product-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.admin-product-card-item {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: opacity 0.2s ease;
+}
+
+.admin-product-card-item.is-hidden-product .admin-product-card-container {
+  opacity: 0.55;
+}
+
+.admin-product-card-item.is-selected-card {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.admin-product-card-container {
+  position: relative;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.admin-card-overlay-header {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.admin-card-badge-hidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--admin-warning-text);
+  border: 1px solid var(--admin-card-border);
+}
+
+.admin-card-actions {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.admin-card-action-btn {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.admin-card-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.admin-card-meta-line .product-id-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  border: 1px solid var(--admin-card-border);
+}
+
+.dim-tag {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.dim-tag.dim-ok {
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--admin-info-text, #1d4ed8);
+}
+
+.dim-tag.dim-missing {
+  background: var(--admin-warning-soft);
+  color: var(--admin-warning-text);
+}
+
+.image-broken-tag {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--admin-danger-text);
+  font-weight: 700;
+}
+
+.admin-card-grid-empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--admin-text-muted);
+  font-size: 14px;
+  background: var(--admin-card);
+  border-radius: 8px;
+  border: 1px dashed var(--admin-card-border);
+}

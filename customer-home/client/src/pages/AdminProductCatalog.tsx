@@ -27,11 +27,13 @@ function CatalogContent() {
 
   const utils = trpc.useUtils();
   const productsQuery = trpc.products.adminList.useQuery(undefined, { retry: false });
+  const categoriesQuery = trpc.storeAdmin.categoryList.useQuery(undefined, { retry: false });
 
   const deleteMutation = trpc.products.delete.useMutation({
     onSuccess: () => {
       toast.success("제품이 삭제되었습니다.");
       utils.products.adminList.invalidate();
+      utils.storeAdmin.categoryList.invalidate();
       if (selectedProduct) {
         setSelectedProduct(null);
         setShowForm(false);
@@ -90,10 +92,13 @@ function CatalogContent() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => productsQuery.refetch()}
-              disabled={productsQuery.isFetching}
+              onClick={() => {
+                productsQuery.refetch();
+                categoriesQuery.refetch();
+              }}
+              disabled={productsQuery.isFetching || categoriesQuery.isFetching}
             >
-              <RefreshCw size={14} className={productsQuery.isFetching ? "animate-spin" : ""} /> 새로고침
+              <RefreshCw size={14} className={productsQuery.isFetching || categoriesQuery.isFetching ? "animate-spin" : ""} /> 새로고침
             </Button>
             <Button size="sm" onClick={handleAddNew}>
               <Plus size={15} /> 새 제품 등록
@@ -121,6 +126,7 @@ function CatalogContent() {
         ) : (
           <AdminProductList
             products={products}
+            categoryTree={categoriesQuery.data ?? []}
             selectedProductId={selectedProduct?.id ?? null}
             onSelectProduct={handleSelectProduct}
             onAddNew={handleAddNew}

@@ -5,7 +5,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
     route: "/products",
     summary: "고객 사이트(스토어)에 나오는 제품(이름·사진·가격표)을 등록·수정하는 곳입니다.",
     tasks: [
-      { text: "검색, 분류, 공개 여부 필터로 제품 목록을 조회합니다.", minRole: "manager" },
+      { text: "고객 사이트 분류 탭(대분류→소분류)과 카드로 보고 카드를 눌러 수정", minRole: "manager" },
       { text: "새 제품 등록 및 수정을 통해 기본·색상·상세·가격표·프로모션 정보를 입력하고 저장합니다.", minRole: "manager" },
       { text: "상세 정보 탭에서 상세 설명 이미지·스펙표를 고칩니다(새 고객 사이트 제품 상세에 나갑니다).", minRole: "manager" },
       { text: "새 제품은 기본 비공개이며 체크 후 저장해야 고객 사이트에 공개됩니다.", minRole: "manager" },
@@ -17,9 +17,15 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "동시 수정 시 덮어쓰지 않고 충돌 경고가 표시됩니다.", minRole: "manager" },
       { text: "자주 묻는 것: 가격표 예약일이 미래면 당일 0시부터 자동 적용됩니다.", minRole: "manager" },
       { text: "옛 쇼룸(고객 사이트엔 안 보임) 대표 자리 상품 7개는 고객 스토어에 나오지 않고, 실제 상품으로 연결돼 있습니다 — 내용은 연결된 실제 상품에서 고치세요", minRole: "manager" },
+      { text: "분류 없음 탭의 제품은 고객 사이트 어느 분류에도 안 나옵니다. 분류는 사이트 관리에서 바꿉니다", minRole: "manager" },
+      { text: "카드 모양은 고객 화면 기준이고 숨김 제품은 흐리게 보입니다", minRole: "manager" },
     ],
-    sourceFiles: ["client/src/pages/AdminProductCatalog.tsx"],
-    sourceHash: "916704cae055",
+    sourceFiles: [
+      "client/src/components/admin/AdminProductCardGrid.tsx",
+      "client/src/components/admin/AdminProductCategoryTabs.tsx",
+      "client/src/pages/AdminProductCatalog.tsx",
+    ],
+    sourceHash: "b3542abf7fb8",
     reviewedAt: "2026-10-21",
   },
   "/store-site": {
