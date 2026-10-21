@@ -1,5 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
 import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { trpcCall } from "../trpc-client.mjs";
+import { setEmulatorUserRole, getEmulatorUserRole } from "../ux-sweep-roles.mjs";
+import { readEnvValue } from "../journeyHelpers.mjs";
+
+const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const envText = fs.existsSync(path.join(APP_DIR, ".env")) ? fs.readFileSync(path.join(APP_DIR, ".env"), "utf8") : "";
+const qaUid = process.env.GO_LIVE_CHECK_UID || readEnvValue("GO_LIVE_CHECK_UID", envText) || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
 
 function hashLeadToken(raw) {
   const key = process.env.SENSITIVE_ENVELOPE_KEY;
@@ -11,19 +20,30 @@ function hashLeadToken(raw) {
 let cToken = "token_intake_qa_12345678901234";
 let cConsultId = "qa-intake-lead-01";
 
+async function toggleRrnCollectionFlag(page, adminDb, isEnabled, origRole) {
+  await setEmulatorUserRole(adminDb, qaUid, "super_admin");
+  try {
+    await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled });
+  } finally {
+    await setEmulatorUserRole(adminDb, qaUid, origRole);
+  }
+}
+
 export default [
   {
     id: "intake.storeSensitive",
     mode: "api",
     page: "/admin/customers",
     run: async ({ page, adminDb, base }) => {
+      const origRole = await getEmulatorUserRole(adminDb, qaUid);
+      if (!origRole) throw new Error(`점검 계정(${qaUid})의 원래 역할을 찾을 수 없습니다.`);
       const flagRef = adminDb.collection("system_feature_flags").doc("rrn_collection");
       const flagSnap = await flagRef.get();
       const origData = flagSnap.exists ? flagSnap.data() : null;
       const origEnabled = origData?.isEnabled === true;
 
       await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: true });
+      await toggleRrnCollectionFlag(page, adminDb, true, origRole);
 
       try {
         cConsultId = `qa-intake-${Date.now()}`;
@@ -39,7 +59,7 @@ export default [
         };
       } finally {
         try {
-          await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: origEnabled });
+          await toggleRrnCollectionFlag(page, adminDb, origEnabled, origRole);
         } catch (revertErr) {
           if (origData) {
             await flagRef.set(origData);
@@ -56,13 +76,15 @@ export default [
     mode: "api",
     page: "/admin/customers",
     run: async ({ page, adminDb, base }) => {
+      const origRole = await getEmulatorUserRole(adminDb, qaUid);
+      if (!origRole) throw new Error(`점검 계정(${qaUid})의 원래 역할을 찾을 수 없습니다.`);
       const flagRef = adminDb.collection("system_feature_flags").doc("rrn_collection");
       const flagSnap = await flagRef.get();
       const origData = flagSnap.exists ? flagSnap.data() : null;
       const origEnabled = origData?.isEnabled === true;
 
       await page.goto(`${base}/admin/customers`, { waitUntil: "domcontentloaded", timeout: 20000 });
-      await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: true });
+      await toggleRrnCollectionFlag(page, adminDb, true, origRole);
 
       try {
         if (!cConsultId || cConsultId === "qa-intake-lead-01") {
@@ -90,7 +112,7 @@ export default [
         };
       } finally {
         try {
-          await trpcCall(page, "featureFlags.toggle", { key: "rrn_collection", isEnabled: origEnabled });
+          await toggleRrnCollectionFlag(page, adminDb, origEnabled, origRole);
         } catch (revertErr) {
           if (origData) {
             await flagRef.set(origData);
