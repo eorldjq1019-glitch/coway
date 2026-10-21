@@ -20,9 +20,20 @@ export function isMaintenanceExempt(fullPath: string): boolean {
   if (fullPath.startsWith("/api/trpc")) {
     const rawRest = fullPath.slice("/api/trpc".length).replace(/^\//, "");
     if (!rawRest) return false;
-    const procedures = rawRest.split(",").map((p) => p.trim()).filter(Boolean);
+
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(rawRest);
+    } catch {
+      return false;
+    }
+
+    const procedures = decoded.split(",");
     if (procedures.length === 0) return false;
-    return procedures.every(isProcedureAllowed);
+
+    return procedures.every(
+      (p) => Boolean(p) && !/[/%\s]/.test(p) && isProcedureAllowed(p)
+    );
   }
 
   return false;

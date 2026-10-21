@@ -130,4 +130,40 @@ describe("maintenanceGate middleware", () => {
     expect(res.status).toBe(200);
     expect(nextHandlerCalled).toBe(true);
   }, 10000);
+
+  it("2차: 켜짐 → 인코딩된 쉼표(%2C, %2c) 배치 및 잘못된 인코딩 503 차단, 허용 프로시저만 통과", async () => {
+    mockListFeatureFlags.mockResolvedValue([
+      { key: "emergency_killswitch", isEnabled: true },
+    ]);
+
+    // /api/trpc/auth.me%2Cconsultations.create 503 · 다음 핸들러 0회
+    nextHandlerCalled = false;
+    const resUpper = await fetch(`${baseUrl}/api/trpc/auth.me%2Cconsultations.create`);
+    expect(resUpper.status).toBe(503);
+    expect(nextHandlerCalled).toBe(false);
+
+    // /api/trpc/auth.me%2cconsultations.create (소문자) 503
+    nextHandlerCalled = false;
+    const resLower = await fetch(`${baseUrl}/api/trpc/auth.me%2cconsultations.create`);
+    expect(resLower.status).toBe(503);
+    expect(nextHandlerCalled).toBe(false);
+
+    // /api/trpc/%E0%A4%A (잘못된 인코딩) 503
+    nextHandlerCalled = false;
+    const resMalformed = await fetch(`${baseUrl}/api/trpc/%E0%A4%A`);
+    expect(resMalformed.status).toBe(503);
+    expect(nextHandlerCalled).toBe(false);
+
+    // /api/trpc/auth.me 통과
+    nextHandlerCalled = false;
+    const resAuth = await fetch(`${baseUrl}/api/trpc/auth.me`);
+    expect(resAuth.status).toBe(200);
+    expect(nextHandlerCalled).toBe(true);
+
+    // /api/trpc/featureFlags.publicFlags%2Cauth.me 통과
+    nextHandlerCalled = false;
+    const resBoth = await fetch(`${baseUrl}/api/trpc/featureFlags.publicFlags%2Cauth.me`);
+    expect(resBoth.status).toBe(200);
+    expect(nextHandlerCalled).toBe(true);
+  });
 });
