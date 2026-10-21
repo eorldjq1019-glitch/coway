@@ -242,7 +242,7 @@
 - 국외 이전·위탁: 지역 (미확인) → DS2 기록, 처리방침 개정 게시 → §15 확정 ②.
 
 ## 12. 시험 — 에뮬레이터 장애 주입 레인
-- DS1 `npm run lane:ds` = Firestore·Functions 에뮬레이터 + 로컬 PG + TCP 장애 프록시(hang·reset·지연·끊기) + 두 앱. 기존 레인(화면 28·시나리오 133·연동 19)은 F 주·S 주 각각 통과.
+- DS1 `npm run lane:ds` = Firestore 에뮬레이터(Functions 에뮬레이터는 DS8 에서 추가 — §17-5) + 로컬 PG + TCP 장애 프록시(hang·reset·지연·끊기) + 두 앱. 기존 레인(화면 28·시나리오 133·연동 19)은 F 주·S 주 각각 통과.
 - 펜스·기동: ds.fence.deploySkew · ds.fence.barrierFs · ds.fence.barrierPg · ds.boot.supabaseRefused · ds.boot.rehearsalWindow(창 안 S 쓰기 허용·deadline 지나면 같은 트랜잭션에서 거부)
 - 복제: ds.repl.reorderDupDelay · ds.repl.aba · ds.repl.tie · ds.repl.tombstoneLate · ds.repl.echo · ds.repl.pgCommitOrder(A 가 먼저 row 를 갱신·커밋 3초 지연, B 는 같은 행 갱신 → B 는 A 커밋까지 대기·A 버전+1, 드레이너를 A·B 커밋 사이와 뒤에 돌려도 최종 Firestore 해시 = PG 해시) · ds.repl.recreateAfterDelete(삭제·같은 PK 재삽입을 동시에 → 재삽입 row_version = 툼스톤 rv_next + 1, 최종 Firestore 에 재생성 문서 존재) · ds.repl.isolationRefused · ds.repl.manifest.<컬렉션>.<create|update|delete|sub>.<f2s|s2f>
 - 접수함: ds.inbox.<kind>.<fsDown|pgDown>(14×2) · ds.inbox.hang · ds.inbox.reset · ds.inbox.unclassifiedError · ds.inbox.unknownOutcome · ds.inbox.sameKeyDiffBody · ds.inbox.clientRetrySameKey · ds.readonly.notice
@@ -363,3 +363,5 @@
 ### 17-4. 남은 위험(수용) — 설계 확정 2026-10-21
 - 미승인 계정에 Firestore 쓰기 권한이 붙는 것은 이중화 이전부터 있는 IAM 위생 문제다(지금도 그 계정은 주 저장소에 쓸 수 있다). 대응: iam-audit 를 **매일**(대조와 같은 Actions) 돌려 허용 주체(앱·복제 2개) 밖 쓰기 주체가 보이면 즉시 알림 + 전환 도구 잠금(해제 전 사람 확인). 전환 중·직후 탐지 시에는 §17-3 정식 되돌리기 후에도 **전환 잠금 유지**·알림(권한 회수는 사람이 GCP 콘솔에서 — 자동 IAM 회수는 하지 않음). 시험 ds.iam.dailyAuditAlertsAndLocksSwitch.
 - 코덱스 검수 5회(1판~5판 보정) 경과: 1판 12건 + 이후 신규 지적 해결, 이 항목만 위험 수용으로 확정. 이후 세부 결함은 단계 계약별 코덱스 사전 검수에서 걸러낸다.
+
+### 17-5. 단계 조정: Functions 에뮬레이터는 DS1 이 아니라 DS8(functions/ 생성 단계)에서 레인에 붙인다.
