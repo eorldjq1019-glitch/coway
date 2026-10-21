@@ -62,13 +62,11 @@ export async function bumpSessionVersion(userId: string): Promise<number> {
 }
 
 export async function getUserByOpenId(openId: string): Promise<User | undefined> {
-  const col: any = firestore.collection("users");
-  if (typeof col?.where === "function") {
-    const s = await col.where("openId", "==", openId).limit(1).get();
-    if (!s.empty) return fromFirestoreDoc<User>(s.docs[0]);
-  }
-  const byId = typeof col?.doc === "function" ? await col.doc(openId).get() : null;
-  return byId?.exists ? fromFirestoreDoc<User>(byId) : undefined;
+  const snapshot = await firestore.collection("users").where("openId", "==", openId).limit(1).get();
+  if (!snapshot.empty) return fromFirestoreDoc<User>(snapshot.docs[0]);
+  const byDocId = await firestore.collection("users").doc(openId).get();
+  if (!byDocId.exists) return undefined;
+  return fromFirestoreDoc<User>(byDocId);
 }
 
 function toPublicUser(docOrUser: any): PublicUser {

@@ -51,55 +51,54 @@ function PageLoading() {
   return <AdminLoadingScreen />;
 }
 
-function Router() {
+export function Router() {
   return (
     <Suspense fallback={<PageLoading />}>
       <Switch>
         <Route path={adminPath("/login")} component={AdminLoginPage} />
-        <Route path={ADMIN_BASE} component={() => <AdminProtected minRole="agent"><AdminDashboard /></AdminProtected>} />
-        <Route path={adminPath("/products")} component={() => <AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected>} />
-        <Route path={ADMIN_BASE + "/store-site/home-editor"} component={() => <AdminProtected minRole="president"><AdminHomeEditor /></AdminProtected>} />
-        <Route path={adminPath("/store-site")} component={() => <AdminProtected minRole="manager"><AdminStoreSite /></AdminProtected>} />
-        <Route path={adminPath("/assets")} component={() => <Redirect to={adminPath("/products")} replace />} />
-        <Route path={adminPath("/audit")} component={() => <Redirect to={adminPath("/audit-logs")} replace />} />
-        <Route path={adminPath("/audit-logs")} component={() => <AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected>} />
+        <Route path={ADMIN_BASE}><AdminProtected minRole="agent"><AdminDashboard /></AdminProtected></Route>
+        <Route path={adminPath("/products")}><AdminProtected minRole="manager"><AdminProductCatalog /></AdminProtected></Route>
+        <Route path={ADMIN_BASE + "/store-site/home-editor"}><AdminProtected minRole="president"><AdminHomeEditor /></AdminProtected></Route>
+        <Route path={adminPath("/store-site")}><AdminProtected minRole="manager"><AdminStoreSite /></AdminProtected></Route>
+        <Route path={adminPath("/assets")}><Redirect to={adminPath("/products")} replace /></Route>
+        <Route path={adminPath("/audit")}><Redirect to={adminPath("/audit-logs")} replace /></Route>
+        <Route path={adminPath("/audit-logs")}><AdminProtected minRole="president"><AdminAuditLogs /></AdminProtected></Route>
         <Route path={adminPath("/developer-console")} component={() => <Redirect to={adminPath("/developer/home")} replace />} />
         <Route path={adminPath("/developer/:section")} component={() => <AdminProtected minRole="super_admin"><AdminDeveloper /></AdminProtected>} />
-        <Route path={adminPath("/tags")} component={() => <Redirect to={adminPath("/products")} replace />} />
-        <Route path={adminPath("/approvals")} component={() => <AdminProtected minRole="president"><AdminUserApproval /></AdminProtected>} />
+        <Route path={adminPath("/tags")}><Redirect to={adminPath("/products")} replace /></Route>
+        <Route path={adminPath("/approvals")}><AdminProtected minRole="president"><AdminUserApproval /></AdminProtected></Route>
         <Route
           path={adminPath("/branches")}
-          component={() => <AdminProtected minRole="president"><AdminBranchManager /></AdminProtected>}
-        />
+        ><AdminProtected minRole="president"><AdminBranchManager /></AdminProtected></Route>
         <Route path={ADMIN_BASE + "/operations"} component={() => <Redirect to={adminPath("/")} replace />} />
-        <Route path={adminPath("/overview")} component={() => <AdminProtected minRole="president"><AdminOverview /></AdminProtected>} />
-        <Route path={adminPath("/inbox")} component={() => <AdminProtected minRole="agent"><AdminInbox /></AdminProtected>} />
-        <Route path={adminPath("/customers")} component={() => <AdminProtected minRole="agent"><AdminCustomers /></AdminProtected>} />
-        <Route path={adminPath("/marketing-consents")} component={() => <AdminProtected minRole="president"><AdminMarketingConsents /></AdminProtected>} />
-        <Route path={adminPath("/callcenter")} component={() => <AdminProtected minRole="super_admin"><AdminCallCenter /></AdminProtected>} />
-        <Route path={adminPath("/growth")} component={() => <AdminProtected minRole="manager"><AdminGrowthStudio /></AdminProtected>} />
-        <Route path={adminPath("/partner-leads")} component={() => <AdminProtected minRole="agent"><AdminPartnerLeads /></AdminProtected>} />
-        <Route path={adminPath("/partner-referrals")} component={() => <AdminProtected minRole="agent"><AdminReferralPerformance /></AdminProtected>} />
-        <Route path={adminPath("/partner-hub")} component={() => <AdminProtected minRole="manager"><AdminPartnerHub /></AdminProtected>} />
-        <Route path={adminPath("/partner-content")} component={() => <AdminProtected minRole="manager"><AdminPartnerContent /></AdminProtected>} />
-        <Route path={adminPath("/partner-frontend")} component={() => <AdminProtected minRole="president"><AdminPartnerFrontend /></AdminProtected>} />
-        <Route path={adminPath("/partner-campaigns")} component={() => <AdminProtected minRole="manager"><AdminPartnerCampaigns /></AdminProtected>} />
-        <Route path={adminPath("/partner-messages")} component={() => <AdminProtected minRole="manager"><AdminPartnerMessages /></AdminProtected>} />
-        <Route path={adminPath("/partner-analytics")} component={() => <AdminProtected minRole="manager"><AdminPartnerAnalytics /></AdminProtected>} />
-        <Route path={adminPath("/partner-settings")} component={() => <AdminProtected minRole="president"><AdminPartnerSiteSettings /></AdminProtected>} />
+        <Route path={adminPath("/overview")}><AdminProtected minRole="president"><AdminOverview /></AdminProtected></Route>
+        <Route path={adminPath("/inbox")}><AdminProtected minRole="agent"><AdminInbox /></AdminProtected></Route>
+        <Route path={adminPath("/customers")}><AdminProtected minRole="agent"><AdminCustomers /></AdminProtected></Route>
+        <Route path={adminPath("/marketing-consents")}><AdminProtected minRole="president"><AdminMarketingConsents /></AdminProtected></Route>
+        <Route path={adminPath("/callcenter")}><AdminProtected minRole="super_admin"><AdminCallCenter /></AdminProtected></Route>
+        <Route path={adminPath("/growth")}><AdminProtected minRole="manager"><AdminGrowthStudio /></AdminProtected></Route>
+        <Route path={adminPath("/partner-leads")}><AdminProtected minRole="agent"><AdminPartnerLeads /></AdminProtected></Route>
+        <Route path={adminPath("/partner-referrals")}><AdminProtected minRole="agent"><AdminReferralPerformance /></AdminProtected></Route>
+        <Route path={adminPath("/partner-hub")}><AdminProtected minRole="manager"><AdminPartnerHub /></AdminProtected></Route>
+        <Route path={adminPath("/partner-content")}><AdminProtected minRole="manager"><AdminPartnerContent /></AdminProtected></Route>
+        <Route path={adminPath("/partner-frontend")}><AdminProtected minRole="president"><AdminPartnerFrontend /></AdminProtected></Route>
+        <Route path={adminPath("/partner-campaigns")}><AdminProtected minRole="manager"><AdminPartnerCampaigns /></AdminProtected></Route>
+        <Route path={adminPath("/partner-messages")}><AdminProtected minRole="manager"><AdminPartnerMessages /></AdminProtected></Route>
+        <Route path={adminPath("/partner-analytics")}><AdminProtected minRole="manager"><AdminPartnerAnalytics /></AdminProtected></Route>
+        <Route path={adminPath("/partner-settings")}><AdminProtected minRole="president"><AdminPartnerSiteSettings /></AdminProtected></Route>
         <Route path={adminPath("/insights")} component={() => <AdminProtected minRole="manager"><AdminOpsDashboard /></AdminProtected>} />
         <Route path={ADMIN_BASE + "/visitors"} component={() => <Redirect to={adminPath("/insights")} replace />} />
         <Route path={ADMIN_BASE + "/reports"} component={() => <Redirect to={adminPath("/insights")} replace />} />
-        <Route path={adminPath("/pricing-rules")} component={() => <AdminProtected minRole="president"><AdminPricingRules /></AdminProtected>} />
-        <Route path={adminPath("/legal")} component={() => <AdminProtected minRole="president"><AdminLegalDocs /></AdminProtected>} />
-        <Route path={adminPath("/system")} component={() => <AdminProtected minRole="president"><AdminSystem /></AdminProtected>} />
+        <Route path={adminPath("/pricing-rules")}><AdminProtected minRole="president"><AdminPricingRules /></AdminProtected></Route>
+        <Route path={adminPath("/legal")}><AdminProtected minRole="president"><AdminLegalDocs /></AdminProtected></Route>
+        <Route path={adminPath("/system")}><AdminProtected minRole="president"><AdminSystem /></AdminProtected></Route>
         <Route component={NotFound} />
       </Switch>
     </Suspense>
   );
 }
 
-function AdminAppContent() {
+export function AdminAppContent() {
   const { isEmergency } = useFeatureFlags();
   const [location] = useLocation();
   const meQuery = trpc.auth.me.useQuery(undefined, { enabled: Boolean(isEmergency), retry: 1 });
