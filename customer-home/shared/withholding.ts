@@ -1,20 +1,38 @@
 /**
- * [COWAY] 원천징수 계산 정본 (3.3% = 소득세 3% + 지방소득세 0.3%)
+ * [COWAY] 원천징수 계산 정본 (세법 기준)
  *
- * 정본 방식: floor(gross * 0.03) + floor(gross * 0.003)
- *   - 파트너 화면(partners-recruiting/shared/referralPayout.ts)과 동일한 기준.
- *   - floor(gross * 0.033) 방식과 gross=999 등 소액에서 1원 차이 발생 → 이 함수가 정본.
- *
- * 사용처: partnerSettlements.ts, plannerMbo.ts, partnerSettlementExport.ts
+ * 세법 기준 (소득세법 제127조·제129조, 지방세법 제103조의29, 국세징수법 제86조):
+ * 1. 사업소득 원천징수: 소득세 3%, 지방소득세 = 소득세의 10%
+ * 2. 소액부징수: 소득세가 1,000원 미만이면 소득세 0원, 지방소득세도 0원
+ * 3. 10원 미만 절사 (국세기본법 제47조):
+ *    - 소득세 = floor(gross × 3% / 10) × 10 (1,000원 미만 시 0)
+ *    - 지방소득세 = floor(소득세 × 10% / 10) × 10
+ *    - total = 소득세 + 지방소득세, net = gross - total
+ * 4. gross <= 0 이거나 유효하지 않은 수는 세금 0원 처리
  */
 
-export function computeWithholding(grossKrw: number): {
+export interface WithholdingResult {
   incomeTax: number;
   localTax: number;
   total: number;
-} {
-  const incomeTax = Math.floor(grossKrw * 0.03);   // 소득세 3%
-  const localTax  = Math.floor(grossKrw * 0.003);  // 지방소득세 0.3%
-  const total     = incomeTax + localTax;
-  return { incomeTax, localTax, total };
+  net: number;
+}
+
+export function computeWithholding(grossKrw: number): WithholdingResult {
+  if (!Number.isFinite(grossKrw) || grossKrw <= 0) {
+    return {
+      incomeTax: 0,
+      localTax: 0,
+      total: 0,
+      net: Number.isFinite(grossKrw) ? grossKrw : 0,
+    };
+  }
+
+  const rawIncomeTax = Math.floor(((grossKrw * 3) / 100) / 10) * 10;
+  const incomeTax = rawIncomeTax < 1000 ? 0 : rawIncomeTax;
+  const localTax = incomeTax === 0 ? 0 : Math.floor(((incomeTax * 1) / 10) / 10) * 10;
+  const total = incomeTax + localTax;
+  const net = grossKrw - total;
+
+  return { incomeTax, localTax, total, net };
 }

@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { computeWithholding } from "../../shared/withholding.js";
 import { getMonthProjection } from "./settlementProjection.js";
 
 export async function listMonthRewardRows(ym: string) {
@@ -89,7 +90,7 @@ export async function monthRewardSummary(ym: string, branchId?: string) {
         records.push({
           code: it.partnerId, partnerName: it.name, bankName: "—", accountNumber: "—",
           usageCount: deals, contracts: it.contracts ?? 0, referrals: it.referrals ?? 0,
-          grossAmount: est, incomeTax: Math.floor(est * 0.03), localIncomeTax: Math.floor(est * 0.003),
+          grossAmount: est, incomeTax: computeWithholding(est).incomeTax, localIncomeTax: computeWithholding(est).localTax,
           netPayout: it.hqAmount ?? 0, rewardStatus: it.rewardStatus,
         });
       }

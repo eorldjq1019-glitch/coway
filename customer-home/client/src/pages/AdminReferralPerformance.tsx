@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 import { ROLE_RANK } from "@shared/roles";
 import AdminShell from "./AdminShell";
 import { AdminReferralSettlementCard } from "@/components/admin/AdminReferralSettlementCard";
+import { SettlementRangeExport } from "@/components/admin/SettlementRangeExport";
 import { SettlementSection } from "@/components/admin/SettlementSection";
 import { AdminCommissionTableCard } from "@/components/admin/AdminCommissionTableCard";
 import { AdminPartnerCodeIssuer } from "@/components/admin/AdminPartnerCodeIssuer";
@@ -72,6 +73,7 @@ function PerformanceContent() {
         <>
           <AdminCommissionTableCard />
           <AdminReferralSettlementCard totalUsages={totalUsages} referrals={items} />
+          <SettlementRangeExport />
           <SettlementSection />
           <AttributionDisputes />
         </>

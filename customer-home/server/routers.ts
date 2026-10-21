@@ -57,6 +57,7 @@ import { leadJunkRouter } from "./routers/leadJunk.js";
 import { partnerWithdrawRouter } from "./routers/partnerWithdraw.js";
 import { overviewRouter } from "./routers/overview.js";
 import { settlementPolicyRouter } from "./routers/settlementPolicyRouter.js";
+import { settlementExportRouter } from "./routers/settlementExportRouter.js";
 
 export const appRouter = router({
   opsDashboard: opsDashboardRouter,
@@ -117,6 +118,7 @@ export const appRouter = router({
   partnerWithdraw: partnerWithdrawRouter,
   overview: overviewRouter,
   settlementPolicy: settlementPolicyRouter,
+  settlementExport: settlementExportRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -58,7 +58,7 @@ export function AdminReferralSettlementCard({ totalUsages: _totalUsages, referra
             <DollarSign size={18} style={{ color: "var(--admin-accent-text)" }} /> 세컨드잡 월별 정산 집계 (3.3% 원천징수)
           </h2>
           <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "2px 0 0" }}>
-            소득세 3% + 지방소득세 0.3% 원천징수 후 96.7% 실수령액 자동 계산
+            소득세 3%(10원 미만 절사) + 지방소득세(소득세의 10%) 원천징수, 소득세 1,000원 미만은 떼지 않음
           </p>
         </div>
 

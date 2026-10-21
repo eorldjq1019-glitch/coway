@@ -32,6 +32,11 @@ vi.mock("@/lib/trpc", () => ({
       rewardSettlement: { partnerHistory: { invalidate: vi.fn() }, listAdjustments: { invalidate: vi.fn() } },
       partnerSettlement: { listForMonth: { invalidate: vi.fn() } },
     }),
+    settlementExport: {
+      exportRange: {
+        useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+      },
+    },
     admin: {
       me: {
         useQuery: () => ({

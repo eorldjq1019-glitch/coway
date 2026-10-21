@@ -7,6 +7,7 @@ import { decryptLeadField } from "./leadCrypto.js";
 import { getPartnerRealName, csvCell } from "./partnerExportName.js";
 import { getMonthProjection } from "./settlementProjection.js";
 import { monthKeyKst } from "../../shared/kst.js";
+import { computeWithholding } from "../../shared/withholding.js";
 
 export type SettlementRecord = {
   code: string; partnerName: string; bankName: string; accountNumber: string;
@@ -18,7 +19,7 @@ export function computeReferralPayout(usageCount: number, commissionPerUnit: num
     throw new Error("정산 단가가 유효하지 않습니다.");
   }
   const grossAmount = usageCount * commissionPerUnit;
-  const incomeTax = Math.floor(grossAmount * 0.03), localIncomeTax = Math.floor(grossAmount * 0.003);
+  const { incomeTax, localTax: localIncomeTax } = computeWithholding(grossAmount);
   return { grossAmount, incomeTax, localIncomeTax, netPayout: grossAmount - incomeTax - localIncomeTax };
 }
 
@@ -86,7 +87,7 @@ export async function exportPartnerSettlementCsv(params: {
 
     const resolvedPartnerName = (await getPartnerRealName((c as any)?.ownerConsultationId ?? null)) ?? p.name ?? (c as any)?.ownerName ?? (c as any)?.label ?? "파트너";
     const usageCount = p.usageCount ?? (p.contracts + p.referrals), grossAmount = p.gross;
-    const incomeTax = Math.floor(grossAmount * 0.03), localIncomeTax = Math.floor(grossAmount * 0.003);
+    const { incomeTax, localTax: localIncomeTax } = computeWithholding(grossAmount);
     const netPayout = grossAmount - incomeTax - localIncomeTax;
 
     records.push({
@@ -171,7 +172,7 @@ export async function getMonthlySettlementSummary(yearMonth: string): Promise<
   const proj = await getMonthProjection(yearMonth, { usages });
   const records: SettlementRecord[] = proj.map((p) => {
     const usageCount = p.usageCount ?? (p.contracts + p.referrals), grossAmount = p.gross;
-    const incomeTax = Math.floor(grossAmount * 0.03), localIncomeTax = Math.floor(grossAmount * 0.003);
+    const { incomeTax, localTax: localIncomeTax } = computeWithholding(grossAmount);
     const netPayout = grossAmount - incomeTax - localIncomeTax;
     const payoutStatus = p.status === "paid" ? "지급완료" : p.status === "confirmed" ? "지급예정" : "예상";
     return {
