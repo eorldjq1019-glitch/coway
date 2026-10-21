@@ -65,7 +65,7 @@ describe("customer-home SiteFooter", () => {
     expect(container.textContent).toContain("유한회사 더좋은컴퍼니");
   });
 
-  it("(c) csPhone 이 비면 고객센터 줄이 없고, email 이 비면 기본 이메일이 보임", () => {
+  it("(c) csPhone 이 비면 기본 csPhone(010-7706-8935)이 보이고, email 이 비면 기본 이메일이 보임", () => {
     mockConfigData = [
       {
         key: "business_info",
@@ -77,7 +77,25 @@ describe("customer-home SiteFooter", () => {
     ];
     const { container } = render(<SiteFooter />);
 
-    expect(container.textContent).not.toContain("고객 상담 / 접수 안내");
+    expect(container.textContent).toContain("고객 상담 / 접수 안내: 010-7706-8935");
     expect(container.textContent).toContain("eorldjq1019@gmail.com");
+  });
+
+  it("(d) 운영 설정에 csPhone 이 없을 때 '010-7706-8935' 가 보이고, 운영 설정 값이 있으면 그 값이 우선", () => {
+    mockConfigData = [];
+    const { container, rerender } = render(<SiteFooter />);
+    expect(container.textContent).toContain("010-7706-8935");
+
+    mockConfigData = [
+      {
+        key: "business_info",
+        valueJson: {
+          csPhone: "02-1234-5678",
+        },
+      },
+    ];
+    rerender(<SiteFooter />);
+    expect(container.textContent).toContain("02-1234-5678");
+    expect(container.textContent).not.toContain("010-7706-8935");
   });
 });
