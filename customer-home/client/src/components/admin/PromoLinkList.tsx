@@ -4,17 +4,33 @@ import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { PROMO_LINK_TEXTS } from "@/lib/promoLinkTexts";
 
+const PAGE_SIZE = 20;
+
 export interface PromoLinkListProps {
   className?: string;
 }
 
 export const PromoLinkList: React.FC<PromoLinkListProps> = ({ className = "" }) => {
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { data: links = [], isLoading } = trpc.promoLink.list.useQuery(undefined, {
     refetchOnWindowFocus: false,
     staleTime: 60_000,
   });
+
+  const totalPages = Math.max(1, Math.ceil(links.length / PAGE_SIZE));
+  const visibleLinks = links.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const visibleSlugs = visibleLinks.map((l) => l.slug);
+
+  const { data: countsMap = {} } = trpc.promoLink.counts.useQuery(
+    { slugs: visibleSlugs },
+    {
+      enabled: visibleSlugs.length > 0,
+      refetchOnWindowFocus: false,
+      staleTime: 60_000,
+    }
+  );
 
   const getFullUrl = (slug: string, source?: string, medium?: string, campaign?: string) => {
     const origin =
@@ -55,6 +71,11 @@ export const PromoLinkList: React.FC<PromoLinkListProps> = ({ className = "" }) 
 
   return (
     <div className={`overflow-x-auto rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] ${className}`}>
+      {links.length >= 100 && (
+        <div className="border-b border-[var(--admin-card-border)] px-3 py-1.5 text-right text-[11px] text-[var(--admin-text-muted)]">
+          {PROMO_LINK_TEXTS.recentLimitNotice}
+        </div>
+      )}
       <table className="w-full text-left text-xs" aria-label={PROMO_LINK_TEXTS.tableAriaLabel}>
         <thead className="border-b border-[var(--admin-card-border)] bg-[var(--admin-card-inner)] text-[11px] font-semibold text-[var(--admin-text-muted)]">
           <tr>
@@ -67,9 +88,10 @@ export const PromoLinkList: React.FC<PromoLinkListProps> = ({ className = "" }) 
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--admin-card-border)] text-[var(--admin-text-main)]">
-          {links.map((link) => {
+          {visibleLinks.map((link) => {
             const fullUrl = getFullUrl(link.slug, link.utmSource, link.utmMedium, link.utmCampaign);
             const isCopied = copiedSlug === link.slug;
+            const count = countsMap[link.slug] ?? (link as any).consultationCount ?? 0;
             return (
               <tr key={link.slug} className="hover:bg-[var(--admin-hover-bg)] transition">
                 <td className="py-2.5 px-3 font-medium">
@@ -84,7 +106,7 @@ export const PromoLinkList: React.FC<PromoLinkListProps> = ({ className = "" }) 
                 <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{link.createdByName || "-"}</td>
                 <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{formatDate(link.createdAt)}</td>
                 <td className="py-2.5 px-3 text-right font-bold text-[var(--admin-accent-text)]">
-                  {link.consultationCount} {PROMO_LINK_TEXTS.countSuffix}
+                  {count} {PROMO_LINK_TEXTS.countSuffix}
                 </td>
                 <td className="py-2.5 px-3 text-center">
                   <button
@@ -102,6 +124,31 @@ export const PromoLinkList: React.FC<PromoLinkListProps> = ({ className = "" }) 
           })}
         </tbody>
       </table>
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between border-t border-[var(--admin-card-border)] px-3 py-2 text-xs text-[var(--admin-text-muted)]">
+          <span>
+            {currentPage} / {totalPages}
+          </span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="rounded border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2 py-1 text-[11px] disabled:opacity-40"
+            >
+              {PROMO_LINK_TEXTS.prevPage}
+            </button>
+            <button
+              type="button"
+              disabled={currentPage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="rounded border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2 py-1 text-[11px] disabled:opacity-40"
+            >
+              {PROMO_LINK_TEXTS.nextPage}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

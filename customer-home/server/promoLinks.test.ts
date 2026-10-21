@@ -1,10 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// In-memory mock store
+// In-memory mock stores
 const mockPromoLinks = new Map<string, any>();
+const mockPromoLinkNames = new Map<string, any>();
 const mockConsultations = new Map<string, any>();
+const mockActivities = new Map<string, any>();
 const mockAuditLogs: any[] = [];
 let writeCount = 0;
+let countQueriesCount = 0;
 
 vi.mock("./_core/firestore.js", () => {
   const collectionHandler = (colName: string) => {
@@ -19,32 +22,68 @@ vi.mock("./_core/firestore.js", () => {
       orderBy: (_field: string, _dir?: string) => queryObj,
       count: () => ({
         get: async () => {
-          let docs = Array.from(mockConsultations.values());
-          for (const f of filters) {
-            if (f.field === "source.landingSlug" && f.op === "==") {
-              docs = docs.filter((d) => d?.source && typeof d.source === "object" && d.source.landingSlug === f.value);
+          countQueriesCount++;
+          if (colName === "consultationRequests") {
+            let docs = Array.from(mockConsultations.values());
+            for (const f of filters) {
+              if (f.field === "source.landingSlug" && f.op === "==") {
+                docs = docs.filter(
+                  (d) => d?.source && typeof d.source === "object" && d.source.landingSlug === f.value
+                );
+              }
             }
+            return { data: () => ({ count: docs.length }) };
           }
-          return { data: () => ({ count: docs.length }) };
+          if (colName === "consultationActivities") {
+            let docs = Array.from(mockActivities.values());
+            for (const f of filters) {
+              if (f.field === "type" && f.op === "==") {
+                docs = docs.filter((d) => d?.type === f.value);
+              }
+              if (f.field === "metadataJson.source.landingSlug" && f.op === "==") {
+                docs = docs.filter(
+                  (d) =>
+                    d?.metadataJson?.source &&
+                    typeof d.metadataJson.source === "object" &&
+                    d.metadataJson.source.landingSlug === f.value
+                );
+              }
+            }
+            return { data: () => ({ count: docs.length }) };
+          }
+          return { data: () => ({ count: 0 }) };
         },
       }),
-      doc: (id: string) => ({
-        id,
-        create: async (data: any) => {
-          if (mockPromoLinks.has(id)) {
-            const err: any = new Error("Document already exists");
-            err.code = 6;
-            throw err;
-          }
-          writeCount++;
-          mockPromoLinks.set(id, { ...data, id });
-        },
-        get: async () => ({
-          exists: mockPromoLinks.has(id),
+      doc: (id: string) => {
+        const getStore = () =>
+          colName === "promoLinks"
+            ? mockPromoLinks
+            : colName === "promoLinkNames"
+              ? mockPromoLinkNames
+              : mockConsultations;
+
+        return {
           id,
-          data: () => mockPromoLinks.get(id),
-        }),
-      }),
+          get: async () => {
+            const store = getStore();
+            return {
+              exists: store.has(id),
+              id,
+              data: () => store.get(id),
+            };
+          },
+          create: async (data: any) => {
+            const store = getStore();
+            if (store.has(id)) {
+              const err: any = new Error("Document already exists");
+              err.code = 6;
+              throw err;
+            }
+            writeCount++;
+            store.set(id, { ...data, id });
+          },
+        };
+      },
       add: async (data: any) => {
         writeCount++;
         const id = `auto_${mockAuditLogs.length + 1}`;
@@ -52,11 +91,28 @@ vi.mock("./_core/firestore.js", () => {
         return { id };
       },
       get: async () => {
-        const store = colName === "promoLinks" ? mockPromoLinks : mockConsultations;
+        countQueriesCount++;
+        const store =
+          colName === "promoLinks"
+            ? mockPromoLinks
+            : colName === "promoLinkNames"
+              ? mockPromoLinkNames
+              : colName === "consultationActivities"
+                ? mockActivities
+                : mockConsultations;
         let docs = Array.from(store.values());
         for (const f of filters) {
           if (f.op === "==") {
-            docs = docs.filter((d) => (d[f.field] === undefined ? null : d[f.field]) === f.value);
+            if (f.field === "metadataJson.source.landingSlug") {
+              docs = docs.filter(
+                (d) =>
+                  d?.metadataJson?.source &&
+                  typeof d.metadataJson.source === "object" &&
+                  d.metadataJson.source.landingSlug === f.value
+              );
+            } else {
+              docs = docs.filter((d) => (d[f.field] === undefined ? null : d[f.field]) === f.value);
+            }
           } else if (f.op === "in") {
             const arr = Array.isArray(f.value) ? f.value : [];
             docs = docs.filter((d) => arr.includes(d[f.field]));
@@ -79,6 +135,22 @@ vi.mock("./_core/firestore.js", () => {
   return {
     firestore: {
       collection: (col: string) => collectionHandler(col),
+      runTransaction: async (cb: (tx: any) => Promise<any>) => {
+        const stagedWrites: Array<() => void> = [];
+        const tx = {
+          get: async (ref: any) => ref.get(),
+          create: (ref: any, data: any) => {
+            stagedWrites.push(async () => {
+              await ref.create(data);
+            });
+          },
+        };
+        const result = await cb(tx);
+        for (const w of stagedWrites) {
+          await w();
+        }
+        return result;
+      },
     },
   };
 });
@@ -92,17 +164,29 @@ vi.mock("./db/auditLogs.js", () => ({
 
 import { promoLinkRouter } from "./routers/promoLinkRouter.js";
 import { clearPromoLinksCache } from "./db/promoLinks.js";
+import { clearPromoLinkCountsCache } from "./db/promoLinkCounts.js";
 
 describe("PL1: promoLinks router & database test", () => {
   beforeEach(() => {
     mockPromoLinks.clear();
+    mockPromoLinkNames.clear();
     mockConsultations.clear();
+    mockActivities.clear();
     mockAuditLogs.length = 0;
     writeCount = 0;
+    countQueriesCount = 0;
     clearPromoLinksCache();
+    clearPromoLinkCountsCache();
   });
 
-  const createCaller = (user: { role: string; openId?: string; id?: string; name?: string; email?: string; branchId?: string | null }) => {
+  const createCaller = (user: {
+    role: string;
+    openId?: string;
+    id?: string;
+    name?: string;
+    email?: string;
+    branchId?: string | null;
+  }) => {
     return promoLinkRouter.createCaller({
       user,
       isGlobalAdmin: user.role === "president" || user.role === "super_admin",
@@ -148,8 +232,10 @@ describe("PL1: promoLinks router & database test", () => {
       utmCampaign: "spring2026",
       createdByName: "김팀장",
       branchId: "branch-a",
-      consultationCount: 0,
     });
+
+    const counts = await caller.counts({ slugs: ["spring01"] });
+    expect(counts["spring01"]).toBe(0);
   });
 
   it("2. 같은 지점 안 '봄 광고'와 ' 봄  광고 '·'봄 광고'(대소문자)는 중복(CONFLICT) 거부, 다른 지점은 허용", async () => {
@@ -240,29 +326,81 @@ describe("PL1: promoLinks router & database test", () => {
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("4. 집계: slug A 상담 3건, B 1건, source가 문자열 'home_tour'인 문서 섞여도 A=3, B=1, 없는 링크 0", async () => {
+  it("4. 재신청도 집계: 신규 2 + 재신청 1 -> 3, 문자열 source 섞여도 정상 집계", async () => {
     const caller = createCaller({ role: "president", branchId: null });
     await caller.create({ name: "링크A", slug: "slugaaa1" });
     await caller.create({ name: "링크B", slug: "slugbbb1" });
     await caller.create({ name: "링크C", slug: "slugccc1" });
 
-    // Populate mock consultations
+    // New consultations (slugaaa1: 2, slugbbb1: 1)
     mockConsultations.set("c1", { id: "c1", source: { channel: "promo", landingSlug: "slugaaa1" } });
     mockConsultations.set("c2", { id: "c2", source: { channel: "promo", landingSlug: "slugaaa1" } });
-    mockConsultations.set("c3", { id: "c3", source: { channel: "promo", landingSlug: "slugaaa1" } });
-    mockConsultations.set("c4", { id: "c4", source: { channel: "promo", landingSlug: "slugbbb1" } });
-    mockConsultations.set("c5", { id: "c5", source: "home_tour" }); // string source, must not crash or match
-    mockConsultations.set("c6", { id: "c6", source: null });
+    mockConsultations.set("c3", { id: "c3", source: { channel: "promo", landingSlug: "slugbbb1" } });
+    mockConsultations.set("c4", { id: "c4", source: "home_tour" }); // string source, must not crash
 
-    clearPromoLinksCache();
-    const list = await caller.list();
-    const map = new Map(list.map((l) => [l.slug, l.consultationCount]));
-    expect(map.get("slugaaa1")).toBe(3);
-    expect(map.get("slugbbb1")).toBe(1);
-    expect(map.get("slugccc1")).toBe(0);
+    // Reapplied activities (slugaaa1: 1)
+    mockActivities.set("act1", {
+      id: "act1",
+      type: "reapplied",
+      metadataJson: { source: { channel: "promo", landingSlug: "slugaaa1" } },
+    });
+    mockActivities.set("act2", {
+      id: "act2",
+      type: "reapplied",
+      metadataJson: { source: { channel: "promo", landingSlug: "slugother" } },
+    });
+    mockActivities.set("act3", {
+      id: "act3",
+      type: "call_log", // not reapplied
+      metadataJson: { source: { channel: "promo", landingSlug: "slugaaa1" } },
+    });
+
+    clearPromoLinkCountsCache();
+    const counts = await caller.counts({ slugs: ["slugaaa1", "slugbbb1", "slugccc1"] });
+
+    // slugaaa1: new 2 + reapplied 1 = 3
+    expect(counts["slugaaa1"]).toBe(3);
+    // slugbbb1: new 1 + reapplied 0 = 1
+    expect(counts["slugbbb1"]).toBe(1);
+    // slugccc1: 0
+    expect(counts["slugccc1"]).toBe(0);
   });
 
-  it("5. slug 충돌 CONFLICT, SLUG_RE 위반 거부", async () => {
+  it("5. 조회 비용 상한: 링크 150개여도 목록은 최대 100개, count 쿼리 수 <= 40 (신규+재신청 2종 x 20)", async () => {
+    const caller = createCaller({ role: "president", branchId: null });
+
+    // Prepopulate 150 links directly into store
+    for (let i = 1; i <= 150; i++) {
+      const slug = `slug${String(i).padStart(4, "0")}`;
+      mockPromoLinks.set(slug, {
+        slug,
+        name: `프로모션 ${i}`,
+        nameKey: `프로모션 ${i}`,
+        branchId: null,
+        createdById: "admin",
+        createdByName: "관리자",
+        createdAt: new Date(Date.now() - i * 1000),
+      });
+    }
+
+    clearPromoLinksCache();
+    clearPromoLinkCountsCache();
+
+    // 1. List query returns at most 100 items
+    const list = await caller.list();
+    expect(list.length).toBe(100);
+
+    // 2. Count query for first visible page (20 items)
+    countQueriesCount = 0;
+    const page1Slugs = list.slice(0, 20).map((l) => l.slug);
+    const counts = await caller.counts({ slugs: page1Slugs });
+
+    expect(Object.keys(counts).length).toBe(20);
+    // Maximum 40 queries (2 queries per slug * 20 slugs)
+    expect(countQueriesCount).toBeLessThanOrEqual(40);
+  });
+
+  it("6. slug 충돌 CONFLICT, SLUG_RE 위반 거부", async () => {
     const caller = createCaller({ role: "manager", branchId: "b-1" });
     await caller.create({ name: "정상1", slug: "valid001" });
 
@@ -277,7 +415,7 @@ describe("PL1: promoLinks router & database test", () => {
     await expect(caller.create({ name: "특수문자", slug: "slug-hyphen" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
-  it("6. 이름 빈 값·공백만·41자 거부, <>&'\"·이모지 저장 허용", async () => {
+  it("7. 이름 빈 값·공백만·41자 거부, <>&'\"·이모지 저장 허용", async () => {
     const caller = createCaller({ role: "manager", branchId: "b-1" });
 
     // Empty or spaces only
@@ -298,7 +436,7 @@ describe("PL1: promoLinks router & database test", () => {
     expect(found?.name).toBe(specialName);
   });
 
-  it("7. utm 한글·공백·& 거부, 대문자는 소문자로 저장, utm 빈 값 허용", async () => {
+  it("8. utm 한글·공백·& 거부, 대문자는 소문자로 저장, utm 빈 값 허용", async () => {
     const caller = createCaller({ role: "manager", branchId: "b-1" });
 
     // Korean in utm rejected
@@ -337,7 +475,81 @@ describe("PL1: promoLinks router & database test", () => {
     ).resolves.toMatchObject({ success: true });
   });
 
-  it("8. 거부 경우마다 Firestore 쓰기 0회", async () => {
+  it("9. utm 개인정보: 숫자·하이픈만으로 9자 이상(전화번호 꼴)이면 거부", async () => {
+    const caller = createCaller({ role: "manager", branchId: "b-1" });
+
+    // 010-1234-5678 rejected
+    await expect(
+      caller.create({ name: "전화번호1", slug: "phone0001", utmSource: "010-1234-5678" })
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+
+    // 01012345678 rejected
+    await expect(
+      caller.create({ name: "전화번호2", slug: "phone0002", utmMedium: "01012345678" })
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+
+    // Valid non-phone format allowed
+    await expect(
+      caller.create({ name: "정상UTM", slug: "phone0003", utmSource: "spring-2026" })
+    ).resolves.toMatchObject({ success: true });
+  });
+
+  it("10. createdById·createdByName은 서버 ctx에서만 취득 (입력 위조 불가)", async () => {
+    const caller = createCaller({
+      role: "manager",
+      openId: "real-mgr-id",
+      name: "진짜매니저",
+      branchId: "b-1",
+    });
+
+    await caller.create({
+      name: "작성자테스트",
+      slug: "creator01",
+      ...({ createdById: "fake-id", createdByName: "가짜작성자" } as any),
+    });
+
+    const list = await caller.list();
+    const found = list.find((l) => l.slug === "creator01");
+    expect(found?.createdById).toBe("real-mgr-id");
+    expect(found?.createdByName).toBe("진짜매니저");
+  });
+
+  it("11. 역할: agent가 create·list 직접 호출 -> FORBIDDEN, 쓰기 0회", async () => {
+    const agentCaller = createCaller({
+      role: "agent",
+      openId: "agent-1",
+      name: "상담원",
+      branchId: "b-1",
+    });
+
+    writeCount = 0;
+
+    // Direct call create -> FORBIDDEN
+    await expect(
+      agentCaller.create({ name: "상담원링크", slug: "agent0001" })
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect(writeCount).toBe(0);
+
+    // Direct call list -> FORBIDDEN
+    await expect(agentCaller.list()).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect(writeCount).toBe(0);
+
+    // Direct call counts -> FORBIDDEN
+    await expect(agentCaller.counts({ slugs: ["some-slug"] })).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect(writeCount).toBe(0);
+  });
+
+  it("12. 거부 경우마다 Firestore 쓰기 0회", async () => {
     const caller = createCaller({ role: "manager", branchId: "b-1" });
     const callerNoBranch = createCaller({ role: "manager", branchId: null });
 
@@ -363,17 +575,21 @@ describe("PL1: promoLinks router & database test", () => {
     await expect(caller.create({ name: "정상", slug: "slug0024", utmSource: "한글" })).rejects.toThrow();
     expect(writeCount).toBe(0);
 
+    // Reject: phone number utm
+    await expect(caller.create({ name: "정상", slug: "slug0025", utmSource: "010-9999-8888" })).rejects.toThrow();
+    expect(writeCount).toBe(0);
+
     // Create 1 valid link -> writeCount > 0
-    await caller.create({ name: "정상링크", slug: "slug0025" });
+    await caller.create({ name: "정상링크", slug: "slug0026" });
     const countAfterValid = writeCount;
     expect(countAfterValid).toBeGreaterThan(0);
 
     // Reject: duplicate name in same branch
-    await expect(caller.create({ name: "정상링크", slug: "slug0026" })).rejects.toThrow();
+    await expect(caller.create({ name: "정상링크", slug: "slug0027" })).rejects.toThrow();
     expect(writeCount).toBe(countAfterValid);
 
     // Reject: duplicate slug
-    await expect(caller.create({ name: "다른링크", slug: "slug0025" })).rejects.toThrow();
+    await expect(caller.create({ name: "다른링크", slug: "slug0026" })).rejects.toThrow();
     expect(writeCount).toBe(countAfterValid);
   });
 });

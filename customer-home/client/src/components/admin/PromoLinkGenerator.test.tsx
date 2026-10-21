@@ -38,6 +38,12 @@ vi.mock("@/lib/trpc", () => ({
           refetch: vi.fn(),
         }),
       },
+      counts: {
+        useQuery: () => ({
+          data: { spring01: 7 },
+          isLoading: false,
+        }),
+      },
       create: {
         useMutation: () => ({
           mutateAsync: mockMutateAsync,
@@ -117,6 +123,7 @@ describe("PL1: PromoLinkGenerator client component test", () => {
     expect(html).toContain("cpc");
     expect(html).toContain("spring2026");
     expect(html).toContain("김팀장");
+    expect(html).toContain("신청 수(재신청 포함)");
     expect(html).toContain("7");
     expect(html).toContain("건");
     expect(html).toContain("주소 복사");

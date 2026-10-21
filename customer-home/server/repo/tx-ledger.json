@@ -562,6 +562,16 @@
       "raceTest": null
     },
     {
+      "site": "server/db/promoLinks.ts#createPromoLink#1",
+      "line": 107,
+      "domain": "R1",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/rateGuard.ts#checkPhoneRateGuard#1",
       "line": 66,
       "domain": "R3",

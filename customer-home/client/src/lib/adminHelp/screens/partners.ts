@@ -74,7 +74,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       "client/src/components/admin/PromoLinkList.tsx",
       "client/src/pages/AdminPartnerHub.tsx",
     ],
-    sourceHash: "2111707f4b31",
+    sourceHash: "6a40d7bb86f7",
     reviewedAt: "2026-10-21",
   },
 };

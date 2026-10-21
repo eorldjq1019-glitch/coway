@@ -4,6 +4,7 @@ import { router, branchScopedProcedure } from "../_core/trpc.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { createAuditLog } from "../db/auditLogs.js";
 import { createPromoLink, listPromoLinks } from "../db/promoLinks.js";
+import { getPromoLinkCounts } from "../db/promoLinkCounts.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -70,4 +71,20 @@ export const promoLinkRouter = router({
     }
     return listPromoLinks(ctx.branchScope, role, ctx.user?.branchId);
   }),
+
+  counts: branchScopedProcedure
+    .input(
+      z.union([
+        z.object({ slugs: z.array(z.string()).max(20) }),
+        z.array(z.string()).max(20),
+      ])
+    )
+    .query(async ({ input, ctx }) => {
+      const role = ctx.user?.role ?? "";
+      if (!MANAGER_PLUS.includes(role)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+      }
+      const slugs = Array.isArray(input) ? input : input.slugs;
+      return getPromoLinkCounts(slugs);
+    }),
 });

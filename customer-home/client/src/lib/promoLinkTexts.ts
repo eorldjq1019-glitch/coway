@@ -17,7 +17,7 @@ export const PROMO_LINK_TEXTS = {
   colUtm: "채널 / 유형 / 캠페인",
   colCreator: "만든 사람",
   colCreatedAt: "만든 날",
-  colCount: "신청 수",
+  colCount: "신청 수(재신청 포함)",
   colActions: "관리",
   copyUrl: "주소 복사",
   copied: "복사 완료",
@@ -29,4 +29,7 @@ export const PROMO_LINK_TEXTS = {
   duplicateNameError: "같은 이름의 링크가 이미 있습니다",
   generatedUrlLabel: "생성된 주소",
   tableAriaLabel: "프로모션 링크 목록",
+  recentLimitNotice: "최근 100개만 표시",
+  prevPage: "이전",
+  nextPage: "다음",
 } as const;

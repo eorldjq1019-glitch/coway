@@ -1,6 +1,6 @@
 {
-  "total": 114,
-  "properCount": 63,
+  "total": 115,
+  "properCount": 64,
   "simpleCount": 51,
   "proper": [
     "activities(하위)",
@@ -43,6 +43,7 @@
     "productPositions",
     "productRentalPlans",
     "products",
+    "promoLinkNames",
     "promoLinks",
     "quotes(하위)",
     "rate_guard",

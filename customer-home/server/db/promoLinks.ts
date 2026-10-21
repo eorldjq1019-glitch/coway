@@ -5,6 +5,7 @@ import { cachedRead, invalidateRead } from "./readCache.js";
 
 export const SLUG_RE = /^[a-z0-9]{6,12}$/;
 export const UTM_RE = /^[a-z0-9_.-]{1,40}$/;
+const PHONE_LIKE_RE = /^[0-9-]{9,}$/;
 
 export interface PromoLink {
   slug: string;
@@ -46,6 +47,12 @@ export function validateAndCleanUtm(utm: string | undefined | null): string {
   if (!utm) return "";
   const trimmed = utm.trim().toLowerCase();
   if (trimmed === "") return "";
+  if (PHONE_LIKE_RE.test(trimmed)) {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "UTM 파라미터에 전화번호 형태(숫자·하이픈 9자 이상)는 입력할 수 없습니다.",
+    });
+  }
   if (!UTM_RE.test(trimmed)) {
     throw new TRPCError({
       code: "BAD_REQUEST",
@@ -70,15 +77,20 @@ export async function createPromoLink(input: CreatePromoLinkInput): Promise<void
   const utmCampaign = validateAndCleanUtm(input.utmCampaign);
   const nameKey = normalizeNameKey(name);
 
-  // ponytail: 동시 생성 시 이름 중복 가능 — 데이터 손상 없음, 필요하면 트랜잭션
-  let dupQuery: any = firestore.collection("promoLinks").where("nameKey", "==", nameKey);
-  dupQuery = input.branchId === null ? dupQuery.where("branchId", "==", null) : dupQuery.where("branchId", "==", input.branchId);
-  const dupSnap = await dupQuery.limit(1).get();
-  if (!dupSnap.empty) {
-    throw new TRPCError({ code: "CONFLICT", message: "같은 이름의 링크가 이미 있습니다" });
-  }
+  const branchPart = input.branchId ? input.branchId : "hq";
+  const nameDocId = `${branchPart}__${nameKey}`;
+  const nameRef = firestore.collection("promoLinkNames").doc(nameDocId);
+  const linkRef = firestore.collection("promoLinks").doc(input.slug);
 
-  const docData = {
+  const now = new Date();
+  const nameData = {
+    nameKey,
+    slug: input.slug,
+    branchId: input.branchId,
+    createdAt: now,
+  };
+
+  const linkData = {
     slug: input.slug,
     name,
     nameKey,
@@ -88,14 +100,32 @@ export async function createPromoLink(input: CreatePromoLinkInput): Promise<void
     branchId: input.branchId,
     createdById: input.createdById,
     createdByName: input.createdByName,
-    createdAt: new Date(),
+    createdAt: now,
   };
 
   try {
-    await firestore.collection("promoLinks").doc(input.slug).create(toFirestoreDoc(docData));
+    await firestore.runTransaction(async (tx) => {
+      const [nameSnap, linkSnap] = await Promise.all([
+        tx.get(nameRef),
+        tx.get(linkRef),
+      ]);
+
+      if (nameSnap.exists) {
+        throw new TRPCError({ code: "CONFLICT", message: "같은 이름의 링크가 이미 있습니다" });
+      }
+
+      if (linkSnap.exists) {
+        throw new TRPCError({ code: "CONFLICT", message: "이미 사용 중인 링크 주소입니다. 다시 시도해 주세요." });
+      }
+
+      tx.create(nameRef, toFirestoreDoc(nameData));
+      tx.create(linkRef, toFirestoreDoc(linkData));
+    });
     invalidateRead("promoLinks");
   } catch (err: any) {
-    if (err?.code === 6 || err?.code === "ALREADY_EXISTS" || String(err?.message || "").includes("ALREADY_EXISTS") || String(err?.message || "").includes("already exists")) {
+    if (err instanceof TRPCError) throw err;
+    const msg = String(err?.message || "");
+    if (err?.code === 6 || err?.code === "ALREADY_EXISTS" || msg.includes("ALREADY_EXISTS") || msg.includes("already exists")) {
       throw new TRPCError({ code: "CONFLICT", message: "이미 사용 중인 링크 주소입니다. 다시 시도해 주세요." });
     }
     throw err;
@@ -106,7 +136,7 @@ export async function listPromoLinks(
   branchScope: { kind: "all" } | { kind: "subset" | "only"; ids: string[] } | any,
   userRole?: string,
   userBranchId?: string | null
-): Promise<PromoLinkWithCount[]> {
+): Promise<PromoLink[]> {
   if (userRole === "manager" && !userBranchId) {
     throw new TRPCError({ code: "FORBIDDEN", message: "소속 지점이 없습니다." });
   }
@@ -115,31 +145,19 @@ export async function listPromoLinks(
   return cachedRead(cacheKey, 60_000, async () => {
     let rawLinks: PromoLink[] = [];
     if (branchScope?.kind === "all") {
-      const snap = await firestore.collection("promoLinks").limit(2000).get();
+      const snap = await firestore.collection("promoLinks").limit(1000).get();
       rawLinks = snap.docs.map((d: any) => fromFirestoreDoc<PromoLink>(d));
     } else {
       const ids: string[] = branchScope?.ids || [];
       if (ids.length === 0) return [];
       const chunks = Array.from({ length: Math.ceil(ids.length / 10) }, (_, i) => ids.slice(i * 10, (i + 1) * 10));
-      const snaps = await Promise.all(chunks.map((c) => firestore.collection("promoLinks").where("branchId", "in", c).limit(2000).get()));
+      const snaps = await Promise.all(chunks.map((c) => firestore.collection("promoLinks").where("branchId", "in", c).limit(1000).get()));
       const docMap = new Map(snaps.flatMap((s: any) => s.docs).map((d: any) => [d.id, fromFirestoreDoc<PromoLink>(d)]));
       rawLinks = Array.from(docMap.values());
     }
 
     rawLinks.sort((a, b) => (b.createdAt ? new Date(b.createdAt).getTime() : 0) - (a.createdAt ? new Date(a.createdAt).getTime() : 0));
-
-    return Promise.all(
-      rawLinks.map(async (link) => {
-        let count = 0;
-        try {
-          const snap = await firestore.collection("consultationRequests").where("source.landingSlug", "==", link.slug).count().get();
-          count = (typeof snap.data === "function" ? snap.data()?.count : (snap as any)?.data?.count) ?? 0;
-        } catch {
-          count = 0;
-        }
-        return { ...link, consultationCount: count };
-      })
-    );
+    return rawLinks.slice(0, 100);
   });
 }
 
