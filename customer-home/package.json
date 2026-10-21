@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "lane:ds": "node scripts/ds/lane.mjs",
     "harness": "node scripts/harness.mjs",
     "backup:firestore": "node scripts/backupFirestore.mjs",
     "check-artifacts": "node scripts/check-artifacts.mjs",
