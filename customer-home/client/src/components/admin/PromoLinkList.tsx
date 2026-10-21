@@ -91,7 +91,14 @@ export const PromoLinkList: React.FC<PromoLinkListProps> = ({ className = "" }) 
           {visibleLinks.map((link) => {
             const fullUrl = getFullUrl(link.slug, link.utmSource, link.utmMedium, link.utmCampaign);
             const isCopied = copiedSlug === link.slug;
-            const count = countsMap[link.slug] ?? (link as any).consultationCount ?? 0;
+            const countVal =
+              countsMap[link.slug] !== undefined
+                ? countsMap[link.slug]
+                : (link as any).consultationCount;
+            const countText =
+              countVal === null
+                ? "—"
+                : `${countVal ?? 0} ${PROMO_LINK_TEXTS.countSuffix}`;
             return (
               <tr key={link.slug} className="hover:bg-[var(--admin-hover-bg)] transition">
                 <td className="py-2.5 px-3 font-medium">
@@ -106,7 +113,7 @@ export const PromoLinkList: React.FC<PromoLinkListProps> = ({ className = "" }) 
                 <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{link.createdByName || "-"}</td>
                 <td className="py-2.5 px-3 text-[var(--admin-text-muted)]">{formatDate(link.createdAt)}</td>
                 <td className="py-2.5 px-3 text-right font-bold text-[var(--admin-accent-text)]">
-                  {count} {PROMO_LINK_TEXTS.countSuffix}
+                  {countText}
                 </td>
                 <td className="py-2.5 px-3 text-center">
                   <button

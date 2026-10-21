@@ -6,8 +6,16 @@ const mockPromoLinkNames = new Map<string, any>();
 const mockConsultations = new Map<string, any>();
 const mockActivities = new Map<string, any>();
 const mockAuditLogs: any[] = [];
+const mockCapturedErrors: Array<{ error: unknown; context?: Record<string, unknown> }> = [];
 let writeCount = 0;
 let countQueriesCount = 0;
+let docReadQueriesCount = 0;
+
+vi.mock("./_core/monitoring.js", () => ({
+  captureServerError: vi.fn(async (error: unknown, context?: Record<string, unknown>) => {
+    mockCapturedErrors.push({ error, context });
+  }),
+}));
 
 vi.mock("./_core/firestore.js", () => {
   const collectionHandler = (colName: string) => {
@@ -23,6 +31,11 @@ vi.mock("./_core/firestore.js", () => {
       count: () => ({
         get: async () => {
           countQueriesCount++;
+          for (const f of filters) {
+            if (f.value === "error-slug" || f.value === "crash-slug") {
+              throw new Error("Simulated Firestore aggregate count failure");
+            }
+          }
           if (colName === "consultationRequests") {
             let docs = Array.from(mockConsultations.values());
             for (const f of filters) {
@@ -91,7 +104,7 @@ vi.mock("./_core/firestore.js", () => {
         return { id };
       },
       get: async () => {
-        countQueriesCount++;
+        docReadQueriesCount++;
         const store =
           colName === "promoLinks"
             ? mockPromoLinks
@@ -173,8 +186,10 @@ describe("PL1: promoLinks router & database test", () => {
     mockConsultations.clear();
     mockActivities.clear();
     mockAuditLogs.length = 0;
+    mockCapturedErrors.length = 0;
     writeCount = 0;
     countQueriesCount = 0;
+    docReadQueriesCount = 0;
     clearPromoLinksCache();
     clearPromoLinkCountsCache();
   });
@@ -326,47 +341,60 @@ describe("PL1: promoLinks router & database test", () => {
     ).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("4. 재신청도 집계: 신규 2 + 재신청 1 -> 3, 문자열 source 섞여도 정상 집계", async () => {
+  it("4. 재신청도 집계: 새 신청 2(created) + 재신청 1(reapplied) + 다른 슬러그 1 -> 3, 단일 count 쿼리", async () => {
     const caller = createCaller({ role: "president", branchId: null });
     await caller.create({ name: "링크A", slug: "slugaaa1" });
     await caller.create({ name: "링크B", slug: "slugbbb1" });
     await caller.create({ name: "링크C", slug: "slugccc1" });
 
-    // New consultations (slugaaa1: 2, slugbbb1: 1)
-    mockConsultations.set("c1", { id: "c1", source: { channel: "promo", landingSlug: "slugaaa1" } });
-    mockConsultations.set("c2", { id: "c2", source: { channel: "promo", landingSlug: "slugaaa1" } });
-    mockConsultations.set("c3", { id: "c3", source: { channel: "promo", landingSlug: "slugbbb1" } });
-    mockConsultations.set("c4", { id: "c4", source: "home_tour" }); // string source, must not crash
-
-    // Reapplied activities (slugaaa1: 1)
+    // 새 신청 2 (created, slugaaa1)
     mockActivities.set("act1", {
       id: "act1",
-      type: "reapplied",
+      type: "created",
       metadataJson: { source: { channel: "promo", landingSlug: "slugaaa1" } },
     });
     mockActivities.set("act2", {
       id: "act2",
-      type: "reapplied",
-      metadataJson: { source: { channel: "promo", landingSlug: "slugother" } },
+      type: "created",
+      metadataJson: { source: { channel: "promo", landingSlug: "slugaaa1" } },
     });
+    // 재신청 1 (reapplied, slugaaa1)
     mockActivities.set("act3", {
       id: "act3",
-      type: "call_log", // not reapplied
+      type: "reapplied",
       metadataJson: { source: { channel: "promo", landingSlug: "slugaaa1" } },
+    });
+    // 다른 슬러그 1 (created, slugother)
+    mockActivities.set("act4", {
+      id: "act4",
+      type: "created",
+      metadataJson: { source: { channel: "promo", landingSlug: "slugother" } },
+    });
+    // 링크B 신청 1 (created, slugbbb1)
+    mockActivities.set("act5", {
+      id: "act5",
+      type: "created",
+      metadataJson: { source: { channel: "promo", landingSlug: "slugbbb1" } },
+    });
+    // source가 문자열이거나 landingSlug가 없는 활동 (크래시 방지)
+    mockActivities.set("act6", {
+      id: "act6",
+      type: "call_log",
+      metadataJson: { source: "home_tour" },
     });
 
     clearPromoLinkCountsCache();
     const counts = await caller.counts({ slugs: ["slugaaa1", "slugbbb1", "slugccc1"] });
 
-    // slugaaa1: new 2 + reapplied 1 = 3
+    // slugaaa1: 새 신청 2 + 재신청 1 = 3
     expect(counts["slugaaa1"]).toBe(3);
-    // slugbbb1: new 1 + reapplied 0 = 1
+    // slugbbb1: 1
     expect(counts["slugbbb1"]).toBe(1);
     // slugccc1: 0
     expect(counts["slugccc1"]).toBe(0);
   });
 
-  it("5. 조회 비용 상한: 링크 150개여도 목록은 최대 100개, count 쿼리 수 <= 40 (신규+재신청 2종 x 20)", async () => {
+  it("5. 조회 비용 상한: 링크 150개여도 목록은 최대 100개, count 쿼리 수 <= 20 (링크당 1회 x 20)", async () => {
     const caller = createCaller({ role: "president", branchId: null });
 
     // Prepopulate 150 links directly into store
@@ -396,8 +424,8 @@ describe("PL1: promoLinks router & database test", () => {
     const counts = await caller.counts({ slugs: page1Slugs });
 
     expect(Object.keys(counts).length).toBe(20);
-    // Maximum 40 queries (2 queries per slug * 20 slugs)
-    expect(countQueriesCount).toBeLessThanOrEqual(40);
+    // Maximum 20 queries (1 query per slug * 20 slugs)
+    expect(countQueriesCount).toBeLessThanOrEqual(20);
   });
 
   it("6. slug 충돌 CONFLICT, SLUG_RE 위반 거부", async () => {
@@ -591,5 +619,58 @@ describe("PL1: promoLinks router & database test", () => {
     // Reject: duplicate slug
     await expect(caller.create({ name: "다른링크", slug: "slug0026" })).rejects.toThrow();
     expect(writeCount).toBe(countAfterValid);
+  });
+
+  it("13. 4차 집계: count 쿼리 수 = 링크당 1회, 문서 읽기 0 / 새 신청 2 + 재신청 1 + 다른 슬러그 1 -> 3 / 집계 오류 시 null·captureServerError 1회", async () => {
+    const caller = createCaller({ role: "manager", branchId: "b-1" });
+    await caller.create({ name: "단일집계테스트", slug: "counts001" });
+
+    // 새 신청 2 (created) + 재신청 1 (reapplied) + 다른 슬러그 1 (created)
+    mockActivities.set("act_c1", {
+      id: "act_c1",
+      type: "created",
+      metadataJson: { source: { channel: "promo", landingSlug: "counts001" } },
+    });
+    mockActivities.set("act_c2", {
+      id: "act_c2",
+      type: "created",
+      metadataJson: { source: { channel: "promo", landingSlug: "counts001" } },
+    });
+    mockActivities.set("act_r1", {
+      id: "act_r1",
+      type: "reapplied",
+      metadataJson: { source: { channel: "promo", landingSlug: "counts001" } },
+    });
+    mockActivities.set("act_other", {
+      id: "act_other",
+      type: "created",
+      metadataJson: { source: { channel: "promo", landingSlug: "other001" } },
+    });
+
+    // 정상 집계: counts 호출
+    countQueriesCount = 0;
+    docReadQueriesCount = 0;
+    clearPromoLinkCountsCache();
+
+    const counts = await caller.counts({ slugs: ["counts001"] });
+    expect(counts["counts001"]).toBe(3);
+    // count 쿼리 수는 링크당 1회
+    expect(countQueriesCount).toBe(1);
+    // 문서 읽기(.get() 조회)는 0회
+    expect(docReadQueriesCount).toBe(0);
+
+    // 집계 오류 시뮬레이션
+    mockCapturedErrors.length = 0;
+    clearPromoLinkCountsCache();
+
+    const errCounts = await caller.counts({ slugs: ["error-slug"] });
+    // 오류 시 null 반환
+    expect(errCounts["error-slug"]).toBeNull();
+    // captureServerError 1회 호출
+    expect(mockCapturedErrors.length).toBe(1);
+    expect(mockCapturedErrors[0].context).toEqual({
+      stage: "promoLinkCounts",
+      slug: "error-slug",
+    });
   });
 });

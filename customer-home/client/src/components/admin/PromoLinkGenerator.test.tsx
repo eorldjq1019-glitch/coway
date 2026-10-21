@@ -21,6 +21,7 @@ const mockList = [
 
 const mockInvalidate = vi.fn();
 const mockMutateAsync = vi.fn();
+let mockCountsData: Record<string, number | null> = { spring01: 7 };
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
@@ -40,7 +41,7 @@ vi.mock("@/lib/trpc", () => ({
       },
       counts: {
         useQuery: () => ({
-          data: { spring01: 7 },
+          data: mockCountsData,
           isLoading: false,
         }),
       },
@@ -127,5 +128,12 @@ describe("PL1: PromoLinkGenerator client component test", () => {
     expect(html).toContain("7");
     expect(html).toContain("건");
     expect(html).toContain("주소 복사");
+  });
+
+  it("5. PromoLinkList renders '—' when count is null (오류 시 확인 불가)", () => {
+    mockCountsData = { spring01: null };
+    const html = renderToString(<PromoLinkList />);
+    expect(html).toContain("—");
+    mockCountsData = { spring01: 7 };
   });
 });
