@@ -124,7 +124,7 @@ describe("RD1: 운영관제 화면 제거 및 기능 제자리 재배치", () =>
   it("AdminApp: /operations 라우트가 대시보드(/)로 Redirect 되도록 설정되어 있다", () => {
     const appFile = path.resolve(__dirname, "../AdminApp.tsx");
     const content = fs.readFileSync(appFile, "utf-8");
-    expect(content).toMatch(/path=\{ADMIN_BASE\s*\+\s*["']\/operations["']\}\s+component=\{[^}]*Redirect\s+to=\{adminPath\("\/"\)\}\s+replace/);
+    expect(content).toMatch(/path=\{ADMIN_BASE\s*\+\s*["']\/operations["']\}>\s*<Redirect\s+to=\{adminPath\("\/"\)\}\s+replace\s*\/>\s*<\/Route>/);
   });
 
   it("AdminDashboard: agent 역할일 때 인계 메모 카드가 렌더링되지 않고 operationNotes가 호출되지 않는다", () => {

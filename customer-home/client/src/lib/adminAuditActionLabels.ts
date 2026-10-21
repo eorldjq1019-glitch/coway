@@ -126,6 +126,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "user.name_change": "사용자 이름 변경",
   "user.purge": "사용자 계정 완전 파기",
   "user.role_change": "사용자 권한 변경",
+  "user.set_assign_pause": "사용자 배정 일시 제외",
   "user.set_branch": "사용자 소속 지점 배정",
   "open-integ-agent": "연동 상담원 열기",
   consultation: "상담",

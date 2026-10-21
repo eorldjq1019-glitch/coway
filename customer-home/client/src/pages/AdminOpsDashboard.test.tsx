@@ -238,9 +238,9 @@ describe("AdminOpsDashboard 통합 테스트", () => {
     const appTsxPath = path.resolve(__dirname, "../AdminApp.tsx");
     const content = fs.readFileSync(appTsxPath, "utf-8");
 
-    expect(content).toMatch(/path=\{[^}]*\/reports[^}]*\}\s+component=\{[^}]*Redirect\s+to=\{adminPath\("\/insights"\)\}\s+replace/);
-    expect(content).toMatch(/path=\{[^}]*\/visitors[^}]*\}\s+component=\{[^}]*Redirect\s+to=\{adminPath\("\/insights"\)\}\s+replace/);
-    expect(content).toMatch(/path=\{adminPath\("\/insights"\)\}\s+component=\{[^}]*AdminProtected\s+minRole="manager"[^}]*AdminOpsDashboard/);
+    expect(content).toMatch(/path=\{[^}]*\/reports[^}]*\}>\s*<Redirect\s+to=\{adminPath\("\/insights"\)\}\s+replace\s*\/>\s*<\/Route>/);
+    expect(content).toMatch(/path=\{[^}]*\/visitors[^}]*\}>\s*<Redirect\s+to=\{adminPath\("\/insights"\)\}\s+replace\s*\/>\s*<\/Route>/);
+    expect(content).toMatch(/path=\{adminPath\("\/insights"\)\}>\s*<AdminProtected\s+minRole="manager"><AdminOpsDashboard\s*\/><\/AdminProtected><\/Route>/);
   });
 
   it("⑧ 메뉴에 '성과 리포트'·'방문자 행동 분석' 없고 '운영 대시보드' 있음", () => {
@@ -257,7 +257,7 @@ describe("AdminOpsDashboard 통합 테스트", () => {
   it("⑨ manager 미만(agent)은 /insights 접근 불가 (AdminApp 라우트 minRole='manager')", () => {
     const appTsxPath = path.resolve(__dirname, "../AdminApp.tsx");
     const content = fs.readFileSync(appTsxPath, "utf-8");
-    expect(content).toContain('path={adminPath("/insights")} component={() => <AdminProtected minRole="manager"><AdminOpsDashboard /></AdminProtected>}');
+    expect(content).toContain('<Route path={adminPath("/insights")}><AdminProtected minRole="manager"><AdminOpsDashboard /></AdminProtected></Route>');
   });
 
   it("⑩ AdminCustomers 에 '방문·설치 일정' 탭 렌더 및 클릭 시 AppointmentCalendar 표시", () => {

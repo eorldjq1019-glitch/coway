@@ -20,7 +20,7 @@ describe("AdminApp Routes — Developer Route Order and Redirect Guard", () => {
     const appTsxContent = fs.readFileSync(appTsxPath, "utf-8");
 
     expect(appTsxContent).toMatch(
-      /<Route\s+path=\{adminPath\("\/developer-console"\)\}\s+component=\{[^}]*Redirect\s+to=\{adminPath\("\/developer\/home"\)\}\s+replace[^}]*\}\s*\/>/
+      /<Route\s+path=\{adminPath\("\/developer-console"\)\}>\s*<Redirect\s+to=\{adminPath\("\/developer\/home"\)\}\s+replace\s*\/>\s*<\/Route>/
     );
   });
 
@@ -29,7 +29,7 @@ describe("AdminApp Routes — Developer Route Order and Redirect Guard", () => {
     const appTsxContent = fs.readFileSync(appTsxPath, "utf-8");
 
     expect(appTsxContent).toMatch(
-      /<Route\s+path=\{adminPath\("\/developer\/:section"\)\}\s+component=\{[^}]*AdminProtected\s+minRole="super_admin"/
+      /<Route\s+path=\{adminPath\("\/developer\/:section"\)\}>\s*<AdminProtected\s+minRole="super_admin">/
     );
   });
 });

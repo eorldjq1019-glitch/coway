@@ -125,7 +125,7 @@ export const adminRouter = router({
         if (input.until < ymdKst(new Date())) throw new TRPCError({ code: "BAD_REQUEST", message: "과거 날짜는 지정할 수 없습니다." });
       }
       await upsertUser({ openId: target.openId, assignPausedUntil: input.until });
-      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: ("user." + "set_assign_pause") as any, entityType: "user", entityId: target.openId, beforeJson: { assignPausedUntil: (target as any).assignPausedUntil ?? null }, afterJson: { assignPausedUntil: input.until } });
+      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.set_assign_pause", entityType: "user", entityId: target.openId, beforeJson: { assignPausedUntil: (target as any).assignPausedUntil ?? null }, afterJson: { assignPausedUntil: input.until } });
       return { success: true, assignPausedUntil: input.until };
     }),
   setUserBranch: presidentProcedure
