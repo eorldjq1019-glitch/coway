@@ -1,13 +1,7 @@
 import { TRPCError } from "@trpc/server";
-import { listReferralCodes } from "./partnerReferrals.js";
 import { createAuditLog } from "./admin.js";
-import { getCommissionTiers } from "./partnerSettings.js";
-import { getMonthlySettlement } from "./partnerSettlements.js";
-import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
-import { decryptLeadField } from "./leadCrypto.js";
-import { getPartnerRealName, csvCell } from "./partnerExportName.js";
-import { getMonthProjection } from "./settlementProjection.js";
-import { computeWithholding } from "../../shared/withholding.js";
+import { csvCell } from "./partnerExportName.js";
+import { buildMonthSettlementRows, type MonthSettlementRow } from "./partnerSettlementRows.js";
 
 export interface RangeExportParams {
   fromYm: string;
@@ -15,21 +9,6 @@ export interface RangeExportParams {
   branchId?: string;
   actorId: string;
   actorEmail?: string | null;
-}
-
-interface MonthExportRecord {
-  ym: string;
-  code: string;
-  partnerName: string;
-  bankName: string;
-  accountNumber: string;
-  usageCount: number;
-  grossAmount: number;
-  incomeTax: number;
-  localTax: number;
-  withholdingTotal: number;
-  netPayout: number;
-  payoutStatus: string;
 }
 
 export async function exportPartnerSettlementRangeCsv(params: RangeExportParams) {
@@ -62,62 +41,11 @@ export async function exportPartnerSettlementRangeCsv(params: RangeExportParams)
   let totalRecords = 0, unregisterCount = 0;
 
   for (const ym of months) {
-    let monthRecords: MonthExportRecord[] = [];
+    let monthRecords: MonthSettlementRow[] = [];
     try {
-      const [codes, monthly] = await Promise.all([
-        listReferralCodes().catch(() => []),
-        getMonthlySettlement(ym).catch(() => null),
-      ]);
-      const isConfirmedMonth = monthly?.status === "confirmed" || monthly?.status === "paid";
-      if (!isConfirmedMonth) {
-        const tiers = (await getCommissionTiers().catch(() => null)) as any[];
-        if (!tiers || !Array.isArray(tiers) || tiers.length === 0) {
-          throw new Error("수수료 CMS 미설정: 수수료 정책이 설정되지 않았습니다.");
-        }
-      }
-      const proj = await getMonthProjection(ym, { branchIds: branchId ? [branchId] : undefined });
-      if (!proj || proj.length === 0) {
-        throw new Error("스냅샷이 존재하지 않습니다.");
-      }
-
-      const defaultStatus = monthly?.status === "paid" ? "지급완료" : (monthly?.status === "confirmed" ? "지급예정" : "예상");
-      const projMap = new Map<string, typeof proj[0]>();
-      for (const p of proj) {
-        projMap.set(p.partnerCode, p);
-        if ((p as any).partnerId) projMap.set((p as any).partnerId, p);
-      }
-      const seen = new Set<string>();
-      const targets = codes && codes.length > 0 ? codes : proj.map((p) => ({ code: p.partnerCode }));
-
-      for (const c of targets) {
-        const partnerKey = (c as any)?.ownerId || (c as any)?.ownerConsultationId || (c as any)?.partnerId || c.code;
-        const p = projMap.get(c.code) || (partnerKey ? projMap.get(partnerKey) : undefined);
-        if (!p) continue;
-        const finalCode = p.partnerCode || c.code;
-        if (seen.has(finalCode)) continue;
-        seen.add(finalCode);
-
-        let bankName = p.bankName || "계좌 미등록";
-        let accountNumber = p.accountNumber ? decryptLeadField(p.accountNumber, false) : "계좌 미등록";
-        if (bankName === "계좌 미등록" && partnerKey) {
-          const bank = await getDecryptedBankAccountForExport(partnerKey).catch(() => null);
-          if (bank) { bankName = bank.bankName; accountNumber = bank.accountNumber; }
-        }
-
-        const payoutStatus = p.status === "paid" || monthly?.status === "paid"
-          ? "지급완료" : p.status === "confirmed" ? "지급예정" : defaultStatus;
-        const resolvedName = (await getPartnerRealName((c as any)?.ownerConsultationId ?? null)) ?? p.name ?? (c as any)?.ownerName ?? (c as any)?.label ?? "파트너";
-        const usageCount = p.usageCount ?? (p.contracts + p.referrals);
-        const grossAmount = p.gross;
-        const w = computeWithholding(grossAmount);
-
-        monthRecords.push({
-          ym, code: finalCode, partnerName: resolvedName, bankName, accountNumber,
-          usageCount, grossAmount, incomeTax: w.incomeTax, localTax: w.localTax,
-          withholdingTotal: w.total, netPayout: w.net, payoutStatus,
-        });
-        if (!bankName || bankName === "계좌 미등록") unregisterCount++;
-      }
+      const monthResult = await buildMonthSettlementRows({ ym, branchId });
+      monthRecords = monthResult.rows;
+      unregisterCount += monthResult.unregisterCount;
     } catch (err: any) {
       throw new TRPCError({
         code: "BAD_REQUEST",

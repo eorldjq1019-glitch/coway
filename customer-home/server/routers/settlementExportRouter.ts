@@ -1,10 +1,8 @@
 import { router, presidentProcedure } from "../_core/trpc.js";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-// exportPartnerSettlementRangeCsv 내부에서 createAuditLog 를 호출하여 WORM 감사 로그 1건 기록
-import { createAuditLog } from "../db/admin.js";
-void createAuditLog;
 
+// 감사는 exportPartnerSettlementRangeCsv 내부에서 createAuditLog 로 WORM 기록
 export const settlementExportRouter = router({
   exportRange: presidentProcedure
     .input(

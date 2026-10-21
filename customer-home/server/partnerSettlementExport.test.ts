@@ -118,6 +118,9 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     });
 
     expect(result.fileName).toBe("2026-09_코웨이_파트너스_원천징수명세서.csv");
+    expect(result.csvContent).toContain("지방소득세(소득세의 10%),실지급액");
+    expect(result.csvContent).not.toContain("지방소득세(0.3%)");
+    expect(result.csvContent).not.toContain("실수령액(96.7%)");
     expect(result.csvContent).toContain("PARTNER_01");
     expect(result.csvContent).toContain("PARTNER_02");
 
@@ -168,6 +171,28 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     expect(result.summary).toBe("미등록 1명");
     expect(result.csvContent).toContain("신한은행 110-123-456789");
     expect(result.csvContent).toContain("계좌 미등록 계좌 미등록");
+  });
+
+  it("preserves stored withholding and net in monthly CSV when confirmed month stored withholding differs from recomputed", async () => {
+    const mockCodes = [
+      { id: "c1", code: "PARTNER_STORED", ownerId: "partner_s", ownerName: "저장파트너", enabled: true, createdAt: new Date() },
+    ];
+    vi.spyOn(partnerReferralsDb, "listReferralCodes").mockResolvedValue(mockCodes as any);
+    vi.spyOn(partnerBankAccountsDb, "getDecryptedBankAccountForExport").mockResolvedValue(null);
+
+    partnerSettlementsStore["p_stored"] = {
+      yearMonth: "2026-09", partnerId: "partner_s", code: "PARTNER_STORED", status: "confirmed",
+      snapshot: { partnerId: "partner_s", code: "PARTNER_STORED", partnerName: "저장파트너", bankName: "계좌 미등록", accountNumber: "계좌 미등록", usageCount: 1, grossAmount: 100000, withholding: 3500, netPayout: 96500 },
+    };
+
+    const result = await exportPartnerSettlementCsv({
+      year: 2026,
+      month: 9,
+      actorId: "test-admin",
+    });
+
+    expect(result.csvContent).toContain("PARTNER_STORED");
+    expect(result.csvContent).toContain(",100000,3000,500,96500,");
   });
 
   it("never contains the old hardcoded '123-****-5678' string", async () => {

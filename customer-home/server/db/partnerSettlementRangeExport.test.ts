@@ -182,4 +182,65 @@ describe("partnerSettlementRangeExport", () => {
 
     expect(mockCreateAuditLog).toHaveBeenCalledTimes(0);
   });
+
+  it("6. 기간 3개월 중 가운데 달 자료 없음(미확정) 시 성공 및 그 달 소계 0 포함", async () => {
+    mockGetMonthlySettlement.mockImplementation(async (ym: string) => {
+      if (ym === "2026-07" || ym === "2026-09") return { status: "confirmed" };
+      return null;
+    });
+
+    mockListReferralCodes.mockResolvedValue([
+      { code: "PARTNER_A", partnerName: "홍길동" },
+    ]);
+
+    mockGetMonthProjection.mockImplementation(async (ym: string) => {
+      if (ym === "2026-07") {
+        return [{ partnerCode: "PARTNER_A", gross: 100000, usageCount: 1, status: "confirmed" }];
+      }
+      if (ym === "2026-08") {
+        return [];
+      }
+      if (ym === "2026-09") {
+        return [{ partnerCode: "PARTNER_A", gross: 200000, usageCount: 1, status: "confirmed" }];
+      }
+      return [];
+    });
+
+    const result = await exportPartnerSettlementRangeCsv({
+      fromYm: "2026-07",
+      toYm: "2026-09",
+      actorId: "president-1",
+    });
+
+    expect(result.recordCount).toBe(2);
+    expect(result.csvContent).toContain('"7월 소계"');
+    expect(result.csvContent).toContain('"8월 소계",,,,0,0,0,0,0,0,');
+    expect(result.csvContent).toContain('"9월 소계"');
+    expect(result.csvContent).toContain('"전체 합계"');
+    expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
+  });
+
+  it("7. 확정 달 저장 withholding이 재계산 값과 다를 때 저장값이 CSV에 반영", async () => {
+    mockGetMonthlySettlement.mockResolvedValue({ status: "confirmed" });
+    mockListReferralCodes.mockResolvedValue([{ code: "PARTNER_A" }]);
+    mockGetMonthProjection.mockResolvedValue([
+      {
+        partnerCode: "PARTNER_A",
+        name: "홍길동",
+        gross: 100000,
+        withholding: 3500,
+        net: 96500,
+        status: "confirmed",
+      },
+    ]);
+
+    const result = await exportPartnerSettlementRangeCsv({
+      fromYm: "2026-08",
+      toYm: "2026-08",
+      actorId: "president-1",
+    });
+
+    expect(result.csvContent).toContain(",100000,3000,500,3500,96500,");
+    expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
+  });
 });
