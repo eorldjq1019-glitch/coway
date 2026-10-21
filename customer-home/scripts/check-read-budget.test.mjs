@@ -3,11 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import {
-  judgeReadBudget,
-  initBudget,
-  updateBaseline,
-} from "./check-read-budget.mjs";
+import { judgeReadBudget, initBudget, updateBaseline } from "./check-read-budget.mjs";
 import { currentHead } from "./qa-commit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -24,32 +20,19 @@ describe("check-read-budget", () => {
   });
 
   afterEach(() => {
-    try {
-      fs.rmSync(tempDir, { recursive: true, force: true });
-    } catch {}
+    try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch {}
   });
 
   it("fails with empty budget file", () => {
-    const facts = {
-      lane: { commit: headCommit },
-      ux: {
-        reads: {
-          "/admin": { total: 10, byCollection: {} },
-        },
-      },
-    };
+    const facts = { lane: { commit: headCommit }, ux: { reads: { "/admin": { total: 10, byCollection: {} } } } };
     const res = judgeReadBudget(facts, {}, baseDir);
     expect(res.pass).toBe(false);
     expect(res.errors).toContain("예산 미설정 — 첫 측정 후 --init 으로 생성");
   });
 
   it("fails when facts has no reads", () => {
-    const facts = {
-      lane: { commit: headCommit },
-      ux: {},
-    };
-    const budget = { "/admin": 50 };
-    const res = judgeReadBudget(facts, budget, baseDir);
+    const facts = { lane: { commit: headCommit }, ux: {} };
+    const res = judgeReadBudget(facts, { "/admin": 50 }, baseDir);
     expect(res.pass).toBe(false);
     expect(res.errors).toContain("화면별 읽기 수(facts.ux.reads) 결과 없음");
   });
@@ -57,18 +40,9 @@ describe("check-read-budget", () => {
   it("fails when read count exceeds budget", () => {
     const facts = {
       lane: { commit: headCommit },
-      ux: {
-        reads: {
-          "/admin": { total: 300, byCollection: { consultationRequests: 300 } },
-          "/admin/customers": { total: 15, byCollection: {} },
-        },
-      },
+      ux: { reads: { "/admin": { total: 300, byCollection: { consultationRequests: 300 } }, "/admin/customers": { total: 15, byCollection: {} } } },
     };
-    const budget = {
-      "/admin": 100,
-      "/admin/customers": 20,
-    };
-    const res = judgeReadBudget(facts, budget, baseDir);
+    const res = judgeReadBudget(facts, { "/admin": 100, "/admin/customers": 20 }, baseDir);
     expect(res.pass).toBe(false);
     expect(res.errors).toContain("화면 /admin 읽기 300건 > 예산 100(허용 115)");
   });
@@ -76,18 +50,9 @@ describe("check-read-budget", () => {
   it("passes when read count is within budget", () => {
     const facts = {
       lane: { commit: headCommit },
-      ux: {
-        reads: {
-          "/admin": { total: 80, byCollection: {} },
-          "/admin/customers": { total: 15, byCollection: {} },
-        },
-      },
+      ux: { reads: { "/admin": { total: 80, byCollection: {} }, "/admin/customers": { total: 15, byCollection: {} } } },
     };
-    const budget = {
-      "/admin": 100,
-      "/admin/customers": 20,
-    };
-    const res = judgeReadBudget(facts, budget, baseDir);
+    const res = judgeReadBudget(facts, { "/admin": 100, "/admin/customers": 20 }, baseDir);
     expect(res.pass).toBe(true);
     expect(res.errors).toEqual([]);
   });
@@ -109,81 +74,68 @@ describe("check-read-budget", () => {
   it("fails when path is missing from budget", () => {
     const facts = {
       lane: { commit: headCommit },
-      ux: {
-        reads: {
-          "/admin": { total: 50, byCollection: {} },
-          "/admin/new-route": { total: 5, byCollection: {} },
-        },
-      },
+      ux: { reads: { "/admin": { total: 50, byCollection: {} }, "/admin/new-route": { total: 5, byCollection: {} } } },
     };
-    const budget = {
-      "/admin": 100,
-    };
-    const res = judgeReadBudget(facts, budget, baseDir);
+    const res = judgeReadBudget(facts, { "/admin": 100 }, baseDir);
     expect(res.pass).toBe(false);
     expect(res.errors).toContain("예산 파일에 없는 경로: /admin/new-route");
   });
 
   it("--update-baseline only updates decreased values and does not reflect increases", () => {
     const budgetFile = path.join(tempDir, "reads-budget.json");
-    fs.writeFileSync(
-      budgetFile,
-      JSON.stringify(
-        {
-          "/admin": 100,
-          "/admin/products": 50,
-          "/admin/customers": 30,
-        },
-        null,
-        2
-      )
-    );
-
+    fs.writeFileSync(budgetFile, JSON.stringify({ "/admin": 100, "/admin/products": 50, "/admin/customers": 30 }, null, 2));
     const facts = {
-      ux: {
-        reads: {
-          "/admin": { total: 60 }, // decreased from 100 -> should update to 60
-          "/admin/products": { total: 80 }, // increased from 50 -> should STAY 50
-          "/admin/customers": { total: 30 }, // unchanged -> stays 30
-        },
-      },
+      ux: { reads: { "/admin": { total: 60 }, "/admin/products": { total: 80 }, "/admin/customers": { total: 30 } } },
     };
-
     const { budget, updatedCount } = updateBaseline(facts, budgetFile);
     expect(updatedCount).toBe(1);
     expect(budget["/admin"]).toBe(60);
     expect(budget["/admin/products"]).toBe(50);
     expect(budget["/admin/customers"]).toBe(30);
-
-    const saved = JSON.parse(fs.readFileSync(budgetFile, "utf8"));
-    expect(saved).toEqual({
-      "/admin": 60,
-      "/admin/products": 50,
-      "/admin/customers": 30,
-    });
+    expect(JSON.parse(fs.readFileSync(budgetFile, "utf8"))).toEqual({ "/admin": 60, "/admin/products": 50, "/admin/customers": 30 });
   });
 
   it("--init only works when budget file is empty or new", () => {
     const budgetFile = path.join(tempDir, "reads-budget.json");
     fs.writeFileSync(budgetFile, "{}");
-
-    const facts = {
-      ux: {
-        reads: {
-          "/admin": { total: 80 },
-          "/admin/customers": { total: 20 },
-        },
-      },
-    };
-
-    // When empty, init succeeds
+    const facts = { ux: { reads: { "/admin": { total: 80 }, "/admin/customers": { total: 20 } } } };
     const created = initBudget(facts, budgetFile);
-    expect(created).toEqual({
-      "/admin": 80,
-      "/admin/customers": 20,
-    });
-
-    // When already populated, init throws error
+    expect(created).toEqual({ "/admin": 80, "/admin/customers": 20 });
     expect(() => initBudget(facts, budgetFile)).toThrow(/초기화 불가/);
+  });
+
+  it("excludes time-cached collections from per-screen read count", () => {
+    const facts = {
+      lane: { commit: headCommit },
+      ux: { reads: { "/admin/a": { total: 4, byCollection: { users: 2, system_feature_flags: 2 } } } },
+    };
+    const res = judgeReadBudget(facts, { "/admin/a": 2 }, baseDir);
+    expect(res.pass).toBe(true);
+    expect(res.errors).toEqual([]);
+  });
+
+  it("checks lane-wide total cap for time-cached collections (12 pass, 13 fail)", () => {
+    const makeFacts = (count) => ({
+      lane: { commit: headCommit },
+      ux: { reads: { "/admin": { total: count, byCollection: { system_feature_flags: count } } } },
+    });
+    expect(judgeReadBudget(makeFacts(12), { "/admin": 100 }, baseDir).pass).toBe(true);
+    const failRes = judgeReadBudget(makeFacts(13), { "/admin": 100 }, baseDir);
+    expect(failRes.pass).toBe(false);
+    expect(failRes.errors.some((e) => e.includes("시간 캐시 컬렉션 합계"))).toBe(true);
+  });
+
+  it("handles legacy numeric data format without deduction", () => {
+    const facts = { lane: { commit: headCommit }, ux: { reads: { "/admin": 10 } } };
+    const res = judgeReadBudget(facts, { "/admin": 5 }, baseDir);
+    expect(res.pass).toBe(false);
+    expect(res.errors).toContain("화면 /admin 읽기 10건 > 예산 5(허용 6)");
+  });
+
+  it("fails when path in budget is missing from measurements", () => {
+    const facts = { lane: { commit: headCommit }, ux: { reads: { "/admin": 5 } } };
+    const res = judgeReadBudget(facts, { "/admin": 5, "/admin/missing": 10 }, baseDir);
+    expect(res.pass).toBe(false);
+    expect(res.errors).toContain("측정 결과에 없는 경로: /admin/missing");
   });
 });

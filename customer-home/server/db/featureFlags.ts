@@ -103,6 +103,7 @@ export async function listFeatureFlags(): Promise<FeatureFlag[]> {
     const snap = await firestore.collection("system_feature_flags").get();
     if (snap.empty) {
       cachedFlags = [...DEFAULT_FLAGS];
+      lastFetchedAt = now;
       return cachedFlags;
     }
 
