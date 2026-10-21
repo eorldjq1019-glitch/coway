@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { setPoolForTest, closePool } from "./pool.js";
 import { withTx, withRead } from "./withTx.js";
@@ -153,5 +156,25 @@ describe("ds.fence.barrierPg (단위)", () => {
         expect(c1).toBe(c2);
       });
     });
+  });
+
+  it("ensures withTx.ts is the only non-test server file importing db/epoch.js", () => {
+    const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../");
+    function getFiles(dir: string): string[] {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      const files: string[] = [];
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) files.push(...getFiles(full));
+        else if (e.isFile() && (full.endsWith(".ts") || full.endsWith(".js")) && !full.includes(".test.")) {
+          files.push(full);
+        }
+      }
+      return files;
+    }
+    const matching = getFiles(serverDir)
+      .filter((f) => !f.endsWith("epoch.ts") && !f.endsWith("epoch.js") && fs.readFileSync(f, "utf8").includes("epoch.js"))
+      .map((f) => path.relative(serverDir, f).replace(/\\/g, "/"));
+    expect(matching).toEqual(["_core/db/withTx.ts"]);
   });
 });

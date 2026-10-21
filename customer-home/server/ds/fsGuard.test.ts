@@ -43,6 +43,9 @@ function createMockDb(initialDocs: Record<string, unknown> = {}) {
         },
         create(ref: { path: string }, data: unknown) {
           log.push(`create:${ref.path}`);
+          if (store.has(ref.path)) {
+            throw new Error("ALREADY_EXISTS");
+          }
           writes.push(() => store.set(ref.path, JSON.parse(JSON.stringify(data))));
           return tx;
         },
@@ -160,6 +163,17 @@ describe("ds.fence.barrierFs (단위)", () => {
     expect(db.store.get("items/new1")).toEqual({ v: 2 });
     expect(db.store.get("items/created")).toEqual({ v: 4 });
     expect(db.store.has("items/old")).toBe(false);
+  });
+
+  it("rejects fsGuardedBatch create op when doc already exists with 0 writes", async () => {
+    const db = createMockDb({ [DS_CONTROL_PATH]: DEFAULT_CONTROL, "items/exist": { v: 1 } });
+    const ops: FsBatchOp[] = [
+      { type: "set", ref: { path: "items/new" }, data: { v: 9 } },
+      { type: "create", ref: { path: "items/exist" }, data: { v: 2 } },
+    ];
+    await expect(fsGuardedBatch(db as any, ops)).rejects.toThrow("ALREADY_EXISTS");
+    expect(db.store.get("items/exist")).toEqual({ v: 1 });
+    expect(db.store.has("items/new")).toBe(false);
   });
 });
 

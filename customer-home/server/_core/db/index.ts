@@ -32,11 +32,6 @@ export {
 } from './deadline.js';
 
 export {
-  assertWritable,
-  type AssertWritableOptions,
-} from './epoch.js';
-
-export {
   getCurrentTx,
   runInTxContext,
   onTxHttp,

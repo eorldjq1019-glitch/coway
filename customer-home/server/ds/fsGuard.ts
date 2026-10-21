@@ -23,7 +23,7 @@ export interface FsTransactionLike {
   set(ref: FsDocRefLike, data: unknown, options?: unknown): FsTransactionLike;
   update(ref: FsDocRefLike, data: unknown, ...more: unknown[]): FsTransactionLike;
   delete(ref: FsDocRefLike): FsTransactionLike;
-  create?(ref: FsDocRefLike, data: unknown): FsTransactionLike;
+  create(ref: FsDocRefLike, data: unknown): FsTransactionLike;
 }
 
 export interface FsDbLike {
@@ -116,11 +116,7 @@ export async function fsGuardedBatch(
         } else if (op.type === "delete") {
           tx.delete(op.ref);
         } else if (op.type === "create") {
-          if (typeof tx.create === "function") {
-            tx.create(op.ref, op.data);
-          } else {
-            tx.set(op.ref, op.data);
-          }
+          tx.create(op.ref, op.data);
         }
       }
     },

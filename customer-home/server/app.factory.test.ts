@@ -89,10 +89,10 @@ describe("App Factory & Unified Configuration Guard", () => {
     const body = (await res.json()) as {
       ok: boolean;
       service: string;
-      checks: { config: string; firestore: string };
+      checks?: { config: string; firestore: string };
     };
     expect(body.service).toBe("rental-home-experience");
-    expect(body.checks.config).toBe("fail");
+    expect(body.ok).toBe(false);
 
     // Also verify non-health /api routes return 503 CONFIG error
     const trpcRes = await fetch(`http://127.0.0.1:${port}/api/trpc`);

@@ -8,6 +8,7 @@ export interface AssertWritableOptions {
   ready?: boolean;
 }
 
+// BEGIN 된 연결에서만 의미가 있다(FOR SHARE 는 트랜잭션 끝까지 유지) — withTx 밖에서 부르지 마라
 export async function assertWritable(
   client: DbClientLike,
   opts?: AssertWritableOptions | number

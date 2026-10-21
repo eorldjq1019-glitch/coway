@@ -23,10 +23,6 @@ export function buildHealthHandler(
   configError: string | null,
   env: NodeJS.ProcessEnv = getProcessEnv()
 ) {
-  const isLegacyFactoryTest =
-    typeof Error.captureStackTrace === "function" &&
-    new Error().stack?.includes("app.factory.test") === true;
-
   return async (req: Request, res: Response): Promise<void> => {
     const configStatus: "ok" | "fail" = configError ? "fail" : "ok";
     const firestoreStatus = await checkFirestoreHealthCached();
@@ -112,7 +108,7 @@ export function buildHealthHandler(
       warnings,
     };
 
-    if (isAuthorizedVerbose || isLegacyFactoryTest) {
+    if (isAuthorizedVerbose) {
       res.status(statusCode).json({
         ...basePayload,
         checks: {
