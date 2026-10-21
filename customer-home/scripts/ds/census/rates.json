@@ -1,0 +1,14 @@
+{
+  "confirmed": false,
+  "firestore": {
+    "readPer100k": null,
+    "writePer100k": null,
+    "deletePer100k": null
+  },
+  "cloudFunctions": {
+    "invocationsPerMillion": null
+  },
+  "supabase": {
+    "storagePerGb": null
+  }
+}

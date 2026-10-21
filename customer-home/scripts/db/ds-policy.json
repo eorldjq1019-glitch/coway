@@ -1,0 +1,924 @@
+{
+  "activities(하위)": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "agentAttendances": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "agentConfirmEffects": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "agentSmsBudget": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "aiJobs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "appNotifications": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "appointments": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "attributionDisputes": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "auditLogs": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "capacityAlerts": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "capacityState": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "capacityWebhookSeen": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "clientErrors": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "iso",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "consultationActivities": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "consultationEvents": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "consultationNotes": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "consultationRequests": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "updatedAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "cron_leases": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "acquiredAt",
+    "tsType": "timestamp",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "degradedLeads": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "docCounters": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "estimates(하위)": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "homeLayoutRevisions": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "hqReportBlobs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "intakePackets": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "updatedAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "leadGuards": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "updatedAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "leadSurveys": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "markerClickEvents": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "mediaAssets": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "messageJobs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "messages(하위)": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "messageTemplates": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "operationNotes": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "operatorNotifications": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "partnerPortalTokens": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "partnerReviews": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "partnerSettlements": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "updatedAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "pendingPricing(하위)": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "productPositions": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "productRentalPlans": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "products": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "promoLinkNames": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "promoLinks": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "quotes(하위)": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "rate_guard": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "referralCodes": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "referralUsages": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "rewardAdjustments": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "rewardContractNos": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "satisfactionSurveys": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "scaleAlerts": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "sceneAnchors": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "sceneProductOrders": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "scheduledPublications": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "sensitiveEnvelopes": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "serverErrors": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "iso",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "settlements": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "updatedAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "sharedRentalPlans": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "siteSettings": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "storeBanners": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "storeCategories": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "storeReviews": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "sync_failures": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "users": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [
+      "mfa"
+    ],
+    "tsField": "updatedAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 핵심 사용자 데이터 (mfa 필드 제외 - SPEC §11)"
+  },
+  "votes": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "analytics_events": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "timestamp",
+    "tsType": "timestamp",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "businessAccounts": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "campaigns": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "catalogTags": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "compliance_flags": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "consultationQualityReviews": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "consultationQuotes": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "contentItems": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "contractHandoffs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "conversionExperiments": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "cspReports": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "iso",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "customerNotificationJobs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "dailyStats": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "date",
+    "tsType": "iso",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "history(하위)": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "installationAssessments": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "integrationSyncJobs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "legal_docs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "llmCache": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "llmUsages": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "onboardingProgress": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "operationalIncidents": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "organizationUnits": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "partner_documents": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "partnerBankAccounts": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "updatedAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "partnerCampaigns": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "partnerCareerCards": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "partnerHeroSlides": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "partners": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "priceHistory(하위)": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "pricing_rules_history": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "privacy_consents": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "privacyRequests": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "productCompatibilityRules": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "promotionRules": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "publicationVersions": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "recoveryDrills": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "retention_runs": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "runAt",
+    "tsType": "timestamp",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "rows(하위)": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "savedFilters(하위)": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "sceneCategories": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "scheduledPublicationRuns": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  },
+  "sessions(하위)": {
+    "grade": "B",
+    "copy": "exclude",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "SPEC §11 복제 제외 (세션 세부 데이터)"
+  },
+  "settlement_disputes": {
+    "grade": "A",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
+  },
+  "special_codes": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "specialCodes": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "statusHistory(하위)": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "system_feature_flags": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "system_meta": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "systemConfigs": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "systemConfigurations": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
+  },
+  "trackingEvents": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "timestamp",
+    "tsType": "timestamp",
+    "note": "로그·분석·캐시·일시적 상태 데이터"
+  }
+}

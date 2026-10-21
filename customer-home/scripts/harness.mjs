@@ -34,6 +34,7 @@ import { checkAdminColorTokensGate } from "./check-admin-color-tokens.mjs";
 import { checkAdminHelpGate } from "./check-admin-help.mjs";
 import { checkCssClassesGate } from "./check-css-classes.mjs";
 import { checkReadBudgetGate } from "./check-read-budget.mjs";
+import { runDsGates } from "./harness/ds-gates.mjs";
 import { runFullBuild, runStoreGuard, checkWiring } from "./harness/04-store-guard.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -102,7 +103,8 @@ async function main() {
     await checkFontsGate(baseDir), checkHomeContrastGate(baseDir), await checkAdminQaGate(baseDir),
     await checkPublicUxGate(baseDir), await checkPartnersUxGate(baseDir), await checkRoleUxGate(baseDir),
     await checkNodeEngines(baseDir), checkAdminColorTokensGate(baseDir), await checkAdminHelpGate(baseDir),
-    await checkCssClassesGate(baseDir), await checkAdminLiveGate(baseDir), await checkReadBudgetGate(baseDir)
+    await checkCssClassesGate(baseDir), await checkAdminLiveGate(baseDir), await checkReadBudgetGate(baseDir),
+    ...(await runDsGates(baseDir))
   );
   tier1.gates.unshift(buildGate);
   const tierStoreGuard = await runStoreGuard(baseDir);
