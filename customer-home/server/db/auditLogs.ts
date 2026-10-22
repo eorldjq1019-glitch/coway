@@ -1,4 +1,4 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, FieldPath } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
 
@@ -24,7 +24,7 @@ export async function createAuditLog(input: InsertAuditLog): Promise<void> {
   await firestore.collection("auditLogs").add(toFirestoreDoc(docData));
 }
 
-export async function listAuditLogs(filters: { actorId?: string; actorEmail?: string; action?: string; entityType?: string; from?: Date; to?: Date; before?: Date; limit?: number } = {}): Promise<AuditLog[]> {
+export async function listAuditLogs(filters: { actorId?: string; actorEmail?: string; action?: string; entityType?: string; from?: Date; to?: Date; before?: Date; beforeId?: string; limit?: number } = {}): Promise<AuditLog[]> {
   let actorId = filters.actorId;
   if (filters.actorEmail) {
     // 새 색인 없이: 이메일 → users 에서 openId 를 찾아 actorId 조건으로 질의
@@ -39,8 +39,12 @@ export async function listAuditLogs(filters: { actorId?: string; actorEmail?: st
   if (filters.entityType) query = query.where("entityType", "==", filters.entityType);
   if (filters.from) query = query.where("createdAt", ">=", Timestamp.fromDate(filters.from));
   if (filters.to) query = query.where("createdAt", "<=", Timestamp.fromDate(filters.to));
-  query = query.orderBy("createdAt", "desc");
-  if (filters.before) query = query.startAfter(Timestamp.fromDate(filters.before));
+  query = query.orderBy("createdAt", "desc").orderBy(FieldPath.documentId(), "desc");
+  if (filters.before && filters.beforeId) {
+    query = query.startAfter(Timestamp.fromDate(filters.before), filters.beforeId);
+  } else if (filters.before) {
+    query = query.startAfter(Timestamp.fromDate(filters.before));
+  }
   const snapshot = await query.limit(filters.limit ?? 100).get();
   return snapshot.docs.map((doc) => fromFirestoreDoc<AuditLog>(doc));
 }

@@ -18,7 +18,10 @@ vi.mock("./db/admin.shared.js", () => ({
   toFirestoreDoc: (d: any) => d,
   fromFirestoreDoc: (d: any) => ({ id: d.id, ...d.data() }),
 }));
-vi.mock("firebase-admin/firestore", () => ({ Timestamp: { fromDate: (d: Date) => ({ ts: d.toISOString() }) } }));
+vi.mock("firebase-admin/firestore", () => ({
+  Timestamp: { fromDate: (d: Date) => ({ ts: d.toISOString() }) },
+  FieldPath: { documentId: () => "__name__" },
+}));
 
 import { listAuditLogs } from "./db/auditLogs.js";
 

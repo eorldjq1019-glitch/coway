@@ -25,7 +25,7 @@ export function useAuditLogPaging(baseInput: ListInput, limit: number) {
     if (!last) return;
     setLoadingMore(true);
     try {
-      const page = await utils.auditLogs.list.fetch({ ...baseInput, before: new Date(last.createdAt).toISOString() });
+      const page = await utils.auditLogs.list.fetch({ ...baseInput, before: new Date(last.createdAt).toISOString(), beforeId: last.id });
       setExtra((prev) => [...prev, ...page]);
       setLastPageFull(page.length >= limit);
     } catch {
