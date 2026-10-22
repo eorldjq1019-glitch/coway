@@ -5,7 +5,7 @@ import { publicProcedure, router } from "../_core/trpc.js";
 import { TRPCError } from "@trpc/server";
 import { bumpSessionVersion } from "../db.js";
 import { resolveFirebaseUser } from "../_core/firebaseAuth.js";
-import { getUserMfa } from "../db/userMfa.js";
+import { sanitizeUserRecord } from "../db/authSecrets.js";
 import { parse as parseCookieHeader } from "cookie";
 import { sdk, validateSessionLiveness, isMfaFresh } from "../_core/sdk.js";
 import { ENV, isTest } from "../_core/env.js";
@@ -31,14 +31,14 @@ export const authRouter = router({
     }
     if (!user) return null;
 
-    const mfaRecord = await getUserMfa(user.openId);
-    const mfaEnabled = Boolean(mfaRecord?.enabled ?? (user as any)?.mfa?.enabled ?? (user as any)?.mfaEnabled);
+    user = sanitizeUserRecord(user);
+    const mfaEnabled = Boolean((user as any).mfaEnabled);
     const isManagerPlus = isMfaRequiredRole(user.role);
     const mfaEnforced = ENV.mfaEnforce === "true" || (ENV.mfaEnforce !== "false" && !isTest()) || (isTest() && opts.ctx.req?.headers?.["x-test-enforce-mfa"] === "true");
     const mfaSetupRequired = isManagerPlus && !mfaEnabled;
-    const backupCodesRemaining = mfaRecord?.backupCodeHashes
-      ? mfaRecord.backupCodeHashes.length
-      : ((user as any)?.mfa?.backupCodeHashes?.length ?? 0);
+    const backupCodesRemaining: number | null = typeof (user as any).mfaBackupRemaining === "number" ? (user as any).mfaBackupRemaining : (mfaEnabled ? null : 0);
+
+
 
     let mfaVerified = false;
     const cookieHeader = opts.ctx.req?.headers?.cookie;

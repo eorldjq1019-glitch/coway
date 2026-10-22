@@ -76,6 +76,7 @@ describe("auth.me Whitelist and Auth Path Security (FIX3-A)", () => {
         lastTotpCounter: 9999,
       },
       internalSecretKey: "do-not-leak-this-secret",
+      mfaBackupRemaining: 2,
     };
 
     const caller = appRouter.createCaller({
