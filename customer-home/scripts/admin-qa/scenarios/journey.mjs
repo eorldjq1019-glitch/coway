@@ -182,6 +182,7 @@ const ALL_STEPS = [
     run: async ({ page, adminDb, base }) => {
       await ensureAdminOrigin(page, base);
       await trpcCall(page, "partnerSettlement.updateCommissionTable", DEFAULT_COMMISSION_TABLE);
+      await trpcCall(page, "adminOps.updateConsultationRequest", { id: customerConsultId, leadStage: "consulting" });
       await trpcCall(page, "adminOps.updateConsultationRequest", { id: customerConsultId, leadStage: "won" });
       const contractNo = uniqueContractNo();
       const today = kstToday();
