@@ -17,10 +17,29 @@ const mockHistories = new Map<string, any[]>();
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: async (ref: any) => ref.get(),
+        set: (ref: any, val: any) => ref.set(val),
+        create: (ref: any, val: any) => (ref.create ? ref.create(val) : ref.set(val)),
+      };
+      return cb(tx);
+    },
     collection: (colName: string) => {
+      if (colName === "auditLogs") {
+        return {
+          doc: (id?: string) => ({
+            id: id || "mock-audit-id",
+            get: async () => ({ exists: false, data: () => undefined }),
+            set: async () => {},
+            create: async () => {},
+          }),
+        };
+      }
       if (colName !== "legal_docs") return {} as any;
       return {
         doc: (docId: string) => ({
+          id: docId,
           get: async () => {
             const data = mockDocs.get(docId);
             return { exists: !!data, data: () => data };
@@ -28,11 +47,24 @@ vi.mock("./_core/firestore.js", () => ({
           set: async (val: any) => {
             mockDocs.set(docId, val);
           },
+          create: async (val: any) => {
+            mockDocs.set(docId, val);
+          },
           collection: (subCol: string) => {
             if (subCol !== "history") return {} as any;
             return {
               doc: (_vId: string) => ({
+                get: async () => {
+                  const list = mockHistories.get(docId) || [];
+                  const found = list.find((item) => String(item.version) === String(_vId));
+                  return { exists: !!found, data: () => found };
+                },
                 set: async (item: any) => {
+                  const list = mockHistories.get(docId) || [];
+                  list.push(item);
+                  mockHistories.set(docId, list);
+                },
+                create: async (item: any) => {
                   const list = mockHistories.get(docId) || [];
                   list.push(item);
                   mockHistories.set(docId, list);
@@ -128,8 +160,9 @@ describe("M31: legal.ts 라우터 및 약관 버전 이력 불변 백업 검증"
     await expect(
       guestCaller.legal.update({
         docId: "privacy_policy",
-        contentMd: "## 임의 변경 내용",
+        contentMd: "## 임의 변경 내용 1234567890",
         effectiveDate: "2026-10-01",
+        expectedVersion: 1,
       })
     ).rejects.toThrow();
 
@@ -137,8 +170,9 @@ describe("M31: legal.ts 라우터 및 약관 버전 이력 불변 백업 검증"
     await expect(
       agentCaller.legal.update({
         docId: "privacy_policy",
-        contentMd: "## 임의 변경 내용",
+        contentMd: "## 임의 변경 내용 1234567890",
         effectiveDate: "2026-10-01",
+        expectedVersion: 1,
       })
     ).rejects.toThrow();
   });
@@ -154,6 +188,7 @@ describe("M31: legal.ts 라우터 및 약관 버전 이력 불변 백업 검증"
       docId: "terms_of_service",
       contentMd: "## 1. 목적 (개정)\n수정된 이용약관 전문입니다.",
       effectiveDate: "2026-10-01",
+      expectedVersion: 1,
     });
 
     expect(res.success).toBe(true);
@@ -170,6 +205,7 @@ describe("M31: legal.ts 라우터 및 약관 버전 이력 불변 백업 검증"
       docId: "privacy_policy",
       contentMd: "## 1. 개정된 개인정보처리방침 내용",
       effectiveDate: "2026-10-01",
+      expectedVersion: 1,
     });
 
     const versions = await presCaller.legal.listVersions({ docId: "privacy_policy" });

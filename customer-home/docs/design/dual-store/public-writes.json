@@ -2,7 +2,7 @@
   "meta": {
     "specRows": 55,
     "provisionalMax": 2,
-    "rowCount": 63,
+    "rowCount": 62,
     "reviewedUnresolved": [
       {
         "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -2232,31 +2232,6 @@
       "note": "intake_packet",
       "specRow": 10,
       "provisional": false
-    },
-    {
-      "id": "trpc:customer:legal.get",
-      "app": "customer",
-      "entry": {
-        "type": "trpc",
-        "name": "get"
-      },
-      "file": "server/routers/legal.ts",
-      "line": 9,
-      "chain": [
-        "getEffectiveLegalDoc",
-        "getLegalDoc",
-        "listLegalDocHistory"
-      ],
-      "writes": [
-        "server/db/legalDocs.ts:56:set"
-      ],
-      "unresolved": [],
-      "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": "신규 실측 행",
-      "specRow": null,
-      "provisional": true
     },
     {
       "id": "trpc:customer:misc.logout",

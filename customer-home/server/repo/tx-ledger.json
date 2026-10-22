@@ -502,6 +502,16 @@
       "raceTest": null
     },
     {
+      "site": "server/db/legalDocs.ts#updateLegalDoc#1",
+      "line": 84,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": "약관 개정 시 기대 버전 일치 및 이력 불변 저장",
+      "reads": "docRef, historyRef",
+      "guarantee": "동시 개정 충돌 차단 및 원자적 이력 보관",
+      "raceTest": "server/legal.revision.test.ts::동시 update 2건(둘 다 expectedVersion 1, 트랜잭션 재실행 목) -> 하나 성공 하나 CONFLICT"
+    },
+    {
       "site": "server/db/partnerOnboarding.ts#submitPartnerReview#1",
       "line": 58,
       "domain": "R6",

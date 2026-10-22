@@ -47,7 +47,8 @@ export function AdminLegalDocs() {
   };
 
   const confirmSave = () => {
-    updateMutation.mutate({ docId: activeDoc, contentMd, effectiveDate });
+    const expectedVersion = docQuery.data?.version ?? 1;
+    updateMutation.mutate({ docId: activeDoc, contentMd, effectiveDate, expectedVersion });
   };
 
   return (

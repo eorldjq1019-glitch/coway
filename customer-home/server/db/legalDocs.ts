@@ -1,5 +1,11 @@
 import { firestore } from "../_core/firestore.js";
 import { ymdKst } from "../../shared/kst.js";
+import { TRPCError } from "@trpc/server";
+import { txAuditLog } from "./txAudit.js";
+import { hasLegalDocPlaceholders } from "../../shared/legalPlaceholders.js";
+import { PRIVACY_POLICY_V2_MD } from "./legalDefaults.privacy.js";
+import { TERMS_OF_SERVICE_V2_MD } from "./legalDefaults.terms.js";
+export { hasLegalDocPlaceholders, PRIVACY_POLICY_V2_MD, TERMS_OF_SERVICE_V2_MD };
 
 export interface LegalDoc {
   docId: string;
@@ -19,16 +25,16 @@ export interface LegalDocHistoryItem {
   updatedBy: string;
 }
 
-import { hasLegalDocPlaceholders } from "../../shared/legalPlaceholders.js";
-import { PRIVACY_POLICY_V2_MD } from "./legalDefaults.privacy.js";
-import { TERMS_OF_SERVICE_V2_MD } from "./legalDefaults.terms.js";
-export { hasLegalDocPlaceholders, PRIVACY_POLICY_V2_MD, TERMS_OF_SERVICE_V2_MD };
+export interface LegalDocAuditMeta {
+  actorId?: string;
+  actorEmail?: string | null;
+}
 
 const DEFAULT_PRIVACY_POLICY: Omit<LegalDoc, "docId"> = {
   title: "개인정보처리방침",
   version: 1,
   effectiveDate: "2026-09-18",
-  updatedAt: new Date().toISOString(),
+  updatedAt: "2026-09-18T00:00:00+09:00",
   updatedBy: "system_init",
   contentMd: PRIVACY_POLICY_V2_MD,
 };
@@ -37,7 +43,7 @@ const DEFAULT_TERMS_OF_SERVICE: Omit<LegalDoc, "docId"> = {
   title: "서비스 이용약관",
   version: 1,
   effectiveDate: "2026-09-18",
-  updatedAt: new Date().toISOString(),
+  updatedAt: "2026-09-18T00:00:00+09:00",
   updatedBy: "system_init",
   contentMd: TERMS_OF_SERVICE_V2_MD,
 };
@@ -45,49 +51,102 @@ const DEFAULT_TERMS_OF_SERVICE: Omit<LegalDoc, "docId"> = {
 export async function getLegalDoc(docId: "privacy_policy" | "terms_of_service"): Promise<LegalDoc> {
   const docRef = firestore.collection("legal_docs").doc(docId);
   const snap = await docRef.get();
+  const fallback = docId === "privacy_policy" ? DEFAULT_PRIVACY_POLICY : DEFAULT_TERMS_OF_SERVICE;
 
   if (snap.exists) {
-    const data = snap.data() as Omit<LegalDoc, "docId">;
-    return { docId, ...data };
+    const data = (snap.data() || {}) as Partial<LegalDoc>;
+    return {
+      docId,
+      title: data.title ?? fallback.title,
+      contentMd: data.contentMd ?? fallback.contentMd,
+      version: data.version ?? 1,
+      effectiveDate: data.effectiveDate ?? fallback.effectiveDate,
+      updatedAt: data.updatedAt ?? fallback.updatedAt,
+      updatedBy: data.updatedBy ?? fallback.updatedBy,
+    };
   }
 
-  // 초기 시드 주입
-  const initial = docId === "privacy_policy" ? DEFAULT_PRIVACY_POLICY : DEFAULT_TERMS_OF_SERVICE;
-  await docRef.set(initial);
-  return { docId, ...initial };
+  return { docId, ...fallback };
 }
 
 export async function updateLegalDoc(
   docId: "privacy_policy" | "terms_of_service",
   contentMd: string,
   effectiveDate: string,
-  updatedBy: string
+  updatedBy: string,
+  expectedVersion: number,
+  auditMeta?: LegalDocAuditMeta
 ): Promise<LegalDoc> {
   const docRef = firestore.collection("legal_docs").doc(docId);
-  const current = await getLegalDoc(docId);
+  const auditLogId = firestore.collection("auditLogs").doc().id;
+  const fallback = docId === "privacy_policy" ? DEFAULT_PRIVACY_POLICY : DEFAULT_TERMS_OF_SERVICE;
 
-  // 이전 버전 불변 백업 (history 서브컬렉션)
-  const historyRef = docRef.collection("history").doc(String(current.version));
-  await historyRef.set({
-    version: current.version,
-    contentMd: current.contentMd,
-    effectiveDate: current.effectiveDate,
-    archivedAt: new Date().toISOString(),
-    updatedBy: current.updatedBy,
+  return await firestore.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef);
+    const data = (snap.exists ? (snap.data() || {}) : {}) as Partial<LegalDoc>;
+
+    const currentTitle = data.title ?? fallback.title;
+    const currentVersion = data.version ?? (snap.exists ? 1 : fallback.version);
+    const currentEffectiveDate = data.effectiveDate ?? fallback.effectiveDate;
+    const currentContentMd = data.contentMd ?? fallback.contentMd;
+    const currentUpdatedBy = data.updatedBy ?? (snap.exists ? "system_init" : fallback.updatedBy);
+
+    const historyRef = docRef.collection("history").doc(String(currentVersion));
+    const histSnap = await tx.get(historyRef);
+
+    if (currentVersion !== expectedVersion) {
+      throw new TRPCError({ code: "CONFLICT", message: "다른 사람이 먼저 개정했습니다. 새로고침 후 다시 저장하세요." });
+    }
+    if (effectiveDate < currentEffectiveDate) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: `시행일은 현재 시행일(${currentEffectiveDate})보다 빠를 수 없습니다.` });
+    }
+
+    let shouldCreateHistory = true;
+    if (histSnap.exists) {
+      const histData = (histSnap.data() || {}) as Partial<LegalDocHistoryItem>;
+      if (histData.contentMd === currentContentMd && histData.effectiveDate === currentEffectiveDate) {
+        shouldCreateHistory = false;
+      } else {
+        throw new TRPCError({ code: "CONFLICT", message: "개정 이력이 현재 문서와 맞지 않습니다. 관리자에게 문의하세요." });
+      }
+    }
+
+    const now = new Date();
+    const nowIso = now.toISOString();
+
+    if (shouldCreateHistory) {
+      tx.create(historyRef, {
+        version: currentVersion,
+        contentMd: currentContentMd,
+        effectiveDate: currentEffectiveDate,
+        archivedAt: nowIso,
+        updatedBy: currentUpdatedBy,
+      });
+    }
+
+    const nextVersion = currentVersion + 1;
+    const updated: Omit<LegalDoc, "docId"> = {
+      title: currentTitle,
+      contentMd,
+      version: nextVersion,
+      effectiveDate,
+      updatedAt: nowIso,
+      updatedBy,
+    };
+    tx.set(docRef, updated);
+
+    txAuditLog(tx, auditLogId, {
+      action: "legal_doc.update",
+      actorId: auditMeta?.actorId ?? updatedBy ?? "president",
+      actorEmail: auditMeta?.actorEmail ?? null,
+      entityType: "legal_doc",
+      entityId: docId,
+      afterJson: { effectiveDate, length: contentMd.length, version: nextVersion },
+      createdAt: now,
+    });
+
+    return { docId, ...updated };
   });
-
-  const nextVersion = current.version + 1;
-  const updated: Omit<LegalDoc, "docId"> = {
-    title: current.title,
-    contentMd,
-    version: nextVersion,
-    effectiveDate,
-    updatedAt: new Date().toISOString(),
-    updatedBy,
-  };
-
-  await docRef.set(updated);
-  return { docId, ...updated };
 }
 
 export async function listLegalDocHistory(
@@ -116,10 +175,5 @@ export async function getEffectiveLegalDoc(
   };
 }
 
-export const legalDocs = {
-  getLegalDoc,
-  updateLegalDoc,
-  listLegalDocHistory,
-};
-
+export const legalDocs = { getLegalDoc, updateLegalDoc, listLegalDocHistory };
 export default legalDocs;
