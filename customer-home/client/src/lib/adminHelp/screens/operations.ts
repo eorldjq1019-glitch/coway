@@ -81,12 +81,13 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "세컨드잡 제품별 건당 수수료 기준 단가를 설정합니다(원천징수 3.3% 자동 계산).", minRole: "president" },
     ],
     cautions: [
+      { text: "규칙 조회 실패 시 저장 버튼이 비활성화되므로 다시 시도 후 저장해야 합니다.", minRole: "president" },
       { text: "규칙 저장 및 가격표 반영은 견적 산출에 즉시 적용되며 사전 백업을 권장합니다.", minRole: "president" },
       { text: "세컨드잡 기본 단가가 누락된 경우 미입력 제품군이 0원으로 처리되므로 주의하세요.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminPricingRules.tsx"],
-    sourceHash: "166bbd21b4dc",
-    reviewedAt: "2026-10-14",
+    sourceHash: "f2a905290de2",
+    reviewedAt: "2026-10-23",
   },
   "/legal": {
     route: "/legal",

@@ -27,6 +27,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     summary: "나에게 배정된 상담을 카드로 보고 바로 처리하는 곳입니다.",
     tasks: [
       { text: "내 배정/지점 전체 탭 및 필터로 목록을 좁히며 자동 새로고침을 켭니다." },
+      { text: "상담 목록 하단의 '더 보기' 버튼으로 추가 상담을 순차적으로 불러옵니다." },
       { text: "카드를 누르면 상담 관리 창이 열려 진행 단계와 일정을 확인합니다." },
       { text: "상담 상세 창에서 담당자 지정·변경은 팀장 이상만 가능합니다.", minRole: "manager" },
       { text: "대리 접수 건의 확인 문자 문구를 만들어 복사합니다." },
@@ -35,13 +36,14 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "PDF로 저장(인쇄 창에서 PDF로 저장 선택)으로 고객 상담 내역을 인쇄용 표로 출력하거나 보관합니다.", minRole: "president" },
     ],
     cautions: [
+      { text: "상담 목록은 최대 최근 300건까지만 표시되므로 초과 시 검색·필터로 대상을 좁혀야 합니다." },
       { text: "파기 및 마스킹 처리는 되돌릴 수 없습니다." },
       { text: "엑셀 내려받기 시 연락처 마스킹 해제는 감사 기록에 남으며 10분 내 받아야 합니다." },
       { text: "자주 묻는 것: 미배정 탭은 담당자가 지정되지 않은 상담 목록입니다." },
     ],
     sourceFiles: ["client/src/pages/AdminInbox.tsx"],
-    sourceHash: "231ca2f60f5e",
-    reviewedAt: "2026-10-21",
+    sourceHash: "77f169e23adb",
+    reviewedAt: "2026-10-23",
   },
   "/customers": {
     route: "/customers",
