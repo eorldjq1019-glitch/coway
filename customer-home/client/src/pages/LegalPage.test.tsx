@@ -50,12 +50,9 @@ describe("LegalPage Component - Placeholder Guard", () => {
 
     const html = renderToString(<LegalPage />);
 
-    // '준비 중' 문구 표시
     expect(html).toContain("약관 문서를 준비 중입니다.");
-    // noindex 메타 태그 포함
     expect(html).toContain('name="robots"');
     expect(html).toContain('content="noindex"');
-    // 실제 본문 마크다운은 노출되지 않아야 함
     expect(html).not.toContain("제1조");
   });
 
@@ -70,10 +67,9 @@ describe("LegalPage Component - Placeholder Guard", () => {
 
     const html = renderToString(<LegalPage />);
 
-    // 본문 정상 렌더링
     expect(html).toContain("코웨이 공식대리점은 개인정보를 보호합니다.");
-    // '준비 중' 문구 및 noindex 메타 제외
     expect(html).not.toContain("약관 문서를 준비 중입니다.");
     expect(html).not.toContain('content="noindex"');
+    expect(html).not.toContain("법무팀");
   });
 });

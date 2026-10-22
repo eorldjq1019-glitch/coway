@@ -45,7 +45,6 @@ describe("customer-home SiteFooter", () => {
     expect(container.textContent).toContain("부산광역시 동구 중앙대로 263, 지하 1층 505호(초량동, 국제오피스텔)");
     expect(container.textContent).toContain("이메일: eorldjq1019@gmail.com");
 
-    // 카피라이트가 "코웨이더좋은대리점"를 포함
     expect(container.textContent).toContain("코웨이더좋은대리점");
   });
 
@@ -97,5 +96,11 @@ describe("customer-home SiteFooter", () => {
     rerender(<SiteFooter />);
     expect(container.textContent).toContain("02-1234-5678");
     expect(container.textContent).not.toContain("010-7706-8935");
+  });
+
+  it("(e) does not render 법정보관", () => {
+    mockConfigData = [];
+    const { container } = render(<SiteFooter />);
+    expect(container.textContent).not.toContain("법정보관");
   });
 });

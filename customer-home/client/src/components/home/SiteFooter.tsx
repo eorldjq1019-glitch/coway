@@ -72,7 +72,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
             </div>
           </div>
 
-          {/* 우측: 약관 링크 및 안전 고지 */}
+          {/* 우측: 약관 링크 */}
           <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end justify-between gap-4 border-t border-slate-900 md:border-t-0 pt-4 md:pt-0">
             <div className="flex flex-wrap items-center gap-4 text-xs">
               <Link href="/privacy" className="font-semibold text-slate-300 hover:text-primary transition-colors">
@@ -82,9 +82,6 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
               <Link href="/terms" className="text-slate-400 hover:text-primary transition-colors">
                 {t("footer.terms")}
               </Link>
-            </div>
-            <div className="flex items-center gap-2 text-[11px] text-slate-500">
-              <span>개인정보보호법 및 5년 법정보관 규격 준수</span>
             </div>
           </div>
         </div>
