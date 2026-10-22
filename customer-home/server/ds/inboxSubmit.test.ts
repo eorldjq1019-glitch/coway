@@ -177,6 +177,14 @@ describe("submitWithInbox (단위)", () => {
     expect(upperAck.id).toBe(VALID_KEY.toLowerCase());
   });
 
+  it("대상 id: 빈 문자열·공백·문자열 아님은 거부, null 은 허용", async () => {
+    const deps = mockDeps();
+    for (const bad of ["", "   ", 5 as any]) {
+      await expect(submitWithInbox(deps, { key: VALID_KEY, kind: "lead", body: { a: 1 }, targetId: bad })).rejects.toThrow(DsInboxInputError);
+    }
+    await expect(submitWithInbox(deps, { key: VALID_KEY, kind: "lead", body: { a: 1 }, targetId: null })).resolves.toMatchObject({ ok: true });
+  });
+
   it("본문 해시 안정성: 키 정렬·undefined 무시·NFC 정규화·빈 객체 거부", () => {
     expect(() => canonicalPayloadHash({})).toThrow(DsInboxInputError);
     expect(() => canonicalPayloadHash(null)).toThrow(DsInboxInputError);

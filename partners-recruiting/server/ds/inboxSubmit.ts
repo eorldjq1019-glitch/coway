@@ -6,6 +6,7 @@ import {
   canonicalPayloadHash,
   validateAndNormalizeKey,
   validateKind,
+  DsInboxInputError,
   DsKeyReusedError,
   DsUnavailableError,
   type InboxAck,
@@ -57,6 +58,10 @@ export async function submitWithInbox(
 ): Promise<InboxAck> {
   const normalizedKey = validateAndNormalizeKey(input.key);
   const validatedKind = validateKind(input.kind);
+  // 대상 id 는 없거나(null) 비공백 문자열 — 공백 키는 재생기의 대상 순서 판정을 깨뜨린다
+  if (input.targetId != null && (typeof input.targetId !== "string" || input.targetId.trim() === "")) {
+    throw new DsInboxInputError("Invalid inbox targetId");
+  }
   const payloadHash = canonicalPayloadHash(input.body);
 
   const minRemaining = deps.minRemainingForPrimaryMs ?? INBOX_MIN_REMAINING_FOR_PRIMARY_MS;

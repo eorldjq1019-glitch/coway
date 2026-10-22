@@ -22,7 +22,7 @@ const toUs = (v: any): number | null => {
 
 export function parseDocToRow(data: any): ReplayRow {
   return {
-    id: data.id, kind: data.kind, targetId: data.targetId ?? null, targetKey: typeof data.targetKey === "string" ? data.targetKey : null,
+    id: data.id, kind: data.kind, targetId: data.targetId ?? null, targetKey: typeof data.targetKey === "string" && data.targetKey.trim() !== "" ? data.targetKey : null,
     receivedAtUs: toUs(data.receivedAt) ?? 0, receivedAtNs: data.receivedAt instanceof Timestamp ? data.receivedAt.nanoseconds % 1000 : 0, status: data.status,
     attempts: data.attempts ?? 0, claims: data.claims ?? 0, leaseGen: Number(data.leaseGen ?? 0),
     leaseOwner: data.leaseOwner ?? null, leaseUntilUs: toUs(data.leaseUntil),

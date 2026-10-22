@@ -112,7 +112,7 @@ export class ReplayEngine {
       const remaining = this.functionDeadlineMs - (this.nowMs() - cycleStartMs);
       if (remaining < this.taskCapMs + this.graceMs) break;
 
-      const claim = await this.port.claim({ id: row.id, owner: this.owner, leaseMs: this.leaseMs, targetId: row.targetId ?? row.id });
+      const claim = await this.port.claim({ id: row.id, owner: this.owner, leaseMs: this.leaseMs, targetId: row.targetKey ?? row.targetId ?? row.id }); // FS 는 저장된 대상 키가 권위
       if (claim.kind === "lost") { summary.lost++; continue; }
       if (claim.kind === "prior_open") { summary.priorOpen++; continue; }
       if (claim.kind === "prior_blocking") { summary.blockedMarked++; continue; }

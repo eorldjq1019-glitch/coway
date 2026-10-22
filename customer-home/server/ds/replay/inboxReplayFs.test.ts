@@ -222,6 +222,7 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     for (let i = 0; i < 60; i++) fake.store.set(`dsInbox/old${i}`, { data: { id: `old${i}`, kind: "lead", targetId: null, status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(1000 + i) }, version: 1 });
     fake.store.set("dsInbox/oldp", { data: { id: "oldp", kind: "lead", targetId: "TL", status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(900) }, version: 1 });
     fake.store.set("dsInbox/oldc", { data: { id: "oldc", kind: "lead", targetId: null, status: "conflict", claims: 0, leaseGen: 0, receivedAt: iso(800) }, version: 1 });
+    fake.store.set("dsInbox/blank", { data: { id: "blank", kind: "lead", targetId: "   ", targetKey: "   ", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(700) }, version: 1 });
     fake.store.set("dsInbox/new", { data: { id: "new", kind: "lead", targetId: null, targetKey: "new", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(5000) }, version: 1 });
     const port = createInboxReplayFs(fake.db);
     expect((await port.listReplayable({ limit: 50 })).map((r) => r.id)).toEqual(["new"]);
