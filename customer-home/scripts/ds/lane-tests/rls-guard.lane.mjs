@@ -81,6 +81,38 @@ describe("ds.privacy.rlsGuard", () => {
     await apply();
   });
 
+  it("ds.privacy.rlsGuardRace — 적용 전에 손님 권한으로 만들어 확정한 객체는 적용을 전체 취소시킨다", async () => {
+    await client.query("GRANT USAGE, CREATE ON SCHEMA ds TO authenticated"); // 적용 전 상태(손님 CREATE 열림)
+    const c2 = new pg.Client({ connectionString: laneEnv().pgDirectUrl });
+    await c2.connect();
+    try {
+      await c2.query("BEGIN");
+      await c2.query("SET LOCAL ROLE authenticated");
+      await c2.query("CREATE TABLE ds.rg_escape (id int)"); // 미확정으로 멈춤
+      await c2.query("COMMIT"); // 적용 전에 확정
+    } finally {
+      await c2.end();
+    }
+    await expect(apply()).rejects.toThrow(/소유함/); // 손님 소유 객체 → 전체 취소
+    expect(await one("SELECT has_schema_privilege('authenticated', 'ds', 'CREATE') AS c")).toEqual({ c: true }); // 부분 적용 0
+    await client.query("DROP TABLE ds.rg_escape");
+    await apply();
+    expect(await one("SELECT has_schema_privilege('authenticated', 'ds', 'CREATE') AS c")).toEqual({ c: false });
+  });
+
+  it("ds.privacy.rlsGuardOpenTx — 다른 세션이 트랜잭션을 열어 둬도 적용이 멈추지 않는다(회귀)", async () => {
+    const c2 = new pg.Client({ connectionString: laneEnv().pgDirectUrl });
+    await c2.connect();
+    try {
+      await c2.query("BEGIN");
+      await c2.query("SELECT 1");
+      await apply();
+      await c2.query("ROLLBACK");
+    } finally {
+      await c2.end();
+    }
+  }, 30000);
+
   it("ds.privacy.rlsGuardMembership — 상속으로 들어온 쓰기(손님·감사 역할이 ds_app 구성원)를 회수한다", async () => {
     await client.query("GRANT ds_app TO authenticated");
     await client.query("GRANT ds_app TO ds_audit_ro");
