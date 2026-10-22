@@ -22,17 +22,18 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     route: "/marketing-consents",
     summary: "광고 문자 수신에 동의한 고객 목록을 보고 동의를 철회 처리하는 곳입니다.",
     tasks: [
-      { text: "출처 및 2년 경과 재동의 필요 필터로 최대 100명 단위 목록을 조회합니다.", minRole: "manager" },
+      { text: "출처 및 2년 경과 재동의 필요 필터로 목록은 100명씩 불러오며 '더 보기'로 이어서 봅니다.", minRole: "manager" },
       { text: "철회 사유(2자 이상) 입력 후 확정 시 5초 뒤 저장되며 5초 내 되돌리기 가능합니다.", minRole: "manager" },
       { text: "CSV 내보내기에서 사유(5자 이상)를 적으면 실제 번호가 든 파일이 생성됩니다.", minRole: "president" },
     ],
     cautions: [
       { text: "5초가 지나 저장된 철회는 되돌릴 수 없으며 다운로드는 1시간 10회로 제한됩니다.", minRole: "manager" },
-      { text: "자주 묻는 것: 총 N명 표기는 현재 불러온 인원수입니다(100명 이상 시 100+ 표기).", minRole: "manager" },
+      { text: "CSV 는 한 번에 5,000건까지이며 넘으면 필터로 나눠 내보내야 합니다.", minRole: "president" },
+      { text: "자주 묻는 것: 총 N명 표기는 현재 불러온 인원수입니다(더 불러올 인원이 있으면 N+ 표기).", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminMarketingConsents.tsx"],
-    sourceHash: "1b45dac7430c",
-    reviewedAt: "2026-10-14",
+    sourceHash: "7e19455cca3a",
+    reviewedAt: "2026-10-23",
   },
   "/growth": {
     route: "/growth",
