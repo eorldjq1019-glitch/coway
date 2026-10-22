@@ -932,6 +932,16 @@
       "raceTest": null
     },
     {
+      "site": "server/routers/marketingConsents.ts#optOut.mutation@0#1",
+      "line": 150,
+      "domain": "R1",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/routers/capacity.ts#saveLimits.mutation@0#1",
       "line": 64,
       "domain": "manual",

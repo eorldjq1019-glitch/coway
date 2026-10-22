@@ -14,25 +14,30 @@ vi.mock("./_core/firestore.js", () => {
               mockAuditLogs.push(data);
               return { id: `audit-${mockAuditLogs.length}` };
             }),
+            doc: vi.fn((id?: string) => ({ id: id ?? "audit-new" })),
           };
         }
         return {
-          where: vi.fn((field: string, op: string, val: any) => ((o: any) => ({ ...o, orderBy: vi.fn(() => o) }))({
-            limit: vi.fn(() => ({
-              get: vi.fn(async () => {
-                let filtered = [...mockConsultations];
-                if (field === "marketingConsentAt" && op === "!=") {
-                  filtered = filtered.filter((d) => d.marketingConsentAt != null);
-                }
-                return {
-                  docs: filtered.map((doc) => ({
-                    id: doc.id,
-                    data: () => doc,
-                  })),
-                };
-              }),
-            })),
-          })),
+          where: vi.fn((field: string, op: string, val: any) => {
+            const q: any = {
+              orderBy: vi.fn(() => q),
+              limit: vi.fn(() => ({
+                get: vi.fn(async () => {
+                  let filtered = [...mockConsultations];
+                  if (field === "marketingConsentAt" && op === "!=") {
+                    filtered = filtered.filter((d) => d.marketingConsentAt != null);
+                  }
+                  return {
+                    docs: filtered.map((doc) => ({
+                      id: doc.id,
+                      data: () => doc,
+                    })),
+                  };
+                }),
+              })),
+            };
+            return q;
+          }),
           doc: vi.fn((id: string) => ({
             get: vi.fn(async () => {
               const target = mockConsultations.find((d) => d.id === id);
@@ -54,6 +59,12 @@ vi.mock("./_core/firestore.js", () => {
           })),
         };
       }),
+      runTransaction: vi.fn(async (fn: any) =>
+        fn({
+          update: (ref: any, updates: any) => ref.update(updates),
+          create: (_ref: any, data: any) => { mockAuditLogs.push(data); },
+        })
+      ),
     },
   };
 });
@@ -153,6 +164,7 @@ describe("HOTFIX19-C: marketingConsents router", () => {
       reason: "고객 유선 요청으로 수신거부 처리",
     });
     expect(optRes.success).toBe(true);
+    expect(mockConsultations.find((d) => d.id === "lead-1")?.marketingOptOutAt).toBeInstanceOf(Date);
     expect(mockAuditLogs.some((l) => l.action === "marketing.opt_out")).toBe(true);
 
     const listAfter = await caller.list({});
