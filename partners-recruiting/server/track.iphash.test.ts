@@ -1,6 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { handlePartnersTrack } from "./track.js";
-import { resetRateLimitForTests } from "./rateLimit.js";
 
 const mockSet = vi.fn();
 const mockCommit = vi.fn().mockResolvedValue(undefined);
@@ -19,6 +18,11 @@ vi.mock("./_core/firestore.js", () => ({
     batch: () => mockBatch(),
     collection: (name: string) => mockCollection(name),
   },
+}));
+
+vi.mock("./rateLimit.js", () => ({
+  assertRateLimit: vi.fn().mockResolvedValue(undefined),
+  resetRateLimitForTests: vi.fn(),
 }));
 
 function createMockRes() {
@@ -53,7 +57,6 @@ describe("track.ts IP hash fallback & production safety (PL-B7c-3)", () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
-    resetRateLimitForTests();
     vi.restoreAllMocks();
     mockSet.mockClear();
     mockCommit.mockClear();
