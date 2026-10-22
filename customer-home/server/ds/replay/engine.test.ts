@@ -83,7 +83,7 @@ describe("ds.replay.leaseSteal (단위) 및 제어·targetStore 검증", () => {
     };
 
     // A의 claim (gen 1)
-    const claimA = await kit.port.claim({ id: "row-steal", owner: "worker-A", leaseMs: 10_000 });
+    const claimA = await kit.port.claim({ id: "row-steal", owner: "worker-A", leaseMs: 10_000, targetId: "T1" });
     expect(claimA.kind).toBe("claimed");
     if (claimA.kind !== "claimed") return;
     expect(claimA.gen).toBe(1);
@@ -92,7 +92,7 @@ describe("ds.replay.leaseSteal (단위) 및 제어·targetStore 검증", () => {
     kit.advance(20_000_000);
 
     // B의 claim (gen 2) 및 적용
-    const claimB = await kit.port.claim({ id: "row-steal", owner: "worker-B", leaseMs: 10_000 });
+    const claimB = await kit.port.claim({ id: "row-steal", owner: "worker-B", leaseMs: 10_000, targetId: "T1" });
     expect(claimB.kind).toBe("claimed");
     if (claimB.kind !== "claimed") return;
     expect(claimB.gen).toBe(2);

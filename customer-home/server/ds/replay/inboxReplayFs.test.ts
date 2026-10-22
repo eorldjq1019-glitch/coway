@@ -57,7 +57,7 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     store.set("dsInbox/race-1", { data: { id: "race-1", kind: "lead", status: "pending", claims: 0, leaseGen: 0 }, version: 1 });
     const port = createInboxReplayFs(db);
     const [r1, r2] = await Promise.all([
-      port.claim({ id: "race-1", owner: "w1", leaseMs: 30000 }), port.claim({ id: "race-1", owner: "w2", leaseMs: 30000 }),
+      port.claim({ id: "race-1", owner: "w1", leaseMs: 30000, targetId: null }), port.claim({ id: "race-1", owner: "w2", leaseMs: 30000, targetId: null }),
     ]);
     expect([r1, r2].filter((r) => r.kind === "claimed").length).toBe(1);
     expect([r1, r2].filter((r) => r.kind === "lost").length).toBe(1);
@@ -158,5 +158,32 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     expect(res.kind).toBe("lost");
     expect(store.get("dsInbox/row-mismatch")?.data.status).toBe("pending");
     expect(store.get("dsInbox/row-mismatch")?.version).toBe(1);
+  });
+
+  it("R1: due 51건 중 receivedAt 이 가장 이른 건의 nextAttemptAt 이 가장 늦음 -> 후보 50 의 맨 앞", async () => {
+    const { db, store } = createFakeOptimisticFsDb(100_000_000);
+    for (let i = 0; i <= 50; i++) {
+      const id = `e${String(i).padStart(2, "0")}`;
+      store.set(`dsInbox/${id}`, { data: { id, kind: "lead", status: "pending", receivedAt: new Date(1000 + i).toISOString(), nextAttemptAt: new Date(10_000 - i).toISOString() }, version: 1 });
+    }
+    const list = await createInboxReplayFs(db).listReplayable({ limit: 50 });
+    expect(list.length).toBe(50);
+    expect(list[0].id).toBe("e00");
+  });
+
+  it("R5: claim 은 head 를 첫 읽기로 하고 targetId 를 필수로 받는다(행 불일치 거부)", async () => {
+    const fake = createFakeOptimisticFsDb(100_000_000);
+    fake.store.set("dsInbox/r5", { data: { id: "r5", kind: "lead", targetId: "T5", status: "pending", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
+    const port = createInboxReplayFs(fake.db);
+    // @ts-expect-error targetId 는 필수 인자다
+    const omitted = await port.claim({ id: "r5", owner: "w", leaseMs: 30000 });
+    expect(omitted.kind).toBe("lost");
+    fake.firstGets.length = 0;
+    fake.strictHeadFirst = true;
+    const bad = await port.claim({ id: "r5", owner: "w", leaseMs: 30000, targetId: "WRONG" });
+    expect(bad.kind).toBe("lost");
+    const ok = await port.claim({ id: "r5", owner: "w", leaseMs: 30000, targetId: "T5" });
+    expect(ok.kind).toBe("claimed");
+    expect(fake.firstGets.every((p) => p.startsWith("dsInboxHead/"))).toBe(true);
   });
 });

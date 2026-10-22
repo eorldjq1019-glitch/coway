@@ -58,13 +58,9 @@ export function createMemoryInboxReplayPort(initialTimeUs = 1000) {
       row.status = valid.resolution; row.claims = 0;
       for (const relId of releasable) { const b = store.get(relId); if (b) b.status = "pending"; }
       const BATCH = 400;
-      if (releasable.length === 0) {
-        audits.push({ id: crypto.randomUUID(), inboxId: valid.id, actor: valid.actor, note: valid.note ?? null, fromStatus, toStatus: valid.resolution, releasedIds: [], at: currentTimeUs });
-      } else {
-        for (let i = 0; i < releasable.length; i += BATCH) {
-          const chunk = releasable.slice(i, i + BATCH);
-          audits.push({ id: crypto.randomUUID(), inboxId: valid.id, actor: valid.actor, note: valid.note ?? null, fromStatus: i === 0 ? fromStatus : "blocked_by_prior", toStatus: i === 0 ? valid.resolution : "pending", releasedIds: chunk, at: currentTimeUs });
-        }
+      for (let i = 0; i === 0 || i < releasable.length; i += BATCH) {
+        const rel = releasable.slice(i, i + BATCH);
+        audits.push({ id: crypto.randomUUID(), inboxId: valid.id, actor: valid.actor, note: valid.note ?? null, fromStatus: i === 0 ? fromStatus : "blocked_by_prior", toStatus: i === 0 ? valid.resolution : "pending", releasedIds: rel, at: currentTimeUs });
       }
       return { released: releasable };
     },
@@ -88,17 +84,25 @@ function normalizeTimeVal(v: any): any {
 export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
   let currentTimeUs = initialTimeUs;
   const store = new Map<string, { data: any; version: number }>();
-  let failAuditCreate = false;
-
+  const firstGets: string[] = [];
+  let failAuditCreate = false, strictHeadFirst = false;
+  const isDocId = (o: any) => o.field === "__name__" || typeof o.field !== "string";
+  const valOf = (o: any, id: string, data: any) => (isDocId(o) ? id : normalizeTimeVal(data[o.field]));
+  const cmpV = (a: any, b: any) => (a === b ? 0 : a == null ? -1 : b == null ? 1 : a < b ? -1 : 1);
   const db = {
-    doc: (p: string) => ({ path: p, id: p.split("/").pop() }),
+    doc: (p: string) => ({
+      path: p, id: p.split("/").pop(),
+      async get() { const it = store.get(p); return { exists: !!it, data: () => (it ? { ...it.data } : undefined) }; },
+    }),
     collection(col: string) {
-      const createQuery = (filters: any[] = [], limitCount?: number, orders: any[] = []): any => ({
-        where(field: string, op: string, val: any) { return createQuery([...filters, { field, op, val }], limitCount, orders); },
-        orderBy(field: any, dir: string = "asc") { return createQuery(filters, limitCount, [...orders, { field, dir }]); },
-        limit(n: number) { return createQuery(filters, n, orders); },
+      const createQuery = (filters: any[] = [], limitCount?: number, orders: any[] = [], cursor?: any[]): any => ({
+        isQuery: true,
+        where(field: string, op: string, val: any) { return createQuery([...filters, { field, op, val }], limitCount, orders, cursor); },
+        orderBy(field: any, dir: string = "asc") { return createQuery(filters, limitCount, [...orders, { field, dir }], cursor); },
+        limit(n: number) { return createQuery(filters, n, orders, cursor); },
+        startAfter(...vals: any[]) { return createQuery(filters, limitCount, orders, vals); },
         async get() {
-          const docs: any[] = [];
+          let docs: any[] = [];
           for (const [k, v] of Array.from(store.entries())) {
             if (!k.startsWith(`${col}/`)) continue;
             const ok = filters.every((f) => {
@@ -111,27 +115,23 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
             });
             if (ok) docs.push({ id: k.split("/").pop(), data: () => ({ ...v.data }) });
           }
-          if (orders.length > 0) {
-            docs.sort((a, b) => {
-              for (const ord of orders) {
-                const isDocId = ord.field === "__name__" || typeof ord.field !== "string" || ord.field?.isDocumentId?.();
-                let cmp = 0;
-                if (isDocId) { cmp = a.id.localeCompare(b.id); }
-                else {
-                  const aVal = normalizeTimeVal(a.data()[ord.field]), bVal = normalizeTimeVal(b.data()[ord.field]);
-                  if (aVal !== bVal) {
-                    if (aVal === null || aVal === undefined) cmp = -1;
-                    else if (bVal === null || bVal === undefined) cmp = 1;
-                    else cmp = aVal < bVal ? -1 : 1;
-                  }
-                }
-                if (cmp !== 0) return ord.dir === "desc" ? -cmp : cmp;
+          docs.sort((a, b) => {
+            for (const o of orders) {
+              const c = cmpV(valOf(o, a.id, a.data()), valOf(o, b.id, b.data()));
+              if (c !== 0) return o.dir === "desc" ? -c : c;
+            }
+            return 0;
+          });
+          if (cursor) {
+            docs = docs.filter((d) => {
+              for (let i = 0; i < orders.length; i++) {
+                const c = cmpV(valOf(orders[i], d.id, d.data()), isDocId(orders[i]) ? cursor[i] : normalizeTimeVal(cursor[i]));
+                if (c !== 0) return c > 0;
               }
-              return 0;
+              return false;
             });
           }
-          const sliced = limitCount !== undefined ? docs.slice(0, limitCount) : docs;
-          return { docs: sliced };
+          return { docs: limitCount !== undefined ? docs.slice(0, limitCount) : docs };
         },
       });
       return createQuery();
@@ -139,9 +139,14 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
     async runTransaction<T>(updateFunction: (tx: any) => Promise<T>): Promise<T> {
       for (let attempt = 0; attempt < 10; attempt++) {
         const readVersions = new Map<string, number>(), writes: (() => void)[] = [];
+        let first = true;
         const tx = {
           async get(refOrQ: any) {
-            if (refOrQ.get) return refOrQ.get();
+            if (first) {
+              first = false; firstGets.push(refOrQ.path ?? "query");
+              if (strictHeadFirst && !String(refOrQ.path).startsWith("dsInboxHead/")) throw new Error("FIRST_GET_NOT_HEAD");
+            }
+            if (refOrQ.isQuery) return refOrQ.get();
             const it = store.get(refOrQ.path);
             readVersions.set(refOrQ.path, it ? it.version : 0);
             return {
@@ -186,9 +191,10 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
     },
   };
   return {
-    db, store, get nowUs() { return currentTimeUs; },
+    db, store, firstGets, get nowUs() { return currentTimeUs; },
     advance(us: number) { currentTimeUs += us; },
     set failAuditCreate(v: boolean) { failAuditCreate = v; },
     get failAuditCreate() { return failAuditCreate; },
+    set strictHeadFirst(v: boolean) { strictHeadFirst = v; },
   };
 }

@@ -109,7 +109,7 @@ describe("ds.replay.crash6 (단위) — 6개 장애 지점 복구 및 독약(poi
     const runner: FencedRunner = { store: "firestore", run: vi.fn() as any };
 
     for (let i = 1; i <= 5; i++) {
-      const c = await kit.port.claim({ id: "row-poison", owner: `crasher-${i}`, leaseMs: 10_000 });
+      const c = await kit.port.claim({ id: "row-poison", owner: `crasher-${i}`, leaseMs: 10_000, targetId: "T-POI" });
       expect(c.kind).toBe("claimed");
       kit.advance(20_000_000);
     }

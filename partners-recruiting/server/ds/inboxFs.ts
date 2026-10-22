@@ -6,6 +6,7 @@ export interface FsInboxDocSnapshot {
   exists: boolean;
   data(): Record<string, unknown> | undefined;
   createTime?: Timestamp | Date | string;
+  readTime?: Timestamp | Date | string;
 }
 
 export interface FsInboxWriteResult {
@@ -19,6 +20,7 @@ export interface FsInboxDocRef {
 
 export interface FsInboxDb {
   doc(path: string): FsInboxDocRef;
+  runTransaction?<T>(fn: (tx: any) => Promise<T>): Promise<T>;
 }
 
 export interface FsInboxInsertInput {
@@ -93,6 +95,22 @@ export async function insertCompareFs(
     verified: row.verified ?? false,
   };
 
+  if (db.runTransaction) {
+    // 접수함 행 create 와 대상 머리 문서(dsInboxHead) 갱신을 한 트랜잭션으로 — 머리 문서가 첫 읽기
+    const headRef = row.targetId ? db.doc(`dsInboxHead/${row.targetId}`) : null;
+    const existing = await db.runTransaction(async (tx) => {
+      const headSnap = headRef ? await tx.get(headRef) : null;
+      const snap: FsInboxDocSnapshot = await tx.get(docRef);
+      if (snap.exists) return snap;
+      tx.create(docRef, docData);
+      if (headRef) tx.set(headRef, nextHead(headSnap?.data(), row.id, toMs(snap.readTime)));
+      return null;
+    });
+    if (existing) return compareExisting(existing, row.payloadHash);
+    const saved = await docRef.get();
+    return { outcome: "created", receivedAt: extractTime(saved.data()?.receivedAt, extractTime(saved.createTime)) };
+  }
+
   try {
     const res = await docRef.create(docData);
     const receivedAt = extractTime(res?.writeTime);
@@ -103,7 +121,10 @@ export async function insertCompareFs(
     }
   }
 
-  const snap = await docRef.get();
+  return compareExisting(await docRef.get(), row.payloadHash);
+}
+
+function compareExisting(snap: FsInboxDocSnapshot, payloadHash: string): InboxInsertResult {
   const data = snap.data();
   const existingHash = typeof data?.payloadHash === "string" ? data.payloadHash : "";
   const existingReceivedAt = extractTime(
@@ -111,6 +132,20 @@ export async function insertCompareFs(
     extractTime(snap.createTime)
   );
 
-  const outcome: InboxInsertOutcome = existingHash === row.payloadHash ? "same" : "diff";
+  const outcome: InboxInsertOutcome = existingHash === payloadHash ? "same" : "diff";
   return { outcome, receivedAt: existingReceivedAt };
+}
+
+function toMs(v: unknown): number | null {
+  const ms = new Date(extractTime(v)).getTime();
+  return Number.isNaN(ms) ? null : ms;
+}
+
+// 새 행이 현재 머리보다 앞서면(receivedAt, id 순) 머리를 새 행으로 — 같은 트랜잭션의 서버 시각을 그대로 쓴다.
+function nextHead(h: Record<string, unknown> | undefined, id: string, newMs: number | null) {
+  const openCount = (Number(h?.openCount) || 0) + 1;
+  const headMs = toMs(h?.headReceivedAt);
+  const ahead = !h?.headId || headMs === null || (newMs !== null && (newMs < headMs || (newMs === headMs && id < String(h.headId))));
+  if (!ahead) return { ...h, openCount };
+  return { headId: id, headReceivedAt: FieldValue.serverTimestamp(), headStatus: "pending", openCount };
 }

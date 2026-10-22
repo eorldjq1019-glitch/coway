@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { insertCompareFs, type FsInboxDb, type FsInboxWriteResult } from "./inboxFs.js";
 import { INBOX_STATUSES } from "./inboxTypes.js";
 
@@ -7,19 +7,23 @@ function createInMemoryFs(fixedServerTime?: Date): { db: FsInboxDb; store: Map<s
   const store = new Map<string, Record<string, unknown>>();
   const createTimes = new Map<string, Timestamp>();
 
+  let chain: Promise<unknown> = Promise.resolve();
+  const serverTime = () => Timestamp.fromDate(fixedServerTime ?? new Date("2026-10-22T09:00:00.000Z"));
+
   const db: FsInboxDb = {
     doc(path: string) {
       return {
+        path,
         async create(data: Record<string, unknown>): Promise<FsInboxWriteResult> {
           if (store.has(path)) {
             const err = new Error("Document already exists: " + path);
             (err as any).code = 6;
             throw err;
           }
-          const serverTime = Timestamp.fromDate(fixedServerTime ?? new Date("2026-10-22T09:00:00.000Z"));
-          store.set(path, { ...data, receivedAt: serverTime });
-          createTimes.set(path, serverTime);
-          return { writeTime: serverTime };
+          const time = serverTime();
+          store.set(path, { ...data, receivedAt: time });
+          createTimes.set(path, time);
+          return { writeTime: time };
         },
         async get() {
           const exists = store.has(path);
@@ -29,12 +33,34 @@ function createInMemoryFs(fixedServerTime?: Date): { db: FsInboxDb; store: Map<s
             exists,
             data: () => data,
             createTime: time,
+            readTime: serverTime(),
           };
         },
-      };
+      } as any;
+    },
+    // 트랜잭션은 직렬 실행(경합 재시도 대신) — 쓰기는 함수가 끝난 뒤 한꺼번에 적용
+    runTransaction<T>(fn: (tx: any) => Promise<T>): Promise<T> {
+      const run = chain.then(async () => {
+        const ops: (() => void)[] = [];
+        const tx = {
+          get: (ref: any) => ref.get(),
+          create: (ref: any, d: any) => ops.push(() => {
+            const time = serverTime();
+            store.set(ref.path, { ...d, receivedAt: time });
+            createTimes.set(ref.path, time);
+          }),
+          set: (ref: any, d: any) => ops.push(() => {
+            store.set(ref.path, d.headReceivedAt instanceof FieldValue ? { ...d, headReceivedAt: serverTime() } : { ...d });
+          }),
+        };
+        const res = await fn(tx);
+        for (const op of ops) op();
+        return res;
+      });
+      chain = run.catch(() => undefined);
+      return run;
     },
   };
-
   return { db, store };
 }
 
@@ -150,5 +176,19 @@ describe("ds.inbox.sameKeyDiffBody (단위) — Firestore", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("R2: 같은 receivedAt 로 z 삽입 뒤 a 삽입 -> 머리 문서 = a, 같은 키 재전송은 openCount 불변", async () => {
+    const { db, store } = createInMemoryFs();
+    const base = { kind: "lead", payloadHash: "h-r2", payloadEnc: "e-r2", targetId: "T-R2" };
+    await insertCompareFs(db, { ...base, id: "z" });
+    expect(store.get("dsInboxHead/T-R2")?.headId).toBe("z");
+    await insertCompareFs(db, { ...base, id: "a" });
+    const head = store.get("dsInboxHead/T-R2");
+    expect(head?.headId).toBe("a");
+    expect(head?.openCount).toBe(2);
+    expect(head?.headReceivedAt).toEqual(store.get("dsInbox/a")?.receivedAt);
+    await insertCompareFs(db, { ...base, id: "a" });
+    expect(store.get("dsInboxHead/T-R2")?.openCount).toBe(2);
   });
 });

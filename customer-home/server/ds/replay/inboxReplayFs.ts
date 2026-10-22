@@ -4,8 +4,8 @@ import {
   type InboxReplayPort, type ReplayRow, type ClaimResult, type ReplayOutcome,
   BLOCKING_STATUSES, ReplayNotBlockingError,
 } from "./types.js";
-import { decideClaim, compareReplayRowOrder } from "./select.js";
-import { validateResolveInput } from "./resolve.js";
+import { decideClaim, compareReplayRowOrder, pageRows } from "./select.js";
+import { validateResolveInput, planResolveBatch } from "./resolve.js";
 import { extractReadTimeUs } from "../fsGuard.js";
 
 export interface FsReplayDb {
@@ -48,30 +48,31 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
     async nowUs(): Promise<number> { return Date.now() * 1000; },
 
     async listReplayable({ limit }: { limit: number }): Promise<ReplayRow[]> {
-      const nowTimestamp = Timestamp.now(), docId = FieldPath.documentId();
-      const [qNull, qDue, qExpired] = await Promise.all([
-        db.collection("dsInbox").where("status", "==", "pending").where("nextAttemptAt", "==", null).orderBy("receivedAt").orderBy(docId).limit(limit).get(),
-        db.collection("dsInbox").where("status", "==", "pending").where("nextAttemptAt", "<=", nowTimestamp).orderBy("nextAttemptAt").orderBy("receivedAt").orderBy(docId).limit(limit).get(),
-        db.collection("dsInbox").where("status", "==", "processing").where("leaseUntil", "<", nowTimestamp).orderBy("leaseUntil").orderBy("receivedAt").orderBy(docId).limit(limit).get(),
-      ]);
-      const seen = new Map<string, ReplayRow>();
-      for (const snap of [qNull, qDue, qExpired]) {
-        for (const doc of snap.docs) if (!seen.has(doc.id)) seen.set(doc.id, parseDocToRow(doc.data()));
+      const nowUs = toUs(Timestamp.now()) ?? 0;
+      const streams = [
+        pageRows(db.collection("dsInbox"), "pending", parseDocToRow, (r) => r.nextAttemptAtUs === null || r.nextAttemptAtUs <= nowUs),
+        pageRows(db.collection("dsInbox"), "processing", parseDocToRow, (r) => r.leaseUntilUs !== null && r.leaseUntilUs < nowUs),
+      ];
+      const pull = async (s: AsyncGenerator<ReplayRow>) => { const r = await s.next(); return r.done ? null : r.value; };
+      const heads: (ReplayRow | null)[] = await Promise.all(streams.map(pull));
+      const out: ReplayRow[] = [];
+      while (out.length < limit) {
+        const best = heads.reduce((b, h, i) => (h && (b < 0 || compareReplayRowOrder(h, heads[b] as ReplayRow) < 0) ? i : b), -1);
+        const picked = best < 0 ? null : heads[best];
+        if (!picked) break;
+        out.push(picked);
+        heads[best] = await pull(streams[best]);
       }
-      const rows = Array.from(seen.values());
-      rows.sort(compareReplayRowOrder);
-      return rows.slice(0, limit);
+      return out;
     },
-
-    async claim({ id, owner, leaseMs, targetId }: { id: string; owner: string; leaseMs: number; targetId?: string | null }): Promise<ClaimResult> {
+    async claim({ id, owner, leaseMs, targetId }: { id: string; owner: string; leaseMs: number; targetId: string | null }): Promise<ClaimResult> {
       return db.runTransaction(async (tx: any) => {
-        let headRef: any = null, headSnap: any = null;
-        if (targetId) { headRef = db.doc(`dsInboxHead/${targetId}`); headSnap = await tx.get(headRef); }
+        const headRef = targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
+        const headSnap = headRef ? await tx.get(headRef) : null;
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
         if (!snap.exists) return { kind: "lost" };
         const row = parseDocToRow(snap.data());
-        if (targetId !== undefined && (targetId ?? null) !== (row.targetId ?? null)) return { kind: "lost" };
-        if (!targetId && row.targetId) { headRef = db.doc(`dsInboxHead/${row.targetId}`); headSnap = await tx.get(headRef); }
+        if (targetId !== (row.targetId ?? null)) return { kind: "lost" };
         const nowUs = extractReadTimeUs(snap);
         let priorRows: ReplayRow[] = [], head = headSnap?.exists ? headSnap.data() : null;
         if (headRef) {
@@ -149,45 +150,40 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
 
     async resolve({ id, resolution, actor, note }): Promise<{ released: string[] }> {
       const valid = validateResolveInput({ id, resolution, actor, note });
-      const allReleased: string[] = [], BATCH_SIZE = 400;
-      let isFirst = true, targetId: string | null = null, hasMore = true;
-      while (hasMore) {
-        const batch = await db.runTransaction(async (tx: any) => {
-          let headRef: any = null;
-          if (targetId) { headRef = db.doc(`dsInboxHead/${targetId}`); await tx.get(headRef); }
+      const first = await db.doc(`dsInbox/${valid.id}`).get();
+      if (!first.exists) throw new Error(`Row not found: ${valid.id}`);
+      const firstRow = parseDocToRow(first.data());
+      if (!BLOCKING_STATUSES.has(firstRow.status)) throw new ReplayNotBlockingError(`Row is not blocking: ${firstRow.status}`);
+      const targetId = firstRow.targetId, cursor = [first.data().receivedAt, valid.id], allReleased: string[] = [];
+      for (let isFirst = true, more = true; more; isFirst = false) {
+        // 분할 트랜잭션마다 head → 행 순으로 읽고 행 targetId 를 재검증한다
+        const step = await db.runTransaction(async (tx: any) => {
+          const headRef = targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
+          const headSnap = headRef ? await tx.get(headRef) : null;
           const rowRef = db.doc(`dsInbox/${valid.id}`), snap = await tx.get(rowRef);
           if (!snap.exists) throw new Error(`Row not found: ${valid.id}`);
           const row = parseDocToRow(snap.data());
-          if (isFirst) {
-            if (!BLOCKING_STATUSES.has(row.status)) throw new ReplayNotBlockingError(`Row is not blocking: ${row.status}`);
-            targetId = row.targetId;
-            if (targetId && !headRef) { headRef = db.doc(`dsInboxHead/${targetId}`); await tx.get(headRef); }
+          if (row.targetId !== targetId) throw new Error("Row targetId changed");
+          if (isFirst && !BLOCKING_STATUSES.has(row.status)) throw new ReplayNotBlockingError(`Row is not blocking: ${row.status}`);
+          const plan: any = targetId ? await planResolveBatch(tx, db.collection("dsInbox"), { targetId, id: valid.id, row, cursor, parse: parseDocToRow }) : { rel: [], more: false, nextOpen: null };
+          if (isFirst) tx.update(rowRef, { status: valid.resolution, claims: 0 });
+          if (headRef) {
+            const nx = plan.nextOpen, prev = Number(headSnap?.data()?.openCount ?? 1);
+            const relIds = new Set<string>(plan.rel.map((d: any) => d.id));
+            tx.set(headRef, nx
+              ? { headId: nx.id, headReceivedAt: nx.data().receivedAt, headStatus: relIds.has(nx.id) ? "pending" : nx.data().status, openCount: Math.max(prev - (isFirst ? 1 : 0), 1) }
+              : { headId: null, headReceivedAt: null, headStatus: valid.resolution, openCount: 0 });
           }
-          let batchRel: string[] = [], firstRelDoc: any = null;
-          if (targetId) {
-            const q = await tx.get(db.collection("dsInbox").where("targetId", "==", targetId).where("status", "==", "blocked_by_prior").orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(BATCH_SIZE));
-            batchRel = q.docs.map((d: any) => d.id);
-            if (q.docs.length > 0) firstRelDoc = q.docs[0];
-          }
-          if (isFirst) {
-            tx.update(rowRef, { status: valid.resolution, claims: 0 });
-            if (headRef) {
-              if (firstRelDoc) tx.set(headRef, { headId: firstRelDoc.id, headReceivedAt: firstRelDoc.data().receivedAt, headStatus: "pending", openCount: 1 });
-              else tx.set(headRef, { headId: null, headReceivedAt: null, headStatus: valid.resolution, openCount: 0 });
-            }
-          }
-          for (const relId of batchRel) tx.update(db.doc(`dsInbox/${relId}`), { status: "pending" });
-          const auditUuid = crypto.randomUUID();
-          tx.create(db.doc(`dsInboxAudit/${auditUuid}`), {
+          for (const d of plan.rel) tx.update(db.doc(`dsInbox/${d.id}`), { status: "pending" });
+          tx.create(db.doc(`dsInboxAudit/${crypto.randomUUID()}`), {
             inboxId: valid.id, actor: valid.actor, note: valid.note ?? null,
             fromStatus: isFirst ? row.status : "blocked_by_prior", toStatus: isFirst ? valid.resolution : "pending",
-            releasedIds: batchRel, at: FieldValue.serverTimestamp(),
+            releasedIds: plan.rel.map((d: any) => d.id), at: FieldValue.serverTimestamp(),
           });
-          return batchRel;
+          return plan;
         });
-        allReleased.push(...batch);
-        isFirst = false;
-        if (!targetId || batch.length < BATCH_SIZE) hasMore = false;
+        allReleased.push(...step.rel.map((d: any) => d.id));
+        more = step.more;
       }
       return { released: allReleased };
     },

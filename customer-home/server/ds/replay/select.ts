@@ -1,3 +1,4 @@
+import { FieldPath } from "firebase-admin/firestore";
 import {
   type ReplayRow,
   type ClaimResult,
@@ -128,4 +129,22 @@ export function releasableAfterResolve(
   }
 
   return releasable;
+}
+
+const PAGE = 50;
+
+// 한 상태의 행을 (receivedAt, id) 순으로 페이지 커서로 끝까지 읽는다 — 호출자는 필요한 만큼만 당긴다.
+export async function* pageRows(col: any, status: string, parse: (d: any) => ReplayRow, keep: (r: ReplayRow) => boolean): AsyncGenerator<ReplayRow> {
+  let cursor: any[] | null = null;
+  for (;;) {
+    let q = col.where("status", "==", status).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(PAGE);
+    if (cursor) q = q.startAfter(...cursor);
+    const snap = await q.get();
+    for (const doc of snap.docs) {
+      cursor = [doc.data().receivedAt, doc.id];
+      const row = parse(doc.data());
+      if (keep(row)) yield row;
+    }
+    if (snap.docs.length < PAGE) return;
+  }
 }

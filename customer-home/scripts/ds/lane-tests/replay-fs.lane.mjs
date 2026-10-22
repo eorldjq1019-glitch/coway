@@ -52,8 +52,8 @@ describe("ds.replay.fs", () => {
     });
 
     const [c1, c2] = await Promise.all([
-      port.claim({ id: rowId, owner: "w1", leaseMs: 60000 }),
-      port.claim({ id: rowId, owner: "w2", leaseMs: 60000 }),
+      port.claim({ id: rowId, owner: "w1", leaseMs: 60000, targetId: null }),
+      port.claim({ id: rowId, owner: "w2", leaseMs: 60000, targetId: null }),
     ]);
     const claimedCount = [c1, c2].filter((r) => r.kind === "claimed").length;
     const lostCount = [c1, c2].filter((r) => r.kind === "lost").length;
@@ -70,7 +70,7 @@ describe("ds.replay.fs", () => {
       receivedAt: Timestamp.now(), payloadHash: DEFAULT_HASH,
     });
 
-    const claim = await port.claim({ id: rowId, owner: "w-hb", leaseMs: 300 });
+    const claim = await port.claim({ id: rowId, owner: "w-hb", leaseMs: 300, targetId: null });
     expect(claim.kind).toBe("claimed");
 
     // heartbeat 중지 후 lease 만료 대기 (350ms)
