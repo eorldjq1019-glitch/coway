@@ -13,10 +13,11 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "이번 달 계약 및 월 렌탈료는 선택한 조회 기간과 관계없이 이번 달 누적치입니다.", minRole: "president" },
       { text: "월 렌탈료는 확정된 최신 견적 또는 플랜 기준 추산액입니다.", minRole: "president" },
+      { text: "?? ??? ??? ?? ??? ????? ??? ????, ?? ??? ??? ?? ? ????.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminOverview.tsx"],
-    sourceHash: "caa06376aa58",
-    reviewedAt: "2026-10-21",
+    sourceHash: "16f3f8bb09f8",
+    reviewedAt: "2026-10-23",
   },
   "/system": {
     route: "/system",
