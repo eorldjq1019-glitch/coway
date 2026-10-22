@@ -141,6 +141,12 @@ describe("partnerPortal.uploadDoc", () => {
 
   beforeEach(async () => {
     token = generatePartnerPortalToken({ partnerId, branchId: "gangnam", code: "P-DOC" });
+    await db.collection("referralCodes").doc("P-DOC").set({
+      code: "P-DOC",
+      partnerId,
+      branchId: "gangnam",
+      enabled: true,
+    });
     await db.collection("system_feature_flags").doc("partner_doc_upload").set({
       key: "partner_doc_upload",
       isEnabled: true,

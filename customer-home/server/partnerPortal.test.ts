@@ -20,6 +20,7 @@ let mockPartnerSettlementDocs: any[] = [];
 const initialReferralCodes = [
   { id: "CODE_A", code: "CODE_A", partnerId: "partner_a", branchId: "branch-1", enabled: true },
   { id: "CODE-CONF", code: "CODE-CONF", partnerId: "partner-test-conf", branchId: "main", enabled: true },
+  { id: "COWAY-PARTNER-777", code: "COWAY-PARTNER-777", partnerId: "partner-001", branchId: "gangnam-01", enabled: true },
 ];
 let mockReferralCodeDocs: any[] = [];
 
@@ -36,7 +37,9 @@ vi.mock("./_core/firestore.js", () => ({
     collection: vi.fn((collName: string) => {
       const getDocs = () => (collName === "consultationRequests" ? mockConsultationDocs : collName === "partnerSettlements" ? mockPartnerSettlementDocs : collName === "referralCodes" ? mockReferralCodeDocs : []);
       const buildQuery = (currentDocs: any[]) => ({
-        where: vi.fn((field: string, op: string, val: any) => buildQuery(currentDocs.filter((d) => op === "==" && d[field] === val))),
+        where: vi.fn((field: string, op: string, val: any) =>
+          buildQuery(currentDocs.filter((d) => (op === "==" ? d[field] === val : (op === "in" && Array.isArray(val) ? val.includes(d[field]) : true))))
+        ),
         orderBy: vi.fn((field: string, dir: string) => buildQuery([...currentDocs].sort((a, b) => (dir === "desc" ? (b[field] > a[field] ? 1 : -1) : a[field] > b[field] ? 1 : -1)))),
         limit: vi.fn((lim: number) => buildQuery(currentDocs.slice(0, lim))),
         get: vi.fn(async () => ({ size: currentDocs.length, docs: currentDocs.map((d) => ({ id: d.id, data: () => d })) })),

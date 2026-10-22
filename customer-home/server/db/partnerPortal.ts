@@ -57,10 +57,16 @@ export async function verifyPartnerPortalToken(token: string): Promise<PartnerPo
     if (!encoded || !sig) return null;
     const expected = crypto.createHmac("sha256", PORTAL_SECRET).update(encoded).digest("base64url");
     if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
-    const payload: PartnerPortalTokenPayload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+    const payload: any = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
     if (Date.now() / 1000 > payload.exp) return null;
-    if (payload.jti && await isPortalTokenRevoked(payload.jti)) return null;
-    return payload;
+    if (typeof payload.jti !== "string" || payload.jti.trim().length === 0) return null;
+    if (await isPortalTokenRevoked(payload.jti)) return null;
+    if (!payload.code || typeof payload.code !== "string") return null;
+    const codeSnap = await firestore.collection("referralCodes").doc(payload.code).get();
+    if (!codeSnap || !codeSnap.exists) return null;
+    const cd = codeSnap.data();
+    if (!cd || cd.enabled === false || cd.withdrawnAt) return null;
+    return payload as PartnerPortalTokenPayload;
   } catch { return null; }
 }
 
