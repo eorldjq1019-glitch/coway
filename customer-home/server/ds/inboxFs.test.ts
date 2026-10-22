@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { Timestamp } from "firebase-admin/firestore";
 import { insertCompareFs, type FsInboxDb, type FsInboxWriteResult } from "./inboxFs.js";
+import { INBOX_STATUSES } from "./inboxTypes.js";
 
 function createInMemoryFs(fixedServerTime?: Date): { db: FsInboxDb; store: Map<string, Record<string, unknown>> } {
   const store = new Map<string, Record<string, unknown>>();
@@ -38,6 +39,30 @@ function createInMemoryFs(fixedServerTime?: Date): { db: FsInboxDb; store: Map<s
 }
 
 describe("ds.inbox.sameKeyDiffBody (단위) — Firestore", () => {
+  it("INBOX_STATUSES 10값 단언 및 새 접수 문서 기본 필드 검증", async () => {
+    expect(INBOX_STATUSES).toEqual([
+      "pending",
+      "processing",
+      "done",
+      "conflict",
+      "rejected",
+      "superseded",
+      "failed",
+      "poison",
+      "blocked_by_prior",
+      "resolved",
+    ]);
+
+    const { db, store } = createInMemoryFs();
+    const input = { id: "fs-def", kind: "lead", payloadHash: "h-def", payloadEnc: "e-def" };
+    await insertCompareFs(db, input);
+    const doc = store.get("dsInbox/fs-def");
+    expect(doc?.claims).toBe(0);
+    expect(doc?.nextAttemptAt).toBeNull();
+    expect(doc?.lastErrorCode).toBeNull();
+    expect(doc?.status).toBe("pending");
+  });
+
   it("같은 키·같은 본문 두 번째: outcome 'same', ACK receivedAt 불변", async () => {
     const { db, store } = createInMemoryFs();
     const input = { id: "fs-100", kind: "lead", payloadHash: "hash-fs-1", payloadEnc: "enc-fs-1" };

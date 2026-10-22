@@ -100,6 +100,7 @@ describe("DS policy guard (ds-policy.mjs)", () => {
     }
 
     expect(policy["authSecrets"]?.copy).toBe("exclude");
+    expect(policy["dsInbox"]?.copy).toBe("exclude");
     expect(policy["sessions(하위)"]?.copy).toBe("exclude");
     expect(policy["users"]?.excludeFields).toContain("mfa");
   });
@@ -118,6 +119,25 @@ describe("DS policy guard (ds-policy.mjs)", () => {
       const res = checkDsPolicy(baseDir);
       expect(res.pass).toBe(false);
       expect(res.error).toContain('collection "authSecrets" must have copy: "exclude"');
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("checkDsPolicy fails if dsInbox copy is full", () => {
+    const polPath = path.join(baseDir, "scripts/db/ds-policy.json");
+    const policy = JSON.parse(fs.readFileSync(polPath, "utf8"));
+    policy["dsInbox"].copy = "full";
+
+    const origFunc = fs.readFileSync;
+    vi.spyOn(fs, "readFileSync").mockImplementation((p, ...args) => {
+      if (String(p).includes("ds-policy.json")) return JSON.stringify(policy);
+      return origFunc(p, ...args);
+    });
+    try {
+      const res = checkDsPolicy(baseDir);
+      expect(res.pass).toBe(false);
+      expect(res.error).toContain('collection "dsInbox" must have copy: "exclude"');
     } finally {
       vi.restoreAllMocks();
     }

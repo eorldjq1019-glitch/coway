@@ -86,6 +86,9 @@ export async function insertCompareFs(
     leaseUntil: null,
     heartbeatAt: null,
     attempts: 0,
+    claims: 0,
+    nextAttemptAt: null,
+    lastErrorCode: null,
     receivedAt: FieldValue.serverTimestamp(),
     verified: row.verified ?? false,
   };

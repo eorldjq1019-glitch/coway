@@ -32,6 +32,10 @@ export const INBOX_STATUSES = [
   "conflict",
   "rejected",
   "superseded",
+  "failed",
+  "poison",
+  "blocked_by_prior",
+  "resolved",
 ] as const;
 
 export type InboxStatus = (typeof INBOX_STATUSES)[number];
@@ -49,6 +53,9 @@ export interface InboxRow {
   leaseUntil: Date | string | null;
   heartbeatAt: Date | string | null;
   attempts: number;
+  claims: number;
+  nextAttemptAt: string | null;
+  lastErrorCode: string | null;
   receivedAt: string;
   verified: boolean;
 }

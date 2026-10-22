@@ -1,6 +1,6 @@
 {
-  "total": 116,
-  "properCount": 65,
+  "total": 117,
+  "properCount": 66,
   "simpleCount": 51,
   "proper": [
     "activities(하위)",
@@ -24,6 +24,7 @@
     "cron_leases",
     "degradedLeads",
     "docCounters",
+    "dsInbox",
     "estimates(하위)",
     "homeLayoutRevisions",
     "hqReportBlobs",

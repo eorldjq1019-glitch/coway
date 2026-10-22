@@ -102,56 +102,6 @@
       "raceTest": null
     },
     {
-      "site": "server/db/authSecrets.ts#confirmPendingMfaAtomic#1",
-      "line": 119,
-      "domain": "R3",
-      "newFn": null,
-      "invariant": null,
-      "reads": null,
-      "guarantee": null,
-      "raceTest": "server/db/authSecrets.atomic.test.ts::confirmPendingMfaAtomic: 동일 토큰 동시 2건 제출 시 정확히 1건 성공 1건 거부"
-    },
-    {
-      "site": "server/db/authSecrets.ts#disableUserMfa#1",
-      "line": 186,
-      "domain": "R3",
-      "newFn": null,
-      "invariant": null,
-      "reads": null,
-      "guarantee": null,
-      "raceTest": null
-    },
-    {
-      "site": "server/db/authSecrets.ts#regenerateBackupCodesAtomic#1",
-      "line": 158,
-      "domain": "R3",
-      "newFn": null,
-      "invariant": null,
-      "reads": null,
-      "guarantee": null,
-      "raceTest": "server/db/authSecrets.atomic.test.ts::regenerateBackupCodesAtomic: 재발급과 pending confirm 동시 시 active 변경되면 재발급 실패 (쓰기 0)"
-    },
-    {
-      "site": "server/db/authSecrets.ts#startReenrollmentAtomic#1",
-      "line": 135,
-      "domain": "R3",
-      "newFn": null,
-      "invariant": null,
-      "reads": null,
-      "guarantee": null,
-      "raceTest": "server/mfa.reenroll.test.ts::재등록 시작과 기존 pending confirm 동시 경주(Promise.all) -> 원자적 순서 보장"
-    },
-    {
-      "site": "server/db/authSecrets.ts#updateActiveSlotAtomic#1",
-      "line": 174,
-      "domain": "R3",
-      "newFn": null,
-      "invariant": null,
-      "reads": null,
-      "guarantee": null,
-      "raceTest": null
-    },
-    {
       "site": "server/db/agentIntake.ts#confirmAgentConsultation#1",
       "line": 62,
       "domain": "R1",
@@ -225,6 +175,56 @@
       "site": "server/db/attributionResolve.ts#resolveAttributionDispute#1",
       "line": 10,
       "domain": "R4",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/authSecrets.ts#confirmPendingMfaAtomic#1",
+      "line": 119,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": "server/db/authSecrets.atomic.test.ts::confirmPendingMfaAtomic: 동일 토큰 동시 2건 제출 시 정확히 1건 성공 1건 거부"
+    },
+    {
+      "site": "server/db/authSecrets.ts#disableUserMfa#1",
+      "line": 186,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/authSecrets.ts#regenerateBackupCodesAtomic#1",
+      "line": 158,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": "server/db/authSecrets.atomic.test.ts::regenerateBackupCodesAtomic: 재발급과 pending confirm 동시 시 active 변경되면 재발급 실패 (쓰기 0)"
+    },
+    {
+      "site": "server/db/authSecrets.ts#startReenrollmentAtomic#1",
+      "line": 135,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": "server/mfa.reenroll.test.ts::재등록 시작과 기존 pending confirm 동시 경주(Promise.all) -> 원자적 순서 보장"
+    },
+    {
+      "site": "server/db/authSecrets.ts#updateActiveSlotAtomic#1",
+      "line": 174,
+      "domain": "R3",
       "newFn": null,
       "invariant": null,
       "reads": null,
@@ -830,6 +830,46 @@
       "reads": null,
       "guarantee": null,
       "raceTest": null
+    },
+    {
+      "site": "server/ds/replay/inboxReplayFs.ts#createInboxReplayFs.claim#1",
+      "line": 76,
+      "domain": "DS7",
+      "newFn": "claim",
+      "invariant": "동일 행 동시 claim 시 정확히 1명만 claimed, 대상별 선행 순서 보장",
+      "reads": "dsInbox/{id}, dsInboxHead/{targetId}, dsInbox targetId 쿼리",
+      "guarantee": "Firestore 트랜잭션 머리 문서 읽기-쓰기 충돌 직렬화",
+      "raceTest": "server/ds/replay/inboxReplayFs.test.ts::동시 claim: 1명만 claimed, 나머지 lost"
+    },
+    {
+      "site": "server/ds/replay/inboxReplayFs.ts#createInboxReplayFs.complete#1",
+      "line": 130,
+      "domain": "DS7",
+      "newFn": "complete",
+      "invariant": "소유자 및 세대 일치 시 outcome 전이 및 claims 리셋",
+      "reads": "dsInbox/{id}",
+      "guarantee": "Firestore 트랜잭션 단일 문서 원자적 전이",
+      "raceTest": "server/ds/replay/inboxReplayFs.test.ts::complete: status 및 outcome 전이 원자성"
+    },
+    {
+      "site": "server/ds/replay/inboxReplayFs.ts#createInboxReplayFs.heartbeat#1",
+      "line": 114,
+      "domain": "DS7",
+      "newFn": "heartbeat",
+      "invariant": "소유자 및 세대 일치 시에만 lease 연장",
+      "reads": "dsInbox/{id}",
+      "guarantee": "Firestore 트랜잭션 단일 문서 원자적 조건 갱신",
+      "raceTest": "server/ds/replay/inboxReplayFs.test.ts::heartbeat: 소유자·세대 일치 시 lease 연장"
+    },
+    {
+      "site": "server/ds/replay/inboxReplayFs.ts#createInboxReplayFs.resolve#1",
+      "line": 144,
+      "domain": "DS7",
+      "newFn": "resolve",
+      "invariant": "차단 행 해제 및 감사 문서 원자적 생성",
+      "reads": "dsInbox/{id}, dsInbox targetId 쿼리",
+      "guarantee": "Firestore 트랜잭션 다문서 원자적 커밋",
+      "raceTest": "server/ds/replay/inboxReplayFs.test.ts::resolve: 차단 행 해제 및 감사 문서 원자 기록"
     },
     {
       "site": "server/procedures/manualConsultation.ts#createManualConsultation.mutation@0#1",

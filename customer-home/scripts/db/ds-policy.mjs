@@ -37,20 +37,19 @@ export function findDuplicateKeys(text) {
       i++;
     } else if (ch === '"') {
       let strVal = "";
-      i++; // skip opening quote
+      i++;
       while (i < len) {
         if (text[i] === "\\") {
           strVal += text[i] + (text[i + 1] ?? "");
           i += 2;
         } else if (text[i] === '"') {
-          i++; // skip closing quote
+          i++;
           break;
         } else {
           strVal += text[i];
           i++;
         }
       }
-      // Check if followed by colon (key)
       let j = i;
       while (j < len && (text[j] === " " || text[j] === "\t" || text[j] === "\r" || text[j] === "\n")) {
         j++;
@@ -160,6 +159,10 @@ export function checkDsPolicy(baseDir) {
 
   if (policy["authSecrets"]?.copy !== "exclude") {
     return { pass: false, error: 'SPEC §11 collection "authSecrets" must have copy: "exclude"' };
+  }
+
+  if (policy["dsInbox"]?.copy !== "exclude") {
+    return { pass: false, error: 'SPEC §8 collection "dsInbox" must have copy: "exclude"' };
   }
 
   if (policy["sessions(하위)"]?.copy !== "exclude") {
