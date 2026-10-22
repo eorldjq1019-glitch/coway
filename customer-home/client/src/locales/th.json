@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "จะได้รับการดูแลอย่างปลอดภัยต่อเนื่อง",
   "portal.stageTitle": "ขั้นตอนการปรึกษาในปัจจุบัน",
   "portal.preferredTimeLabel": "เวลาที่สะดวกรับสาย",
+  "portal.preferredTimeUnset": "กำหนดร่วมกับเจ้าหน้าที่ในระหว่างการปรึกษา",
   "portal.selectedPlanLabel": "แพลนที่เลือก",
   "portal.selectedPlanVal": "{count} ผลิตภัณฑ์ · KRW {total} / เดือน",
   "portal.preferredChannelLabel": "ช่องทางการติดต่อที่สะดวก",

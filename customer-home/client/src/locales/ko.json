@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "안전하게 이어갑니다.",
   "portal.stageTitle": "현재 상담 단계",
   "portal.preferredTimeLabel": "상담 희망 시간",
+  "portal.preferredTimeUnset": "상담 시 담당자와 정해요",
   "portal.selectedPlanLabel": "선택 플랜",
   "portal.selectedPlanVal": "{count}개 제품 · 월 {total}원",
   "portal.preferredChannelLabel": "선호 안내 채널",

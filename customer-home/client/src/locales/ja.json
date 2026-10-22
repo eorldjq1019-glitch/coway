@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "安全におつなぎします。",
   "portal.stageTitle": "現在の相談段階",
   "portal.preferredTimeLabel": "希望相談時間",
+  "portal.preferredTimeUnset": "相談時に担当者と決定",
   "portal.selectedPlanLabel": "選択プラン",
   "portal.selectedPlanVal": "{count}個の製品 · 月額 KRW {total}",
   "portal.preferredChannelLabel": "希望案内チャネル",

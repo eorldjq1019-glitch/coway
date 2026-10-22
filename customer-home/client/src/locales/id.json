@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "dilanjutkan dengan aman.",
   "portal.stageTitle": "Tahap Konsultasi Saat Ini",
   "portal.preferredTimeLabel": "Waktu Konsultasi Pilihan",
+  "portal.preferredTimeUnset": "Tentukan bersama konsultan saat konsultasi",
   "portal.selectedPlanLabel": "Rencana Dipilih",
   "portal.selectedPlanVal": "{count} Produk · KRW {total} / bln",
   "portal.preferredChannelLabel": "Saluran Kontak Pilihan",

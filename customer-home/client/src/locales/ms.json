@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "diteruskan dengan selamat.",
   "portal.stageTitle": "Peringkat Rundingan Semasa",
   "portal.preferredTimeLabel": "Masa Rundingan Pilihan",
+  "portal.preferredTimeUnset": "Tentukan bersama perunding semasa konsultasi",
   "portal.selectedPlanLabel": "Pelan Dipilih",
   "portal.selectedPlanVal": "{count} Produk · KRW {total} / bln",
   "portal.preferredChannelLabel": "Saluran Hubungan Pilihan",

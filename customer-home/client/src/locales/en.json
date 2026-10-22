@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "is seamlessly continued.",
   "portal.stageTitle": "Current Consultation Stage",
   "portal.preferredTimeLabel": "Preferred Consultation Time",
+  "portal.preferredTimeUnset": "Decide with consultant during call",
   "portal.selectedPlanLabel": "Selected Plan",
   "portal.selectedPlanVal": "{count} Product(s) · KRW {total} / mo",
   "portal.preferredChannelLabel": "Preferred Contact Channel",

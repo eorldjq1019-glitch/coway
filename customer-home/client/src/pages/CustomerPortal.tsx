@@ -76,7 +76,7 @@ export default function CustomerPortal() {
   const productIds = item?.planJson?.productIds || [];
   const selectedProducts = (productsQuery.data ?? []).filter((product) => productIds.includes(product.id));
   const preferredDate = item?.preferredAt ? new Date(item.preferredAt) : null;
-  const preferredDateStr = preferredDate && !isNaN(preferredDate.getTime()) ? preferredDate.toLocaleString(intlLocale) : "-";
+  const preferredDateStr = item?.planJson?.preferredTimeUnset === true ? t("portal.preferredTimeUnset") : (preferredDate && !isNaN(preferredDate.getTime()) ? preferredDate.toLocaleString(intlLocale) : "-");
   const monthlyTotal = item?.planJson?.monthlyTotal;
   const monthlyTotalStr = typeof monthlyTotal === "number" ? formatWon(monthlyTotal) : "-";
 

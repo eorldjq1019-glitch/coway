@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "được tiếp tục một cách an toàn.",
   "portal.stageTitle": "Giai đoạn tư vấn hiện tại",
   "portal.preferredTimeLabel": "Thời gian tư vấn mong muốn",
+  "portal.preferredTimeUnset": "Xác định với chuyên viên khi tư vấn",
   "portal.selectedPlanLabel": "Kế hoạch đã chọn",
   "portal.selectedPlanVal": "{count} sản phẩm · KRW {total} / tháng",
   "portal.preferredChannelLabel": "Kênh liên hệ ưu tiên",

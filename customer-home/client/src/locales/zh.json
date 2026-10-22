@@ -520,6 +520,7 @@
   "portal.welcomeTitleLine2": "我们将为您安全接续。",
   "portal.stageTitle": "当前咨询阶段",
   "portal.preferredTimeLabel": "期望咨询时间",
+  "portal.preferredTimeUnset": "咨询时与顾问商定",
   "portal.selectedPlanLabel": "已选方案",
   "portal.selectedPlanVal": "{count} 件产品 · 每月 KRW {total}",
   "portal.preferredChannelLabel": "偏好联系渠道",
