@@ -92,19 +92,26 @@ export const DEFAULT_FLAGS: FeatureFlag[] = [
 // 메모리 캐시 (30초 TTL)
 let cachedFlags: FeatureFlag[] = [...DEFAULT_FLAGS];
 let lastFetchedAt = 0;
+let hasSucceeded = false;
+let currentState: "fresh" | "stale" | "failed" = "failed";
 
-export async function listFeatureFlags(): Promise<FeatureFlag[]> {
+export async function listFeatureFlagsWithState(): Promise<{
+  flags: FeatureFlag[];
+  state: "fresh" | "stale" | "failed";
+}> {
   const now = Date.now();
   if (now - lastFetchedAt < 30000 && cachedFlags.length > 0) {
-    return cachedFlags;
+    return { flags: cachedFlags, state: currentState };
   }
 
   try {
     const snap = await firestore.collection("system_feature_flags").get();
     if (snap.empty) {
       cachedFlags = [...DEFAULT_FLAGS];
+      hasSucceeded = true;
+      currentState = "fresh";
       lastFetchedAt = now;
-      return cachedFlags;
+      return { flags: cachedFlags, state: "fresh" };
     }
 
     const flagsMap = new Map<string, FeatureFlag>();
@@ -128,13 +135,21 @@ export async function listFeatureFlags(): Promise<FeatureFlag[]> {
     });
 
     cachedFlags = Array.from(flagsMap.values());
+    hasSucceeded = true;
+    currentState = "fresh";
     lastFetchedAt = now;
-    return cachedFlags;
+    return { flags: cachedFlags, state: "fresh" };
   } catch (err) {
     console.warn("[featureFlags] list failed:", (err as any)?.message ?? err);
     lastFetchedAt = now - 25000;
-    return cachedFlags;
+    currentState = hasSucceeded ? "stale" : "failed";
+    return { flags: cachedFlags, state: currentState };
   }
+}
+
+export async function listFeatureFlags(): Promise<FeatureFlag[]> {
+  const res = await listFeatureFlagsWithState();
+  return res.flags;
 }
 
 export async function setFeatureFlag(
@@ -176,5 +191,7 @@ export async function setFeatureFlag(
 
   cachedFlags = cachedFlags.map(f => (f.key === key ? updated : f));
   lastFetchedAt = Date.now();
+  hasSucceeded = true;
+  currentState = "fresh";
   return updated;
 }
