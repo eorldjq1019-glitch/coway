@@ -2820,7 +2820,7 @@
         "name": "onboardingToggle"
       },
       "file": "server/routers.ts",
-      "line": 120,
+      "line": 117,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2852,13 +2852,16 @@
         "name": "submitConsultation"
       },
       "file": "server/routers.ts",
-      "line": 81,
+      "line": 77,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
         "getRedisLimiter",
         "isProd",
         "sweepExpiredEntries",
+        "assertApplyDayOpen",
+        "getSetting",
+        "kstWeekday",
         "resolveReferralCode",
         "createConsultation",
         "decryptLeadField",
@@ -2908,7 +2911,7 @@
         "name": "submitSurvey"
       },
       "file": "server/routers.ts",
-      "line": 142,
+      "line": 139,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2934,7 +2937,7 @@
         "name": "track"
       },
       "file": "server/routers.ts",
-      "line": 147,
+      "line": 144,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
