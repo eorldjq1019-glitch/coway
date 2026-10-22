@@ -128,7 +128,7 @@ describe("Security MFA Router (M47b)", () => {
     const validToken = generateSync({ secret: startRes.secret });
     const confirmRes = await caller.securityMfa.enroll.confirm({ token: validToken });
     expect(confirmRes.success).toBe(true);
-    expect(confirmRes.sessionToken).toBeDefined();
+    expect(confirmRes).not.toHaveProperty("sessionToken");
 
     const dbRecord = await getUserMfa(manager.openId);
     expect(dbRecord!.enabled).toBe(true);

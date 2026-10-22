@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { hqReportExportRouter, consumeToken, hqReportTokens, escapeXlsxCell } from "./routers/hqReportExport.js";
 import { encryptSensitiveData } from "./_core/sensitiveEnvelope.js";
+import { encryptLeadField } from "./db/leadCrypto.js";
 // @ts-expect-error untyped
 import XlsxPopulate from "xlsx-populate";
 
@@ -270,5 +271,49 @@ describe("hqReportExport router", () => {
     expect(sheet.cell("G1").value()).toBe("계약번호");
     expect(sheet.cell("H1").value()).toBe("담당");
     expect(sheet.cell("I1").value()).toBeUndefined();
+  }, 30_000);
+  it("7. 본사 리포트 고객명·연락처 enc:v1: 복호화 및 손상 시 '확인 불가' 대체", async () => {
+    rrnFlagEnabled = false;
+    const encName = encryptLeadField("홍길동");
+    const encPhone = encryptLeadField("010-1234-5678");
+    const corruptName = "enc:v1:corrupt:invalid:data";
+    const corruptPhone = "enc:v1:bad";
+
+    consultationStore.push(
+      {
+        id: "lead-enc-normal",
+        name: encName,
+        phone: encPhone,
+        status: "submitted-to-hq",
+        submittedToHqAt: new Date(),
+        productName: "정수기",
+      },
+      {
+        id: "lead-enc-corrupt",
+        name: corruptName,
+        phone: corruptPhone,
+        status: "submitted-to-hq",
+        submittedToHqAt: new Date(),
+        productName: "공기청정기",
+      }
+    );
+
+    const caller = hqReportExportRouter.createCaller({ user: { id: "pres-1", role: "president", name: "대표" } } as any);
+    const result = await caller.create({ from: "2026-08-01", to: "2026-09-07", reason: "복호화 검증" });
+    expect(result.success).toBe(true);
+
+    const consumed = await consumeToken(result.token);
+    expect(consumed).not.toBeNull();
+    const opened = await XlsxPopulate.fromDataAsync(consumed!.buffer!, { password: result.password });
+    const sheet = opened.sheet(0);
+
+    // Row 2: lead-enc-normal -> decrypted to "홍길동", "010-1234-5678"
+    expect(sheet.cell("B2").value()).toBe("홍길동");
+    expect(sheet.cell("C2").value()).toBe("010-1234-5678");
+
+    // Row 3: lead-enc-corrupt -> "확인 불가"
+    expect(sheet.cell("B3").value()).toBe("확인 불가");
+    expect(sheet.cell("C3").value()).toBe("확인 불가");
+    expect(sheet.cell("F3").value()).toBe("공기청정기");
   }, 30_000);
 });

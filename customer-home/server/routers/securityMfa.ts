@@ -82,7 +82,7 @@ export const securityMfaRouter = router({
         });
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
         await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_enrolled", entityType: "user", entityId: ctx.user.openId });
-        return { success: true, sessionToken };
+        return { success: true };
       }),
   }),
 
@@ -106,7 +106,7 @@ export const securityMfaRouter = router({
         });
         if (ctx.res?.cookie) ctx.res.cookie(COOKIE_NAME, sessionToken, getSessionCookieOptions(ctx.req));
         await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_auth_success", entityType: "user", entityId: ctx.user.openId, entityLabel: ctx.user?.email ?? undefined });
-        return { success: true, sessionToken, backupCodeUsed: usedBackup, backupCodesRemaining: remainingCodesCount, remainingBackupCodes: remainingCodesCount };
+        return { success: true, backupCodeUsed: usedBackup, backupCodesRemaining: remainingCodesCount, remainingBackupCodes: remainingCodesCount };
       }),
   }),
 

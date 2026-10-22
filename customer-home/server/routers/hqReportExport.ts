@@ -9,6 +9,7 @@ import { ymdKst } from "../../shared/kst.js";
 import { kstDayStart, kstDayEnd } from "../../shared/kstRange.js";
 import { batchGetSensitiveEnvelopes } from "../db/sensitiveEnvelopes.js";
 import { isRrnCollectionEnabled } from "../db/intakeSchemaGate.js";
+import { decryptLeadField } from "../db/leadCrypto.js";
 import { saveHqReportBlob, takeHqReportBlob } from "../db/hqReportBlob.js";
 import type { createAuditLog } from "../db.js";
 // @ts-expect-error xlsx-populate untyped
@@ -51,18 +52,20 @@ export async function consumeToken(token: string): Promise<{ filename: string; b
 function generatePassword(length = 16): string {
   const chars = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*";
   const bytes = crypto.randomBytes(length);
-  let res = "";
-  for (let i = 0; i < length; i++) {
-    const b = bytes[i];
-    if (b !== undefined) {
-      res += chars[b % chars.length];
-    }
-  }
-  return res;
+  return Array.from({ length }, (_, i) => chars[(bytes[i] || 0) % chars.length]).join("");
 }
 
 import { escapeSpreadsheetCell } from "../../shared/csvEscape.js";
 export const escapeXlsxCell = escapeSpreadsheetCell;
+
+function decryptReportField(val: unknown): string {
+  const s = String(val || "");
+  if (!s) return "";
+  try {
+    const d = decryptLeadField(s, false);
+    return !d || d.startsWith("enc:") || d === "[복호화 오류]" ? "확인 불가" : d;
+  } catch { return "확인 불가"; }
+}
 
 export const hqReportExportRouter = router({
   create: presidentProcedure
@@ -121,8 +124,8 @@ export const hqReportExportRouter = router({
         const env = rrnOn ? envelopeMap.get(doc.id) : undefined;
         const plainRrn = env?.plainText || "";
         const hqDate = ymdKst(doc.submittedToHqAt || doc.hqTransferredAt || doc.createdAt);
-        const name = String(doc.name || doc.customerName || "");
-        const phone = String(doc.phone || doc.phoneNumber || "");
+        const name = decryptReportField(doc.name || doc.customerName);
+        const phone = decryptReportField(doc.phone || doc.phoneNumber);
         const birthDate = String(doc.birthDate || (rrnOn && plainRrn.length >= 6 ? plainRrn.slice(0, 6) : ""));
         const address = String(doc.installationAddress || doc.address || doc.installAddress || doc.region || "");
         const product = String(doc.productName || doc.product || "");
