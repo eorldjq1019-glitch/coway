@@ -43,6 +43,8 @@ describe("ds.privacy.rls", () => {
     await client.query("RESET ROLE").catch(() => {});
     await client.query("DROP TABLE IF EXISTS public.rls_after").catch(() => {});
     await client.query("DROP FUNCTION IF EXISTS public.rls_ping()").catch(() => {});
+    await client.query("DROP TABLE IF EXISTS public.rls_rogue").catch(() => {});
+    await client.query("DROP FUNCTION IF EXISTS public.rls_rogue_fn()").catch(() => {});
     await client.query("DELETE FROM public.public_snapshots WHERE key LIKE 'rls-lane-%'").catch(() => {});
     await client.end().catch(() => {});
   });
@@ -56,6 +58,21 @@ describe("ds.privacy.rls", () => {
     await client.query("GRANT USAGE, CREATE ON SCHEMA public, ds, fs TO PUBLIC, anon, authenticated");
     await client.query("GRANT ALL ON ALL TABLES IN SCHEMA public, ds, fs TO anon, authenticated");
     await client.query("GRANT ALL ON ALL TABLES IN SCHEMA public TO ds_migrator");
+    // 다른 소유자(rogue_owner)가 자기 표에 제3 역할(rogue_writer)로 쓰기 권한을 준 상태 — 실행자와 무관한 ACL
+    await client.query(
+      "DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='rogue_owner') THEN CREATE ROLE rogue_owner NOLOGIN; END IF;" +
+        " IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='rogue_writer') THEN CREATE ROLE rogue_writer NOLOGIN; END IF; END $$;"
+    );
+    await client.query("GRANT CREATE ON SCHEMA public TO rogue_owner");
+    await client.query("SET ROLE rogue_owner");
+    try {
+      await client.query("CREATE TABLE IF NOT EXISTS public.rls_rogue (id int)");
+      await client.query("GRANT INSERT, DELETE ON public.rls_rogue TO rogue_writer");
+      await client.query("CREATE OR REPLACE FUNCTION public.rls_rogue_fn() RETURNS int LANGUAGE sql AS 'SELECT 1'");
+    } finally {
+      await client.query("RESET ROLE");
+    }
+    await client.query("REVOKE CREATE ON SCHEMA public FROM rogue_owner");
     await client.query("SET ROLE anon");
     const before = await client.query("SELECT count(*)::int AS n FROM public.public_snapshots");
     await client.query("RESET ROLE");
@@ -80,6 +97,12 @@ describe("ds.privacy.rls", () => {
       "SELECT has_table_privilege('ds_migrator', 'public.public_snapshots', 'INSERT') AS w"
     );
     expect(migratorWrite.rows[0].w).toBe(false); // 허용 목록 밖 역할의 쓰기 회수
+    const rogue = await client.query(
+      `SELECT has_table_privilege('rogue_writer', 'public.rls_rogue', 'INSERT') AS ins,
+              has_table_privilege('rogue_writer', 'public.rls_rogue', 'DELETE') AS del,
+              has_function_privilege('anon', 'public.rls_rogue_fn()', 'EXECUTE') AS anon_exec`
+    );
+    expect(rogue.rows[0]).toEqual({ ins: false, del: false, anon_exec: false }); // 다른 소유자가 준 쓰기·PUBLIC 실행도 회수
   });
 
   it("ds.privacy.rlsDefaults — 적용 뒤 다른 소유자가 만든 표·함수도 손님은 못 쓰고 내부 역할은 쓴다", async () => {
@@ -134,14 +157,23 @@ describe("ds.privacy.rls", () => {
     );
     expect(before.rows[0].relrowsecurity).toBe(false);
     await client.query(read("server/ds/grants.sql"));
+    // 실제 ACL 전수(aclexplode) — 쓰기는 소유자·ds_app·ds_replicator 만, PUBLIC(grantee 0)은 표·시퀀스·함수 어디에도 없음
     const stray = await client.query(
-      `SELECT p.grantee, p.table_schema, p.table_name, p.privilege_type FROM information_schema.role_table_grants p
-       JOIN pg_namespace n ON n.nspname = p.table_schema
-       JOIN pg_class cl ON cl.relnamespace = n.oid AND cl.relname = p.table_name
-       WHERE p.table_schema IN ${SCHEMAS} AND p.privilege_type IN ('INSERT','UPDATE','DELETE','TRUNCATE')
-         AND p.grantee NOT IN ('ds_app','ds_replicator') AND p.grantee <> pg_get_userbyid(cl.relowner)`
+      `SELECT cl.relname, a.grantee::regrole::text AS who, a.privilege_type FROM pg_class cl
+       JOIN pg_namespace n ON n.oid = cl.relnamespace, aclexplode(cl.relacl) a
+       WHERE n.nspname IN ${SCHEMAS} AND a.privilege_type IN ('INSERT','UPDATE','DELETE','TRUNCATE')
+         AND a.grantee <> cl.relowner AND (a.grantee = 0 OR pg_get_userbyid(a.grantee) NOT IN ('ds_app','ds_replicator'))`
     );
     expect(stray.rows).toEqual([]);
+    const publicAcl = await client.query(
+      `SELECT cl.relname AS obj FROM pg_class cl JOIN pg_namespace n ON n.oid = cl.relnamespace, aclexplode(cl.relacl) a
+         WHERE n.nspname IN ${SCHEMAS} AND a.grantee = 0
+       UNION ALL
+       SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace,
+              aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+         WHERE n.nspname IN ${SCHEMAS} AND a.grantee = 0`
+    );
+    expect(publicAcl.rows).toEqual([]);
     const noRls = await client.query(
       `SELECT n.nspname, c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
        WHERE n.nspname IN ${SCHEMAS} AND c.relkind IN ('r','p') AND NOT c.relrowsecurity`

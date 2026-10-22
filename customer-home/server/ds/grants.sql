@@ -35,9 +35,12 @@ DECLARE
   creators text[] := ARRAY[]::text[];
 BEGIN
   -- 객체를 만들 수 있는 역할(실제로 있고 현재 역할이 대신 설정할 수 있는 것만) — 기본 권한은 생성 역할별로 걸린다.
+  -- 있는데 설정할 수 없는 생성 역할이 있으면 조용히 건너뛰지 않고 실패한다(그 역할이 만드는 객체가 보호되지 않으므로).
   FOREACH c IN ARRAY ARRAY[current_user::text, 'postgres', 'supabase_admin', 'ds_migrator'] LOOP
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = c) AND pg_has_role(current_user, c, 'MEMBER')
-       AND NOT c = ANY(creators) THEN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = c) AND NOT c = ANY(creators) THEN
+      IF NOT pg_has_role(current_user, c, 'MEMBER') THEN
+        RAISE EXCEPTION 'grants.sql: 생성 역할 % 의 기본 권한을 설정할 수 없음(현재 역할 % 이 구성원 아님)', c, current_user;
+      END IF;
       creators := creators || c;
     END IF;
   END LOOP;
@@ -48,14 +51,17 @@ BEGIN
     EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA %I FROM %s', s, guests);
     EXECUTE format('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA %I FROM %s', s, guests);
 
-    -- 허용 목록 밖 역할의 쓰기 권한 회수(표 소유자는 제외)
-    FOR g IN SELECT DISTINCT p.grantee FROM information_schema.role_table_grants p
-             JOIN pg_namespace n ON n.nspname = p.table_schema
-             JOIN pg_class cl ON cl.relnamespace = n.oid AND cl.relname = p.table_name
-             WHERE p.table_schema = s AND p.privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
-               AND p.grantee NOT IN ('ds_app', 'ds_replicator', 'PUBLIC')
-               AND p.grantee <> pg_get_userbyid(cl.relowner) LOOP
-      EXECUTE format('REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA %I FROM %I', s, g.grantee);
+    -- 허용 목록 밖 역할의 쓰기 권한 회수(표 소유자 제외) — 실제 ACL(relacl)을 펼쳐 전수로. information_schema 뷰는
+    -- 현재 역할과 무관한 grantor·grantee 권한을 빠뜨린다.
+    FOR g IN SELECT DISTINCT cl.relname, a.grantee
+             FROM pg_class cl JOIN pg_namespace n ON n.oid = cl.relnamespace,
+                  aclexplode(cl.relacl) a
+             WHERE n.nspname = s AND cl.relkind IN ('r', 'p', 'v', 'm', 'f')
+               AND a.privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
+               AND a.grantee <> cl.relowner
+               AND (a.grantee = 0 OR pg_get_userbyid(a.grantee) NOT IN ('ds_app', 'ds_replicator')) LOOP
+      EXECUTE format('REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON %I.%I FROM %s', s, g.relname,
+        CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee)) END);
     END LOOP;
 
     EXECUTE format('GRANT USAGE ON SCHEMA %I TO ds_app, ds_replicator, ds_audit_ro', s);
@@ -86,4 +92,13 @@ BEGIN
   FOREACH c IN ARRAY creators LOOP
     EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC', c);
   END LOOP;
+
+  -- 자체 검증: REVOKE 는 다른 grantor 가 준 권한을 조용히 남길 수 있다 — 남아 있으면 실패로 끝낸다.
+  IF EXISTS (
+    SELECT 1 FROM pg_class cl JOIN pg_namespace n ON n.oid = cl.relnamespace, aclexplode(cl.relacl) a
+    WHERE n.nspname IN ('public', 'ds', 'fs') AND a.privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')
+      AND a.grantee <> cl.relowner AND (a.grantee = 0 OR pg_get_userbyid(a.grantee) NOT IN ('ds_app', 'ds_replicator'))
+  ) THEN
+    RAISE EXCEPTION 'grants.sql: 허용 목록 밖 쓰기 권한이 회수되지 않고 남음(다른 grantor 의 권한일 수 있음)';
+  END IF;
 END $$;
