@@ -137,6 +137,69 @@ describe("formatTrpcError 순수 함수 테스트", () => {
     expect((res.data as { stack?: unknown }).stack).toBeUndefined();
     expect("stack" in res.data).toBe(false);
   });
+
+  it("운영 모드: 일반 Error(FAILED_PRECONDITION 등) 자동 래핑 시 표준 문구로 대체 및 stack 제거", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const internalErr = new Error("9 FAILED_PRECONDITION: The query requires an index. https://console.firebase.google.com/...");
+    const autoWrappedError = {
+      code: "INTERNAL_SERVER_ERROR",
+      message: internalErr.message,
+      stack: internalErr.stack,
+      cause: internalErr,
+    };
+    const shapeWithStack = {
+      message: internalErr.message,
+      code: -32603,
+      data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500, path: "test.path", stack: internalErr.stack },
+    };
+    const res = formatTrpcError(shapeWithStack, autoWrappedError);
+    expect(res.message).toBe("일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+    expect(res.message).not.toContain("FAILED_PRECONDITION");
+    expect(res.message).not.toContain("https://");
+    expect(res.message).not.toContain("index");
+    expect((res.data as { stack?: unknown }).stack).toBeUndefined();
+  });
+
+  it("운영 모드: 명시적 TRPCError(INTERNAL_SERVER_ERROR) 안내문구는 원문 유지", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const explicitWithoutCause = {
+      code: "INTERNAL_SERVER_ERROR",
+      message: "예약 겹침 검사 상한",
+      stack: "TRPCError: 예약 겹침 검사 상한\n    at ...",
+      cause: undefined,
+    };
+    const res1 = formatTrpcError({ message: "예약 겹침 검사 상한", code: -32603, data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 } }, explicitWithoutCause);
+    expect(res1.message).toBe("예약 겹침 검사 상한");
+
+    const causeErr = new Error("내부");
+    const explicitWithCause = {
+      code: "INTERNAL_SERVER_ERROR",
+      message: "명시 안내",
+      stack: "TRPCError: 명시 안내\n    at ...",
+      cause: causeErr,
+    };
+    const res2 = formatTrpcError({ message: "명시 안내", code: -32603, data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 } }, explicitWithCause);
+    expect(res2.message).toBe("명시 안내");
+  });
+
+  it("개발 모드(NODE_ENV=development): 일반 Error 자동 래핑 시에도 원문 메시지 및 stack 보존", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    const internalErr = new Error("9 FAILED_PRECONDITION: The query requires an index. https://console.firebase.google.com/...");
+    const autoWrappedError = {
+      code: "INTERNAL_SERVER_ERROR",
+      message: internalErr.message,
+      stack: internalErr.stack,
+      cause: internalErr,
+    };
+    const shapeWithStack = {
+      message: internalErr.message,
+      code: -32603,
+      data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500, path: "test.path", stack: internalErr.stack },
+    };
+    const res = formatTrpcError(shapeWithStack, autoWrappedError);
+    expect(res.message).toBe(internalErr.message);
+    expect((res.data as { stack?: unknown }).stack).toBe(internalErr.stack);
+  });
 });
 
 describe("tRPC 어댑터 errorFormatter 연결(wiring) 테스트", () => {

@@ -131,7 +131,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   // ③ If configError exists, block remaining /api/* calls with 503
   if (configError) {
     app.use("/api", (_req, res) => {
-      res.status(503).json({ error: "CONFIG", message: configError });
+      res.status(503).json({ error: "CONFIG" });
     });
   }
 

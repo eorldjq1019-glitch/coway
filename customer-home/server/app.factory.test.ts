@@ -97,7 +97,9 @@ describe("App Factory & Unified Configuration Guard", () => {
     // Also verify non-health /api routes return 503 CONFIG error
     const trpcRes = await fetch(`http://127.0.0.1:${port}/api/trpc`);
     expect(trpcRes.status).toBe(503);
-    const trpcBody = (await trpcRes.json()) as { error: string; message: string };
+    const trpcBody = (await trpcRes.json()) as { error: string; message?: string };
     expect(trpcBody.error).toBe("CONFIG");
+    expect(trpcBody).not.toHaveProperty("message");
+    expect(JSON.stringify(trpcBody)).not.toContain("JWT_SECRET");
   });
 });
