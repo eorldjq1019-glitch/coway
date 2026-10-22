@@ -79,14 +79,19 @@ export async function startEmbeddedPg({ appDir = process.cwd(), keep = false } =
     throw new Error(`Postgres failed to listen on 127.0.0.1:${port}`);
   }
 
-  const defaultClient = new pg.Client({
-    host: "127.0.0.1",
-    port,
-    user: "postgres",
-    password,
-    database: "postgres",
-  });
-  await defaultClient.connect();
+  // 포트가 열려도 PG 는 잠깐 '기동 중'(57P03 cannot_connect_now)으로 접속을 거절한다 — 그 코드일 때만 15초까지 다시 붙는다.
+  let defaultClient;
+  for (let i = 0; ; i++) {
+    defaultClient = new pg.Client({ host: "127.0.0.1", port, user: "postgres", password, database: "postgres" });
+    try {
+      await defaultClient.connect();
+      break;
+    } catch (err) {
+      await defaultClient.end().catch(() => {});
+      if (err?.code !== "57P03" || i >= 100) throw err;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  }
   await defaultClient.query("CREATE DATABASE ds_lane");
   await defaultClient.end();
 

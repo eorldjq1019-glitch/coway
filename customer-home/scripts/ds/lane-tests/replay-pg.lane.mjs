@@ -39,6 +39,16 @@ describe("ds.replay.pg", () => {
     await c.query("SELECT pg_advisory_xact_lock(hashtext('inbox:' || $1::text))", [target]);
     return { release: async () => { await c.query("COMMIT"); c.release(); } };
   }
+  // 장벽: 대상 advisory lock 을 기다리는(granted=false) 연결이 n 개 생길 때까지 — 수면 시간에 기대지 않는다.
+  async function waitForLockWaiters(n, timeoutMs = 5000) {
+    const until = Date.now() + timeoutMs;
+    for (;;) {
+      const w = await count("SELECT count(*) AS n FROM pg_locks WHERE locktype = 'advisory' AND NOT granted");
+      if (w >= n) return w;
+      if (Date.now() > until) throw new Error(`lock waiters ${w} < ${n}`);
+      await sleep(20);
+    }
+  }
   const fenced = (id, gen, fn = async () => "ok", extra = {}) => runner.run({ id, gen, hash: H1, ...extra }, fn);
   const writeTarget = (id, wait = 0) => async (tx) => {
     await tx.query("INSERT INTO lane_rp_target (id) VALUES ($1)", [id]);
@@ -126,14 +136,15 @@ describe("ds.replay.pg", () => {
       const c1 = await pool.connect();
       await c1.query("BEGIN");
       await insertComparePg(c1, { id: `lrp-early${i}`, kind: "lanerp", payloadHash: "h", payloadEnc: "e", targetId: `lrp-I${i}` });
-      const t0 = Date.now();
       const pending = claim(`lrp-late${i}`, `lrp-I${i}`);
-      await sleep(600);
+      await waitForLockWaiters(1); // claim 이 삽입 트랜잭션의 대상 락 앞에서 실제로 기다리는 중
       await c1.query("COMMIT");
       c1.release();
       expect((await pending).kind).toBe("prior_open");
-      expect(Date.now() - t0).toBeGreaterThanOrEqual(500);
     }
+    // 대상 열이 비어 있는 늦은 행(대상 = 자기 id)도 같은 대상의 더 이른 건 뒤로 선다.
+    await Promise.all([seed("lrp-nt-a", { target: "lrp-NT", recv: T0 }), seed("lrp-NT", { recv: "now() + interval '1 hour'" })]);
+    expect((await claim("lrp-NT", "lrp-NT")).kind).toBe("prior_open");
     await seed("lrp-sp", { target: "lrp-Real" });
     expect((await claim("lrp-sp", "lrp-Other")).kind).toBe("lost");
     let connects = 0;
@@ -142,12 +153,23 @@ describe("ds.replay.pg", () => {
     expect(connects).toBe(0);
     for (let i = 0; i < 5; i++) {
       await seed(`lrp-cc${i}`, { target: `lrp-C${i}`, status: "processing", lease: "clock_timestamp() - interval '1 second'", gen: 1, owner: "old" });
-      const [done, got] = await Promise.all([port.complete({ id: `lrp-cc${i}`, owner: "old", gen: 1, outcome: { status: "done" } }), claim(`lrp-cc${i}`, `lrp-C${i}`, "new")]);
+      // 대상 락을 쥔 채 complete·claim 둘 다 대기시킨 뒤(장벽) 풀어, 락으로 직렬화되는지 본다.
+      const hc = await holdLock(`lrp-C${i}`);
+      const pDone = port.complete({ id: `lrp-cc${i}`, owner: "old", gen: 1, outcome: { status: "done" } });
+      const pGot = claim(`lrp-cc${i}`, `lrp-C${i}`, "new");
+      await waitForLockWaiters(2);
+      await hc.release();
+      const [done, got] = await Promise.all([pDone, pGot]);
       expect(Number(done) + Number(got.kind === "claimed")).toBe(1);
       expect((await claim(`lrp-cc${i}`, `lrp-C${i}`, "third")).kind).toBe("lost");
       await Promise.all([seed(`lrp-rk${i}`, { target: `lrp-V${i}`, status: "conflict", recv: T0 }), seed(`lrp-rn${i}`, { target: `lrp-V${i}` })]);
-      await Promise.all([port.resolve({ id: `lrp-rk${i}`, resolution: "resolved", actor: "boss" }), claim(`lrp-rn${i}`, `lrp-V${i}`)]);
-      expect(["pending", "processing"]).toContain(await status(`lrp-rn${i}`));
+      const hr = await holdLock(`lrp-V${i}`);
+      const pRes = port.resolve({ id: `lrp-rk${i}`, resolution: "resolved", actor: "boss" });
+      const pCl = claim(`lrp-rn${i}`, `lrp-V${i}`);
+      await waitForLockWaiters(2);
+      await hr.release();
+      await Promise.all([pRes, pCl]);
+      expect(["pending", "processing"]).toContain(await status(`lrp-rn${i}`)); // 먼저 막혔어도 resolve 가 다시 연다
       expect(await status(`lrp-rk${i}`)).toBe("resolved");
     }
   });

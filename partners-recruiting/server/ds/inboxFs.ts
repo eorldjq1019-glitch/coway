@@ -84,13 +84,14 @@ export async function insertCompareFs(
   };
 
   // 접수함 행 create 와 대상 머리 문서(dsInboxHead) 갱신을 한 트랜잭션으로 — 머리 문서가 첫 읽기
-  const headRef = row.targetId ? db.doc(`dsInboxHead/${row.targetId}`) : null;
+  // 대상 키 = 대상 id ?? 자기 id — 대상 열이 빈 행(예: 상담 생성)도 자기 id 를 대상으로 머리 문서에 참여한다(PG 의 coalesce 와 같은 의미)
+  const headRef = db.doc(`dsInboxHead/${row.targetId ?? row.id}`);
   const existing = await db.runTransaction(async (tx) => {
-    const headSnap = headRef ? await tx.get(headRef) : null;
+    const headSnap = await tx.get(headRef);
     const snap: FsInboxDocSnapshot = await tx.get(docRef);
     if (snap.exists) return snap;
     tx.create(docRef, docData);
-    if (headRef) tx.set(headRef, nextHead(headSnap?.data(), row.id, snap.readTime));
+    tx.set(headRef, nextHead(headSnap?.data(), row.id, snap.readTime));
     return null;
   });
   if (existing) return compareExisting(existing, row.payloadHash);

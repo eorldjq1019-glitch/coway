@@ -114,16 +114,14 @@ export function createPgInboxReplayPort(pool: PgReplayPool, opts: InboxTxOptions
       requireText(owner, "owner");
       requirePositive(leaseMs, "leaseMs");
       return locked<ClaimResult>(id, targetId, async (c, row, nowUs) => {
-        let priors: ReplayRow[] = [];
-        if (row.targetId !== null) {
-          const p = await c.query<{ status: ReplayStatus }>(
-            `SELECT DISTINCT status FROM ds.inbox
-             WHERE ${TARGET_OF} = $1 AND id <> $2 AND status IN (${PRIOR_SQL})
-               AND (received_at, id) < (SELECT received_at, id FROM ds.inbox WHERE id = $2)`,
-            [targetId, id]
-          );
-          priors = p.rows.map((r) => ({ ...row, id: `prior:${r.status}`, status: r.status, receivedAtUs: row.receivedAtUs - 1 }));
-        }
+        // 대상 열이 비어 있는 행도 대상 = 자기 id 라서 같은 대상의 더 이른 건이 있을 수 있다 — 언제나 판정한다.
+        const p = await c.query<{ status: ReplayStatus }>(
+          `SELECT DISTINCT status FROM ds.inbox
+           WHERE ${TARGET_OF} = $1 AND id <> $2 AND status IN (${PRIOR_SQL})
+             AND (received_at, id) < (SELECT received_at, id FROM ds.inbox WHERE id = $2)`,
+          [targetId, id]
+        );
+        const priors: ReplayRow[] = p.rows.map((r) => ({ ...row, id: `prior:${r.status}`, status: r.status, receivedAtUs: row.receivedAtUs - 1 }));
         const d = decideClaim(row, priors, nowUs);
         if (d.kind === "prior_blocking" && row.status === "pending") {
           await c.query("UPDATE ds.inbox SET status = 'blocked_by_prior' WHERE id = $1 AND status = 'pending'", [id]);

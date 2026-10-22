@@ -66,23 +66,19 @@ export function decideClaim(
     return { kind: "lost" };
   }
 
-  // targetId 가 있으면 앞 건 순서 검증
-  if (row.targetId !== null) {
-    const strictlyPriors = priorRows.filter(
-      (p) => p.id !== row.id && compareReplayRowOrder(p, row) < 0
-    );
+  // 앞 건 순서 검증 — 대상 열이 비어 있어도 대상 = 자기 id 이므로 같은 대상의 더 이른 건이 있을 수 있다(언제나 판정).
+  const strictlyPriors = priorRows.filter(
+    (p) => p.id !== row.id && compareReplayRowOrder(p, row) < 0
+  );
 
-    // ② 앞 건에 BLOCKING 존재 -> prior_blocking
-    const hasBlocking = strictlyPriors.some((p) => BLOCKING_STATUSES.has(p.status));
-    if (hasBlocking) {
-      return { kind: "prior_blocking" };
-    }
+  // ② 앞 건에 BLOCKING 존재 -> prior_blocking
+  if (strictlyPriors.some((p) => BLOCKING_STATUSES.has(p.status))) {
+    return { kind: "prior_blocking" };
+  }
 
-    // ③ 앞 건에 OPEN 존재 -> prior_open
-    const hasOpen = strictlyPriors.some((p) => OPEN_STATUSES.has(p.status));
-    if (hasOpen) {
-      return { kind: "prior_open" };
-    }
+  // ③ 앞 건에 OPEN 존재 -> prior_open
+  if (strictlyPriors.some((p) => OPEN_STATUSES.has(p.status))) {
+    return { kind: "prior_open" };
   }
 
   // ④ claims >= 5 -> poison

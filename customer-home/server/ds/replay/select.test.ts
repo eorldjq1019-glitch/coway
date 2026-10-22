@@ -85,9 +85,10 @@ describe("ds.replay.select (단위)", () => {
     const procPrior = makeRow({ id: "a3", targetId: "T1", receivedAtUs: 120, status: "processing", leaseUntilUs: 2000 });
     expect(decideClaim(targetRow, [procPrior], nowUs)).toEqual({ kind: "prior_open" });
 
-    // targetId null -> 앞 건 무시
+    // targetId null 행도 대상 = 자기 id — 같은 대상(nt)의 더 이른 차단 건이 있으면 막힌다(호출부가 같은 대상 앞 건만 넘긴다)
     const noTargetRow = makeRow({ id: "nt", targetId: null, receivedAtUs: 200 });
-    expect(decideClaim(noTargetRow, [blockingPrior, openPrior], nowUs)).toEqual({ kind: "claimed" });
+    const ntPrior = makeRow({ id: "nt-early", targetId: "nt", receivedAtUs: 100, status: "conflict" });
+    expect(decideClaim(noTargetRow, [ntPrior], nowUs)).toEqual({ kind: "prior_blocking" });
 
     // ④ claims 4 -> claimed, claims 5 -> poison
     const rowClaims4 = makeRow({ id: "c4", claims: 4 });

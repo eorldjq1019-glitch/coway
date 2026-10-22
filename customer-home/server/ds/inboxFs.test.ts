@@ -100,8 +100,8 @@ describe("ds.inbox.sameKeyDiffBody (단위) — Firestore", () => {
     const r2 = await insertCompareFs(db, input);
     expect(r2.outcome).toBe("same");
     expect(r2.receivedAt).toBe(r1.receivedAt);
-    expect(store.size).toBe(1);
-    expect(store.has("dsInbox/fs-100")).toBe(true);
+    expect(store.size).toBe(2); // 접수함 행 1 + 대상 키(대상 없음 → 자기 id) 머리 문서 1 — 두 번째 호출은 아무것도 더 만들지 않는다
+    expect(store.has("dsInbox/fs-100") && store.has("dsInboxHead/fs-100")).toBe(true);
   });
 
   it("같은 키·다른 본문: outcome 'diff', 기존 문서 불변", async () => {

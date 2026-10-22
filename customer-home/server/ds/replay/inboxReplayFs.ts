@@ -73,15 +73,15 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
         if (!snap.exists) return { kind: "lost" };
         const row = parseDocToRow(snap.data());
         if (targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
-        // 대상 없는 행은 자기 id 가 대상 — 순서 제약·머리 문서 쓰기 없음
-        const headRef = row.targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
+        // 대상 키 = 대상 id ?? 자기 id — 대상 열이 빈 행도 같은 머리 문서 규칙을 따른다(inboxFs 삽입·PG coalesce 와 같음)
+        const headRef = db.doc(`dsInboxHead/${targetId}`);
         const nowUs = extractReadTimeUs(snap);
         let priorRows: ReplayRow[] = [], head = headSnap?.exists ? headSnap.data() : null;
         if (headRef) {
           if (head?.headId && head.headId !== id) {
             priorRows = [{ id: head.headId, status: head.headStatus, receivedAtUs: toUs(head.headReceivedAt) ?? 0 } as any];
           } else if (!head) {
-            const qE = await tx.get(db.collection("dsInbox").where("targetId", "==", row.targetId).where("status", "in", ["pending", "processing", "blocked_by_prior", "failed", "conflict", "rejected", "poison"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(1));
+            const qE = await tx.get(db.collection("dsInbox").where("targetId", "==", targetId).where("status", "in", ["pending", "processing", "blocked_by_prior", "failed", "conflict", "rejected", "poison"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(1));
             if (qE.docs.length > 0 && qE.docs[0].id !== id) {
               const eDoc = qE.docs[0];
               head = { headId: eDoc.id, headReceivedAt: eDoc.data().receivedAt, headStatus: eDoc.data().status, openCount: 1 };
@@ -128,18 +128,18 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
       // 트랜잭션 밖에서 targetId 를 얻고, 트랜잭션 안에서는 head → 행 순으로 읽어 행 targetId 를 재검증한다
       const pre = await db.doc(`dsInbox/${id}`).get();
       if (!pre.exists) return false;
-      const targetId: string | null = pre.data().targetId ?? null;
+      const targetKey: string = pre.data().targetId ?? id; // 대상 키 = 대상 id ?? 자기 id
       return db.runTransaction(async (tx: any) => {
-        const headRef = targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
-        const headSnap = headRef ? await tx.get(headRef) : null;
+        const headRef = db.doc(`dsInboxHead/${targetKey}`);
+        const headSnap = await tx.get(headRef);
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
         if (!snap.exists) return false;
         const data = snap.data();
-        if ((data.targetId ?? null) !== targetId) return false;
+        if ((data.targetId ?? id) !== targetKey) return false;
         if (data.status !== "processing" || data.leaseOwner !== owner || Number(data.leaseGen) !== gen) return false;
         if (headRef) {
           if (outcome.status === "done" || outcome.status === "superseded") {
-            const nextSnap = await tx.get(db.collection("dsInbox").where("targetId", "==", data.targetId).where("status", "in", ["pending", "processing", "blocked_by_prior"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(2));
+            const nextSnap = await tx.get(db.collection("dsInbox").where("targetId", "==", targetKey).where("status", "in", ["pending", "processing", "blocked_by_prior"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(2));
             const nextDocs = nextSnap.docs.filter((d: any) => d.id !== id);
             if (nextDocs.length > 0) {
               const nDoc = nextDocs[0];
@@ -162,18 +162,19 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
       if (!first.exists) throw new Error(`Row not found: ${valid.id}`);
       const firstRow = parseDocToRow(first.data());
       if (!BLOCKING_STATUSES.has(firstRow.status)) throw new ReplayNotBlockingError(`Row is not blocking: ${firstRow.status}`);
-      const targetId = firstRow.targetId, cursor = [first.data().receivedAt, valid.id], allReleased: string[] = [];
+      // 대상 키 = 대상 id ?? 자기 id — 대상 열이 빈 차단 건을 풀 때도 그 id 를 대상으로 한 뒤 건들을 다시 연다
+      const targetKey = firstRow.targetId ?? firstRow.id, cursor = [first.data().receivedAt, valid.id], allReleased: string[] = [];
       for (let isFirst = true, more = true; more; isFirst = false) {
-        // 분할 트랜잭션마다 head → 행 순으로 읽고 행 targetId 를 재검증한다
+        // 분할 트랜잭션마다 head → 행 순으로 읽고 행 대상 키를 재검증한다
         const step = await db.runTransaction(async (tx: any) => {
-          const headRef = targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
-          const headSnap = headRef ? await tx.get(headRef) : null;
+          const headRef = db.doc(`dsInboxHead/${targetKey}`);
+          const headSnap = await tx.get(headRef);
           const rowRef = db.doc(`dsInbox/${valid.id}`), snap = await tx.get(rowRef);
           if (!snap.exists) throw new Error(`Row not found: ${valid.id}`);
           const row = parseDocToRow(snap.data());
-          if (row.targetId !== targetId) throw new Error("Row targetId changed");
+          if ((row.targetId ?? row.id) !== targetKey) throw new Error("Row targetId changed");
           if (isFirst && !BLOCKING_STATUSES.has(row.status)) throw new ReplayNotBlockingError(`Row is not blocking: ${row.status}`);
-          const plan: any = targetId ? await planResolveBatch(tx, db.collection("dsInbox"), { targetId, id: valid.id, row, cursor, parse: parseDocToRow }) : { rel: [], more: false, nextOpen: null };
+          const plan: any = await planResolveBatch(tx, db.collection("dsInbox"), { targetId: targetKey, id: valid.id, row, cursor, parse: parseDocToRow });
           if (isFirst) tx.update(rowRef, { status: valid.resolution, claims: 0 });
           if (headRef) {
             const nx = plan.nextOpen, prev = Number(headSnap?.data()?.openCount ?? 1);
