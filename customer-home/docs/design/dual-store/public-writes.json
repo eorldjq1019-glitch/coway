@@ -2078,6 +2078,7 @@
       "line": 10,
       "chain": [
         "listFeatureFlags",
+        "listFeatureFlagsWithState",
         "getSavingModeState",
         "getTodayReads",
         "getDailyLimit",
@@ -2160,7 +2161,8 @@
       "line": 94,
       "chain": [
         "flagGuard",
-        "listFeatureFlags",
+        "listFeatureFlagsWithState",
+        "isFailClosedFlag",
         "isFailClosedFlag",
         "assertRateLimit",
         "getRedisClient",
@@ -2332,10 +2334,11 @@
         "name": "docs"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 152,
+      "line": 153,
       "chain": [
         "flagGuard",
-        "listFeatureFlags",
+        "listFeatureFlagsWithState",
+        "isFailClosedFlag",
         "isFailClosedFlag",
         "assertRateLimit",
         "getRedisClient",
@@ -2348,7 +2351,9 @@
         "verifyPartnerPortalToken",
         "isPortalTokenRevoked",
         "getPartnerDocs",
-        "compute5YearRetentionExpiry"
+        "compute5YearRetentionExpiry",
+        "signPartnerDocs",
+        "captureServerError"
       ],
       "writes": [
         "server/_core/monitoring.ts:73:update",
@@ -2370,7 +2375,7 @@
         "name": "getBankAccount"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 159,
+      "line": 161,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2404,7 +2409,7 @@
         "name": "inbox"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 90,
+      "line": 91,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2445,7 +2450,7 @@
         "name": "saveBankAccount"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 166,
+      "line": 168,
       "chain": [
         "verifyPartnerPortalToken",
         "isPortalTokenRevoked",
@@ -2480,7 +2485,7 @@
         "name": "summary"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 74,
+      "line": 75,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2522,10 +2527,11 @@
         "name": "uploadDoc"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 106,
+      "line": 107,
       "chain": [
         "flagGuard",
-        "listFeatureFlags",
+        "listFeatureFlagsWithState",
+        "isFailClosedFlag",
         "isFailClosedFlag",
         "verifyPartnerPortalToken",
         "isPortalTokenRevoked",
@@ -2542,7 +2548,7 @@
       "writes": [
         "server/_core/monitoring.ts:73:update",
         "server/_core/monitoring.ts:80:set",
-        "server/db/partnerDocs.ts:32:add",
+        "server/db/partnerDocs.ts:48:add",
         "server/db/rateGuard.ts:112:set",
         "server/db/rateGuard.ts:97:runTransaction"
       ],
@@ -2677,7 +2683,7 @@
         "name": "get"
       },
       "file": "server/routers/pricingRules.ts",
-      "line": 23,
+      "line": 24,
       "chain": [
         "getPublicPricingRules",
         "cachedPublicRead",
