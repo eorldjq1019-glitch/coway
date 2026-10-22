@@ -79,6 +79,16 @@ export const partnerSiteSettingsInputSchema = z.object({
   evidenceNote: z.string().trim().optional(),
   selfRentalAllowed: z.boolean().default(true),
   commission: commissionSchema.nullable().optional(),
+  heroEyebrow: z.string().trim().max(40, "40자 이하로 입력해 주세요.").optional(),
+  heroHeadline: z
+    .string()
+    .trim()
+    .max(40, "40자 이하로 입력해 주세요.")
+    .refine((val) => (val.match(/\n/g) || []).length <= 2, "줄바꿈은 최대 2개까지 허용됩니다.")
+    .refine((val) => !/[\x00-\x08\x0b-\x1f\x7f]/.test(val), "제어 문자는 포함할 수 없습니다.")
+    .optional(),
+  heroStatLine: z.string().trim().max(80, "80자 이하로 입력해 주세요.").optional(),
+  applyLockedWeekdays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
   recruitingClaims: z
     .object({
       supportMaxAmount: z.number().nullable().optional(),

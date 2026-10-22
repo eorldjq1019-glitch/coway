@@ -62,6 +62,8 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "프로모션 링크에 이름을 붙여 저장하고 링크별 신청 수를 봅니다(지점 안에서만)", minRole: "manager" },
       { text: "발송 준비 목록 — 알림 템플릿 문안 관리 및 대기 항목의 준비·재시도 상태를 정돈합니다(문자 기능 활성화 시 노출).", minRole: "manager" },
       { text: "사이트 설정 — 카카오 채널 연결, 최고 수익·지원금 문구 및 산출 근거 메모를 저장합니다.", minRole: "president" },
+      { text: "사이트 설정에서 첫 화면 윗줄·큰 제목·아랫줄 문구를 바꿀 수 있습니다(비우면 기본 문구).", minRole: "president" },
+      { text: "사이트 설정의 신청 잠금 요일을 체크하면 그 요일(한국 시간)에는 세컨드잡 신청을 받지 않습니다.", minRole: "president" },
     ],
     cautions: [
       { text: "탭 안의 저장 및 삭제 작업은 즉시 반영되며 직급에 따라 허용된 탭만 노출됩니다.", minRole: "manager" },

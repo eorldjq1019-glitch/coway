@@ -8,6 +8,10 @@ export function assertSiteSettingsInput(input: Record<string, unknown>): void {
   const checks = [
     input.kakaoChannelUrl !== undefined && shape.kakaoChannelUrl.safeParse(input.kakaoChannelUrl),
     input.messagingProvider !== undefined && shape.messagingProvider.safeParse(input.messagingProvider),
+    input.heroEyebrow !== undefined && shape.heroEyebrow.safeParse(input.heroEyebrow),
+    input.heroHeadline !== undefined && shape.heroHeadline.safeParse(input.heroHeadline),
+    input.heroStatLine !== undefined && shape.heroStatLine.safeParse(input.heroStatLine),
+    input.applyLockedWeekdays !== undefined && shape.applyLockedWeekdays.safeParse(input.applyLockedWeekdays),
   ];
   for (const r of checks) {
     if (r && !r.success) throw new TRPCError({ code: "BAD_REQUEST", message: r.error.issues[0]?.message ?? FALLBACK });

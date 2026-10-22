@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ExternalLink, Save, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
+import { AdminPartnerHeroCopyCard } from "@/components/admin/AdminPartnerHeroCopyCard";
+import { AdminPartnerApplyDaysCard } from "@/components/admin/AdminPartnerApplyDaysCard";
 import "./AdminPartnerStyles.css";
 
 export function AdminPartnerSiteSettingsContent() {
@@ -20,6 +22,10 @@ export function AdminPartnerSiteSettingsContent() {
   const [supportCondition, setSupportCondition] = useState("");
   const [claimsAsOf, setClaimsAsOf] = useState("");
   const [evidenceNote, setEvidenceNote] = useState("");
+  const [heroEyebrow, setHeroEyebrow] = useState("");
+  const [heroHeadline, setHeroHeadline] = useState("");
+  const [heroStatLine, setHeroStatLine] = useState("");
+  const [applyLockedWeekdays, setApplyLockedWeekdays] = useState<number[]>([]);
 
   useEffect(() => {
     if (settings.data) {
@@ -30,6 +36,10 @@ export function AdminPartnerSiteSettingsContent() {
       setHeroAvgEarning(d.heroAvgEarning ?? "");
       setHeroOfficeWorkerAvg(d.heroOfficeWorkerAvg ?? "");
       setSelfRentalAllowed(d.selfRentalAllowed ?? d.recruitingClaims?.selfRentalAllowed ?? true);
+      setHeroEyebrow(d.heroEyebrow ?? "");
+      setHeroHeadline(d.heroHeadline ?? "");
+      setHeroStatLine(d.heroStatLine ?? "");
+      setApplyLockedWeekdays(Array.isArray(d.applyLockedWeekdays) ? d.applyLockedWeekdays : []);
       if (d.recruitingClaims) {
         setSupportMaxAmount(d.recruitingClaims.supportMaxAmount != null ? String(d.recruitingClaims.supportMaxAmount) : "");
         setSupportCondition(d.recruitingClaims.supportCondition ?? "");
@@ -58,6 +68,7 @@ export function AdminPartnerSiteSettingsContent() {
     save.mutate({
       kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
       selfRentalAllowed, recruitingClaims, evidenceNote,
+      heroEyebrow, heroHeadline, heroStatLine, applyLockedWeekdays,
     });
   };
 
@@ -77,6 +88,17 @@ export function AdminPartnerSiteSettingsContent() {
         <ExperienceState kind="error" title="운영 설정을 불러오지 못했어요." description="네트워크 상태를 확인해 주세요." actionLabel={ADMIN_STATE_TEXT.retry} onAction={() => settings.refetch()} />
       ) : (
         <>
+          <AdminPartnerHeroCopyCard
+            heroEyebrow={heroEyebrow} onChangeEyebrow={setHeroEyebrow}
+            heroHeadline={heroHeadline} onChangeHeadline={setHeroHeadline}
+            heroStatLine={heroStatLine} onChangeStatLine={setHeroStatLine}
+          />
+
+          <AdminPartnerApplyDaysCard
+            applyLockedWeekdays={applyLockedWeekdays}
+            onChangeWeekdays={setApplyLockedWeekdays}
+          />
+
           <section className="partner-section">
             <h2>상담 채널 및 메시지 제공자</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", marginTop: "0.5rem" }}>

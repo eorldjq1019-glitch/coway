@@ -1,0 +1,69 @@
+import React from "react";
+
+interface AdminPartnerApplyDaysCardProps {
+  applyLockedWeekdays: number[];
+  onChangeWeekdays: (weekdays: number[]) => void;
+}
+
+const WEEKDAYS = [
+  { label: "월요일", dayValue: 1 },
+  { label: "화요일", dayValue: 2 },
+  { label: "수요일", dayValue: 3 },
+  { label: "목요일", dayValue: 4 },
+  { label: "금요일", dayValue: 5 },
+  { label: "토요일", dayValue: 6 },
+  { label: "일요일", dayValue: 0 },
+];
+
+export function AdminPartnerApplyDaysCard({
+  applyLockedWeekdays,
+  onChangeWeekdays,
+}: AdminPartnerApplyDaysCardProps) {
+  const handleToggle = (dayValue: number) => {
+    if (applyLockedWeekdays.includes(dayValue)) {
+      onChangeWeekdays(applyLockedWeekdays.filter((d) => d !== dayValue).sort((a, b) => a - b));
+    } else {
+      onChangeWeekdays([...applyLockedWeekdays, dayValue].sort((a, b) => a - b));
+    }
+  };
+
+  return (
+    <section className="partner-section">
+      <h2>신청 잠금 요일</h2>
+      <p style={{ fontSize: "0.82rem", color: "var(--admin-text-sub, #888)", marginTop: "0.25rem", marginBottom: "0.75rem" }}>
+        체크한 요일에는 세컨드잡 신청을 받지 않습니다(한국 시간 기준). 신청 화면에 안내가 뜨고 접수 버튼이 잠깁니다.
+      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.8rem", alignItems: "center" }}>
+        {WEEKDAYS.map(({ label, dayValue }) => {
+          const isChecked = applyLockedWeekdays.includes(dayValue);
+          return (
+            <label
+              key={dayValue}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.35rem",
+                fontSize: "0.85rem",
+                cursor: "pointer",
+                padding: "0.35rem 0.65rem",
+                borderRadius: "6px",
+                border: "1px solid var(--admin-card-border)",
+                background: isChecked ? "var(--admin-selected-bg, rgba(239, 68, 68, 0.1))" : "var(--admin-card)",
+                fontWeight: isChecked ? 600 : 400,
+                color: isChecked ? "var(--admin-destructive, #ef4444)" : "var(--admin-text-main)",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={isChecked}
+                onChange={() => handleToggle(dayValue)}
+                aria-label={label}
+              />
+              <span>{label}</span>
+            </label>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

@@ -103,4 +103,19 @@ describe("FX-MD4", () => {
     const claims = h.sets.find((s) => s.key === "recruitingClaims");
     expect(JSON.parse(claims?.value.settingValue).asOf).toBe(monthKeyKst());
   });
+
+  it("applyLockedWeekdays [6,0,6] -> [0,6] 저장", async () => {
+    await updatePartnerSiteSettings({ applyLockedWeekdays: [6, 0, 6] } as any);
+    const locked = h.sets.find((s) => s.key === "applyLockedWeekdays");
+    expect(locked?.value.settingValue).toBe("[0,6]");
+  });
+
+  it("키 없는 저장은 기존 문서 미변경", async () => {
+    h.sets.length = 0;
+    await updatePartnerSiteSettings({ kakaoChannelUrl: "https://pf.kakao.com/test" } as any);
+    expect(h.sets.some((s) => s.key === "heroEyebrow")).toBe(false);
+    expect(h.sets.some((s) => s.key === "heroHeadline")).toBe(false);
+    expect(h.sets.some((s) => s.key === "heroStatLine")).toBe(false);
+    expect(h.sets.some((s) => s.key === "applyLockedWeekdays")).toBe(false);
+  });
 });

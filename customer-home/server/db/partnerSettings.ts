@@ -15,32 +15,41 @@ export async function partnerGetSetting(settingKey: string): Promise<string> {
 }
 
 export async function partnerUpsertSetting(settingKey: string, settingValue: string): Promise<void> {
-  await firestore.collection("siteSettings").doc(settingKey).set(
-    { settingKey, settingValue, updatedAt: Timestamp.fromDate(new Date()) },
-    { merge: true }
-  );
+  await firestore.collection("siteSettings").doc(settingKey).set({ settingKey, settingValue, updatedAt: Timestamp.fromDate(new Date()) }, { merge: true });
 }
 
 export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput> {
-  const [kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, claimsRaw, commissionRaw] =
-    await Promise.all([
-      partnerGetSetting("kakaoChannelUrl"), partnerGetSetting("messagingProvider"),
-      partnerGetSetting("heroTopEarning"), partnerGetSetting("heroAvgEarning"),
-      partnerGetSetting("heroOfficeWorkerAvg"), partnerGetSetting("recruitingClaims"),
-      partnerGetSetting("commission"),
-    ]);
+  const [
+    kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
+    claimsRaw, commissionRaw, heroEyebrow, heroHeadline, heroStatLine, applyLockedWeekdaysRaw,
+  ] = await Promise.all([
+    partnerGetSetting("kakaoChannelUrl"), partnerGetSetting("messagingProvider"),
+    partnerGetSetting("heroTopEarning"), partnerGetSetting("heroAvgEarning"),
+    partnerGetSetting("heroOfficeWorkerAvg"), partnerGetSetting("recruitingClaims"),
+    partnerGetSetting("commission"), partnerGetSetting("heroEyebrow"),
+    partnerGetSetting("heroHeadline"), partnerGetSetting("heroStatLine"),
+    partnerGetSetting("applyLockedWeekdays"),
+  ]);
 
   const validProviders = ["unconfigured", "solapi", "aligo", "twilio", "webhook"] as const;
   const provider = validProviders.includes(messagingProvider as any) ? (messagingProvider as (typeof validProviders)[number]) : "unconfigured";
-
-  let commission = null, recruitingClaims: any = null;
+  let commission = null, recruitingClaims: any = null, applyLockedWeekdays: number[] = [];
   try { if (commissionRaw) commission = JSON.parse(commissionRaw); } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.commission" }); }
   try { if (claimsRaw) recruitingClaims = JSON.parse(claimsRaw); } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.recruitingClaims" }); }
+  if (applyLockedWeekdaysRaw) {
+    try {
+      const parsed = JSON.parse(applyLockedWeekdaysRaw);
+      if (Array.isArray(parsed) && parsed.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 6)) {
+        applyLockedWeekdays = parsed.filter((v: number, i: number, a: number[]) => a.indexOf(v) === i).sort((a: number, b: number) => a - b);
+      }
+    } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.applyLockedWeekdays" }); }
+  }
 
   return {
     kakaoChannelUrl, messagingProvider: provider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
     evidenceNote: recruitingClaims?.evidenceNote ?? "", selfRentalAllowed: recruitingClaims?.selfRentalAllowed ?? true,
-    commission, recruitingClaims,
+    commission, recruitingClaims, heroEyebrow: heroEyebrow || undefined,
+    heroHeadline: heroHeadline || undefined, heroStatLine: heroStatLine || undefined, applyLockedWeekdays,
   };
 }
 
@@ -53,18 +62,23 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
     selfRentalAllowed: input.selfRentalAllowed ?? true,
   };
   const tasks: Promise<unknown>[] = [
-    partnerUpsertSetting("kakaoChannelUrl", input.kakaoChannelUrl),
-    partnerUpsertSetting("messagingProvider", input.messagingProvider),
-    partnerUpsertSetting("heroTopEarning", input.heroTopEarning),
-    partnerUpsertSetting("heroAvgEarning", input.heroAvgEarning),
-    partnerUpsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg),
+    partnerUpsertSetting("kakaoChannelUrl", input.kakaoChannelUrl ?? ""),
+    partnerUpsertSetting("messagingProvider", input.messagingProvider ?? "unconfigured"),
+    partnerUpsertSetting("heroTopEarning", input.heroTopEarning ?? ""),
+    partnerUpsertSetting("heroAvgEarning", input.heroAvgEarning ?? ""),
+    partnerUpsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg ?? ""),
     partnerUpsertSetting("recruitingClaims", JSON.stringify(recruitingClaimsData)),
     firestore.collection("siteSettings").doc("evidenceNote").delete().catch((e) => {
       captureServerError(e, { stage: "partnerSettings.deleteOldEvidenceNote" });
     }),
   ];
-  if (input.commission !== undefined) {
-    tasks.push(partnerUpsertSetting("commission", input.commission ? JSON.stringify(input.commission) : ""));
+  if (input.commission !== undefined) tasks.push(partnerUpsertSetting("commission", input.commission ? JSON.stringify(input.commission) : ""));
+  if (input.heroEyebrow !== undefined) tasks.push(partnerUpsertSetting("heroEyebrow", input.heroEyebrow.trim()));
+  if (input.heroHeadline !== undefined) tasks.push(partnerUpsertSetting("heroHeadline", input.heroHeadline.trim()));
+  if (input.heroStatLine !== undefined) tasks.push(partnerUpsertSetting("heroStatLine", input.heroStatLine.trim()));
+  if (input.applyLockedWeekdays !== undefined) {
+    const sorted = input.applyLockedWeekdays.filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
+    tasks.push(partnerUpsertSetting("applyLockedWeekdays", JSON.stringify(sorted)));
   }
   await Promise.all(tasks);
 }
@@ -73,16 +87,9 @@ export async function savePartnerCommission(commission: CommissionConfig): Promi
   await partnerUpsertSetting("commission", JSON.stringify(commission));
 }
 
-export interface CommissionTier {
-  name: string;
-  rate: number;
-  minLeads: number;
-}
-
+export interface CommissionTier { name: string; rate: number; minLeads: number; }
 export const DEFAULT_COMMISSION_TIERS: CommissionTier[] = [
-  { name: "Standard", rate: 0.10, minLeads: 0 },
-  { name: "Pro", rate: 0.12, minLeads: 5 },
-  { name: "Master", rate: 0.15, minLeads: 15 },
+  { name: "Standard", rate: 0.10, minLeads: 0 }, { name: "Pro", rate: 0.12, minLeads: 5 }, { name: "Master", rate: 0.15, minLeads: 15 },
 ];
 
 export class CommissionNotConfiguredError extends TRPCError {
@@ -94,15 +101,12 @@ export class CommissionNotConfiguredError extends TRPCError {
 }
 
 export async function notifyCommissionUnsetOncePerDay(targetDate?: string): Promise<boolean> {
-  const now = new Date();
-  const dateStr = targetDate ?? toKstDateString(now);
-  const docId = `commission_tiers_missing_${dateStr}`;
+  const now = new Date(), dateStr = targetDate ?? toKstDateString(now), docId = `commission_tiers_missing_${dateStr}`;
   const docRef = firestore.collection(OPERATOR_NOTIFICATIONS).doc(docId);
   const existing = await docRef.get();
   if (existing.exists) return false;
   await docRef.set({
-    type: "system",
-    title: "수수료 정책 미설정 경고",
+    type: "system", title: "수수료 정책 미설정 경고",
     message: "파트너스 수수료 기준(commission_tiers)이 CMS에 설정되지 않아 정산 기능이 일시 중단되었습니다. CMS에서 수수료 정책을 등록해 주세요.",
     recipientId: null, targetRoles: ["president", "super_admin"], branchId: null, readBy: [],
     createdAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
@@ -139,52 +143,27 @@ export async function getCommissionTable(): Promise<CommissionTierRow[]> {
 }
 
 export interface CommissionBreakdown {
-  grossAmount: number;
-  contractCount: number;
-  referralCount: number;
-  contractPerUnit: number;
-  referralPerUnit: number;
-  contractGross: number;
-  referralGross: number;
-  perUnitKrw: number;
+  grossAmount: number; contractCount: number; referralCount: number; contractPerUnit: number;
+  referralPerUnit: number; contractGross: number; referralGross: number; perUnitKrw: number;
 }
 
 export function computeCommission(
-  table: unknown,
-  counts: number | { contract?: number; referral?: number; contracts?: number; referrals?: number }
+  table: unknown, counts: number | { contract?: number; referral?: number; contracts?: number; referrals?: number }
 ): CommissionBreakdown {
-  if (!Array.isArray(table) || table.length === 0) {
-    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
-  }
+  if (!Array.isArray(table) || table.length === 0) throw new CommissionNotConfiguredError("수수료 CMS 미설정");
   const hasContract = table.some((r: any) => r?.track === "contract" || (!r?.track && (r?.minCount !== undefined || r?.minLeads !== undefined)));
   const hasReferral = table.some((r: any) => r?.track === "referral");
-  if (!hasContract || !hasReferral) {
-    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
-  }
+  if (!hasContract || !hasReferral) throw new CommissionNotConfiguredError("수수료 CMS 미설정");
   const normalized = normalizeCommissionTable(table);
-  if (!normalized) {
-    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
-  }
-  const contractCount = typeof counts === "number"
-    ? Math.max(0, Math.floor(counts))
-    : Math.max(0, Math.floor(counts.contracts ?? counts.contract ?? 0));
-  const referralCount = typeof counts === "number"
-    ? 0
-    : Math.max(0, Math.floor(counts.referrals ?? counts.referral ?? 0));
+  if (!normalized) throw new CommissionNotConfiguredError("수수료 CMS 미설정");
+  const contractCount = typeof counts === "number" ? Math.max(0, Math.floor(counts)) : Math.max(0, Math.floor(counts.contracts ?? counts.contract ?? 0));
+  const referralCount = typeof counts === "number" ? 0 : Math.max(0, Math.floor(counts.referrals ?? counts.referral ?? 0));
   const contractTier = resolveCommissionTier(COMMISSION_TRACKS[0], contractCount, normalized);
   const referralTier = resolveCommissionTier(COMMISSION_TRACKS[1], referralCount, normalized);
-  if (!contractTier || !referralTier) {
-    throw new CommissionNotConfiguredError("수수료 CMS 미설정");
-  }
-  const contractPerUnit = contractTier.perUnitKrw;
-  const referralPerUnit = referralTier.perUnitKrw;
-  const contractGross = contractCount * contractPerUnit;
-  const referralGross = referralCount * referralPerUnit;
-  return {
-    grossAmount: contractGross + referralGross,
-    contractCount, referralCount, contractPerUnit, referralPerUnit,
-    contractGross, referralGross, perUnitKrw: contractPerUnit,
-  };
+  if (!contractTier || !referralTier) throw new CommissionNotConfiguredError("수수료 CMS 미설정");
+  const contractPerUnit = contractTier.perUnitKrw, referralPerUnit = referralTier.perUnitKrw;
+  const contractGross = contractCount * contractPerUnit, referralGross = referralCount * referralPerUnit;
+  return { grossAmount: contractGross + referralGross, contractCount, referralCount, contractPerUnit, referralPerUnit, contractGross, referralGross, perUnitKrw: contractPerUnit };
 }
 
 export async function computeCurrentCommission(
