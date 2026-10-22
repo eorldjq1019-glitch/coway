@@ -120,7 +120,7 @@ export const appRouter = router({
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`onboarding:${ip}`, { maxRequests: 30, windowMs: 15 * 60 * 1000 });
       const portal = await getCustomerPortal(input.token);
-      if (!portal) throw new Error("유효하지 않은 고객 확인 링크입니다.");
+      if (!portal) throw new TRPCError({ code: "NOT_FOUND", message: "유효하지 않은 고객 확인 링크입니다." });
       await toggleOnboardingTask(portal.lead.id, input.taskKey, input.completed);
       return { success: true };
     }),
