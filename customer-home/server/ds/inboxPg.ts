@@ -41,11 +41,17 @@ function toIsoUtc(val: unknown): string {
   return new Date().toISOString();
 }
 
+// 대상 직렬화: 재생기 claim·complete·resolve 와 같은 advisory xact 락(대상 = coalesce(target_id, id))을
+// 이 문장의 첫 단계로 잡는다. 락은 이 문장(또는 호출자가 연 트랜잭션)이 끝날 때까지 유지된다.
 const INSERT_SQL = `
+WITH lk AS MATERIALIZED (
+  SELECT pg_advisory_xact_lock(hashtext('inbox:' || coalesce($6::text, $1::text)))
+)
 INSERT INTO ds.inbox (
   id, kind, payload_hash, payload_enc, ref_raw, target_id,
   status, lease_owner, lease_gen, lease_until, heartbeat_at, attempts, verified
-) VALUES ($1, $2, $3, $4, $5, $6, 'pending', NULL, 0, NULL, NULL, 0, $7)
+) SELECT $1::text, $2::text, $3::text, $4::text, $5::text, $6::text, 'pending', NULL, 0, NULL, NULL, 0, $7::boolean
+FROM lk
 ON CONFLICT (id) DO NOTHING
 RETURNING received_at;
 `.trim();

@@ -113,3 +113,28 @@ describe("ds.inbox.sameKeyDiffBody (단위) — PG", () => {
     ).rejects.toThrow(DsUnavailableError);
   });
 });
+
+describe("ds.inbox.targetLock (단위) — PG 삽입도 대상 직렬화 락을 잡는다", () => {
+  it("트랜잭션 안에서 삽입하면 대상 advisory 락이 커밋까지 유지되고, 대상 없는 행은 자기 id 가 대상", async () => {
+    const db = new PGlite();
+    await db.exec(fs.readFileSync(path.join(__dirname, "inbox.sql"), "utf-8"));
+    try {
+      await db.exec("BEGIN");
+      await insertComparePg(db, { id: "tl-1", kind: "lead", payloadHash: "h", payloadEnc: "e", targetId: "TGT" });
+      await insertComparePg(db, { id: "tl-2", kind: "lead", payloadHash: "h", payloadEnc: "e" });
+      const held = await db.query<{ n: number }>(
+        "SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND granted"
+      );
+      expect(held.rows[0]?.n).toBe(2);
+      const expected = await db.query<{ n: number }>(
+        "SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND objid::bigint IN (hashtext('inbox:TGT')::bigint & 4294967295, hashtext('inbox:tl-2')::bigint & 4294967295)"
+      );
+      expect(expected.rows[0]?.n).toBe(2);
+      await db.exec("COMMIT");
+      const after = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory'");
+      expect(after.rows[0]?.n).toBe(0);
+    } finally {
+      await db.close();
+    }
+  });
+});
