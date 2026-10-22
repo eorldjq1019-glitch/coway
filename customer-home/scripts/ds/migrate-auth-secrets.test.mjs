@@ -109,4 +109,48 @@ describe("migrate-auth-secrets CLI and logic tests", () => {
     expect(stats2.migrated).toBe(0);
     expect(stats2.alreadyMigrated).toBe(1);
   });
+
+  it("(5) reject invalid format (NaN counter, empty cipherText, enabled:'true') with 0 writes", async () => {
+    process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
+    const invalidCases = [
+      { id: "u_nan", mfa: { enabled: true, secretEnc: { cipherText: "c1", iv: "iv1", authTag: "t1" }, backupCodeHashes: ["h1"], lastTotpCounter: NaN } },
+      { id: "u_empty", mfa: { enabled: true, secretEnc: { cipherText: "  ", iv: "iv1", authTag: "t1" }, backupCodeHashes: ["h1"] } },
+      { id: "u_str", mfa: { enabled: "true", secretEnc: { cipherText: "c1", iv: "iv1", authTag: "t1" }, backupCodeHashes: ["h1"] } },
+    ];
+
+    for (const testCase of invalidCases) {
+      const store = new Map();
+      store.set(`users/${testCase.id}`, { openId: testCase.id, mfa: testCase.mfa });
+
+      const db = {
+        collection: (col) => ({
+          get: async () => {
+            const docs = [];
+            for (const [k, v] of store.entries()) {
+              if (k.startsWith(`${col}/`)) docs.push({ id: k.split("/")[1], ref: { path: k }, data: () => v });
+            }
+            return { docs, size: docs.length };
+          },
+          doc: (id) => ({
+            id, path: `${col}/${id}`,
+            get: async () => ({ exists: store.has(`${col}/${id}`), data: () => store.get(`${col}/${id}`) || null }),
+          }),
+        }),
+        runTransaction: async (cb) => {
+          const tx = {
+            get: async (ref) => ({ exists: store.has(ref.path), data: () => store.get(ref.path) || null }),
+            set: (ref, data) => { store.set(ref.path, data); },
+            update: (ref, patch) => { store.set(ref.path, { ...(store.get(ref.path) || {}), ...patch }); },
+          };
+          return cb(tx);
+        },
+      };
+
+      const stats = await runMigration({ apply: true, silent: true, db });
+      expect(stats.formatErrors).toBe(1);
+      expect(stats.migrated).toBe(0);
+      expect(store.has(`authSecrets/${testCase.id}`)).toBe(false);
+      expect(store.get(`users/${testCase.id}`).mfa).toBeDefined();
+    }
+  });
 });

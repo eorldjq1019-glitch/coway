@@ -2,7 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, firebaseAuthedProcedure } from "../_core/trpc.js";
 import { generateTotpSecret, generateBackupCodes } from "../_core/mfa.js";
-import { disableUserMfa, replaceUserBackupCodes, logMfaAudit, verifyAndConsumeMfaTokenAtomic } from "../db/userMfa.js";
+import { disableUserMfa, regenerateBackupCodesAtomic, logMfaAudit, verifyAndConsumeMfaTokenAtomic } from "../db/userMfa.js";
 import { confirmPendingMfaAtomic, startReenrollmentAtomic, type MfaSlot } from "../db/authSecrets.js";
 import { encryptSensitiveData } from "../_core/sensitiveEnvelope.js";
 import QRCode from "qrcode";
@@ -118,12 +118,8 @@ export const securityMfaRouter = router({
       const ip = getClientIp(ctx.req);
       await assertRateLimit(`mfa:regen:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
       await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
-      await verifyAndConsumeMfaTokenAtomic(ctx.user.openId, token, {
-        mode: "totp_only",
-        invalidErrorMessage: "현재 인증번호가 일치하지 않습니다.",
-      });
       const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
-      await replaceUserBackupCodes(ctx.user.openId, hashedBackupCodes);
+      await regenerateBackupCodesAtomic(ctx.user.openId, token, hashedBackupCodes);
       await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_regenerated", entityType: "user", entityId: ctx.user.openId, afterJson: { count: 8 } });
       return { success: true, backupCodes };
     }),

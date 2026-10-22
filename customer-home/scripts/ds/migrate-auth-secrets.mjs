@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { validateMfaSlot } from "../../server/db/authSecrets.ts";
 import { initializeApp, getApps, getApp } from "firebase-admin/app";
 import { getFirestore, Timestamp, FieldValue } from "firebase-admin/firestore";
 import { DS_PROD_PROJECT_ID } from "./lib/project.mjs";
@@ -27,7 +28,7 @@ export async function runMigration(options = {}) {
     return getFirestore(app);
   })();
 
-  const stats = { scanned: 0, toMigrate: 0, migrated: 0, alreadyMigrated: 0, conflicts: 0, skippedNull: 0 };
+  const stats = { scanned: 0, toMigrate: 0, migrated: 0, alreadyMigrated: 0, conflicts: 0, skippedNull: 0, formatErrors: 0 };
   const usersSnap = await db.collection("users").get();
   stats.scanned = usersSnap.size;
 
@@ -41,6 +42,16 @@ export async function runMigration(options = {}) {
         if (apply) await db.runTransaction(async (tx) => { tx.update(userDoc.ref, { mfa: FieldValue.delete() }); });
         stats.skippedNull++;
       }
+      continue;
+    }
+
+    if (mfa.enabled !== true && mfa.enabled !== false) {
+      stats.formatErrors++;
+      continue;
+    }
+    const slotName = mfa.enabled === true ? "active" : "pending";
+    if (!validateMfaSlot(mfa, slotName, openId)) {
+      stats.formatErrors++;
       continue;
     }
 
@@ -67,6 +78,15 @@ export async function runMigration(options = {}) {
         }
         const curMfa = currentU.data()?.mfa;
         if (!curMfa || typeof curMfa !== "object") return;
+        if (curMfa.enabled !== true && curMfa.enabled !== false) {
+          stats.formatErrors++;
+          return;
+        }
+        const slotName = curMfa.enabled === true ? "active" : "pending";
+        if (!validateMfaSlot(curMfa, slotName, openId)) {
+          stats.formatErrors++;
+          return;
+        }
 
         const now = Timestamp.now();
         const slot = {
@@ -96,7 +116,7 @@ export async function runMigration(options = {}) {
 
   if (!silent) {
     console.log(`[migrate-auth-secrets] 모드: ${apply ? "APPLY" : "DRY-RUN"}`);
-    console.log(`[migrate-auth-secrets] 대상=${stats.toMigrate}, 실행=${stats.migrated}, 기이관=${stats.alreadyMigrated}, 충돌=${stats.conflicts}, 스캔=${stats.scanned}`);
+    console.log(`[migrate-auth-secrets] 대상=${stats.toMigrate}, 실행=${stats.migrated}, 기이관=${stats.alreadyMigrated}, 충돌=${stats.conflicts}, 형식오류=${stats.formatErrors}, 스캔=${stats.scanned}`);
   }
 
   return stats;

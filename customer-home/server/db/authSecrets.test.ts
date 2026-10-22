@@ -3,14 +3,11 @@ import { FieldValue } from "firebase-admin/firestore";
 
 const mockAuthSecrets = new Map<string, any>();
 const mockUsers = new Map<string, any>();
-export let deleteFieldCalls: string[] = [];
+vi.mock("../_core/env.js", async (orig) => ({ ...(await orig<any>()), isTest: () => false }));
 
 vi.mock("../_core/firestore.js", () => {
   const makeDoc = (store: Map<string, any>, colName: string, id: string) => ({
-    id,
-    ref: { id, path: `${colName}/${id}` },
-    exists: store.has(id),
-    data: () => store.get(id),
+    id, ref: { id, path: `${colName}/${id}` }, exists: store.has(id), data: () => store.get(id),
   });
   return {
     firestore: {
@@ -18,8 +15,7 @@ vi.mock("../_core/firestore.js", () => {
         const store = colName === "authSecrets" ? mockAuthSecrets : mockUsers;
         return {
           doc: (id: string) => ({
-            id,
-            path: `${colName}/${id}`,
+            id, path: `${colName}/${id}`,
             get: async () => makeDoc(store, colName, id),
             set: async (val: any) => { store.set(id, val); },
             update: async (val: any) => { store.set(id, { ...store.get(id), ...val }); },
@@ -36,19 +32,22 @@ vi.mock("../_core/firestore.js", () => {
         };
       },
       runTransaction: async (cb: any) => {
+        let hasWritten = false;
         const tx = {
           get: async (target: any) => {
-            const isQ = typeof target?.get === "function";
-            if (isQ) return target.get();
+            if (hasWritten) throw new Error("Firestore transactions require all reads to be executed before all writes");
+            if (typeof target?.get === "function") return target.get();
             const col = target?.path?.startsWith("authSecrets") ? mockAuthSecrets : mockUsers;
             const cName = target?.path?.startsWith("authSecrets") ? "authSecrets" : "users";
             return makeDoc(col, cName, target.id);
           },
           set: (ref: any, data: any) => {
+            hasWritten = true;
             const store = ref?.path?.startsWith("authSecrets") ? mockAuthSecrets : mockUsers;
             store.set(ref.id, data);
           },
           update: (ref: any, data: any) => {
+            hasWritten = true;
             const store = ref?.path?.startsWith("authSecrets") ? mockAuthSecrets : mockUsers;
             const curr = store.get(ref.id) || {};
             for (const [k, v] of Object.entries(data)) {
@@ -64,21 +63,8 @@ vi.mock("../_core/firestore.js", () => {
   };
 });
 
-import {
-  setForceFirestoreForTests,
-  validateMfaSlot,
-  getUserMfa,
-  readAuthSecretsRecord,
-  type MfaSlot,
-} from "./authSecrets.js";
-import {
-  saveUserMfaEnrollment,
-  confirmUserMfa,
-  updateUserMfaTotpCounter,
-  consumeUserBackupCode,
-  replaceUserBackupCodes,
-  disableUserMfa,
-} from "./userMfa.js";
+import { validateMfaSlot, getUserMfa, readAuthSecretsRecord, type MfaSlot } from "./authSecrets.js";
+import { saveUserMfaEnrollment, updateUserMfaTotpCounter, consumeUserBackupCode, replaceUserBackupCodes, disableUserMfa } from "./userMfa.js";
 
 describe("authSecrets reading and writing", () => {
   const encA = { cipherText: "cipherA", iv: "ivA", authTag: "tagA" };
@@ -89,21 +75,18 @@ describe("authSecrets reading and writing", () => {
     process.env.SENSITIVE_ENVELOPE_KEY = "12345678901234567890123456789012";
     mockAuthSecrets.clear();
     mockUsers.clear();
-    setForceFirestoreForTests(true);
   });
 
   it("(a) 새 문서 active 만 -> 새 active 반환", async () => {
     mockAuthSecrets.set("u1", { active: slotA, pending: null, updatedAt: new Date() });
     const m = await getUserMfa("u1");
-    expect(m?.enabled).toBe(true);
-    expect(m?.secretEnc.cipherText).toBe("cipherA");
+    expect(m?.enabled).toBe(true); expect(m?.secretEnc.cipherText).toBe("cipherA");
   });
 
   it("(b) 새 문서 없음·옛 mfa enabled:true -> 옛 값으로 active 반환", async () => {
     mockUsers.set("u2", { openId: "u2", mfa: { ...slotA, enabled: true }, mfaEnabled: true });
     const m = await getUserMfa("u2");
-    expect(m?.enabled).toBe(true);
-    expect(m?.secretEnc.cipherText).toBe("cipherA");
+    expect(m?.enabled).toBe(true); expect(m?.secretEnc.cipherText).toBe("cipherA");
   });
 
   it("(c) 새·옛 둘 다(다름) -> 새 우선", async () => {
@@ -125,15 +108,13 @@ describe("authSecrets reading and writing", () => {
   it("(f) users 를 doc ID 로만 찾는 사용자 -> 레거시 대체 성공", async () => {
     mockUsers.set("u6_doc_id", { mfa: { ...slotA, enabled: true } });
     const m = await getUserMfa("u6_doc_id");
-    expect(m?.enabled).toBe(true);
-    expect(m?.secretEnc.cipherText).toBe("cipherA");
+    expect(m?.enabled).toBe(true); expect(m?.secretEnc.cipherText).toBe("cipherA");
   });
 
   it("(g) 새 문서 active 형식 오류 + 정상 옛 필드 -> 거부(대체 안 함)", async () => {
     mockAuthSecrets.set("u7", { active: { secretEnc: { cipherText: "" } }, pending: null });
     mockUsers.set("u7", { openId: "u7", mfa: { ...slotA, enabled: true } });
-    const m = await getUserMfa("u7");
-    expect(m).toBeNull();
+    expect(await getUserMfa("u7")).toBeNull();
   });
 
   it("(h) {mfaEnabled:false, mfa:{enabled:true}} -> 활성", async () => {
@@ -176,8 +157,7 @@ describe("authSecrets reading and writing", () => {
     expect(s.active.secretEnc).toEqual(encA);
     expect(s.active.lastTotpCounter).toBe(99);
     const u = mockUsers.get("u_write_1");
-    expect(u.mfa).toBeUndefined();
-    expect(u.mfaEnabled).toBe(true);
+    expect(u.mfa).toBeUndefined(); expect(u.mfaEnabled).toBe(true);
   });
 
   it("쓰기 함수: enroll·confirm·backup 소비·backup 교체·disable 이 authSecrets 와 users 갱신", async () => {
@@ -193,5 +173,11 @@ describe("authSecrets reading and writing", () => {
 
     await disableUserMfa("u_write_3");
     expect(mockAuthSecrets.get("u_write_3")?.active).toBeNull();
+  });
+
+  it("(f) users 를 doc ID 로만 찾는 사용자 쓰기 함수 트랜잭션 읽기-쓰기 순서 통과", async () => {
+    mockUsers.set("doc_only_u", { mfa: { ...slotA, enabled: true } });
+    await updateUserMfaTotpCounter("doc_only_u", 101);
+    expect(mockAuthSecrets.get("doc_only_u")?.active.lastTotpCounter).toBe(101);
   });
 });

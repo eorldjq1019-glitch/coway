@@ -8,6 +8,8 @@ const mockAuthSecrets = new Map<string, any>();
 const mockUsers = new Map<string, any>();
 let txQueue = Promise.resolve();
 
+vi.mock("./_core/env.js", async (orig) => ({ ...(await orig<any>()), isTest: () => false }));
+
 vi.mock("./_core/firestore.js", () => {
   const makeDoc = (store: Map<string, any>, colName: string, id: string) => ({
     id,
@@ -37,20 +39,24 @@ vi.mock("./_core/firestore.js", () => {
         return new Promise((resolve, reject) => {
           txQueue = txQueue.then(async () => {
             const writes: Array<() => void> = [];
+            let hasWritten = false;
             const tx = {
               get: async (target: any) => {
+                if (hasWritten) throw new Error("Firestore transactions require all reads to be executed before all writes");
                 if (typeof target?.get === "function") return target.get();
                 const col = target?.path?.startsWith("authSecrets") ? mockAuthSecrets : mockUsers;
                 const cName = target?.path?.startsWith("authSecrets") ? "authSecrets" : "users";
                 return makeDoc(col, cName, target.id);
               },
               set: (ref: any, data: any) => {
+                hasWritten = true;
                 writes.push(() => {
                   const store = ref?.path?.startsWith("authSecrets") ? mockAuthSecrets : mockUsers;
                   store.set(ref.id, JSON.parse(JSON.stringify(data)));
                 });
               },
               update: (ref: any, data: any) => {
+                hasWritten = true;
                 writes.push(() => {
                   const store = ref?.path?.startsWith("authSecrets") ? mockAuthSecrets : mockUsers;
                   const curr = store.get(ref.id) || {};
@@ -77,12 +83,11 @@ vi.mock("./_core/firestore.js", () => {
 });
 
 import {
-  setForceFirestoreForTests,
   startReenrollmentAtomic,
   confirmPendingMfaAtomic,
-  verifyAndConsumeMfaTokenAtomic,
   type MfaSlot,
 } from "./db/authSecrets.js";
+import { verifyAndConsumeMfaTokenAtomic } from "./db/userMfa.js";
 
 describe("mfa.reenroll atomic tests", () => {
   process.env.SENSITIVE_ENVELOPE_KEY = "12345678901234567890123456789012";
@@ -103,7 +108,6 @@ describe("mfa.reenroll atomic tests", () => {
     mockAuthSecrets.clear();
     mockUsers.clear();
     txQueue = Promise.resolve();
-    setForceFirestoreForTests(true);
   });
 
   it("active 있는 사용자의 재등록 시작 시 현재 토큰 검증 필수", async () => {

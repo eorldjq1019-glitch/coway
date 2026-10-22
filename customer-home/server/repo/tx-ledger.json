@@ -102,6 +102,56 @@
       "raceTest": null
     },
     {
+      "site": "server/db/authSecrets.ts#confirmPendingMfaAtomic#1",
+      "line": 122,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": "server/db/authSecrets.atomic.test.ts::confirmPendingMfaAtomic: 동일 토큰 동시 2건 제출 시 정확히 1건 성공 1건 거부"
+    },
+    {
+      "site": "server/db/authSecrets.ts#disableUserMfa#1",
+      "line": 187,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/authSecrets.ts#regenerateBackupCodesAtomic#1",
+      "line": 160,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": "server/db/authSecrets.atomic.test.ts::regenerateBackupCodesAtomic: 재발급과 pending confirm 동시 시 active 변경되면 재발급 실패 (쓰기 0)"
+    },
+    {
+      "site": "server/db/authSecrets.ts#startReenrollmentAtomic#1",
+      "line": 137,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": "server/mfa.reenroll.test.ts::재등록 시작과 기존 pending confirm 동시 경주(Promise.all) -> 원자적 순서 보장"
+    },
+    {
+      "site": "server/db/authSecrets.ts#updateActiveSlotAtomic#1",
+      "line": 175,
+      "domain": "R3",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/agentIntake.ts#confirmAgentConsultation#1",
       "line": 62,
       "domain": "R1",

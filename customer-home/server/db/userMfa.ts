@@ -11,8 +11,9 @@ import {
   startReenrollmentAtomic,
   updateActiveSlotAtomic,
   verifyAndConsumeMfaTokenAtomicCore,
+  regenerateBackupCodesAtomic as authSecretsRegenerateBackupCodes,
+  applyVerifyLogic,
   memorySecretsStore,
-  forceFirestore,
   type UserMfaRecord,
   type MfaSlot,
 } from "./authSecrets.js";
@@ -27,9 +28,15 @@ export async function verifyAndConsumeMfaTokenAtomic(
 ): Promise<{ success: boolean; usedBackup: boolean; remainingCodesCount: number }> {
   const cleanToken = token.trim();
   if (!cleanToken) throw new TRPCError({ code: "BAD_REQUEST", message: options?.invalidErrorMessage || "인증번호를 입력해주세요." });
-  return await firestore.runTransaction(async (tx) => {
-    return await verifyAndConsumeMfaTokenAtomicCore(openId, cleanToken, tx, options);
-  });
+  return await firestore.runTransaction(async (tx) => verifyAndConsumeMfaTokenAtomicCore(openId, cleanToken, tx, options));
+}
+
+export async function regenerateBackupCodesAtomic(
+  openId: string,
+  token: string,
+  newHashes: string[]
+): Promise<{ success: boolean }> {
+  return await authSecretsRegenerateBackupCodes(openId, token, newHashes);
 }
 
 export async function logMfaAudit(input: {
@@ -55,9 +62,9 @@ export async function saveUserMfaEnrollment(openId: string, secret: string, back
 }
 
 export async function confirmUserMfa(openId: string, lastTotpCounter?: number): Promise<void> {
-  if (isTest() && !forceFirestore && memorySecretsStore.has(openId)) {
-    const mem = memorySecretsStore.get(openId)!;
-    if (mem.pending) {
+  if (isTest() && memorySecretsStore.has(openId)) {
+    const mem = memorySecretsStore.get(openId);
+    if (mem?.pending) {
       mem.active = { ...mem.pending, lastTotpCounter, verifiedAt: new Date() };
       mem.pending = null;
       mem.updatedAt = new Date();
@@ -68,27 +75,27 @@ export async function confirmUserMfa(openId: string, lastTotpCounter?: number): 
 }
 
 export async function updateUserMfaTotpCounter(openId: string, lastTotpCounter: number): Promise<void> {
-  if (isTest() && !forceFirestore && memorySecretsStore.has(openId)) {
-    const mem = memorySecretsStore.get(openId)!;
-    if (mem.active) { mem.active.lastTotpCounter = lastTotpCounter; mem.updatedAt = new Date(); }
+  if (isTest() && memorySecretsStore.has(openId)) {
+    const mem = memorySecretsStore.get(openId);
+    if (mem?.active) { mem.active.lastTotpCounter = lastTotpCounter; mem.updatedAt = new Date(); }
     return;
   }
   await updateActiveSlotAtomic(openId, { lastTotpCounter });
 }
 
 export async function consumeUserBackupCode(openId: string, remainingHashedCodes: string[]): Promise<void> {
-  if (isTest() && !forceFirestore && memorySecretsStore.has(openId)) {
-    const mem = memorySecretsStore.get(openId)!;
-    if (mem.active) { mem.active.backupCodeHashes = remainingHashedCodes; mem.updatedAt = new Date(); }
+  if (isTest() && memorySecretsStore.has(openId)) {
+    const mem = memorySecretsStore.get(openId);
+    if (mem?.active) { mem.active.backupCodeHashes = remainingHashedCodes; mem.updatedAt = new Date(); }
     return;
   }
   await updateActiveSlotAtomic(openId, { backupCodeHashes: remainingHashedCodes });
 }
 
 export async function replaceUserBackupCodes(openId: string, backupCodeHashes: string[]): Promise<void> {
-  if (isTest() && !forceFirestore && memorySecretsStore.has(openId)) {
-    const mem = memorySecretsStore.get(openId)!;
-    if (mem.active) { mem.active.backupCodeHashes = backupCodeHashes; mem.updatedAt = new Date(); }
+  if (isTest() && memorySecretsStore.has(openId)) {
+    const mem = memorySecretsStore.get(openId);
+    if (mem?.active) { mem.active.backupCodeHashes = backupCodeHashes; mem.updatedAt = new Date(); }
     return;
   }
   await updateActiveSlotAtomic(openId, { backupCodeHashes });
