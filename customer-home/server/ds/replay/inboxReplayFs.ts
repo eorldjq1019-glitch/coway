@@ -73,6 +73,8 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
         if (!snap.exists) return { kind: "lost" };
         const row = parseDocToRow(snap.data());
         if (targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
+        // targetKey 없는 행(3차 이전 형식)은 같은 대상 조회에 안 잡혀 순서가 깨진다 — 처리하지 않고 거부(운영 미연결이라 0건, 생기면 백필 후 재생)
+        if (snap.data().targetKey !== targetId) return { kind: "lost" };
         // 대상 키 = 대상 id ?? 자기 id — 대상 열이 빈 행도 같은 머리 문서 규칙을 따른다(inboxFs 삽입·PG coalesce 와 같음)
         const headRef = db.doc(`dsInboxHead/${targetId}`);
         const nowUs = extractReadTimeUs(snap);

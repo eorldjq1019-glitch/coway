@@ -47,7 +47,7 @@ describe("ds.replay.fs", () => {
     const port = createInboxReplayFs(db);
     const rowId = `lane-steal-${Date.now()}`;
     await seedDoc(db, `dsInbox/${rowId}`, {
-      id: rowId, kind: "lead", status: "pending", claims: 0, leaseGen: 0,
+      id: rowId, kind: "lead", targetKey: rowId, status: "pending", claims: 0, leaseGen: 0,
       receivedAt: Timestamp.now(), payloadHash: DEFAULT_HASH,
     });
 
@@ -66,7 +66,7 @@ describe("ds.replay.fs", () => {
     const port = createInboxReplayFs(db);
     const rowId = `lane-hb-${Date.now()}`;
     await seedDoc(db, `dsInbox/${rowId}`, {
-      id: rowId, kind: "lead", status: "pending", claims: 0, leaseGen: 0,
+      id: rowId, kind: "lead", targetKey: rowId, status: "pending", claims: 0, leaseGen: 0,
       receivedAt: Timestamp.now(), payloadHash: DEFAULT_HASH,
     });
 

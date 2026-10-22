@@ -22,7 +22,7 @@ export function createMemoryInboxReplayPort(initialTimeUs = 1000) {
       if (typeof targetId !== "string" || targetId.trim() === "") throw new Error("DS_REPLAY_CLAIM_TARGET_REQUIRED");
       const row = store.get(id);
       if (!row || targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
-      const prior = row.targetId ? Array.from(store.values()).filter((r) => r.targetId === row.targetId) : [];
+      const prior = Array.from(store.values()).filter((r) => (r.targetId ?? r.id) === targetId); // 대상 키 = 대상 id ?? 자기 id(FS targetKey·PG coalesce 와 같음)
       const dec = decideClaim(row, prior, currentTimeUs);
       if (dec.kind === "lost" || dec.kind === "prior_open") return dec;
       if (dec.kind === "prior_blocking") { if (row.status === "pending") row.status = "blocked_by_prior"; return dec; }
@@ -51,7 +51,7 @@ export function createMemoryInboxReplayPort(initialTimeUs = 1000) {
       const row = store.get(valid.id);
       if (!row) throw new Error("Not found");
       if (!BLOCKING_STATUSES.has(row.status)) throw new ReplayNotBlockingError(`Not blocking: ${row.status}`);
-      const tRows = row.targetId ? Array.from(store.values()).filter((r) => r.targetId === row.targetId) : [];
+      const key = row.targetId ?? row.id, tRows = Array.from(store.values()).filter((r) => (r.targetId ?? r.id) === key);
       const releasable = releasableAfterResolve(row, tRows);
       if (injectAuditFailure) throw new Error("INJECTED_AUDIT_FAILURE");
       const fromStatus = row.status;
