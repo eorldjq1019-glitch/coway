@@ -65,6 +65,7 @@ export function StoreSearch() {
 
   return (
     <StoreLayout>
+      <meta name="robots" content="noindex" />
       <div className="py-4 md:py-8 max-w-4xl mx-auto">
         <form onSubmit={handleSearchSubmit} className="mb-8">
           <div className="flex items-center w-full min-h-[50px] bg-background border-2 border-border rounded-xl focus-within:border-primary shadow-sm">

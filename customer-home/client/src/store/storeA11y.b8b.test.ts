@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
+(globalThis as any).React = React;
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { STORE_TEXT } from "./storeTexts";
@@ -26,6 +27,10 @@ vi.mock("./StoreLayout", () => ({
     React.createElement("div", { "data-layout": "store" }, children),
 }));
 
+vi.mock("@/lib/i18n/useI18n", () => ({
+  useI18n: () => ({ t: (k: string) => k, language: "ko" }),
+}));
+
 vi.mock("wouter", () => ({
   useRoute: () => [false, {}],
   useLocation: () => ["/", vi.fn()],
@@ -40,7 +45,7 @@ vi.mock("@/lib/trpc", () => ({
     },
     store: {
       categories: { useQuery: () => ({ data: [] }) },
-      product: () => ({ data: null }),
+      product: { useQuery: () => ({ data: null, isLoading: false, isError: false }) },
     },
     products: {
       published: { useQuery: () => ({ data: [] }) },
@@ -59,6 +64,9 @@ import { StoreCartDrawer } from "./StoreCartDrawer";
 import { StoreMobileMenu } from "./StoreMobileMenu";
 import { StoreConsultModal } from "./StoreConsultModal";
 import { StoreSearch } from "./pages/StoreSearch";
+import Promo from "@/pages/Promo";
+import { StoreProductBody } from "./pages/StoreProductBody";
+import { StoreCategory } from "./pages/StoreCategory";
 
 describe("store a11y & dialog focus trap (PL-B8b-2)", () => {
   beforeEach(() => {
@@ -71,6 +79,7 @@ describe("store a11y & dialog focus trap (PL-B8b-2)", () => {
   afterEach(() => {
     cleanup();
     document.body.innerHTML = "";
+    document.head.innerHTML = "";
   });
 
   it("StoreCartDrawer: opens with focus on close button, aria-label='장바구니', closes on Escape", () => {
@@ -116,5 +125,37 @@ describe("store a11y & dialog focus trap (PL-B8b-2)", () => {
     render(React.createElement(StoreSearch));
     const searchInput = screen.getByLabelText("상품 검색");
     expect(searchInput).toBeTruthy();
+  });
+});
+
+describe("noindex meta tag (PL-B8b-3)", () => {
+  afterEach(() => {
+    cleanup();
+    document.body.innerHTML = "";
+    document.head.innerHTML = "";
+  });
+
+  it("StoreSearch renders noindex meta tag", () => {
+    render(React.createElement(StoreSearch));
+    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
+    expect(meta).not.toBeNull();
+  });
+
+  it("Promo renders noindex meta tag", () => {
+    render(React.createElement(Promo));
+    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
+    expect(meta).not.toBeNull();
+  });
+
+  it("StoreProductBody does not render noindex meta tag", () => {
+    render(React.createElement(StoreProductBody));
+    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
+    expect(meta).toBeNull();
+  });
+
+  it("StoreCategory does not render noindex meta tag", () => {
+    render(React.createElement(StoreCategory));
+    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
+    expect(meta).toBeNull();
   });
 });

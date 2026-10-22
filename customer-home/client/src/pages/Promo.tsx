@@ -83,6 +83,7 @@ export default function Promo() {
 
   return (
     <div className="promo-theme min-h-screen bg-background text-foreground flex flex-col antialiased pb-24 md:pb-32">
+      <meta name="robots" content="noindex" />
       <main className="flex-1">
         <PromoHero onCta={handleCta} />
         <PromoBenefits />
