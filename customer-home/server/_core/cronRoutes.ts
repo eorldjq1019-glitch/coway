@@ -37,8 +37,30 @@ export function registerCronRoutes(app: Express): void {
 
   app.all("/api/cron/run-publications", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
-    try { res.json({ ok: true, result: await runDuePublications(), pricing: await (await import("../db/pricingSchedule.js")).applyScheduledPricing().catch(() => ({ error: true })), offHours: await (await import("../db/offHoursAssign.js")).assignPendingOffHours().catch(() => ({ error: true })), partnerAutoIssue: await (await import("../db/partnerAutoIssue.js")).autoIssuePendingPartners({ now: new Date() }).catch((e) => (captureServerError(e, { stage: "cron.partnerAutoIssue" }), { error: true })) }); }
-    catch (e) { await captureServerError(e, { stage: "cron.run-publications" }); res.status(500).json({ error: "INTERNAL_ERROR" }); }
+    try {
+      const result = await runDuePublications();
+      const pricing = await (await import("../db/pricingSchedule.js")).applyScheduledPricing().catch(async (e) => {
+        await captureServerError(e, { stage: "cron.applyScheduledPricing" });
+        return { error: true };
+      });
+      const offHours = await (await import("../db/offHoursAssign.js")).assignPendingOffHours().catch(async (e) => {
+        await captureServerError(e, { stage: "cron.assignPendingOffHours" });
+        return { error: true };
+      });
+      const partnerAutoIssue = await (await import("../db/partnerAutoIssue.js")).autoIssuePendingPartners({ now: new Date() }).catch(async (e) => {
+        await captureServerError(e, { stage: "cron.partnerAutoIssue" });
+        return { error: true };
+      });
+
+      if ((pricing as any)?.error === true) {
+        res.status(500).json({ ok: false, result, pricing, offHours, partnerAutoIssue });
+        return;
+      }
+      res.json({ ok: true, result, pricing, offHours, partnerAutoIssue });
+    } catch (e) {
+      await captureServerError(e, { stage: "cron.run-publications" });
+      res.status(500).json({ error: "INTERNAL_ERROR" });
+    }
   });
 
   app.all("/api/cron/purge-envelopes", async (req: Request, res: Response) => {
