@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { TRPCError } from "@trpc/server";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc } from "./operationsTypes.js";
@@ -42,7 +43,7 @@ export async function getLeadSurvey(accessToken: string) {
 
 export async function submitLeadSurvey(accessToken: string, score: number, feedback?: string) {
   const snap = await firestore.collection(LEAD_SURVEYS).where("accessToken", "==", accessToken).limit(1).get();
-  if (snap.empty) throw new Error("설문 정보를 찾을 수 없습니다.");
+  if (snap.empty) throw new TRPCError({ code: "NOT_FOUND", message: "설문 정보를 찾을 수 없습니다." });
   await snap.docs[0].ref.update({
     score,
     feedback: feedback ?? null,
