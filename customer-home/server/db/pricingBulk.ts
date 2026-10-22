@@ -4,6 +4,7 @@ import { saveProductPriceHistory } from "./pricingHistory.js";
 import { checkOutdatedLeads } from "./quoteOutdated.js";
 import { invalidateCatalogCache } from "./catalogCache.js";
 import { captureServerError } from "../_core/monitoring.js";
+import { FieldValue } from "firebase-admin/firestore";
 
 export interface ImportPreviewRow {
   rowNum: number; productId: string; channel: Channel; term: TermMonths; careType: CareType;
@@ -181,7 +182,7 @@ export async function importPriceTablesCsv(
           ...(rowWithDims.depthMm ? { depthMm: rowWithDims.depthMm } : {}),
         },
       } : {};
-      await firestore.collection("products").doc(prodId).set({ priceTable: { ...oldPt, cells: newCells, version: newVer }, ...dimsUpdate }, { merge: true });
+      await firestore.collection("products").doc(prodId).set({ priceTable: { ...oldPt, cells: newCells, version: newVer }, version: FieldValue.increment(1), ...dimsUpdate }, { merge: true });
       wrote++;
     }
   } finally {
