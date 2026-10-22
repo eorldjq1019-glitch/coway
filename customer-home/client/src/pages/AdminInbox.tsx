@@ -19,33 +19,21 @@ const maskPhone = (p?: string) => (!p ? "—" : p.replace(/(\d{3})-?(\d{4})-?(\d
 
 export const AdminInbox: React.FC = () => {
   const { t } = useI18n();
-  const [scope, setScope] = useState<"my" | "branch">("my");
-  const [statusTab, setStatusTab] = useState<AdminInboxTabType>("all");
-  const [marketingOnly, setMarketingOnly] = useState(false);
-  const [source, setSource] = useState<string | undefined>(undefined);
-  const [selectedLead, setSelectedLead] = useState<any | null>(null);
-  const [realtimeMode, setRealtimeMode] = useState(false);
+  const [scope, setScope] = useState<"my" | "branch">("my"), [statusTab, setStatusTab] = useState<AdminInboxTabType>("all");
+  const [marketingOnly, setMarketingOnly] = useState(false), [source, setSource] = useState<string | undefined>(undefined);
+  const [selectedLead, setSelectedLead] = useState<any | null>(null), [realtimeMode, setRealtimeMode] = useState(false);
 
-  const me = trpc.admin.me.useQuery();
-  const role = me.data?.role ?? "";
+  const me = trpc.admin.me.useQuery(), role = me.data?.role ?? "";
   const canViewUnassignedScope = role === "president" || role === "super_admin";
 
   const {
     leads, leadsQuery, unassignedScopeQuery, agentPendingCount,
     isLoading, isError, errorMessage, refetchAll,
-  } = useAdminInboxQueries({
-    scope,
-    statusTab,
-    marketingOnly,
-    source,
-    realtimeMode,
-    canViewUnassignedScope,
-  });
+    hasMore, scanCapped, isTruncated, loadMore, isFetchingMore,
+  } = useAdminInboxQueries({ scope, statusTab, marketingOnly, source, realtimeMode, canViewUnassignedScope });
 
   const shouldQueryUnassigned = statusTab === "unassigned" && canViewUnassignedScope;
   const isFetching = leadsQuery.isFetching || (shouldQueryUnassigned && unassignedScopeQuery.isFetching);
-  const totalCount = (leadsQuery.data?.items?.length ?? 0) + (shouldQueryUnassigned ? (unassignedScopeQuery.data?.items?.length ?? 0) : 0);
-  const isLimitReached = leads.length >= 300 || totalCount >= 300;
 
   return (
     <AdminShell eyebrow="LEAD INBOX" title={t("inbox.title", { defaultValue: "내 상담 목록" })}>
@@ -82,31 +70,17 @@ export const AdminInbox: React.FC = () => {
           </div>
         </div>
 
-        {/* 상단 상태 탭 바 (전체 / 대리접수 대기 / 미배정 / 진행중) */}
         <div className="flex flex-wrap items-center gap-2 border-b border-[var(--admin-card-border)] pb-3">
-          <button onClick={() => setStatusTab("all")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "all" ? "bg-[var(--admin-card)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
-            전체
-          </button>
+          <button onClick={() => setStatusTab("all")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "all" ? "bg-[var(--admin-card)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>전체</button>
           <button onClick={() => setStatusTab("agent_pending_confirmation")} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "agent_pending_confirmation" ? "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)] border border-[var(--admin-warning-border)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
             <span>대리접수 대기</span>
             {agentPendingCount > 0 && <span className="rounded-full bg-[var(--admin-warning-soft)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--admin-warning-text)]">{agentPendingCount}</span>}
           </button>
-          <button onClick={() => setStatusTab("unassigned")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "unassigned" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
-            미배정
-          </button>
-          <button onClick={() => setStatusTab("in_progress")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "in_progress" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>
-            진행중
-          </button>
+          <button onClick={() => setStatusTab("unassigned")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "unassigned" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>미배정</button>
+          <button onClick={() => setStatusTab("in_progress")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${statusTab === "in_progress" ? "bg-[var(--admin-accent-glow)] text-[var(--admin-text-main)] border border-[var(--admin-accent)]" : "text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}>진행중</button>
         </div>
 
-        {/* 탭 줄 아래 필터 칩 */}
-        <AdminInboxFilterChips
-          marketingOnly={marketingOnly}
-          onToggleMarketing={setMarketingOnly}
-          source={source}
-          onSourceChange={setSource}
-          onSelectSource={setSource}
-        />
+        <AdminInboxFilterChips marketingOnly={marketingOnly} onToggleMarketing={setMarketingOnly} source={source} onSourceChange={setSource} />
 
         {isLoading ? (
           <ExperienceState kind="loading" title="상담 목록을 불러오는 중" description="배정된 상담 목록을 불러오고 있습니다..." />
@@ -118,8 +92,7 @@ export const AdminInbox: React.FC = () => {
           <>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {leads.map((lead) => {
-                const isUrgent = isSlaUrgent(lead.slaDueAt);
-                const isSelected = selectedLead?.id === lead.id;
+                const isUrgent = isSlaUrgent(lead.slaDueAt), isSelected = selectedLead?.id === lead.id;
                 return (
                   <div
                     key={lead.id}
@@ -167,13 +140,17 @@ export const AdminInbox: React.FC = () => {
                 );
               })}
             </div>
-            {isLimitReached && (
-              <div
-                data-testid="inbox-limit-text"
-                className="py-2 text-center text-xs font-semibold"
-                style={{ color: "var(--admin-text-muted)" }}
-              >
-                300+
+            {hasMore && (
+              <div className="flex flex-col items-center justify-center gap-2 py-4">
+                <button type="button" onClick={loadMore} disabled={isFetchingMore} className="rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-4 py-2 text-xs font-semibold text-[var(--admin-text-main)] transition-colors hover:bg-[var(--admin-card-border)] disabled:opacity-50">
+                  {isFetchingMore ? <span className="flex items-center gap-1.5"><RefreshCw className="h-3.5 w-3.5 animate-spin" />{t("inbox.loadMore", { defaultValue: "더 보기" })}</span> : t("inbox.loadMore", { defaultValue: "더 보기" })}
+                </button>
+                {scanCapped && <p className="text-center text-xs text-[var(--admin-text-muted)]">{t("inbox.scanCapped", { defaultValue: "필터 결과를 더 찾는 중입니다. 더 보기를 다시 눌러 주세요" })}</p>}
+              </div>
+            )}
+            {isTruncated && (
+              <div data-testid="inbox-limit-text" className="py-2 text-center text-xs font-semibold" style={{ color: "var(--admin-text-muted)" }}>
+                {t("inbox.truncated", { defaultValue: "최근 300건만 표시 중입니다 — 검색이나 필터로 좁혀 주세요" })}
               </div>
             )}
           </>

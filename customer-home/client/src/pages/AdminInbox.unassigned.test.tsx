@@ -28,6 +28,7 @@ const mockListUseQuery = vi.fn();
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
+    useUtils: () => ({ leadInbox: { list: { fetch: vi.fn() } } }),
     admin: {
       me: {
         useQuery: () => ({ data: { role: "president" }, isLoading: false, isError: false }),
@@ -165,7 +166,7 @@ describe("AdminInbox — 미배정 탭 및 스코프 통합 (ADMIN_FIX_3_UNASSIG
     );
   });
 
-  it("6. 상담 목록이 300건 이상이면 300+ 상한 텍스트가 표시된다", () => {
+  it("6. 상담 목록이 truncated이면 안내 배너가 표시된다", () => {
     const manyLeads = Array.from({ length: 300 }, (_, i) => ({
       id: `lead-${i}`,
       name: `리드_${i}`,
@@ -173,11 +174,11 @@ describe("AdminInbox — 미배정 탭 및 스코프 통합 (ADMIN_FIX_3_UNASSIG
       slaDueAt: new Date().toISOString(),
     }));
     mockListUseQuery.mockReturnValue({
-      data: { items: manyLeads, agentPendingCount: 0 },
+      data: { items: manyLeads, agentPendingCount: 0, truncated: true },
       isLoading: false, isError: false, isFetching: false, refetch: vi.fn(),
     });
 
     render(<AdminInbox />);
-    expect(screen.getByText("300+")).toBeDefined();
+    expect(screen.getByTestId("inbox-limit-text")).toBeDefined();
   });
 });
