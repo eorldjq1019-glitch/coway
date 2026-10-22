@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 import { validateMfaSlot } from "../../server/db/authSecrets.ts";
 import { initializeApp, getApps, getApp } from "firebase-admin/app";
 import { getFirestore, Timestamp, FieldValue } from "firebase-admin/firestore";
