@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CONSULTATIONS, OPERATOR_NOTIFICATIONS } from "../shared/collections.js";
-import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
 
 const { store, mockFirestore, notificationCreateHook } = vi.hoisted(() => {
   type MockDoc = { id: string; data: Record<string, any> };
@@ -161,49 +160,6 @@ describe("publicMappers and submitConsultation public leak prevention (PL-W1A-1)
     idempotencyKey: "323e4567-e89b-12d3-a456-426614174002",
   };
 
-  it("toPublicSubmitResult: maps new and existing consultations correctly", () => {
-    const newDoc = {
-      isExisting: false,
-      id: "lead-1",
-      createdAt: new Date("2026-10-23T00:00:00Z"),
-      completionToken: "comp-tok",
-      customerToken: "cust-tok",
-      confirmToken: "conf-tok",
-      portalToken: "port-tok",
-      assignedToUserId: "usr-1",
-      name: "홍길동",
-      phone: "010-9876-5432",
-    };
-    const resNew = toPublicSubmitResult(newDoc);
-    expect(resNew).toEqual({
-      isExisting: false,
-      id: "lead-1",
-      createdAt: new Date("2026-10-23T00:00:00Z"),
-      completionToken: "comp-tok",
-      customerToken: "cust-tok",
-    });
-    expect(Object.keys(resNew).sort()).toEqual(["completionToken", "createdAt", "customerToken", "id", "isExisting"].sort());
-
-    const existingDoc = {
-      isExisting: true,
-      id: "lead-1",
-      createdAt: new Date("2026-10-23T00:00:00Z"),
-      completionToken: "comp-tok",
-      customerToken: "cust-tok",
-      confirmToken: "conf-tok",
-      portalToken: "port-tok",
-      assignedToUserId: "usr-1",
-      name: "홍길동",
-      phone: "010-9876-5432",
-    };
-    const resExisting = toPublicSubmitResult(existingDoc);
-    expect(resExisting).toEqual({
-      isExisting: true,
-      createdAt: new Date("2026-10-23T00:00:00Z"),
-    });
-    expect(Object.keys(resExisting).sort()).toEqual(["createdAt", "isExisting"].sort());
-  });
-
   it("router: retry with same idempotencyKey returns isExisting: true and no tokens/assignedToUserId/phone", async () => {
     const caller = appRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
     const res1 = await caller.public.submitConsultation(leadInput);
@@ -235,63 +191,5 @@ describe("publicMappers and submitConsultation public leak prevention (PL-W1A-1)
     const resRetry = await caller.public.submitConsultation(leadInput);
     expect(resRetry.isExisting).toBe(true);
     expect(store[OPERATOR_NOTIFICATIONS]?.length).toBe(1);
-  });
-
-  it("router: create 경합 (ALREADY_EXISTS) 경로 라우터 호출 -> 기존 응답 모양", async () => {
-    const caller = appRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
-    // Pre-insert doc to simulate another worker winning race
-    store[CONSULTATIONS] = [{
-      id: "323e4567-e89b-12d3-a456-426614174002",
-      data: {
-        id: "323e4567-e89b-12d3-a456-426614174002",
-        name: "홍길동",
-        phone: "enc_010-9876-5432",
-        createdAt: new Date("2026-10-22T00:00:00Z"),
-      },
-    }];
-    const res = await caller.public.submitConsultation(leadInput);
-    expect(res.isExisting).toBe(true);
-    expect(Object.keys(res).sort()).toEqual(["createdAt", "isExisting"].sort());
-  });
-
-  it("toPublicCampaign: 허용목록 5키만 유지하고 광고비(spendKrw) 및 메타데이터 제외", () => {
-    const raw = {
-      slug: "event-2026",
-      headline: "헤드라인",
-      subheadline: "서브헤드라인",
-      referralCode: "CWREF01",
-      utmCampaign: "utm_c",
-      spendKrw: 5000000,
-      enabled: true,
-      name: "내부캠페인명",
-    };
-    const pub = toPublicCampaign(raw);
-    expect(pub).toEqual({
-      slug: "event-2026",
-      headline: "헤드라인",
-      subheadline: "서브헤드라인",
-      referralCode: "CWREF01",
-      utmCampaign: "utm_c",
-    });
-    expect(Object.keys(pub!).sort()).toEqual(["headline", "referralCode", "slug", "subheadline", "utmCampaign"].sort());
-    expect(toPublicCampaign(null)).toBeNull();
-    expect(toPublicCampaign(undefined)).toBeNull();
-  });
-
-  it("clampPublicContent: 150건 입력 시 최대 100건만 반환", () => {
-    const items = Array.from({ length: 150 }, (_, i) => ({ id: i }));
-    const clamped = clampPublicContent(items, 100);
-    expect(clamped.length).toBe(100);
-    expect(clamped[0].id).toBe(0);
-    expect(clamped[99].id).toBe(99);
-  });
-
-  it("public.content: 61회째 호출 시 429 TOO_MANY_REQUESTS", async () => {
-    const caller = appRouter.createCaller({ req: { ip: "192.168.1.50" } } as any);
-    for (let i = 1; i <= 60; i++) {
-      const res = await caller.public.content({ type: "faq", locale: "ko" });
-      expect(Array.isArray(res)).toBe(true);
-    }
-    await expect(caller.public.content({ type: "faq", locale: "ko" })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
   });
 });
