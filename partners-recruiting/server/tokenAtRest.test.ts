@@ -115,12 +115,12 @@ const { store, mockFirestore } = vi.hoisted(() => {
 });
 
 vi.mock("./_core/firestore.js", () => ({ firestore: mockFirestore }));
-vi.mock("../../customer-home/server/_core/firestore.js", () => ({ firestore: mockFirestore }));
+
 
 import { firestore } from "./_core/firestore.js";
 import { createConsultation, getConsultationCompletion } from "./db/core.js";
 import { getCustomerPortal } from "./db/operationsSurveys.js";
-import { hashLeadToken } from "../../customer-home/shared/tokenHash.js";
+import { hashLeadToken } from "../shared/tokenHash.js";
 
 describe("PR tokenAtRest", () => {
   const envSecret = "test-secret-key-12345678901234567890";

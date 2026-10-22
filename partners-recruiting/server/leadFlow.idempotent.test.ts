@@ -96,7 +96,7 @@ const { store, mockFirestore } = vi.hoisted(() => {
 });
 
 vi.mock("./_core/firestore.js", () => ({ firestore: mockFirestore }));
-vi.mock("../../customer-home/server/_core/firestore.js", () => ({ firestore: mockFirestore }));
+
 
 import { appRouter } from "./routers.js";
 import { resetRateLimitForTests } from "./rateLimit.js";

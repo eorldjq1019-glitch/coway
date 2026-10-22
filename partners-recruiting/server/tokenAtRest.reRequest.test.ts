@@ -115,7 +115,7 @@ const { store, mockFirestore } = vi.hoisted(() => {
 });
 
 vi.mock("./_core/firestore.js", () => ({ firestore: mockFirestore }));
-vi.mock("../../customer-home/server/_core/firestore.js", () => ({ firestore: mockFirestore }));
+
 
 import { firestore } from "./_core/firestore.js";
 import { createConsultation } from "./db/core.js";
