@@ -12,6 +12,7 @@ const mockCollection = vi.fn((colName: string) => {
     }),
     orderBy: vi.fn().mockReturnThis(),
     limit: vi.fn().mockReturnThis(),
+    count: vi.fn(() => ({ get: async () => ({ data: () => ({ count: 0 }) }) })),
     get: vi.fn().mockImplementation(async () => {
       if (colName === "consultationRequests") {
         if (!localBranchFilter) return { docs: Array(5).fill({ data: () => ({ leadStage: "new" }) }) };
@@ -147,21 +148,21 @@ describe("M6: Live Operations Metrics Aggregation & Cache Tests", () => {
 
       const calls0 = mockCollection.mock.calls.length;
       const first = await getOpsLiveMetrics(false, { kind: "all" });
-      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 2);
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 4);
 
       // 같은 스코프 재호출: 캐시 재사용 검증 (cachedAt 동일, Firestore 추가 조회 없음)
       const second = await getOpsLiveMetrics(false, { kind: "all" });
       expect(second.cachedAt).toBe(first.cachedAt);
-      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 2);
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 4);
 
       // 강제 새로고침(forceRefresh: true): Firestore 재조회
       const refreshed = await getOpsLiveMetrics(true, { kind: "all" });
-      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 4);
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 8);
 
       // 30초(METRICS_CACHE_TTL_MS) 경과 후 같은 호출: 캐시 만료로 재조회
       vi.advanceTimersByTime(METRICS_CACHE_TTL_MS + 1000);
       const afterTtl = await getOpsLiveMetrics(false, { kind: "all" });
-      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 6);
+      expect(mockCollection).toHaveBeenCalledTimes(calls0 + 12);
     } finally {
       vi.useRealTimers();
     }

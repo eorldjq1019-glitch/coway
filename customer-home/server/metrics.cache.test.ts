@@ -102,7 +102,7 @@ describe("TRF2: getOpsLiveMetrics — Redis 공유 캐시(60초) 및 장애 대�
 
     expect(res).toBeDefined();
     // Firestore에서 리드 및 근태 조회 발생
-    expect(mockFirestoreCalls.length).toBe(2);
+    expect(mockFirestoreCalls.length).toBe(4);
     expect(mockFirestoreCalls.some((c) => c.collection === "consultationRequests")).toBe(true);
     expect(mockFirestoreCalls.some((c) => c.collection === "agentAttendances")).toBe(true);
 
@@ -118,7 +118,7 @@ describe("TRF2: getOpsLiveMetrics — Redis 공유 캐시(60초) 및 장애 대�
     const res = await getOpsLiveMetrics(false, { kind: "all" });
 
     expect(res).toBeDefined();
-    expect(mockFirestoreCalls.length).toBe(2);
+    expect(mockFirestoreCalls.length).toBe(4);
   });
 
   it("4. 근태(agentAttendances) 조회 시 오늘(KST) 날짜 조건(date == todayStr)으로만 쿼리한다", async () => {

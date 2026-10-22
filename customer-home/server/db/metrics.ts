@@ -7,6 +7,7 @@ import type { BranchScope } from "../../shared/branchScope.js";
 import { REDIS_COMMON_OPTS } from "./publicReadCache.js";
 import { isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
 import { isWon } from "../../shared/leadOutcome.js";
+import { fetchLiveMetricsCounts } from "./metricsCounts.js";
 
 export interface OpsLiveMetrics {
   todayNewLeads: number;
@@ -19,6 +20,7 @@ export interface OpsLiveMetrics {
   callbackDueToday: number;
   avgResponseTimeMinutes: number | null;
   cachedAt: string;
+  countIncludesHidden?: boolean;
 }
 
 const metricsCache = new Map<string, { timestamp: number; data: OpsLiveMetrics }>();
@@ -28,15 +30,11 @@ let redisClient: Redis | null = null;
 function getRedis(): Redis | null {
   const url = ENV?.upstashRedisRestUrl, token = ENV?.upstashRedisRestToken;
   if (!url || !token) return null;
-  if (!redisClient) redisClient = new Redis({ url, token, ...REDIS_COMMON_OPTS });
-  return redisClient;
+  if (!redisClient) redisClient = new Redis({ url, token, ...REDIS_COMMON_OPTS }); return redisClient;
 }
 export function _setRedisClientForTests(client: Redis | null) { redisClient = client; }
 
-export function clearMetricsCache() {
-  metricsCache.clear();
-  redisClient = null;
-}
+export function clearMetricsCache() { metricsCache.clear(); redisClient = null; }
 
 function getScopeCacheKey(scope: BranchScope): string {
   if (scope.kind === "all") return "all";
@@ -185,6 +183,10 @@ export async function getOpsLiveMetrics(
     }
 
     const result = computeMetricsFromDocs(leadsDocs, attDocs, now);
+    const counts = await fetchLiveMetricsCounts(scope, now);
+    if (counts.totalToday !== null) result.totalToday = counts.totalToday;
+    if (counts.inProgress !== null) result.inProgress = counts.inProgress;
+    result.countIncludesHidden = counts.countIncludesHidden;
     metricsCache.set(cacheKey, { timestamp: Date.now(), data: result });
     const redis = getRedis();
     if (redis) redis.set(redisKey, JSON.stringify(result), { ex: 60 }).catch(() => undefined);
