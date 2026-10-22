@@ -48,7 +48,7 @@ export function AdminPricingRules() {
 
   const handleConfirmSave = () => {
     if (!rules || saveMutation.isPending || isRulesError) return;
-    saveMutation.mutate({ rules }, withFeedback(utils, {
+    saveMutation.mutate({ rules, expectedVersion: rules.version ?? 1 }, withFeedback(utils, {
       success: PRICING_DIALOG_TEXT.savedSuccess,
       invalidate: [() => utils.pricingRules.invalidate()],
       onSuccess: () => setConfirmOpen(false),

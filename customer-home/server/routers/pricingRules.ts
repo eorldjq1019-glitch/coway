@@ -34,17 +34,22 @@ export const pricingRulesRouter = router({
   }),
 
   save: presidentProcedure
-    .input(z.object({ rules: GlobalPricingRulesSaveSchema, note: z.string().optional() }))
+    .input(
+      z.object({
+        rules: GlobalPricingRulesSaveSchema,
+        note: z.string().optional(),
+        expectedVersion: z.number().int().min(1),
+      })
+    )
     .mutation(async ({ ctx, input }) => {
       const curDoc = await firestore.collection("systemConfigs").doc("pricing_rules").get();
       const prevData = curDoc.exists ? (curDoc.data() as Partial<GlobalPricingRules>) : null;
       const cardsChanged = JSON.stringify(prevData?.cards ?? []) !== JSON.stringify(input.rules.cards ?? []);
       const cardsVerifiedAt = cardsChanged ? new Date().toISOString() : (input.rules.cardsVerifiedAt ?? prevData?.cardsVerifiedAt);
       const updatedRules = { ...input.rules, ...(cardsVerifiedAt ? { cardsVerifiedAt } : {}) };
-      const newVersion = await savePricingRulesHistory(updatedRules, ctx.user.openId, input.note);
-      await createAuditLog({
-        action: "pricing_rules.save", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "pricing_rules", entityId: String(newVersion), afterJson: { version: newVersion, note: input.note },
+      const newVersion = await savePricingRulesHistory(updatedRules, ctx.user.openId, input.note, {
+        expectedVersion: input.expectedVersion,
+        actorEmail: ctx.user?.email ?? null,
       });
       return { success: true, version: newVersion };
     }),

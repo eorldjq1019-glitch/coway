@@ -20,13 +20,16 @@ const { mockState, mockSet, mockAdd } = vi.hoisted(() => ({
 
 vi.mock("./_core/firestore.js", () => {
   const collectionObj: any = {
-    doc: vi.fn(() => ({
+    doc: vi.fn((id?: string) => ({
+      id: id || "auto-id",
       get: vi.fn(async () => {
         mockState.getCalls++;
         if (mockState.docThrow) throw mockState.docThrow;
         return mockState.docData;
       }),
       set: mockSet,
+      create: vi.fn().mockResolvedValue(undefined),
+      delete: vi.fn().mockResolvedValue(undefined),
     })),
     get: vi.fn().mockResolvedValue({ docs: [] }),
     where: vi.fn(() => collectionObj),
@@ -37,6 +40,15 @@ vi.mock("./_core/firestore.js", () => {
   return {
     firestore: {
       collection: vi.fn(() => collectionObj),
+      runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+        const tx = {
+          get: vi.fn(async (ref: any) => (ref?.get ? ref.get() : mockState.docData)),
+          set: mockSet,
+          create: vi.fn(),
+          delete: vi.fn(),
+        };
+        return cb(tx);
+      }),
     },
   };
 });
@@ -167,10 +179,8 @@ describe("PRC2: 공개 가격 규칙 캐시 경로 및 무효화", () => {
 
     const [err, meta] = captureSpy.mock.calls[0] as [any, any];
     expect(meta?.invalidKeys).toEqual(["autoDebitDiscount"]);
-    // 값(invalid_not_a_number)은 오류 메타데이터나 메시지에 원본 값으로 노출되지 않음을 확인
     expect(meta).not.toHaveProperty("value");
     expect(meta).not.toHaveProperty("values");
     expect(JSON.stringify(meta)).not.toContain("invalid_not_a_number");
   });
 });
-

@@ -90,15 +90,9 @@ export async function applyScheduledPricing(
 
   try {
     // 1. 전역 가격 규칙 예약 확인 및 승격
-    const rulesDoc = await firestore.collection("systemConfigs").doc("pending_pricing_rules").get();
-    if (rulesDoc.exists) {
-      const data = rulesDoc.data() as ScheduledPricingRules;
-      if (isDue(data.effectiveFrom, currentDate)) {
-        await savePricingRulesHistory(data.rules, data.scheduledBy, `예약 적용 (${data.effectiveFrom})`);
-        await firestore.collection("systemConfigs").doc("pending_pricing_rules").delete();
-        appliedRules = true;
-      }
-    }
+    const pendingRef = firestore.collection("systemConfigs").doc("pending_pricing_rules");
+    const v = await savePricingRulesHistory({} as any, "scheduler", undefined, { pendingRef, currentDate });
+    appliedRules = v !== null;
 
     // 2. 제품 가격표 예약 확인 및 승격
     if (typeof firestore.collectionGroup === "function") {

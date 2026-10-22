@@ -19,7 +19,7 @@ vi.mock("./db/catalogCache.js", () => ({
 
 vi.mock("./db/pricingHistory.js", () => ({
   saveProductPriceHistory: (...args: any[]) => mockSaveProductPriceHistory(...args),
-  savePricingRulesHistory: vi.fn(async () => 2),
+  savePricingRulesHistory: vi.fn(async () => null),
 }));
 
 vi.mock("./db/quoteOutdated.js", () => ({

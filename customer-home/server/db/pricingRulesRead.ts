@@ -3,6 +3,10 @@ import { DEFAULT_PRICING_RULES, GlobalPricingRules, GlobalPricingRulesSchema } f
 import { cachedPublicRead } from "./publicReadCache.js";
 import { captureServerError } from "../_core/monitoring.js";
 
+export function normalizePricingVersion(v: unknown): number {
+  return typeof v === "number" && Number.isSafeInteger(v) && v >= 1 ? v : 1;
+}
+
 export async function loadPublicPricingRules(): Promise<GlobalPricingRules> {
   const doc = await firestore.collection("systemConfigs").doc("pricing_rules").get();
   if (!doc.exists) return DEFAULT_PRICING_RULES;
@@ -32,7 +36,7 @@ export async function loadPublicPricingRules(): Promise<GlobalPricingRules> {
   return {
     ...DEFAULT_PRICING_RULES,
     ...validFields,
-    version: validFields.version || 1,
+    version: normalizePricingVersion(validFields.version),
   };
 }
 

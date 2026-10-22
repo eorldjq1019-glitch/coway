@@ -1,35 +1,19 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-vi.mock("./db/catalogCache.js", () => ({
-  invalidateCatalogCache: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock("./db/catalogCache.js", () => ({ invalidateCatalogCache: vi.fn().mockResolvedValue(undefined) }));
 
-// Mock firestore
 const mockDocSet = vi.fn().mockResolvedValue(undefined);
 const mockDocDelete = vi.fn().mockResolvedValue(undefined);
 const mockAuditAdd = vi.fn().mockResolvedValue({ id: "audit-1" });
 
 const mockProductsData = [
   {
-    id: "p1",
-    name: "아이콘 정수기",
-    priceTable: {
-      version: 1,
-      cells: {
-        "general:36:visit": { monthlyFee: 33900, autoDebitIncluded: true },
-        "general:60:self": { monthlyFee: 29900, autoDebitIncluded: true },
-      },
-    },
+    id: "p1", name: "아이콘 정수기",
+    priceTable: { version: 1, cells: { "general:36:visit": { monthlyFee: 33900, autoDebitIncluded: true }, "general:60:self": { monthlyFee: 29900, autoDebitIncluded: true } } },
   },
   {
-    id: "p2",
-    name: "노블 공기청정기",
-    priceTable: {
-      version: 2,
-      cells: {
-        "general:60:visit": { monthlyFee: 41900, autoDebitIncluded: false },
-      },
-    },
+    id: "p2", name: "노블 공기청정기",
+    priceTable: { version: 2, cells: { "general:60:visit": { monthlyFee: 41900, autoDebitIncluded: false } } },
   },
 ];
 
@@ -39,71 +23,54 @@ let mockConsultations: any[] = [];
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
+    runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
+      const tx = {
+        get: vi.fn(async (ref: any) => (ref?.get ? ref.get() : { exists: false })),
+        set: vi.fn((ref: any, data: any, opts?: any) => ref?.set?.(data, opts)),
+        create: vi.fn((ref: any, data: any) => ref?.set?.(data)),
+        delete: vi.fn((ref: any) => ref?.delete?.()),
+      };
+      return cb(tx);
+    }),
     collection: vi.fn((col: string) => {
       if (col === "products") {
         return {
           get: vi.fn().mockResolvedValue({
             docs: mockProductsData.map((p) => ({
-              id: p.id,
-              data: () => p,
-              ref: {
-                set: mockDocSet,
-                collection: vi.fn(() => ({
-                  doc: vi.fn(() => ({
-                    get: vi.fn().mockResolvedValue({
-                      exists: Boolean(mockPendingPricing),
-                      data: () => mockPendingPricing,
-                    }),
-                    delete: mockDocDelete,
-                  })),
-                })),
-              },
+              id: p.id, data: () => p,
+              ref: { set: mockDocSet, collection: vi.fn(() => ({ doc: vi.fn(() => ({ get: vi.fn().mockResolvedValue({ exists: Boolean(mockPendingPricing), data: () => mockPendingPricing }), delete: mockDocDelete })) })) },
             })),
           }),
           doc: vi.fn((id: string) => ({
-            get: vi.fn().mockResolvedValue({
-              exists: mockProductsData.some((p) => p.id === id),
-              data: () => mockProductsData.find((p) => p.id === id),
-            }),
+            get: vi.fn().mockResolvedValue({ exists: mockProductsData.some((p) => p.id === id), data: () => mockProductsData.find((p) => p.id === id) }),
             set: mockDocSet,
-            collection: vi.fn(() => ({
-              doc: vi.fn(() => ({
-                set: mockDocSet,
-                get: vi.fn().mockResolvedValue({ exists: false }),
-              })),
-            })),
+            collection: vi.fn(() => ({ doc: vi.fn(() => ({ set: mockDocSet, get: vi.fn().mockResolvedValue({ exists: false }) })) })),
           })),
         };
       }
       if (col === "systemConfigs") {
         return {
           doc: vi.fn((id: string) => ({
+            id: id || "pending_pricing_rules",
             get: vi.fn().mockResolvedValue({
               exists: id === "pending_pricing_rules" ? Boolean(mockPendingRules) : true,
               data: () => (id === "pending_pricing_rules" ? mockPendingRules : { version: 2 }),
             }),
-            set: mockDocSet,
-            delete: mockDocDelete,
+            set: mockDocSet, delete: mockDocDelete,
           })),
         };
       }
       if (col === "consultationRequests") {
         return {
           where: vi.fn().mockReturnThis(),
-          get: vi.fn().mockResolvedValue({
-            docs: mockConsultations.map((c) => ({
-              id: c.id,
-              data: () => c,
-              ref: { set: mockDocSet },
-            })),
-          }),
+          get: vi.fn().mockResolvedValue({ docs: mockConsultations.map((c) => ({ id: c.id, data: () => c, ref: { set: mockDocSet } })) }),
         };
       }
       if (col === "auditLogs") {
-        return { add: mockAuditAdd };
+        return { add: mockAuditAdd, doc: vi.fn(() => ({ id: "audit-1" })) };
       }
       return {
-        doc: vi.fn(() => ({ set: mockDocSet, get: vi.fn().mockResolvedValue({ exists: false }) })),
+        doc: vi.fn((id?: string) => ({ id: id || "auto", set: mockDocSet, get: vi.fn().mockResolvedValue({ exists: false }) })),
         add: mockAuditAdd,
       };
     }),
@@ -168,12 +135,8 @@ describe("M18: 가격 운영 고도화 검증 (pricingBulk.test.ts)", () => {
     expect(res.validCount).toBe(1);
 
     const zeroLive = await importPriceTablesCsv(
-      [
-        "productId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version",
-        "p1,아이콘,general,60,visit,0,true,1",
-      ].join("\n"),
-      false,
-      "tester"
+      ["productId,productName,channel,term,careType,monthlyFee,autoDebitIncluded,version", "p1,아이콘,general,60,visit,0,true,1"].join("\n"),
+      false, "tester"
     );
     expect(zeroLive.success).toBe(true);
     expect(zeroLive.validCount).toBe(1);
