@@ -4,7 +4,7 @@ import { firestore } from "../_core/firestore.js";
 import { fromFirestoreDoc } from "./operationsTypes.js";
 import { LEAD_SURVEYS, CONSULTATIONS, ONBOARDING_PROGRESS } from "../../shared/collections.js";
 import { lookupUserName } from "./userNameLookup.js";
-import { hashLeadToken } from "../../../customer-home/shared/tokenHash.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 
 export const PORTAL_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
