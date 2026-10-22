@@ -1,10 +1,29 @@
 import type { Request, Response, NextFunction } from "express";
-import { listFeatureFlags } from "../db/featureFlags.js";
+import { listFeatureFlagsWithState } from "../db/featureFlags.js";
 
 const ALLOWED_TRPC_EXACT = new Set([
   "featureFlags.publicFlags",
   "featureFlags.list",
   "featureFlags.toggle",
+]);
+
+const SENSITIVE_PROCEDURES = new Set([
+  "consultationsExport.exportCsv",
+  "intake.storeSensitive",
+  "intake.revealSensitive",
+  "intake.getPacket",
+  "partnerPortal.uploadDoc",
+  "partnerPortal.docs",
+  "partnerPortal.getBankAccount",
+  "partnerPortal.saveBankAccount",
+  "partnerAdmin.revealBankAccount",
+  "partnerAdmin.exportSettlementCsv",
+  "settlementExport.exportRange",
+  "hqReportExport.create",
+  "marketingConsents.exportCsv",
+  "auditLogs.exportCsv",
+  "smsSend.preview",
+  "smsSend.send",
 ]);
 
 function isProcedureAllowed(name: string): boolean {
@@ -39,18 +58,39 @@ export function isMaintenanceExempt(fullPath: string): boolean {
   return false;
 }
 
-async function isEmergencyActive(): Promise<boolean> {
+function hasSensitiveProcedure(fullPath: string): boolean {
+  if (!fullPath.startsWith("/api/trpc")) {
+    return false;
+  }
+  const rawRest = fullPath.slice("/api/trpc".length).replace(/^\//, "");
+  if (!rawRest) return false;
+
+  let decoded = rawRest;
+  try {
+    decoded = decodeURIComponent(rawRest);
+  } catch {
+    decoded = rawRest;
+  }
+
+  const procedures = decoded.split(/[,]|%2[cC]/);
+  return procedures.some((p) => SENSITIVE_PROCEDURES.has(p.trim()));
+}
+
+type EmergencyState = "active" | "inactive" | "unknown";
+
+async function getEmergencyState(): Promise<EmergencyState> {
   let timer: NodeJS.Timeout | undefined;
   try {
     const timeoutPromise = new Promise<null>((resolve) => {
       timer = setTimeout(() => resolve(null), 1000);
     });
-    const result = await Promise.race([listFeatureFlags(), timeoutPromise]);
-    if (!result) return false;
-    const flag = result.find((f) => f.key === "emergency_killswitch");
-    return Boolean(flag?.isEnabled);
+    const result = await Promise.race([listFeatureFlagsWithState(), timeoutPromise]);
+    if (!result) return "unknown";
+    if (result.state === "failed") return "unknown";
+    const flag = result.flags.find((f) => f.key === "emergency_killswitch");
+    return flag?.isEnabled ? "active" : "inactive";
   } catch {
-    return false;
+    return "unknown";
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -62,8 +102,20 @@ export async function maintenanceGate(req: Request, res: Response, next: NextFun
     return next();
   }
 
-  const active = await isEmergencyActive();
-  if (!active) {
+  if (fullPath === "/api/health") {
+    return next();
+  }
+
+  const state = await getEmergencyState();
+
+  if (state === "unknown") {
+    if (hasSensitiveProcedure(fullPath)) {
+      return res.status(503).json({ error: "MAINTENANCE_UNKNOWN" });
+    }
+    return next();
+  }
+
+  if (state === "inactive") {
     return next();
   }
 
