@@ -18,17 +18,11 @@ vi.mock("@/lib/trpc", () => ({
       submitConsultation: {
         useMutation: (opts?: any) => {
           lastMutationOptions = opts;
-          return {
-            mutate: mockSubmitMutate,
-            isPending: false,
-          };
+          return { mutate: mockSubmitMutate, isPending: false };
         },
       },
-      track: {
-        useMutation: () => ({
-          mutate: vi.fn(),
-        }),
-      },
+      track: { useMutation: () => ({ mutate: vi.fn() }) },
+      config: { useQuery: () => ({ data: null }) },
     },
   },
 }));
@@ -115,7 +109,6 @@ describe("Apply Page (HOTFIX19-B & 18-B-1 & PL-W1A-2)", () => {
     expect(submittedPayload.phone).toBe("010-1234-5678");
     expect(submittedPayload.consent).toBe(true);
     expect(submittedPayload.marketingConsent).toBe(true);
-    // 야간 수신 동의는 제거했다(사장님 결정 2026-09-08). 더 이상 전송하지 않는다.
     expect(submittedPayload.nightConsent).toBeUndefined();
     expect(submittedPayload.idempotencyKey).toBeDefined();
   });

@@ -11,6 +11,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { track as trackEvent } from "@/lib/track";
 import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY } from "@shared/privacyConsent";
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
+import { ApplyDayLockNotice, isDayLocked } from "./ApplyDayLockNotice";
 
 const timeOptions = [
   { label: "오전 9시~12시", slots: ["오전 9시~10시", "오전 10시~11시", "오전 11시~12시"] },
@@ -24,52 +25,37 @@ const contactMethodOptions = [
 ] as const;
 const weekdayOptions = ["월", "화", "수", "목", "금", "토", "일"] as const;
 const draftKey = "coway-partners-apply-preferences";
-type ContactMethod = (typeof contactMethodOptions)[number]["value"]; type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
+type ContactMethod = (typeof contactMethodOptions)[number]["value"];
+type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
 
 const FORM_FIELD_NAMES: readonly (keyof ConsultationFormValues)[] = ["name", "phone", "preferredTime", "preferredTimeSlot", "preferredContactMethod", "consent"];
 
 const consentItems: ConsentItem[] = [
-  {
-    key: "privacy",
-    required: true,
-    label: "개인정보 수집 및 이용 동의",
-    body: privacyConsentSections.map((s, i) => `${i + 1}. ${s.title}: ${s.content}`).join("\n"),
-  },
-  {
-    key: "marketing",
-    required: false,
-    label: "광고성 정보 수신 동의",
-    body: MARKETING_CONSENT_BODY,
-  },
-  // 야간 수신 동의는 걷어냈다(사장님 결정 2026-09-08). 야간 발송 계획이 없어
-  // 동의 항목만 늘리는 셈이었다. 고객앱에서도 같은 이유로 제거했다.
+  { key: "privacy", required: true, label: "개인정보 수집 및 이용 동의", body: privacyConsentSections.map((s, i) => `${i + 1}. ${s.title}: ${s.content}`).join("\n") },
+  { key: "marketing", required: false, label: "광고성 정보 수신 동의", body: MARKETING_CONSENT_BODY },
 ];
 
 function getPreferenceDraft(): PreferenceDraft {
-  try {
-    return JSON.parse(window?.localStorage?.getItem?.(draftKey) || window?.sessionStorage?.getItem?.(draftKey) || "{}");
-  } catch {
-    return {};
-  }
+  try { return JSON.parse(window?.localStorage?.getItem?.(draftKey) || window?.sessionStorage?.getItem?.(draftKey) || "{}"); } catch { return {}; }
 }
 
 export default function Apply() {
   const [, setLocation] = useLocation();
-  const attribution = useMemo(() => getAttribution(), []);
-  const visitorId = useMemo(() => getVisitorId(), []);
+  const attribution = useMemo(() => getAttribution(), []), visitorId = useMemo(() => getVisitorId(), []);
   const [savedPreferences] = useState<PreferenceDraft>(getPreferenceDraft);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(""), [phone, setPhone] = useState("");
   const [preferredTime, setPreferredTime] = useState(savedPreferences.preferredTime || "");
   const [preferredTimeSlot, setPreferredTimeSlot] = useState(savedPreferences.preferredTimeSlot || "");
   const [preferredContactMethod, setPreferredContactMethod] = useState<ContactMethod | "">(savedPreferences.preferredContactMethod || "");
   const [preferredDays, setPreferredDays] = useState<string[]>(savedPreferences.preferredDays || []);
   const [consentValues, setConsentValues] = useState<Record<string, boolean>>({ privacy: false, marketing: false });
-  const [website, setWebsite] = useState("");
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  const [website, setWebsite] = useState(""), [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [errors, setErrors] = useState<ConsultationFormErrors>({});
   const [hasTrackedFormStart, setHasTrackedFormStart] = useState(false);
   const { mutate: track } = trpc.public.track.useMutation();
+  const configQuery = trpc.public.config?.useQuery ? trpc.public.config.useQuery() : { data: null };
+  const configData = configQuery.data;
+  const isLocked = isDayLocked(configData?.applyLockedWeekdays);
   const values = { name, phone, preferredTime, preferredTimeSlot, preferredContactMethod, consent: consentValues.privacy };
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
@@ -77,21 +63,14 @@ export default function Apply() {
       trackEvent("apply_submit", "apply");
       try { window?.localStorage?.removeItem?.(draftKey); window?.sessionStorage?.removeItem?.(draftKey); } catch {}
       setIdempotencyKey(crypto.randomUUID());
-      if ("isExisting" in result && result.isExisting) {
-        setLocation("/apply/complete?state=existing");
-        return;
-      }
+      if ("isExisting" in result && result.isExisting) { setLocation("/apply/complete?state=existing"); return; }
       const query = new URLSearchParams({ token: result.completionToken || "", customer: result.customerToken || "" });
       setLocation(`/apply/complete?${query.toString()}`);
     },
     onError: (error) => {
       const serverErrors = fieldErrorsFromServer((error.data as { invalidFields?: unknown } | undefined)?.invalidFields, FORM_FIELD_NAMES);
-      if (Object.keys(serverErrors).length > 0) {
-        setErrors(serverErrors);
-        focusFirstError(serverErrors);
-      } else {
-        toast.error(error.message || "신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.");
-      }
+      if (Object.keys(serverErrors).length > 0) { setErrors(serverErrors); focusFirstError(serverErrors); }
+      else { toast.error(error.message || "신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요."); }
     },
   });
 
@@ -126,18 +105,11 @@ export default function Apply() {
       return;
     }
     submit.mutate({
-      name: name.trim(),
-      phone,
-      preferredTime,
-      preferredTimeSlot,
+      name: name.trim(), phone, preferredTime, preferredTimeSlot,
       preferredContactMethod: preferredContactMethod as ContactMethod,
-      preferredDays: preferredDays.join(", ") || undefined,
-      consent: true,
-      consentVersion: PRIVACY_CONSENT_VERSION,
-      marketingConsent: Boolean(consentValues.marketing),
-      website: website || undefined,
-      idempotencyKey,
-      ...attribution,
+      preferredDays: preferredDays.join(", ") || undefined, consent: true,
+      consentVersion: PRIVACY_CONSENT_VERSION, marketingConsent: Boolean(consentValues.marketing),
+      website: website || undefined, idempotencyKey, ...attribution,
     });
   };
 
@@ -166,6 +138,7 @@ export default function Apply() {
           <div className="apply-progress-track"><i style={{ width: `${progress.percent}%` }} /></div>
           <p>연락 정보와 상담 선호를 채우면 바로 신청할 수 있어요.</p>
         </div>
+        <ApplyDayLockNotice lockedWeekdays={configData?.applyLockedWeekdays} />
         <form onSubmit={onSubmit} onFocusCapture={trackFormStart} className="consult-form" noValidate aria-busy={submit.isPending}>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
           <label><span>이름</span><input id="apply-name-input" value={name} onChange={(event) => setName(event.target.value)} onBlur={() => validateField("name")} placeholder="이름을 입력해 주세요" minLength={2} maxLength={40} autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} required />{fieldError("name")}</label>
@@ -182,15 +155,13 @@ export default function Apply() {
               defaultOpen={false}
               onChange={(key, val) => {
                 setConsentValues((prev) => ({ ...prev, [key]: val }));
-                if (key === "privacy" && val) {
-                  setErrors((current) => ({ ...current, consent: undefined }));
-                }
+                if (key === "privacy" && val) setErrors((current) => ({ ...current, consent: undefined }));
               }}
               hasError={Boolean(errors.consent)}
             />
             {fieldError("consent")}
           </div>
-          <button className="apply-submit rainbow-outline" type="submit" disabled={submit.isPending || !consentValues.privacy}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
+          <button className="apply-submit rainbow-outline" type="submit" disabled={submit.isPending || !consentValues.privacy || isLocked}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
         </form>
         <button type="button" className="apply-back" onClick={() => setLocation("/")}>소개 페이지로 돌아가기</button>
         <SiteFooter />
