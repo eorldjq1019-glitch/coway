@@ -26,12 +26,14 @@ export const adminOpsRouter = router({
   consultationRequests: firebaseAgentProcedure
     .input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional(), branchId: z.string().max(64).optional() }).optional())
     .query(async ({ input, ctx }) => {
-      const list = await listConsultationRequests(input);
+
       const actor = ctx.user;
       const actorRole = actor?.role ?? "";
       const actorOpenId = actor?.openId ?? "";
       const actorBranchId = actor?.branchId ?? null;
       const isMaster = actorRole === "president" || actorRole === "super_admin";
+      const branchId = isMaster ? input?.branchId : (actorBranchId ?? undefined);
+      const list = await listConsultationRequests({ ...input, branchId });
       let filtered = list;
       if (isMaster && input?.branchId) filtered = list.filter((r: any) => r.branchId === input.branchId);
       else if (!isMaster) {

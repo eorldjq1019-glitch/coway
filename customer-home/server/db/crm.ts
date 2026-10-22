@@ -86,8 +86,9 @@ export async function touchConsultationPortal(id: string | number): Promise<void
 }
 const PRIORITY_WEIGHT: Record<ConsultationPriority, number> = { urgent: 3, high: 2, normal: 1, low: 0 };
 
-export async function listConsultationRequests(filters: { stage?: string; assigneeId?: string; overdueOnly?: boolean } = {}): Promise<ConsultationRequest[]> {
+export async function listConsultationRequests(filters: { branchId?: string | null; stage?: string; assigneeId?: string; overdueOnly?: boolean } = {}): Promise<ConsultationRequest[]> {
   let query: FirebaseFirestore.Query = firestore.collection(CONSULTATIONS);
+  if (filters.branchId && !filters.stage && !filters.overdueOnly) query = query.where("branchId", "==", filters.branchId);
   if (filters.stage) query = query.where("leadStage", "==", filters.stage);
   if (filters.assigneeId) query = query.where("assigneeId", "==", filters.assigneeId);
   if (filters.overdueOnly) query = query.where("slaDueAt", "<=", Timestamp.fromDate(new Date()));
