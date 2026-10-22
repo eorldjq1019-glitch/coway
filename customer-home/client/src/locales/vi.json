@@ -1616,5 +1616,7 @@
   "admin.customers.searchTruncated": "Kết quả tìm kiếm vượt quá 600 mục. Chỉ hiển thị 600 kết quả gần nhất. Vui lòng tìm bằng số điện thoại chính xác.",
   "confirmIntake.goHome": "Trang chủ",
   "confirmIntake.contactHint": "Nếu cần hỗ trợ, vui lòng liên hệ với chuyên viên tư vấn của bạn.",
-  "opsDashboard.overviewTruncatedNotice": "Được tổng hợp từ 5.000 bản ghi gần nhất"
+  "opsDashboard.overviewTruncatedNotice": "Được tổng hợp từ 5.000 bản ghi gần nhất",
+  "marketing.loadMore": "Xem thêm",
+  "marketing.loadedCount": "Đã tải {{count}} người"
 }

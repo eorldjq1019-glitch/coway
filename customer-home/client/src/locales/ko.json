@@ -1797,5 +1797,7 @@
   "agentPause.clear": "해제",
   "agentPause.saved": "배정 제외가 설정되었습니다.",
   "agentPause.cleared": "배정 제외가 해제되었습니다.",
-  "agentPause.failed": "배정 제외 설정에 실패했습니다."
+  "agentPause.failed": "배정 제외 설정에 실패했습니다.",
+  "marketing.loadMore": "더 보기",
+  "marketing.loadedCount": "불러온 {{count}}명"
 }

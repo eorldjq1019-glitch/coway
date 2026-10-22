@@ -1616,5 +1616,7 @@
   "admin.customers.searchTruncated": "搜索结果超过 600 条，仅显示最近 600 条。请使用准确的电话号码搜索。",
   "confirmIntake.goHome": "返回首页",
   "confirmIntake.contactHint": "如需帮助，请联系您的专属顾问。",
-  "opsDashboard.overviewTruncatedNotice": "按最近 5,000 条记录统计"
+  "opsDashboard.overviewTruncatedNotice": "按最近 5,000 条记录统计",
+  "marketing.loadMore": "查看更多",
+  "marketing.loadedCount": "已加载 {{count}} 人"
 }

@@ -1616,5 +1616,7 @@
   "admin.customers.searchTruncated": "Keputusan carian melebihi 600 item. Hanya memaparkan 600 keputusan terkini. Sila cari dengan nombor telefon yang tepat.",
   "confirmIntake.goHome": "Laman Utama",
   "confirmIntake.contactHint": "Jika anda memerlukan bantuan, sila hubungi perunding anda.",
-  "opsDashboard.overviewTruncatedNotice": "Dikira berdasarkan 5,000 rekod terkini"
+  "opsDashboard.overviewTruncatedNotice": "Dikira berdasarkan 5,000 rekod terkini",
+  "marketing.loadMore": "Muat lagi",
+  "marketing.loadedCount": "{{count}} orang dimuat"
 }

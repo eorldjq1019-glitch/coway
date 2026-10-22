@@ -1631,5 +1631,7 @@
   "agentPause.saved": "Pengecualian penugasan telah diatur.",
   "agentPause.cleared": "Pengecualian penugasan telah dibatalkan.",
   "agentPause.failed": "Gagal mengatur pengecualian penugasan.",
-  "opsDashboard.overviewTruncatedNotice": "Dihitung dari 5.000 data terbaru"
+  "opsDashboard.overviewTruncatedNotice": "Dihitung dari 5.000 data terbaru",
+  "marketing.loadMore": "Muat lebih banyak",
+  "marketing.loadedCount": "{{count}} orang dimuat"
 }

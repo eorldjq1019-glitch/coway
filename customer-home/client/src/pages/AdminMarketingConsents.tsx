@@ -26,11 +26,10 @@ export default function AdminMarketingConsents() {
   const utils = trpc.useUtils();
   const { schedule } = useUndoableAction();
 
-  const listQuery = trpc.marketingConsents.list.useQuery({
-    source,
-    needsRenewal: renewalOnly ? true : undefined,
-    limit: 100,
-  });
+  const listQuery = trpc.marketingConsents.list.useInfiniteQuery(
+    { source, needsRenewal: renewalOnly ? true : undefined, limit: 100 },
+    { getNextPageParam: (p) => p.nextCursor ?? undefined },
+  );
 
   const exportMutation = trpc.marketingConsents.exportCsv.useMutation({
     onSuccess: (res) => {
@@ -58,7 +57,7 @@ export default function AdminMarketingConsents() {
     onError: (err) => toast.error(err.message),
   });
 
-  const items = listQuery.data?.items ?? [];
+  const items = listQuery.data?.pages.flatMap((p) => p.items) ?? [];
   const toggleSelectAll = () => {
     setSelectedIds(selectedIds.length === items.length ? [] : items.map((i) => i.id));
   };
@@ -91,7 +90,7 @@ export default function AdminMarketingConsents() {
 
         <div className="amc-actions">
           <div>
-            <span className="text-xs text-[var(--admin-text-muted)]">{selectedIds.length}건 선택됨 (총 {items.length >= 100 ? "100+" : items.length}명)</span>
+            <span className="text-xs text-[var(--admin-text-muted)]">{selectedIds.length}건 선택됨 (총 {listQuery.hasNextPage ? `${items.length}+` : items.length}명)</span>
             <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "2px" }}>
               이 목록은 마케팅 수신에 동의한 고객만 표시됩니다.
             </div>
@@ -149,9 +148,14 @@ export default function AdminMarketingConsents() {
                 ))}
               </tbody>
             </table>
-            {items.length >= 100 && (
+            {(listQuery.hasNextPage || items.length >= 100) && (
               <div data-testid="marketing-limit-text" style={{ textAlign: "center", padding: "8px 0", fontSize: "12px", color: "var(--admin-text-muted)", borderTop: "1px solid var(--admin-card-border, #334155)" }}>
-                100+
+                {t("marketing.loadedCount", { count: items.length, defaultValue: "불러온 {{count}}명" })}
+                {listQuery.hasNextPage && (
+                  <button type="button" className="amc-filter-chip" style={{ marginLeft: 8 }} disabled={listQuery.isFetchingNextPage} onClick={() => listQuery.fetchNextPage()}>
+                    {t("marketing.loadMore", { defaultValue: "더 보기" })}
+                  </button>
+                )}
               </div>
             )}
           </div>
