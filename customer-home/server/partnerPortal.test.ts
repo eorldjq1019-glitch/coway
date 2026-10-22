@@ -205,4 +205,21 @@ describe("M54-B: Partner Portal isolation and dynamic commission", () => {
     expect(updatedSummary.stats.commissionTotal).toBe(240000);
     expect(updatedSummary.stats.pendingCommission).toBe(72000);
   });
+
+  it("9. (PL-W1A-4) inbox id는 문서 id와 다르고, 16자이며, 결정론적이며, 같은 이름의 다른 문서 id는 서로 다른 id를 반환", async () => {
+    mockConsultationDocs.push(
+      { id: "lead_same_1", referralCode: "CODE_A", name: "동일인", phone: "01011112222", status: "new" },
+      { id: "lead_same_2", referralCode: "CODE_A", name: "동일인", phone: "01033334444", status: "new" },
+    );
+    const inbox = await getPartnerPortalInbox("CODE_A");
+    const item1 = inbox.find((i) => i.maskedPhone === "010-****-2222");
+    const item2 = inbox.find((i) => i.maskedPhone === "010-****-4444");
+
+    expect(item1?.id).not.toBe("lead_same_1");
+    expect(item1?.id?.length).toBe(16);
+    expect(item2?.id).not.toBe("lead_same_2");
+    expect(item2?.id?.length).toBe(16);
+    expect(item1?.id).not.toBe(item2?.id);
+    expect(item1?.maskedName).toBe(item2?.maskedName);
+  });
 });

@@ -92,12 +92,13 @@ import {
   getPartnerPortalInbox,
   getPartnerPortalSummary,
 } from "./db/partnerPortal.js";
+import { hashLeadToken } from "../shared/tokenHash.js";
 
 describe("PH16: Partner portal applicant exclusion tests", () => {
   it("(a) getPartnerPortalInbox('REFX') -> id가 정확히 lead-1, lead-2만 반환", async () => {
     const inbox = await getPartnerPortalInbox("REFX");
     const ids = inbox.map((item) => item.id).sort();
-    expect(ids).toEqual(["lead-1", "lead-2"]);
+    expect(ids).toEqual([hashLeadToken("lead-1").slice(0, 16), hashLeadToken("lead-2").slice(0, 16)].sort());
   });
 
   it("(b) isPartnerApplicantDoc 단위 판정 검증", () => {

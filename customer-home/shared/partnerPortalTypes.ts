@@ -1,4 +1,5 @@
 export interface PartnerPortalInboxItem {
+  /** 해시 마스킹된 불투명 식별자 (hashLeadToken 앞 16자, React key용) */
   id?: string;
   maskedName: string;
   createdAt: string | Date;

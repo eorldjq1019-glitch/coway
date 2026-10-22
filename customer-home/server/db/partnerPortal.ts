@@ -11,6 +11,7 @@ import { isPartnerApplication } from "../leadSourceMatch.js";
 import { getMonthProjection } from "./settlementProjection.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { partnerOwnerOf } from "./partnerOwner.js";
+import { hashLeadToken } from "../../shared/tokenHash.js";
 
 function resolvePartnerPortalSecret(): string {
   const s = ENV.partnerPortalSecret;
@@ -157,6 +158,6 @@ export async function getPartnerPortalInbox(code: string): Promise<PartnerPortal
     const rawPhone = decryptLeadField(data.phone, false).replace(/\D/g, "") || "01000000000";
     const maskedPhone = rawPhone.length >= 10 ? `${rawPhone.slice(0, 3)}-****-${rawPhone.slice(-4)}` : "010-****-****";
     const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : (typeof data.createdAt === "string" ? data.createdAt : new Date().toISOString());
-    return { id: doc.id, maskedName, maskedPhone, status: data.status || "new", createdAt };
+    return { id: hashLeadToken(doc.id).slice(0, 16), maskedName, maskedPhone, status: data.status || "new", createdAt };
   });
 }

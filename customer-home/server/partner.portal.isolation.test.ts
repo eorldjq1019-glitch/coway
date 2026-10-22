@@ -6,6 +6,7 @@ import * as adminDb from "./db/admin";
 import * as firebaseToken from "./firebaseToken";
 
 import { generatePartnerPortalToken } from "./db/partnerPortal";
+import { hashLeadToken } from "../shared/tokenHash";
 
 const { mockConsultations } = vi.hoisted(() => ({
   mockConsultations: [
@@ -152,8 +153,8 @@ describe("파트너스 포털 API 격리 및 RBAC 차단 검증 (P-A/P1)", () =>
 
     const items = await caller.partnerPortal.inbox({ token });
     expect(items).toHaveLength(2);
-    expect(items.map((i) => i.id)).toEqual(["c-1", "c-2"]);
-    expect(items.some((i) => i.id === "c-3")).toBe(false);
+    expect(items.map((i) => i.id)).toEqual([hashLeadToken("c-1").slice(0, 16), hashLeadToken("c-2").slice(0, 16)]);
+    expect(items.some((i) => i.id === hashLeadToken("c-3").slice(0, 16) || i.id === "c-3")).toBe(false);
 
     const first = items[0];
     expect(first.maskedName).toBe("홍*동");
