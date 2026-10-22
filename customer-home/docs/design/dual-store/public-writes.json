@@ -2477,6 +2477,7 @@
         "referralCodeOwner",
         "isPartnerApplicantDoc",
         "getMonthProjection",
+        "deduplicateMonthlySettlements",
         "captureServerError",
         "captureServerError",
         "maskErrorPii",

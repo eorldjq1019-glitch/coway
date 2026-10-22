@@ -105,7 +105,7 @@ export default function PartnerPortal() {
             <div className="text-2xl font-bold text-amber-600 mt-1">
               {t("partnerPortal.wonUnit", { amount: (summary?.stats?.commissionTotal ?? 0).toLocaleString() })}
             </div>
-            {!(summary?.stats as any)?.confirmedAt && (
+            {summary?.stats?.commissionIsEstimate !== false && (
               <span className="inline-block mt-1 text-[11px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
                 {t("partnerPortal.estimatedSettlement")}
               </span>

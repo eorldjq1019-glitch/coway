@@ -3,6 +3,19 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, it, expect, vi } from "vitest";
 
+let mockSummaryData: any = {
+  code: "TEST-CODE-100",
+  stats: {
+    leads: 2,
+    contracts: 1,
+    commissionTotal: 50000,
+    pendingCommission: 15000,
+    visitors: 2,
+    commissionIsEstimate: true,
+  },
+  monthlySettlements: [],
+};
+
 vi.mock("wouter", () => ({
   useRoute: (pattern: string) => {
     if (pattern.includes("/partner/p/:token")) {
@@ -22,17 +35,7 @@ vi.mock("@/lib/trpc", () => ({
     partnerPortal: {
       summary: {
         useQuery: () => ({
-          data: {
-            code: "TEST-CODE-100",
-            stats: {
-              leads: 2,
-              contracts: 1,
-              commissionTotal: 50000,
-              pendingCommission: 15000,
-              visitors: 2,
-            },
-            monthlySettlements: [],
-          },
+          data: mockSummaryData,
           isError: false,
           isLoading: false,
         }),
@@ -80,5 +83,23 @@ describe("M43: PartnerPortal client render tests", () => {
     expect(html).toContain("김*수");
     expect(html).toContain("2026-09-05");
     expect(html).toContain("consulting");
+  });
+
+  it("renders estimated settlement badge when commissionIsEstimate is true", () => {
+    mockSummaryData = {
+      ...mockSummaryData,
+      stats: { ...mockSummaryData.stats, commissionIsEstimate: true },
+    };
+    const html = renderToString(<PartnerPortal />);
+    expect(html).toContain("정산 확정 전(추정치)");
+  });
+
+  it("does not render estimated settlement badge when commissionIsEstimate is false", () => {
+    mockSummaryData = {
+      ...mockSummaryData,
+      stats: { ...mockSummaryData.stats, commissionIsEstimate: false },
+    };
+    const html = renderToString(<PartnerPortal />);
+    expect(html).not.toContain("정산 확정 전(추정치)");
   });
 });

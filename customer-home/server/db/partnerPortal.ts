@@ -12,6 +12,7 @@ import { getMonthProjection } from "./settlementProjection.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { partnerOwnerOf } from "./partnerOwner.js";
 import { hashLeadToken } from "../../shared/tokenHash.js";
+import { deduplicateMonthlySettlements } from "./partnerLifecyclePure.js";
 
 function resolvePartnerPortalSecret(): string {
   const s = ENV.partnerPortalSecret;
@@ -83,16 +84,19 @@ export function referralCodeOwner(docData: any): string | null { return partnerO
 
 export interface PartnerPortalSummary {
   partnerId: string; code: string; branchId: string;
-  stats: { visitors: number; leads: number; contracts: number; referrals: number; commissionTotal: number; pendingCommission: number; confirmedAt?: string };
+  stats: {
+    visitors: number; leads: number; contracts: number; referrals: number;
+    commissionTotal: number; pendingCommission: number; confirmedAt?: string;
+    commissionIsEstimate?: boolean;
+  };
   monthlySettlements: Array<{
     month: string; contracts: number; grossAmount: number; withholdingTax: number; netAmount: number;
-    status: "scheduled" | "paid" | "review"; confirmedAt?: string | null; paidAt?: string | null; estimated?: number; hqAmount?: number;
+    status: "scheduled" | "paid" | "review"; confirmedAt?: string | null; paidAt?: string | null;
+    estimated?: number; hqAmount?: number; isEstimate?: boolean;
   }>;
 }
 
-export async function getPartnerPortalSummary(
-  partnerId: string, code: string, branchId?: string
-): Promise<PartnerPortalSummary> {
+export async function getPartnerPortalSummary(partnerId: string, code: string, branchId?: string): Promise<PartnerPortalSummary> {
   const codeSnap = await firestore.collection("referralCodes").doc(code).get();
   if (!codeSnap?.exists) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
   const cd = codeSnap.data();
@@ -103,50 +107,73 @@ export async function getPartnerPortalSummary(
   if (branchId && (!cd.branchId || cd.branchId !== branchId)) throw new TRPCError({ code: "FORBIDDEN", message: "코드 지점과 파트너 지점이 일치하지 않습니다." });
 
   const snap = await firestore.collection("consultationRequests").where("referralCode", "==", code).limit(500).get();
-  const leadDocs = snap.docs.filter((d) => !isPartnerApplicantDoc(d.data()));
-  const leadsCount = leadDocs.length;
-
+  const leadsCount = snap.docs.filter((d) => !isPartnerApplicantDoc(d.data())).length;
   const currentYm = monthKeyKst();
   const currentProj = (await getMonthProjection(currentYm, { partnerCode: code })).find((p) => p.partnerCode === code);
 
   let monthlySettlements: PartnerPortalSummary["monthlySettlements"] = [];
   let confirmedAt: string | undefined = undefined;
+  let curMonthConfirmedDoc: any = null;
+
   try {
-    const psSnap = await firestore.collection("partnerSettlements").where("partnerId", "==", code).orderBy("yearMonth", "desc").limit(12).get();
-    monthlySettlements = (psSnap.docs || []).map((doc: any) => {
+    const rawPrev = Array.isArray(cd.previousCodes) ? cd.previousCodes : [];
+    const previousCodes = rawPrev.filter((c: unknown): c is string => typeof c === "string" && c.trim().length > 0);
+    const partnerIds = [code, ...previousCodes].slice(0, 10);
+    const psSnap = await firestore.collection("partnerSettlements").where("partnerId", "in", partnerIds).orderBy("yearMonth", "desc").limit(12).get();
+    const dedupedDocs = deduplicateMonthlySettlements(psSnap.docs || [], code, previousCodes);
+
+    monthlySettlements = dedupedDocs.map((doc: any) => {
       const d = doc.data(), ym = d.yearMonth || doc.id.split("_")[0], ca = d.confirmedAt, pa = d.paidAt;
+      const isConfirmedOrPaid = d.status === "paid" || d.status === "confirmed";
       const st = (d.status === "paid" ? "paid" : d.status === "confirmed" ? "scheduled" : "review") as "paid" | "scheduled" | "review";
       const s = d.snapshot;
       let contracts = s?.contracts ?? d.contracts ?? d.contractsCount ?? 0;
       let grossAmount = s?.grossAmount ?? d.estimated ?? d.grossAmount ?? 0;
       let withholdingTax = s?.withholding ?? (s?.incomeTax != null ? s.incomeTax + (s.localIncomeTax ?? 0) : d.withholdingTax) ?? 0;
       let netAmount = s?.netPayout ?? d.hqAmount ?? d.netAmount ?? (grossAmount - withholdingTax);
-      if (ym === currentYm && currentProj) {
-        contracts = currentProj.contracts; grossAmount = currentProj.gross;
-        withholdingTax = currentProj.withholding; netAmount = currentProj.net;
+      let isEstimate = !isConfirmedOrPaid;
+
+      if (ym === currentYm) {
+        if (isConfirmedOrPaid) curMonthConfirmedDoc = d;
+        else if (currentProj) {
+          contracts = currentProj.contracts; grossAmount = currentProj.gross;
+          withholdingTax = currentProj.withholding; netAmount = currentProj.net;
+          isEstimate = true;
+        }
       }
       return {
         month: ym, contracts, grossAmount, withholdingTax, netAmount, status: st, estimated: grossAmount, hqAmount: netAmount,
         confirmedAt: ca?.toDate ? ca.toDate().toISOString() : ca ? String(ca) : null,
         paidAt: pa?.toDate ? pa.toDate().toISOString() : pa ? String(pa) : null,
+        isEstimate,
       };
     });
-    const firstDoc = psSnap.docs[0];
+
+    const firstDoc = dedupedDocs[0];
     if (firstDoc?.data()?.confirmedAt) {
       const c = firstDoc.data().confirmedAt;
       confirmedAt = c?.toDate ? c.toDate().toISOString() : String(c);
     }
   } catch (err) { captureServerError(err); throw err; }
 
-  const contracts = currentProj?.contracts ?? 0;
-  const referrals = currentProj?.referrals ?? 0;
-  const commissionTotal = currentProj?.gross ?? 0;
-  const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
-  if (currentProj?.confirmedAt) confirmedAt = currentProj.confirmedAt;
+  let commissionIsEstimate = true, commissionTotal = currentProj?.gross ?? 0;
+  let contracts = currentProj?.contracts ?? 0, referrals = currentProj?.referrals ?? 0;
 
+  if (curMonthConfirmedDoc) {
+    commissionIsEstimate = false;
+    const s = curMonthConfirmedDoc.snapshot;
+    commissionTotal = s?.grossAmount ?? curMonthConfirmedDoc.grossAmount ?? curMonthConfirmedDoc.estimated ?? (currentProj?.gross ?? 0);
+    contracts = s?.contracts ?? curMonthConfirmedDoc.contracts ?? curMonthConfirmedDoc.contractsCount ?? contracts;
+    const ca = curMonthConfirmedDoc.confirmedAt;
+    if (ca) confirmedAt = ca.toDate ? ca.toDate().toISOString() : String(ca);
+  } else if (currentProj?.confirmedAt) {
+    confirmedAt = currentProj.confirmedAt;
+  }
+
+  const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
   return {
     partnerId, code, branchId: branchId || cd.branchId || "main",
-    stats: { visitors: leadsCount, leads: leadsCount, contracts, referrals, commissionTotal, pendingCommission, confirmedAt },
+    stats: { visitors: leadsCount, leads: leadsCount, contracts, referrals, commissionTotal, pendingCommission, confirmedAt, commissionIsEstimate },
     monthlySettlements,
   };
 }
