@@ -512,6 +512,16 @@
       "raceTest": "server/legal.revision.test.ts::동시 update 2건(둘 다 expectedVersion 1, 트랜잭션 재실행 목) -> 하나 성공 하나 CONFLICT"
     },
     {
+      "site": "server/db/pricingHistory.ts#savePricingRulesHistory#1",
+      "line": 35,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": "가격 규칙 저장 시 기대 버전 일치 및 이력 불변 저장",
+      "reads": "pricing_rules, pricing_rules_history",
+      "guarantee": "동시 가격 규칙 저장 충돌 차단 및 원자적 이력 보관",
+      "raceTest": "server/pricingRules.b4b.test.ts::동시 저장 2건"
+    },
+    {
       "site": "server/db/partnerOnboarding.ts#submitPartnerReview#1",
       "line": 58,
       "domain": "R6",
