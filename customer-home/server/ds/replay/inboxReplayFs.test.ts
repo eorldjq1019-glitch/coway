@@ -22,7 +22,7 @@ runInboxReplayPortContract("createInboxReplayFs (가짜 db)", async () => {
       const recIso = new Date(Math.floor(rowUs / 1000)).toISOString();
       store.set(`dsInbox/${partial.id}`, {
         data: {
-          id: partial.id, kind: partial.kind ?? "lead", targetId: partial.targetId ?? null,
+          id: partial.id, kind: partial.kind ?? "lead", targetId: partial.targetId ?? null, targetKey: partial.targetId ?? partial.id,
           receivedAt: recIso, status: partial.status ?? "pending", attempts: partial.attempts ?? 0,
           claims: partial.claims ?? 0, leaseGen: partial.leaseGen ?? 0, leaseOwner: partial.leaseOwner ?? null,
           leaseUntil: partial.leaseUntilUs ? new Date(Math.floor(partial.leaseUntilUs / 1000)).toISOString() : null,
@@ -31,8 +31,8 @@ runInboxReplayPortContract("createInboxReplayFs (가짜 db)", async () => {
         },
         version: 1,
       });
-      if (partial.targetId) {
-        const headKey = `dsInboxHead/${partial.targetId}`, cur = store.get(headKey)?.data;
+      {
+        const headKey = `dsInboxHead/${partial.targetId ?? partial.id}`, cur = store.get(headKey)?.data;
         const curUs = cur?.headReceivedAt ? new Date(cur.headReceivedAt).getTime() * 1000 : Infinity;
         if (!cur || rowUs < curUs || (rowUs === curUs && partial.id.localeCompare(cur.headId) < 0)) {
           store.set(headKey, { data: { headId: partial.id, headReceivedAt: recIso, headStatus: partial.status ?? "pending", openCount: (cur?.openCount ?? 0) + 1 }, version: 1 });
@@ -82,8 +82,8 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
 
   it("resolve: 차단 행 해제 및 감사 문서 원자 기록", async () => {
     const { db, store } = createFakeOptimisticFsDb(100_000_000);
-    store.set("dsInbox/res-1", { data: { id: "res-1", kind: "lead", status: "conflict", targetId: "T1", claims: 0, leaseGen: 0 }, version: 1 });
-    store.set("dsInbox/res-2", { data: { id: "res-2", kind: "lead", status: "blocked_by_prior", targetId: "T1", claims: 0, leaseGen: 0 }, version: 1 });
+    store.set("dsInbox/res-1", { data: { id: "res-1", kind: "lead", status: "conflict", targetId: "T1", targetKey: "T1",claims: 0, leaseGen: 0 }, version: 1 });
+    store.set("dsInbox/res-2", { data: { id: "res-2", kind: "lead", status: "blocked_by_prior", targetId: "T1", targetKey: "T1",claims: 0, leaseGen: 0 }, version: 1 });
     const port = createInboxReplayFs(db);
     const res = await port.resolve({ id: "res-1", resolution: "resolved", actor: "admin-1" });
     expect(res.released).toEqual(["res-2"]);
@@ -93,8 +93,8 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
 
   it("감사 create 실패 시: 행 상태 및 풀려야 할 행 모두 롤백", async () => {
     const fake = createFakeOptimisticFsDb(100_000_000);
-    fake.store.set("dsInbox/fail-1", { data: { id: "fail-1", kind: "lead", status: "conflict", targetId: "T2", claims: 0, leaseGen: 0 }, version: 1 });
-    fake.store.set("dsInbox/fail-2", { data: { id: "fail-2", kind: "lead", status: "blocked_by_prior", targetId: "T2", claims: 0, leaseGen: 0 }, version: 1 });
+    fake.store.set("dsInbox/fail-1", { data: { id: "fail-1", kind: "lead", status: "conflict", targetId: "T2", targetKey: "T2",claims: 0, leaseGen: 0 }, version: 1 });
+    fake.store.set("dsInbox/fail-2", { data: { id: "fail-2", kind: "lead", status: "blocked_by_prior", targetId: "T2", targetKey: "T2",claims: 0, leaseGen: 0 }, version: 1 });
     fake.failAuditCreate = true;
     const port = createInboxReplayFs(fake.db);
     await expect(port.resolve({ id: "fail-1", resolution: "resolved", actor: "admin-err" })).rejects.toThrow("INJECTED_AUDIT_CREATE_FAILURE");
@@ -126,9 +126,9 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     const { db, store } = createFakeOptimisticFsDb(100_000_000);
     const port = createInboxReplayFs(db), target = "T-501";
     store.set(`dsInboxHead/${target}`, { data: { headId: "c-0", headReceivedAt: new Date(1000).toISOString(), headStatus: "conflict", openCount: 501 }, version: 1 });
-    store.set("dsInbox/c-0", { data: { id: "c-0", kind: "lead", targetId: target, status: "conflict", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
+    store.set("dsInbox/c-0", { data: { id: "c-0", kind: "lead", targetId: target, targetKey: target,status: "conflict", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
     for (let i = 1; i <= 500; i++) {
-      store.set(`dsInbox/c-${i}`, { data: { id: `c-${i}`, kind: "lead", targetId: target, status: "pending", claims: 0, leaseGen: 0, receivedAt: new Date(2000 + i).toISOString() }, version: 1 });
+      store.set(`dsInbox/c-${i}`, { data: { id: `c-${i}`, kind: "lead", targetId: target, targetKey: target,status: "pending", claims: 0, leaseGen: 0, receivedAt: new Date(2000 + i).toISOString() }, version: 1 });
     }
     const res = await port.claim({ id: "c-500", owner: "w", leaseMs: 30000, targetId: target });
     expect(res.kind).toBe("prior_blocking");
@@ -138,10 +138,10 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
   it("resolve 상한: 차단 451건 -> 전부 재개, 감사 기록 수 = 트랜잭션 수", async () => {
     const { db, store } = createFakeOptimisticFsDb(100_000_000);
     const port = createInboxReplayFs(db), target = "T-451";
-    store.set("dsInbox/blk-head", { data: { id: "blk-head", kind: "lead", targetId: target, status: "conflict", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
+    store.set("dsInbox/blk-head", { data: { id: "blk-head", kind: "lead", targetId: target, targetKey: target,status: "conflict", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
     store.set(`dsInboxHead/${target}`, { data: { headId: "blk-head", headReceivedAt: new Date(1000).toISOString(), headStatus: "conflict", openCount: 452 }, version: 1 });
     for (let i = 1; i <= 451; i++) {
-      store.set(`dsInbox/blk-${i}`, { data: { id: `blk-${i}`, kind: "lead", targetId: target, status: "blocked_by_prior", claims: 0, leaseGen: 0, receivedAt: new Date(2000 + i).toISOString() }, version: 1 });
+      store.set(`dsInbox/blk-${i}`, { data: { id: `blk-${i}`, kind: "lead", targetId: target, targetKey: target,status: "blocked_by_prior", claims: 0, leaseGen: 0, receivedAt: new Date(2000 + i).toISOString() }, version: 1 });
     }
     const res = await port.resolve({ id: "blk-head", resolution: "resolved", actor: "admin-tester" });
     expect(res.released.length).toBe(451);
@@ -152,7 +152,7 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
 
   it("claim: 행 targetId 불일치 -> 거부", async () => {
     const { db, store } = createFakeOptimisticFsDb(100_000_000);
-    store.set("dsInbox/row-mismatch", { data: { id: "row-mismatch", kind: "lead", targetId: "REAL", status: "pending", claims: 0, leaseGen: 0 }, version: 1 });
+    store.set("dsInbox/row-mismatch", { data: { id: "row-mismatch", kind: "lead", targetId: "REAL", targetKey: "REAL",status: "pending", claims: 0, leaseGen: 0 }, version: 1 });
     const port = createInboxReplayFs(db);
     const res = await port.claim({ id: "row-mismatch", owner: "w1", leaseMs: 30000, targetId: "WRONG" });
     expect(res.kind).toBe("lost");
@@ -173,7 +173,7 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
 
   it("R5: claim 은 head 를 첫 읽기로 하고 targetId 를 필수로 받는다(행 불일치 거부)", async () => {
     const fake = createFakeOptimisticFsDb(100_000_000);
-    fake.store.set("dsInbox/r5", { data: { id: "r5", kind: "lead", targetId: "T5", status: "pending", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
+    fake.store.set("dsInbox/r5", { data: { id: "r5", kind: "lead", targetId: "T5", targetKey: "T5",status: "pending", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
     const port = createInboxReplayFs(fake.db);
     let txCalls = 0; const origTx = fake.db.runTransaction.bind(fake.db); fake.db.runTransaction = ((...a: any[]) => { txCalls++; return (origTx as any)(...a); }) as any;
     for (const t of [undefined, "", "   "]) // @ts-expect-error targetId 는 필수 인자다
@@ -189,12 +189,31 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
   it("R6: complete 는 head → 행 순으로 읽고 종결 뒤 head 가 다음 미종결 건으로", async () => {
     const fake = createFakeOptimisticFsDb(100_000_000);
     const iso = (ms: number) => new Date(ms).toISOString();
-    fake.store.set("dsInbox/c1", { data: { id: "c1", kind: "lead", targetId: "T6", status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(1000) }, version: 1 });
-    fake.store.set("dsInbox/c2", { data: { id: "c2", kind: "lead", targetId: "T6", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(2000) }, version: 1 });
+    fake.store.set("dsInbox/c1", { data: { id: "c1", kind: "lead", targetId: "T6", targetKey: "T6",status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(1000) }, version: 1 });
+    fake.store.set("dsInbox/c2", { data: { id: "c2", kind: "lead", targetId: "T6", targetKey: "T6",status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(2000) }, version: 1 });
     fake.store.set("dsInboxHead/T6", { data: { headId: "c1", headReceivedAt: iso(1000), headStatus: "processing", openCount: 2 }, version: 1 });
     fake.strictHeadFirst = true;
     expect(await createInboxReplayFs(fake.db).complete({ id: "c1", owner: "w", gen: 1, outcome: { status: "done" } })).toBe(true);
     expect(fake.store.get("dsInbox/c1")?.data.status).toBe("done");
     expect(fake.store.get("dsInboxHead/T6")?.data).toMatchObject({ headId: "c2", headStatus: "pending", openCount: 1 });
+  });
+  it("R7: 대상 열이 빈 행 T(targetId:null) 도 같은 논리 대상 — complete 의 다음 머리·resolve 의 경계에 잡힌다", async () => {
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const f1 = createFakeOptimisticFsDb(100_000_000);
+    f1.store.set("dsInbox/a", { data: { id: "a", kind: "lead", targetId: "T7", targetKey: "T7", status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(1000) }, version: 1 });
+    f1.store.set("dsInbox/T7", { data: { id: "T7", kind: "lead", targetId: null, targetKey: "T7", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(2000) }, version: 1 });
+    f1.store.set("dsInboxHead/T7", { data: { headId: "a", headReceivedAt: iso(1000), headStatus: "processing", openCount: 2 }, version: 1 });
+    expect(await createInboxReplayFs(f1.db).complete({ id: "a", owner: "w", gen: 1, outcome: { status: "done" } })).toBe(true);
+    expect(f1.store.get("dsInboxHead/T7")?.data).toMatchObject({ headId: "T7", headStatus: "pending", openCount: 1 });
+
+    const f2 = createFakeOptimisticFsDb(100_000_000);
+    f2.store.set("dsInbox/h", { data: { id: "h", kind: "lead", targetId: "T8", targetKey: "T8", status: "conflict", claims: 0, leaseGen: 0, receivedAt: iso(1000) }, version: 1 });
+    f2.store.set("dsInbox/T8", { data: { id: "T8", kind: "lead", targetId: null, targetKey: "T8", status: "failed", claims: 0, leaseGen: 0, receivedAt: iso(2000) }, version: 1 });
+    f2.store.set("dsInbox/w", { data: { id: "w", kind: "lead", targetId: "T8", targetKey: "T8", status: "blocked_by_prior", claims: 0, leaseGen: 0, receivedAt: iso(3000) }, version: 1 });
+    f2.store.set("dsInboxHead/T8", { data: { headId: "h", headReceivedAt: iso(1000), headStatus: "conflict", openCount: 3 }, version: 1 });
+    const res = await createInboxReplayFs(f2.db).resolve({ id: "h", resolution: "resolved", actor: "admin" });
+    expect(res.released).toEqual([]);
+    expect(f2.store.get("dsInbox/w")?.data.status).toBe("blocked_by_prior");
+    expect(f2.store.get("dsInboxHead/T8")?.data).toMatchObject({ headId: "T8" });
   });
 });

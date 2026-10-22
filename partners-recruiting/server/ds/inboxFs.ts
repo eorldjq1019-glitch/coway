@@ -70,6 +70,8 @@ export async function insertCompareFs(
     payloadEnc: row.payloadEnc,
     refRaw: row.refRaw ?? null,
     targetId: row.targetId ?? null,
+    // 논리 대상 키 — 대상 열이 빈 행(id 가 곧 대상)도 같은 대상 조회에 잡히도록 모든 순서 조회는 이 필드로 한다
+    targetKey: row.targetId ?? row.id,
     status: "pending",
     leaseOwner: null,
     leaseGen: 0,

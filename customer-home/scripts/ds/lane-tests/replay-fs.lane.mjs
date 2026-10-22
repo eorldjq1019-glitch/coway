@@ -112,10 +112,10 @@ describe("ds.replay.fs", () => {
       createdDocs.add(`dsInbox/${aId}`);
       const now = Timestamp.now();
       await seedDoc(db, `dsInbox/${zId}`, {
-        id: zId, targetId: target, status: "pending", receivedAt: now, claims: 0, leaseGen: 0,
+        id: zId, targetId: target, targetKey: target, status: "pending", receivedAt: now, claims: 0, leaseGen: 0,
       });
       await seedDoc(db, `dsInbox/${aId}`, {
-        id: aId, targetId: target, status: "pending", receivedAt: now, claims: 0, leaseGen: 0,
+        id: aId, targetId: target, targetKey: target, status: "pending", receivedAt: now, claims: 0, leaseGen: 0,
       });
 
       const [resZ, resA] = await Promise.all([
@@ -162,10 +162,10 @@ describe("ds.replay.fs", () => {
     const waitId = `lane-wait-${Date.now()}`;
 
     await seedDoc(db, `dsInbox/${blkId}`, {
-      id: blkId, targetId: target, status: "conflict", receivedAt: Timestamp.now(), claims: 0, leaseGen: 0,
+      id: blkId, targetId: target, targetKey: target, status: "conflict", receivedAt: Timestamp.now(), claims: 0, leaseGen: 0,
     });
     await seedDoc(db, `dsInbox/${waitId}`, {
-      id: waitId, targetId: target, status: "blocked_by_prior", receivedAt: Timestamp.now(), claims: 0, leaseGen: 0,
+      id: waitId, targetId: target, targetKey: target, status: "blocked_by_prior", receivedAt: Timestamp.now(), claims: 0, leaseGen: 0,
     });
 
     const res = await port.resolve({ id: blkId, resolution: "resolved", actor: "tester-lane", note: "fixed ok" });

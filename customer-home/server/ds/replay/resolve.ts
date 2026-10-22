@@ -56,7 +56,7 @@ export async function planResolveBatch(
   a: { targetId: string; id: string; row: ReplayRow; cursor: any[]; parse: (d: any) => ReplayRow },
 ): Promise<{ rel: any[]; more: boolean; nextOpen: any }> {
   const byOrder = (q: any) => q.orderBy("receivedAt").orderBy(FieldPath.documentId());
-  const inTarget = () => col.where("targetId", "==", a.targetId);
+  const inTarget = () => col.where("targetKey", "==", a.targetId); // 논리 대상 키(대상 id ?? 자기 id)로 — 대상 열이 빈 행도 포함
   const blocker = (await tx.get(byOrder(inTarget().where("status", "in", [...Array.from(BLOCKING_STATUSES)])).limit(2))).docs.find((d: any) => d.id !== a.id);
   const boundary = blocker ? a.parse(blocker.data()) : null;
   let rel: any[] = [], rawCount = 0;

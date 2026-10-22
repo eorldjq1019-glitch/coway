@@ -81,7 +81,7 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
           if (head?.headId && head.headId !== id) {
             priorRows = [{ id: head.headId, status: head.headStatus, receivedAtUs: toUs(head.headReceivedAt) ?? 0 } as any];
           } else if (!head) {
-            const qE = await tx.get(db.collection("dsInbox").where("targetId", "==", targetId).where("status", "in", ["pending", "processing", "blocked_by_prior", "failed", "conflict", "rejected", "poison"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(1));
+            const qE = await tx.get(db.collection("dsInbox").where("targetKey", "==", targetId).where("status", "in", ["pending", "processing", "blocked_by_prior", "failed", "conflict", "rejected", "poison"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(1));
             if (qE.docs.length > 0 && qE.docs[0].id !== id) {
               const eDoc = qE.docs[0];
               head = { headId: eDoc.id, headReceivedAt: eDoc.data().receivedAt, headStatus: eDoc.data().status, openCount: 1 };
@@ -139,7 +139,7 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
         if (data.status !== "processing" || data.leaseOwner !== owner || Number(data.leaseGen) !== gen) return false;
         if (headRef) {
           if (outcome.status === "done" || outcome.status === "superseded") {
-            const nextSnap = await tx.get(db.collection("dsInbox").where("targetId", "==", targetKey).where("status", "in", ["pending", "processing", "blocked_by_prior"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(2));
+            const nextSnap = await tx.get(db.collection("dsInbox").where("targetKey", "==", targetKey).where("status", "in", ["pending", "processing", "blocked_by_prior"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(2));
             const nextDocs = nextSnap.docs.filter((d: any) => d.id !== id);
             if (nextDocs.length > 0) {
               const nDoc = nextDocs[0];

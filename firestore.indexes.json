@@ -1083,7 +1083,7 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
-          "fieldPath": "targetId",
+          "fieldPath": "targetKey",
           "order": "ASCENDING"
         },
         {

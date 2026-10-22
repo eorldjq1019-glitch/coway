@@ -155,7 +155,7 @@ describe("ds.replay.resolve (단위) — 입력 검증 및 감사 규격", () =>
 
 describe("ds.replay.resolve (Firestore 어댑터) — head 첫 읽기·차단 경계", () => {
   const seed = (store: Map<string, any>, id: string, target: string, status: string, ms: number) => {
-    store.set(`dsInbox/${id}`, { data: { id, kind: "lead", targetId: target, status, claims: 0, leaseGen: 0, receivedAt: new Date(ms).toISOString() }, version: 1 });
+    store.set(`dsInbox/${id}`, { data: { id, kind: "lead", targetId: target, targetKey: target, status, claims: 0, leaseGen: 0, receivedAt: new Date(ms).toISOString() }, version: 1 });
   };
 
   it("R3: resolve 의 모든 분할 트랜잭션은 dsInboxHead 를 첫 읽기로 한다", async () => {
