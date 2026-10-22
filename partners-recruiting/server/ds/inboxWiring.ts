@@ -1,5 +1,6 @@
 import { firestore } from "../_core/firestore.js";
 import { getInboxPool } from "./inboxPool.js";
+import { getControlSource } from "./wiring.js";
 import { DsUnavailableError } from "./inboxTypes.js";
 import type { InboxSubmitDeps } from "./inboxSubmit.js";
 
@@ -57,12 +58,17 @@ export async function selectInboxSide(
   );
 }
 
-export function createInboxDeps(overrides: Partial<InboxSubmitDeps> = {}): InboxSubmitDeps {
+export async function createInboxDeps(
+  overrides: Partial<InboxSubmitDeps> & { controlSource?: ControlSourceLike } = {},
+  options?: { now?: () => number; force?: boolean }
+): Promise<InboxSubmitDeps> {
+  const controlSource = overrides.controlSource ?? getControlSource();
+  const side = overrides.side ?? (await selectInboxSide(controlSource, options));
   const pool = getInboxPool();
   return {
     primary: overrides.primary ?? (async () => ({ receivedAt: new Date().toISOString() })),
     encrypt: overrides.encrypt ?? ((plain: string) => plain),
-    side: overrides.side ?? "pg",
+    side,
     pg: overrides.pg ?? (pool ?? undefined),
     fs: overrides.fs ?? {
       doc: (path: string) => firestore.doc(path),

@@ -55,11 +55,16 @@ export async function selectInboxSide(
   );
 }
 
-export function createInboxDeps(overrides: Partial<InboxSubmitDeps> = {}): InboxSubmitDeps {
+export async function createInboxDeps(
+  overrides: Partial<InboxSubmitDeps> & { controlSource?: Pick<ControlSource, "get"> } = {},
+  options?: { now?: () => number; force?: boolean }
+): Promise<InboxSubmitDeps> {
+  const controlSource = overrides.controlSource ?? getControlSource();
+  const side = overrides.side ?? (await selectInboxSide(controlSource, options));
   return {
     primary: overrides.primary ?? (async () => ({ receivedAt: new Date().toISOString() })),
     encrypt: overrides.encrypt ?? ((plain: string) => plain),
-    side: overrides.side ?? "pg",
+    side,
     pg: overrides.pg ?? getPool(),
     fs: overrides.fs ?? {
       doc: (path: string) => firestore.doc(path),

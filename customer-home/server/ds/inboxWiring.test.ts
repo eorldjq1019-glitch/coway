@@ -67,11 +67,42 @@ describe("inboxWiring (단위)", () => {
     await expect(selectInboxSide(failSource)).rejects.toThrow(DsUnavailableError);
   });
 
-  it("createInboxDeps 기본 조립 확인", () => {
-    const deps = createInboxDeps({ side: "pg" });
+  it("createInboxDeps: primary=firestore 이면 side 'pg'", async () => {
+    const mockSource = {
+      get: async () => ({ record: { primary: "firestore" as const, n: 1 }, status: "ok" as const, source: "fs" as const }),
+    };
+    const deps = await createInboxDeps({ controlSource: mockSource });
     expect(deps.side).toBe("pg");
-    expect(typeof deps.remainingMs).toBe("function");
-    expect(typeof deps.isBreakerOpen).toBe("function");
+  });
+
+  it("createInboxDeps: primary=supabase 이면 side 'fs'", async () => {
+    const mockSource = {
+      get: async () => ({ record: { primary: "supabase" as const, n: 1 }, status: "ok" as const, source: "pg" as const }),
+    };
+    const deps = await createInboxDeps({ controlSource: mockSource });
+    expect(deps.side).toBe("fs");
+  });
+
+  it("createInboxDeps: 읽기 실패·캐시 없음 -> 503 DS_INBOX_UNAVAILABLE (쓰기 0)", async () => {
+    const failSource = {
+      get: async () => ({ record: null, status: "unreadable" as const, source: "none" as const }),
+    };
+    await expect(createInboxDeps({ controlSource: failSource })).rejects.toThrow(DsUnavailableError);
+  });
+
+  it("createInboxDeps: 읽기 실패·캐시 29초 -> 캐시 side", async () => {
+    const now = 100_000;
+    setPrimaryCacheForTest({ primary: "supabase", revision: 1, readAtMs: now - 29_000 });
+    const failSource = {
+      get: async () => ({ record: null, status: "unreadable" as const, source: "none" as const }),
+    };
+    const deps = await createInboxDeps({ controlSource: failSource }, { now: () => now });
+    expect(deps.side).toBe("fs");
+  });
+
+  it("createInboxDeps: side override 전달 시 해당 side 사용", async () => {
+    const deps = await createInboxDeps({ side: "pg" });
+    expect(deps.side).toBe("pg");
     expect(deps.pg).toBeDefined();
     expect(deps.fs).toBeDefined();
   });

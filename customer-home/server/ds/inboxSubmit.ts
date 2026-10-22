@@ -6,7 +6,6 @@ import {
   canonicalPayloadHash,
   validateAndNormalizeKey,
   validateKind,
-  DsInboxInputError,
   DsKeyReusedError,
   DsUnavailableError,
   type InboxAck,
@@ -39,6 +38,7 @@ export interface InboxSubmitDeps {
   timeoutMsPrimary?: number;
   timeoutMsWrite?: number;
   minRemainingForPrimaryMs?: number;
+  timeoutMsBreaker?: number;
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, timeoutMsg: string): Promise<T> {
@@ -61,16 +61,30 @@ export async function submitWithInbox(
 
   const minRemaining = deps.minRemainingForPrimaryMs ?? INBOX_MIN_REMAINING_FOR_PRIMARY_MS;
   const remaining = deps.remainingMs ? deps.remainingMs() : minRemaining;
-  const breakerOpen = deps.isBreakerOpen ? await deps.isBreakerOpen() : false;
+
+  let breakerOpen = false;
+  const isBreakerOpenFn = deps.isBreakerOpen;
+  if (isBreakerOpenFn) {
+    try {
+      const breakerTimeout = deps.timeoutMsBreaker ?? 500;
+      const breakerPromise = Promise.resolve().then(() => isBreakerOpenFn());
+      breakerPromise.catch(() => undefined);
+      breakerOpen = await withTimeout(breakerPromise, breakerTimeout, "BREAKER_TIMEOUT");
+    } catch {
+      breakerOpen = true;
+    }
+  }
 
   const shouldTryPrimary = remaining >= minRemaining && !breakerOpen;
 
   if (shouldTryPrimary) {
     const primaryTimeout = deps.timeoutMsPrimary ?? INBOX_PRIMARY_TIMEOUT_MS;
-    const primaryPromise = deps.primary({ key: normalizedKey, payloadHash });
-    primaryPromise.catch(() => undefined);
-
     try {
+      const primaryPromise = Promise.resolve().then(() =>
+        deps.primary({ key: normalizedKey, payloadHash })
+      );
+      primaryPromise.catch(() => undefined);
+
       const primaryRes = await withTimeout(primaryPromise, primaryTimeout, "PRIMARY_TIMEOUT");
       if (!primaryRes?.receivedAt) {
         throw new Error("PRIMARY_MISSING_RECEIVED_AT");
@@ -89,24 +103,27 @@ export async function submitWithInbox(
   }
 
   const writeTimeout = deps.timeoutMsWrite ?? INBOX_WRITE_TIMEOUT_MS;
-  let payloadEnc: string;
-  try {
-    payloadEnc = await deps.encrypt(JSON.stringify(input.body));
-  } catch (err: unknown) {
-    throw new DsUnavailableError("DS_UNAVAILABLE", "Failed to encrypt inbox payload");
-  }
 
-  const row = {
-    id: normalizedKey,
-    kind: validatedKind,
-    payloadHash,
-    payloadEnc,
-    refRaw: input.refRaw ?? null,
-    targetId: input.targetId ?? null,
-    verified: input.verified ?? false,
-  };
+  const performInboxWrite = async (): Promise<{ outcome: "created" | "same" | "diff"; receivedAt: string }> => {
+    let payloadEnc: string;
+    try {
+      const encryptPromise = Promise.resolve().then(() => deps.encrypt(JSON.stringify(input.body)));
+      encryptPromise.catch(() => undefined);
+      payloadEnc = await encryptPromise;
+    } catch {
+      throw new DsUnavailableError("DS_UNAVAILABLE", "Failed to encrypt inbox payload");
+    }
 
-  const writeFn = async () => {
+    const row = {
+      id: normalizedKey,
+      kind: validatedKind,
+      payloadHash,
+      payloadEnc,
+      refRaw: input.refRaw ?? null,
+      targetId: input.targetId ?? null,
+      verified: input.verified ?? false,
+    };
+
     if (deps.side === "pg") {
       if (!deps.pg) {
         throw new DsUnavailableError("DS_INBOX_UNAVAILABLE", "PG inbox client not provided");
@@ -124,7 +141,7 @@ export async function submitWithInbox(
 
   let writeRes: { outcome: "created" | "same" | "diff"; receivedAt: string };
   try {
-    writeRes = await withTimeout(writeFn(), writeTimeout, "INBOX_WRITE_TIMEOUT");
+    writeRes = await withTimeout(performInboxWrite(), writeTimeout, "INBOX_WRITE_TIMEOUT");
   } catch (err: unknown) {
     if (err instanceof DsUnavailableError) throw err;
     throw new DsUnavailableError("DS_UNAVAILABLE", "Inbox write failed");

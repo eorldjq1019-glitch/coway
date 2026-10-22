@@ -1,9 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { Timestamp } from "firebase-admin/firestore";
 import { insertCompareFs, type FsInboxDb, type FsInboxWriteResult } from "./inboxFs.js";
 
-function createInMemoryFs(): { db: FsInboxDb; store: Map<string, Record<string, unknown>> } {
+function createInMemoryFs(fixedServerTime?: Date): { db: FsInboxDb; store: Map<string, Record<string, unknown>> } {
   const store = new Map<string, Record<string, unknown>>();
-  const createTimes = new Map<string, string>();
+  const createTimes = new Map<string, Timestamp>();
 
   const db: FsInboxDb = {
     doc(path: string) {
@@ -14,19 +15,19 @@ function createInMemoryFs(): { db: FsInboxDb; store: Map<string, Record<string, 
             (err as any).code = 6;
             throw err;
           }
-          const nowStr = new Date().toISOString();
-          store.set(path, { ...data });
-          createTimes.set(path, nowStr);
-          return { writeTime: new Date(nowStr) };
+          const serverTime = Timestamp.fromDate(fixedServerTime ?? new Date("2026-10-22T09:00:00.000Z"));
+          store.set(path, { ...data, receivedAt: serverTime });
+          createTimes.set(path, serverTime);
+          return { writeTime: serverTime };
         },
         async get() {
           const exists = store.has(path);
           const data = exists ? { ...store.get(path) } : undefined;
-          const timeStr = createTimes.get(path);
+          const time = createTimes.get(path);
           return {
             exists,
             data: () => data,
-            createTime: timeStr ? { toDate: () => new Date(timeStr) } : undefined,
+            createTime: time,
           };
         },
       };
@@ -97,14 +98,32 @@ describe("ds.inbox.sameKeyDiffBody (단위) — Firestore", () => {
     expect(outcomes).toEqual(["created", "diff"]);
   });
 
-  it("주입된 serverNow 시각을 receivedAt 으로 사용한다", async () => {
-    const { db } = createInMemoryFs();
-    const customTime = "2026-10-22T08:00:00.000Z";
-    const r = await insertCompareFs(
-      db,
-      { id: "fs-500", kind: "lead", payloadHash: "h5", payloadEnc: "e5" },
-      { serverNow: () => customTime }
-    );
-    expect(r.outcome).toBe("created");
+  it("앱 시계를 5분 앞당겨도(가짜 시계) 응답 receivedAt = writeTime", async () => {
+    const serverTime = new Date("2026-10-22T08:00:00.000Z");
+    const { db } = createInMemoryFs(serverTime);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-22T08:05:00.000Z"));
+    try {
+      const r1 = await insertCompareFs(db, {
+        id: "fs-time-1",
+        kind: "lead",
+        payloadHash: "hash-time",
+        payloadEnc: "enc-time",
+      });
+      expect(r1.outcome).toBe("created");
+      expect(r1.receivedAt).toBe(serverTime.toISOString());
+      expect(r1.receivedAt).not.toBe(new Date().toISOString());
+
+      const r2 = await insertCompareFs(db, {
+        id: "fs-time-1",
+        kind: "lead",
+        payloadHash: "hash-time",
+        payloadEnc: "enc-time",
+      });
+      expect(r2.outcome).toBe("same");
+      expect(r2.receivedAt).toBe(serverTime.toISOString());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

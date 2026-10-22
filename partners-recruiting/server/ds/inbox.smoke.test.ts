@@ -1,6 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { submitWithInbox } from "./inboxSubmit.js";
-import { DsKeyReusedError, type InboxSubmitDeps } from "./inboxTypes.js";
+import { DsKeyReusedError, DsUnavailableError, type InboxSubmitDeps } from "./inboxTypes.js";
+import {
+  createInboxDeps,
+  setPrimaryCacheForTest,
+  resetInboxWiringCacheForTest,
+} from "./inboxWiring.js";
 
 const VALID_KEY = "12345678-1234-4234-8234-123456789012";
 
@@ -25,6 +30,10 @@ function mockDeps(): InboxSubmitDeps {
 }
 
 describe("partners-recruiting inbox.smoke (단위)", () => {
+  beforeEach(() => {
+    resetInboxWiringCacheForTest();
+  });
+
   it("같은 키 다른 본문 시 409 DsKeyReusedError 가 발생한다", async () => {
     const deps = mockDeps();
     const ack1 = await submitWithInbox(deps, { key: VALID_KEY, kind: "partner_application", body: { name: "Bob" } });
@@ -48,5 +57,30 @@ describe("partners-recruiting inbox.smoke (단위)", () => {
     deps.primary = () => new Promise((_, reject) => setTimeout(() => reject(new Error("hang")), 200));
     const ack = await submitWithInbox(deps, { key: VALID_KEY, kind: "partner_application", body: { a: 1 } });
     expect(ack.mode).toBe("inbox");
+  });
+
+  it("partners createInboxDeps: primary=firestore 이면 side 'pg'", async () => {
+    const mock = { get: async () => ({ record: { primary: "firestore" as const } }) };
+    const deps = await createInboxDeps({ controlSource: mock });
+    expect(deps.side).toBe("pg");
+  });
+
+  it("partners createInboxDeps: primary=supabase 이면 side 'fs'", async () => {
+    const mock = { get: async () => ({ record: { primary: "supabase" as const } }) };
+    const deps = await createInboxDeps({ controlSource: mock });
+    expect(deps.side).toBe("fs");
+  });
+
+  it("partners createInboxDeps: 읽기 실패·캐시 없음 -> 503 DS_INBOX_UNAVAILABLE (쓰기 0)", async () => {
+    const fail = { get: async () => ({ record: null }) };
+    await expect(createInboxDeps({ controlSource: fail })).rejects.toThrow(DsUnavailableError);
+  });
+
+  it("partners createInboxDeps: 읽기 실패·캐시 29초 -> 캐시 side", async () => {
+    const now = 200_000;
+    setPrimaryCacheForTest({ primary: "supabase", revision: 1, readAtMs: now - 29_000 });
+    const fail = { get: async () => ({ record: null }) };
+    const deps = await createInboxDeps({ controlSource: fail }, { now: () => now });
+    expect(deps.side).toBe("fs");
   });
 });
