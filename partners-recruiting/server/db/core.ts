@@ -12,6 +12,7 @@ import { tryComputePhoneHash } from "../../shared/phoneHash.js";
 import { pickAssigneeIds, getYmdKst } from "./assignPool.js";
 import { lookupUserName } from "./userNameLookup.js";
 import { PORTAL_TTL_MS } from "./operationsSurveys.js";
+import { resolvePartnerReapply } from "./leadReapply.js";
 
 
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
@@ -115,6 +116,10 @@ export async function createConsultation(input: {
   if ((await firestore.collection(CONSULTATIONS).doc(input.idempotencyKey).get()).exists) return toResult(await runCore(null, null), null);
 
   const phoneHash = tryComputePhoneHash(input.phone);
+  const reapply = await resolvePartnerReapply(firestore, { idempotencyKey: input.idempotencyKey, phoneHash, referralCode: input.referralCode ?? null, now });
+  if (reapply.leadId) {
+    return { id: reapply.leadId, isExisting: true, reapplied: true, branchId: reapply.branchId, createdAt: now };
+  }
 
   const todayKst = getYmdKst();
   let onDutyIds: string[] = [];

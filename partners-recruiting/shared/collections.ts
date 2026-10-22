@@ -20,6 +20,8 @@ export const REFERRAL_CODES = "referralCodes" as const;
 export const REFERRAL_USAGES = "referralUsages" as const;
 export const REFERRALS = "referrals" as const;
 export const ANALYTICS_EVENTS = "analytics_events" as const;
+export const PARTNER_LEAD_GUARDS = "partnerLeadGuards" as const;
+export const PARTNER_LEAD_ALIASES = "partnerLeadAliases" as const;
 
 // 고객 앱 adminPath.ts 와 같은 값이어야 한다.
 export const ADMIN_PARTNER_LEADS_PATH = "/ops-f4zbc3ay/partner-leads" as const;

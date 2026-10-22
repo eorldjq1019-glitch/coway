@@ -97,4 +97,29 @@ describe("createLeadNewNotification", () => {
 
     mockFirestore.collection = origCol;
   });
+
+  it("(e) reapplyKey 제공 시 lead_reapply id와 메시지 생성, 재시도 시 created: false", async () => {
+    const res1 = await createLeadNewNotification({
+      consultationId: "c100",
+      name: "홍길동",
+      branchId: "branch-1",
+      reapplyKey: "key-abc",
+    });
+    expect(res1.created).toBe(true);
+    const docs = store[OPERATOR_NOTIFICATIONS] ?? [];
+    const doc = docs.find((d) => d.id === "lead_reapply_c100_key-abc");
+    expect(doc).toBeDefined();
+    expect(doc?.data.type).toBe("lead_reapply");
+    expect(doc?.data.title).toBe("공식대리점 재신청");
+    expect(doc?.data.message).toBe("홍**님이 다시 신청했습니다.");
+    expect(doc?.data.branchId).toBe("branch-1");
+
+    const res2 = await createLeadNewNotification({
+      consultationId: "c100",
+      name: "홍길동",
+      branchId: "branch-1",
+      reapplyKey: "key-abc",
+    });
+    expect(res2.created).toBe(false);
+  });
 });

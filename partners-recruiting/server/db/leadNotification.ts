@@ -13,14 +13,16 @@ export async function createLeadNewNotification(input: {
   consultationId: string;
   name: string;
   branchId?: string | null;
+  reapplyKey?: string;
 }): Promise<{ created: boolean }> {
-  const id = `lead_new_${input.consultationId}`;
+  const isReapply = Boolean(input.reapplyKey);
+  const id = isReapply ? `lead_reapply_${input.consultationId}_${input.reapplyKey}` : `lead_new_${input.consultationId}`;
   const now = new Date();
   try {
     await firestore.collection(OPERATOR_NOTIFICATIONS).doc(id).create(toFirestoreDoc({
-      type: "lead_new",
-      title: "새 공식대리점 상담 신청",
-      message: `${maskDisplayName(input.name)}님이 상담을 신청했습니다.`,
+      type: isReapply ? "lead_reapply" : "lead_new",
+      title: isReapply ? "공식대리점 재신청" : "새 공식대리점 상담 신청",
+      message: isReapply ? `${maskDisplayName(input.name)}님이 다시 신청했습니다.` : `${maskDisplayName(input.name)}님이 상담을 신청했습니다.`,
       recipientId: null,
       targetRoles: [...LEAD_NOTIFICATION_ROLES],
       branchId: input.branchId ?? null,

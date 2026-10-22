@@ -99,7 +99,8 @@ export const appRouter = router({
       await createLeadNewNotification({
         consultationId: created.id,
         name: input.name,
-        branchId: ref.branchId,
+        branchId: (created as any).reapplied ? (created as any).branchId : ref.branchId,
+        ...((created as any).reapplied ? { reapplyKey: input.idempotencyKey } : {}),
       });
       if (!(created as any).isExisting) {
         await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: ref.code ?? undefined, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
