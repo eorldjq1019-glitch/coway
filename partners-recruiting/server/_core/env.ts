@@ -13,7 +13,7 @@ export const ENV = {
 };
 
 export function getKeyReadiness(): { envelope: boolean; ipHash: boolean } {
-  const envelope = (process.env.SENSITIVE_ENVELOPE_KEY ?? ENV.sensitiveEnvelopeKey ?? "").trim().length >= 32;
+  const envelope = (process.env.SENSITIVE_ENVELOPE_KEY ?? "").trim().length >= 32;
   const ipHash = (process.env.IP_HASH_SECRET ?? "").trim().length >= 32;
   return { envelope, ipHash };
 }

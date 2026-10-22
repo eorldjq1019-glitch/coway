@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { dsBootStatus } from "./boot.js";
 import { getControlSource, type PartnersControlSource } from "./wiring.js";
+import { getKeyReadiness } from "../_core/env.js";
 
 export function buildDsHealthHandler(source: PartnersControlSource = getControlSource()) {
   return async (_req: Request, res: Response): Promise<void> => {
@@ -20,10 +21,14 @@ export function buildDsHealthHandler(source: PartnersControlSource = getControlS
       res.status(503).json({
         status: "not_ready",
         code: "DS_NOT_READY",
+        keys: getKeyReadiness(),
       });
       return;
     }
 
-    res.status(200).json({ status: "ok" });
+    res.status(200).json({
+      status: "ok",
+      keys: getKeyReadiness(),
+    });
   };
 }
