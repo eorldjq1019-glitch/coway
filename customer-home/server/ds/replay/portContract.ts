@@ -42,8 +42,8 @@ export function runInboxReplayPortContract(
       await h.seedRow({ id: "c-race", status: "pending", receivedAtUs: 100_000_000 });
 
       const [resA, resB] = await Promise.all([
-        h.port.claim({ id: "c-race", owner: "worker-A", leaseMs: 60_000, targetId: null }),
-        h.port.claim({ id: "c-race", owner: "worker-B", leaseMs: 60_000, targetId: null }),
+        h.port.claim({ id: "c-race", owner: "worker-A", leaseMs: 60_000, targetId: "c-race" }),
+        h.port.claim({ id: "c-race", owner: "worker-B", leaseMs: 60_000, targetId: "c-race" }),
       ]);
 
       const claimedCount = [resA, resB].filter((r) => r.kind === "claimed").length;
@@ -56,12 +56,12 @@ export function runInboxReplayPortContract(
       const h = await makeHarness();
       await h.seedRow({ id: "c-poi", status: "pending", claims: 4, receivedAtUs: 100_000_000 });
 
-      const res4 = await h.port.claim({ id: "c-poi", owner: "w", leaseMs: 10_000, targetId: null });
+      const res4 = await h.port.claim({ id: "c-poi", owner: "w", leaseMs: 10_000, targetId: "c-poi" });
       expect(res4.kind).toBe("claimed");
       if (res4.kind === "claimed") expect(res4.claims).toBe(5);
 
       h.advanceTimeUs(20_000_000); // lease 만료
-      const res5 = await h.port.claim({ id: "c-poi", owner: "w2", leaseMs: 10_000, targetId: null });
+      const res5 = await h.port.claim({ id: "c-poi", owner: "w2", leaseMs: 10_000, targetId: "c-poi" });
       expect(res5.kind).toBe("poison");
     });
 
@@ -90,7 +90,7 @@ export function runInboxReplayPortContract(
     it("gen 낡음 거부 및 outcome 전이 (released attempts 불변, retry +1, claims 리셋)", async () => {
       const h = await makeHarness();
       await h.seedRow({ id: "out-1", status: "pending", receivedAtUs: 100_000_000, attempts: 2 });
-      const c = await h.port.claim({ id: "out-1", owner: "w", leaseMs: 30_000, targetId: null });
+      const c = await h.port.claim({ id: "out-1", owner: "w", leaseMs: 30_000, targetId: "out-1" });
       expect(c.kind).toBe("claimed");
       if (c.kind !== "claimed") return;
 
@@ -99,7 +99,7 @@ export function runInboxReplayPortContract(
 
       expect(await h.port.complete({ id: "out-1", owner: "w", gen: c.gen, outcome: { status: "released" } })).toBe(true);
 
-      const c2 = await h.port.claim({ id: "out-1", owner: "w", leaseMs: 30_000, targetId: null });
+      const c2 = await h.port.claim({ id: "out-1", owner: "w", leaseMs: 30_000, targetId: "out-1" });
       expect(c2.kind).toBe("claimed");
       if (c2.kind !== "claimed") return;
 

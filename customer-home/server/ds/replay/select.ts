@@ -1,4 +1,5 @@
 import { FieldPath } from "firebase-admin/firestore";
+import { compareReceived } from "../inboxFs.js";
 import {
   type ReplayRow,
   type ClaimResult,
@@ -6,14 +7,17 @@ import {
   OPEN_STATUSES,
 } from "./types.js";
 
+const recvKey = (r: { receivedAtUs: number; receivedAtNs?: number; id: string }) => ({
+  seconds: Math.floor(r.receivedAtUs / 1_000_000),
+  nanoseconds: (r.receivedAtUs % 1_000_000) * 1000 + (r.receivedAtNs ?? 0),
+  id: r.id,
+});
+
 export function compareReplayRowOrder(
-  a: { receivedAtUs: number; id: string },
-  b: { receivedAtUs: number; id: string }
+  a: { receivedAtUs: number; receivedAtNs?: number; id: string },
+  b: { receivedAtUs: number; receivedAtNs?: number; id: string }
 ): number {
-  if (a.receivedAtUs !== b.receivedAtUs) {
-    return a.receivedAtUs - b.receivedAtUs;
-  }
-  return a.id.localeCompare(b.id);
+  return compareReceived(recvKey(a), recvKey(b));
 }
 
 export function isEligibleReplayable(row: ReplayRow, nowUs: number): boolean {

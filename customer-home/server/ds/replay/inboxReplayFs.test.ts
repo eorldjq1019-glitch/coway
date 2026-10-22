@@ -57,7 +57,7 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     store.set("dsInbox/race-1", { data: { id: "race-1", kind: "lead", status: "pending", claims: 0, leaseGen: 0 }, version: 1 });
     const port = createInboxReplayFs(db);
     const [r1, r2] = await Promise.all([
-      port.claim({ id: "race-1", owner: "w1", leaseMs: 30000, targetId: null }), port.claim({ id: "race-1", owner: "w2", leaseMs: 30000, targetId: null }),
+      port.claim({ id: "race-1", owner: "w1", leaseMs: 30000, targetId: "race-1" }), port.claim({ id: "race-1", owner: "w2", leaseMs: 30000, targetId: "race-1" }),
     ]);
     expect([r1, r2].filter((r) => r.kind === "claimed").length).toBe(1);
     expect([r1, r2].filter((r) => r.kind === "lost").length).toBe(1);

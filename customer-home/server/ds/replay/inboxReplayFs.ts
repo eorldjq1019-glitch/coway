@@ -23,7 +23,7 @@ const toUs = (v: any): number | null => {
 export function parseDocToRow(data: any): ReplayRow {
   return {
     id: data.id, kind: data.kind, targetId: data.targetId ?? null,
-    receivedAtUs: toUs(data.receivedAt) ?? 0, status: data.status,
+    receivedAtUs: toUs(data.receivedAt) ?? 0, receivedAtNs: data.receivedAt instanceof Timestamp ? data.receivedAt.nanoseconds % 1000 : 0, status: data.status,
     attempts: data.attempts ?? 0, claims: data.claims ?? 0, leaseGen: Number(data.leaseGen ?? 0),
     leaseOwner: data.leaseOwner ?? null, leaseUntilUs: toUs(data.leaseUntil),
     nextAttemptAtUs: toUs(data.nextAttemptAt), payloadEnc: data.payloadEnc ?? "",
@@ -65,14 +65,15 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
       }
       return out;
     },
-    async claim({ id, owner, leaseMs, targetId }: { id: string; owner: string; leaseMs: number; targetId: string | null }): Promise<ClaimResult> {
+    async claim({ id, owner, leaseMs, targetId }: { id: string; owner: string; leaseMs: number; targetId: string }): Promise<ClaimResult> {
       return db.runTransaction(async (tx: any) => {
-        const headRef = targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
-        const headSnap = headRef ? await tx.get(headRef) : null;
+        const headSnap = await tx.get(db.doc(`dsInboxHead/${targetId}`));
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
         if (!snap.exists) return { kind: "lost" };
         const row = parseDocToRow(snap.data());
-        if (targetId !== (row.targetId ?? null)) return { kind: "lost" };
+        if (targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
+        // 대상 없는 행은 자기 id 가 대상 — 순서 제약·머리 문서 쓰기 없음
+        const headRef = row.targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
         const nowUs = extractReadTimeUs(snap);
         let priorRows: ReplayRow[] = [], head = headSnap?.exists ? headSnap.data() : null;
         if (headRef) {

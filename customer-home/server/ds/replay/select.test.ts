@@ -122,4 +122,11 @@ describe("ds.replay.select (단위)", () => {
     const resolvedA2 = { ...A2, status: "resolved" as const };
     expect(releasableAfterResolve(resolvedA2, [resolvedA1, resolvedA2, B])).toEqual(["B"]);
   });
+
+  it("R7b: compareReplayRowOrder 는 초 → 나노초(마이크로초 아래 포함) → id 순", () => {
+    const r = (receivedAtUs: number, receivedAtNs: number, id: string) => ({ receivedAtUs, receivedAtNs, id });
+    expect(compareReplayRowOrder(r(1_000_000, 100, "z"), r(1_000_000, 900, "a"))).toBeLessThan(0);
+    expect(compareReplayRowOrder(r(1_000_000, 5, "a"), r(1_000_000, 5, "z"))).toBeLessThan(0);
+    expect(compareReplayRowOrder(r(2_000_000, 0, "a"), r(1_999_999, 999, "a"))).toBeGreaterThan(0);
+  });
 });

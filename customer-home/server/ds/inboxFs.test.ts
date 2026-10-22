@@ -191,4 +191,9 @@ describe("ds.inbox.sameKeyDiffBody (단위) — Firestore", () => {
     await insertCompareFs(db, { ...base, id: "a" });
     expect(store.get("dsInboxHead/T-R2")?.openCount).toBe(2);
   });
+  it("R7: 같은 ms 안 나노초 — 머리 a(100ns) 뒤 z(0ns) → 머리 z, 같은 ns 면 id 순", async () => {
+    const sec = Math.floor(new Date("2026-10-22T09:00:00.000Z").getTime() / 1000), { db, store } = createInMemoryFs();
+    const run = async (t: string, h: string, ns: number, id: string) => { store.set(`dsInboxHead/${t}`, { headId: h, headReceivedAt: new Timestamp(sec, ns), headStatus: "pending", openCount: 1 }); await insertCompareFs(db, { kind: "lead", payloadHash: "h", payloadEnc: "e", targetId: t, id }); return store.get(`dsInboxHead/${t}`)?.headId; };
+    expect(await run("T1", "a", 100, "z")).toBe("z"); expect(await run("T2", "m", 0, "z")).toBe("m"); expect(await run("T3", "m", 0, "a")).toBe("a");
+  });
 });

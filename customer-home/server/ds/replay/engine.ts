@@ -112,7 +112,7 @@ export class ReplayEngine {
       const remaining = this.functionDeadlineMs - (this.nowMs() - cycleStartMs);
       if (remaining < this.taskCapMs + this.graceMs) break;
 
-      const claim = await this.port.claim({ id: row.id, owner: this.owner, leaseMs: this.leaseMs, targetId: row.targetId });
+      const claim = await this.port.claim({ id: row.id, owner: this.owner, leaseMs: this.leaseMs, targetId: row.targetId ?? row.id });
       if (claim.kind === "lost") { summary.lost++; continue; }
       if (claim.kind === "prior_open") { summary.priorOpen++; continue; }
       if (claim.kind === "prior_blocking") { summary.blockedMarked++; continue; }

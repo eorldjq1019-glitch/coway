@@ -90,7 +90,7 @@ export async function insertCompareFs(
     const snap: FsInboxDocSnapshot = await tx.get(docRef);
     if (snap.exists) return snap;
     tx.create(docRef, docData);
-    if (headRef) tx.set(headRef, nextHead(headSnap?.data(), row.id, toMs(snap.readTime)));
+    if (headRef) tx.set(headRef, nextHead(headSnap?.data(), row.id, snap.readTime));
     return null;
   });
   if (existing) return compareExisting(existing, row.payloadHash);
@@ -110,16 +110,36 @@ function compareExisting(snap: FsInboxDocSnapshot, payloadHash: string): InboxIn
   return { outcome, receivedAt: existingReceivedAt };
 }
 
-function toMs(v: unknown): number | null {
+export interface ReceivedKey {
+  seconds: number;
+  nanoseconds: number;
+  id: string;
+}
+
+// 접수 시각 → 초·나노초. Timestamp 는 전체 정밀도, Date·ISO 문자열은 밀리초까지만 있다.
+export function receivedParts(v: unknown): { seconds: number; nanoseconds: number } | null {
+  const t = v as { seconds?: unknown; nanoseconds?: unknown } | null;
+  if (t && typeof t.seconds === "number" && typeof t.nanoseconds === "number") {
+    return { seconds: t.seconds, nanoseconds: t.nanoseconds };
+  }
   const ms = new Date(extractTime(v)).getTime();
-  return Number.isNaN(ms) ? null : ms;
+  if (Number.isNaN(ms)) return null;
+  return { seconds: Math.floor(ms / 1000), nanoseconds: (((ms % 1000) + 1000) % 1000) * 1_000_000 };
+}
+
+// 접수 순서: seconds → nanoseconds → 문서 id. 접수함 머리·재생 후보 정렬이 모두 이 함수를 쓴다.
+export function compareReceived(a: ReceivedKey, b: ReceivedKey): number {
+  if (a.seconds !== b.seconds) return a.seconds - b.seconds;
+  if (a.nanoseconds !== b.nanoseconds) return a.nanoseconds - b.nanoseconds;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
 // 새 행이 현재 머리보다 앞서면(receivedAt, id 순) 머리를 새 행으로 — 같은 트랜잭션의 서버 시각을 그대로 쓴다.
-function nextHead(h: Record<string, unknown> | undefined, id: string, newMs: number | null) {
+function nextHead(h: Record<string, unknown> | undefined, id: string, newAt: unknown) {
   const openCount = (Number(h?.openCount) || 0) + 1;
-  const headMs = toMs(h?.headReceivedAt);
-  const ahead = !h?.headId || headMs === null || (newMs !== null && (newMs < headMs || (newMs === headMs && id < String(h.headId))));
+  const head = receivedParts(h?.headReceivedAt);
+  const now = receivedParts(newAt);
+  const ahead = !h?.headId || head === null || (now !== null && compareReceived({ ...now, id }, { ...head, id: String(h.headId) }) < 0);
   if (!ahead) return { ...h, openCount };
   return { headId: id, headReceivedAt: FieldValue.serverTimestamp(), headStatus: "pending", openCount };
 }

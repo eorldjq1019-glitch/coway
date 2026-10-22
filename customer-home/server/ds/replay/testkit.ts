@@ -21,7 +21,7 @@ export function createMemoryInboxReplayPort(initialTimeUs = 1000) {
     async claim({ id, owner, leaseMs, targetId }): Promise<ClaimResult> {
       const row = store.get(id);
       if (!row) return { kind: "lost" };
-      if (targetId !== undefined && (targetId ?? null) !== (row.targetId ?? null)) return { kind: "lost" };
+      if (targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
       const prior = row.targetId ? Array.from(store.values()).filter((r) => r.targetId === row.targetId) : [];
       const dec = decideClaim(row, prior, currentTimeUs);
       if (dec.kind === "lost" || dec.kind === "prior_open") return dec;
