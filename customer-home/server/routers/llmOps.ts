@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { developerProcedure, presidentProcedure, router } from "../_core/trpc.js";
+import { llmFetch } from "../_core/llmFetch.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { maskSecretString } from "./systemConfigs.js";
 import { summarizeLlmUsage, recordLlmUsage } from "../db/llmUsage.js";
@@ -11,8 +12,7 @@ function extractRawKey(val: unknown): string {
   if (!val) return "";
   if (typeof val === "string") return val.trim();
   if (typeof val === "object" && !Array.isArray(val)) {
-    const record = val as Record<string, unknown>;
-    const k = record.key ?? record.apiKey ?? record.secretKey;
+    const k = (val as Record<string, unknown>).key ?? (val as Record<string, unknown>).apiKey ?? (val as Record<string, unknown>).secretKey;
     if (typeof k === "string" && k.trim() !== "") return k.trim();
   }
   return "";
@@ -23,8 +23,7 @@ export type LlmErrorCategory = "키 없음" | "인증 실패" | "할당량 초�
 export function classifyLlmError(status: number): { errorCategory: LlmErrorCategory; statusMsg: string; errorKind: string } {
   if (status === 401 || status === 403) return { errorCategory: "인증 실패", statusMsg: "인증 실패", errorKind: "인증 실패" };
   if (status === 429) return { errorCategory: "할당량 초과", statusMsg: "할당량 초과", errorKind: "할당량 초과" };
-  const msg = `기타 오류 (상태: ${status})`;
-  return { errorCategory: "기타", statusMsg: msg, errorKind: msg };
+  return { errorCategory: "기타", statusMsg: `기타 오류 (상태: ${status})`, errorKind: `기타 오류 (상태: ${status})` };
 }
 
 export const llmOpsRouter = router({
@@ -48,11 +47,11 @@ export const llmOpsRouter = router({
       try {
         let res: Response;
         if (provider === "gemini") {
-          res = await fetch("https://generativelanguage.googleapis.com/v1beta/models", { method: "GET", headers: { "Content-Type": "application/json", "x-goog-api-key": rawKey } });
+          res = await llmFetch("https://generativelanguage.googleapis.com/v1beta/models", { method: "GET", headers: { "Content-Type": "application/json", "x-goog-api-key": rawKey } }, 10_000);
         } else if (provider === "openai") {
-          res = await fetch("https://api.openai.com/v1/models", { method: "GET", headers: { Authorization: `Bearer ${rawKey}` } });
+          res = await llmFetch("https://api.openai.com/v1/models", { method: "GET", headers: { Authorization: `Bearer ${rawKey}` } }, 10_000);
         } else {
-          res = await fetch("https://api.anthropic.com/v1/models", { method: "GET", headers: { "x-api-key": rawKey, "anthropic-version": "2023-06-01" } });
+          res = await llmFetch("https://api.anthropic.com/v1/models", { method: "GET", headers: { "x-api-key": rawKey, "anthropic-version": "2023-06-01" } }, 10_000);
         }
         const latencyMs = Date.now() - startTime;
         let ok = false;
@@ -113,10 +112,10 @@ Rules: 1. Keep precise product specs (no exaggeration/paraphrasing). 2. Keep bra
 Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.spec2 ?? ""}`;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${rawKey}`, {
-          method: "POST", headers: { "Content-Type": "application/json" },
+        const res = await llmFetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent", {
+          method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": rawKey },
           body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }),
-        });
+        }, 20_000);
 
         if (!res.ok) {
           if (claim.owner) await failAiJob("translate", hash, claim.owner);
@@ -174,11 +173,10 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
 
   getUsageSummary: developerProcedure
     .input(z.object({ from: z.string().optional(), to: z.string().optional() }).optional())
-    .query(async ({ input }) => {
-      const fromDate = input?.from ? new Date(input.from) : undefined;
-      const toDate = input?.to ? new Date(input.to) : undefined;
-      return summarizeLlmUsage({ from: fromDate, to: toDate });
-    }),
+    .query(async ({ input }) => summarizeLlmUsage({
+      from: input?.from ? new Date(input.from) : undefined,
+      to: input?.to ? new Date(input.to) : undefined,
+    })),
 
   getApiKeysStatus: developerProcedure.query(async () => {
     return Promise.all(
