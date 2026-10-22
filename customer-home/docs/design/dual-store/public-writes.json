@@ -1,10 +1,47 @@
 {
   "meta": {
     "specRows": 55,
-    "provisionalMax": 62,
+    "provisionalMax": 2,
     "rowCount": 62,
-    "reviewedUnresolved": [],
-    "allowedDuplicates": []
+    "reviewedUnresolved": [
+      {
+        "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
+        "call": "dynamic-import",
+        "reason": "cronRoutes.ts:169·180·186 firebaseAuth·hqReportExport·admin.users 순환참조 방지 동적 import. 토큰 검증 및 createAuditLog(이미 writes 수록) 외 숨은 쓰기 없음"
+      },
+      {
+        "id": "express:customer:POST /api/__qa/reads/reset@server/_core/qaReadCounter.ts#1",
+        "call": "dynamic-import",
+        "reason": "qaReadCounter.ts:165 qaCacheReset.js 인메모리 캐시 초기화 함수 동적 import. Firestore 쓰기 없음"
+      },
+      {
+        "id": "trpc:customer:consultationPortal.requestCancel",
+        "call": "dynamic-import",
+        "reason": "consultationPortal.ts:153 requestConsultationCancel 동적 import. 취소 요청 저장 로직은 이미 writes(consultationRequests)에 정상 수록됨"
+      },
+      {
+        "id": "trpc:customer:consultationPortal.requestDeletion",
+        "call": "dynamic-import",
+        "reason": "consultationPortal.ts:160 requestConsultationDeletion 동적 import. 삭제 요청 저장 로직은 이미 writes(consultationRequests)에 정상 수록됨"
+      },
+      {
+        "id": "trpc:customer:consultations.create",
+        "call": "dynamic-import",
+        "reason": "degradedLeads.ts:13·143·171 supabase·monitoring·env 지연 로딩 동적 import. 접수함/사본 쓰기 외 숨은 쓰기 없음"
+      }
+    ],
+    "allowedDuplicates": [
+      {
+        "method": "POST",
+        "path": "/api/csp-report",
+        "reason": "고객용 앱(server/_core/app.ts:81)과 파트너스용 앱(partners-recruiting/server/_core/app.ts:6)의 독립 인스턴스에서 CSP 리포트 수신 (SPEC §7 #26·#31)"
+      },
+      {
+        "method": "POST",
+        "path": "/api/track",
+        "reason": "고객용 앱(server/_core/app.ts:150)과 파트너스용 앱(partners-recruiting/server/index.ts:15)의 독립 인스턴스에서 분석 이벤트 수신 (SPEC §7 #25·#30)"
+      }
+    ]
   },
   "rows": [
     {
@@ -28,11 +65,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(무음)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true,
+      "note": "오류 기록만, bestEffortWrite 1초",
+      "specRow": 55,
+      "provisional": false,
       "entries": [
         "app.use",
         "createContext",
@@ -66,11 +103,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(무음)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true,
+      "note": "접속 시각 갱신 및 사용자 생성·동기화",
+      "specRow": 52,
+      "provisional": false,
       "entries": [
         "createContext"
       ]
@@ -102,11 +139,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(무음)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true,
+      "note": "세션 마지막 접속 갱신. 장애 중 생략, bestEffortWrite 1초",
+      "specRow": 51,
+      "provisional": false,
       "entries": [
         "createContext"
       ]
@@ -141,11 +178,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 계속 + 쓰기 분리",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "사본 조회(DS33) + rate_guard Redis 대체",
+      "specRow": 47,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /api/agent/products@server/agent/agentCatalogRoutes.ts#1",
@@ -179,11 +216,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 계속 + 쓰기 분리",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "rate_guard 는 Redis 대체(#24 와 같음)",
+      "specRow": 45,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /api/agent/products/:id@server/agent/agentCatalogRoutes.ts#1",
@@ -217,11 +254,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 계속 + 쓰기 분리",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "같음",
+      "specRow": 46,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -246,11 +283,11 @@
         "dynamic-import"
       ],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "해당 없음(관리자)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "대표·총괄 인증, 주 장애 중 503",
+      "specRow": 49,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /api/oauth/callback@server/_core/oauth.ts#1",
@@ -288,11 +325,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(안내)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "로그인 = Firebase 고정(§1-7), 장애 중 로그인 불가 안내",
+      "specRow": 48,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /benefits@server/_core/storeSeoRoutes.ts#1",
@@ -394,11 +431,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 SEO 페이지 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /benefits/:tab@server/_core/storeSeoRoutes.ts#1",
@@ -500,11 +537,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 SEO 페이지 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /c/:slug@server/_core/storeSeoRoutes.ts#1",
@@ -606,11 +643,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 SEO 페이지 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /guide@server/_core/storeSeoRoutes.ts#1",
@@ -712,11 +749,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 SEO 페이지 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /guide/:slug@server/_core/storeSeoRoutes.ts#1",
@@ -818,11 +855,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 SEO 페이지 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /product/:id@server/_core/storeSeoRoutes.ts#1",
@@ -924,11 +961,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 SEO 페이지 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /reviews@server/_core/storeSeoRoutes.ts#1",
@@ -1030,11 +1067,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 SEO 페이지 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:GET /sitemap-store.xml@server/_core/storeSeoRoutes.ts#1",
@@ -1069,11 +1106,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "스토어 사이트맵 captureServerError",
+      "specRow": 50,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/__qa/reads/reset@server/_core/qaReadCounter.ts#1",
@@ -1092,11 +1129,11 @@
         "dynamic-import"
       ],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "해당 없음",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "QA 전용",
+      "specRow": 29,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/agent/confirm@server/_core/agentIntakeRoutes.ts#1",
@@ -1155,11 +1192,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "agent_confirm",
+      "note": "agent_confirm",
+      "specRow": 23,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/agent/confirm/:token@server/_core/agentIntakeRoutes.ts#1",
@@ -1218,11 +1255,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "agent_confirm",
+      "note": "agent_confirm",
+      "specRow": 23,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/agent/consultations@server/_core/agentIntakeRoutes.ts#1",
@@ -1335,11 +1372,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "agent_lead",
+      "note": "agent_lead",
+      "specRow": 22,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/agent/quote@server/agent/agentCatalogRoutes.ts#1",
@@ -1373,11 +1410,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "계산, rate_guard 는 Redis 대체",
+      "specRow": 24,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/client-error@server/_core/clientErrorRoute.ts#1",
@@ -1418,11 +1455,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 27,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/csp-report@server/_core/app.ts#1",
@@ -1451,11 +1488,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 26,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/track@server/_core/app.ts#1",
@@ -1487,11 +1524,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "분석",
+      "specRow": 25,
+      "provisional": false
     },
     {
       "id": "express:customer:POST /api/webhooks/vercel-spend@server/_core/cronPublicRoutes.ts#1",
@@ -1519,11 +1556,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "503 → 재전송(미확인)",
+      "specRow": 28,
+      "provisional": false
     },
     {
       "id": "express:partners:POST /api/csp-report@server/_core/app.ts#1",
@@ -1543,11 +1580,11 @@
       "writes": [],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "해당 없음",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "로그만",
+      "specRow": 31,
+      "provisional": false
     },
     {
       "id": "express:partners:POST /api/track@server/index.ts#1",
@@ -1576,11 +1613,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "분석",
+      "specRow": 30,
+      "provisional": false
     },
     {
       "id": "trpc:customer:adminQuotes.getLatest",
@@ -1609,11 +1646,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "오류 기록만",
+      "specRow": 35,
+      "provisional": false
     },
     {
       "id": "trpc:customer:appointments.getLatestEstimate",
@@ -1643,11 +1680,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 36,
+      "provisional": false
     },
     {
       "id": "trpc:customer:appointments.getSatisfaction",
@@ -1681,11 +1718,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 37,
+      "provisional": false
     },
     {
       "id": "trpc:customer:appointments.submitSatisfaction",
@@ -1721,11 +1758,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "satisfaction",
+      "note": "satisfaction",
+      "specRow": 12,
+      "provisional": false
     },
     {
       "id": "trpc:customer:consultationPortal.get",
@@ -1760,11 +1797,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 계속 + 쓰기 분리",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "토큰 해시로 사본 조회(DS33) + 기준 시각. touch·이벤트는 bestEffortWrite, 장애 중 생략(다음 열람 때 기록)",
+      "specRow": 32,
+      "provisional": false
     },
     {
       "id": "trpc:customer:consultationPortal.recordEvent",
@@ -1795,11 +1832,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "분석(§15-5)",
+      "specRow": 5,
+      "provisional": false
     },
     {
       "id": "trpc:customer:consultationPortal.reissueLink",
@@ -1839,11 +1876,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "reissue",
+      "note": "reissue",
+      "specRow": 7,
+      "provisional": false
     },
     {
       "id": "trpc:customer:consultationPortal.requestCancel",
@@ -1871,11 +1908,11 @@
         "dynamic-import"
       ],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "cancel_request",
+      "note": "cancel_request",
+      "specRow": 8,
+      "provisional": false
     },
     {
       "id": "trpc:customer:consultationPortal.requestDeletion",
@@ -1903,11 +1940,11 @@
         "dynamic-import"
       ],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "deletion_request",
+      "note": "deletion_request(기한 기산 = 접수 시각)",
+      "specRow": 9,
+      "provisional": false
     },
     {
       "id": "trpc:customer:consultationPortal.reschedule",
@@ -1940,11 +1977,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "reschedule",
+      "note": "reschedule",
+      "specRow": 6,
+      "provisional": false
     },
     {
       "id": "trpc:customer:consultations.create",
@@ -2025,11 +2062,11 @@
         "dynamic-import"
       ],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "lead",
+      "note": "lead (resendSms 는 읽기 전용)",
+      "specRow": 1,
+      "provisional": false
     },
     {
       "id": "trpc:customer:featureFlags.publicFlags",
@@ -2053,11 +2090,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 계속 + 쓰기 분리",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "플래그 기본값(이미 .catch), 알림은 bestEffortWrite·장애 중 생략",
+      "specRow": 34,
+      "provisional": false
     },
     {
       "id": "trpc:customer:intake.getPacket",
@@ -2108,11 +2145,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 계속 + 쓰기 분리",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "사본 조회, 패킷 없으면 빈 기본값을 저장 없이 반환(장애 중), 저장은 #10 접수함",
+      "specRow": 33,
+      "provisional": false
     },
     {
       "id": "trpc:customer:intake.storeSensitive",
@@ -2147,11 +2184,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "sensitive",
+      "note": "sensitive(봉투 암호문만)",
+      "specRow": 11,
+      "provisional": false
     },
     {
       "id": "trpc:customer:intake.updatePacket",
@@ -2190,11 +2227,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "intake_packet",
+      "note": "intake_packet",
+      "specRow": 10,
+      "provisional": false
     },
     {
       "id": "trpc:customer:misc.logout",
@@ -2222,11 +2259,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(무음)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "쿠키 삭제만",
+      "specRow": 17,
+      "provisional": false
     },
     {
       "id": "trpc:customer:misc.me",
@@ -2259,11 +2296,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 38,
+      "provisional": false
     },
     {
       "id": "trpc:customer:partnerPortal.docs",
@@ -2300,11 +2337,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 41,
+      "provisional": false
     },
     {
       "id": "trpc:customer:partnerPortal.getBankAccount",
@@ -2334,11 +2371,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 42,
+      "provisional": false
     },
     {
       "id": "trpc:customer:partnerPortal.inbox",
@@ -2375,11 +2412,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 40,
+      "provisional": false
     },
     {
       "id": "trpc:customer:partnerPortal.saveBankAccount",
@@ -2410,11 +2447,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(안내)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "금전",
+      "specRow": 16,
+      "provisional": false
     },
     {
       "id": "trpc:customer:partnerPortal.summary",
@@ -2452,11 +2489,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 39,
+      "provisional": false
     },
     {
       "id": "trpc:customer:partnerPortal.uploadDoc",
@@ -2493,11 +2530,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(안내)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "파일",
+      "specRow": 15,
+      "provisional": false
     },
     {
       "id": "trpc:customer:portalMessages.list",
@@ -2562,11 +2599,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(무음)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "다음 열람 때 기록",
+      "specRow": 4,
+      "provisional": false
     },
     {
       "id": "trpc:customer:portalMessages.send",
@@ -2608,11 +2645,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "portal_message",
+      "note": "portal_message(clientMessageId)",
+      "specRow": 3,
+      "provisional": false
     },
     {
       "id": "trpc:customer:pricingRules.get",
@@ -2637,11 +2674,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 43,
+      "provisional": false
     },
     {
       "id": "trpc:customer:sharePlan.create",
@@ -2670,11 +2707,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(안내)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "링크 즉시성",
+      "specRow": 13,
+      "provisional": false
     },
     {
       "id": "trpc:customer:sharePlan.vote",
@@ -2704,11 +2741,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(안내)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 14,
+      "provisional": false
     },
     {
       "id": "trpc:customer:store.submitReview",
@@ -2744,11 +2781,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "review",
+      "note": "review(requestId 필수화)",
+      "specRow": 2,
+      "provisional": false
     },
     {
       "id": "trpc:customer:systemConfigs.intakeSchema",
@@ -2769,11 +2806,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략(흡수)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 44,
+      "provisional": false
     },
     {
       "id": "trpc:partners:routers.onboardingToggle",
@@ -2797,15 +2834,15 @@
         "toggleOnboardingTask"
       ],
       "writes": [
-        "server/db/operationsSurveys.ts:110:add"
+        "server/db/operationsSurveys.ts:111:add"
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "읽기 전용(안내)",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "",
+      "specRow": 19,
+      "provisional": false
     },
     {
       "id": "trpc:partners:routers.submitConsultation",
@@ -2857,11 +2894,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "partner_application",
+      "note": "partner_application(원 추천 코드 §8)",
+      "specRow": 18,
+      "provisional": false
     },
     {
       "id": "trpc:partners:routers.submitSurvey",
@@ -2883,11 +2920,11 @@
       "writes": [],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
-      "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "class": "접수함",
+      "kind": "lead_survey",
+      "note": "lead_survey",
+      "specRow": 20,
+      "provisional": false
     },
     {
       "id": "trpc:partners:routers.track",
@@ -2912,11 +2949,11 @@
       ],
       "unresolved": [],
       "viaBestEffort": false,
-      "class": "확인 필요",
+      "class": "생략",
       "kind": null,
-      "note": null,
-      "specRow": null,
-      "provisional": true
+      "note": "분석",
+      "specRow": 21,
+      "provisional": false
     }
   ],
   "contextReads": [
@@ -2943,7 +2980,35 @@
     }
   ],
   "pending": {
-    "bestEffort": [],
+    "bestEffort": [
+      "common:customer:server/_core/monitoring.ts#monitoring",
+      "common:customer:server/db/admin.users.ts#admin.users",
+      "common:customer:server/db/sessions.ts#sessions",
+      "express:customer:GET /api/agent/confirm/:token@server/_core/agentIntakeRoutes.ts#1",
+      "express:customer:GET /api/agent/products@server/agent/agentCatalogRoutes.ts#1",
+      "express:customer:GET /api/agent/products/:id@server/agent/agentCatalogRoutes.ts#1",
+      "express:customer:GET /benefits@server/_core/storeSeoRoutes.ts#1",
+      "express:customer:GET /benefits/:tab@server/_core/storeSeoRoutes.ts#1",
+      "express:customer:GET /c/:slug@server/_core/storeSeoRoutes.ts#1",
+      "express:customer:GET /guide@server/_core/storeSeoRoutes.ts#1",
+      "express:customer:GET /guide/:slug@server/_core/storeSeoRoutes.ts#1",
+      "express:customer:GET /product/:id@server/_core/storeSeoRoutes.ts#1",
+      "express:customer:GET /reviews@server/_core/storeSeoRoutes.ts#1",
+      "express:customer:GET /sitemap-store.xml@server/_core/storeSeoRoutes.ts#1",
+      "trpc:customer:adminQuotes.getLatest",
+      "trpc:customer:appointments.getLatestEstimate",
+      "trpc:customer:appointments.getSatisfaction",
+      "trpc:customer:consultationPortal.get",
+      "trpc:customer:featureFlags.publicFlags",
+      "trpc:customer:intake.getPacket",
+      "trpc:customer:misc.me",
+      "trpc:customer:partnerPortal.docs",
+      "trpc:customer:partnerPortal.getBankAccount",
+      "trpc:customer:partnerPortal.inbox",
+      "trpc:customer:partnerPortal.summary",
+      "trpc:customer:pricingRules.get",
+      "trpc:customer:systemConfigs.intakeSchema"
+    ],
     "contextReads": [
       "read:customer:server/_core/sdk.ts:136#getUserByOpenId",
       "read:customer:server/_core/sdk.ts:141#getUserByOpenId",
