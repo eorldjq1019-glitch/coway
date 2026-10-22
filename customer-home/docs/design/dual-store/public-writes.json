@@ -1,8 +1,8 @@
 {
   "meta": {
     "specRows": 55,
-    "provisionalMax": 1,
-    "rowCount": 62,
+    "provisionalMax": 2,
+    "rowCount": 63,
     "reviewedUnresolved": [
       {
         "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -1992,8 +1992,6 @@
       "file": "server/routers/consultations.ts",
       "line": 161,
       "chain": [
-        "decryptLeadField",
-        "decryptSensitiveData",
         "assertRateLimit",
         "getRedisClient",
         "isProd",
@@ -2001,15 +1999,18 @@
         "captureServerError",
         "getRedisLimiter",
         "sweepExpiredEntries",
+        "decryptLeadField",
+        "decryptSensitiveData",
+        "assertRateLimit",
         "computePhoneHash",
         "getHashKeyBase",
         "queueLeadAutomations",
+        "createConsultationActivity",
+        "toFirestoreDoc",
         "captureServerError",
         "maskErrorPii",
         "maskErrorPii",
         "computeServerErrorDocId",
-        "createConsultationActivity",
-        "toFirestoreDoc",
         "captureServerError",
         "assertRateLimit",
         "withDegradedIntake",
@@ -2300,7 +2301,7 @@
         "getBearerToken",
         "resolveFirebaseUserFromToken",
         "captureServerError",
-        "getUserMfa",
+        "sanitizeUserRecord",
         "isTest",
         "isTest",
         "isTest",
@@ -2554,6 +2555,40 @@
       "provisional": false
     },
     {
+      "id": "trpc:customer:portalMessages.list",
+      "app": "customer",
+      "entry": {
+        "type": "trpc",
+        "name": "list"
+      },
+      "file": "server/routers/portalMessages.ts",
+      "line": 42,
+      "chain": [
+        "assertRateLimit",
+        "getRedisClient",
+        "isProd",
+        "isTest",
+        "captureServerError",
+        "getRedisLimiter",
+        "sweepExpiredEntries",
+        "getConsultationRequestByPortalToken",
+        "fromFirestoreDoc",
+        "listPortalMessages",
+        "parseDate"
+      ],
+      "writes": [
+        "server/_core/monitoring.ts:73:update",
+        "server/_core/monitoring.ts:80:set"
+      ],
+      "unresolved": [],
+      "viaBestEffort": false,
+      "class": "확인 필요",
+      "kind": null,
+      "note": null,
+      "specRow": null,
+      "provisional": true
+    },
+    {
       "id": "trpc:customer:portalMessages.markRead",
       "app": "customer",
       "entry": {
@@ -2561,7 +2596,7 @@
         "name": "markRead"
       },
       "file": "server/routers/portalMessages.ts",
-      "line": 60,
+      "line": 62,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2704,7 +2739,7 @@
         "name": "vote"
       },
       "file": "server/routers/sharePlan.ts",
-      "line": 87,
+      "line": 88,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2803,7 +2838,7 @@
         "name": "onboardingToggle"
       },
       "file": "server/routers.ts",
-      "line": 116,
+      "line": 119,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2835,7 +2870,7 @@
         "name": "submitConsultation"
       },
       "file": "server/routers.ts",
-      "line": 80,
+      "line": 81,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2857,7 +2892,8 @@
         "toFirestoreDoc",
         "maskDisplayName",
         "recordTrackingEvent",
-        "toFirestoreDoc"
+        "toFirestoreDoc",
+        "toPublicSubmitResult"
       ],
       "writes": [
         "server/db/core.ts:139:add",
@@ -2881,7 +2917,7 @@
         "name": "submitSurvey"
       },
       "file": "server/routers.ts",
-      "line": 131,
+      "line": 141,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2907,7 +2943,7 @@
         "name": "track"
       },
       "file": "server/routers.ts",
-      "line": 136,
+      "line": 146,
       "chain": [
         "assertRateLimit",
         "getRedisClient",

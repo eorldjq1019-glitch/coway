@@ -27,7 +27,7 @@ import { getRecruitingClaims, getBusinessInfo, getCommissionConfig, getCommissio
 import { createLeadNewNotification } from "./db/leadNotification.js";
 import { captureServerError } from "./_core/monitoring.js";
 import { resolveReferralCode } from "./db/referralLookup.js";
-import { toPublicSubmitResult } from "./publicMappers.js";
+import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -124,8 +124,15 @@ export const appRouter = router({
       await toggleOnboardingTask(portal.lead.id, input.taskKey, input.completed);
       return { success: true };
     }),
-    content: publicProcedure.input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") })).query(({ input }) => listContent(input.type, input.locale, true)),
-    campaign: publicProcedure.input(z.object({ slug: z.string().min(3).max(80) })).query(({ input }) => getCampaign(input.slug)),
+    content: publicProcedure
+      .input(z.object({ type: contentTypeSchema.optional(), locale: z.string().min(2).max(8).default("ko") }))
+      .query(async ({ input, ctx }) => {
+        const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+        await assertRateLimit(`public-content:${ip}`, { maxRequests: 60, windowMs: 60 * 1000 });
+        const items = await listContent(input.type, input.locale, true);
+        return clampPublicContent(items, 100);
+      }),
+    campaign: publicProcedure.input(z.object({ slug: z.string().min(3).max(80) })).query(async ({ input }) => toPublicCampaign(await getCampaign(input.slug))),
     survey: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`portal-read:survey:${ip}`, { maxRequests: 60, windowMs: 15 * 60 * 1000 });

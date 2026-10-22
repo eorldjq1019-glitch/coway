@@ -41,7 +41,9 @@ export const portalMessagesRouter = router({
 
   list: publicProcedure
     .input(z.object({ portalToken: z.string().min(24).max(48) }))
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
+      const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+      await assertRateLimit(`portal-msg-list:${ip}`, { maxRequests: 60, windowMs: 60 * 1000 });
       const consultation = await getConsultationRequestByPortalToken(input.portalToken);
       if (!consultation) {
         throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없거나 만료되었습니다." });

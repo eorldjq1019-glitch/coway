@@ -84,10 +84,38 @@ describe("shared rental plan router", () => {
     await expect(caller.sharePlan.getVotes({ token: "expired01" })).resolves.toEqual([]);
   });
 
-  it("vote 의 deviceId·productId 는 64자까지", async () => {
+  it("vote 의 deviceId·productId 는 64자까지 (M25)", async () => {
     const caller = appRouter.createCaller(createContext());
     await expect(caller.sharePlan.vote({
       token: "sharedPlan1", deviceId: "d".repeat(65), productId: "p1", type: "like",
     })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("sharePlan items 51개 -> 400, monthlyTotal 10,000,001 -> 400, admin-qa 입력 -> 성공", async () => {
+    const caller = appRouter.createCaller(createContext());
+    const validBase = {
+      productIds: ["p1"],
+      term: "5년",
+      budget: "3만원대",
+      monthlyTotal: 33000,
+      brandMessage: "문턱 너머의 하루",
+    };
+
+    const items51 = Array.from({ length: 51 }, () => ({ productId: "p1" }));
+    await expect(caller.sharePlan.create({ ...validBase, items: items51 }))
+      .rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    await expect(caller.sharePlan.create({ ...validBase, monthlyTotal: 10000001 }))
+      .rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    createSharedRentalPlan.mockResolvedValueOnce(undefined);
+    const successRes = await caller.sharePlan.create({
+      productIds: ["p1"],
+      term: "5년",
+      budget: "3만원대",
+      monthlyTotal: 33000,
+      brandMessage: "문턱 너머의 하루",
+    });
+    expect(successRes.token).toBeDefined();
   });
 });

@@ -13,7 +13,7 @@ export const sharePlanRouter = router({
         productIds: z.array(z.string().min(1)).min(1).max(12),
         term: z.string().min(1).max(16),
         budget: z.string().min(1).max(24),
-        monthlyTotal: z.number().int().nonnegative(),
+        monthlyTotal: z.number().int().nonnegative().max(10_000_000),
         // 공개 공유 페이지에 그대로 노출되므로 vote 코멘트와 같은 PII 검사를 건다.
         brandMessage: z.string().min(1).max(160).refine((s) => !containsPii(s), "연락처·이메일은 공유 메시지에 넣을 수 없습니다."),
         expiresInDays: z.number().int().min(1).max(30).default(30),
@@ -29,6 +29,7 @@ export const sharePlanRouter = router({
               channel: z.enum(["general", "special"]).optional(),
             })
           )
+          .max(50)
           .optional(),
         snapshot: z
           .object({

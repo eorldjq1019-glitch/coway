@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { CONSULTATIONS, OPERATOR_NOTIFICATIONS } from "../shared/collections.js";
-import { toPublicSubmitResult } from "./publicMappers.js";
+import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
 
 const { store, mockFirestore, notificationCreateHook } = vi.hoisted(() => {
   type MockDoc = { id: string; data: Record<string, any> };
@@ -252,5 +252,46 @@ describe("publicMappers and submitConsultation public leak prevention (PL-W1A-1)
     const res = await caller.public.submitConsultation(leadInput);
     expect(res.isExisting).toBe(true);
     expect(Object.keys(res).sort()).toEqual(["createdAt", "isExisting"].sort());
+  });
+
+  it("toPublicCampaign: 허용목록 5키만 유지하고 광고비(spendKrw) 및 메타데이터 제외", () => {
+    const raw = {
+      slug: "event-2026",
+      headline: "헤드라인",
+      subheadline: "서브헤드라인",
+      referralCode: "CWREF01",
+      utmCampaign: "utm_c",
+      spendKrw: 5000000,
+      enabled: true,
+      name: "내부캠페인명",
+    };
+    const pub = toPublicCampaign(raw);
+    expect(pub).toEqual({
+      slug: "event-2026",
+      headline: "헤드라인",
+      subheadline: "서브헤드라인",
+      referralCode: "CWREF01",
+      utmCampaign: "utm_c",
+    });
+    expect(Object.keys(pub!).sort()).toEqual(["headline", "referralCode", "slug", "subheadline", "utmCampaign"].sort());
+    expect(toPublicCampaign(null)).toBeNull();
+    expect(toPublicCampaign(undefined)).toBeNull();
+  });
+
+  it("clampPublicContent: 150건 입력 시 최대 100건만 반환", () => {
+    const items = Array.from({ length: 150 }, (_, i) => ({ id: i }));
+    const clamped = clampPublicContent(items, 100);
+    expect(clamped.length).toBe(100);
+    expect(clamped[0].id).toBe(0);
+    expect(clamped[99].id).toBe(99);
+  });
+
+  it("public.content: 61회째 호출 시 429 TOO_MANY_REQUESTS", async () => {
+    const caller = appRouter.createCaller({ req: { ip: "192.168.1.50" } } as any);
+    for (let i = 1; i <= 60; i++) {
+      const res = await caller.public.content({ type: "faq", locale: "ko" });
+      expect(Array.isArray(res)).toBe(true);
+    }
+    await expect(caller.public.content({ type: "faq", locale: "ko" })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
   });
 });

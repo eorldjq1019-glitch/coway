@@ -112,3 +112,30 @@ describe("M25: 포털 비동기 메시지(문답) 테스트 (portalMessages.test
     spyCol.mockRestore();
   });
 });
+
+
+describe("PL-W1A-5: portalMessages rate limiting", () => {
+  it("portalMessages.list 61회째 429", async () => {
+    const crm = await import("./db/crm.js");
+    vi.spyOn(crm, "getConsultationRequestByPortalToken").mockResolvedValue(null);
+
+    const { portalMessagesRouter } = await import("./routers/portalMessages.js");
+    const caller = portalMessagesRouter.createCaller({
+      user: null,
+      req: { ip: "192.168.10.99", protocol: "https", headers: {} },
+      res: { clearCookie: () => {} },
+    } as any);
+
+    for (let i = 1; i <= 60; i++) {
+      try {
+        await caller.list({ portalToken: "non-existent-token-for-test-32b" });
+      } catch (err: any) {
+        if (err?.code === "TOO_MANY_REQUESTS") throw err;
+      }
+    }
+
+    await expect(
+      caller.list({ portalToken: "non-existent-token-for-test-32b" })
+    ).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+  });
+});
