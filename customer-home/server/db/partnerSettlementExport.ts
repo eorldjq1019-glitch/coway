@@ -37,11 +37,15 @@ export async function exportPartnerSettlementCsv(params: {
   );
   const csvContent = header + rows.join("\n");
   const totalPayout = records.reduce((sum, r) => sum + r.netPayout, 0);
+  const rawCodes = records.map((r) => r.code).filter((c): c is string => Boolean(c));
+  const sortedCodes = Array.from(new Set(rawCodes)).sort((a, b) => a.localeCompare(b));
+  const isTruncated = sortedCodes.length > 500;
+  const partnerCodes = isTruncated ? sortedCodes.slice(0, 500) : sortedCodes;
 
   await createAuditLog({
     actorId: params.actorId, actorEmail: params.actorEmail ?? null, action: "partner.tax_csv_export",
     entityType: "settlement", entityId: ym,
-    afterJson: { yearMonth: ym, recordCount: records.length, unregisterCount, totalPayout, exportedAt: new Date() },
+    afterJson: { yearMonth: ym, recordCount: records.length, unregisterCount, totalPayout, partnerCodes, ...(isTruncated ? { partnerCodesTruncated: true } : {}), exportedAt: new Date() },
   });
 
   return {

@@ -39,6 +39,7 @@ export async function exportPartnerSettlementRangeCsv(params: RangeExportParams)
   const rows: string[] = [];
   let grandUsage = 0, grandGross = 0, grandIncome = 0, grandLocal = 0, grandWithholding = 0, grandNet = 0;
   let totalRecords = 0, unregisterCount = 0;
+  const collectedCodes: string[] = [];
 
   for (const ym of months) {
     let monthRecords: MonthSettlementRow[] = [];
@@ -56,6 +57,7 @@ export async function exportPartnerSettlementRangeCsv(params: RangeExportParams)
 
     let mUsage = 0, mGross = 0, mIncome = 0, mLocal = 0, mWithholding = 0, mNet = 0;
     for (const r of monthRecords) {
+      if (r.code) collectedCodes.push(r.code);
       rows.push(
         `${csvCell(r.ym)},${csvCell(r.partnerName)},${csvCell(r.code)},${csvCell(`${r.bankName} ${r.accountNumber}`)},${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localTax},${r.withholdingTotal},${r.netPayout},${csvCell(r.payoutStatus)}`
       );
@@ -73,11 +75,14 @@ export async function exportPartnerSettlementRangeCsv(params: RangeExportParams)
 
   rows.push(`${csvCell("전체 합계")},,,,${grandUsage},${grandGross},${grandIncome},${grandLocal},${grandWithholding},${grandNet},`);
   const csvContent = header + rows.join("\n");
+  const sortedCodes = Array.from(new Set(collectedCodes)).sort((a, b) => a.localeCompare(b));
+  const isTruncated = sortedCodes.length > 500;
+  const partnerCodes = isTruncated ? sortedCodes.slice(0, 500) : sortedCodes;
 
   await createAuditLog({
     actorId, actorEmail: actorEmail ?? null, action: "partner.tax_csv_export",
     entityType: "settlement", entityId: `${fromYm}~${toYm}`,
-    afterJson: { fromYm, toYm, range: `${fromYm}~${toYm}`, recordCount: totalRecords, unregisterCount, totalPayout: grandNet, exportedAt: new Date() },
+    afterJson: { fromYm, toYm, range: `${fromYm}~${toYm}`, recordCount: totalRecords, unregisterCount, totalPayout: grandNet, partnerCodes, ...(isTruncated ? { partnerCodesTruncated: true } : {}), exportedAt: new Date() },
   });
 
   return {

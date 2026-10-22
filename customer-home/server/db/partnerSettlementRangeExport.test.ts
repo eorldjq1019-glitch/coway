@@ -244,6 +244,106 @@ describe("partnerSettlementRangeExport", () => {
     expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
   });
 
+  describe("PL-B3b-2: range export audit log partnerCodes", () => {
+    it("2명 역순 입력 -> ['A1', 'B2'] 정렬", async () => {
+      mockGetMonthlySettlement.mockResolvedValue({ status: "confirmed" });
+      mockListReferralCodes.mockResolvedValue([
+        { code: "B2", partnerName: "파트너B" },
+        { code: "A1", partnerName: "파트너A" },
+      ]);
+      mockGetMonthProjection.mockResolvedValue([
+        { partnerCode: "B2", name: "파트너B", gross: 10000, usageCount: 1, status: "confirmed" },
+        { partnerCode: "A1", name: "파트너A", gross: 10000, usageCount: 1, status: "confirmed" },
+      ]);
+
+      await exportPartnerSettlementRangeCsv({
+        fromYm: "2026-08",
+        toYm: "2026-08",
+        actorId: "president-1",
+      });
+
+      const lastCall = mockCreateAuditLog.mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes).toEqual(["A1", "B2"]);
+    });
+
+    it("기간 3개월에 같은 코드 반복 -> 중복 제거", async () => {
+      mockGetMonthlySettlement.mockResolvedValue({ status: "confirmed" });
+      mockListReferralCodes.mockResolvedValue([
+        { code: "COMMON_1", partnerName: "공통" },
+      ]);
+      mockGetMonthProjection.mockImplementation(async (ym: string) => [
+        { partnerCode: "COMMON_1", name: "공통", gross: 10000, usageCount: 1, status: "confirmed" },
+      ]);
+
+      await exportPartnerSettlementRangeCsv({
+        fromYm: "2026-07",
+        toYm: "2026-09",
+        actorId: "president-1",
+      });
+
+      const lastCall = mockCreateAuditLog.mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes).toEqual(["COMMON_1"]);
+    });
+
+    it("정확히 500명 -> 500개·partnerCodesTruncated 키 없음", async () => {
+      mockGetMonthlySettlement.mockResolvedValue({ status: "confirmed" });
+      const codes = Array.from({ length: 500 }, (_, i) => ({
+        code: `CODE_${String(i).padStart(4, "0")}`,
+        partnerName: `P${i}`,
+      }));
+      mockListReferralCodes.mockResolvedValue(codes);
+      mockGetMonthProjection.mockResolvedValue(
+        codes.map((c) => ({
+          partnerCode: c.code,
+          name: c.partnerName,
+          gross: 10000,
+          usageCount: 1,
+          status: "confirmed",
+        }))
+      );
+
+      await exportPartnerSettlementRangeCsv({
+        fromYm: "2026-08",
+        toYm: "2026-08",
+        actorId: "president-1",
+      });
+
+      const lastCall = mockCreateAuditLog.mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes?.length).toBe(500);
+      expect("partnerCodesTruncated" in (lastCall?.afterJson || {})).toBe(false);
+    });
+
+    it("501명 -> 앞 500개(정렬 기준)·partnerCodesTruncated: true", async () => {
+      mockGetMonthlySettlement.mockResolvedValue({ status: "confirmed" });
+      const codes = Array.from({ length: 501 }, (_, i) => ({
+        code: `CODE_${String(i).padStart(4, "0")}`,
+        partnerName: `P${i}`,
+      }));
+      mockListReferralCodes.mockResolvedValue(codes);
+      mockGetMonthProjection.mockResolvedValue(
+        codes.map((c) => ({
+          partnerCode: c.code,
+          name: c.partnerName,
+          gross: 10000,
+          usageCount: 1,
+          status: "confirmed",
+        }))
+      );
+
+      await exportPartnerSettlementRangeCsv({
+        fromYm: "2026-08",
+        toYm: "2026-08",
+        actorId: "president-1",
+      });
+
+      const lastCall = mockCreateAuditLog.mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes?.length).toBe(500);
+      expect(lastCall?.afterJson?.partnerCodes[0]).toBe("CODE_0000");
+      expect(lastCall?.afterJson?.partnerCodes[499]).toBe("CODE_0499");
+      expect(lastCall?.afterJson?.partnerCodesTruncated).toBe(true);
+    });
+  });
+
   it("8. escapes formula injection characters and quotes in partnerName for range CSV", async () => {
     mockGetMonthlySettlement.mockResolvedValue({ status: "confirmed" });
     const formulaNames = [

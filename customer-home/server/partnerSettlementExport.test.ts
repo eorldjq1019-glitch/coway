@@ -332,4 +332,82 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     }
     expect(result.csvContent).toContain(",1,50000,");
   });
+
+  describe("PL-B3b-2: monthly export audit log partnerCodes", () => {
+    it("2명 역순 입력 -> ['A1', 'B2'] 정렬", async () => {
+      partnerSettlementsStore["p_b"] = {
+        yearMonth: "2026-09",
+        partnerId: "p_b",
+        code: "B2",
+        status: "confirmed",
+        snapshot: { partnerId: "p_b", code: "B2", partnerName: "파트너B", usageCount: 1, grossAmount: 10000, netPayout: 9670 },
+      };
+      partnerSettlementsStore["p_a"] = {
+        yearMonth: "2026-09",
+        partnerId: "p_a",
+        code: "A1",
+        status: "confirmed",
+        snapshot: { partnerId: "p_a", code: "A1", partnerName: "파트너A", usageCount: 1, grossAmount: 10000, netPayout: 9670 },
+      };
+      await exportPartnerSettlementCsv({ year: 2026, month: 9, actorId: "test-admin" });
+      const lastCall = vi.mocked(adminDb.createAuditLog).mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes).toEqual(["A1", "B2"]);
+    });
+
+    it("중복 코드 입력 시 중복 제거", async () => {
+      partnerSettlementsStore["p_1"] = {
+        yearMonth: "2026-09",
+        partnerId: "p_1",
+        code: "DUP1",
+        status: "confirmed",
+        snapshot: { partnerId: "p_1", code: "DUP1", partnerName: "파트너1", usageCount: 1, grossAmount: 10000, netPayout: 9670 },
+      };
+      partnerSettlementsStore["p_2"] = {
+        yearMonth: "2026-09",
+        partnerId: "p_2",
+        code: "DUP1",
+        status: "confirmed",
+        snapshot: { partnerId: "p_2", code: "DUP1", partnerName: "파트너2", usageCount: 1, grossAmount: 10000, netPayout: 9670 },
+      };
+      await exportPartnerSettlementCsv({ year: 2026, month: 9, actorId: "test-admin" });
+      const lastCall = vi.mocked(adminDb.createAuditLog).mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes).toEqual(["DUP1"]);
+    });
+
+    it("정확히 500명 -> 500개·partnerCodesTruncated 키 없음", async () => {
+      for (let i = 0; i < 500; i++) {
+        const code = `CODE_${String(i).padStart(4, "0")}`;
+        partnerSettlementsStore[`p_${i}`] = {
+          yearMonth: "2026-09",
+          partnerId: `p_${i}`,
+          code,
+          status: "confirmed",
+          snapshot: { partnerId: `p_${i}`, code, partnerName: `P${i}`, usageCount: 1, grossAmount: 10000, netPayout: 9670 },
+        };
+      }
+      await exportPartnerSettlementCsv({ year: 2026, month: 9, actorId: "test-admin" });
+      const lastCall = vi.mocked(adminDb.createAuditLog).mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes?.length).toBe(500);
+      expect("partnerCodesTruncated" in (lastCall?.afterJson || {})).toBe(false);
+    });
+
+    it("501명 -> 앞 500개(정렬 기준)·partnerCodesTruncated: true", async () => {
+      for (let i = 0; i < 501; i++) {
+        const code = `CODE_${String(i).padStart(4, "0")}`;
+        partnerSettlementsStore[`p_${i}`] = {
+          yearMonth: "2026-09",
+          partnerId: `p_${i}`,
+          code,
+          status: "confirmed",
+          snapshot: { partnerId: `p_${i}`, code, partnerName: `P${i}`, usageCount: 1, grossAmount: 10000, netPayout: 9670 },
+        };
+      }
+      await exportPartnerSettlementCsv({ year: 2026, month: 9, actorId: "test-admin" });
+      const lastCall = vi.mocked(adminDb.createAuditLog).mock.calls.at(-1)?.[0];
+      expect(lastCall?.afterJson?.partnerCodes?.length).toBe(500);
+      expect(lastCall?.afterJson?.partnerCodes[0]).toBe("CODE_0000");
+      expect(lastCall?.afterJson?.partnerCodes[499]).toBe("CODE_0499");
+      expect(lastCall?.afterJson?.partnerCodesTruncated).toBe(true);
+    });
+  });
 });
