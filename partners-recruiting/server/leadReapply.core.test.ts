@@ -20,7 +20,7 @@ const { store, calls, fs } = vi.hoisted(() => {
     limit: () => query(col),
     count: () => ({ get: async () => { calls.lookups++; return { data: () => ({ count: 0 }) }; } }),
     get: async () => {
-      if (col !== "trackingEvents") calls.lookups++;
+      if (col !== "trackingEvents" && col !== "siteSettings") calls.lookups++;
       const docs = Object.entries(store[col] ?? {}).map(([id, d]) => ({ id, data: () => d, ref: ref(col, id) }));
       return { empty: docs.length === 0, size: docs.length, docs };
     },
