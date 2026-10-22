@@ -28,7 +28,7 @@ export function AdminPartnerHeroCopyCard({
         <label style={{ fontSize: "0.85rem", fontWeight: 500, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>윗줄 (eyebrow)</span>
-            <span style={{ fontSize: "0.75rem", color: "var(--admin-text-sub, #888)" }}>{heroEyebrow.length} / 40자</span>
+            <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>{heroEyebrow.length} / 40자</span>
           </div>
           <input
             type="text"
@@ -38,13 +38,13 @@ export function AdminPartnerHeroCopyCard({
             maxLength={40}
             style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}
           />
-          <small style={{ fontSize: "0.75rem", color: "var(--admin-text-sub, #888)" }}>비우면 기본 문구: {DEFAULT_EYEBROW}</small>
+          <small style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>비우면 기본 문구: {DEFAULT_EYEBROW}</small>
         </label>
 
         <label style={{ fontSize: "0.85rem", fontWeight: 500, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>큰 제목 (headline)</span>
-            <span style={{ fontSize: "0.75rem", color: "var(--admin-text-sub, #888)" }}>{heroHeadline.length} / 40자</span>
+            <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>{heroHeadline.length} / 40자</span>
           </div>
           <textarea
             rows={2}
@@ -56,14 +56,14 @@ export function AdminPartnerHeroCopyCard({
           />
           <div style={{ display: "flex", flexDirection: "column", gap: "0.15rem" }}>
             <small style={{ fontSize: "0.75rem", color: "var(--admin-accent-text, #3b82f6)" }}>Enter 로 줄을 나눌 수 있습니다. 마지막 단어는 색이 바뀝니다.</small>
-            <small style={{ fontSize: "0.75rem", color: "var(--admin-text-sub, #888)" }}>비우면 기본 문구: {DEFAULT_HEADLINE.replace("\n", " ")}</small>
+            <small style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>비우면 기본 문구: {DEFAULT_HEADLINE.replace("\n", " ")}</small>
           </div>
         </label>
 
         <label style={{ fontSize: "0.85rem", fontWeight: 500, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>아랫줄 (statLine)</span>
-            <span style={{ fontSize: "0.75rem", color: "var(--admin-text-sub, #888)" }}>{heroStatLine.length} / 80자</span>
+            <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>{heroStatLine.length} / 80자</span>
           </div>
           <input
             type="text"
@@ -73,7 +73,7 @@ export function AdminPartnerHeroCopyCard({
             maxLength={80}
             style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}
           />
-          <small style={{ fontSize: "0.75rem", color: "var(--admin-text-sub, #888)" }}>비우면 기본 문구: {DEFAULT_STAT_LINE}</small>
+          <small style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>비우면 기본 문구: {DEFAULT_STAT_LINE}</small>
         </label>
       </div>
     </section>
