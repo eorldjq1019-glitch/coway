@@ -13,6 +13,7 @@ import { pickAssigneeIds, getYmdKst } from "./assignPool.js";
 import { lookupUserName } from "./userNameLookup.js";
 import { PORTAL_TTL_MS } from "./operationsSurveys.js";
 
+
 export type UserRole = "pending" | "rejected" | "agent" | "manager" | "president" | "developer" | "super_admin";
 export type User = { id: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role: UserRole; createdAt: Date; updatedAt: Date; lastSignedIn: Date; };
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
@@ -103,6 +104,18 @@ export async function createConsultation(input: {
     else console.warn(`[createConsultation] consentVersion mismatch: received "${input.consentVersion}", expected "${PRIVACY_CONSENT_VERSION}"`);
   }
   const consentTextHash = createHash("sha256").update(JSON.stringify(privacyConsentSections)).digest("hex");
+  const now = new Date();
+  const openToken = (v: unknown) => (typeof v !== "string" ? "" : (!v.startsWith("enc:v1:") ? v : (decryptLeadField(v) === v ? (() => { throw new Error("Decryption failed"); })() : decryptLeadField(v))));
+  const runCore = (assignedToUserId: string | null, pHash: string | null) => createConsultationCore({
+    ...input, name: encryptLeadField(input.name), phone: encryptLeadField(input.phone), phoneHash: pHash,
+    consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId,
+  }, { firestore, sealToken: encryptLeadField, openToken });
+
+  const toResult = (r: Awaited<ReturnType<typeof runCore>>, a: string | null) => ({ ...r, createdAt: r.createdAt ?? now, assignedToUserId: r.assignedToUserId ?? a, name: input.name, phone: input.phone });
+  if ((await firestore.collection(CONSULTATIONS).doc(input.idempotencyKey).get()).exists) return toResult(await runCore(null, null), null);
+
+  const phoneHash = tryComputePhoneHash(input.phone);
+
   const todayKst = getYmdKst();
   let onDutyIds: string[] = [];
   try {
@@ -114,26 +127,9 @@ export async function createConsultation(input: {
   const leadCountSnap = await firestore.collection(CONSULTATIONS).where("status", "in", ["new", "contacted", "qualified"]).count().get();
   const assignedToUserId = getRoundRobinAssignee(staffIds, leadCountSnap.data().count);
 
-  const coreResult = await createConsultationCore({
-    ...input,
-    name: encryptLeadField(input.name),
-    phone: encryptLeadField(input.phone),
-    phoneHash: tryComputePhoneHash(input.phone),
-    consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId: assignedToUserId ?? null,
-  }, {
-    firestore,
-    sealToken: encryptLeadField,
-    openToken: (v: unknown) => {
-      if (typeof v !== "string") return typeof v === "string" ? v : "";
-      if (!v.startsWith("enc:v1:")) return v;
-      const res = decryptLeadField(v);
-      if (res === v) throw new Error("Decryption failed");
-      return res;
-    },
-  });
-
+  const coreResult = await runCore(assignedToUserId ?? null, phoneHash);
   const id = coreResult.id;
-  const createdAt = coreResult.createdAt ?? new Date();
+  const createdAt = coreResult.createdAt ?? now;
 
   if (!(coreResult as any).isExisting) {
     await firestore.collection(CONSULTATION_EVENTS).add(toFirestoreDoc({ consultationId: id, eventType: "submitted", detail: "상담 신청이 접수되었습니다.", createdAt }));
@@ -143,9 +139,8 @@ export async function createConsultation(input: {
   }
 
   return {
-    ...coreResult, id, createdAt, completionToken: coreResult.completionToken,
-    customerToken: coreResult.customerToken, assignedToUserId: coreResult.assignedToUserId ?? assignedToUserId ?? null,
-    name: input.name, phone: input.phone,
+    ...coreResult, id, createdAt, completionToken: coreResult.completionToken, customerToken: coreResult.customerToken,
+    assignedToUserId: coreResult.assignedToUserId ?? assignedToUserId ?? null, name: input.name, phone: input.phone,
   };
 }
 
