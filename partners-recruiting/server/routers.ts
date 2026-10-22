@@ -1,25 +1,13 @@
 import { z } from "zod";
 import {
-  createConsultation,
-  getCampaign,
-  getConsultationCompletion,
-  getCustomerPortal,
-  getLeadSurvey,
-  getSetting,
-  listContent,
-  queueLeadAutomations,
-  recordTrackingEvent,
-  submitLeadSurvey,
-  toggleOnboardingTask,
+  createConsultation, getCampaign, getConsultationCompletion, getCustomerPortal,
+  getLeadSurvey, getSetting, listContent, queueLeadAutomations, recordTrackingEvent,
+  submitLeadSurvey, toggleOnboardingTask,
 } from "./db.js";
 import { TRPCError } from "@trpc/server";
 import { systemRouter } from "./_core/systemRouter.js";
 import { publicProcedure, router } from "./_core/trpc.js";
-import {
-  consultationInputSchema,
-  contentTypeSchema,
-  trackingEventSchema,
-} from "./partnersSchemas.js";
+import { consultationInputSchema, contentTypeSchema, trackingEventSchema } from "./partnersSchemas.js";
 import { leadTokenSchema } from "./leadToken.js";
 import { listPublicHeroSlides, listPublicCareerCards } from "./db/frontendContent.js";
 import { assertRateLimit } from "./rateLimit.js";
@@ -28,6 +16,7 @@ import { createLeadNewNotification } from "./db/leadNotification.js";
 import { captureServerError } from "./_core/monitoring.js";
 import { resolveReferralCode } from "./db/referralLookup.js";
 import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
+import { assertApplyDayOpen } from "./applyDayLock.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -35,28 +24,24 @@ export const appRouter = router({
     config: publicProcedure.query(async () => {
       let cmsError = false;
       const readCmsOrNull = async <T>(fn: () => Promise<T>, stage: string): Promise<T | null> => {
-        try {
-          return await fn();
-        } catch (err) {
-          cmsError = true;
-          captureServerError(err, { stage });
-          return null;
-        }
+        try { return await fn(); } catch (err) { cmsError = true; captureServerError(err, { stage }); return null; }
       };
 
-      const [kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg, recruitingClaims, businessInfo, commission, commissionTable, slides, cards, faqList] = await Promise.all([
-        getSetting("kakaoChannelUrl"),
-        getSetting("heroTopEarning"),
-        getSetting("heroAvgEarning"),
-        getSetting("heroOfficeWorkerAvg"),
-        getRecruitingClaims(),
-        getBusinessInfo(),
-        getCommissionConfig(),
-        getCommissionTable(),
+      const [
+        kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
+        recruitingClaims, businessInfo, commission, commissionTable, slides, cards, faqList,
+        heroEyebrowRaw, heroHeadlineRaw, heroStatLineRaw, applyLockedWeekdaysRaw,
+      ] = await Promise.all([
+        getSetting("kakaoChannelUrl"), getSetting("heroTopEarning"), getSetting("heroAvgEarning"),
+        getSetting("heroOfficeWorkerAvg"), getRecruitingClaims(), getBusinessInfo(),
+        getCommissionConfig(), getCommissionTable(),
         readCmsOrNull(() => listPublicHeroSlides(), "cmsStatus.slides"),
         readCmsOrNull(() => listPublicCareerCards(), "cmsStatus.cards"),
         readCmsOrNull(() => listContent("faq", "ko"), "cmsStatus.faq"),
+        getSetting("heroEyebrow"), getSetting("heroHeadline"), getSetting("heroStatLine"),
+        getSetting("applyLockedWeekdays"),
       ]);
+
       const cmsStatus = {
         hasSlides: slides !== null ? slides.length > 0 : null,
         hasCards: cards !== null ? cards.length > 0 : null,
@@ -66,21 +51,33 @@ export const appRouter = router({
         hasBusinessInfo: Boolean(businessInfo && Object.keys(businessInfo).length > 0),
         error: cmsError,
       };
+
+      let applyLockedWeekdays: number[] = [];
+      if (applyLockedWeekdaysRaw) {
+        try {
+          const parsed = JSON.parse(applyLockedWeekdaysRaw);
+          if (Array.isArray(parsed) && parsed.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 6)) {
+            applyLockedWeekdays = parsed.filter((v: number, i: number, a: number[]) => a.indexOf(v) === i).sort((a: number, b: number) => a - b);
+          }
+        } catch (err) { captureServerError(err, { stage: "routers.public.config.applyLockedWeekdays" }); }
+      }
+
+      const heroCopy = {
+        eyebrow: heroEyebrowRaw?.trim() ? heroEyebrowRaw.trim() : null,
+        headline: heroHeadlineRaw?.trim() ? heroHeadlineRaw.trim() : null,
+        statLine: heroStatLineRaw?.trim() ? heroStatLineRaw.trim() : null,
+      };
+
       return {
-        kakaoChannelUrl,
-        heroTopEarning: heroTopEarning || null,
-        heroAvgEarning: heroAvgEarning || null,
-        heroOfficeWorkerAvg: heroOfficeWorkerAvg || null,
-        recruitingClaims,
-        businessInfo,
-        commission,
-        commissionTable,
-        cmsStatus,
+        kakaoChannelUrl, heroTopEarning: heroTopEarning || null, heroAvgEarning: heroAvgEarning || null,
+        heroOfficeWorkerAvg: heroOfficeWorkerAvg || null, recruitingClaims, businessInfo, commission,
+        commissionTable, cmsStatus, heroCopy, applyLockedWeekdays,
       };
     }),
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
+      await assertApplyDayOpen();
       if (input.website && input.website.trim().length > 0) {
         return { id: input.idempotencyKey, createdAt: new Date(), completionToken: "ok", customerToken: "ok", assignedToUserId: null };
       }
@@ -155,11 +152,7 @@ export const appRouter = router({
         return await listPublicHeroSlides();
       } catch (error) {
         console.error("[public.heroSlides error]", error);
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to load hero slides",
-          cause: error,
-        });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to load hero slides", cause: error });
       }
     }),
     careerCards: publicProcedure.query(async () => {
@@ -167,11 +160,7 @@ export const appRouter = router({
         return await listPublicCareerCards();
       } catch (error) {
         console.error("[public.careerCards error]", error);
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to load career cards",
-          cause: error,
-        });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "Failed to load career cards", cause: error });
       }
     }),
     validateReferral: publicProcedure
@@ -187,4 +176,3 @@ export const appRouter = router({
 
 export type AppRouter = typeof appRouter;
 export { leadTokenSchema };
-
