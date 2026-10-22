@@ -2861,6 +2861,7 @@
         "sweepExpiredEntries",
         "assertApplyDayOpen",
         "getSetting",
+        "captureServerError",
         "kstWeekday",
         "resolveReferralCode",
         "createConsultation",
