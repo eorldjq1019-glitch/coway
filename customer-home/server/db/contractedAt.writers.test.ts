@@ -50,6 +50,7 @@ vi.mock("../../shared/leadStage.js", async (importOriginal) => {
 });
 
 vi.mock("../leadAccessHelpers.js", () => ({
+  assertLeadAccess: vi.fn(),
   assertLeadAccessById: vi.fn(async (id: string) => mockDocData[id] || { id, leadStage: "new" }),
   resolveBranchScope: vi.fn(() => ({ kind: "all" })),
   toLeadListItem: vi.fn((d: any) => d),

@@ -6,6 +6,7 @@ const mockUpdates: Array<{ id: string; patch: any }> = [];
 
 vi.mock("../leadAccessHelpers.js", () => ({
   assertLeadAccessById: vi.fn(async () => undefined),
+  assertLeadAccess: vi.fn(),
 }));
 
 vi.mock("../db/txAudit.js", () => ({

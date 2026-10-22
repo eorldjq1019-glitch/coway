@@ -37,6 +37,7 @@ vi.mock("./db/collections.js", () => ({
 }));
 
 vi.mock("./leadAccessHelpers.js", () => ({
+  assertLeadAccess: vi.fn(),
   assertLeadAccessById: vi.fn(async () => mockLeadData),
   resolveBranchScope: vi.fn(() => ({ kind: "all" })),
   toLeadListItem: vi.fn((d: any) => d),

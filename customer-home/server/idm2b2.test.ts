@@ -80,6 +80,7 @@ vi.mock("./_core/firestore.js", () => {
 
 vi.mock("./leadAccessHelpers.js", () => ({
   assertLeadAccessById: vi.fn().mockResolvedValue(undefined),
+  assertLeadAccess: vi.fn(),
 }));
 
 vi.mock("./db/retention.js", () => ({

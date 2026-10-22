@@ -47,7 +47,7 @@ const call = (input: any) =>
 describe("updateConsultationRequest: 담당 두 필드 동기화", () => {
   beforeEach(() => {
     mockUpdate.mockClear();
-    mockDocData = {};
+    mockDocData = { branchId: "b1" };
   });
 
   it("assigneeId 지정 → assigneeId·assignedToUserId 동일", async () => {
@@ -75,12 +75,12 @@ describe("updateConsultationRequest: 담당 두 필드 동기화", () => {
 describe("AS2: 상담 담당자 지정·변경·해제 권한 제어", () => {
   beforeEach(() => {
     mockUpdate.mockClear();
-    mockDocData = {};
+    mockDocData = { branchId: "b1" };
   });
 
   it("상담원이 담당자 변경 시 FORBIDDEN & Firestore 쓰기 0회", async () => {
-    mockDocData = { assigneeId: "agent-1", assignedToUserId: "agent-1" };
-    const agentUser = { openId: "agent-1", role: "agent" };
+    mockDocData = { branchId: "b1", assigneeId: "agent-1", assignedToUserId: "agent-1" };
+    const agentUser = { openId: "agent-1", role: "agent", branchId: "b1" };
 
     await expect(
       callAs(agentUser, { id: "c1", assigneeId: "agent-2" })
@@ -90,8 +90,8 @@ describe("AS2: 상담 담당자 지정·변경·해제 권한 제어", () => {
   });
 
   it("상담원이 담당자 해제(null) 시도 시 FORBIDDEN & 쓰기 0회", async () => {
-    mockDocData = { assigneeId: "agent-1", assignedToUserId: "agent-1" };
-    const agentUser = { openId: "agent-1", role: "agent" };
+    mockDocData = { branchId: "b1", assigneeId: "agent-1", assignedToUserId: "agent-1" };
+    const agentUser = { openId: "agent-1", role: "agent", branchId: "b1" };
 
     await expect(
       callAs(agentUser, { id: "c1", assigneeId: null })
@@ -101,8 +101,8 @@ describe("AS2: 상담 담당자 지정·변경·해제 권한 제어", () => {
   });
 
   it("상담원이 메모만 바꾸면(담당자 같은 값 전달) 통과 및 쓰기 발생", async () => {
-    mockDocData = { assigneeId: "agent-1", assignedToUserId: "agent-1", operatorNote: "구 메모" };
-    const agentUser = { openId: "agent-1", role: "agent" };
+    mockDocData = { branchId: "b1", assigneeId: "agent-1", assignedToUserId: "agent-1", operatorNote: "구 메모" };
+    const agentUser = { openId: "agent-1", role: "agent", branchId: "b1" };
 
     const res = await callAs(agentUser, { id: "c1", assigneeId: "agent-1", operatorNote: "신규 메모" });
     expect(res.success).toBe(true);
@@ -112,8 +112,8 @@ describe("AS2: 상담 담당자 지정·변경·해제 권한 제어", () => {
   });
 
   it("상담원이 담당자 필드 없이 메모만 바꾸면 통과 및 쓰기 발생", async () => {
-    mockDocData = { assigneeId: "agent-1", assignedToUserId: "agent-1", operatorNote: "구 메모" };
-    const agentUser = { openId: "agent-1", role: "agent" };
+    mockDocData = { branchId: "b1", assigneeId: "agent-1", assignedToUserId: "agent-1", operatorNote: "구 메모" };
+    const agentUser = { openId: "agent-1", role: "agent", branchId: "b1" };
 
     const res = await callAs(agentUser, { id: "c1", operatorNote: "단독 메모 수정" });
     expect(res.success).toBe(true);
@@ -121,8 +121,8 @@ describe("AS2: 상담 담당자 지정·변경·해제 권한 제어", () => {
   });
 
   it("팀장이 담당자 변경 시 통과 및 쓰기 발생", async () => {
-    mockDocData = { assigneeId: "agent-1", assignedToUserId: "agent-1" };
-    const managerUser = { openId: "mgr-1", role: "manager" };
+    mockDocData = { branchId: "b1", assigneeId: "agent-1", assignedToUserId: "agent-1" };
+    const managerUser = { openId: "mgr-1", role: "manager", branchId: "b1" };
 
     const res = await callAs(managerUser, { id: "c1", assigneeId: "agent-2", assigneeName: "이상담" });
     expect(res.success).toBe(true);
