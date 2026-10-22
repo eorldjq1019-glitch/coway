@@ -50,12 +50,45 @@ describe("checkStoreForbiddenWords", () => {
     }
   });
 
-  it("임시 폴더 store 파일에 '코웨이 공식 파트너'만 넣으면 PASS", () => {
+  it("임시 폴더 store 파일에 '코웨이 공식 파트너' 넣으면 FAIL", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "store-forbidden-test-"));
     try {
       const storeDir = path.join(tmp, "client/src/store");
       fs.mkdirSync(storeDir, { recursive: true });
       fs.writeFileSync(path.join(storeDir, "partner.tsx"), "export const text = '코웨이 공식 파트너';\n");
+
+      const res = checkStoreForbiddenWords(tmp);
+      expect(res.pass).toBe(false);
+      expect(res.errors.some((e) => e.includes("공식 파트너"))).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("공식 파트너 공백 변형(공식파트너, 2칸, 탭, 전각 공백) 모두 FAIL", () => {
+    const variants = ["공식파트너", "공식 파트너", "공식  파트너", "공식\t파트너", "공식　파트너"];
+    for (const v of variants) {
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "store-forbidden-variant-"));
+      try {
+        const storeDir = path.join(tmp, "client/src/store");
+        fs.mkdirSync(storeDir, { recursive: true });
+        fs.writeFileSync(path.join(storeDir, "v.tsx"), `export const text = '${v}';\n`);
+
+        const res = checkStoreForbiddenWords(tmp);
+        expect(res.pass, `variant '${v}' must fail`).toBe(false);
+        expect(res.errors.length).toBeGreaterThan(0);
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it("'코웨이 공식대리점'은 PASS", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "store-forbidden-test-"));
+    try {
+      const storeDir = path.join(tmp, "client/src/store");
+      fs.mkdirSync(storeDir, { recursive: true });
+      fs.writeFileSync(path.join(storeDir, "agency.tsx"), "export const text = '코웨이 공식대리점';\n");
 
       const res = checkStoreForbiddenWords(tmp);
       expect(res.pass).toBe(true);
