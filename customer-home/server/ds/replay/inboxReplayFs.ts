@@ -123,13 +123,19 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
     },
 
     async complete({ id, owner, gen, outcome }): Promise<boolean> {
+      // 트랜잭션 밖에서 targetId 를 얻고, 트랜잭션 안에서는 head → 행 순으로 읽어 행 targetId 를 재검증한다
+      const pre = await db.doc(`dsInbox/${id}`).get();
+      if (!pre.exists) return false;
+      const targetId: string | null = pre.data().targetId ?? null;
       return db.runTransaction(async (tx: any) => {
+        const headRef = targetId ? db.doc(`dsInboxHead/${targetId}`) : null;
+        const headSnap = headRef ? await tx.get(headRef) : null;
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
         if (!snap.exists) return false;
         const data = snap.data();
+        if ((data.targetId ?? null) !== targetId) return false;
         if (data.status !== "processing" || data.leaseOwner !== owner || Number(data.leaseGen) !== gen) return false;
-        if (data.targetId) {
-          const headRef = db.doc(`dsInboxHead/${data.targetId}`), headSnap = await tx.get(headRef);
+        if (headRef) {
           if (outcome.status === "done" || outcome.status === "superseded") {
             const nextSnap = await tx.get(db.collection("dsInbox").where("targetId", "==", data.targetId).where("status", "in", ["pending", "processing", "blocked_by_prior"]).orderBy("receivedAt").orderBy(FieldPath.documentId()).limit(2));
             const nextDocs = nextSnap.docs.filter((d: any) => d.id !== id);

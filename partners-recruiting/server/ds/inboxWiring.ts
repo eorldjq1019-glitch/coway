@@ -72,6 +72,7 @@ export async function createInboxDeps(
     pg: overrides.pg ?? (pool ?? undefined),
     fs: overrides.fs ?? {
       doc: (path: string) => firestore.doc(path),
+      runTransaction: (fn) => firestore.runTransaction(fn),
     },
     remainingMs: overrides.remainingMs ?? (() => 20_000),
     isBreakerOpen: overrides.isBreakerOpen ?? (() => false),

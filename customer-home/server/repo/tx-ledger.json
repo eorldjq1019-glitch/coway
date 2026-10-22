@@ -882,6 +882,16 @@
       "raceTest": "server/ds/replay/inboxReplayFs.test.ts::resolve: 차단 행 해제 및 감사 문서 원자 기록"
     },
     {
+      "site": "server/ds/inboxWiring.ts#createInboxDeps.runTransaction#1",
+      "line": 71,
+      "domain": "DS7",
+      "newFn": "runTransaction",
+      "invariant": "접수함 삽입 문서와 대상 머리 문서(dsInboxHead)를 한 트랜잭션에 쓴다(연결만, 로직은 insertCompareFs)",
+      "reads": "dsInboxHead/{targetId}, dsInbox/{id}",
+      "guarantee": "Firestore 트랜잭션 원자 커밋",
+      "raceTest": "server/ds/inboxWiring.test.ts::createInboxDeps 의 fs 로 삽입하면 runTransaction 이 1회 호출된다"
+    },
+    {
       "site": "server/procedures/manualConsultation.ts#createManualConsultation.mutation@0#1",
       "line": 116,
       "domain": "R1",

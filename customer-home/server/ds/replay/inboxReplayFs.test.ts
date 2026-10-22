@@ -186,4 +186,15 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     expect(ok.kind).toBe("claimed");
     expect(fake.firstGets.every((p) => p.startsWith("dsInboxHead/"))).toBe(true);
   });
+  it("R6: complete 는 head → 행 순으로 읽고 종결 뒤 head 가 다음 미종결 건으로", async () => {
+    const fake = createFakeOptimisticFsDb(100_000_000);
+    const iso = (ms: number) => new Date(ms).toISOString();
+    fake.store.set("dsInbox/c1", { data: { id: "c1", kind: "lead", targetId: "T6", status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(1000) }, version: 1 });
+    fake.store.set("dsInbox/c2", { data: { id: "c2", kind: "lead", targetId: "T6", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(2000) }, version: 1 });
+    fake.store.set("dsInboxHead/T6", { data: { headId: "c1", headReceivedAt: iso(1000), headStatus: "processing", openCount: 2 }, version: 1 });
+    fake.strictHeadFirst = true;
+    expect(await createInboxReplayFs(fake.db).complete({ id: "c1", owner: "w", gen: 1, outcome: { status: "done" } })).toBe(true);
+    expect(fake.store.get("dsInbox/c1")?.data.status).toBe("done");
+    expect(fake.store.get("dsInboxHead/T6")?.data).toMatchObject({ headId: "c2", headStatus: "pending", openCount: 1 });
+  });
 });

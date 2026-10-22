@@ -20,7 +20,7 @@ export interface FsInboxDocRef {
 
 export interface FsInboxDb {
   doc(path: string): FsInboxDocRef;
-  runTransaction?<T>(fn: (tx: any) => Promise<T>): Promise<T>;
+  runTransaction<T>(fn: (tx: any) => Promise<T>): Promise<T>;
 }
 
 export interface FsInboxInsertInput {
@@ -55,18 +55,6 @@ function extractTime(val: unknown, fallback?: string): string {
   return fallback ?? "";
 }
 
-function isAlreadyExistsError(err: unknown): boolean {
-  if (!err || typeof err !== "object") return false;
-  const e = err as { code?: unknown; message?: unknown };
-  return (
-    e.code === 6 ||
-    e.code === "6" ||
-    e.code === "ALREADY_EXISTS" ||
-    e.code === "already-exists" ||
-    (typeof e.message === "string" && e.message.includes("Already exists"))
-  );
-}
-
 export async function insertCompareFs(
   db: FsInboxDb,
   row: FsInboxInsertInput,
@@ -95,33 +83,19 @@ export async function insertCompareFs(
     verified: row.verified ?? false,
   };
 
-  if (db.runTransaction) {
-    // 접수함 행 create 와 대상 머리 문서(dsInboxHead) 갱신을 한 트랜잭션으로 — 머리 문서가 첫 읽기
-    const headRef = row.targetId ? db.doc(`dsInboxHead/${row.targetId}`) : null;
-    const existing = await db.runTransaction(async (tx) => {
-      const headSnap = headRef ? await tx.get(headRef) : null;
-      const snap: FsInboxDocSnapshot = await tx.get(docRef);
-      if (snap.exists) return snap;
-      tx.create(docRef, docData);
-      if (headRef) tx.set(headRef, nextHead(headSnap?.data(), row.id, toMs(snap.readTime)));
-      return null;
-    });
-    if (existing) return compareExisting(existing, row.payloadHash);
-    const saved = await docRef.get();
-    return { outcome: "created", receivedAt: extractTime(saved.data()?.receivedAt, extractTime(saved.createTime)) };
-  }
-
-  try {
-    const res = await docRef.create(docData);
-    const receivedAt = extractTime(res?.writeTime);
-    return { outcome: "created", receivedAt };
-  } catch (err) {
-    if (!isAlreadyExistsError(err)) {
-      throw err;
-    }
-  }
-
-  return compareExisting(await docRef.get(), row.payloadHash);
+  // 접수함 행 create 와 대상 머리 문서(dsInboxHead) 갱신을 한 트랜잭션으로 — 머리 문서가 첫 읽기
+  const headRef = row.targetId ? db.doc(`dsInboxHead/${row.targetId}`) : null;
+  const existing = await db.runTransaction(async (tx) => {
+    const headSnap = headRef ? await tx.get(headRef) : null;
+    const snap: FsInboxDocSnapshot = await tx.get(docRef);
+    if (snap.exists) return snap;
+    tx.create(docRef, docData);
+    if (headRef) tx.set(headRef, nextHead(headSnap?.data(), row.id, toMs(snap.readTime)));
+    return null;
+  });
+  if (existing) return compareExisting(existing, row.payloadHash);
+  const saved = await docRef.get();
+  return { outcome: "created", receivedAt: extractTime(saved.data()?.receivedAt, extractTime(saved.createTime)) };
 }
 
 function compareExisting(snap: FsInboxDocSnapshot, payloadHash: string): InboxInsertResult {
