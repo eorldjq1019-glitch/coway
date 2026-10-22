@@ -6,6 +6,7 @@ import { saveProductPriceHistory } from "../db/pricingHistory.js";
 import { createAuditLog } from "../db.js";
 import { invalidateCatalogCache } from "../db/catalogCache.js";
 import { checkOutdatedLeads } from "../db/quoteOutdated.js";
+import { FieldValue } from "firebase-admin/firestore";
 
 export const pricingRollbackRouter = router({
   restoreProductPrice: presidentProcedure
@@ -59,6 +60,7 @@ export const pricingRollbackRouter = router({
           updatedAt: new Date().toISOString(),
           updatedBy: actor,
         },
+        version: FieldValue.increment(1),
       });
 
       await createAuditLog({

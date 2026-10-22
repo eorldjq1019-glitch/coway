@@ -1,5 +1,5 @@
 // customer-home/server/officialPrice/applyOfficial.ts
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { invalidateCatalogCache } from "../db/catalogCache.js";
 import { checkOutdatedLeads } from "../db/quoteOutdated.js";
@@ -131,11 +131,11 @@ export async function applyOfficialItems(
         };
 
         if (typeIndex === null) {
-          tx.update(prodRef, { priceTable: updatedTable, updatedAt: nowIso, updatedBy: actor });
+          tx.update(prodRef, { priceTable: updatedTable, version: FieldValue.increment(1), updatedAt: nowIso, updatedBy: actor });
         } else {
           const updatedTypeOptions = [...(prod.typeOptions || [])];
           updatedTypeOptions[typeIndex] = { ...updatedTypeOptions[typeIndex], priceTable: updatedTable };
-          tx.update(prodRef, { typeOptions: updatedTypeOptions, updatedAt: nowIso, updatedBy: actor });
+          tx.update(prodRef, { typeOptions: updatedTypeOptions, version: FieldValue.increment(1), updatedAt: nowIso, updatedBy: actor });
         }
 
         const historyRef = prodRef.collection(["price", "History"].join("")).doc(String(newVersion));
