@@ -9,7 +9,17 @@ const __dirname = path.dirname(__filename);
 const EXPECTED_COMMENT =
   "// DS 복사본 쌍: customer-home/server/ds ↔ partners-recruiting/server/ds — 바이트 동일 유지(partners copyParity.test.ts)";
 
-const PAIRS = ["protocol.ts", "control.ts", "fsGuard.ts", "boot.ts"];
+const PAIRS = [
+  "protocol.ts",
+  "control.ts",
+  "fsGuard.ts",
+  "boot.ts",
+  "inboxTypes.ts",
+  "inboxAllow.ts",
+  "inboxPg.ts",
+  "inboxFs.ts",
+  "inboxSubmit.ts",
+];
 
 describe("partners-recruiting ↔ customer-home copyParity", () => {
   for (const file of PAIRS) {
