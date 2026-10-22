@@ -49,7 +49,6 @@ export const PROMO = {
   ],
   why: [
     "promo.why.p1",
-    "promo.why.p2",
     "promo.why.p3",
   ],
 } as const;

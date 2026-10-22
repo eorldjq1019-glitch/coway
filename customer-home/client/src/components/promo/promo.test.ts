@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect } from "vitest";
 import { parseUtm } from "./useUtmParams";
 import { PROMO, pickPromoRepresentative } from "./promoContent";
@@ -12,8 +14,7 @@ import {
 describe("Promo UTM parser", () => {
   it("parses valid UTM and click parameters", () => {
     const search = "?utm_source=meta&utm_medium=cpc&utm_campaign=summer&utm_content=banner1&utm_term=purifier&fbclid=abc123xyz";
-    const result = parseUtm(search);
-    expect(result).toEqual({
+    expect(parseUtm(search)).toEqual({
       utm_source: "meta",
       utm_medium: "cpc",
       utm_campaign: "summer",
@@ -23,45 +24,37 @@ describe("Promo UTM parser", () => {
     });
   });
 
-  it("handles empty or missing search query", () => {
+  it("handles empty, missing, or unrelated query parameters", () => {
     expect(parseUtm("")).toEqual({});
     expect(parseUtm("?")).toEqual({});
-  });
-
-  it("ignores unrelated query parameters", () => {
-    const search = "?foo=bar&test=123&utm_source=naver&other=value";
-    const result = parseUtm(search);
-    expect(result).toEqual({
+    expect(parseUtm("?foo=bar&test=123&utm_source=naver&other=value")).toEqual({
       utm_source: "naver",
     });
   });
 });
 
 describe("PROMO content integrity", () => {
-  it("has at least 4 benefits", () => {
+  it("has benefits, steps, and valid hero/category images", () => {
     expect(PROMO.benefits.length).toBeGreaterThanOrEqual(4);
-  });
-
-  it("has exactly 3 steps", () => {
     expect(PROMO.steps.length).toBe(3);
-  });
-
-  it("all category images start with /products/", () => {
+    expect(new Set(PROMO.productOrder).size).toBe(PROMO.productOrder.length);
+    expect(PROMO.maxPerCategory).toBe(1);
+    expect(PROMO.heroImage).toBe("/assets/life/life-purifier-kitchen.webp");
     for (const [, imgPath] of Object.entries(PROMO.categoryImage)) {
       expect(imgPath.startsWith("/products/")).toBe(true);
     }
   });
 
-  it("has no duplicates in productOrder", () => {
-    const set = new Set(PROMO.productOrder);
-    expect(set.size).toBe(PROMO.productOrder.length);
-  });
-
-  it("has maxPerCategory set to 1", () => {
-    expect(PROMO.maxPerCategory).toBe(1);
-  });
-  it("has valid heroImage configuration", () => {
-    expect(PROMO.heroImage === "/assets/life/life-purifier-kitchen.webp").toBe(true);
+  it("has why keys without promo.why.p2 and all 8 locales omit it", () => {
+    expect((PROMO.why as readonly string[]).includes("promo.why.p2")).toBe(false);
+    expect(PROMO.why).toEqual(["promo.why.p1", "promo.why.p3"]);
+    const locales = ["ko", "en", "id", "ja", "ms", "th", "vi", "zh"];
+    for (const loc of locales) {
+      const data = JSON.parse(
+        fs.readFileSync(path.resolve(`client/src/locales/${loc}.json`), "utf8")
+      );
+      expect(data["promo.why.p2"]).toBeUndefined();
+    }
   });
 });
 
