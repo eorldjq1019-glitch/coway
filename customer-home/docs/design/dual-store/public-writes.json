@@ -268,7 +268,7 @@
         "name": "GET /api/hq-report/:token"
       },
       "file": "server/_core/cronRoutes.ts",
-      "line": 166,
+      "line": 167,
       "chain": [
         "captureServerError",
         "maskErrorPii",
@@ -1364,7 +1364,7 @@
         "server/db/autoAssign.ts:110:create",
         "server/db/autoAssign.ts:69:runTransaction",
         "server/db/consultationPostCreate.ts:56:update",
-        "server/db/crm.ts:123:add",
+        "server/db/crm.ts:124:add",
         "server/db/notifications.ts:32:set",
         "server/db/rateGuard.ts:112:set",
         "server/db/rateGuard.ts:97:runTransaction",
@@ -1870,7 +1870,7 @@
       "writes": [
         "server/_core/monitoring.ts:73:update",
         "server/_core/monitoring.ts:80:set",
-        "server/db/crm.ts:123:add",
+        "server/db/crm.ts:124:add",
         "server/routers/consultationPortal.ts:135:update"
       ],
       "unresolved": [],
@@ -1970,7 +1970,7 @@
       "writes": [
         "server/_core/monitoring.ts:73:update",
         "server/_core/monitoring.ts:80:set",
-        "server/db/crm.ts:123:add",
+        "server/db/crm.ts:124:add",
         "server/routers/consultationPortal.ts:69:runTransaction",
         "server/routers/consultationPortal.ts:78:update"
       ],
@@ -2053,7 +2053,7 @@
         "server/db/autoAssign.ts:110:create",
         "server/db/autoAssign.ts:69:runTransaction",
         "server/db/consultationPostCreate.ts:56:update",
-        "server/db/crm.ts:123:add",
+        "server/db/crm.ts:124:add",
         "server/db/degradedLeads.ts:117:set",
         "server/db/referrals.ts:83:add"
       ],

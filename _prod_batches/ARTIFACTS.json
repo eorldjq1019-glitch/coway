@@ -11198,5 +11198,189 @@
         200
       ]
     ]
+  },
+  "PL-W1A": {
+    "files": [
+      "_prod_batches/REPORT_PL-W1A.md",
+      "partners-recruiting/server/publicMappers.ts",
+      "customer-home/server/consultations.existingLeak.test.ts"
+    ],
+    "grep": [
+      ["partners-recruiting/client/src/pages/ApplyComplete.tsx", "state"],
+      ["partners-recruiting/client/src/pages/ApplyComplete.tsx", "이미 접수된 신청"],
+      ["partners-recruiting/server/publicMappers.ts", "headline"],
+      ["partners-recruiting/server/publicMappers.ts", "^(?![\\s\\S]*spendKrw)[\\s\\S]*$"],
+      ["customer-home/server/routers/portalMessages.ts", "portal-msg-list:"],
+      ["customer-home/server/routers/consultations.ts", "resend-sms-ip:"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/routers/consultations.ts", 200],
+      ["customer-home/client/src/components/home/ConsultSentView.tsx", 200],
+      ["partners-recruiting/server/routers.ts", 200],
+      ["partners-recruiting/server/publicMappers.ts", 200],
+      ["partners-recruiting/client/src/pages/Apply.tsx", 200],
+      ["partners-recruiting/client/src/pages/ApplyComplete.tsx", 200]
+    ]
+  },
+  "PL-W1B": {
+    "files": [
+      "_prod_batches/REPORT_PL-W1B.md",
+      "customer-home/server/_core/hqReportRoute.ts",
+      "customer-home/server/_core/calendarFeedRoute.ts",
+      "customer-home/server/db/icsEscape.ts"
+    ],
+    "grep": [
+      ["customer-home/server/db/attributionResolve.ts", "^(?![\\s\\S]*disputeRef\\.get\\s*=)[\\s\\S]*$"],
+      ["customer-home/server/routers/partnerSettlementRouter.ts", "resolveDispute:\\s*presidentProcedure"],
+      ["customer-home/server/routers/partnerSettlementRouter.ts", "matchHq:\\s*presidentProcedure"],
+      ["customer-home/server/_core/calendarFeedRoute.ts", "2026-11-30T00:00:00\\+09:00"],
+      ["customer-home/server/_core/hqReportRoute.ts", "mfaVerified"],
+      ["customer-home/server/routers/securityMfa.ts", "^(?![\\s\\S]*return\\s*\\{[^}]*sessionToken)[\\s\\S]*$"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/routers/partnerSettlementRouter.ts", 200],
+      ["customer-home/server/_core/app.ts", 200],
+      ["customer-home/server/_core/cronRoutes.ts", 200],
+      ["customer-home/server/_core/hqReportRoute.ts", 200],
+      ["customer-home/server/_core/calendarFeedRoute.ts", 200],
+      ["customer-home/server/db/appointments.ts", 200]
+    ]
+  },
+  "PL-W1C": {
+    "files": [
+      "_prod_batches/REPORT_PL-W1C.md",
+      "customer-home/server/featureFlags.withState.test.ts",
+      "customer-home/server/pricingRules.failure.test.ts"
+    ],
+    "grep": [
+      ["customer-home/server/db/featureFlags.ts", "listFeatureFlagsWithState"],
+      ["customer-home/server/_core/flagGuard.ts", "listFeatureFlagsWithState"],
+      ["customer-home/server/_core/maintenanceGate.ts", "MAINTENANCE_UNKNOWN"],
+      ["customer-home/server/routers/pricingRules.ts", "SERVICE_UNAVAILABLE"],
+      ["customer-home/server/routers/pricingRules.ts", "^(?![\\s\\S]*return\\s+DEFAULT_PRICING_RULES)[\\s\\S]*$"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/db/featureFlags.ts", 200],
+      ["customer-home/server/_core/flagGuard.ts", 200],
+      ["customer-home/server/_core/maintenanceGate.ts", 200],
+      ["customer-home/server/routers/pricingRules.ts", 200],
+      ["customer-home/server/db/pricingRulesRead.ts", 200],
+      ["customer-home/client/src/pages/AdminPricingRules.tsx", 200]
+    ]
+  },
+  "PL-B2b": {
+    "files": [
+      "_prod_batches/REPORT_PL-B2b.md",
+      "customer-home/server/db/metricsCounts.ts",
+      "customer-home/server/crmList.branch.test.ts",
+      "customer-home/server/metricsCounts.test.ts"
+    ],
+    "grep": [
+      ["customer-home/server/db/crm.ts", "where\\(\"branchId\""],
+      ["customer-home/server/db/metricsCounts.ts", "count\\(\\)"],
+      ["customer-home/client/src/pages/AdminOverview.tsx", "overviewTruncatedNotice"],
+      ["customer-home/server/db/metrics.ts", "countIncludesHidden"],
+      ["customer-home/client/src/pages/AdminOverview.tsx", "truncated"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/db/crm.ts", 200],
+      ["customer-home/server/db/metrics.ts", 200],
+      ["customer-home/server/db/metricsCounts.ts", 200],
+      ["customer-home/client/src/pages/AdminOverview.tsx", 200]
+    ]
+  },
+  "PL-B4a": {
+    "files": [
+      "_prod_batches/REPORT_PL-B4a.md",
+      "customer-home/server/db/pricingVersionBump.test.ts"
+    ],
+    "grep": [
+      ["customer-home/server/db/pricingBulk.ts", "increment\\(1\\)"],
+      ["customer-home/server/routers/pricingRollback.ts", "increment\\(1\\)"],
+      ["customer-home/server/db/pricingSchedule.ts", "increment\\(1\\)"],
+      ["customer-home/server/officialPrice/applyOfficial.ts", "increment\\(1\\)"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/db/pricingBulk.ts", 200],
+      ["customer-home/server/db/pricingSchedule.ts", 200],
+      ["customer-home/server/officialPrice/applyOfficial.ts", 200]
+    ]
+  },
+  "PL-A10": {
+    "files": [
+      "_prod_batches/REPORT_PL-A10.md",
+      "customer-home/server/db/partnerDocSign.ts",
+      "customer-home/server/partnerDocs.signed.test.ts",
+      "customer-home/scripts/ops-partner-docs-migrate-dryrun.mjs"
+    ],
+    "grep": [
+      ["customer-home/server/db/partnerDocSign.ts", "storageGetSignedUrl"],
+      ["customer-home/server/db/partnerDocSign.ts", "300"],
+      ["customer-home/server/storage.ts", "partner-docs/"],
+      ["customer-home/scripts/ops-partner-docs-migrate-dryrun.mjs", "^(?![\\s\\S]*^#!)[\\s\\S]*$"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/storage.ts", 200],
+      ["customer-home/server/routers/partnerPortal.ts", 200],
+      ["customer-home/server/db/partnerDocSign.ts", 200]
+    ]
+  },
+  "PL-B1": {
+    "files": [
+      "_prod_batches/REPORT_PL-B1.md",
+      "customer-home/client/src/components/admin/home-editor/usePublishActions.ts",
+      "customer-home/client/src/pages/AdminHomeEditor.publish.test.tsx"
+    ],
+    "grep": [
+      ["customer-home/client/src/components/admin/home-editor/usePublishActions.ts", "expectedPublishedRevisionId"],
+      ["customer-home/client/src/components/admin/home-editor/useDraftAutosave.ts", "flushSave"],
+      ["customer-home/client/src/components/admin/home-editor/homeEditorTexts.ts", "publishConflict"],
+      ["customer-home/client/src/components/admin/home-editor/homeEditorTexts.ts", "checkFailed"],
+      ["customer-home/client/src/pages/AdminHomeEditor.tsx", "setCheckFailed\\(true\\)"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/client/src/pages/AdminHomeEditor.tsx", 200],
+      ["customer-home/client/src/components/admin/home-editor/useHomeEditorState.ts", 200],
+      ["customer-home/client/src/components/admin/home-editor/usePublishActions.ts", 200]
+    ]
+  },
+  "PL-W1D": {
+    "files": [
+      "_prod_batches/REPORT_PL-W1D.md",
+      "customer-home/server/db/leadInboxPage.ts",
+      "customer-home/server/db/leadInboxPage.test.ts",
+      "customer-home/server/leadInbox.agentScope.test.ts",
+      "customer-home/client/src/pages/AdminInbox.agent.test.tsx"
+    ],
+    "grep": [
+      ["customer-home/server/routers/leadInbox.ts", "fetchLeadInboxPage"],
+      ["customer-home/server/db/leadInboxPage.ts", "checkLeadAccess"],
+      ["customer-home/server/routers/leadInbox.ts", "buildLeadMemoryFilter"],
+      ["customer-home/server/db/leadInboxPage.ts", "startAfter"],
+      ["customer-home/client/src/pages/AdminInbox.tsx", "inbox-limit-text"],
+      ["customer-home/server/db/leadInboxPage.ts", "^(?![\\s\\S]*documentId\\(\\)\\s*,\\s*[\"']asc)[\\s\\S]*$"]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      ["customer-home/server/routers/leadInbox.ts", 200],
+      ["customer-home/server/db/leadInboxPage.ts", 200],
+      ["customer-home/client/src/pages/AdminInbox.tsx", 200],
+      ["customer-home/client/src/pages/adminInboxQueries.ts", 200]
+    ]
   }
 }
