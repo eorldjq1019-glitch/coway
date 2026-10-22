@@ -19,9 +19,9 @@ export function createMemoryInboxReplayPort(initialTimeUs = 1000) {
       return selectReplayable(Array.from(store.values()), currentTimeUs, limit);
     },
     async claim({ id, owner, leaseMs, targetId }): Promise<ClaimResult> {
+      if (typeof targetId !== "string" || targetId.trim() === "") throw new Error("DS_REPLAY_CLAIM_TARGET_REQUIRED");
       const row = store.get(id);
-      if (!row) return { kind: "lost" };
-      if (targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
+      if (!row || targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
       const prior = row.targetId ? Array.from(store.values()).filter((r) => r.targetId === row.targetId) : [];
       const dec = decideClaim(row, prior, currentTimeUs);
       if (dec.kind === "lost" || dec.kind === "prior_open") return dec;

@@ -175,10 +175,10 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     const fake = createFakeOptimisticFsDb(100_000_000);
     fake.store.set("dsInbox/r5", { data: { id: "r5", kind: "lead", targetId: "T5", status: "pending", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
     const port = createInboxReplayFs(fake.db);
-    // @ts-expect-error targetId 는 필수 인자다
-    const omitted = await port.claim({ id: "r5", owner: "w", leaseMs: 30000 });
-    expect(omitted.kind).toBe("lost");
-    fake.firstGets.length = 0;
+    let txCalls = 0; const origTx = fake.db.runTransaction.bind(fake.db); fake.db.runTransaction = ((...a: any[]) => { txCalls++; return (origTx as any)(...a); }) as any;
+    for (const t of [undefined, "", "   "]) // @ts-expect-error targetId 는 필수 인자다
+      await expect(port.claim({ id: "r5", owner: "w", leaseMs: 30000, targetId: t })).rejects.toThrow("DS_REPLAY_CLAIM_TARGET_REQUIRED");
+    expect(txCalls).toBe(0); fake.firstGets.length = 0;
     fake.strictHeadFirst = true;
     const bad = await port.claim({ id: "r5", owner: "w", leaseMs: 30000, targetId: "WRONG" });
     expect(bad.kind).toBe("lost");

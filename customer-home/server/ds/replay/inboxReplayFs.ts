@@ -66,6 +66,7 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
       return out;
     },
     async claim({ id, owner, leaseMs, targetId }: { id: string; owner: string; leaseMs: number; targetId: string }): Promise<ClaimResult> {
+      if (typeof targetId !== "string" || targetId.trim() === "") throw new Error("DS_REPLAY_CLAIM_TARGET_REQUIRED");
       return db.runTransaction(async (tx: any) => {
         const headSnap = await tx.get(db.doc(`dsInboxHead/${targetId}`));
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
