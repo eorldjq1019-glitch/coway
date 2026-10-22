@@ -10,6 +10,7 @@ const { mockAuditLog, mockFeatureFlags, referralCodesStore } = vi.hoisted(() => 
 
 vi.mock("./db/featureFlags.js", () => ({
   listFeatureFlags: mockFeatureFlags,
+  listFeatureFlagsWithState: vi.fn(async () => ({ flags: await mockFeatureFlags(), state: "fresh" })),
 }));
 
 vi.mock("./db.js", async (importOriginal) => {

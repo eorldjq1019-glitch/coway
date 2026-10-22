@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const mockStore: Record<string, Record<string, any>> = {};
 const mockAuditLogs: any[] = [];
 
-vi.mock("./db/featureFlags.js", () => ({
-  listFeatureFlags: vi.fn(async () => [
+vi.mock("./db/featureFlags.js", () => {
+  const flags = [
     {
       key: "rrn_collection",
       name: "주민등록번호 수집",
@@ -15,8 +15,12 @@ vi.mock("./db/featureFlags.js", () => ({
       updatedBy: "system",
       updatedAt: new Date(),
     },
-  ]),
-}));
+  ];
+  return {
+    listFeatureFlags: vi.fn(async () => flags),
+    listFeatureFlagsWithState: vi.fn(async () => ({ flags, state: "fresh" })),
+  };
+});
 
 vi.mock("./_core/firestore.js", () => {
   return {

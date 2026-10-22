@@ -71,6 +71,7 @@ describe("partnerDocLock - partner_doc_upload switch & fail-closed guard", () =>
 
   it("(a) partner_doc_upload 꺼짐이면 uploadDoc·docs 가 FORBIDDEN 이고 부수효과 0회", async () => {
     vi.spyOn(featureFlagsDb, "listFeatureFlags").mockResolvedValue(makeFlags(false));
+    vi.spyOn(featureFlagsDb, "listFeatureFlagsWithState").mockResolvedValue({ flags: makeFlags(false), state: "fresh" });
     const caller = createCaller();
 
     // uploadDoc 차단
@@ -93,6 +94,9 @@ describe("partnerDocLock - partner_doc_upload switch & fail-closed guard", () =>
     vi.spyOn(featureFlagsDb, "listFeatureFlags").mockRejectedValue(
       new Error("Firestore lookup network timeout")
     );
+    vi.spyOn(featureFlagsDb, "listFeatureFlagsWithState").mockRejectedValue(
+      new Error("Firestore lookup network timeout")
+    );
     const caller = createCaller();
 
     await expect(caller.uploadDoc(sampleUploadInput)).rejects.toMatchObject({
@@ -111,6 +115,7 @@ describe("partnerDocLock - partner_doc_upload switch & fail-closed guard", () =>
 
   it("(c) 켜짐이면 기존 흐름으로 진입(토큰 검증까지 도달)", async () => {
     vi.spyOn(featureFlagsDb, "listFeatureFlags").mockResolvedValue(makeFlags(true));
+    vi.spyOn(featureFlagsDb, "listFeatureFlagsWithState").mockResolvedValue({ flags: makeFlags(true), state: "fresh" });
     const caller = createCaller();
 
     // 유효하지 않은 토큰 전달 시 flagGuard 통과 후 verifyPartnerPortalToken 에서 UNAUTHORIZED 발생

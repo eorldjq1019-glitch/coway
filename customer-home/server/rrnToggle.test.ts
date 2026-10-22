@@ -8,8 +8,8 @@ import type { IntakeSchema } from "../shared/intakeRules.js";
 const mockFlagState = { isEnabled: false };
 let listFlagsShouldThrow = false;
 
-vi.mock("./db/featureFlags.js", () => ({
-  listFeatureFlags: vi.fn(async () => {
+vi.mock("./db/featureFlags.js", () => {
+  const getFlags = () => {
     if (listFlagsShouldThrow) {
       throw new Error("Firestore connection error");
     }
@@ -26,8 +26,12 @@ vi.mock("./db/featureFlags.js", () => ({
         updatedAt: new Date(),
       },
     ];
-  }),
-}));
+  };
+  return {
+    listFeatureFlags: vi.fn(async () => getFlags()),
+    listFeatureFlagsWithState: vi.fn(async () => ({ flags: getFlags(), state: "fresh" })),
+  };
+});
 
 const mockSchema: IntakeSchema = {
   version: 1,

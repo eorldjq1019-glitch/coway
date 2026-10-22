@@ -14,6 +14,7 @@ vi.mock("./db.js", () => ({
 
 vi.mock("./db/featureFlags.js", () => ({
   listFeatureFlags: vi.fn().mockResolvedValue([{ key: "catalog_v2", isEnabled: true }]),
+  listFeatureFlagsWithState: vi.fn().mockResolvedValue({ flags: [{ key: "catalog_v2", isEnabled: true }], state: "fresh" }),
   setFeatureFlag: vi.fn(),
 }));
 

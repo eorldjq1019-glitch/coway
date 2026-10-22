@@ -18,8 +18,8 @@ const mockStorageDelete = vi.fn(async () => true);
 
 let rrnFlagEnabled = true;
 
-vi.mock("./db/featureFlags.js", () => ({
-  listFeatureFlags: vi.fn(async () => [
+vi.mock("./db/featureFlags.js", () => {
+  const getFlags = () => [
     {
       key: "rrn_collection",
       name: "주민등록번호 수집",
@@ -30,8 +30,12 @@ vi.mock("./db/featureFlags.js", () => ({
       updatedBy: "system",
       updatedAt: new Date(),
     },
-  ]),
-}));
+  ];
+  return {
+    listFeatureFlags: vi.fn(async () => getFlags()),
+    listFeatureFlagsWithState: vi.fn(async () => ({ flags: getFlags(), state: "fresh" })),
+  };
+});
 
 vi.mock("./storage.js", () => ({
   storagePut: (...args: any[]) => mockStoragePut(...args),

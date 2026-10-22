@@ -9,6 +9,7 @@ const mockCreateAuditLog = vi.fn();
 
 vi.mock("../db/featureFlags.js", () => ({
   listFeatureFlags: () => mockListFeatureFlags(),
+  listFeatureFlagsWithState: async () => ({ flags: await mockListFeatureFlags(), state: "fresh" }),
 }));
 
 vi.mock("../leadAccessHelpers.js", () => ({

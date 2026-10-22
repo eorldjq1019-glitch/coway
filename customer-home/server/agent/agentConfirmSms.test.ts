@@ -21,7 +21,10 @@ vi.mock("../_core/firestore.js", () => ({
   },
 }));
 vi.mock("../_core/monitoring.js", () => ({ captureServerError: vi.fn(async (err: any, ctx?: any) => { mockCapturedErrors.push({ err, ctx }); }) }));
-vi.mock("../db/featureFlags.js", () => ({ listFeatureFlags: vi.fn(async () => [{ key: "agent_confirm_sms", isEnabled: mockFlagEnabled }]) }));
+vi.mock("../db/featureFlags.js", () => ({
+  listFeatureFlags: vi.fn(async () => [{ key: "agent_confirm_sms", isEnabled: mockFlagEnabled }]),
+  listFeatureFlagsWithState: vi.fn(async () => ({ flags: [{ key: "agent_confirm_sms", isEnabled: mockFlagEnabled }], state: "fresh" as const })),
+}));
 vi.mock("../db/rateGuard.js", () => ({
   hashPhoneNumber: (p: string) => crypto.createHash("sha256").update(p).digest("hex").slice(0, 32),
   checkRateGuardLimit: vi.fn(async (key: string, max: number) => {

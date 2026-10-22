@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const h = vi.hoisted(() => ({ flags: vi.fn(), runTransaction: vi.fn() }));
 
-vi.mock("./db/featureFlags.js", () => ({ listFeatureFlags: h.flags }));
+vi.mock("./db/featureFlags.js", () => ({
+  listFeatureFlags: h.flags,
+  listFeatureFlagsWithState: vi.fn(async () => ({ flags: await h.flags(), state: "fresh" })),
+}));
 vi.mock("./_core/firestore.js", () => ({ firestore: { runTransaction: h.runTransaction } }));
 vi.mock("firebase-admin/firestore", () => ({
   Timestamp: { fromMillis: (ms: number) => ({ toMillis: () => ms }) },
