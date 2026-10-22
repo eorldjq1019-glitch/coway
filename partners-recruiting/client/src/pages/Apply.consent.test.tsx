@@ -3,7 +3,9 @@ import React from "react";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Apply from "./Apply";
-import { PRIVACY_CONSENT_VERSION } from "../../../shared/privacyConsent";
+import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY } from "../../../shared/privacyConsent";
+import fs from "node:fs";
+import path from "node:path";
 
 const mockSubmitMutate = vi.fn();
 const mockSetLocation = vi.fn();
@@ -88,5 +90,24 @@ describe("Apply Consent Version", () => {
     expect(mockSubmitMutate).toHaveBeenCalledTimes(1);
     const submittedPayload = mockSubmitMutate.mock.calls[0][0];
     expect(submittedPayload.consentVersion).toBe(PRIVACY_CONSENT_VERSION);
+  });
+
+  it("Apply 가 렌더하는 privacy 본문에 privacyConsentSections 의 각 content 가 모두 포함되고 marketing 본문 === MARKETING_CONSENT_BODY", () => {
+    const { container } = render(<Apply />);
+    const privacyBodyEl = container.querySelector("#consent-body-privacy");
+    expect(privacyBodyEl).not.toBeNull();
+    const privacyText = privacyBodyEl?.textContent || "";
+    for (const sec of privacyConsentSections) {
+      expect(privacyText).toContain(sec.content);
+    }
+
+    const marketingBodyEl = container.querySelector("#consent-body-marketing");
+    expect(marketingBodyEl).not.toBeNull();
+    expect(marketingBodyEl?.textContent).toBe(MARKETING_CONSENT_BODY);
+  });
+
+  it("Apply.tsx 원문에 '수집·이용 목적: 코웨이 더좋은' 같은 옛 하드코딩 문장이 없음", () => {
+    const applySource = fs.readFileSync(path.resolve(__dirname, "Apply.tsx"), "utf-8");
+    expect(applySource).not.toContain("수집·이용 목적: 코웨이 더좋은");
   });
 });

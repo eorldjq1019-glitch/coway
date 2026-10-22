@@ -9,7 +9,7 @@ import { ConsentAccordion, type ConsentItem } from "@/components/ConsentAccordio
 import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
 import { track as trackEvent } from "@/lib/track";
-import { PRIVACY_CONSENT_VERSION } from "@shared/privacyConsent";
+import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY } from "@shared/privacyConsent";
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 
 const timeOptions = [
@@ -24,8 +24,8 @@ const contactMethodOptions = [
 ] as const;
 const weekdayOptions = ["월", "화", "수", "목", "금", "토", "일"] as const;
 const draftKey = "coway-partners-apply-preferences";
-type ContactMethod = (typeof contactMethodOptions)[number]["value"];
-type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
+type ContactMethod = (typeof contactMethodOptions)[number]["value"]; type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
+
 const FORM_FIELD_NAMES: readonly (keyof ConsultationFormValues)[] = ["name", "phone", "preferredTime", "preferredTimeSlot", "preferredContactMethod", "consent"];
 
 const consentItems: ConsentItem[] = [
@@ -33,13 +33,13 @@ const consentItems: ConsentItem[] = [
     key: "privacy",
     required: true,
     label: "개인정보 수집 및 이용 동의",
-    body: "1. 수집·이용 항목: 이름, 연락처(휴대전화번호), 상담 희망 시간\n2. 수집·이용 목적: 코웨이 더좋은 공식대리점 상담 신청 접수, 담당자 배정, 상담 회신 및 상담 이력 관리\n3. 보유 및 이용 기간: 상담 종료일로부터 5년 보관 후 지체 없이 파기합니다. (관계 법령에 따른 보존 의무가 있는 경우 해당 법정 기간 동안 보관)\n4. 동의 거부권 및 불이익: 개인정보 수집 및 이용에 동의하지 않을 수 있습니다. 다만, 필수 항목 동의 거부 시 공식대리점 상담 신청 및 안내가 제한됩니다.",
+    body: privacyConsentSections.map((s, i) => `${i + 1}. ${s.title}: ${s.content}`).join("\n"),
   },
   {
     key: "marketing",
     required: false,
     label: "광고성 정보 수신 동의",
-    body: "1. 전송자: 코웨이 더좋은 공식대리점 본부 및 소속 지점\n2. 수신 채널: 휴대전화 문자 메시지(SMS/LMS), 카카오톡 알림톡/친구톡, 전화\n3. 전송 내용: 코웨이 더좋은 공식대리점 모집, 활동 안내, 결합 할인 혜택, 프로모션 및 신제품 안내\n4. 보유 및 이용 기간: 동의 철회 시 또는 마지막 거래·활동 후 2년 (2년 주기 재동의 확인)\n5. 철회 방법 및 불이익: 수신 문자 내 '수신거부' 회신 또는 관리자 연락처를 통해 언제든지 동의를 철회할 수 있습니다. 본 동의는 선택 사항이며, 미동의 시에도 상담 신청에 어떠한 불이익도 없습니다.",
+    body: MARKETING_CONSENT_BODY,
   },
   // 야간 수신 동의는 걷어냈다(사장님 결정 2026-09-08). 야간 발송 계획이 없어
   // 동의 항목만 늘리는 셈이었다. 고객앱에서도 같은 이유로 제거했다.
