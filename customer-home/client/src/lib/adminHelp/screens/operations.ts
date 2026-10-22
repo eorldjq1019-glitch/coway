@@ -119,9 +119,10 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "기록에는 개인정보가 포함될 수 있으므로 내려받은 파일 보관에 유의하세요.", minRole: "president" },
       { text: "감사 로그는 총 5년간 안전하게 보존되며 임의 수정이나 삭제가 불가능합니다.", minRole: "president" },
       { text: "자주 묻는 것: 고객 번호 열람 이력은 번호 마스킹 해제 동작으로 확인합니다.", minRole: "president" },
+      { text: "CSV 는 한 번에 10,000건까지이며 넘으면 기간을 좁혀야 합니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminAuditLogs.tsx"],
     sourceHash: "24233dfab50f",
-    reviewedAt: "2026-10-17",
+    reviewedAt: "2026-10-23",
   },
 };
