@@ -67,6 +67,20 @@ describe("ds.privacy.rlsGuard", () => {
     expect(await one("SELECT has_table_privilege('anon', 'public.rg_probe', 'SELECT') AS s")).toEqual({ s: false });
   });
 
+  it("ds.privacy.rlsGuardOwner — 손님·내부 역할이 소유한 객체가 있으면 적용 실패(소유자 권한은 REVOKE 불가)", async () => {
+    for (const [ddl, owner] of [["CREATE SEQUENCE ds.rg_own_s", "ds_replicator"], ["CREATE TABLE fs.rg_own_t (id int)", "ds_audit_ro"]]) {
+      const obj = ddl.split(" ")[2];
+      await client.query(ddl);
+      await client.query(`ALTER ${ddl.split(" ")[1]} ${obj} OWNER TO ${owner}`);
+      try {
+        await expect(apply()).rejects.toThrow(/소유함/);
+      } finally {
+        await client.query(`DROP ${ddl.split(" ")[1]} ${obj}`);
+      }
+    }
+    await apply();
+  });
+
   it("ds.privacy.rlsGuardMembership — 상속으로 들어온 쓰기(손님·감사 역할이 ds_app 구성원)를 회수한다", async () => {
     await client.query("GRANT ds_app TO authenticated");
     await client.query("GRANT ds_app TO ds_audit_ro");

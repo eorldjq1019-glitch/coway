@@ -43,6 +43,17 @@ BEGIN
   CREATE SCHEMA IF NOT EXISTS ds;
   CREATE SCHEMA IF NOT EXISTS fs;
 
+  -- 소유자의 내재 권한은 REVOKE 로 지워지지 않는다 — 손님·내부 역할이 관리 스키마의 객체(또는 스키마)를 소유하면 실패한다.
+  FOR m IN SELECT n.nspname AS sname, x.obj, pg_get_userbyid(x.own) AS oname
+           FROM (SELECT relnamespace AS nsp, relname::text AS obj, relowner AS own FROM pg_class
+                 UNION ALL SELECT pronamespace, proname::text, proowner FROM pg_proc
+                 UNION ALL SELECT typnamespace, typname::text, typowner FROM pg_type
+                 UNION ALL SELECT oid, '(스키마)', nspowner FROM pg_namespace) x
+           JOIN pg_namespace n ON n.oid = x.nsp
+           WHERE n.nspname = ANY(schemas) AND pg_get_userbyid(x.own) = ANY(watched) LOOP
+    RAISE EXCEPTION 'grants.sql: 손님·내부 역할 % 이 %.% 를 소유함(소유자 권한은 회수 불가) — 소유자를 바꾼 뒤 재적용', m.oname, m.sname, m.obj;
+  END LOOP;
+
   -- 역할 구성원 정리: 감시 역할이 구성원인 부여 전부 + 내부 역할을 상속·SET 할 수 있는 부여 전부.
   -- PG16 미만에는 상속·SET 열이 없어서 내부 역할의 구성원은 전부 회수한다.
   member_sql := 'SELECT r.rolname AS rname, u.rolname AS mname, g.rolname AS gname FROM pg_auth_members am
