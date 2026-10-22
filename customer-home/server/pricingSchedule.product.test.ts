@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { FieldValue } from "firebase-admin/firestore";
 
 const mockBatchUpdate = vi.fn();
 const mockBatchSet = vi.fn();
@@ -192,6 +193,7 @@ describe("FX-S1: pricingSchedule and maybeSchedulePriceTable", () => {
           ...scheduledPriceTable,
           version: 3,
         },
+        version: FieldValue.increment(1),
       });
       // set merge 0회
       expect(mockBatchSet).toHaveBeenCalledTimes(0);
