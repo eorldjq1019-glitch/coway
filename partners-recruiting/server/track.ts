@@ -55,6 +55,25 @@ export function classifyUserAgent(ua: string | undefined): "mobile" | "desktop" 
   return "desktop";
 }
 
+export const DEV_ONLY_IP_HASH_SECRET = "dev-only-fallback-ip-hash-secret-32-chars";
+
+export function computeIpHash(clientIp: string): string {
+  const secret = (process.env.IP_HASH_SECRET || "").trim();
+  if (secret.length >= 32) {
+    return crypto
+      .createHmac("sha256", secret + new Date().toISOString().slice(0, 10))
+      .update(clientIp)
+      .digest("hex");
+  }
+  if (process.env.NODE_ENV === "production") {
+    return "unconfigured";
+  }
+  return crypto
+    .createHmac("sha256", DEV_ONLY_IP_HASH_SECRET + new Date().toISOString().slice(0, 10))
+    .update(clientIp)
+    .digest("hex");
+}
+
 export async function handlePartnersTrack(req: Request, res: Response): Promise<void> {
   const ip = (req.ip || "unknown").split(",")[0].trim();
   try {
@@ -89,14 +108,7 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
     }
 
     const clientIp = req.ip || req.socket.remoteAddress || "127.0.0.1";
-    const ipHash = crypto
-      .createHmac(
-        "sha256",
-        (process.env.IP_HASH_SECRET || "dev-only-fallback-ip-hash-secret-32-chars") +
-          new Date().toISOString().slice(0, 10)
-      )
-      .update(clientIp)
-      .digest("hex");
+    const ipHash = computeIpHash(clientIp);
     const uaClass = classifyUserAgent(req.headers["user-agent"]);
 
     const records = events.map((e) => ({
