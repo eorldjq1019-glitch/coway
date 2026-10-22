@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import {
   planConsentTimeFix,
   runConsentTimeBackfill,
+  parseBackfillArgs,
+  resolveTargetProject,
   CONSENT_TIME_FIELDS,
 } from "./db/consentTimeBackfillPlan.js";
 
@@ -135,5 +137,33 @@ describe("PL-B2c2-2 runConsentTimeBackfill", () => {
 
     const limRes = await runConsentTimeBackfill(firestore as never, { apply: false, limit: 3, page: 2, log: () => {} });
     expect(limRes.scanned).toBe(3);
+  });
+});
+
+describe("PL-B2c2-3 parseBackfillArgs & resolveTargetProject", () => {
+  it("parseBackfillArgs handles dry-run, apply ok, and all invalid cases", () => {
+    const dry = parseBackfillArgs([]);
+    expect(dry.ok).toBe(true);
+    if (dry.ok) expect(dry.args).toMatchObject({ apply: false, page: 200 });
+
+    const applyOk = parseBackfillArgs(["--apply", "--project", "p", "--confirm", "2"]);
+    expect(applyOk.ok).toBe(true);
+    if (applyOk.ok) expect(applyOk.args).toMatchObject({ apply: true, project: "p", confirm: 2 });
+
+    for (const bad of ["2oops", "1.5", "", "0", "-1"]) {
+      expect(parseBackfillArgs(["--confirm", bad]).ok).toBe(false);
+    }
+    expect(parseBackfillArgs(["--confirm", "2", "--confirm", "3"]).ok).toBe(false);
+    expect(parseBackfillArgs(["--apply", "--project", "p"]).ok).toBe(false);
+    expect(parseBackfillArgs(["--page", "401"]).ok).toBe(false);
+    expect(parseBackfillArgs(["--force"]).ok).toBe(false);
+  });
+
+  it("resolveTargetProject checks precedence, apply match, and trims correctly", () => {
+    expect(resolveTargetProject({ envProjectId: "B", saProjectId: "A", cli: "A" }).ok).toBe(false);
+    expect(resolveTargetProject({ saProjectId: "A", cli: "A" })).toEqual({ ok: true, projectId: "A" });
+    expect(resolveTargetProject({ envProjectId: "A", saProjectId: "A", cli: "A" })).toEqual({ ok: true, projectId: "A" });
+    expect(resolveTargetProject({ apply: true, saProjectId: "A" }).ok).toBe(false);
+    expect(resolveTargetProject({ saProjectId: "A", cli: " A " })).toEqual({ ok: true, projectId: "A" });
   });
 });
