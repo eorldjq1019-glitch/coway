@@ -9,6 +9,7 @@ import { ConsentAccordion, type ConsentItem } from "@/components/ConsentAccordio
 import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
 import { track as trackEvent } from "@/lib/track";
+import { PRIVACY_CONSENT_VERSION } from "@shared/privacyConsent";
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 
 const timeOptions = [
@@ -132,6 +133,7 @@ export default function Apply() {
       preferredContactMethod: preferredContactMethod as ContactMethod,
       preferredDays: preferredDays.join(", ") || undefined,
       consent: true,
+      consentVersion: PRIVACY_CONSENT_VERSION,
       marketingConsent: Boolean(consentValues.marketing),
       website: website || undefined,
       idempotencyKey,

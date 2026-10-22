@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRIVACY_CONSENT_VERSION } from "../shared/privacyConsent.js";
 import type { TrackingEventType } from "./db/core";
 
 export const consultationStatuses = ["new", "contacted", "qualified", "closed", "archived"] as const;
@@ -16,7 +17,12 @@ export const consultationInputSchema = z.object({
   utmMedium: z.string().trim().max(120).optional(),
   utmCampaign: z.string().trim().max(120).optional(),
   consent: z.literal(true, { error: "개인정보 수집 및 이용에 동의해 주세요." }),
-  consentVersion: z.string().max(32).optional(),
+  consentVersion: z
+    .string()
+    .trim()
+    .max(32)
+    .optional()
+    .refine((v) => v === undefined || v === "" || v === PRIVACY_CONSENT_VERSION, "동의 문구가 갱신되었습니다. 새로고침 후 다시 신청해 주세요."),
   marketingConsent: z.boolean().default(false),
   nightConsent: z.boolean().default(false),
   website: z.string().max(120).optional(),
