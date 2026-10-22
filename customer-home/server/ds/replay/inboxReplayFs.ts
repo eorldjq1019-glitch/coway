@@ -22,7 +22,7 @@ const toUs = (v: any): number | null => {
 
 export function parseDocToRow(data: any): ReplayRow {
   return {
-    id: data.id, kind: data.kind, targetId: data.targetId ?? null,
+    id: data.id, kind: data.kind, targetId: data.targetId ?? null, targetKey: typeof data.targetKey === "string" ? data.targetKey : null,
     receivedAtUs: toUs(data.receivedAt) ?? 0, receivedAtNs: data.receivedAt instanceof Timestamp ? data.receivedAt.nanoseconds % 1000 : 0, status: data.status,
     attempts: data.attempts ?? 0, claims: data.claims ?? 0, leaseGen: Number(data.leaseGen ?? 0),
     leaseOwner: data.leaseOwner ?? null, leaseUntilUs: toUs(data.leaseUntil),
@@ -50,8 +50,8 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
     async listReplayable({ limit }: { limit: number }): Promise<ReplayRow[]> {
       const nowUs = toUs(Timestamp.now()) ?? 0;
       const streams = [
-        pageRows(db.collection("dsInbox"), "pending", parseDocToRow, (r) => r.nextAttemptAtUs === null || r.nextAttemptAtUs <= nowUs),
-        pageRows(db.collection("dsInbox"), "processing", parseDocToRow, (r) => r.leaseUntilUs !== null && r.leaseUntilUs < nowUs),
+        pageRows(db.collection("dsInbox"), "pending", parseDocToRow, (r) => r.targetKey !== null && (r.nextAttemptAtUs === null || r.nextAttemptAtUs <= nowUs)),
+        pageRows(db.collection("dsInbox"), "processing", parseDocToRow, (r) => r.targetKey !== null && r.leaseUntilUs !== null && r.leaseUntilUs < nowUs),
       ];
       const pull = async (s: AsyncGenerator<ReplayRow>) => { const r = await s.next(); return r.done ? null : r.value; };
       const heads: (ReplayRow | null)[] = await Promise.all(streams.map(pull));
@@ -72,8 +72,8 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
         if (!snap.exists) return { kind: "lost" };
         const row = parseDocToRow(snap.data());
-        // 대상 키 = 대상 id ?? 자기 id(inboxFs·PG coalesce 와 같음). targetKey 없는 옛 형식 행은 같은 대상 조회에 안 잡혀 거부(운영 미연결 0건, 생기면 백필)
-        if (targetId !== (row.targetId ?? row.id) || snap.data().targetKey !== targetId) return { kind: "lost" };
+        // 대상 키 = 저장된 targetKey(대상 id ?? 자기 id, PG coalesce 와 같음). 없는 옛 형식 행은 조회·claim·complete·resolve 모두 거부 — 운영 쓰기 미연결이라 0건, 들여오면 백필부터
+        if (row.targetKey === null || targetId !== row.targetKey) return { kind: "lost" };
         const headRef = db.doc(`dsInboxHead/${targetId}`);
         const nowUs = extractReadTimeUs(snap);
         let priorRows: ReplayRow[] = [], head = headSnap?.exists ? headSnap.data() : null;
@@ -128,14 +128,14 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
       // 트랜잭션 밖에서 targetId 를 얻고, 트랜잭션 안에서는 head → 행 순으로 읽어 행 targetId 를 재검증한다
       const pre = await db.doc(`dsInbox/${id}`).get();
       if (!pre.exists) return false;
-      const targetKey: string = pre.data().targetId ?? id; // 대상 키 = 대상 id ?? 자기 id
+      const targetKey = pre.data().targetKey; if (typeof targetKey !== "string") return false; // 저장된 대상 키(옛 형식 행 거부)
       return db.runTransaction(async (tx: any) => {
         const headRef = db.doc(`dsInboxHead/${targetKey}`);
         const headSnap = await tx.get(headRef);
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
         if (!snap.exists) return false;
         const data = snap.data();
-        if ((data.targetId ?? id) !== targetKey) return false;
+        if (data.targetKey !== targetKey) return false;
         if (data.status !== "processing" || data.leaseOwner !== owner || Number(data.leaseGen) !== gen) return false;
         if (headRef) {
           if (outcome.status === "done" || outcome.status === "superseded") {
@@ -162,8 +162,8 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
       if (!first.exists) throw new Error(`Row not found: ${valid.id}`);
       const firstRow = parseDocToRow(first.data());
       if (!BLOCKING_STATUSES.has(firstRow.status)) throw new ReplayNotBlockingError(`Row is not blocking: ${firstRow.status}`);
-      // 대상 키 = 대상 id ?? 자기 id — 대상 열이 빈 차단 건을 풀 때도 그 id 를 대상으로 한 뒤 건들을 다시 연다
-      const targetKey = firstRow.targetId ?? firstRow.id, cursor = [first.data().receivedAt, valid.id], allReleased: string[] = [];
+      if (firstRow.targetKey === null) throw new Error(`DS_REPLAY_LEGACY_ROW: ${valid.id}`); // 저장된 대상 키로 뒤 건들을 다시 연다
+      const targetKey = firstRow.targetKey as string, cursor = [first.data().receivedAt, valid.id], allReleased: string[] = [];
       for (let isFirst = true, more = true; more; isFirst = false) {
         // 분할 트랜잭션마다 head → 행 순으로 읽고 행 대상 키를 재검증한다
         const step = await db.runTransaction(async (tx: any) => {
@@ -172,7 +172,7 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
           const rowRef = db.doc(`dsInbox/${valid.id}`), snap = await tx.get(rowRef);
           if (!snap.exists) throw new Error(`Row not found: ${valid.id}`);
           const row = parseDocToRow(snap.data());
-          if ((row.targetId ?? row.id) !== targetKey) throw new Error("Row targetId changed");
+          if (row.targetKey !== targetKey) throw new Error("Row targetKey changed");
           if (isFirst && !BLOCKING_STATUSES.has(row.status)) throw new ReplayNotBlockingError(`Row is not blocking: ${row.status}`);
           const plan: any = await planResolveBatch(tx, db.collection("dsInbox"), { targetId: targetKey, id: valid.id, row, cursor, parse: parseDocToRow });
           if (isFirst) tx.update(rowRef, { status: valid.resolution, claims: 0 });

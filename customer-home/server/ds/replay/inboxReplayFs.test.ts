@@ -65,7 +65,7 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
 
   it("complete: status 및 outcome 전이 원자성", async () => {
     const { db, store } = createFakeOptimisticFsDb(100_000_000);
-    store.set("dsInbox/comp-1", { data: { id: "comp-1", kind: "lead", status: "processing", leaseOwner: "w1", leaseGen: 1, claims: 1 }, version: 1 });
+    store.set("dsInbox/comp-1", { data: { id: "comp-1", kind: "lead", targetKey: "comp-1", status: "processing", leaseOwner: "w1", leaseGen: 1, claims: 1 }, version: 1 });
     const port = createInboxReplayFs(db);
     const ok = await port.complete({ id: "comp-1", owner: "w1", gen: 1, outcome: { status: "done" } });
     expect(ok).toBe(true);
@@ -112,10 +112,10 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
   it("후보 조회 정렬: id 작은 신규 50건 + id z 인 최선행 1건 -> 최선행이 이번 사이클 후보에 포함", async () => {
     const { db, store } = createFakeOptimisticFsDb(100_000_000);
     const port = createInboxReplayFs(db);
-    store.set("dsInbox/z", { data: { id: "z", kind: "lead", status: "pending", nextAttemptAt: null, receivedAt: new Date(1000).toISOString() }, version: 1 });
+    store.set("dsInbox/z", { data: { id: "z", kind: "lead", targetKey: "z", status: "pending", nextAttemptAt: null, receivedAt: new Date(1000).toISOString() }, version: 1 });
     for (let i = 0; i < 50; i++) {
       const id = "a" + String(i).padStart(2, "0");
-      store.set(`dsInbox/${id}`, { data: { id, kind: "lead", status: "pending", nextAttemptAt: null, receivedAt: new Date(2000 + i).toISOString() }, version: 1 });
+      store.set(`dsInbox/${id}`, { data: { id, kind: "lead", targetKey: id, status: "pending", nextAttemptAt: null, receivedAt: new Date(2000 + i).toISOString() }, version: 1 });
     }
     const list = await port.listReplayable({ limit: 50 });
     expect(list.length).toBe(50);
@@ -164,7 +164,7 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     const { db, store } = createFakeOptimisticFsDb(100_000_000);
     for (let i = 0; i <= 50; i++) {
       const id = `e${String(i).padStart(2, "0")}`;
-      store.set(`dsInbox/${id}`, { data: { id, kind: "lead", status: "pending", receivedAt: new Date(1000 + i).toISOString(), nextAttemptAt: new Date(10_000 - i).toISOString() }, version: 1 });
+      store.set(`dsInbox/${id}`, { data: { id, kind: "lead", targetKey: id, status: "pending", receivedAt: new Date(1000 + i).toISOString(), nextAttemptAt: new Date(10_000 - i).toISOString() }, version: 1 });
     }
     const list = await createInboxReplayFs(db).listReplayable({ limit: 50 });
     expect(list.length).toBe(50);
@@ -216,11 +216,19 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     expect(f2.store.get("dsInbox/w")?.data.status).toBe("blocked_by_prior");
     expect(f2.store.get("dsInboxHead/T8")?.data).toMatchObject({ headId: "T8" });
   });
-  it("R8: targetKey 없는 옛 형식 행은 claim 거부·쓰기 0", async () => {
+  it("R8: targetKey 없는 옛 형식 행은 후보 조회 제외·claim·complete·resolve 거부·쓰기 0, 한도도 안 잡아먹는다", async () => {
     const fake = createFakeOptimisticFsDb(100_000_000);
-    fake.store.set("dsInbox/old", { data: { id: "old", kind: "lead", targetId: null, status: "pending", claims: 0, leaseGen: 0, receivedAt: new Date(1000).toISOString() }, version: 1 });
-    expect((await createInboxReplayFs(fake.db).claim({ id: "old", owner: "w", leaseMs: 30000, targetId: "old" })).kind).toBe("lost");
-    expect(fake.store.get("dsInbox/old")).toMatchObject({ version: 1, data: { status: "pending" } });
-    expect(fake.store.has("dsInboxHead/old")).toBe(false);
+    const iso = (ms: number) => new Date(ms).toISOString();
+    for (let i = 0; i < 60; i++) fake.store.set(`dsInbox/old${i}`, { data: { id: `old${i}`, kind: "lead", targetId: null, status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(1000 + i) }, version: 1 });
+    fake.store.set("dsInbox/oldp", { data: { id: "oldp", kind: "lead", targetId: "TL", status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(900) }, version: 1 });
+    fake.store.set("dsInbox/oldc", { data: { id: "oldc", kind: "lead", targetId: null, status: "conflict", claims: 0, leaseGen: 0, receivedAt: iso(800) }, version: 1 });
+    fake.store.set("dsInbox/new", { data: { id: "new", kind: "lead", targetId: null, targetKey: "new", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(5000) }, version: 1 });
+    const port = createInboxReplayFs(fake.db);
+    expect((await port.listReplayable({ limit: 50 })).map((r) => r.id)).toEqual(["new"]);
+    expect((await port.claim({ id: "old0", owner: "w", leaseMs: 30000, targetId: "old0" })).kind).toBe("lost");
+    expect(await port.complete({ id: "oldp", owner: "w", gen: 1, outcome: { status: "done" } })).toBe(false);
+    await expect(port.resolve({ id: "oldc", resolution: "resolved", actor: "admin" })).rejects.toThrow("DS_REPLAY_LEGACY_ROW");
+    for (const id of ["old0", "oldp", "oldc"]) expect(fake.store.get(`dsInbox/${id}`)?.version).toBe(1);
+    expect([...fake.store.keys()].filter((k) => k.startsWith("dsInboxHead/") || k.startsWith("dsInboxAudit/"))).toEqual([]);
   });
 });

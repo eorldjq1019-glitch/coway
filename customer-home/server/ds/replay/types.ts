@@ -36,6 +36,8 @@ export interface ReplayRow {
   id: string;
   kind: string;
   targetId: string | null;
+  /** FS 저장 논리 대상 키(대상 id ?? 자기 id) — 없으면 옛 형식 행(FS 어댑터가 조회·claim·complete·resolve 모두 거부) */
+  targetKey?: string | null;
   receivedAtUs: number;
   /** 마이크로초 아래 나노초(0~999) — Timestamp 전체 정밀도 비교용, 없으면 0 */
   receivedAtNs?: number;
