@@ -5,11 +5,13 @@ import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS, consultationDoc } from "../db/collections.js";
 import { markFirstContact } from "../db/firstContact.js";
 import { createAuditLog } from "../db.js";
+import { txAuditLog } from "../db/txAudit.js";
+import { canChangeAssignee } from "../db/assignPermission.js";
 import { assertTransition } from "../../shared/leadStage.js";
 import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { isWonStage } from "../../shared/leadOutcome.js";
 import { listNotificationsForOperator, markNotificationRead, markAllNotificationsRead } from "../db/notifications.js";
-import { assertLeadAccessById, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
+import { assertLeadAccess, assertLeadAccessById, resolveBranchScope, toLeadListItem } from "../leadAccessHelpers.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
 import { isConsultationLockEnabled } from "../db/consultationLockFlag.js";
@@ -153,22 +155,33 @@ export const leadInboxRouter = router({
       const lead = await assertLeadAccessById(input.id, ctx.user);
       if (lead.status === "cancelled" || lead.status === "completed") throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
       const docRef = consultationDoc(input.id), now = Date.now(), lockOn = await isConsultationLockEnabled();
+      const auditId = firestore.collection("auditLogs").doc().id;
+      const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
       const result = await firestore.runTransaction(async (tx) => {
         const snap = await tx.get(docRef);
         if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 내역을 찾을 수 없습니다." });
-        const data = snap.data();
-        if (data?.status === "cancelled" || data?.status === "completed") throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
-        const existingLock = data?.lockedBy;
+        const data = (snap.data() as Record<string, any>) || {};
+        if (data.status === "cancelled" || data.status === "completed") throw new TRPCError({ code: "BAD_REQUEST", message: "이미 취소되거나 완료된 상담은 선점할 수 없습니다." });
+        const curAssignee = [data.assigneeId, data.assignedToUserId].map((v) => (v != null ? String(v).trim() : "")).find((v) => v.length > 0) ?? null;
+        if (curAssignee && curAssignee !== actorId) {
+          if (!canChangeAssignee({ actorRole: ctx.user?.role, actorId, currentAssigneeId: curAssignee, nextAssigneeId: actorId })) {
+            throw new TRPCError({ code: "FORBIDDEN", message: "다른 담당자에게 배정된 상담입니다. 팀장에게 재배정을 요청하세요." });
+          }
+        }
+        assertLeadAccess(ctx.user, { ...data, id: input.id });
+        const existingLock = data.lockedBy;
         if (existingLock && existingLock.openId !== actorId && lockOn) {
           const lockedTime = existingLock.lockedAt?.toMillis ? existingLock.lockedAt.toMillis() : new Date(existingLock.lockedAt).getTime();
           if ((now - lockedTime) / (1000 * 60) < 15) throw new TRPCError({ code: "CONFLICT", message: `이미 다른 상담원(${existingLock.name || "담당자"})이 선점 중입니다.` });
         }
         const lockPayload = { openId: actorId, name: actorName, lockedAt: Timestamp.fromMillis(now) };
-        tx.update(docRef, { assigneeId: actorId, assignedAt: Timestamp.fromMillis(now), lockedBy: lockPayload, updatedAt: Timestamp.fromMillis(now) });
+        tx.update(docRef, { assigneeId: actorId, assignedToUserId: actorId, assignedAt: Timestamp.fromMillis(now), lockedBy: lockPayload, updatedAt: Timestamp.fromMillis(now) });
+        txAuditLog(tx, auditId, {
+          actorId, actorEmail: ctx.user?.email ?? null, action: "lead.claim", entityType: "consultation", entityId: input.id, entityLabel: maskedLabel,
+          afterJson: { assigneeId: actorId, ...(curAssignee ? { previousAssigneeId: curAssignee } : {}) },
+        });
         return { id: input.id, assigneeId: actorId, lockedBy: lockPayload };
       });
-      const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
-      await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "lead.claim", entityType: "consultation", entityId: input.id, entityLabel: maskedLabel, afterJson: { assigneeId: actorId } });
       return { success: true, ...result };
     }),
 
