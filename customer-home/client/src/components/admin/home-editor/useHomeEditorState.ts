@@ -1,11 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
-  normalizeHomeLayout, DEFAULT_HOME_LAYOUT,
-  type HomeLayout, type SectionId, type CategoryShortcutGroup, type ProductFinderMap,
+  normalizeHomeLayout,
+  DEFAULT_HOME_LAYOUT,
+  type HomeLayout,
+  type SectionId,
+  type CategoryShortcutGroup,
+  type ProductFinderMap,
 } from "@shared/homeLayout";
 import { trpc } from "@/lib/trpc";
+import { useDraftAutosave, type SaveStatus } from "./useDraftAutosave";
 
-export type SaveStatus = "saved" | "saving" | "failed" | "conflict";
+export type { SaveStatus } from "./useDraftAutosave";
 
 export interface UseHomeEditorStateOptions {
   debounceMs?: number;
@@ -13,69 +18,27 @@ export interface UseHomeEditorStateOptions {
 
 export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
   const debounceMs = options.debounceMs ?? 1000;
-  const editorStateQuery = trpc.homeLayout.editorState.useQuery(undefined, { refetchOnWindowFocus: false });
-  const saveDraftMutation = trpc.homeLayout.saveDraft.useMutation();
+  const editorStateQuery = trpc.homeLayout.editorState.useQuery(undefined, {
+    refetchOnWindowFocus: false,
+  });
 
+  const autosave = useDraftAutosave({ debounceMs });
   const [layout, setLayout] = useState<HomeLayout>(DEFAULT_HOME_LAYOUT);
-  const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
-  const [conflict, setConflict] = useState(false);
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-
-  const baseRevisionIdRef = useRef<string | null>(null);
   const initializedRef = useRef(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (editorStateQuery.data && !initializedRef.current) {
-      const src = editorStateQuery.data.draft || editorStateQuery.data.published || DEFAULT_HOME_LAYOUT;
+      const src =
+        editorStateQuery.data.draft ||
+        editorStateQuery.data.published ||
+        DEFAULT_HOME_LAYOUT;
       setLayout(normalizeHomeLayout(src));
-      baseRevisionIdRef.current = editorStateQuery.data.draftRevisionId ?? null;
+      autosave.setBaseRevisionId(editorStateQuery.data.draftRevisionId ?? null);
       initializedRef.current = true;
     }
-  }, [editorStateQuery.data]);
+  }, [editorStateQuery.data, autosave]);
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!hasUnsavedChanges) return;
-    const handler = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [hasUnsavedChanges]);
-
-  const scheduleSave = useCallback(
-    (nextLayout: HomeLayout) => {
-      setHasUnsavedChanges(true);
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-      timerRef.current = setTimeout(async () => {
-        setSaveStatus("saving");
-        try {
-          const res = await saveDraftMutation.mutateAsync({
-            layout: nextLayout as any,
-            baseRevisionId: baseRevisionIdRef.current,
-          });
-          baseRevisionIdRef.current = res?.draftRevisionId ?? (res as any)?.revisionId ?? null;
-          setSaveStatus("saved");
-          setConflict(false);
-          setHasUnsavedChanges(false);
-        } catch (err: any) {
-          const isConflict = err?.data?.code === "CONFLICT" || err?.message?.includes("CONFLICT") || err?.code === "CONFLICT";
-          setSaveStatus(isConflict ? "conflict" : "failed");
-          if (isConflict) setConflict(true);
-        }
-      }, debounceMs);
-    },
-    [debounceMs, saveDraftMutation]
-  );
+  const scheduleSave = autosave.scheduleSave;
 
   const moveSection = useCallback(
     (sectionId: SectionId, direction: "up" | "down") => {
@@ -130,18 +93,14 @@ export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
   );
 
   const reload = useCallback(async () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
     const res = await editorStateQuery.refetch();
     const data = res.data;
     if (data) {
       const src = data.draft || data.published || DEFAULT_HOME_LAYOUT;
       setLayout(normalizeHomeLayout(src));
-      baseRevisionIdRef.current = data.draftRevisionId ?? null;
-      setSaveStatus("saved");
-      setConflict(false);
-      setHasUnsavedChanges(false);
+      autosave.resetAutosave(data.draftRevisionId ?? null);
     }
-  }, [editorStateQuery]);
+  }, [editorStateQuery, autosave]);
 
   const updateCategoryShortcuts = useCallback(
     (categoryShortcuts: CategoryShortcutGroup[]) => {
@@ -168,10 +127,11 @@ export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
   return {
     layout,
     setLayout,
-    saveStatus,
-    conflict,
-    hasUnsavedChanges,
-    draftRevisionId: baseRevisionIdRef.current,
+    saveStatus: autosave.saveStatus,
+    conflict: autosave.conflict,
+    hasUnsavedChanges: autosave.hasUnsavedChanges,
+    draftRevisionId: autosave.draftRevisionId,
+    publishedRevisionId: editorStateQuery.data?.publishedRevisionId ?? null,
     history: editorStateQuery.data?.history ?? [],
     isLoading: editorStateQuery.isLoading,
     moveSection,
@@ -180,6 +140,7 @@ export function useHomeEditorState(options: UseHomeEditorStateOptions = {}) {
     updateCategoryShortcuts,
     updateProductFinder,
     reload,
-    scheduleSave,
+    scheduleSave: autosave.scheduleSave,
+    flushSave: autosave.flushSave,
   };
 }

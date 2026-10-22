@@ -1,10 +1,10 @@
 import React, { useState, useCallback } from "react";
-import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ROLE_RANK, normalizeRole } from "@shared/roles";
 import type { SectionId } from "@shared/homeLayout";
 import { StoreHomeContent } from "@/store/StoreHomeContent";
 import { useHomeEditorState } from "@/components/admin/home-editor/useHomeEditorState";
+import { usePublishActions } from "@/components/admin/home-editor/usePublishActions";
 import { useHomePreviewSync } from "@/components/admin/home-editor/useHomePreviewSync";
 import { EditorTopBar } from "@/components/admin/home-editor/EditorTopBar";
 import { EditableSection } from "@/components/admin/home-editor/EditableSection";
@@ -12,7 +12,6 @@ import { SortDrawer } from "@/components/admin/home-editor/SortDrawer";
 import { IssuesPanel, type HomeLayoutIssueItem } from "@/components/admin/home-editor/IssuesPanel";
 import { HistoryDrawer } from "@/components/admin/home-editor/HistoryDrawer";
 import { SectionSettingsDrawer } from "@/components/admin/home-editor/SectionSettingsDrawer";
-import { HOME_EDITOR_TEXT } from "@/components/admin/home-editor/homeEditorTexts";
 import "@/components/admin/home-editor/homeEditor.css";
 
 export function AdminHomeEditorContent() {
@@ -22,7 +21,6 @@ export function AdminHomeEditorContent() {
   const isSuperAdmin = userRole === "super_admin";
 
   const editor = useHomeEditorState();
-  const utils = trpc.useUtils();
   useHomePreviewSync(editor.layout);
 
   const [isSortOpen, setIsSortOpen] = useState(false);
@@ -34,20 +32,31 @@ export function AdminHomeEditorContent() {
   const [highlightedSectionId, setHighlightedSectionId] = useState<SectionId | null>(null);
   const [issues, setIssues] = useState<HomeLayoutIssueItem[]>([]);
   const [isChecking, setIsChecking] = useState(false);
-  const [isPublishing, setIsPublishing] = useState(false);
-  const [isRollbacking, setIsRollbacking] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
 
   const checkMutation = trpc.homeLayout.check.useMutation();
-  const publishMutation = trpc.homeLayout.publish.useMutation();
-  const rollbackMutation = trpc.homeLayout.rollback.useMutation();
+
+  const { isPublishing, isRollbacking, handlePublish, handleRollback } = usePublishActions({
+    editor,
+    setIssues,
+    setIsIssuesOpen,
+    setIsHistoryOpen,
+  });
 
   const handleRunCheck = async () => {
     setIsChecking(true);
     setIsIssuesOpen(true);
+    setCheckFailed(false);
     try {
       const res = await checkMutation.mutateAsync({ layout: editor.layout as any });
       setIssues(res?.issues || []);
-    } catch { setIssues([]); } finally { setIsChecking(false); }
+      setCheckFailed(false);
+    } catch {
+      setIssues([]);
+      setCheckFailed(true);
+    } finally {
+      setIsChecking(false);
+    }
   };
 
   const handleSelectIssue = (sectionId: SectionId | "*") => {
@@ -57,54 +66,6 @@ export function AdminHomeEditorContent() {
     const el = document.getElementById(`home-section-${sectionId}`);
     el?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => setHighlightedSectionId(null), 2000);
-  };
-
-  const handlePublish = async (ignoreIssues = false) => {
-    setIsPublishing(true);
-    try {
-      if (!ignoreIssues) {
-        const checkRes = await checkMutation.mutateAsync({ layout: editor.layout as any });
-        if (checkRes?.issues && checkRes.issues.length > 0) {
-          setIssues(checkRes.issues);
-          setIsIssuesOpen(true);
-          if (!window.confirm(HOME_EDITOR_TEXT.publishAnywayConfirm)) {
-            setIsPublishing(false);
-            return;
-          }
-          ignoreIssues = true;
-        }
-      }
-      const draftId = editor.draftRevisionId;
-      if (!draftId) {
-        setIsPublishing(false);
-        return;
-      }
-      await publishMutation.mutateAsync({ draftRevisionId: draftId, ignoreIssues });
-      toast.success(HOME_EDITOR_TEXT.publishSuccess);
-      await utils.homeLayout.editorState.invalidate();
-      await utils.homeLayout.published.invalidate();
-      await editor.reload();
-    } catch (err: any) {
-      toast.error(err?.message || HOME_EDITOR_TEXT.publishFailed);
-    } finally {
-      setIsPublishing(false);
-    }
-  };
-
-  const handleRollback = async (revisionId: string) => {
-    setIsRollbacking(true);
-    try {
-      await rollbackMutation.mutateAsync({ revisionId });
-      toast.success(HOME_EDITOR_TEXT.rollbackSuccess);
-      await utils.homeLayout.editorState.invalidate();
-      await utils.homeLayout.published.invalidate();
-      await editor.reload();
-      setIsHistoryOpen(false);
-    } catch (err: any) {
-      toast.error(err?.message || HOME_EDITOR_TEXT.rollbackFailed);
-    } finally {
-      setIsRollbacking(false);
-    }
   };
 
   const wrapSection = useCallback(
@@ -167,6 +128,8 @@ export function AdminHomeEditorContent() {
         onSelectIssue={handleSelectIssue}
         onPublishAnyway={() => handlePublish(true)}
         isPresident={isPresident}
+        checkFailed={checkFailed}
+        onRetryCheck={handleRunCheck}
       />
 
       <HistoryDrawer

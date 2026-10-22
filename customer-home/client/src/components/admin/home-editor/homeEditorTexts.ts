@@ -43,6 +43,8 @@ export const HOME_EDITOR_TEXT = {
   issuesTitle: "점검 결과",
   issuesEmpty: "발견된 문제가 없습니다. 게시할 수 있습니다.",
   issuesWarning: "문제가 발견되었습니다. 확인 후 게시하세요.",
+  checkFailed: "점검을 불러오지 못했어요. 다시 시도해 주세요.",
+  retryCheckBtn: "다시 점검",
   publishAnywayConfirm: "문제가 있어요 — 그래도 게시하시겠습니까?",
   publishAnywayBtn: "경고 무시하고 게시",
   issueCountSuffix: "건의 문제",
@@ -59,6 +61,7 @@ export const HOME_EDITOR_TEXT = {
   kindRollback: "되돌리기",
 
   publishSuccess: "고객 홈에 성공적으로 게시되었습니다.",
+  publishConflict: "다른 관리자가 먼저 게시했어요. 최신 상태를 불러왔으니 확인 후 다시 게시해 주세요.",
   publishFailed: "게시에 실패했습니다.",
   rollbackSuccess: "홈 레이아웃이 성공적으로 되돌려졌습니다.",
   rollbackFailed: "되돌리기에 실패했습니다.",

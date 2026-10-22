@@ -17,6 +17,8 @@ export interface IssuesPanelProps {
   onSelectIssue: (sectionId: SectionId | "*") => void;
   onPublishAnyway?: () => void;
   isPresident: boolean;
+  checkFailed?: boolean;
+  onRetryCheck?: () => void;
 }
 
 export function IssuesPanel({
@@ -27,6 +29,8 @@ export function IssuesPanel({
   onSelectIssue,
   onPublishAnyway,
   isPresident,
+  checkFailed = false,
+  onRetryCheck,
 }: IssuesPanelProps) {
   if (!isOpen) return null;
 
@@ -65,6 +69,20 @@ export function IssuesPanel({
           <div className="p-6 text-center text-xs text-[var(--admin-text-muted)] flex flex-col items-center gap-2">
             <Loader2 className="w-5 h-5 animate-spin text-[var(--admin-text-muted)]" />
           </div>
+        ) : checkFailed ? (
+          <div className="p-6 text-center text-xs text-[var(--admin-text-main)] flex flex-col items-center justify-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-[var(--admin-danger-text,#ef4444)]" />
+            <p className="text-xs text-[var(--admin-text-muted)]">{HOME_EDITOR_TEXT.checkFailed}</p>
+            {onRetryCheck && (
+              <button
+                type="button"
+                onClick={onRetryCheck}
+                className="home-editor-btn text-xs font-semibold px-3 py-1.5"
+              >
+                {HOME_EDITOR_TEXT.retryCheckBtn || "다시 점검"}
+              </button>
+            )}
+          </div>
         ) : issues.length === 0 ? (
           <div className="p-6 text-center text-xs text-[var(--admin-text-main)] flex items-center justify-center gap-2">
             <CheckCircle className="w-4 h-4 text-[var(--admin-success-text,#10b981)]" />
@@ -92,7 +110,7 @@ export function IssuesPanel({
         )}
       </div>
 
-      {issues.length > 0 && isPresident && onPublishAnyway && (
+      {issues.length > 0 && !checkFailed && isPresident && onPublishAnyway && (
         <div className="p-3 border-t border-[var(--admin-card-border)] flex items-center justify-between gap-2">
           <p className="text-[11px] text-[var(--admin-warning-text,#f59e0b)]">
             {HOME_EDITOR_TEXT.issuesWarning}
