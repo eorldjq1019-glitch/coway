@@ -13,7 +13,7 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "이번 달 계약 및 월 렌탈료는 선택한 조회 기간과 관계없이 이번 달 누적치입니다.", minRole: "president" },
       { text: "월 렌탈료는 확정된 최신 견적 또는 플랜 기준 추산액입니다.", minRole: "president" },
-      { text: "?? ??? ??? ?? ??? ????? ??? ????, ?? ??? ??? ?? ? ????.", minRole: "president" },
+      { text: "집계 대상이 많으면 최근 일부만 집계했다는 안내가 표시되며, 이때 수치는 전체가 아닐 수 있습니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminOverview.tsx"],
     sourceHash: "16f3f8bb09f8",
