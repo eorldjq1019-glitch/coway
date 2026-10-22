@@ -5,6 +5,7 @@ import { router, publicProcedure, branchScopedProcedure, firebaseAuthedProcedure
 import { flagGuard } from "../_core/flagGuard.js";
 import { generatePartnerPortalToken, verifyPartnerPortalToken, recordPortalToken, resolvePartnerBranchId, getPartnerPortalSummary, getPartnerPortalInbox, referralCodeOwner } from "../db/partnerPortal.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
+import { signPartnerDocs } from "../db/partnerDocSign.js";
 import { savePartnerBankAccount, getPartnerBankAccountMasked, SUPPORTED_BANKS } from "../db/partnerBankAccounts.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -153,7 +154,8 @@ export const partnerPortalRouter = router({
     await assertRateLimit(`token:partnerPortal.docs:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
     const payload = await verifyPartnerPortalToken(input.token);
     if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
-    return getPartnerDocs(payload.partnerId);
+    const docs = await getPartnerDocs(payload.partnerId);
+    return signPartnerDocs(docs, payload.partnerId);
   }),
 
   getBankAccount: publicProcedure.input(z.object({ token: z.string() })).query(async ({ input, ctx }) => {

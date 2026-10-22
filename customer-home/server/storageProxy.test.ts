@@ -128,6 +128,11 @@ describe("storageProxy", () => {
       const res10 = await fetch(`http://127.0.0.1:${port}/manus-storage/generated/x.png`);
       expect(res10.status).toBe(403);
       expect(res10.headers.get("cache-control")).toBe("no-store");
+
+      // 11. partner-docs/p1/id_card.png -> 403
+      const res11 = await fetch(`http://127.0.0.1:${port}/manus-storage/partner-docs/p1/id_card.png`);
+      expect(res11.status).toBe(403);
+      expect(res11.headers.get("cache-control")).toBe("no-store");
     } finally {
       fetchSpy.mockRestore();
       ENV.forgeApiUrl = origUrl;

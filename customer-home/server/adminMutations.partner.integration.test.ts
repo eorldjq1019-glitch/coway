@@ -159,12 +159,14 @@ describe("partnerPortal.uploadDoc", () => {
     });
     expect(res.success).toBe(true);
     expect(res.docId).toBeDefined();
-    expect(res.fileUrl).toMatch(/^\/assets\//);
+    expect((res as any).fileUrl).toBeUndefined();
+    expect(res.fileName).toBe("sample.png");
 
     const docSnap = await db.collection("partner_documents").doc(res.docId).get();
     expect(docSnap.exists).toBe(true);
     expect(docSnap.data()?.docType).toBe("id_card");
-    expect(docSnap.data()?.fileUrl).toMatch(/^\/assets\//);
+    expect(docSnap.data()?.fileUrl).toBe("");
+    expect(docSnap.data()?.fileKey).toMatch(/^partner-docs\//);
   });
 
   it("유효하지 않은 토큰으로 업로드 시 UNAUTHORIZED 거절된다", async () => {
