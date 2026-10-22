@@ -11647,7 +11647,7 @@
       ],
       [
         "partners-recruiting/server/track.ts",
-        "^(?![\\s\\S]*dev-only-fallback-ip-hash-secret)[\\s\\S]*$"
+        "^(?![\\s\\S]*IP_HASH_SECRET \\|\\| \"dev-only)[\\s\\S]*$"
       ],
       [
         "partners-recruiting/server/track.ts",
