@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { makeReplHandler } from "./handler.js";
 import type { ReplicateDeps } from "./worker.js";
 
@@ -20,12 +20,15 @@ describe("ds.repl.handler (단위)", () => {
         }),
       },
       pg: {
-        query: async (text: string) => {
-          if (text.includes("fs.meta")) {
-            return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
-          }
-          return { rows: [] };
-        },
+        connect: async () => ({
+          query: async (text: string) => {
+            if (text.includes("fs.meta")) {
+              return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
+            }
+            return { rows: [] };
+          },
+          release: () => {},
+        }),
       },
       policy: { users: { copy: "full" } },
       alert: () => {},
@@ -49,7 +52,7 @@ describe("ds.repl.handler (단위)", () => {
     deps.db = {
       doc: () => {
         readCalled = true;
-        return { get: async () => ({ exists: true }) };
+        return { get: async () => ({ exists: true, data: () => ({}) }) };
       },
     };
     const loggedWarns: unknown[] = [];
@@ -66,6 +69,28 @@ describe("ds.repl.handler (단위)", () => {
 
     expect(readCalled).toBe(false);
     expect(loggedWarns.length).toBe(4);
+  });
+
+  it("경로 trim 금지: 공백이 포함된 경로는 원문 그대로 재조회 및 복제", async () => {
+    let capturedPath = "";
+    const deps = makeDeps();
+    deps.db = {
+      doc: (p: string) => {
+        capturedPath = p;
+        return {
+          get: async () => ({
+            exists: true,
+            data: () => ({ v: 1 }),
+            createTime: { seconds: 1, nanoseconds: 0 },
+            updateTime: { seconds: 1, nanoseconds: 0 },
+            readTime: { seconds: 1, nanoseconds: 0 },
+          }),
+        };
+      },
+    };
+    const handler = makeReplHandler(deps);
+    await handler({ document: "users/u1 " });
+    expect(capturedPath).toBe("users/u1 ");
   });
 
   it("워커 일시 오류 발생 시 그대로 던짐 (재시도 유도)", async () => {

@@ -27,7 +27,6 @@ export function makeReplHandler(
       return;
     }
 
-    const cleanPath = docPath.trim();
-    return await replicatePath(cleanPath, deps);
+    return await replicatePath(docPath, deps);
   };
 }

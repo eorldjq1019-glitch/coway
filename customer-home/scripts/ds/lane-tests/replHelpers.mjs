@@ -25,9 +25,7 @@ export const DEFAULT_CONTROL = {
 
 export async function createPgClient() {
   const { pgDirectUrl } = laneEnv();
-  const client = new pg.Client({ connectionString: pgDirectUrl });
-  await client.connect();
-  return client;
+  return new pg.Pool({ connectionString: pgDirectUrl, max: 1 });
 }
 
 export async function setupReplLane() {
@@ -38,17 +36,16 @@ export async function setupReplLane() {
   const app = initializeApp({ projectId: DS_PROD_PROJECT_ID }, appName);
   const db = getFirestore(app);
 
-  const pgClient = new pg.Client({ connectionString: pgDirectUrl });
-  await pgClient.connect();
+  const pgPool = new pg.Pool({ connectionString: pgDirectUrl });
 
-  await pgClient.query(generateFsSchema());
+  await pgPool.query(generateFsSchema());
   const replSql = fs.readFileSync(REPL_SQL_PATH, "utf8");
-  await pgClient.query(replSql);
+  await pgPool.query(replSql);
 
-  await setControl(pgClient, DEFAULT_CONTROL);
-  await cleanupRepl(pgClient);
+  await setControl(pgPool, DEFAULT_CONTROL);
+  await cleanupRepl(pgPool);
 
-  return { app, db, pgClient };
+  return { app, db, pgClient: pgPool };
 }
 
 export async function teardownReplLane({ app, pgClient }) {

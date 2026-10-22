@@ -2,7 +2,7 @@ import { splitPath } from "./mapper.js";
 import { toReadResult, type FirestoreDocSnapshot } from "./readDoc.js";
 import {
   readControl, applyToPg, recordViolation,
-  ReplControlError, type PgQueryable, type AlertEvent,
+  ReplControlError, type PgPool, type AlertEvent,
 } from "./pgSink.js";
 import type { ReplResultCode } from "./version.js";
 
@@ -21,7 +21,7 @@ export interface ReplicateDeps {
       get(): Promise<FirestoreDocSnapshot>;
     };
   };
-  pg: PgQueryable;
+  pg: PgPool;
   policy: Record<string, CollectionPolicy>;
   alert: (event: AlertEvent) => void;
 }
@@ -37,13 +37,18 @@ export async function replicatePath(
 
   const pol = deps.policy[split.policyKey];
   if (!pol) {
-    await recordViolation(
-      deps.pg,
-      "UNKNOWN_COLLECTION",
-      path,
-      { policyKey: split.policyKey },
-      deps.alert
-    );
+    const client = await deps.pg.connect();
+    try {
+      await recordViolation(
+        client,
+        "UNKNOWN_COLLECTION",
+        path,
+        { policyKey: split.policyKey },
+        deps.alert
+      );
+    } finally {
+      client.release();
+    }
     return { result: "unknown_collection" };
   }
 

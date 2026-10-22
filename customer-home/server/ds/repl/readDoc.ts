@@ -3,7 +3,7 @@ import { encodeDoc, canonicalJson } from "../../_core/db/codec.js";
 
 export interface FirestoreDocSnapshot {
   exists: boolean;
-  data?: () => unknown;
+  data: () => unknown;
   createTime?: { seconds: number; nanoseconds: number };
   updateTime?: { seconds: number; nanoseconds: number };
   readTime?: { seconds: number; nanoseconds: number };
@@ -48,9 +48,6 @@ export function toReadResult(
     };
   }
 
-  if (typeof snap.data !== "function") {
-    throw new Error("Missing data() method on existing document snapshot");
-  }
   const rawData = snap.data();
   if (!rawData || typeof rawData !== "object" || Array.isArray(rawData)) {
     throw new Error("Document data() must return a non-null object");

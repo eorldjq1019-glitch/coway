@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { replicatePath, type CollectionPolicy, type ReplicateDeps } from "./worker.js";
+import type { PgPool, PgClient } from "./pgSink.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dsPolicy = JSON.parse(
@@ -14,6 +15,21 @@ describe("ds.repl.worker (단위)", () => {
     users: { copy: "full", excludeFields: ["mfa"] },
     "activities(하위)": { copy: "full" },
     "sessions(하위)": { copy: "exclude" },
+  };
+
+  const makeFakePool = (queryFn?: (text: string, values?: readonly unknown[]) => Promise<{ rows: unknown[]; rowCount?: number | null }>): PgPool => {
+    const q = queryFn ?? (async (text: string) => {
+      if (text.includes("fs.meta")) {
+        return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
+      }
+      return { rows: [] };
+    });
+    return {
+      connect: async () => ({
+        query: q as PgClient["query"],
+        release: () => {},
+      }),
+    };
   };
 
   const makeFakeDeps = (overrides?: Partial<ReplicateDeps>): ReplicateDeps => ({
@@ -28,14 +44,7 @@ describe("ds.repl.worker (단위)", () => {
         }),
       }),
     },
-    pg: {
-      query: async (text: string) => {
-        if (text.includes("fs.meta")) {
-          return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
-        }
-        return { rows: [] };
-      },
-    },
+    pg: makeFakePool(),
     policy: basePolicy,
     alert: () => {},
     ...overrides,
@@ -86,17 +95,15 @@ describe("ds.repl.worker (단위)", () => {
 
   it("users 컬렉션 mfa 필드 제외 확인", async () => {
     let capturedData: unknown = null;
-    const pg = {
-      query: async (text: string, values?: readonly unknown[]) => {
-        if (text.includes("fs.meta")) {
-          return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
-        }
-        if (text.includes("INSERT INTO fs.docs")) {
-          capturedData = JSON.parse(values?.[4] as string);
-        }
-        return { rows: [] };
-      },
-    };
+    const pg = makeFakePool(async (text: string, values?: readonly unknown[]) => {
+      if (text.includes("fs.meta")) {
+        return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
+      }
+      if (text.includes("INSERT INTO fs.docs")) {
+        capturedData = JSON.parse(values?.[4] as string);
+      }
+      return { rows: [] };
+    });
     const db = {
       doc: () => ({
         get: async () => ({
@@ -124,50 +131,43 @@ describe("ds.repl.worker (단위)", () => {
           readTime: { seconds: v, nanoseconds: 0 },
         };
         const db = { doc: () => ({ get: async () => snap }) };
-        const pg = {
-          query: async (text: string) => {
-            if (text.includes("fs.meta")) {
-              return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
-            }
-            if (text.startsWith("DELETE FROM fs.docs")) {
-              inMemStore.v = v;
-              inMemStore.deleted = true;
-              return { rows: [] };
-            }
-            if (text.includes("SELECT") && text.includes("FROM fs.docs")) {
-              if (inMemStore.v > 0 && !inMemStore.deleted) {
-                return { rows: [{ collection: "users", parent_path: "", id: "u1", data: { val: inMemStore.v }, doc_hash: `h${inMemStore.v}`, src_n: 1, src_us: inMemStore.v * 1_000_000 }] };
-              }
-              return { rows: [] };
-            }
-            if (text.includes("FROM ds.tombstones")) {
-              if (inMemStore.deleted) {
-                return { rows: [{ tomb_n: 1, tomb_us: inMemStore.v * 1_000_000 }] };
-              }
-              return { rows: [] };
-            }
-            if (text.includes("INSERT INTO fs.docs")) {
-              inMemStore.v = v;
-              inMemStore.deleted = false;
+        const pg = makeFakePool(async (text: string) => {
+          if (text.includes("fs.meta")) {
+            return { rows: [{ value: { n: 1, primary: "firestore", open: true, protocol: 1, switching: false, frozenAtUs: null, rehearsal: null } }] };
+          }
+          if (text.startsWith("DELETE FROM fs.docs")) {
+            inMemStore.v = v;
+            inMemStore.deleted = true;
+            return { rows: [] };
+          }
+          if (text.includes("SELECT") && text.includes("FROM fs.docs")) {
+            if (inMemStore.v > 0 && !inMemStore.deleted) {
+              return { rows: [{ collection: "users", parent_path: "", id: "u1", data: { val: inMemStore.v }, doc_hash: `h${inMemStore.v}`, src_n: 1, src_us: inMemStore.v * 1_000_000 }] };
             }
             return { rows: [] };
-          },
-        };
+          }
+          if (text.includes("FROM ds.tombstones")) {
+            if (inMemStore.deleted) return { rows: [{ tomb_n: 1, tomb_us: inMemStore.v * 1_000_000 }] };
+            return { rows: [] };
+          }
+          if (text.includes("INSERT INTO fs.docs")) {
+            inMemStore.v = v;
+            inMemStore.deleted = false;
+          }
+          return { rows: [] };
+        });
         await replicatePath("users/u1", makeFakeDeps({ db, pg }));
       }
     };
 
-    // [S1,S2,S3] -> 3
     inMemStore.v = 0;
     await runSequence([{ v: 1 }, { v: 2 }, { v: 3 }]);
     expect(inMemStore.v).toBe(3);
 
-    // [S3,S2,S1] -> 3
     inMemStore.v = 0;
     await runSequence([{ v: 3 }, { v: 2 }, { v: 1 }]);
     expect(inMemStore.v).toBe(3);
 
-    // [S3, T4, S1] -> 4 (deleted)
     inMemStore.v = 0;
     await runSequence([{ v: 3 }, { v: 4, del: true }, { v: 1 }]);
     expect(inMemStore.v).toBe(4);

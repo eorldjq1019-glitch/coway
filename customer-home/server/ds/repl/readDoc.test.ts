@@ -84,7 +84,7 @@ describe("ds.repl.readDoc (단위)", () => {
   });
 
   it("필수 시각 누락 시 던짐", () => {
-    expect(() => toReadResult({ exists: false })).toThrow();
+    expect(() => toReadResult({ exists: false, data: () => ({}) })).toThrow();
     expect(() => toReadResult({
       exists: true,
       data: () => ({}),
@@ -108,5 +108,15 @@ describe("ds.repl.readDoc (단위)", () => {
     expect(() => toReadResult(makeSnap("string"))).toThrow();
     expect(() => toReadResult(makeSnap([1, 2, 3]))).toThrow();
     expect(() => toReadResult(makeSnap(null))).toThrow();
+  });
+
+  it("snap.data() 실행 중 에러 발생 시 재시도 대상으로 전파", () => {
+    const snap = {
+      exists: true,
+      data: () => { throw new Error("FIRESTORE_INTERNAL_ERROR"); },
+      createTime: { seconds: 1, nanoseconds: 0 },
+      updateTime: { seconds: 1, nanoseconds: 0 },
+    };
+    expect(() => toReadResult(snap)).toThrow("FIRESTORE_INTERNAL_ERROR");
   });
 });
