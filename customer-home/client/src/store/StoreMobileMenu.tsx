@@ -37,7 +37,7 @@ export function StoreMobileMenu() {
   };
 
   return (
-    <div ref={sheetRef} className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="메뉴">
+    <div ref={sheetRef} className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label={STORE_TEXT.menu}>
       <div className="fixed inset-0 bg-black/50 transition-opacity" onClick={closeMobileMenu} aria-hidden="true" />
 
       <div className="relative w-[min(320px,86vw)] h-full bg-background border-r border-border flex flex-col z-10 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">

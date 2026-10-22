@@ -60,7 +60,7 @@ export function StoreCartDrawer() {
   };
 
   return (
-    <div ref={sheetRef} className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="장바구니">
+    <div ref={sheetRef} className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={STORE_TEXT.cart}>
       <div className="fixed inset-0 bg-black/50 transition-opacity" onClick={closeCart} aria-hidden="true" />
 
       <div className="relative w-full md:max-w-md h-full bg-background border-l border-border flex flex-col z-10 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
