@@ -42,7 +42,8 @@ describe("createLeadNewNotification", () => {
     expect(doc?.data.title).toBe("새 공식대리점 상담 신청");
     expect(doc?.data.message).toBe("홍**님이 상담을 신청했습니다.");
     expect(doc?.data.recipientId).toBeNull();
-    expect(doc?.data.targetRoles).toEqual(["manager", "admin", "agent"]);
+    expect(doc?.data.targetRoles).toEqual(["agent", "manager", "branch_manager", "president", "super_admin"]);
+    expect(doc?.data.targetRoles).not.toContain("admin");
     expect(doc?.data.branchId).toBe("branch-gangnam");
     expect(doc?.data.readBy).toEqual([]);
     expect(doc?.data.consultationId).toBe("c123");

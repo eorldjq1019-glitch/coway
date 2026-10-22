@@ -136,7 +136,7 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     idempotencyKey: "323e4567-e89b-12d3-a456-426614174002",
   };
 
-  it("(a) 한 번 신청하면 OPERATOR_NOTIFICATIONS에 정확히 1건, id=lead_new_${id}, branchId=branch-A, type=lead_new, targetRoles=['manager','admin','agent'] (자동 3종 중단)", async () => {
+  it("(a) 한 번 신청하면 OPERATOR_NOTIFICATIONS에 정확히 1건, id=lead_new_${id}, branchId=branch-A, type=lead_new, targetRoles=['agent','manager','branch_manager','president','super_admin'] (자동 3종 중단)", async () => {
     const caller = appRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
     const result = await caller.public.submitConsultation(leadInput);
     const notifs = store[OPERATOR_NOTIFICATIONS] ?? [];
@@ -145,7 +145,7 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     expect(notif?.id).toBe(`lead_new_${result.id}`);
     expect(notif?.data.branchId).toBe("branch-A");
     expect(notif?.data.type).toBe("lead_new");
-    expect(notif?.data.targetRoles).toEqual(["manager", "admin", "agent"]);
+    expect(notif?.data.targetRoles).toEqual(["agent", "manager", "branch_manager", "president", "super_admin"]);
 
     const jobs = store["messageJobs"] ?? [];
     expect(jobs.length).toBe(0);
