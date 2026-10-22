@@ -61,26 +61,29 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
     evidenceNote: input.recruitingClaims?.evidenceNote ?? input.evidenceNote ?? "",
     selfRentalAllowed: input.selfRentalAllowed ?? true,
   };
-  const tasks: Promise<unknown>[] = [
-    partnerUpsertSetting("kakaoChannelUrl", input.kakaoChannelUrl ?? ""),
-    partnerUpsertSetting("messagingProvider", input.messagingProvider ?? "unconfigured"),
-    partnerUpsertSetting("heroTopEarning", input.heroTopEarning ?? ""),
-    partnerUpsertSetting("heroAvgEarning", input.heroAvgEarning ?? ""),
-    partnerUpsertSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg ?? ""),
-    partnerUpsertSetting("recruitingClaims", JSON.stringify(recruitingClaimsData)),
-    firestore.collection("siteSettings").doc("evidenceNote").delete().catch((e) => {
-      captureServerError(e, { stage: "partnerSettings.deleteOldEvidenceNote" });
-    }),
-  ];
-  if (input.commission !== undefined) tasks.push(partnerUpsertSetting("commission", input.commission ? JSON.stringify(input.commission) : ""));
-  if (input.heroEyebrow !== undefined) tasks.push(partnerUpsertSetting("heroEyebrow", input.heroEyebrow.trim()));
-  if (input.heroHeadline !== undefined) tasks.push(partnerUpsertSetting("heroHeadline", input.heroHeadline.trim()));
-  if (input.heroStatLine !== undefined) tasks.push(partnerUpsertSetting("heroStatLine", input.heroStatLine.trim()));
+  const batch = firestore.batch();
+  const updatedAt = Timestamp.fromDate(new Date());
+  const setSetting = (settingKey: string, settingValue: string) => {
+    batch.set(firestore.collection("siteSettings").doc(settingKey), { settingKey, settingValue, updatedAt }, { merge: true });
+  };
+  setSetting("kakaoChannelUrl", input.kakaoChannelUrl ?? "");
+  setSetting("messagingProvider", input.messagingProvider ?? "unconfigured");
+  setSetting("heroTopEarning", input.heroTopEarning ?? "");
+  setSetting("heroAvgEarning", input.heroAvgEarning ?? "");
+  setSetting("heroOfficeWorkerAvg", input.heroOfficeWorkerAvg ?? "");
+  setSetting("recruitingClaims", JSON.stringify(recruitingClaimsData));
+  if (input.commission !== undefined) setSetting("commission", input.commission ? JSON.stringify(input.commission) : "");
+  if (input.heroEyebrow !== undefined) setSetting("heroEyebrow", input.heroEyebrow.trim());
+  if (input.heroHeadline !== undefined) setSetting("heroHeadline", input.heroHeadline.trim());
+  if (input.heroStatLine !== undefined) setSetting("heroStatLine", input.heroStatLine.trim());
   if (input.applyLockedWeekdays !== undefined) {
     const sorted = input.applyLockedWeekdays.filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
-    tasks.push(partnerUpsertSetting("applyLockedWeekdays", JSON.stringify(sorted)));
+    setSetting("applyLockedWeekdays", JSON.stringify(sorted));
   }
-  await Promise.all(tasks);
+  await batch.commit();
+  await firestore.collection("siteSettings").doc("evidenceNote").delete().catch((e) => {
+    captureServerError(e, { stage: "partnerSettings.deleteOldEvidenceNote" });
+  });
 }
 
 export async function savePartnerCommission(commission: CommissionConfig): Promise<void> {

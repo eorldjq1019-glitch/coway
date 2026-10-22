@@ -28,6 +28,14 @@ vi.mock("./_core/firestore.js", () => ({
         return q;
       },
     }),
+    batch: () => {
+      const ops: Array<() => void> = [];
+      return {
+        set: (ref: any, v: any) => { ops.push(() => { h.sets.push({ key: ref.id, value: v }); }); },
+        delete: (_ref: any) => undefined,
+        commit: async () => { ops.forEach((op) => op()); },
+      };
+    },
   },
 }));
 vi.mock("./db/partnerReferrals.js", async (orig) => ({ ...(await orig<Record<string, unknown>>()), listReferralUsages: h.usages, listReferralCodes: h.codes }));
