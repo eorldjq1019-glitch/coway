@@ -2,11 +2,12 @@ import React, { useState, useMemo, useEffect } from "react";
 import { Search } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { searchProducts, paginate } from "../storePageLogic";
-import { storeSearchTitle } from "@shared/storeTitles";
+import { storeSearchTitle, STORE_HOME_TITLE } from "@shared/storeTitles";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreLayout } from "../StoreLayout";
 import { StoreProductCard } from "../StoreProductCard";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { StoreQueryError } from "../StoreQueryError";
 import { useStoreTitle } from "../useStoreTitle";
 
 export function StoreSearch() {
@@ -14,7 +15,23 @@ export function StoreSearch() {
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [page, setPage] = useState(1);
 
-  useStoreTitle(storeSearchTitle(submittedQuery));
+  const prodQuery = trpc.products.published.useQuery();
+  const catQuery = trpc.store.categories.useQuery();
+  const pricingRulesQuery = trpc.pricingRules.get.useQuery();
+  const published = prodQuery.data;
+  const tree = catQuery.data;
+  const pricingRules = pricingRulesQuery.data;
+  const isProdLoading = prodQuery.isLoading;
+  const isCatLoading = catQuery.isLoading;
+  const isError = prodQuery.isError || catQuery.isError || pricingRulesQuery.isError;
+
+  const handleRetry = () => {
+    if (prodQuery.isError) prodQuery.refetch();
+    if (catQuery.isError) catQuery.refetch();
+    if (pricingRulesQuery.isError) pricingRulesQuery.refetch();
+  };
+
+  useStoreTitle(isError ? STORE_HOME_TITLE : storeSearchTitle(submittedQuery));
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -26,10 +43,6 @@ export function StoreSearch() {
       }
     }
   }, []);
-
-  const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
-  const { data: tree, isLoading: isCatLoading } = trpc.store.categories.useQuery();
-  const { data: pricingRules } = trpc.pricingRules.get.useQuery();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,10 +60,7 @@ export function StoreSearch() {
     return searchProducts(published || [], tree || [], submittedQuery);
   }, [submittedQuery, published, tree]);
 
-  const visibleResults = useMemo(() => {
-    return paginate(results, page, 20);
-  }, [results, page]);
-
+  const visibleResults = useMemo(() => paginate(results, page, 20), [results, page]);
   const hasMore = visibleResults.length < results.length;
 
   return (
@@ -78,7 +88,9 @@ export function StoreSearch() {
           )}
         </form>
 
-        {isProdLoading || isCatLoading ? (
+        {isError ? (
+          <StoreQueryError onRetry={handleRetry} />
+        ) : isProdLoading || isCatLoading ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {Array.from({ length: 8 }).map((_, i) => (
               <StoreSkeleton key={i} className="aspect-[3/4] rounded-lg" />

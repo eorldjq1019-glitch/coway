@@ -2,26 +2,23 @@ import React, { useState, useMemo, useEffect } from "react";
 import { useRoute } from "wouter";
 import { ShoppingBag } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import { storeProductTitle, STORE_NOT_FOUND_TITLE } from "@shared/storeTitles";
+import { storeProductTitle, STORE_NOT_FOUND_TITLE, STORE_HOME_TITLE } from "@shared/storeTitles";
 import { useStoreUi } from "../StoreUiContext";
 import { useStoreTitle } from "../useStoreTitle";
 import { displayQuote, ctaPayload } from "../storePageLogic";
 import { availableTerms, availableCareTypes, promotionBadges } from "../storePrice";
-import {
-  typeOptionsOf,
-  activePriceTable,
-  variantsForType,
-  cellExtras,
-} from "../storeTypeOptions";
+import { typeOptionsOf, activePriceTable, variantsForType, cellExtras } from "../storeTypeOptions";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreNotFound } from "../StoreNotFound";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { StoreQueryError } from "../StoreQueryError";
 import { ProductGallery } from "../product/ProductGallery";
 import { ProductOptions } from "../product/ProductOptions";
 import { ProductPriceBox } from "../product/ProductPriceBox";
 import { ProductTabs } from "../product/ProductTabs";
 import { ProductManuals } from "../product/ProductManuals";
-import { ProductReviews } from "../product/ProductReviews"; import { ProductCombos } from "../product/ProductCombos";
+import { ProductReviews } from "../product/ProductReviews";
+import { ProductCombos } from "../product/ProductCombos";
 import { ProductMobileBottomBar } from "../product/ProductMobileBottomBar";
 import { formatAsOfDate } from "@shared/priceDisclosure";
 import type { TermMonths, CareType } from "@shared/pricing";
@@ -31,14 +28,25 @@ export function StoreProductBody() {
   const id = params?.id || "";
   const { openConsult, addToCart, openCart } = useStoreUi();
 
-  const { data: product, isLoading: isProdLoading } = trpc.store.product.useQuery({ id }, { enabled: Boolean(id) });
-  const { data: pricingRules } = trpc.pricingRules.get.useQuery();
+  const productQuery = trpc.store.product.useQuery({ id }, { enabled: Boolean(id) });
+  const pricingRulesQuery = trpc.pricingRules.get.useQuery();
+  const product = productQuery.data;
+  const isProdLoading = productQuery.isLoading;
+  const pricingRules = pricingRulesQuery.data;
+  const isError = productQuery.isError || pricingRulesQuery.isError;
+
+  const handleRetry = () => {
+    if (productQuery.isError) productQuery.refetch();
+    if (pricingRulesQuery.isError) pricingRulesQuery.refetch();
+  };
 
   const title = isProdLoading
     ? null
-    : product
-      ? storeProductTitle(product.name, product.model)
-      : STORE_NOT_FOUND_TITLE;
+    : isError
+      ? STORE_HOME_TITLE
+      : product
+        ? storeProductTitle(product.name, product.model)
+        : STORE_NOT_FOUND_TITLE;
   useStoreTitle(title);
 
   const [selectedTypeIndex, setSelectedTypeIndex] = useState<number>(0);
@@ -63,9 +71,7 @@ export function StoreProductBody() {
   useEffect(() => {
     if (variantsForColor.length > 0) {
       const exists = variantsForColor.some((v: any) => v.id === selectedVariantId);
-      if (!exists) {
-        setSelectedVariantId(variantsForColor[0].id);
-      }
+      if (!exists) setSelectedVariantId(variantsForColor[0].id);
     }
   }, [variantsForColor, selectedVariantId]);
 
@@ -104,14 +110,13 @@ export function StoreProductBody() {
     );
   }
 
+  if (isError) return <StoreQueryError onRetry={handleRetry} />;
   if (!product) return <StoreNotFound />;
 
-  const displayName = activeTypeOption?.typeLabel
-    ? `${product.name} (${activeTypeOption.typeLabel})`
-    : product.name;
+  const displayName = activeTypeOption?.typeLabel ? `${product.name} (${activeTypeOption.typeLabel})` : product.name;
   const productForCta = { ...product, name: displayName };
-
   const selection = { variantId: selectedVariantId, term: selectedTerm, careType: selectedCareType };
+
   const handleAddToCart = () => {
     addToCart({
       productId: product.id,
@@ -149,21 +154,12 @@ export function StoreProductBody() {
           />
 
           <ProductOptions
-            product={product}
-            rules={pricingRules}
-            selectedVariantId={selectedVariantId}
-            onSelectVariant={setSelectedVariantId}
-            selectedTerm={selectedTerm}
-            onSelectTerm={setSelectedTerm}
-            availableTermsList={terms}
-            selectedCareType={selectedCareType}
-            onSelectCareType={setSelectedCareType}
-            availableCareList={careTypes}
-            selectedCardIssuer={selectedCardIssuer}
-            onSelectCardIssuer={setSelectedCardIssuer}
-            typeOptions={typeOptions}
-            selectedTypeIndex={selectedTypeIndex}
-            onSelectType={setSelectedTypeIndex}
+            product={product} rules={pricingRules}
+            selectedVariantId={selectedVariantId} onSelectVariant={setSelectedVariantId}
+            selectedTerm={selectedTerm} onSelectTerm={setSelectedTerm} availableTermsList={terms}
+            selectedCareType={selectedCareType} onSelectCareType={setSelectedCareType} availableCareList={careTypes}
+            selectedCardIssuer={selectedCardIssuer} onSelectCardIssuer={setSelectedCardIssuer}
+            typeOptions={typeOptions} selectedTypeIndex={selectedTypeIndex} onSelectType={setSelectedTypeIndex}
             variantsForColor={variantsForColor}
           />
 

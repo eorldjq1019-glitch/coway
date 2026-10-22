@@ -2,36 +2,40 @@ import React, { useState, useMemo } from "react";
 import { useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { findCategory, productsForCategory, sortProducts, paginate } from "../storePageLogic";
-import { storeCategoryTitle, STORE_NOT_FOUND_TITLE } from "@shared/storeTitles";
+import { storeCategoryTitle, STORE_NOT_FOUND_TITLE, STORE_HOME_TITLE } from "@shared/storeTitles";
 import { STORE_TEXT } from "../storeTexts";
 import { StoreLayout } from "../StoreLayout";
 import { StoreProductCard } from "../StoreProductCard";
 import { StoreNotFound } from "../StoreNotFound";
 import { StoreSkeleton } from "../StoreSkeleton";
+import { StoreQueryError } from "../StoreQueryError";
 import { useStoreTitle } from "../useStoreTitle";
 
 export function StoreCategory() {
   const [, params] = useRoute("/c/:slug");
   const slug = params?.slug || "";
-
   const [selectedSubSlug, setSelectedSubSlug] = useState<string>("");
   const [sortMode, setSortMode] = useState<"recommend" | "price_asc" | "price_desc">("recommend");
   const [page, setPage] = useState(1);
 
-  const { data: tree, isLoading: isCatLoading } = trpc.store.categories.useQuery();
-  const { data: published, isLoading: isProdLoading } = trpc.products.published.useQuery();
-  const { data: pricingRules } = trpc.pricingRules.get.useQuery();
+  const catQuery = trpc.store.categories.useQuery();
+  const prodQuery = trpc.products.published.useQuery();
+  const pricingQuery = trpc.pricingRules.get.useQuery();
+  const tree = catQuery.data;
+  const published = prodQuery.data;
+  const pricingRules = pricingQuery.data;
+  const isCatLoading = catQuery.isLoading;
+  const isProdLoading = prodQuery.isLoading;
+  const isError = catQuery.isError || prodQuery.isError || pricingQuery.isError;
 
-  const category = useMemo(() => {
-    if (!tree || !slug) return null;
-    return findCategory(tree, slug);
-  }, [tree, slug]);
+  const handleRetry = () => {
+    if (catQuery.isError) catQuery.refetch();
+    if (prodQuery.isError) prodQuery.refetch();
+    if (pricingQuery.isError) pricingQuery.refetch();
+  };
 
-  const title = isCatLoading
-    ? null
-    : category
-      ? storeCategoryTitle(category.name)
-      : STORE_NOT_FOUND_TITLE;
+  const category = useMemo(() => (!tree || !slug ? null : findCategory(tree, slug)), [tree, slug]);
+  const title = isCatLoading ? null : isError ? STORE_HOME_TITLE : category ? storeCategoryTitle(category.name) : STORE_NOT_FOUND_TITLE;
   useStoreTitle(title);
 
   const productsById = useMemo(() => {
@@ -48,18 +52,9 @@ export function StoreCategory() {
     return category;
   }, [category, selectedSubSlug]);
 
-  const rawProducts = useMemo(() => {
-    if (!activeNode) return [];
-    return productsForCategory(activeNode, productsById);
-  }, [activeNode, productsById]);
-
-  const sortedProducts = useMemo(() => {
-    return sortProducts(rawProducts, sortMode, pricingRules);
-  }, [rawProducts, sortMode, pricingRules]);
-
-  const visibleProducts = useMemo(() => {
-    return paginate(sortedProducts, page, 20);
-  }, [sortedProducts, page]);
+  const rawProducts = useMemo(() => (!activeNode ? [] : productsForCategory(activeNode, productsById)), [activeNode, productsById]);
+  const sortedProducts = useMemo(() => sortProducts(rawProducts, sortMode, pricingRules), [rawProducts, sortMode, pricingRules]);
+  const visibleProducts = useMemo(() => paginate(sortedProducts, page, 20), [sortedProducts, page]);
 
   if (isCatLoading || isProdLoading) {
     return (
@@ -72,6 +67,14 @@ export function StoreCategory() {
             ))}
           </div>
         </div>
+      </StoreLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <StoreLayout>
+        <StoreQueryError onRetry={handleRetry} />
       </StoreLayout>
     );
   }
@@ -91,24 +94,14 @@ export function StoreCategory() {
   return (
     <StoreLayout>
       <div className="py-2 md:py-4">
-        {/* 헤더 제목 */}
-        <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
-          {category.name}
-        </h1>
-
-        {/* 대분류일 때 소분류 탭 */}
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-4">{category.name}</h1>
         {isRoot && children.length > 0 && (
           <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
             <button
               type="button"
-              onClick={() => {
-                setSelectedSubSlug("");
-                setPage(1);
-              }}
+              onClick={() => { setSelectedSubSlug(""); setPage(1); }}
               className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px] transition-colors ${
-                !selectedSubSlug
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                !selectedSubSlug ? "bg-primary text-primary-foreground" : "bg-muted/60 text-muted-foreground hover:text-foreground"
               }`}
             >
               {STORE_TEXT.viewAll}
@@ -117,14 +110,9 @@ export function StoreCategory() {
               <button
                 key={sub.id}
                 type="button"
-                onClick={() => {
-                  setSelectedSubSlug(sub.slug);
-                  setPage(1);
-                }}
+                onClick={() => { setSelectedSubSlug(sub.slug); setPage(1); }}
                 className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap min-h-[38px] transition-colors ${
-                  selectedSubSlug === sub.slug
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted/60 text-muted-foreground hover:text-foreground"
+                  selectedSubSlug === sub.slug ? "bg-primary text-primary-foreground" : "bg-muted/60 text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {sub.name}
@@ -133,12 +121,10 @@ export function StoreCategory() {
           </div>
         )}
 
-        {/* 건수 및 정렬 바 */}
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-border/60">
           <span className="text-xs md:text-sm text-muted-foreground font-medium">
             {STORE_TEXT.totalCount(sortedProducts.length)}
           </span>
-
           <div className="flex items-center gap-1.5 md:gap-2">
             {[
               { mode: "recommend" as const, label: STORE_TEXT.sortRecommend },
@@ -150,9 +136,7 @@ export function StoreCategory() {
                 type="button"
                 onClick={() => setSortMode(s.mode)}
                 className={`text-xs px-2.5 py-1 rounded min-h-[32px] transition-colors ${
-                  sortMode === s.mode
-                    ? "font-bold text-primary bg-primary/10"
-                    : "text-muted-foreground hover:text-foreground"
+                  sortMode === s.mode ? "font-bold text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {s.label}
@@ -161,7 +145,6 @@ export function StoreCategory() {
           </div>
         </div>
 
-        {/* 제품 그리드 또는 빈 상태 */}
         {sortedProducts.length === 0 ? (
           <div className="py-20 text-center flex flex-col items-center gap-3">
             <p className="text-sm text-muted-foreground">{STORE_TEXT.categoryEmpty}</p>
@@ -174,7 +157,6 @@ export function StoreCategory() {
           </div>
         )}
 
-        {/* 20개씩 더 보기 버튼 */}
         {hasMore && (
           <div className="flex justify-center mt-10">
             <button
