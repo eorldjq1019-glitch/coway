@@ -31,6 +31,7 @@ describe("ds.privacy.rls", () => {
     client = new pg.Client({ connectionString: pgDirectUrl });
     await client.connect();
     owner = (await client.query("SELECT current_user AS u")).rows[0].u;
+    await client.query("SET ds.grants_target = 'lane'"); // grants.sql 안전장치 — 레인 세션에서만 연다
     await client.query(read("docs/supabase_coway_schema.sql"));
     await client.query(read("server/ds/inbox.sql"));
     if (fs.existsSync(path.join(appDir, "server/ds/replay.sql"))) await client.query(read("server/ds/replay.sql"));
