@@ -69,17 +69,17 @@ export default function Apply() {
   const [errors, setErrors] = useState<ConsultationFormErrors>({});
   const [hasTrackedFormStart, setHasTrackedFormStart] = useState(false);
   const { mutate: track } = trpc.public.track.useMutation();
-
   const values = { name, phone, preferredTime, preferredTimeSlot, preferredContactMethod, consent: consentValues.privacy };
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
     onSuccess: (result) => {
       trackEvent("apply_submit", "apply");
-      try {
-        window?.localStorage?.removeItem?.(draftKey);
-        window?.sessionStorage?.removeItem?.(draftKey);
-      } catch {}
+      try { window?.localStorage?.removeItem?.(draftKey); window?.sessionStorage?.removeItem?.(draftKey); } catch {}
       setIdempotencyKey(crypto.randomUUID());
+      if ("isExisting" in result && result.isExisting) {
+        setLocation("/apply/complete?state=existing");
+        return;
+      }
       const query = new URLSearchParams({ token: result.completionToken || "", customer: result.customerToken || "" });
       setLocation(`/apply/complete?${query.toString()}`);
     },

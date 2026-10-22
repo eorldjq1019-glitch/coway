@@ -5,15 +5,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Apply from "./Apply";
 
 const mockSubmitMutate = vi.fn();
+const mockSetLocation = vi.fn();
+let lastMutationOptions: any = null;
+
+vi.mock("wouter", () => ({
+  useLocation: () => ["", mockSetLocation],
+}));
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
       submitConsultation: {
-        useMutation: () => ({
-          mutate: mockSubmitMutate,
-          isPending: false,
-        }),
+        useMutation: (opts?: any) => {
+          lastMutationOptions = opts;
+          return {
+            mutate: mockSubmitMutate,
+            isPending: false,
+          };
+        },
       },
       track: {
         useMutation: () => ({
@@ -38,9 +47,11 @@ vi.mock("@/components/SiteFooter", () => ({
   SiteFooter: () => <div data-testid="site-footer" />,
 }));
 
-describe("Apply Page (HOTFIX19-B & 18-B-1)", () => {
+describe("Apply Page (HOTFIX19-B & 18-B-1 & PL-W1A-2)", () => {
   beforeEach(() => {
     mockSubmitMutate.mockClear();
+    mockSetLocation.mockClear();
+    lastMutationOptions = null;
     window.matchMedia = window.matchMedia || vi.fn().mockImplementation((query: string) => ({
       matches: false,
       media: query,
@@ -113,5 +124,25 @@ describe("Apply Page (HOTFIX19-B & 18-B-1)", () => {
     const { container } = render(<Apply />);
     expect(container.querySelector(".apply-draft-note")).toBeNull();
     expect(screen.queryByText(/저장하지 않으며/)).toBeNull();
+  });
+
+  it("isExisting: true 응답 시 /apply/complete?state=existing 으로 이동한다", () => {
+    render(<Apply />);
+    expect(lastMutationOptions?.onSuccess).toBeDefined();
+    lastMutationOptions.onSuccess({ isExisting: true, createdAt: new Date() });
+    expect(mockSetLocation).toHaveBeenCalledWith("/apply/complete?state=existing");
+  });
+
+  it("신규 응답 시 completionToken 및 customerToken과 함께 /apply/complete 로 이동한다", () => {
+    render(<Apply />);
+    expect(lastMutationOptions?.onSuccess).toBeDefined();
+    lastMutationOptions.onSuccess({
+      isExisting: false,
+      id: "lead-1",
+      createdAt: new Date(),
+      completionToken: "tok-comp",
+      customerToken: "tok-cust",
+    });
+    expect(mockSetLocation).toHaveBeenCalledWith("/apply/complete?token=tok-comp&customer=tok-cust");
   });
 });
