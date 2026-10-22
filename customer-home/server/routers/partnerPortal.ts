@@ -112,7 +112,6 @@ export const partnerPortalRouter = router({
         fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/),
         base64: z.string().min(1).max(1_400_000),
         mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
-        fileUrl: z.string().optional(),
       })
     )
     .mutation(async ({ input }) => {
@@ -144,9 +143,10 @@ export const partnerPortalRouter = router({
         partnerId: payload.partnerId,
         docType: input.docType,
         fileName: validated.safeFileName,
-        fileUrl: upload.url || input.fileUrl || "",
+        fileUrl: "",
+        fileKey: upload.key,
       });
-      return { docId, success: true, fileUrl: upload.url, fileName: validated.safeFileName };
+      return { docId, success: true, fileName: validated.safeFileName };
     }),
 
   docs: publicProcedure.use(flagGuard("partner_doc_upload")).input(z.object({ token: z.string() })).query(async ({ input, ctx }) => {

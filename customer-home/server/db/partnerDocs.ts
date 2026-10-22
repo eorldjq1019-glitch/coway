@@ -7,6 +7,7 @@ export interface PartnerDocRecord {
   docType: "id_card" | "bank_book" | "tax_registration";
   fileName: string;
   fileUrl: string;
+  fileKey?: string;
   uploadedAt: Date;
   retentionExpiresAt: Date; // 5년 법정 보관 만료 시점
   verified: boolean;
@@ -25,11 +26,12 @@ export async function savePartnerDoc(params: {
   docType: PartnerDocRecord["docType"];
   fileName: string;
   fileUrl: string;
+  fileKey?: string;
 }): Promise<string> {
   const now = new Date();
   const retentionExpiresAt = compute5YearRetentionExpiry(now);
 
-  const docRef = await firestore.collection("partner_documents").add({
+  const docData: Record<string, any> = {
     partnerId: params.partnerId,
     docType: params.docType,
     fileName: params.fileName,
@@ -38,8 +40,12 @@ export async function savePartnerDoc(params: {
     retentionExpiresAt: Timestamp.fromDate(retentionExpiresAt),
     verified: false,
     status: "submitted",
-  });
+  };
+  if (params.fileKey) {
+    docData.fileKey = params.fileKey;
+  }
 
+  const docRef = await firestore.collection("partner_documents").add(docData);
   return docRef.id;
 }
 
@@ -59,6 +65,7 @@ export async function getPartnerDocs(partnerId: string): Promise<PartnerDocRecor
         docType: data.docType || "id_card",
         fileName: data.fileName || "document.pdf",
         fileUrl: data.fileUrl || "",
+        ...(data.fileKey ? { fileKey: data.fileKey } : {}),
         uploadedAt: data.uploadedAt?.toDate ? data.uploadedAt.toDate() : new Date(),
         retentionExpiresAt: data.retentionExpiresAt?.toDate
           ? data.retentionExpiresAt.toDate()
