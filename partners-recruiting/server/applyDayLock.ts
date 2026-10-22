@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { getSetting } from "./db/core.js";
+import { captureServerError } from "./_core/monitoring.js";
 
 export function kstWeekday(now: Date = new Date()): number {
   const kstTime = new Date(now.getTime() + 9 * 60 * 60 * 1000);
@@ -7,7 +8,13 @@ export function kstWeekday(now: Date = new Date()): number {
 }
 
 export async function assertApplyDayOpen(now: Date = new Date()): Promise<void> {
-  const raw = await getSetting("applyLockedWeekdays");
+  let raw: string | undefined;
+  try {
+    raw = await getSetting("applyLockedWeekdays");
+  } catch (err) {
+    await captureServerError(err, { stage: "applyDayLock.read" });
+    return;
+  }
   if (!raw) return;
   let lockedDays: number[] = [];
   try {
