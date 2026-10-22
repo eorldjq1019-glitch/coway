@@ -15,6 +15,8 @@ const { store, mockFirestore } = vi.hoisted(() => {
         for (const f of filters) {
           if (f.op === "==") {
             entries = entries.filter(([_, data]) => data[f.field] === f.val);
+          } else if (f.op === "in" && Array.isArray(f.val)) {
+            entries = entries.filter(([_, data]) => f.val.includes(data[f.field]));
           }
         }
         if (limitVal) entries = entries.slice(0, limitVal);

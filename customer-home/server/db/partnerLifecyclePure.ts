@@ -145,10 +145,10 @@ export function deduplicateMonthlySettlements<
   }
 
   const result: T[] = [];
-  for (const [, group] of byYm.entries()) {
-    group.sort((a, b) => compareSettlementDocs(a, b, currentCode, previousCodes));
-    result.push(group[0]);
-  }
+  Array.from(byYm.values()).forEach((group: T[]) => {
+    group.sort((a: T, b: T) => compareSettlementDocs(a, b, currentCode, previousCodes));
+    if (group[0]) result.push(group[0]);
+  });
 
   return result.sort((a, b) => {
     const ymA = (typeof a.data === "function" ? a.data() : a)?.yearMonth || a.id.split("_")[0];
