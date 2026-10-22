@@ -45,6 +45,29 @@ vi.mock("../_core/firestore.js", () => {
           };
         });
       }),
+      doc: vi.fn((path: string) => {
+        const parts = path.split("/");
+        const col = parts[0];
+        const docId = parts.slice(1).join("/");
+        if (col === "systemConfigs" || col === "capacityState") {
+          return {
+            id: docId,
+            get: vi.fn(async () => {
+              const val = mockConfigs.get(`${col}/${docId}`);
+              return { id: docId, exists: Boolean(val), data: () => val };
+            }),
+            set: vi.fn(async (val: any, opts?: any) => {
+              const prev = mockConfigs.get(`${col}/${docId}`) || {};
+              mockConfigs.set(`${col}/${docId}`, opts?.merge ? { ...prev, ...val } : val);
+            }),
+          };
+        }
+        return {
+          id: docId,
+          get: vi.fn(async () => ({ id: docId, exists: false, data: () => null })),
+          set: vi.fn(async () => {}),
+        };
+      }),
       collection: vi.fn((colName: string) => {
         if (colName === "capacityWebhookSeen") {
           return {
