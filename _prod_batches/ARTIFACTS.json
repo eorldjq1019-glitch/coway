@@ -12074,5 +12074,161 @@
       ]
     ],
     "minCount": []
+  },
+  "PL-B7b2": {
+    "files": [
+      "_prod_batches/REPORT_PL-B7b2.md",
+      "partners-recruiting/server/db/leadReapply.ts",
+      "partners-recruiting/server/leadReapply.test.ts",
+      "partners-recruiting/server/leadReapply.core.test.ts",
+      "partners-recruiting/server/operationsSurveys.notFound.test.ts"
+    ],
+    "grep": [
+      [
+        "partners-recruiting/shared/collections.ts",
+        "PARTNER_LEAD_GUARDS"
+      ],
+      [
+        "partners-recruiting/shared/collections.ts",
+        "PARTNER_LEAD_ALIASES"
+      ],
+      [
+        "partners-recruiting/server/db/leadReapply.ts",
+        "toMillis"
+      ],
+      [
+        "partners-recruiting/server/db/leadReapply.ts",
+        "runTransaction"
+      ],
+      [
+        "partners-recruiting/server/db/leadReapply.ts",
+        "^(?![\\s\\S]*\\.getTime\\(\\) - [a-zA-Z.]*createdAt\\.getTime)[\\s\\S]*$"
+      ],
+      [
+        "partners-recruiting/server/db/core.ts",
+        "resolvePartnerReapply"
+      ],
+      [
+        "partners-recruiting/server/db/leadNotification.ts",
+        "lead_reapply_"
+      ],
+      [
+        "partners-recruiting/server/routers.ts",
+        "reapplyKey"
+      ],
+      [
+        "partners-recruiting/server/db/operationsSurveys.ts",
+        "NOT_FOUND"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "partners-recruiting/server/db/core.ts",
+        200
+      ],
+      [
+        "partners-recruiting/server/db/leadReapply.ts",
+        200
+      ],
+      [
+        "partners-recruiting/server/leadReapply.test.ts",
+        200
+      ],
+      [
+        "partners-recruiting/server/leadReapply.core.test.ts",
+        200
+      ]
+    ],
+    "minCount": []
+  },
+  "PL-B2c2": {
+    "files": [
+      "_prod_batches/REPORT_PL-B2c2.md",
+      "customer-home/server/db/consentTimeBackfillPlan.ts",
+      "customer-home/server/consentTimeBackfillPlan.test.ts",
+      "customer-home/scripts/backfill-consent-timestamps.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/consentTimeBackfillPlan.ts",
+        "parseBackfillArgs"
+      ],
+      [
+        "customer-home/server/db/consentTimeBackfillPlan.ts",
+        "resolveTargetProject"
+      ],
+      [
+        "customer-home/server/db/consentTimeBackfillPlan.ts",
+        "lastUpdateTime"
+      ],
+      [
+        "customer-home/server/db/consentTimeBackfillPlan.ts",
+        "^(?![\\s\\S]*parseInt\\()[\\s\\S]*$"
+      ],
+      [
+        "customer-home/scripts/backfill-consent-timestamps.ts",
+        "quiet: true"
+      ],
+      [
+        "customer-home/scripts/backfill-consent-timestamps.ts",
+        "^(?![\\s\\S]*parseInt\\()[\\s\\S]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/db/consentTimeBackfillPlan.ts",
+        200
+      ],
+      [
+        "customer-home/scripts/backfill-consent-timestamps.ts",
+        200
+      ]
+    ],
+    "minCount": []
+  },
+  "PL-B5b": {
+    "files": [
+      "_prod_batches/REPORT_PL-B5b.md",
+      "customer-home/server/leadOps.b5b.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/procedures/updateConsultationRequest.ts",
+        "canStatusTransition"
+      ],
+      [
+        "customer-home/server/procedures/updateConsultationRequest.ts",
+        "assertTransition"
+      ],
+      [
+        "customer-home/server/routers/adminOps.ts",
+        "unmask:\\$\\{"
+      ],
+      [
+        "customer-home/server/routers/adminOps.ts",
+        "^(?![\\s\\S]*default\\(\"상담 및 안내 전화 발신\"\\))[\\s\\S]*$"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/procedures/updateConsultationRequest.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/adminOps.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/leadInbox.ts",
+        200
+      ]
+    ],
+    "minCount": []
   }
 }
