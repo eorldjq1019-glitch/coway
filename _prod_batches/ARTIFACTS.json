@@ -12230,5 +12230,194 @@
       ]
     ],
     "minCount": []
+  },
+  "PL-B4b": {
+    "files": [
+      "_prod_batches/REPORT_PL-B4b.md",
+      "customer-home/server/pricingRules.b4b.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/pricingHistory.ts",
+        "runTransaction"
+      ],
+      [
+        "customer-home/server/db/pricingHistory.ts",
+        "normalizePricingVersion"
+      ],
+      [
+        "customer-home/server/db/pricingHistory.ts",
+        "tx\\.create"
+      ],
+      [
+        "customer-home/server/db/pricingRulesRead.ts",
+        "export function normalizePricingVersion"
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        "^(?![\\s\\S]*applyScheduledPricing\\(\\)\\.catch\\(\\(\\) =>)[\\s\\S]*$"
+      ],
+      [
+        "customer-home/server/repo/tx-ledger.json",
+        "pricingHistory\\.ts#savePricingRulesHistory"
+      ],
+      [
+        "customer-home/client/src/pages/AdminPricingRules.tsx",
+        "expectedVersion"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/db/pricingHistory.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/pricingSchedule.ts",
+        200
+      ],
+      [
+        "customer-home/server/_core/cronRoutes.ts",
+        200
+      ]
+    ],
+    "minCount": []
+  },
+  "PL-B3c": {
+    "files": [
+      "_prod_batches/REPORT_PL-B3c.md",
+      "customer-home/server/partnerLifecycle.b3c.test.ts",
+      "customer-home/server/partnerPortal.b3c.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerWithdraw.ts",
+        "PRECONDITION_FAILED"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "jti\\.trim\\(\\)"
+      ],
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        "runTransaction"
+      ],
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        "previousCodes"
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        "commissionIsEstimate"
+      ],
+      [
+        "customer-home/client/src/pages/PartnerPortal.tsx",
+        "commissionIsEstimate"
+      ],
+      [
+        "customer-home/server/repo/tx-ledger.json",
+        "partnerReferrals\\.ts#changeReferralCode"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/db/partnerReferrals.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/partnerPortal.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/pages/PartnerPortal.tsx",
+        200
+      ]
+    ],
+    "minCount": []
+  },
+  "PL-OW1": {
+    "files": [
+      "_prod_batches/REPORT_PL-OW1.md",
+      "customer-home/client/src/components/admin/AdminPartnerHeroCopyCard.tsx",
+      "customer-home/client/src/components/admin/AdminPartnerApplyDaysCard.tsx",
+      "partners-recruiting/server/applyDayLock.ts",
+      "partners-recruiting/client/src/components/heroCopy.ts",
+      "partners-recruiting/client/src/pages/ApplyDayLockNotice.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerSettings.ts",
+        "applyLockedWeekdays"
+      ],
+      [
+        "customer-home/server/db/partnerSettings.ts",
+        "heroHeadline"
+      ],
+      [
+        "partners-recruiting/server/routers.ts",
+        "assertApplyDayOpen"
+      ],
+      [
+        "partners-recruiting/server/routers.ts",
+        "heroCopy"
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        "leading-\\[1\\.35\\]"
+      ],
+      [
+        "partners-recruiting/client/src/tokens.portrait.css",
+        "padding: 0 0 \\.12em"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "partners-recruiting/client/src/pages/Apply.tsx",
+        200
+      ],
+      [
+        "partners-recruiting/client/src/components/HeroScrollSequence.tsx",
+        200
+      ],
+      [
+        "customer-home/client/src/pages/AdminPartnerSiteSettings.tsx",
+        200
+      ]
+    ],
+    "minCount": []
+  },
+  "PL-OW1b": {
+    "files": [
+      "_prod_batches/REPORT_PL-OW1b.md",
+      "customer-home/server/partnerSettings.atomic.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/partnerSettings.ts",
+        "batch\\(\\)"
+      ],
+      [
+        "partners-recruiting/server/applyDayLock.ts",
+        "captureServerError"
+      ],
+      [
+        "partners-recruiting/server/leadReapply.core.test.ts",
+        "siteSettings"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/db/partnerSettings.ts",
+        200
+      ]
+    ],
+    "minCount": []
   }
 }
