@@ -54,6 +54,11 @@ open:
 
 4. **QA 시나리오 정합**(실행은 하지 마라 — 원문 대조만): scripts/admin-qa/scenarios/journey.mjs:185 는 신규 상담(leadStage "new")을 `updateConsultationRequest({ leadStage: "won" })` 로 바로 올린다 — 허용 표상 new → won 은 거부되므로 `consulting` 을 먼저 보낸 뒤 `won` 을 보내는 두 호출로 바꾼다. write-safe-adminOpsApi.mjs:64(status "contacted")·write-safe-crm.mjs:114(claimLead)는 시드 리드의 현재 status·담당자와 QA 계정 역할을 원문으로 확인해 새 규칙에 걸리면 같은 방식(허용 경로 경유)으로 고치고, 안 걸리면 손대지 말고 REPORT 에 근거를 적는다.
 
+5. **(2라운드 보강) 트랜잭션 안 재검사·담당 필드 동기화**:
+   - updateConsultationRequest·claimLead 두 트랜잭션 모두, tx.get 으로 다시 읽은 문서에 `assertLeadAccess(ctx.user, { ...그 문서 데이터, id })`(server/leadAccessHelpers.ts:45 — 순수 함수)를 **쓰기 전에** 다시 호출한다(트랜잭션 밖 assertLeadAccessById 는 그대로 둔다). 사전 검사 뒤 문서가 다른 지점으로 옮겨졌으면 트랜잭션 안에서 거부되고 쓰기·감사 0회.
+   - claimLead 성공 시 tx.update 에 `assigneeId: actorId` 와 함께 **`assignedToUserId: actorId`** 도 쓴다(레거시 필드가 이전 담당자를 계속 가리켜 server/db/leadInbox.ts:42-52·server/routers/leadTimeline.ts:103-110 의 레거시 조회로 이전 담당자가 계속 열람하는 것 방지).
+   - 시험: 사전 조회는 A지점, 트랜잭션 재조회는 B지점(목이 두 번째 읽기에서 branchId 를 바꿈)인 문서를 A지점 상담원이 수정·선점 → 거부·tx.update 0·감사 0 / 팀장이 `{ assigneeId: "agent-B", assignedToUserId: "agent-B" }` 리드를 선점 → tx.update 인자에 assigneeId·assignedToUserId 모두 팀장 id.
+
 ## 하지 마라 / 해도 된다
 - 하지 마라: 클라이언트 파일 수정, leadInbox.updateStage 변경, 잠금(consultationLocks) 로직 변경, canChangeAssignee·전이 표(consultationTransitions.ts·leadStage.ts) 수정, intake.revealSensitive 변경, 횟수 한도 값 변경.
 - 해도 된다: owns 시험의 목에 runTransaction·tx.create/set 추가, assertRateLimit 목 대신 실제 인메모리 한도 사용.
