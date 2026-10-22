@@ -10,7 +10,6 @@ import type { GlobalPricingRules, SpecialCode } from "../../../shared/pricing";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { validatePricingRules, diffPricingRules, RuleDiffItem, PRICING_DIALOG_TEXT } from "../../../shared/pricingRulesGuard";
 import { PricingSaveConfirm } from "@/components/admin/PricingSaveConfirm";
-
 import AdminShell from "./AdminShell";
 import { AdminCardDiscountEditor } from "@/components/admin/AdminCardDiscountEditor";
 import { AdminPriceTableBulk } from "@/components/admin/pricing/AdminPriceTableBulk";
@@ -21,7 +20,7 @@ import { AdminPartnerCommissionTab } from "@/components/admin/AdminPartnerCommis
 
 export function AdminPricingRules() {
   const utils = trpc.useUtils();
-  const { data: serverRules } = trpc.pricingRules.get.useQuery();
+  const { data: serverRules, isError: isRulesError, refetch: refetchRules } = trpc.pricingRules.get.useQuery();
   const saveMutation = trpc.pricingRules.save.useMutation();
   const { data: specialCodesData } = trpc.pricingRules.specialCodes.list.useQuery();
   const createCodeMutation = trpc.pricingRules.specialCodes.create.useMutation();
@@ -34,35 +33,26 @@ export function AdminPricingRules() {
   const [diffChanges, setDiffChanges] = useState<RuleDiffItem[]>([]);
 
   useEffect(() => {
-    if (serverRules) setRules(serverRules);
-  }, [serverRules]);
+    if (serverRules && !isRulesError) setRules(serverRules);
+  }, [serverRules, isRulesError]);
 
   const handleSaveRules = () => {
-    if (!rules || saveMutation.isPending) return;
+    if (!rules || saveMutation.isPending || isRulesError) return;
     const errors = validatePricingRules(rules);
-    if (errors.length > 0) {
-      toast.error(errors[0]);
-      return;
-    }
+    if (errors.length > 0) { toast.error(errors[0]); return; }
     const changes = diffPricingRules(serverRules ?? null, rules);
-    if (changes.length === 0) {
-      toast.info(PRICING_DIALOG_TEXT.noChanges);
-      return;
-    }
+    if (changes.length === 0) { toast.info(PRICING_DIALOG_TEXT.noChanges); return; }
     setDiffChanges(changes);
     setConfirmOpen(true);
   };
 
   const handleConfirmSave = () => {
-    if (!rules || saveMutation.isPending) return;
-    saveMutation.mutate(
-      { rules },
-      withFeedback(utils, {
-        success: PRICING_DIALOG_TEXT.savedSuccess,
-        invalidate: [() => utils.pricingRules.invalidate()],
-        onSuccess: () => setConfirmOpen(false),
-      })
-    );
+    if (!rules || saveMutation.isPending || isRulesError) return;
+    saveMutation.mutate({ rules }, withFeedback(utils, {
+      success: PRICING_DIALOG_TEXT.savedSuccess,
+      invalidate: [() => utils.pricingRules.invalidate()],
+      onSuccess: () => setConfirmOpen(false),
+    }));
   };
 
   const handleAddCode = () => {
@@ -71,14 +61,7 @@ export function AdminPricingRules() {
       return;
     }
     createCodeMutation.mutate(
-      {
-        code: newCode.code.trim().toUpperCase(),
-        label: newCode.label.trim(),
-        channel: "special",
-        validFrom: "2026-01-01",
-        validTo: "2099-12-31",
-        active: true,
-      },
+      { code: newCode.code.trim().toUpperCase(), label: newCode.label.trim(), channel: "special", validFrom: "2026-01-01", validTo: "2099-12-31", active: true },
       withFeedback(utils, {
         success: "특판 코드가 생성되었습니다.",
         invalidate: [() => utils.pricingRules.specialCodes.invalidate()],
@@ -90,13 +73,10 @@ export function AdminPricingRules() {
   const handleDeleteCode = (code: string) => {
     if (deleteCodeMutation.isPending) return;
     if (!window.confirm(`특판 코드 "${code}"를 정말 삭제하시겠습니까?`)) return;
-    deleteCodeMutation.mutate(
-      { code },
-      withFeedback(utils, {
-        success: "특판 코드가 삭제되었습니다.",
-        invalidate: [() => utils.pricingRules.specialCodes.invalidate()],
-      })
-    );
+    deleteCodeMutation.mutate({ code }, withFeedback(utils, {
+      success: "특판 코드가 삭제되었습니다.",
+      invalidate: [() => utils.pricingRules.specialCodes.invalidate()],
+    }));
   };
 
   return (
@@ -110,7 +90,7 @@ export function AdminPricingRules() {
             </p>
           </div>
           {activeTab === "rules" && (
-            <Button onClick={handleSaveRules} className="gap-1.5" disabled={!rules || saveMutation.isPending}>
+            <Button onClick={handleSaveRules} className="gap-1.5" disabled={!rules || saveMutation.isPending || isRulesError}>
               <Save className="w-4 h-4" /> {saveMutation.isPending ? ADMIN_STATE_TEXT.saving : "규칙 저장"}
             </Button>
           )}
@@ -129,7 +109,17 @@ export function AdminPricingRules() {
         {activeTab === "stats" && <AdminSpecialCodeStats />}
         {activeTab === "partnerCommission" && <AdminPartnerCommissionTab />}
 
-        {activeTab === "rules" && rules && (
+        {activeTab === "rules" && isRulesError && (
+          <div className="p-4 border rounded-lg flex items-center justify-between text-xs" style={{ background: "var(--admin-card)", borderColor: "var(--admin-card-border)", color: "var(--admin-danger, #ef4444)" }}>
+            <div>
+              <p className="font-semibold">{ADMIN_STATE_TEXT.loadFailTitle}</p>
+              <p className="mt-0.5" style={{ color: "var(--admin-text-muted)" }}>{ADMIN_STATE_TEXT.loadFailDesc}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => refetchRules()} className="text-xs h-7">{ADMIN_STATE_TEXT.retry}</Button>
+          </div>
+        )}
+
+        {activeTab === "rules" && rules && !isRulesError && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="p-5 border rounded-lg space-y-4" style={{ background: "var(--admin-card)", borderColor: "var(--admin-card-border)" }}>
               <h2 className="text-sm font-semibold flex items-center gap-2" style={{ color: "var(--admin-text-main)" }}><ShieldCheck className="w-4 h-4 text-primary" /> 공통 렌탈 정책</h2>
@@ -174,12 +164,9 @@ export function AdminPricingRules() {
               </div>
             </div>
 
-              <AdminPricingRulesExtra rules={rules} onChange={setRules} />
+            <AdminPricingRulesExtra rules={rules} onChange={setRules} />
             <div className="md:col-span-2">
-              <AdminCardDiscountEditor
-                cards={rules.cards}
-                onChange={(cards) => setRules({ ...rules, cards })}
-              />
+              <AdminCardDiscountEditor cards={rules.cards} onChange={(cards) => setRules({ ...rules, cards })} />
             </div>
           </div>
         )}

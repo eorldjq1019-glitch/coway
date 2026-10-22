@@ -369,4 +369,73 @@ describe("FORM-ABUSE — 레이트리밋 및 입력 길이 상한 검증", () =>
     expect(mockSpecialCodeGet).toHaveBeenCalledTimes(1);
     expect(mockReferralCodeGet).toHaveBeenCalledTimes(1);
   });
+
+  it("11. PL-W1C: validateSpecialCode 허용목록 필터링 및 날짜 파싱 유효성 검증", async () => {
+    const caller = pricingRulesRouter.createCaller(makeContext("192.168.10.11"));
+
+    // ① internalNote, createdBy 등 비공개 필드 유출 차단 (허용목록만 반환)
+    mockSpecialCodeGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        code: "SPECIAL_LEAK",
+        label: "특판",
+        channel: "special",
+        active: true,
+        validFrom: "2026-01-01",
+        validTo: "2099-12-31",
+        internalNote: "비밀 메모",
+        createdBy: "admin-1",
+      }),
+    });
+    const leakRes = await caller.validateSpecialCode({ code: "SPECIAL_LEAK" });
+    expect(leakRes).toEqual({
+      code: "SPECIAL_LEAK",
+      label: "특판",
+      channel: "special",
+      active: true,
+      validFrom: "2026-01-01",
+      validTo: "2099-12-31",
+    });
+    expect((leakRes as any).internalNote).toBeUndefined();
+    expect((leakRes as any).createdBy).toBeUndefined();
+
+    // ② validTo가 ' ' (공백) → null
+    mockSpecialCodeGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ code: "BAD_DATE_1", active: true, validTo: " " }),
+    });
+    expect(await caller.validateSpecialCode({ code: "BAD_DATE_1" })).toBeNull();
+
+    // ③ validTo가 'garbage' → null
+    mockSpecialCodeGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ code: "BAD_DATE_2", active: true, validTo: "garbage" }),
+    });
+    expect(await caller.validateSpecialCode({ code: "BAD_DATE_2" })).toBeNull();
+
+    // ④ validFrom이 '' (빈 문자열) → null
+    mockSpecialCodeGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({ code: "BAD_DATE_3", active: true, validFrom: "" }),
+    });
+    expect(await caller.validateSpecialCode({ code: "BAD_DATE_3" })).toBeNull();
+
+    // ⑤ 경계: 지금 시각 = validTo 동작 (비교식 new Date(validTo) < now 이므로 지금과 같으면 false 라 통과)
+    const exactNow = new Date("2026-10-23T12:00:00Z");
+    vi.setSystemTime(exactNow);
+    mockSpecialCodeGet.mockResolvedValueOnce({
+      exists: true,
+      data: () => ({
+        code: "BOUNDARY_NOW",
+        label: "경계특판",
+        channel: "special",
+        active: true,
+        validTo: exactNow.toISOString(),
+      }),
+    });
+    const boundRes = await caller.validateSpecialCode({ code: "BOUNDARY_NOW" });
+    expect(boundRes).not.toBeNull();
+    expect(boundRes?.code).toBe("BOUNDARY_NOW");
+    vi.useRealTimers();
+  });
 });

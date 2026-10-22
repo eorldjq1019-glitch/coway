@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TRPCError } from "@trpc/server";
 import { router, publicProcedure, presidentProcedure, managerProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db.js";
@@ -25,7 +26,10 @@ export const pricingRulesRouter = router({
       return await getPublicPricingRules();
     } catch (e) {
       captureServerError(e, { stage: "pricingRules.get" });
-      return DEFAULT_PRICING_RULES;
+      throw new TRPCError({
+        code: "SERVICE_UNAVAILABLE",
+        message: "가격 정보를 잠시 불러올 수 없습니다",
+      });
     }
   }),
 
@@ -97,12 +101,29 @@ export const pricingRulesRouter = router({
       try {
         const doc = await firestore.collection("special_codes").doc(input.code).get();
         if (!doc.exists) return null;
-        const data = doc.data() as SpecialCode;
-        if (!data.active) return null;
+        const data = doc.data() as any;
+        if (!data || !data.active) return null;
         const now = new Date();
-        if (data.validFrom && new Date(data.validFrom) > now) return null;
-        if (data.validTo && new Date(data.validTo) < now) return null;
-        return data;
+        if (data.validFrom !== undefined && data.validFrom !== null) {
+          const fromStr = String(data.validFrom).trim();
+          if (!fromStr) return null;
+          const fromDate = new Date(fromStr);
+          if (Number.isNaN(fromDate.getTime()) || fromDate > now) return null;
+        }
+        if (data.validTo !== undefined && data.validTo !== null) {
+          const toStr = String(data.validTo).trim();
+          if (!toStr) return null;
+          const toDate = new Date(toStr);
+          if (Number.isNaN(toDate.getTime()) || toDate < now) return null;
+        }
+        return {
+          code: String(data.code || doc.id),
+          label: String(data.label || ""),
+          channel: (data.channel ?? "special") as "special",
+          active: Boolean(data.active),
+          validFrom: data.validFrom !== undefined ? String(data.validFrom) : undefined,
+          validTo: data.validTo !== undefined ? String(data.validTo) : undefined,
+        };
       } catch {
         return null;
       }

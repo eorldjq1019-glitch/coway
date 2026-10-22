@@ -85,13 +85,14 @@ describe("PRC2: 공개 가격 규칙 캐시 경로 및 무효화", () => {
     expect(res).toEqual(DEFAULT_PRICING_RULES);
   });
 
-  it("3. Firestore throw → 기본값·captureServerError", async () => {
+  it("3. Firestore throw + 캐시 없음 → SERVICE_UNAVAILABLE·captureServerError", async () => {
     mockState.docThrow = new Error("FIRESTORE_UNAVAILABLE");
     const captureSpy = vi.spyOn(monitoring, "captureServerError");
     const caller = pricingRulesRouter.createCaller({} as any);
 
-    const res = await caller.get();
-    expect(res).toEqual(DEFAULT_PRICING_RULES);
+    await expect(caller.get()).rejects.toMatchObject({
+      code: "SERVICE_UNAVAILABLE",
+    });
     expect(captureSpy).toHaveBeenCalled();
   });
 
