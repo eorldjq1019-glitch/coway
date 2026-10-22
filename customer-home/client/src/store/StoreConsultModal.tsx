@@ -111,14 +111,14 @@ export function StoreConsultModal() {
             <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" className="hidden" />
 
             <div>
-              <label className="block text-xs font-semibold text-foreground mb-1">{STORE_TEXT.nameLabel}</label>
-              <input ref={firstInputRef} type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={STORE_TEXT.namePlaceholder} maxLength={20} className="w-full h-11 px-3 border border-border rounded-lg text-sm bg-background text-foreground" />
+              <label htmlFor="store-consult-name" className="block text-xs font-semibold text-foreground mb-1">{STORE_TEXT.nameLabel}</label>
+              <input id="store-consult-name" ref={firstInputRef} type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={STORE_TEXT.namePlaceholder} maxLength={20} className="w-full h-11 px-3 border border-border rounded-lg text-sm bg-background text-foreground" />
               {formErrors.name && <p className="text-xs text-destructive mt-1">{formErrors.name}</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-foreground mb-1">{STORE_TEXT.phoneLabel}</label>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={STORE_TEXT.phonePlaceholder} className="w-full h-11 px-3 border border-border rounded-lg text-sm bg-background text-foreground" />
+              <label htmlFor="store-consult-phone" className="block text-xs font-semibold text-foreground mb-1">{STORE_TEXT.phoneLabel}</label>
+              <input id="store-consult-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={STORE_TEXT.phonePlaceholder} className="w-full h-11 px-3 border border-border rounded-lg text-sm bg-background text-foreground" />
               {formErrors.phone && <p className="text-xs text-destructive mt-1">{formErrors.phone}</p>}
             </div>
 

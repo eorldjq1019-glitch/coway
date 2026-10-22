@@ -1,51 +1,47 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useEffect } from "react";
 import { X, Trash2, ShoppingBag } from "lucide-react";
 import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
 import { computeStoreCart } from "./storeCart";
 import { cartTotalDisplay } from "./storeCartDrawer.logic";
+import { useSheetFocusTrap } from "./useSheetFocusTrap";
 import { trpc } from "@/lib/trpc";
 
 export function StoreCartDrawer() {
   const { isCartOpen, closeCart, cartLines, removeFromCart, openConsult } = useStoreUi();
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  useSheetFocusTrap(isCartOpen, sheetRef, closeCart);
 
-  const publishedQuery = trpc.products.published.useQuery(undefined, {
-    enabled: isCartOpen,
-    staleTime: 60000,
-  });
-  const pricingRulesQuery = trpc.pricingRules.get.useQuery(undefined, {
-    enabled: isCartOpen,
-    staleTime: 300000,
-  });
+  useEffect(() => {
+    if (isCartOpen) {
+      closeBtnRef.current?.focus();
+    }
+  }, [isCartOpen]);
+
+  const publishedQuery = trpc.products.published.useQuery(undefined, { enabled: isCartOpen, staleTime: 60000 });
+  const pricingRulesQuery = trpc.pricingRules.get.useQuery(undefined, { enabled: isCartOpen, staleTime: 300000 });
 
   const typedProductIds = useMemo(() => {
     const set = new Set<string>();
     for (const l of cartLines) {
-      if (typeof l.typeIndex === "number" && l.productId) {
-        set.add(l.productId);
-      }
+      if (typeof l.typeIndex === "number" && l.productId) set.add(l.productId);
     }
     return Array.from(set);
   }, [cartLines]);
 
   const detailQueries = trpc.useQueries((t) =>
-    typedProductIds.map((id) =>
-      t.store.product({ id }, { enabled: isCartOpen, staleTime: 60000 })
-    )
+    typedProductIds.map((id) => t.store.product({ id }, { enabled: isCartOpen, staleTime: 60000 }))
   );
 
   const productsById = useMemo(() => {
     const map: Record<string, any> = {};
     if (publishedQuery.data) {
-      for (const prod of publishedQuery.data) {
-        map[prod.id] = { ...prod };
-      }
+      for (const prod of publishedQuery.data) map[prod.id] = { ...prod };
     }
     typedProductIds.forEach((id, idx) => {
       const detail = detailQueries[idx]?.data;
-      if (detail && map[id]) {
-        map[id] = { ...map[id], typeOptions: detail.typeOptions };
-      }
+      if (detail && map[id]) map[id] = { ...map[id], typeOptions: detail.typeOptions };
     });
     return map;
   }, [publishedQuery.data, typedProductIds, detailQueries]);
@@ -60,19 +56,14 @@ export function StoreCartDrawer() {
 
   const handleApplyAll = () => {
     closeCart();
-    openConsult({
-      intent: "apply",
-      items: cartLines,
-      monthlyTotal: computed.knownTotal,
-    });
+    openConsult({ intent: "apply", items: cartLines, monthlyTotal: computed.knownTotal });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+    <div ref={sheetRef} className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="장바구니">
       <div className="fixed inset-0 bg-black/50 transition-opacity" onClick={closeCart} aria-hidden="true" />
 
       <div className="relative w-full md:max-w-md h-full bg-background border-l border-border flex flex-col z-10 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
-        {/* 헤더 */}
         <div className="h-14 px-4 flex items-center justify-between border-b border-border">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-foreground" />
@@ -81,6 +72,7 @@ export function StoreCartDrawer() {
             </span>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={closeCart}
             className="w-11 h-11 flex items-center justify-center text-foreground"
@@ -90,7 +82,6 @@ export function StoreCartDrawer() {
           </button>
         </div>
 
-        {/* 메인 목록 */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {computed.lines.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center gap-3 py-12">
@@ -116,9 +107,7 @@ export function StoreCartDrawer() {
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-muted-foreground truncate">{product?.modelName || ""}</p>
                     <h4 className="text-sm font-semibold text-foreground truncate">
-                      {line.typeLabel
-                        ? `${product?.name || line.productId} (${line.typeLabel})`
-                        : product?.name || line.productId}
+                      {line.typeLabel ? `${product?.name || line.productId} (${line.typeLabel})` : product?.name || line.productId}
                     </h4>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {STORE_TEXT.termMonths(line.term)} · {line.careType === "visit" ? STORE_TEXT.careTypeVisit : STORE_TEXT.careTypeSelf}
@@ -143,25 +132,16 @@ export function StoreCartDrawer() {
           )}
         </div>
 
-        {/* 합계 및 CTA 영역 */}
         {computed.lines.length > 0 && (
           <div className="p-4 border-t border-border bg-background space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="font-semibold text-foreground">{STORE_TEXT.total}</span>
               <div className="text-right">
                 <span className="text-base font-bold text-foreground">
-                  {total.amount ? (
-                    <>
-                      {STORE_TEXT.perMonth} {total.amount}{STORE_TEXT.won}
-                    </>
-                  ) : (
-                    STORE_TEXT.consultNotice
-                  )}
+                  {total.amount ? `${STORE_TEXT.perMonth} ${total.amount}${STORE_TEXT.won}` : STORE_TEXT.consultNotice}
                 </span>
                 {total.unknownCount > 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    {STORE_TEXT.otherUnknownCount(total.unknownCount)}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{STORE_TEXT.otherUnknownCount(total.unknownCount)}</p>
                 )}
               </div>
             </div>

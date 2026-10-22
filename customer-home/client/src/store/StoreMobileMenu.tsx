@@ -1,14 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link } from "wouter";
 import { X, ChevronDown, ChevronRight, Phone } from "lucide-react";
 import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
+import { useSheetFocusTrap } from "./useSheetFocusTrap";
 import { trpc } from "@/lib/trpc";
 import brandAssets from "@shared/brandAssets.json";
 
 export function StoreMobileMenu() {
   const { isMobileMenuOpen, closeMobileMenu, openConsult } = useStoreUi();
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
+
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  useSheetFocusTrap(isMobileMenuOpen, sheetRef, closeMobileMenu);
+
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      closeBtnRef.current?.focus();
+    }
+  }, [isMobileMenuOpen]);
 
   const configsQuery = trpc.systemConfigs.public.useQuery(undefined, { staleTime: 300000 });
   const configs = configsQuery.data || [];
@@ -26,17 +37,10 @@ export function StoreMobileMenu() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true">
-      {/* 백드롭 */}
-      <div
-        className="fixed inset-0 bg-black/50 transition-opacity"
-        onClick={closeMobileMenu}
-        aria-hidden="true"
-      />
+    <div ref={sheetRef} className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="메뉴">
+      <div className="fixed inset-0 bg-black/50 transition-opacity" onClick={closeMobileMenu} aria-hidden="true" />
 
-      {/* 서랍 본체 */}
       <div className="relative w-[min(320px,86vw)] h-full bg-background border-r border-border flex flex-col z-10 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
-        {/* 헤더 */}
         <div className="h-14 px-4 flex items-center justify-between border-b border-border">
           <div className="flex items-center gap-2">
             <img
@@ -47,6 +51,7 @@ export function StoreMobileMenu() {
             <span className="font-bold text-base text-foreground">{STORE_TEXT.brandName}</span>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={closeMobileMenu}
             className="w-11 h-11 flex items-center justify-center text-foreground"
@@ -56,7 +61,6 @@ export function StoreMobileMenu() {
           </button>
         </div>
 
-        {/* 메인 메뉴 (카테고리 아코디언) */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
           <div className="text-xs font-semibold text-muted-foreground px-2 pb-1">
             {STORE_TEXT.categoryProduct}
@@ -130,7 +134,6 @@ export function StoreMobileMenu() {
           </div>
         </div>
 
-        {/* 서랍 하단 전화 / 상담 신청 버튼 */}
         <div className="p-4 border-t border-border mt-auto">
           {phone ? (
             <a

@@ -70,6 +70,7 @@ export function StoreSearch() {
           <div className="flex items-center w-full min-h-[50px] bg-background border-2 border-border rounded-xl focus-within:border-primary shadow-sm">
             <input
               type="text"
+              aria-label="상품 검색"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder={STORE_TEXT.searchPlaceholder}

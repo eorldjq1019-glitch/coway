@@ -1,0 +1,120 @@
+// @vitest-environment jsdom
+import React from "react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { STORE_TEXT } from "./storeTexts";
+
+const mockUiState = {
+  isCartOpen: false,
+  closeCart: vi.fn(),
+  cartLines: [],
+  removeFromCart: vi.fn(),
+  openConsult: vi.fn(),
+  isMobileMenuOpen: false,
+  closeMobileMenu: vi.fn(),
+  isConsultOpen: false,
+  closeConsult: vi.fn(),
+  consultItem: null,
+};
+
+vi.mock("./StoreUiContext", () => ({
+  useStoreUi: () => mockUiState,
+}));
+
+vi.mock("./StoreLayout", () => ({
+  StoreLayout: ({ children }: { children: React.ReactNode }) =>
+    React.createElement("div", { "data-layout": "store" }, children),
+}));
+
+vi.mock("wouter", () => ({
+  useRoute: () => [false, {}],
+  useLocation: () => ["/", vi.fn()],
+  Link: ({ children, href, ...rest }: any) =>
+    React.createElement("a", { href, ...rest }, children),
+}));
+
+vi.mock("@/lib/trpc", () => ({
+  trpc: {
+    systemConfigs: {
+      public: { useQuery: () => ({ data: [] }) },
+    },
+    store: {
+      categories: { useQuery: () => ({ data: [] }) },
+      product: () => ({ data: null }),
+    },
+    products: {
+      published: { useQuery: () => ({ data: [] }) },
+    },
+    pricingRules: {
+      get: { useQuery: () => ({ data: null }) },
+    },
+    consultations: {
+      create: { useMutation: () => ({ mutateAsync: vi.fn() }) },
+    },
+    useQueries: () => [],
+  },
+}));
+
+import { StoreCartDrawer } from "./StoreCartDrawer";
+import { StoreMobileMenu } from "./StoreMobileMenu";
+import { StoreConsultModal } from "./StoreConsultModal";
+import { StoreSearch } from "./pages/StoreSearch";
+
+describe("store a11y & dialog focus trap (PL-B8b-2)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUiState.isCartOpen = false;
+    mockUiState.isMobileMenuOpen = false;
+    mockUiState.isConsultOpen = false;
+  });
+
+  afterEach(() => {
+    cleanup();
+    document.body.innerHTML = "";
+  });
+
+  it("StoreCartDrawer: opens with focus on close button, aria-label='장바구니', closes on Escape", () => {
+    mockUiState.isCartOpen = true;
+    render(React.createElement(StoreCartDrawer));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.getAttribute("aria-label")).toBe("장바구니");
+
+    const closeBtn = screen.getByRole("button", { name: STORE_TEXT.close });
+    expect(document.activeElement).toBe(closeBtn);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(mockUiState.closeCart).toHaveBeenCalledTimes(1);
+  });
+
+  it("StoreMobileMenu: opens with focus on close button, aria-label='메뉴', closes on Escape", () => {
+    mockUiState.isMobileMenuOpen = true;
+    render(React.createElement(StoreMobileMenu));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.getAttribute("aria-label")).toBe("메뉴");
+
+    const closeBtn = screen.getByRole("button", { name: STORE_TEXT.close });
+    expect(document.activeElement).toBe(closeBtn);
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(mockUiState.closeMobileMenu).toHaveBeenCalledTimes(1);
+  });
+
+  it("StoreConsultModal: name and phone inputs are linked to labels via htmlFor/id", () => {
+    mockUiState.isConsultOpen = true;
+    render(React.createElement(StoreConsultModal));
+
+    const nameInput = screen.getByLabelText(STORE_TEXT.nameLabel);
+    expect(nameInput.id).toBe("store-consult-name");
+
+    const phoneInput = screen.getByLabelText(STORE_TEXT.phoneLabel);
+    expect(phoneInput.id).toBe("store-consult-phone");
+  });
+
+  it("StoreSearch: search input has aria-label='상품 검색'", () => {
+    render(React.createElement(StoreSearch));
+    const searchInput = screen.getByLabelText("상품 검색");
+    expect(searchInput).toBeTruthy();
+  });
+});
