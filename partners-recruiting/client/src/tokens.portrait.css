@@ -134,7 +134,7 @@
 
 .rainbow-word {
   display: inline-block;
-  padding: 0 .04em .12em;
+  padding: 0 0 .12em;
   margin-bottom: -.12em;
   line-height: 1.25;
   background: var(--gradient-rainbow-spectrum);
@@ -159,4 +159,3 @@
   flex-shrink: 0;
   vertical-align: super;
 }
-

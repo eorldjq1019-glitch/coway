@@ -8,6 +8,7 @@ import { WalletCard } from "./WalletCard";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
 import { getHeroCardSlots, getBoardCardSlots, getHeroSlotCardLayout, slotCardTopAt, computeScrollProgress } from "./heroLayout";
 import { getHeroCardTheme, getCardBackground, HERO_CARD_SHADOW, HERO_PRODUCT_IMAGE_FILTER, HERO_PHOTO_OVERLAY_GRADIENT, HERO_LABEL_BG } from "./heroCardTheme";
+import { resolveHeroCopy, splitHeadline } from "./heroCopy";
 
 export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCardItem[] {
   return [...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
@@ -135,22 +136,20 @@ export function HeroScrollSequence({
   }, [progress]);
 
   const cardSlots = useMemo(() => getHeroCardSlots(dims.vw, dims.vh), [dims.vw, dims.vh]), boardSlots = useMemo(() => getBoardCardSlots(dims.vw, dims.vh), [dims.vw, dims.vh]);
-  const { data: slidesData } = trpc.public.heroSlides.useQuery(), rawItems = useMemo(() => propHeroItems && propHeroItems.length >= 4 ? propHeroItems : pickHeroProductImages(4), []);
+  const { data: slidesData } = trpc.public.heroSlides.useQuery(), { data: configData } = trpc.public.config.useQuery();
+  const rawItems = useMemo(() => propHeroItems && propHeroItems.length >= 4 ? propHeroItems : pickHeroProductImages(4), []);
   const cards = useMemo(() => buildHeroCards(rawItems), [rawItems]);
   useEffect(() => { if (onItemsPicked) onItemsPicked(cards); }, [cards, onItemsPicked]);
-
   const slide = slidesData?.[0];
-  const eyebrow = propEyebrow || slide?.eyebrow || "코웨이 공식 세컨드잡 모집", rawHeadline = propHeadline || slide?.headline || "상담만 연결해도 쌓이는 수수료", statLine = propStatLine || slide?.statLine || "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 세컨드잡 회원";
-  const { titleMain, lastWord } = useMemo(() => {
-    const words = rawHeadline.trim().split(" ");
-    return words.length <= 1 ? { titleMain: rawHeadline, lastWord: "" } : { titleMain: words.slice(0, -1).join(" "), lastWord: words[words.length - 1] ?? "" };
-  }, [rawHeadline]);
-
+  const { eyebrow, headline, statLine } = useMemo(() => resolveHeroCopy({
+    prop: { eyebrow: propEyebrow, headline: propHeadline, statLine: propStatLine }, config: configData, slide,
+  }), [propEyebrow, propHeadline, propStatLine, configData, slide]);
+  const { leadLines, lastLineRest, lastWord } = useMemo(() => splitHeadline(headline), [headline]);
   const { headlineOpacity, headlineY, boardOpacity, boardScale, boardY, cardOpacity, walletOpacity, walletY } = useHeroMotionValues(progress);
 
   if (shouldReduceMotion) return (
     <div className="hero-scroll-static flex flex-col overflow-x-clip" data-testid="hero-scroll-static">
-      <HeroCollage eyebrow={eyebrow} headline={rawHeadline} statLine={statLine} ctaText={ctaText} ctaHref={ctaHref} onCtaClick={onCtaClick} onItemsPicked={onItemsPicked} prefersReducedMotion={true} />
+      <HeroCollage eyebrow={eyebrow} headline={headline} statLine={statLine} ctaText={ctaText} ctaHref={ctaHref} onCtaClick={onCtaClick} onItemsPicked={onItemsPicked} prefersReducedMotion={true} />
       <WalletCard heroItems={cards} currentAmount={currentAmount} sequenceDone={true} onScenarioChange={onScenarioChange} prefersReducedMotion={true} />
     </div>
   );
@@ -166,7 +165,10 @@ export function HeroScrollSequence({
         <div className="absolute inset-0 pointer-events-none z-0" style={{ background: "radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--color-foreground) 6%, transparent) 0%, transparent 70%)" }} />
         <motion.div data-testid="hero-scroll-headline" style={{ opacity: headlineOpacity, y: headlineY, pointerEvents: headlineActive ? "auto" : "none" }} className="relative z-30 max-w-[190px] sm:max-w-[620px] mx-auto text-center flex flex-col items-center gap-3 sm:gap-4 px-2 sm:px-4">
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-muted text-foreground text-xs font-bold tracking-wide">{eyebrow}</span>
-          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-[1.25] tracking-tight">{titleMain} {lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}</h1>
+          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-[1.35] tracking-[-0.01em] sm:leading-[1.25] sm:tracking-tight">
+            {leadLines.map((l, i) => <React.Fragment key={i}>{l}<br /></React.Fragment>)}
+            {lastLineRest ? `${lastLineRest} ` : ""}{lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}
+          </h1>
           <p className="text-xs sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">{statLine}</p>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
             <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
