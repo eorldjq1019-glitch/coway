@@ -1,4 +1,4 @@
-import { computeWithholding } from "@shared/withholding";
+
 
 export const CONFIRM_TEXT = {
   settlementClose: {
@@ -149,7 +149,7 @@ export function calculateSettlementSummary(partners: PartnerSettlementRow[]) {
     contracts,
     referrals,
     gross,
-    tax: computeWithholding(gross).total,
+    tax: partners.reduce((s, p) => s + (p.gross - p.net), 0),
     net: partners.reduce((s, p) => s + p.net, 0),
   };
 }
