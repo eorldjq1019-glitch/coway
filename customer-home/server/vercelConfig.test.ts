@@ -102,4 +102,16 @@ describe("vercel.json configuration integrity guard", () => {
     expect(cspHeader.value).toContain("https://fonts.googleapis.com");
     expect(cspHeader.value).toContain("https://fonts.gstatic.com");
   });
+
+  it("vercel.json CSP 헤더에 frame-src https://www.youtube-nocookie.com 이 포함되어야 한다", () => {
+    const config = readVercelConfig();
+    const allHeaders = config.headers?.[0]?.headers || [];
+    const cspHeader = allHeaders.find(
+      (h: any) =>
+        h.key === "Content-Security-Policy-Report-Only" ||
+        h.key === "Content-Security-Policy"
+    );
+    expect(cspHeader).toBeDefined();
+    expect(cspHeader.value).toContain("frame-src https://www.youtube-nocookie.com");
+  });
 });

@@ -70,7 +70,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
           defaultSrc: [...CSP_DIRECTIVES.defaultSrc], scriptSrc: [...CSP_DIRECTIVES.scriptSrc],
           styleSrc: [...CSP_DIRECTIVES.styleSrc], imgSrc: [...CSP_DIRECTIVES.imgSrc],
           fontSrc: [...CSP_DIRECTIVES.fontSrc], connectSrc: [...CSP_DIRECTIVES.connectSrc],
-          frameAncestors: [...CSP_DIRECTIVES.frameAncestors], baseUri: [...CSP_DIRECTIVES.baseUri],
+          frameSrc: [...CSP_DIRECTIVES.frameSrc], frameAncestors: [...CSP_DIRECTIVES.frameAncestors], baseUri: [...CSP_DIRECTIVES.baseUri],
           formAction: [...CSP_DIRECTIVES.formAction], reportUri: [...CSP_DIRECTIVES.reportUri],
         },
       },

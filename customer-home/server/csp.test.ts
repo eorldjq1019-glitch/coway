@@ -27,6 +27,12 @@ describe("M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts)", () => {
     expect(CSP_HEADER_VALUE).toContain("https://fonts.gstatic.com");
   });
 
+  it("shared/csp.ts 내 frame-src가 https://www.youtube-nocookie.com 하나만 포함되어야 한다", () => {
+    expect((CSP_DIRECTIVES as any).frameSrc).toEqual(["https://www.youtube-nocookie.com"]);
+    expect(CSP_HEADER_VALUE).toContain("frame-src https://www.youtube-nocookie.com");
+    expect(CSP_HEADER_VALUE).not.toMatch(/frame-src[^;]*https:\/\/www\.youtube\.com/);
+  });
+
   it("vercel.json 내 CSP 헤더 값이 shared/csp.ts 의 CSP_HEADER_VALUE 와 100% 일치해야 한다 (정책 드리프트 방지)", () => {
     const vercelPath = path.resolve(__dirname, "../vercel.json");
     const vercelConfig = JSON.parse(fs.readFileSync(vercelPath, "utf8"));
