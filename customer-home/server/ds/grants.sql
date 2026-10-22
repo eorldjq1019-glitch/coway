@@ -43,17 +43,6 @@ BEGIN
   CREATE SCHEMA IF NOT EXISTS ds;
   CREATE SCHEMA IF NOT EXISTS fs;
 
-  -- 소유자의 내재 권한은 REVOKE 로 지워지지 않는다 — 손님·내부 역할이 관리 스키마의 객체(또는 스키마)를 소유하면 실패한다.
-  FOR m IN SELECT n.nspname AS sname, x.obj, pg_get_userbyid(x.own) AS oname
-           FROM (SELECT relnamespace AS nsp, relname::text AS obj, relowner AS own FROM pg_class
-                 UNION ALL SELECT pronamespace, proname::text, proowner FROM pg_proc
-                 UNION ALL SELECT typnamespace, typname::text, typowner FROM pg_type
-                 UNION ALL SELECT oid, '(스키마)', nspowner FROM pg_namespace) x
-           JOIN pg_namespace n ON n.oid = x.nsp
-           WHERE n.nspname = ANY(schemas) AND pg_get_userbyid(x.own) = ANY(watched) LOOP
-    RAISE EXCEPTION 'grants.sql: 손님·내부 역할 % 이 %.% 를 소유함(소유자 권한은 회수 불가) — 소유자를 바꾼 뒤 재적용', m.oname, m.sname, m.obj;
-  END LOOP;
-
   -- 역할 구성원 정리: 감시 역할이 구성원인 부여 전부 + 내부 역할을 상속·SET 할 수 있는 부여 전부.
   -- PG16 미만에는 상속·SET 열이 없어서 내부 역할의 구성원은 전부 회수한다.
   member_sql := 'SELECT r.rolname AS rname, u.rolname AS mname, g.rolname AS gname FROM pg_auth_members am
@@ -174,5 +163,34 @@ BEGIN
   END IF;
   FOR m IN EXECUTE member_sql USING watched, internal LOOP
     RAISE EXCEPTION 'grants.sql: 역할 구성원 % → % 이 회수되지 않고 남음', m.mname, m.rname;
+  END LOOP;
+  -- 소유자의 내재 권한은 REVOKE 로 지워지지 않는다 — 손님·내부 역할이 관리 스키마의 객체(또는 스키마)를 소유하면 실패한다.
+  -- CREATE·구성원 회수 뒤에 본다(그 전에 보면 검사와 회수 사이에 손님이 만든 객체를 놓친다). 확정 뒤 아래 2단계가 한 번 더 본다.
+  FOR m IN SELECT n.nspname AS sname, x.obj, pg_get_userbyid(x.own) AS oname
+           FROM (SELECT relnamespace AS nsp, relname::text AS obj, relowner AS own FROM pg_class
+                 UNION ALL SELECT pronamespace, proname::text, proowner FROM pg_proc
+                 UNION ALL SELECT typnamespace, typname::text, typowner FROM pg_type
+                 UNION ALL SELECT oid, '(스키마)', nspowner FROM pg_namespace) x
+           JOIN pg_namespace n ON n.oid = x.nsp
+           WHERE n.nspname = ANY(schemas) AND pg_get_userbyid(x.own) = ANY(watched) LOOP
+    RAISE EXCEPTION 'grants.sql: 손님·내부 역할 % 이 %.% 를 소유함(소유자 권한은 회수 불가) — 소유자를 바꾼 뒤 재적용', m.oname, m.sname, m.obj;
+  END LOOP;
+END $$;
+
+-- 2단계(쓰기 없음): 1단계를 확정한 뒤 소유권을 다시 본다. 1단계 확정 전에 동시 세션이 만든 객체는 여기서 잡히고,
+-- 확정 뒤에는 손님·내부 역할에 CREATE 도 구성원 경로도 없어 새로 만들 수 없다. 여기서 실패하면 소유자를 바꾸고 재적용한다.
+COMMIT;
+DO $$
+DECLARE m record;
+BEGIN
+  FOR m IN SELECT n.nspname AS sname, x.obj, pg_get_userbyid(x.own) AS oname
+           FROM (SELECT relnamespace AS nsp, relname::text AS obj, relowner AS own FROM pg_class
+                 UNION ALL SELECT pronamespace, proname::text, proowner FROM pg_proc
+                 UNION ALL SELECT typnamespace, typname::text, typowner FROM pg_type
+                 UNION ALL SELECT oid, '(스키마)', nspowner FROM pg_namespace) x
+           JOIN pg_namespace n ON n.oid = x.nsp
+           WHERE n.nspname IN ('public', 'ds', 'fs')
+             AND pg_get_userbyid(x.own) IN ('anon', 'authenticated', 'ds_app', 'ds_replicator', 'ds_audit_ro') LOOP
+    RAISE EXCEPTION 'grants.sql 2단계: 손님·내부 역할 % 이 %.% 를 소유함(1단계 확정 전 동시 생성) — 소유자를 바꾼 뒤 재적용', m.oname, m.sname, m.obj;
   END LOOP;
 END $$;
