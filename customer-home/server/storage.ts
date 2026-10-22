@@ -27,8 +27,8 @@ function getR2Client(): { client: S3Client; bucket: string; publicUrl: string } 
     credentials: { accessKeyId, secretAccessKey },
   });
 
-  const bucket = ENV.r2BucketName || "coway-assets";
-  const rawPublicUrl = ENV.r2PublicUrl || "";
+  const bucket = (isTest() ? env.R2_BUCKET_NAME : (env.R2_BUCKET_NAME ?? ENV.r2BucketName)) || "coway-assets";
+  const rawPublicUrl = (isTest() ? env.R2_PUBLIC_URL : (env.R2_PUBLIC_URL ?? ENV.r2PublicUrl)) || "";
 
   return { client, bucket, publicUrl: rawPublicUrl.replace(/\/+$/, "") };
 }
@@ -51,30 +51,33 @@ export async function storagePut(
   opts?: { exactKey?: boolean },
 ): Promise<{ key: string; url: string; webpUrl?: string }> {
   const normKey = normalizeKey(relKey);
+  const isPartnerDoc = normKey.startsWith("partner-docs/");
   const key = opts?.exactKey ? normKey : appendHashSuffix(normKey);
   const r2 = getR2Client();
 
   if (!r2) {
     if (isProd()) throw new Error("STORAGE_NOT_CONFIGURED: R2 credentials missing");
     console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
-    return { key, url: `/assets/${key}` };
+    return { key, url: isPartnerDoc ? "" : `/assets/${key}` };
   }
 
   const body = Buffer.isBuffer(data) ? data : typeof data === "string" ? Buffer.from(data, "utf8") : Buffer.from(data);
   await r2.client.send(new PutObjectCommand({ Bucket: r2.bucket, Key: key, Body: body, ContentType: contentType }));
-  const url = r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}`;
+  const url = isPartnerDoc ? "" : r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}`;
   return { key, url };
 }
 
 export async function storageGet(relKey: string): Promise<{ key: string; url: string }> {
   const key = normalizeKey(relKey);
+  const isPartnerDoc = key.startsWith("partner-docs/");
   const r2 = getR2Client();
   if (!r2) {
     if (isProd()) throw new Error("STORAGE_NOT_CONFIGURED: R2 credentials missing");
     console.warn("[storage] R2 미설정: 실제 업로드 안 됨");
-    return { key, url: `/assets/${key}` };
+    return { key, url: isPartnerDoc ? "" : `/assets/${key}` };
   }
-  return { key, url: r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}` };
+  const url = isPartnerDoc ? "" : r2.publicUrl ? `${r2.publicUrl}/${key}` : `/api/storage/${key}`;
+  return { key, url };
 }
 
 export async function storageGetSignedUrl(relKey: string, expiresIn = 3600): Promise<string> {
@@ -140,4 +143,3 @@ export async function storageDeleteStale(prefix: string, maxAgeMs: number): Prom
 
   return count;
 }
-
