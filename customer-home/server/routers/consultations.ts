@@ -154,7 +154,7 @@ const LeadInputSchema = z.object({
 
 const ResendInputSchema = z.object({
   action: z.literal("resendSms"),
-  consultationId: z.string().min(1),
+  consultationId: z.string().max(128),
 });
 
 export const consultationsRouter = router({
@@ -162,22 +162,30 @@ export const consultationsRouter = router({
     .input(z.union([ResendInputSchema, LeadInputSchema]))
     .mutation(async ({ input, ctx }): Promise<{ id: string; isDuplicate?: boolean; portalToken?: any; portalExpiresAt?: any; confirmationToken?: any; success?: boolean }> => {
       if ("action" in input && input.action === "resendSms") {
+        const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
+        await assertRateLimit(`resend-sms-ip:${ip}`, { maxRequests: 10, windowMs: 15 * 60 * 1000 });
         const docId = input.consultationId;
-        const snap = await firestore.collection("consultationRequests").doc(docId).get();
-        if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
-        const docPhone = snap.data()?.phone;
-        const phone = normalizePhoneKr(decryptLeadField(docPhone));
-        if (!phone) throw new TRPCError({ code: "BAD_REQUEST", message: "상담 정보에 유효한 연락처가 없습니다." });
-        try { await assertRateLimit(`resend-sms:${computePhoneHash(phone)}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 }); } catch { throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "문자 재발송 한도(1일 3회)를 초과했습니다." }); }
         try {
-          const res = (await queueLeadAutomations(docId)) as any;
-          if (res?.createdCount === 0 && (res?.skippedCount ?? 0) > 0) throw new TRPCError({ code: "CONFLICT", message: "모든 메시지 작업이 이미 존재합니다." });
-        } catch (e: any) { if (e?.code === "CONFLICT" || e?.message?.includes("CONFLICT")) throw e; captureServerError(e, { stage: "consultations.resendSms", docId }); }
-        try { await createConsultationActivity({ consultationId: docId, type: "reminder", channel: "sms", body: "기존 안내 문자 재발송 요청" }); } catch (e) { captureServerError(e, { stage: "consultations.resendSms.activity", docId }); }
-        return { id: docId, isDuplicate: true, success: true };
+          if (docId && docId.trim().length > 0 && !docId.includes("/")) {
+            const snap = await firestore.collection("consultationRequests").doc(docId).get();
+            if (snap.exists) {
+              const phone = normalizePhoneKr(decryptLeadField(snap.data()?.phone));
+              if (phone) {
+                try {
+                  await assertRateLimit(`resend-sms:${computePhoneHash(phone)}`, { maxRequests: 3, windowMs: 24 * 60 * 60 * 1000 });
+                  await queueLeadAutomations(docId);
+                  await createConsultationActivity({ consultationId: docId, type: "reminder", channel: "sms", body: "기존 안내 문자 재발송 요청" });
+                } catch (e: any) { captureServerError(e, { stage: "consultations.resendSms", docId }); }
+              }
+            }
+          }
+        } catch (e: any) { captureServerError(e, { stage: "consultations.resendSms", docId }); }
+        return { id: "", isDuplicate: true, success: true };
       }
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
-      return withDegradedIntake(input as any, { ipHash: hashIp(ip) }, () => createConsultationCore({ ...(input as any), ipHash: hashIp(ip) }));
+      const result = (await withDegradedIntake(input as any, { ipHash: hashIp(ip) }, () => createConsultationCore({ ...(input as any), ipHash: hashIp(ip) }))) as any;
+      if (result?.isDuplicate) return { id: "", isDuplicate: true };
+      return result;
     }),
 });

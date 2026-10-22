@@ -391,7 +391,7 @@
   "dialog.sent.copied": "コピー完了",
   "dialog.sent.manageBooking": "予約日付・時間管理",
   "dialog.sent.duplicateTitle": "受付済みの相談",
-  "dialog.sent.duplicateDesc": "既に受付済みの相談があります。ご案内メッセージを再送しますか？",
+  "dialog.sent.duplicateDesc": "既に受付済みの相談があります。担当者より間もなくご連絡いたします。",
   "dialog.sent.resendSms": "メッセージ再送",
   "dialog.sent.resendingSms": "送信中...",
   "dialog.sent.resendSuccess": "ご案内メッセージを再送しました。",

@@ -391,7 +391,7 @@
   "dialog.sent.copied": "Đã sao chép!",
   "dialog.sent.manageBooking": "Quản lý lịch hẹn tư vấn",
   "dialog.sent.duplicateTitle": "Đã có yêu cầu tư vấn",
-  "dialog.sent.duplicateDesc": "Bạn đã có yêu cầu tư vấn đã đăng ký. Bạn có muốn chúng tôi gửi lại tin nhắn hướng dẫn không?",
+  "dialog.sent.duplicateDesc": "Bạn đã có yêu cầu tư vấn đã đăng ký. Nhân viên phụ trách sẽ liên hệ với bạn sớm.",
   "dialog.sent.resendSms": "Gửi lại tin nhắn",
   "dialog.sent.resendingSms": "Đang gửi...",
   "dialog.sent.resendSuccess": "Tin nhắn hướng dẫn đã được gửi lại.",

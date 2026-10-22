@@ -78,7 +78,7 @@ const basePayload = (overrides: Record<string, any> = {}) => ({
   marketingConsent: true, consent: true, ...overrides,
 });
 
-describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
+describe("HOTFIX17-A & PL-W1A: Lead Integrity & Deduplication Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     txDocStore.clear();
@@ -86,7 +86,7 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
     mockColGet.mockResolvedValue({ empty: true, docs: [] });
   });
 
-  it("1. 30일 이내 중복 인입 시 토큰 미반환 및 JSON 토큰/경로 0건 검증", async () => {
+  it("1. 30일 이내 중복 인입 시 토큰 미반환 및 ID 은닉 (id='')", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockGet.mockResolvedValueOnce({
       empty: false,
@@ -97,7 +97,7 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
       }],
     });
     const result = await caller.create(basePayload({ name: "재신청고객" }));
-    expect(result.id).toBe("consult-existing-001");
+    expect(result.id).toBe("");
     expect(result.isDuplicate).toBe(true);
     expect(result.portalToken).toBeUndefined();
     expect(result.confirmationToken).toBeUndefined();
@@ -108,53 +108,52 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
     expect(mockCreateRequest).not.toHaveBeenCalled();
   });
 
-  it("2. 안내 문자 재발송: 3회 성공 후 4회째 429(TOO_MANY_REQUESTS) 반환 및 전화번호/토큰 미노출", async () => {
+  it("2. 안내 문자 재발송: 3회 성공 후 4회째에도 { id: '', isDuplicate: true, success: true } 일관 반환", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockDocGet.mockResolvedValue({ exists: true, data: () => ({ phone: "010-1234-5678", name: "재신청고객", portalToken: "secret-token-123" }) });
     for (let i = 1; i <= 3; i++) {
       const res = await caller.create({ action: "resendSms", consultationId: "consult-existing-001", phone: "010-1234-5678" });
       expect(res.success).toBe(true);
+      expect(res.id).toBe("");
       expect(JSON.stringify(res)).not.toMatch(/portalToken|confirmationToken|\/my-consultation\/|secret-token-123/);
     }
-    try {
-      await caller.create({ action: "resendSms", consultationId: "consult-existing-001", phone: "010-1234-5678" });
-      expect.unreachable("4회째 호출은 429 에러로 거부되어야 합니다.");
-    } catch (err: any) {
-      expect(err.code).toBe("TOO_MANY_REQUESTS");
-      expect(err.message).toMatch(/문자 재발송 한도/);
-    }
+    const res4 = await caller.create({ action: "resendSms", consultationId: "consult-existing-001", phone: "010-1234-5678" });
+    expect(res4).toEqual({ id: "", isDuplicate: true, success: true });
   });
 
-  it("2-b. 안내 문자 재발송 시 모든 템플릿 예약된 경우 CONFLICT 반환", async () => {
+  it("2-b. 안내 문자 재발송 시 모든 템플릿 예약된 경우에도 일관된 성공 응답 반환", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockDocGet.mockResolvedValueOnce({ exists: true, data: () => ({ phone: "010-1234-5678", name: "재발송고객" }) });
     mockQueueLeadAutomations.mockResolvedValueOnce({ createdCount: 0, skippedCount: 3 });
-    await expect(caller.create({ action: "resendSms", consultationId: "consult-conflict-001", phone: "010-1234-5678" })).rejects.toMatchObject({ code: "CONFLICT" });
+    const res = await caller.create({ action: "resendSms", consultationId: "consult-conflict-001", phone: "010-1234-5678" });
+    expect(res).toEqual({ id: "", isDuplicate: true, success: true });
   });
 
-  it("2-c. 안내 문자 재발송 시 일부 템플릿 성공적 예약 시 정상 반환", async () => {
+  it("2-c. 안내 문자 재발송 시 일부 템플릿 성공적 예약 시 정상 반환 (id='')", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockDocGet.mockResolvedValueOnce({ exists: true, data: () => ({ phone: "010-1234-5678", name: "재발송고객" }) });
     mockQueueLeadAutomations.mockResolvedValueOnce({ createdCount: 1, skippedCount: 2 });
     const res = await caller.create({ action: "resendSms", consultationId: "consult-partial-001", phone: "010-1234-5678" });
     expect(res.success).toBe(true);
-    expect(res.id).toBe("consult-partial-001");
+    expect(res.id).toBe("");
   });
 
-  it("3. 종결군(installed) 리드 재신청 시 leadStage 유지", async () => {
+  it("3. 종결군(installed) 리드 재신청 시 leadStage 유지 및 id=''", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockGet.mockResolvedValueOnce({ empty: false, docs: [{ id: "consult-installed-001", ref: { update: mockDocUpdate }, data: () => ({ leadStage: "installed", reapplyCount: 2 }) }] });
     const result = await caller.create(basePayload({ name: "설치완료고객", phone: "010-1111-2222" }));
-    expect(result.id).toBe("consult-installed-001");
+    expect(result.id).toBe("");
+    expect(result.isDuplicate).toBe(true);
     expect(mockDocUpdate).toHaveBeenCalledWith(expect.objectContaining({ duplicateOf: "consult-installed-001", reopenedAt: expect.any(Date) }));
     expect(mockDocUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ leadStage: expect.anything() }));
   });
 
-  it("4. 진행군(consulting) 리드 재신청 시 leadStage 유지 및 reopenedAt/reopenCount 기록", async () => {
+  it("4. 진행군(consulting) 리드 재신청 시 leadStage 유지 및 reopenedAt/reopenCount 기록, id=''", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockGet.mockResolvedValueOnce({ empty: false, docs: [{ id: "consult-ongoing-001", ref: { update: mockDocUpdate }, data: () => ({ leadStage: "consulting", reopenCount: 1 }) }] });
     const result = await caller.create(basePayload({ name: "진행중고객", phone: "010-3333-4444" }));
-    expect(result.id).toBe("consult-ongoing-001");
+    expect(result.id).toBe("");
+    expect(result.isDuplicate).toBe(true);
     expect(mockDocUpdate).toHaveBeenCalledWith(expect.objectContaining({ duplicateOf: "consult-ongoing-001", reopenedAt: expect.any(Date), reopenCount: expect.anything() }));
     expect(mockDocUpdate).not.toHaveBeenCalledWith(expect.objectContaining({ leadStage: expect.anything() }));
   });
@@ -169,7 +168,7 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
     expect(result.portalToken).toBeDefined();
   });
 
-  it("6. 레거시 30일 조회: 저장 +821012345678, 00821012345678, 010-1234-5678 각각에 대해 숫자형 재접수 시 기존 ID 반환", async () => {
+  it("6. 레거시 30일 조회: 숫자형 재접수 시 isDuplicate: true 및 id=''", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     for (const legacyPhone of ["+821012345678", "00821012345678", "010-1234-5678"]) {
       txDocStore.clear(); mockGet.mockReset(); mockDocUpdate.mockReset();
@@ -177,18 +176,20 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
       mockGet.mockResolvedValueOnce({ empty: true, docs: [] });
       mockDocGet.mockResolvedValueOnce({ exists: true, id: `legacy-${legacyPhone}`, ref: { update: mockDocUpdate }, data: () => ({ phone: legacyPhone, leadStage: "consulting", reopenCount: 0 }) });
       const result = await caller.create(basePayload({ name: "레거시고객", phone: "01012345678" }));
-      expect(result.id).toBe(`legacy-${legacyPhone}`);
+      expect(result.id).toBe("");
+      expect(result.isDuplicate).toBe(true);
     }
   });
 
-  it("7. 안내 문자 재발송: 기존 작업 존재 시 CONFLICT 에러 전파", async () => {
+  it("7. 안내 문자 재발송: 기존 작업 존재 시에도 내부 로그 후 동일 응답 반환", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     mockDocGet.mockResolvedValue({ exists: true, data: () => ({ phone: "010-9999-8888", name: "재발송고객" }) });
     mockQueueLeadAutomations.mockRejectedValueOnce(new TRPCError({ code: "CONFLICT", message: "메시지 작업이 이미 존재합니다" }));
-    await expect(caller.create({ action: "resendSms", consultationId: "consult-conflict-001" })).rejects.toThrow("메시지 작업이 이미 존재합니다");
+    const res = await caller.create({ action: "resendSms", consultationId: "consult-conflict-001" });
+    expect(res).toEqual({ id: "", isDuplicate: true, success: true });
   });
 
-  it("8. 같은 전화번호로 연속 신청 시 두 번째는 leadGuards 감지로 isDuplicate:true 및 기존 ID 반환", async () => {
+  it("8. 같은 전화번호로 연속 신청 시 두 번째는 leadGuards 감지로 isDuplicate:true 및 id=''", async () => {
     const caller = consultationsRouter.createCaller({ req: { ip: "127.0.0.1" } as any, user: null });
     const res1 = await caller.create(basePayload({ phone: "010-7777-8888", name: "중복고객" }));
     expect(res1.id).toBeDefined();
@@ -196,6 +197,6 @@ describe("HOTFIX17-A: Lead Integrity & Deduplication Tests", () => {
 
     const res2 = await caller.create(basePayload({ phone: "010-7777-8888", name: "중복고객재신청" }));
     expect(res2.isDuplicate).toBe(true);
-    expect(res2.id).toBe(res1.id);
+    expect(res2.id).toBe("");
   });
 });

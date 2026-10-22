@@ -391,7 +391,7 @@
   "dialog.sent.copied": "คัดลอกเรียบร้อย!",
   "dialog.sent.manageBooking": "จัดการการจองคำปรึกษา",
   "dialog.sent.duplicateTitle": "มีคำขอปรึกษาอยู่แล้ว",
-  "dialog.sent.duplicateDesc": "คุณมีคำขอปรึกษาที่ลงทะเบียนไว้แล้ว ต้องการให้เราส่งข้อความแนะนำอีกครั้งหรือไม่?",
+  "dialog.sent.duplicateDesc": "คุณมีคำขอปรึกษาที่ลงทะเบียนไว้แล้ว เจ้าหน้าที่จะติดต่อกลับในไม่ช้า",
   "dialog.sent.resendSms": "ส่งข้อความอีกครั้ง",
   "dialog.sent.resendingSms": "กำลังส่ง...",
   "dialog.sent.resendSuccess": "ส่งข้อความแนะนำเรียบร้อยแล้ว",

@@ -391,7 +391,7 @@
   "dialog.sent.copied": "已复制",
   "dialog.sent.manageBooking": "管理预约日期与时间",
   "dialog.sent.duplicateTitle": "已有咨询记录",
-  "dialog.sent.duplicateDesc": "您已提交过咨询申请。需要为您重新发送此前的通知短信吗？",
+  "dialog.sent.duplicateDesc": "您已提交过咨询申请。工作人员将尽快与您联系。",
   "dialog.sent.resendSms": "重发短信",
   "dialog.sent.resendingSms": "发送中...",
   "dialog.sent.resendSuccess": "通知短信已重新发送。",

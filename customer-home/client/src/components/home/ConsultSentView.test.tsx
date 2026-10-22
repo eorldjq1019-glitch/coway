@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, screen, cleanup } from "@testing-library/react";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { ConsultSentView } from "./ConsultSentView";
 import { Dialog } from "@/components/ui/dialog";
@@ -14,17 +14,11 @@ vi.mock("@/lib/trpc", () => ({
           isPending: false,
         }),
       },
-      resendSms: {
-        useMutation: () => ({
-          mutate: vi.fn(),
-          isPending: false,
-        }),
-      },
     },
   },
 }));
 
-describe("HOTFIX17-A: ConsultSentView Duplicate Lead & Token Privacy", () => {
+describe("PL-W1A-3: ConsultSentView Duplicate Lead & Token Privacy", () => {
   afterEach(() => {
     cleanup();
   });
@@ -56,15 +50,13 @@ describe("HOTFIX17-A: ConsultSentView Duplicate Lead & Token Privacy", () => {
     expect(screen.queryByText(/이미 접수된 상담이 있습니다/)).toBeNull();
   });
 
-  it("2. 중복 리드(isDuplicate=true): 포털 토큰 미노출 + 재발송 안내 및 버튼 노출", () => {
-    const handleResend = vi.fn();
+  it("2. 중복 리드(isDuplicate=true): 포털 토큰 미노출 + 재발송 버튼 없음 + duplicateDesc 안내 문구 노출", () => {
     render(
       <Dialog open={true}>
         <ConsultSentView
           {...defaultProps}
           portalToken={undefined}
           isDuplicate={true}
-          onResendSms={handleResend}
         />
       </Dialog>
     );
@@ -73,10 +65,8 @@ describe("HOTFIX17-A: ConsultSentView Duplicate Lead & Token Privacy", () => {
     expect(screen.queryByText(/예약 날짜·시간 관리/)).toBeNull();
     expect(screen.getByText(/이미 접수된 상담이 있습니다/)).toBeDefined();
 
-    const resendBtn = screen.getByRole("button", { name: /문자 재발송/ });
-    expect(resendBtn).toBeDefined();
-
-    fireEvent.click(resendBtn);
-    expect(handleResend).toHaveBeenCalledTimes(1);
+    // PL-W1A: 문자 재발송 버튼은 노출되지 않음
+    expect(screen.queryByRole("button", { name: /문자/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /재발송/ })).toBeNull();
   });
 });

@@ -64,14 +64,14 @@ vi.mock("./db/legalDocs.js", () => ({
 
 import { consultationsRouter } from "./routers/consultations.js";
 
-describe("PH26: 문자 재발송 레이트리밋 키 해시화 (resendSms.rateKey.test.ts)", () => {
+describe("PH26 & PL-W1A: 문자 재발송 레이트리밋 키 검증 (resendSms.rateKey.test.ts)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockConsultationDocs.clear();
     rateLimitCalls.length = 0;
   });
 
-  it("① resendSms 호출 시 레이트리밋 키가 resend-sms: 접두사를 가지며 평문 번호를 포함하지 않는다", async () => {
+  it("① resendSms 호출 시 IP 레이트리밋과 전화번호 해시 레이트리밋이 적용되며 평문 번호를 포함하지 않는다", async () => {
     const rawPhone = "010-1234-5678";
     const plainNormPhone = "01012345678";
     mockConsultationDocs.set("consult-resend-001", {
@@ -86,9 +86,13 @@ describe("PH26: 문자 재발송 레이트리밋 키 해시화 (resendSms.rateKe
     });
 
     expect(res.success).toBe(true);
-    expect(rateLimitCalls.length).toBe(1);
+    expect(res.id).toBe("");
+    expect(rateLimitCalls.length).toBe(2);
+    expect(rateLimitCalls[0]?.key).toBe("resend-sms-ip:127.0.0.1");
 
-    const rateKey = rateLimitCalls[0]?.key ?? "";
+    const phoneRateCall = rateLimitCalls.find((c) => !c.key.startsWith("resend-sms-ip:"));
+    expect(phoneRateCall).toBeDefined();
+    const rateKey = phoneRateCall?.key ?? "";
     // ① resend-sms: 로 시작
     expect(rateKey.startsWith("resend-sms:")).toBe(true);
 
@@ -125,11 +129,12 @@ describe("PH26: 문자 재발송 레이트리밋 키 해시화 (resendSms.rateKe
     await caller.create({ action: "resendSms", consultationId: "consult-phone-a2" });
     await caller.create({ action: "resendSms", consultationId: "consult-phone-b" });
 
-    expect(rateLimitCalls.length).toBe(3);
+    const phoneCalls = rateLimitCalls.filter((c) => !c.key.startsWith("resend-sms-ip:"));
+    expect(phoneCalls.length).toBe(3);
 
-    const keyA1 = rateLimitCalls[0]?.key;
-    const keyA2 = rateLimitCalls[1]?.key;
-    const keyB = rateLimitCalls[2]?.key;
+    const keyA1 = phoneCalls[0]?.key;
+    const keyA2 = phoneCalls[1]?.key;
+    const keyB = phoneCalls[2]?.key;
 
     // 같은 번호면 같은 키
     expect(keyA1).toBe(keyA2);

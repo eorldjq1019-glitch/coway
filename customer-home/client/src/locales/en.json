@@ -391,7 +391,7 @@
   "dialog.sent.copied": "Copied",
   "dialog.sent.manageBooking": "Manage Booking Date & Time",
   "dialog.sent.duplicateTitle": "Existing Consultation Found",
-  "dialog.sent.duplicateDesc": "You already have a registered consultation. Would you like us to resend the previous notification message?",
+  "dialog.sent.duplicateDesc": "You already have a registered consultation. A representative will contact you shortly.",
   "dialog.sent.resendSms": "Resend Text Message",
   "dialog.sent.resendingSms": "Resending...",
   "dialog.sent.resendSuccess": "Notification text message has been resent.",

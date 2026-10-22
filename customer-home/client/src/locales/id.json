@@ -383,7 +383,7 @@
   "dialog.sent.copied": "Tersalin",
   "dialog.sent.manageBooking": "Kelola Tanggal & Waktu Reservasi",
   "dialog.sent.duplicateTitle": "Konsultasi Sudah Ada",
-  "dialog.sent.duplicateDesc": "Anda sudah memiliki konsultasi yang terdaftar. Apakah Anda ingin kami mengirim ulang pesan panduan sebelumnya?",
+  "dialog.sent.duplicateDesc": "Anda sudah memiliki konsultasi yang terdaftar. Petugas kami akan segera menghubungi Anda.",
   "dialog.sent.resendSms": "Kirim Ulang SMS",
   "dialog.sent.resendingSms": "Mengirim...",
   "dialog.sent.resendSuccess": "Pesan panduan telah dikirim ulang.",

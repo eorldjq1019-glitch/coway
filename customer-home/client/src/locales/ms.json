@@ -383,7 +383,7 @@
   "dialog.sent.copied": "Disalin",
   "dialog.sent.manageBooking": "Urus Tarikh & Masa Tempahan",
   "dialog.sent.duplicateTitle": "Konsultasi Sedia Ada Ditemui",
-  "dialog.sent.duplicateDesc": "Anda sudah mempunyai konsultasi yang berdaftar. Adakah anda ingin kami menghantar semula mesej panduan terdahulu?",
+  "dialog.sent.duplicateDesc": "Anda sudah mempunyai konsultasi yang berdaftar. Pegawai kami akan menghubungi anda sebentar lagi.",
   "dialog.sent.resendSms": "Hantar Semula SMS",
   "dialog.sent.resendingSms": "Menghantar...",
   "dialog.sent.resendSuccess": "Mesej panduan telah dihantar semula.",
