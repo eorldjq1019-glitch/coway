@@ -268,7 +268,7 @@
         "name": "GET /api/hq-report/:token"
       },
       "file": "server/_core/cronRoutes.ts",
-      "line": 167,
+      "line": 189,
       "chain": [
         "captureServerError",
         "maskErrorPii",
