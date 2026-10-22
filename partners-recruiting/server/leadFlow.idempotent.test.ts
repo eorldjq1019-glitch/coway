@@ -161,9 +161,11 @@ describe("partners-recruiting submitConsultation idempotent & notification branc
     const formSubmitted = (store["trackingEvents"] ?? []).filter((e) => e.data.eventType === "form_submitted");
     expect(formSubmitted.length).toBe(1);
 
-    expect(res2.id).toBe(res1.id);
-    expect(res2.completionToken).toBe(res1.completionToken);
-    expect(res2.customerToken).toBe(res1.customerToken);
+    expect(res1.isExisting).toBe(false);
+    expect(res2.isExisting).toBe(true);
+    expect((res2 as any).id).toBeUndefined();
+    expect((res2 as any).completionToken).toBeUndefined();
+    expect((res2 as any).customerToken).toBeUndefined();
 
     expect(store["messageJobs"]?.length ?? 0).toBe(0);
   });

@@ -27,6 +27,7 @@ import { getRecruitingClaims, getBusinessInfo, getCommissionConfig, getCommissio
 import { createLeadNewNotification } from "./db/leadNotification.js";
 import { captureServerError } from "./_core/monitoring.js";
 import { resolveReferralCode } from "./db/referralLookup.js";
+import { toPublicSubmitResult } from "./publicMappers.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -92,7 +93,9 @@ export const appRouter = router({
         referralCodeRaw: ref.raw,
         referralCodeInvalid: ref.invalid,
       });
-      await queueLeadAutomations(created.id);
+      if (!(created as any).isExisting) {
+        await queueLeadAutomations(created.id);
+      }
       await createLeadNewNotification({
         consultationId: created.id,
         name: input.name,
@@ -101,7 +104,7 @@ export const appRouter = router({
       if (!(created as any).isExisting) {
         await recordTrackingEvent({ eventType: "form_submitted", path: "/", visitorId: `lead-${created.id}`, referralCode: ref.code ?? undefined, utmSource: input.utmSource, utmMedium: input.utmMedium, utmCampaign: input.utmCampaign });
       }
-      return created;
+      return toPublicSubmitResult(created);
     }),
     completion: publicProcedure.input(z.object({ token: leadTokenSchema })).query(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
