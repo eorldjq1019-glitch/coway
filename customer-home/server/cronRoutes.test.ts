@@ -13,6 +13,7 @@ const mockCleanupEnvelopes = vi.fn(), mockRetrySync = vi.fn(), mockDailyAggregat
 const mockExpireAgentPending = vi.fn(), mockStorageDeleteStale = vi.fn(), mockPurgeClientErrors = vi.fn();
 const mockPurgeAnalyticsEvents = vi.fn();
 const mockScaleThresholds = vi.fn(), mockResolveFirebaseUser = vi.fn(), mockCreateAuditLog = vi.fn().mockResolvedValue(undefined);
+const mockAuthenticateRequest = vi.fn();
 const mockCapacityCheck = vi.fn().mockResolvedValue({ ok: true });
 const callOrder: string[] = [];
 const mockCaptureServerError = vi.fn(async (..._args: any[]) => {
@@ -33,6 +34,11 @@ vi.mock("./db/dailyAggregation.js", () => ({ runDailyAggregation: (d?: string) =
 vi.mock("./db/agentIntake.js", () => ({ expireUnconfirmedAgentIntakes: () => mockExpireAgentPending() }));
 vi.mock("./capacity/capacityAlerts.js", () => ({ runCapacityCheck: (...args: any[]) => mockCapacityCheck(...args) }));
 vi.mock("./_core/firebaseAuth.js", () => ({ resolveFirebaseUser: (req: any) => mockResolveFirebaseUser(req) }));
+vi.mock("./_core/sdk.js", () => ({
+  sdk: {
+    authenticateRequest: (req: any) => mockAuthenticateRequest(req),
+  },
+}));
 vi.mock("./db/admin.users.js", () => ({ createAuditLog: (data: any) => mockCreateAuditLog(data) }));
 vi.mock("./storage.js", () => ({ storageDeleteStale: (...args: any[]) => mockStorageDeleteStale(...args), storageDelete: vi.fn(async () => true), storageGetObject: vi.fn(async () => null) }));
 const mockHqReportBlobDelete = vi.fn(async () => {});
@@ -114,6 +120,7 @@ describe("cronRoutes and vercelConfig tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockResolveFirebaseUser.mockReset();
+    mockAuthenticateRequest.mockReset();
     mockCreateAuditLog.mockClear();
     mockRetentionPurge.mockResolvedValue({ processedCount: 2, cutoffDate: new Date() });
     mockCleanupEnvelopes.mockResolvedValue(3); mockPurgeAuditLogs.mockResolvedValue(5);
@@ -218,33 +225,46 @@ describe("cronRoutes and vercelConfig tests", () => {
     expect(((await res.json()) as any).ok).toBe(true);
   });
 
-  it("9. /api/hq-report/:token 헤더 우회 차단(403), 인증 주입 및 감사로그, 1회용 토큰 소거", async () => {
+  it("9. /api/hq-report/:token 쿠키 세션 MFA 인증, 1회용 토큰 소거, 감사로그", async () => {
     const port = await getPort();
     const token = ["test-token-", "single-use-12345"].join("");
     const buffer = Buffer.from("fake-excel-content");
-    hqReportTokens.set(token, { key: "hq-reports/test.xlsx", filename: "test.xlsx", expiresAt: Date.now() + 600000, buffer });
+    hqReportTokens.set(token, { key: "hq-reports/test.xlsx", filename: "test.xlsx", expiresAt: Date.now() + 600000, buffer, issuerOpenId: "pres-1" });
 
-    mockResolveFirebaseUser.mockResolvedValueOnce(null);
-    const bypassRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
-      headers: { "x-test-role": "president" },
+    // (1) 쿠키 세션 없음 -> 401
+    mockAuthenticateRequest.mockRejectedValueOnce(new Error("No session"));
+    const noSessionRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`);
+    expect(noSessionRes.status).toBe(401);
+
+    // (2) 대표인데 mfaVerified false -> 403
+    mockAuthenticateRequest.mockResolvedValueOnce({
+      id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test", mfaVerified: false,
     });
-    expect(bypassRes.status).toBe(403);
+    const noMfaRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`);
+    expect(noMfaRes.status).toBe(403);
 
-    mockResolveFirebaseUser.mockResolvedValueOnce({ id: "mgr-1", openId: "mgr-1", role: "manager" });
-    const forbiddenRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, {
-      headers: { authorization: "Bearer fake-token" },
+    // (3) 다른 openId 세션 -> 403
+    mockAuthenticateRequest.mockResolvedValueOnce({
+      id: "other-user", openId: "other-user", role: "president", email: "other@coway.test", mfaVerified: true,
     });
-    expect(forbiddenRes.status).toBe(403);
+    const otherUserRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`);
+    expect(otherUserRes.status).toBe(403);
 
-    mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test" });
-    const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, { headers: { authorization: "Bearer pres-token" } });
+    // (4) 정상 -> 200 + 토큰 1회 소거 + 감사로그
+    mockAuthenticateRequest.mockResolvedValueOnce({
+      id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test", mfaVerified: true,
+    });
+    const firstRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`);
     expect(firstRes.status).toBe(200);
     expect(firstRes.headers.get("cache-control")).toBe("no-store");
     expect(await firstRes.text()).toBe("fake-excel-content");
     expect(mockCreateAuditLog).toHaveBeenCalledWith(expect.objectContaining({ action: "intake.hq_report_download", actorId: "pres-1", entityId: token.slice(0, 8) }));
 
-    mockResolveFirebaseUser.mockResolvedValueOnce({ id: "pres-1", openId: "pres-1", role: "president" });
-    const secondRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`, { headers: { authorization: "Bearer pres-token" } });
+    // (5) 같은 토큰 2회째 -> 404
+    mockAuthenticateRequest.mockResolvedValueOnce({
+      id: "pres-1", openId: "pres-1", role: "president", email: "pres@coway.test", mfaVerified: true,
+    });
+    const secondRes = await fetch(`http://127.0.0.1:${port}/api/hq-report/${token}`);
     expect(secondRes.status).toBe(404);
     expect(((await secondRes.json()) as any).error).toBe("NOT_FOUND");
   });

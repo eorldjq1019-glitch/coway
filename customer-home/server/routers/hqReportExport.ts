@@ -19,11 +19,12 @@ export interface HqReportTokenEntry {
   expiresAt: number;
   buffer?: Buffer;
   key?: string;
+  issuerOpenId?: string;
 }
 
 export const hqReportTokens = new Map<string, HqReportTokenEntry>();
 
-export async function consumeToken(token: string): Promise<{ filename: string; buffer?: Buffer; stream?: any; key?: string } | null> {
+export async function consumeToken(token: string): Promise<{ filename: string; buffer?: Buffer; stream?: any; key?: string; issuerOpenId?: string } | null> {
   const mem = hqReportTokens.get(token);
   if (mem) {
     hqReportTokens.delete(token);
@@ -37,14 +38,14 @@ export async function consumeToken(token: string): Promise<{ filename: string; b
       return null;
     }
     if (Date.now() > mem.expiresAt) return null;
-    return { filename: mem.filename, buffer: mem.buffer, key: mem.key || mem.filename };
+    return { filename: mem.filename, buffer: mem.buffer, key: mem.key || mem.filename, issuerOpenId: mem.issuerOpenId };
   }
   const blob = await takeHqReportBlob(token).catch((err) => {
     console.warn("[consumeToken] takeHqReportBlob failed", err);
     return null;
   });
   if (!blob) return null;
-  return { filename: blob.filename, buffer: blob.buffer, key: blob.filename };
+  return { filename: blob.filename, buffer: blob.buffer, key: blob.filename, issuerOpenId: (blob as any).issuerOpenId };
 }
 
 function generatePassword(length = 16): string {
@@ -151,11 +152,13 @@ export const hqReportExportRouter = router({
       const filename = `hq_report_${ymdKst()}_${crypto.randomUUID().slice(0, 8)}.xlsx`;
       const token = crypto.randomBytes(32).toString("hex");
       const expiresAt = Date.now() + 10 * 60 * 1000;
+      const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
+
       await saveHqReportBlob(token, buffer, { filename, expiresAt });
-      hqReportTokens.set(token, { key: filename, filename, expiresAt, buffer });
+      hqReportTokens.set(token, { key: filename, filename, expiresAt, buffer, issuerOpenId: actorId });
 
       const url = `/api/hq-report/${token}`;
-      const actorId = ctx.user?.openId ?? ctx.user?.id ?? "president";
+
       // Audit compliance: createAuditLog equivalent
       await firestore.collection("auditLogs").add({
         action: "hq_report.export",
