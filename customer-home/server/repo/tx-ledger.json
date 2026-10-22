@@ -532,6 +532,16 @@
       "raceTest": null
     },
     {
+      "site": "server/db/partnerReferrals.ts#changeReferralCode#1",
+      "line": 135,
+      "domain": "R4",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/partnerReferrals.ts#approveConsultationAsPartner#1",
       "line": 55,
       "domain": "R4",

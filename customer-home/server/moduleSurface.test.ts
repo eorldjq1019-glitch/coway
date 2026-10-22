@@ -28,6 +28,14 @@ vi.mock("./_core/firestore.js", () => {
         ref: null as any,
         get: async () => ({ exists: col.has(id), id, ref: docRef, data: () => col.get(id) }),
         set: async (d: any) => col.set(id, d),
+        create: async (d: any) => {
+          if (col.has(id)) {
+            const err: any = new Error(`Document already exists: ${id}`);
+            err.code = 6;
+            throw err;
+          }
+          col.set(id, d);
+        },
         update: async (p: any) => col.set(id, { ...col.get(id), ...p }),
         delete: async () => col.delete(id),
       };
@@ -46,6 +54,16 @@ vi.mock("./_core/firestore.js", () => {
           delete: (ref: any) => ops.push(() => ref.delete()),
           commit: async () => { for (const op of ops) await op(); },
         };
+      },
+      runTransaction: async (fn: any) => {
+        const tx = {
+          get: async (target: any) => target.get(),
+          set: (ref: any, d: any) => ref.set(d),
+          create: (ref: any, d: any) => (ref.create ? ref.create(d) : ref.set(d)),
+          update: (ref: any, p: any) => ref.update(p),
+          delete: (ref: any) => ref.delete(),
+        };
+        return await fn(tx);
       },
     },
   };
@@ -124,7 +142,7 @@ describe("M32: db.ts 모듈 서피스 무결성 검증 (moduleSurface.test.ts)",
     refs.set("CWOLD1", { id: "CWOLD1", code: "CWOLD1" });
     refs.set("CWEXIST", { id: "CWEXIST", code: "CWEXIST" });
 
-    await expect(changeReferralCode("CWOLD1", "CWEXIST")).rejects.toThrow("이미 사용 중인 추천인 코드입니다.");
+    await expect(changeReferralCode("CWOLD1", "CWEXIST")).rejects.toThrow(/이미 (사용 중인 추천인|쓰이는) 코드/);
   });
 
   it("8. 추천인 코드 변경 시 referralUsages가 함께 이전되고 건수를 반환", async () => {

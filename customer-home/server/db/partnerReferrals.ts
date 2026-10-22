@@ -5,14 +5,19 @@ import { consultationDoc } from "./collections.js";
 import { fromFirestoreDoc, toFirestoreDoc, type ReferralCode } from "./partnerTypes.js";
 import { getCommissionTiers } from "./partnerSettings.js";
 import { decryptLeadField } from "./leadCrypto.js";
-import { migrateIssuedReferralCode } from "./partnerIssuedCodeMigration.js";
 import { generateRandomReferralCode } from "./referralCodeGenerator.js";
 import { cachedRead, invalidateRead } from "./readCache.js";
+import {
+  computePreviousCodes,
+  checkAutoApprovalEligibility,
+  toAttributionDispute,
+  type ReferralUsage,
+  type ApprovePartnerResult,
+  type AttributionDispute,
+} from "./partnerLifecyclePure.js";
+
 export const clearReferralCache = () => invalidateRead("referral");
-export type { ReferralCode };
-export type ReferralUsage = {
-  id: string; referralCode: string; consultationId: string; customerName: string; monthlyTotal: number; productIds: string[]; createdAt: Date;
-};
+export type { ReferralCode, ReferralUsage, ApprovePartnerResult, AttributionDispute };
 
 export async function generateUniqueReferralCode(maxRetries = 5): Promise<string> {
   for (let attempt = 0; attempt < maxRetries; attempt++) {
@@ -21,9 +26,6 @@ export async function generateUniqueReferralCode(maxRetries = 5): Promise<string
     if (snap.empty) return candidate;
   }
   throw new Error("추천인 코드 생성에 실패했습니다. 다시 시도해 주세요.");
-}
-export interface ApprovePartnerResult {
-  success: boolean; referralCode: string; code: string; branchId?: string; partnerName?: string; newlyApproved: boolean; skippedReason?: string;
 }
 
 export async function approveConsultationAsPartner(
@@ -55,16 +57,9 @@ export async function approveConsultationAsPartner(
     if (curData.partnerApprovalStatus === "approved" && (curData.issuedReferralCode || curData.referralCode)) {
       return { code: String(curData.issuedReferralCode || curData.referralCode), newlyApproved: false };
     }
-    if (opts?.mode === "auto") {
-      const isPending = curData.partnerApprovalStatus === "pending", isSourcePartner = curData.source === "partner_application";
-      const ca = curData.createdAt, cd = ca?.toDate ? ca.toDate() : (ca instanceof Date ? ca : (ca ? new Date(ca) : null));
-      const isAfterEnabled = opts.enabledAt ? (cd ? cd.getTime() >= opts.enabledAt.getTime() : false) : true;
-      if (!isPending || !isSourcePartner || !isAfterEnabled) {
-        return {
-          code: String(curData.issuedReferralCode || curData.referralCode || ""), newlyApproved: false,
-          skippedReason: !isPending ? "not_pending" : (!isSourcePartner ? "not_partner_application" : "before_enabled_at"),
-        };
-      }
+    const autoCheck = checkAutoApprovalEligibility(curData, opts);
+    if (!autoCheck.allowed) {
+      return { code: String(curData.issuedReferralCode || curData.referralCode || ""), newlyApproved: false, skippedReason: autoCheck.skippedReason };
     }
     const codeSnap = await tx.get(codeRef);
     if (codeSnap.exists) throw new Error("이미 존재하는 추천인 코드입니다.");
@@ -132,35 +127,48 @@ export async function createReferralCode(input: { code: string; label: string; o
   }
 }
 
-export async function changeReferralCode(oldCode: string, newCode: string): Promise<{ success: boolean; oldCode: string; newCode: string; migratedUsagesCount: number; migratedConsultationCount: number }> {
+export async function changeReferralCode(
+  oldCode: string,
+  newCode: string
+): Promise<{ success: boolean; oldCode: string; newCode: string; migratedUsagesCount: number; migratedConsultationCount: number }> {
   const trimmedNew = newCode.trim().toUpperCase(), trimmedOld = oldCode.trim();
-  const [newByCodeSnap, newByIdSnap] = await Promise.all([firestore.collection("referralCodes").where("code", "==", trimmedNew).limit(1).get(), firestore.collection("referralCodes").doc(trimmedNew).get()]);
-  if (!newByCodeSnap.empty || newByIdSnap.exists) throw new Error("이미 사용 중인 추천인 코드입니다.");
-  let oldDocRef: FirebaseFirestore.DocumentReference | null = null, oldDocData: Record<string, unknown> | null = null;
-  const oldById = await firestore.collection("referralCodes").doc(trimmedOld).get();
-  if (oldById.exists) { oldDocRef = oldById.ref; oldDocData = oldById.data() ?? {}; } else {
-    const oldByCode = await firestore.collection("referralCodes").where("code", "==", trimmedOld).limit(1).get();
-    if (!oldByCode.empty) { oldDocRef = oldByCode.docs[0].ref; oldDocData = oldByCode.docs[0].data() ?? {}; }
-  }
-  if (!oldDocRef || !oldDocData) throw new Error("존재하지 않는 추천인 코드입니다.");
-  const usagesQuery = firestore.collection("referralUsages").where("referralCode", "==", trimmedOld);
-  const consultQuery = firestore.collection("consultationRequests").where("referralCode", "==", trimmedOld);
-  const [usagesCount, consultCount] = await Promise.all([
-    "count" in usagesQuery && typeof usagesQuery.count === "function" ? usagesQuery.count().get().then((s) => s.data().count) : usagesQuery.get().then((s) => s.size),
-    "count" in consultQuery && typeof consultQuery.count === "function" ? consultQuery.count().get().then((s) => s.data().count) : consultQuery.get().then((s) => s.size),
-  ]);
-  const totalCount = usagesCount + consultCount;
-  if (totalCount > 450) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `이전 대상이 ${totalCount}건으로 한 번에 옮길 수 없습니다. 관리자에게 문의하세요.` });
-  const [usagesSnap, consultsSnap] = await Promise.all([usagesQuery.get(), consultQuery.get()]);
-  const batch = firestore.batch();
-  for (const doc of usagesSnap.docs) batch.update(doc.ref, { referralCode: trimmedNew });
-  for (const doc of consultsSnap.docs) batch.update(doc.ref, { referralCode: trimmedNew });
-  await migrateIssuedReferralCode(batch, trimmedOld, trimmedNew);
-  if (oldDocRef.id === trimmedOld) { batch.set(firestore.collection("referralCodes").doc(trimmedNew), { ...oldDocData, code: trimmedNew }); batch.delete(oldDocRef); }
-  else { batch.update(oldDocRef, { code: trimmedNew }); }
-  await batch.commit();
+  const counts = await firestore.runTransaction(async (tx) => {
+    const newByIdRef = firestore.collection("referralCodes").doc(trimmedNew);
+    const newByIdSnap = await tx.get(newByIdRef);
+    const newByCodeSnap = await tx.get(firestore.collection("referralCodes").where("code", "==", trimmedNew).limit(1));
+    if (newByIdSnap.exists || !newByCodeSnap.empty) throw new TRPCError({ code: "CONFLICT", message: "이미 쓰이는 코드입니다." });
+
+    let oldDocRef: FirebaseFirestore.DocumentReference | null = null, oldDocData: Record<string, any> | null = null;
+    const oldByIdRef = firestore.collection("referralCodes").doc(trimmedOld);
+    const oldByIdSnap = await tx.get(oldByIdRef);
+    if (oldByIdSnap.exists) {
+      oldDocRef = oldByIdRef; oldDocData = oldByIdSnap.data() ?? {};
+    } else {
+      const oldByCodeSnap = await tx.get(firestore.collection("referralCodes").where("code", "==", trimmedOld).limit(1));
+      if (!oldByCodeSnap.empty) { oldDocRef = oldByCodeSnap.docs[0].ref; oldDocData = oldByCodeSnap.docs[0].data() ?? {}; }
+    }
+    if (!oldDocRef || !oldDocData) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 추천인 코드입니다." });
+
+    const usagesQuery = firestore.collection("referralUsages").where("referralCode", "==", trimmedOld);
+    const consultQuery = firestore.collection("consultationRequests").where("referralCode", "==", trimmedOld);
+    const issuedQuery = firestore.collection("consultationRequests").where("issuedReferralCode", "==", trimmedOld).limit(100);
+
+    const [usagesSnap, consultsSnap, issuedSnap] = await Promise.all([tx.get(usagesQuery), tx.get(consultQuery), tx.get(issuedQuery)]);
+    const totalCount = usagesSnap.size + consultsSnap.size + issuedSnap.size;
+    if (totalCount > 450) throw new TRPCError({ code: "PRECONDITION_FAILED", message: `이전 대상이 ${totalCount}건으로 한 번에 옮길 수 없습니다. 관리자에게 문의하세요.` });
+
+    const previousCodes = computePreviousCodes(oldDocData.previousCodes, trimmedOld, trimmedNew);
+    for (const doc of usagesSnap.docs) tx.update(doc.ref, { referralCode: trimmedNew });
+    for (const doc of consultsSnap.docs) tx.update(doc.ref, { referralCode: trimmedNew });
+    for (const doc of issuedSnap.docs) tx.update(doc.ref, { issuedReferralCode: trimmedNew });
+
+    tx.create(newByIdRef, { ...oldDocData, code: trimmedNew, previousCodes });
+    tx.delete(oldDocRef);
+    return { usages: usagesSnap.size, consults: consultsSnap.size };
+  });
+
   invalidateRead("referral");
-  return { success: true, oldCode: trimmedOld, newCode: trimmedNew, migratedUsagesCount: usagesSnap.size, migratedConsultationCount: consultsSnap.size };
+  return { success: true, oldCode: trimmedOld, newCode: trimmedNew, migratedUsagesCount: counts.usages, migratedConsultationCount: counts.consults };
 }
 
 export async function setReferralCodeEnabled(id: string | number, enabled: boolean): Promise<void> {
@@ -169,22 +177,13 @@ export async function setReferralCodeEnabled(id: string | number, enabled: boole
 }
 
 export async function updatePartnerCowaySellerCode(code: string, cowaySellerCode: string, cowayRegisteredAt?: Date): Promise<void> {
-  await firestore.collection("referralCodes").doc(code).set({
-    cowaySellerCode, cowayRegisteredAt: cowayRegisteredAt ? Timestamp.fromDate(cowayRegisteredAt) : Timestamp.fromDate(new Date()),
-  }, { merge: true });
+  await firestore.collection("referralCodes").doc(code).set({ cowaySellerCode, cowayRegisteredAt: cowayRegisteredAt ? Timestamp.fromDate(cowayRegisteredAt) : Timestamp.fromDate(new Date()) }, { merge: true });
   invalidateRead("referral");
-}
-
-export interface AttributionDispute {
-  id: string; phone: string; firstCode: string; lastCode: string; rule: "first" | "last"; status: "open" | "resolved"; resolvedCode?: string; resolvedBy?: string; resolvedAt?: Date; createdAt: Date; existingId?: string; samePhone: boolean;
 }
 
 export async function listAttributionDisputes(): Promise<AttributionDispute[]> {
   const snap = await firestore.collection("attributionDisputes").orderBy("createdAt", "desc").limit(50).get();
-  return snap.docs.map((d) => {
-    const data = d.data();
-    return { id: d.id, phone: data.phone || "", firstCode: data.firstCode || "", lastCode: data.lastCode || "", rule: data.rule || "first", status: data.status || "open", resolvedCode: data.resolvedCode, resolvedBy: data.resolvedBy, existingId: data.existingId || undefined, samePhone: Boolean(data.phoneHash), resolvedAt: data.resolvedAt?.toDate ? data.resolvedAt.toDate() : undefined, createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : new Date() };
-  });
+  return snap.docs.map((d) => toAttributionDispute(d.data(), d.id));
 }
 
 export async function recordAttributionDispute(params: { phone: string; firstCode: string; lastCode: string; rule?: "first" | "last"; existingId?: string; phoneHash?: string | null }): Promise<string> {

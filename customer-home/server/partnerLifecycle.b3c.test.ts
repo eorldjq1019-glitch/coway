@@ -12,54 +12,110 @@ const referralUsagesStore: Record<string, any> = {};
 const partnerSettlementsStore: Record<string, any> = {};
 const auditLogs: any[] = [];
 let writeCount = 0;
+const docVersions = new Map<string, number>();
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     runTransaction: vi.fn(async (cb: (tx: any) => Promise<any>) => {
-      let written = false;
-      const tx = {
-        get: async (target: any) => {
-          if (written) throw new Error("READ_AFTER_WRITE_VIOLATION");
-          if (typeof target?.get === "function") return target.get();
-          throw new Error("Invalid target for tx.get");
-        },
-        create: async (ref: any, data: any) => {
-          written = true;
-          writeCount++;
-          const id = ref.id;
-          if (referralCodesStore[id]) {
-            const err: any = new Error("ALREADY_EXISTS: Document already exists");
-            err.code = 6;
-            throw err;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const readSet = new Map<string, number>();
+        const stagedWrites: Array<() => void> = [];
+        let written = false;
+
+        const tx = {
+          get: async (target: any) => {
+            if (written) throw new Error("READ_AFTER_WRITE_VIOLATION");
+            if (target?._isQuery) {
+              const snap = await target.get();
+              for (const d of snap.docs) {
+                const key = `${target._colName || "col"}/${d.id}`;
+                readSet.set(key, docVersions.get(key) || 0);
+              }
+              return snap;
+            }
+            if (typeof target?.get === "function") {
+              const snap = await target.get();
+              if (target._colName && target.id) {
+                const key = `${target._colName}/${target.id}`;
+                readSet.set(key, docVersions.get(key) || 0);
+              }
+              return snap;
+            }
+            throw new Error("Invalid target for tx.get");
+          },
+          create: async (ref: any, data: any) => {
+            written = true;
+            const id = ref.id;
+            stagedWrites.push(() => {
+              writeCount++;
+              if (referralCodesStore[id]) {
+                const err: any = new Error("ALREADY_EXISTS: Document already exists");
+                err.code = 6;
+                throw err;
+              }
+              referralCodesStore[id] = { ...data, id };
+              const key = `${ref._colName || "referralCodes"}/${id}`;
+              docVersions.set(key, (docVersions.get(key) || 0) + 1);
+            });
+          },
+          set: async (ref: any, data: any, opts?: any) => {
+            written = true;
+            const id = ref.id;
+            stagedWrites.push(() => {
+              writeCount++;
+              referralCodesStore[id] = opts?.merge ? { ...referralCodesStore[id], ...data } : { ...data, id };
+              const key = `${ref._colName || "referralCodes"}/${id}`;
+              docVersions.set(key, (docVersions.get(key) || 0) + 1);
+            });
+          },
+          update: async (ref: any, data: any) => {
+            written = true;
+            stagedWrites.push(() => {
+              writeCount++;
+              if (ref._colName === "referralCodes") {
+                referralCodesStore[ref.id] = { ...referralCodesStore[ref.id], ...data };
+              } else if (ref._colName === "consultationRequests") {
+                consultationRequestsStore[ref.id] = { ...consultationRequestsStore[ref.id], ...data };
+              } else if (ref._colName === "referralUsages") {
+                referralUsagesStore[ref.id] = { ...referralUsagesStore[ref.id], ...data };
+              }
+              const key = `${ref._colName || "referralCodes"}/${ref.id}`;
+              docVersions.set(key, (docVersions.get(key) || 0) + 1);
+            });
+          },
+          delete: async (ref: any) => {
+            written = true;
+            stagedWrites.push(() => {
+              writeCount++;
+              if (ref._colName === "referralCodes") {
+                delete referralCodesStore[ref.id];
+              }
+              const key = `${ref._colName || "referralCodes"}/${ref.id}`;
+              docVersions.set(key, (docVersions.get(key) || 0) + 1);
+            });
+          },
+        };
+
+        const result = await cb(tx);
+
+        let hasConflict = false;
+        for (const [key, v] of readSet.entries()) {
+          if ((docVersions.get(key) || 0) !== v) {
+            hasConflict = true;
+            break;
           }
-          referralCodesStore[id] = { ...data, id };
-        },
-        set: async (ref: any, data: any, opts?: any) => {
-          written = true;
-          writeCount++;
-          const id = ref.id;
-          referralCodesStore[id] = opts?.merge ? { ...referralCodesStore[id], ...data } : { ...data, id };
-        },
-        update: async (ref: any, data: any) => {
-          written = true;
-          writeCount++;
-          if (ref._colName === "referralCodes") {
-            referralCodesStore[ref.id] = { ...referralCodesStore[ref.id], ...data };
-          } else if (ref._colName === "consultationRequests") {
-            consultationRequestsStore[ref.id] = { ...consultationRequestsStore[ref.id], ...data };
-          } else if (ref._colName === "referralUsages") {
-            referralUsagesStore[ref.id] = { ...referralUsagesStore[ref.id], ...data };
-          }
-        },
-        delete: async (ref: any) => {
-          written = true;
-          writeCount++;
-          if (ref._colName === "referralCodes") {
-            delete referralCodesStore[ref.id];
-          }
-        },
-      };
-      return cb(tx);
+        }
+
+        if (hasConflict) {
+          continue;
+        }
+
+        for (const apply of stagedWrites) {
+          apply();
+        }
+        return result;
+      }
+      throw new Error("TRANSACTION_ABORTED: Too many retries");
     }),
     collection: vi.fn((colName: string) => {
       function makeRef(id: string) {
@@ -153,6 +209,7 @@ describe("PL-B3c: Partner Lifecycle & Referral Code Tests", () => {
     for (const k of Object.keys(consultationRequestsStore)) delete consultationRequestsStore[k];
     for (const k of Object.keys(referralUsagesStore)) delete referralUsagesStore[k];
     for (const k of Object.keys(partnerSettlementsStore)) delete partnerSettlementsStore[k];
+    docVersions.clear();
     auditLogs.length = 0;
     writeCount = 0;
   });
