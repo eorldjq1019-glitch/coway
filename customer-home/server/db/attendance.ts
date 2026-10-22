@@ -1,4 +1,5 @@
 import { isTestAccountEmail } from "../../shared/testAccount.js";
+import { FIELD_STAFF_ROLES } from "../../shared/roles.js";
 import { firestore } from "../_core/firestore.js";
 import { upsertUser } from "./admin.users.js";
 import { ymdKst } from "../../shared/kst.js";
@@ -106,7 +107,7 @@ export type AgentStatusItem = {
 export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusItem[]> {
   const key = `attendance:${branchId ?? "all"}`;
   return cachedRead(key, 60_000, async () => {
-    let query = firestore.collection("users").where("role", "in", ["agent", "manager"]);
+    let query = firestore.collection("users").where("role", "in", FIELD_STAFF_ROLES);
     if (branchId && branchId !== "all") {
       query = query.where("branchId", "==", branchId);
     }

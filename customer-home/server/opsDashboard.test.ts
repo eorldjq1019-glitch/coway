@@ -18,7 +18,7 @@ describe("OPS1: opsDashboard 순수 계산 로직 검증", () => {
     expect(res.funnel.find((f) => f.step === "lead")?.count).toBe(1);
   });
 
-  it("② 대표·개발자·지점장·pending 배정 건은 순위에 없음, 배정 0 상담원은 맨 아래에 있음, assignedToUserId 만 있는 건도 집계", () => {
+  it("② 대표·개발자·pending 배정 건은 순위에 없음, 지점장 배정 건은 순위에 포함, 배정 0 상담원은 맨 아래에 있음, assignedToUserId 만 있는 건도 집계", () => {
     const users = [
       { openId: "ag1", name: "상담원1", role: "agent" },
       { openId: "ag2", name: "상담원2", role: "agent" },
@@ -39,10 +39,10 @@ describe("OPS1: opsDashboard 순수 계산 로직 검증", () => {
     ];
     const res = computeOpsDashboard({ leads, users, range: defaultRange });
     const agentIds = res.agents.map((a) => a.userId);
-    expect(agentIds).toEqual(["ag1", "mgr1", "ag2"]);
+    expect(agentIds).toEqual(["ag1", "mgr1", "bm", "ag2"]);
     expect(agentIds).not.toContain("pres");
     expect(agentIds).not.toContain("dev");
-    expect(agentIds).not.toContain("bm");
+    expect(agentIds).toContain("bm");
     expect(agentIds).not.toContain("pend");
 
     const ag1 = res.agents.find((a) => a.userId === "ag1")!;
@@ -160,4 +160,3 @@ describe("OPS1: opsDashboard 순수 계산 로직 검증", () => {
     expect(perf[0].conversionRate).toBe(50);
   });
 });
-

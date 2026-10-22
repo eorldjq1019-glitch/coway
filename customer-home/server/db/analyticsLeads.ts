@@ -1,4 +1,5 @@
 import { firestore } from "../_core/firestore.js";
+import { FIELD_STAFF_ROLES } from "../../shared/roles.js";
 import { isWon, calculateMedian } from "../../shared/leadOutcome.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
@@ -65,7 +66,7 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
   }>();
 
   for (const u of users) {
-    if (u.role && u.role !== "agent" && u.role !== "manager") continue;
+    if (u.role && !FIELD_STAFF_ROLES.includes(u.role)) continue;
     const id = u.openId || u.id;
     if (id) {
       agentMap.set(id, {
@@ -141,9 +142,14 @@ export async function getReportsAnalytics(params: { branchId?: string; from?: Da
     query = query.where("branchId", "==", params.branchId);
   }
 
+  let usersQuery = firestore.collection("users").where("role", "in", FIELD_STAFF_ROLES) as FirebaseFirestore.Query;
+  if (params.branchId) {
+    usersQuery = usersQuery.where("branchId", "==", params.branchId);
+  }
+
   const [leadsSnap, usersSnap] = await Promise.all([
     query.orderBy("createdAt", "desc").limit(500).get(),
-    firestore.collection("users").where("role", "in", ["agent", "manager"]).limit(100).get(),
+    usersQuery.limit(100).get(),
   ]);
 
   const leads = leadsSnap.docs

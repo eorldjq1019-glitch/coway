@@ -1,4 +1,5 @@
 import { FieldPath, Timestamp } from "firebase-admin/firestore";
+import { FIELD_STAFF_ROLES } from "../../shared/roles.js";
 import { firestore } from "../_core/firestore.js";
 import { loadAnalyticsSummary } from "./analyticsSummary.js";
 
@@ -58,7 +59,7 @@ export async function loadOpsDashboardData(params: {
   }
   leadQuery = leadQuery.orderBy("createdAt", "desc").limit(5001);
 
-  let usersQuery = firestore.collection("users").where("role", "in", ["agent", "manager"]);
+  let usersQuery = firestore.collection("users").where("role", "in", FIELD_STAFF_ROLES);
   if (params.branchId) {
     usersQuery = usersQuery.where("branchId", "==", params.branchId);
   }

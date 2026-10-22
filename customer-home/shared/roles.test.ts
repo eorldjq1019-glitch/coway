@@ -34,4 +34,16 @@ describe("A2: 역할 서열 및 단일 정본 검증 (roles.test.ts)", () => {
   it("USER_ROLES 배열에 7개 역할 포함", () => {
     expect(USER_ROLES).toEqual(["pending", "rejected", "agent", "manager", "branch_manager", "president", "super_admin"]);
   });
+
+  it("FIELD_STAFF_ROLES 및 CONSULTATION_ROLES 정확한 배열 단언", async () => {
+    const rolesModule = await import("./roles.js");
+    expect((rolesModule as any).FIELD_STAFF_ROLES).toEqual(["agent", "manager", "branch_manager"]);
+    expect(rolesModule.CONSULTATION_ROLES).toEqual([
+      "agent",
+      "manager",
+      "branch_manager",
+      "president",
+      "super_admin",
+    ]);
+  });
 });

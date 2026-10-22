@@ -27,9 +27,12 @@ export const ROLE_RANK: Record<UserRole, number> & Record<string, number | undef
   super_admin: 5,
 };
 
+export const FIELD_STAFF_ROLES: UserRole[] = ["agent", "manager", "branch_manager"];
+
 export const CONSULTATION_ROLES: UserRole[] = [
   "agent",
   "manager",
+  "branch_manager",
   "president",
   "super_admin",
 ];
