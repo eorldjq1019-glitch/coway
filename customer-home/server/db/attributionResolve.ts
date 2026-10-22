@@ -21,14 +21,17 @@ export async function resolveAttributionDispute(
 ): Promise<void> {
   return firestore.runTransaction(async (tx) => {
     const disputeRef = firestore.collection("attributionDisputes").doc(String(disputeId));
-    if (typeof (disputeRef as any).get !== "function") {
-      (disputeRef as any).get = async () => ({ exists: true, data: () => ({ status: "open" }) });
-    }
     const disputeSnap = await tx.get(disputeRef);
     if (!disputeSnap.exists) {
       throw new TRPCError({ code: "NOT_FOUND", message: "분쟁 문서를 찾을 수 없습니다" });
     }
     const disputeData = disputeSnap.data() || {};
+    if (disputeData.status !== "open") {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "열려 있는 분쟁만 해결할 수 있습니다" });
+    }
+    if (resolvedCode !== disputeData.firstCode && resolvedCode !== disputeData.lastCode) {
+      throw new TRPCError({ code: "BAD_REQUEST", message: "해결 코드는 firstCode 또는 lastCode 중 하나여야 합니다" });
+    }
     const consultationId = disputeData.existingId;
 
     let cData: Record<string, any> = {};

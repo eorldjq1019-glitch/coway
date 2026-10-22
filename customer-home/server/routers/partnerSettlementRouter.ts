@@ -16,8 +16,6 @@ import { type SettlementStatus } from "../../shared/settlementStatus.js";
 import { ymdKst } from "../../shared/kst.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
 
-
-
 export const partnerSettlementRouter = router({
   listForMonth: managerProcedure
     .input(z.object({ yearMonth: z.string() }))
@@ -46,7 +44,6 @@ export const partnerSettlementRouter = router({
     }),
 
   close: presidentProcedure
-
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const res = await closeMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
@@ -59,7 +56,6 @@ export const partnerSettlementRouter = router({
     }),
 
   confirm: presidentProcedure
-
     .input(z.object({ yearMonth: z.string(), partnerId: z.string().optional(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const result: any = input.partnerId ? await confirmPartnerRewards(input.yearMonth, input.partnerId, ctx.user.openId, input.idempotencyKey) : await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
@@ -76,7 +72,6 @@ export const partnerSettlementRouter = router({
     }),
 
   markPaid: presidentProcedure
-
     .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const r = await payAllRemaining({ yearMonth: input.yearMonth, actorId: ctx.user.openId });
@@ -93,14 +88,10 @@ export const partnerSettlementRouter = router({
 
   listDisputes: presidentProcedure.query(async () => listAttributionDisputes()),
 
-  resolveDispute: managerProcedure
+  resolveDispute: presidentProcedure
     .input(z.object({ disputeId: z.string(), resolvedCode: z.string() }))
     .mutation(async ({ ctx, input }) => {
       await resolveAttributionDispute(input.disputeId, input.resolvedCode, ctx.user.openId);
-      await createAuditLog({
-        action: "settlement.resolve_dispute", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "attribution_dispute", entityId: input.disputeId, afterJson: { disputeId: input.disputeId, resolvedCode: input.resolvedCode },
-      });
       return { success: true };
     }),
 
@@ -130,16 +121,16 @@ export const partnerSettlementRouter = router({
       return { success: true };
     }),
 
-  matchHq: managerProcedure
+  matchHq: presidentProcedure
     .input(
       z.object({
-        yearMonth: z.string(),
+        yearMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
         rows: z.array(
           z.object({
             id: z.string(), sellerCode: z.string(), orderDate: z.string(),
             modelName: z.string().optional(), status: z.string().optional(), settlementAmount: z.number(),
           })
-        ),
+        ).max(500),
       })
     )
     .mutation(async ({ ctx, input }) => {
@@ -170,7 +161,7 @@ export const partnerSettlementRouter = router({
     }),
 
   confirmHq: presidentProcedure
-    .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
+    .input(z.object({ yearMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const result: any = await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       if (!result?.isIdempotent) {

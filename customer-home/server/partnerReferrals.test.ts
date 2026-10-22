@@ -56,6 +56,14 @@ vi.mock("./_core/firestore.js", () => ({
           }),
           doc: vi.fn((id: string) => ({
             id,
+            get: vi.fn(async () => {
+              const d = attributionDisputesStore[id];
+              return {
+                exists: Boolean(d),
+                id,
+                data: () => (d ? { status: "open", firstCode: "CODE_A", lastCode: "CODE_B", ...d } : null),
+              };
+            }),
             set: vi.fn(async (d: any) => {
               writeCount++;
               attributionDisputesStore[id] = { ...(attributionDisputesStore[id] || {}), ...d };

@@ -157,7 +157,7 @@ describe("attributionResolve (S2 & FIX10)", () => {
 
   it("referralCode 없는 상담의 분쟁 해결이 성공하고 감사 문서에 undefined 필드 없음", async () => {
     store.attributionDisputes = {
-      disp_no_ref: { id: "disp_no_ref", existingId: "c_no_ref", status: "open" },
+      disp_no_ref: { id: "disp_no_ref", existingId: "c_no_ref", firstCode: "P_OLD", lastCode: "P_NEW", status: "open" },
     };
     store.consultationRequests = {
       c_no_ref: { rewardStatus: "requested" }, // referralCode omitted
@@ -177,5 +177,29 @@ describe("attributionResolve (S2 & FIX10)", () => {
       if (v && typeof v === "object") Object.values(v).forEach(checkNoUndefined);
     };
     expect(() => checkNoUndefined(audit)).not.toThrow();
+  });
+
+  it("resolved 문서 재해결 시 거부 및 쓰기 0", async () => {
+    store.attributionDisputes = {
+      disp_res: { id: "disp_res", existingId: "c1", firstCode: "P_OLD", lastCode: "P_NEW", status: "resolved" },
+    };
+    store.consultationRequests = {
+      c1: { referralCode: "P_OLD", rewardStatus: "requested" },
+    };
+    const initialWrites = state.writeCount;
+    await expect(resolveAttributionDispute("disp_res", "P_NEW", "admin-tester")).rejects.toThrow("열려 있는 분쟁만 해결할 수 있습니다");
+    expect(state.writeCount).toBe(initialWrites);
+  });
+
+  it("resolvedCode가 firstCode/lastCode에 없으면 (OTHER) BAD_REQUEST 및 쓰기 0", async () => {
+    store.attributionDisputes = {
+      disp_other: { id: "disp_other", existingId: "c1", firstCode: "P_OLD", lastCode: "P_NEW", status: "open" },
+    };
+    store.consultationRequests = {
+      c1: { referralCode: "P_OLD", rewardStatus: "requested" },
+    };
+    const initialWrites = state.writeCount;
+    await expect(resolveAttributionDispute("disp_other", "OTHER", "admin-tester")).rejects.toThrow("해결 코드는 firstCode 또는 lastCode 중 하나여야 합니다");
+    expect(state.writeCount).toBe(initialWrites);
   });
 });

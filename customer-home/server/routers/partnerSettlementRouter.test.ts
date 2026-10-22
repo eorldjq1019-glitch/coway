@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { appRouter } from "../routers.js";
+import { partnerSettlementRouter } from "./partnerSettlementRouter.js";
 import type { TrpcContext } from "../_core/context.js";
 import type { User } from "../db.js";
 import * as adminDb from "../db/admin.js";
@@ -71,5 +72,44 @@ describe("partnerSettlementRouter — 권한 등급 검증", () => {
     await expect(
       caller.partnerSettlement.updatePartnerCowaySellerCode({ code: "RC001", cowaySellerCode: "S001" })
     ).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+  });
+
+  it("manager가 resolveDispute를 호출하면 FORBIDDEN", async () => {
+    const caller = callerAs(managerUser);
+    await expect(
+      caller.partnerSettlement.resolveDispute({ disputeId: "disp1", resolvedCode: "CODE_A" })
+    ).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+  });
+
+  it("manager가 matchHq를 호출하면 FORBIDDEN", async () => {
+    const caller = callerAs(managerUser);
+    await expect(
+      caller.partnerSettlement.matchHq({ yearMonth: "2026-08", rows: [] })
+    ).rejects.toThrow("사장님(대표) 이상의 권한이 필요합니다.");
+  });
+
+  it("matchHq/confirmHq yearMonth 검증: 유효하지 않은 형식은 BAD_REQUEST", async () => {
+    const caller = callerAs(presidentUser);
+    for (const ym of ["2026-13", "2026-1", "2026/08", ""]) {
+      await expect(
+        caller.partnerSettlement.matchHq({ yearMonth: ym, rows: [] })
+      ).rejects.toThrow();
+      await expect(
+        caller.partnerSettlement.confirmHq({ yearMonth: ym })
+      ).rejects.toThrow();
+    }
+  });
+
+  it("matchHq rows 상한: 501개면 BAD_REQUEST, 500개는 스키마 통과", async () => {
+    const caller = callerAs(presidentUser);
+    const row = { id: "1", sellerCode: "S1", orderDate: "2026-08-01", settlementAmount: 1000 };
+    const rows501 = Array.from({ length: 501 }, (_, i) => ({ ...row, id: String(i) }));
+    await expect(
+      caller.partnerSettlement.matchHq({ yearMonth: "2026-08", rows: rows501 })
+    ).rejects.toThrow();
+
+    const rows500 = Array.from({ length: 500 }, (_, i) => ({ ...row, id: String(i) }));
+    const schema = (partnerSettlementRouter as any)._def.procedures.matchHq._def.inputs[0];
+    expect(() => schema.parse({ yearMonth: "2026-08", rows: rows500 })).not.toThrow();
   });
 });
