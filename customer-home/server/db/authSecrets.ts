@@ -23,9 +23,8 @@ export function setMemoryMfaRecord(openId: string, record: UserMfaRecord) {
 export function validateMfaSlot(slot: any, slotName: "active" | "pending", openId: string): slot is MfaSlot {
   const s = slot?.secretEnc;
   const bad = !slot || typeof slot !== "object" || !s || typeof s !== "object" ||
-    typeof s.cipherText !== "string" || !s.cipherText.trim() || typeof s.iv !== "string" || !s.iv.trim() ||
-    typeof s.authTag !== "string" || !s.authTag.trim() || !Array.isArray(slot.backupCodeHashes) ||
-    !slot.backupCodeHashes.every((h: any) => typeof h === "string" && h.trim()) ||
+    typeof s.cipherText !== "string" || !s.cipherText.trim() || typeof s.iv !== "string" || !s.iv.trim() || typeof s.authTag !== "string" || !s.authTag.trim() ||
+    !Array.isArray(slot.backupCodeHashes) || !slot.backupCodeHashes.every((h: any) => typeof h === "string" && h.trim()) ||
     (slot.lastTotpCounter !== undefined && (!Number.isSafeInteger(slot.lastTotpCounter) || slot.lastTotpCounter < 0));
   if (bad) { console.error(`[authSecrets] ${openId}: authSecrets 형식 오류(${slotName})`); return false; }
   return true;
@@ -47,8 +46,10 @@ export async function readAuthSecretsRecord(openId: string, tx?: any) {
     if (d.pending != null) { if (validateMfaSlot(d.pending, "pending", openId)) pending = d.pending; else pendingInvalid = true; }
     return { active, pending, exists: true, activeInvalid, pendingInvalid, userDoc: uDoc, updatedAt: d.updatedAt };
   }
-  const mem = memorySecretsStore.get(openId);
-  if (mem) return { active: mem.active, pending: mem.pending, exists: true, userDoc: uDoc, updatedAt: mem.updatedAt };
+  if (isTest()) {
+    const mem = memorySecretsStore.get(openId);
+    if (mem) return { active: mem.active, pending: mem.pending, exists: true, userDoc: uDoc, updatedAt: mem.updatedAt };
+  }
   if (uDoc && uDoc.data()?.mfa != null) {
     const m = uDoc.data().mfa, isAct = m.enabled === true;
     if (validateMfaSlot(m, isAct ? "active" : "pending", openId)) return { active: isAct ? m : null, pending: isAct ? null : m, exists: false, userDoc: uDoc, updatedAt: m.updatedAt };
@@ -83,21 +84,18 @@ export function applyVerifyLogic(
 }
 
 export async function getUserMfa(openId: string): Promise<UserMfaRecord | null> {
-  const mem = memorySecretsStore.get(openId);
-  if (mem) {
+  if (isTest()) {
+    const mem = memorySecretsStore.get(openId);
+    if (!mem) return null;
     const s = mem.active || mem.pending;
     if (!s) return null;
     return { secretEnc: s.secretEnc, enabled: Boolean(mem.active), verifiedAt: s.verifiedAt, backupCodeHashes: s.backupCodeHashes, updatedAt: mem.updatedAt || new Date(), lastTotpCounter: s.lastTotpCounter };
   }
-  if (isTest()) return null;
   try {
     const r = await readAuthSecretsRecord(openId);
     const s = r.active || (!r.activeInvalid ? r.pending : null);
     if (!s || (s === r.active && r.activeInvalid) || (s === r.pending && r.pendingInvalid)) return null;
-    return {
-      secretEnc: s.secretEnc, enabled: Boolean(r.active), verifiedAt: s.verifiedAt?.toDate ? s.verifiedAt.toDate() : s.verifiedAt,
-      backupCodeHashes: s.backupCodeHashes, updatedAt: r.updatedAt?.toDate ? r.updatedAt.toDate() : (r.updatedAt || new Date()), lastTotpCounter: s.lastTotpCounter,
-    };
+    return { secretEnc: s.secretEnc, enabled: Boolean(r.active), verifiedAt: s.verifiedAt?.toDate ? s.verifiedAt.toDate() : s.verifiedAt, backupCodeHashes: s.backupCodeHashes, updatedAt: r.updatedAt?.toDate ? r.updatedAt.toDate() : (r.updatedAt || new Date()), lastTotpCounter: s.lastTotpCounter };
   } catch { return null; }
 }
 
@@ -113,28 +111,28 @@ export async function verifyAndConsumeMfaTokenAtomicCore(
   const updatedActive: MfaSlot = { ...r.active, ...(res.usedBackup ? { backupCodeHashes: res.remainingHashedCodes ?? [] } : { lastTotpCounter: res.lastTotpCounter }) };
   tx.set(firestore.collection("authSecrets").doc(openId), { active: updatedActive, pending: r.pending ?? null, updatedAt: now });
   if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: true, updatedAt: now });
-  memorySecretsStore.set(openId, { active: updatedActive, pending: r.pending ?? null, updatedAt: new Date() });
   return { success: true, usedBackup: res.usedBackup, remainingCodesCount: res.usedBackup ? (res.remainingHashedCodes?.length ?? 0) : (r.active.backupCodeHashes?.length ?? 0) };
 }
 export async function confirmPendingMfaAtomic(openId: string, token: string): Promise<{ success: boolean }> {
   const cleanToken = token.trim();
   if (!cleanToken) throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호가 일치하지 않습니다." });
-  return await firestore.runTransaction(async (tx: any) => {
+  const newActive = await firestore.runTransaction(async (tx: any) => {
     const r = await readAuthSecretsRecord(openId, tx);
     if (r.activeInvalid) throw new TRPCError({ code: "BAD_REQUEST", message: "2단계 인증 정보를 확인할 수 없습니다. 관리자에게 초기화를 요청하세요." });
     if (r.pendingInvalid || !r.pending) throw new TRPCError({ code: "BAD_REQUEST", message: r.active ? "이미 MFA가 활성화된 계정입니다." : "MFA 등록 정보를 찾을 수 없습니다." });
     const secret = decryptSensitiveData(r.pending.secretEnc), delta = checkDelta(cleanToken, secret);
     if (!delta || !delta.valid) throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호가 일치하지 않습니다." });
     if (r.pending.lastTotpCounter !== undefined && delta.counter <= r.pending.lastTotpCounter) throw new TRPCError({ code: "BAD_REQUEST", message: "이미 사용된 인증번호입니다. 다음 번호를 기다려주세요." });
-    const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc, newActive = { ...r.pending, lastTotpCounter: delta.counter, verifiedAt: now };
-    tx.set(firestore.collection("authSecrets").doc(openId), { active: newActive, pending: null, updatedAt: now });
+    const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc, act = { ...r.pending, lastTotpCounter: delta.counter, verifiedAt: now };
+    tx.set(firestore.collection("authSecrets").doc(openId), { active: act, pending: null, updatedAt: now });
     if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: true, updatedAt: now });
-    memorySecretsStore.set(openId, { active: newActive, pending: null, updatedAt: new Date() });
-    return { success: true };
+    return act;
   });
+  if (isTest() && newActive) memorySecretsStore.set(openId, { active: newActive, pending: null, updatedAt: new Date() });
+  return { success: true };
 }
 export async function startReenrollmentAtomic(openId: string, currentToken: string | undefined, newSlot: MfaSlot): Promise<{ success: boolean; reenroll: boolean }> {
-  return await firestore.runTransaction(async (tx: any) => {
+  const res = await firestore.runTransaction(async (tx: any) => {
     const r = await readAuthSecretsRecord(openId, tx);
     if (r.activeInvalid) throw new TRPCError({ code: "BAD_REQUEST", message: "2단계 인증 정보를 확인할 수 없습니다. 관리자에게 초기화를 요청하세요." });
     const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc;
@@ -145,45 +143,46 @@ export async function startReenrollmentAtomic(openId: string, currentToken: stri
       const updatedActive: MfaSlot = { ...r.active, ...(res.usedBackup ? { backupCodeHashes: res.remainingHashedCodes ?? [] } : { lastTotpCounter: res.lastTotpCounter }) };
       tx.set(firestore.collection("authSecrets").doc(openId), { active: updatedActive, pending: newSlot, updatedAt: now });
       if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: true, updatedAt: now });
-      memorySecretsStore.set(openId, { active: updatedActive, pending: newSlot, updatedAt: new Date() });
-      return { success: true, reenroll: true };
+      return { reenroll: true, memUp: { active: updatedActive, pending: newSlot } };
     }
     tx.set(firestore.collection("authSecrets").doc(openId), { active: null, pending: newSlot, updatedAt: now });
     if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: false, updatedAt: now });
-    memorySecretsStore.set(openId, { active: null, pending: newSlot, updatedAt: new Date() });
-    return { success: true, reenroll: false };
+    return { reenroll: false, memUp: { active: null, pending: newSlot } };
   });
+  if (isTest() && res.memUp) memorySecretsStore.set(openId, { active: res.memUp.active, pending: res.memUp.pending, updatedAt: new Date() });
+  return { success: true, reenroll: res.reenroll };
 }
 export async function regenerateBackupCodesAtomic(openId: string, token: string, newHashes: string[]): Promise<{ success: boolean }> {
   const cleanToken = token.trim();
   if (!cleanToken) throw new TRPCError({ code: "BAD_REQUEST", message: "인증번호를 입력해주세요." });
-  return await firestore.runTransaction(async (tx: any) => {
+  const updatedActive = await firestore.runTransaction(async (tx: any) => {
     const r = await readAuthSecretsRecord(openId, tx);
     if (r.activeInvalid) throw new TRPCError({ code: "BAD_REQUEST", message: "2단계 인증 정보를 확인할 수 없습니다. 관리자에게 초기화를 요청하세요." });
     if (!r.active) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA가 활성화되어 있지 않습니다." });
     const res = applyVerifyLogic(cleanToken, r.active, { mode: "totp_only", invalidErrorMessage: "현재 인증번호가 일치하지 않습니다." });
     if (!res.ok) throw new TRPCError({ code: "BAD_REQUEST", message: res.errorMsg });
-    const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc, updatedActive = { ...r.active, backupCodeHashes: newHashes, lastTotpCounter: res.lastTotpCounter };
-    tx.set(firestore.collection("authSecrets").doc(openId), { active: updatedActive, pending: r.pending ?? null, updatedAt: now });
+    const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc, act = { ...r.active, backupCodeHashes: newHashes, lastTotpCounter: res.lastTotpCounter };
+    tx.set(firestore.collection("authSecrets").doc(openId), { active: act, pending: r.pending ?? null, updatedAt: now });
     if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: true, updatedAt: now });
-    memorySecretsStore.set(openId, { active: updatedActive, pending: r.pending ?? null, updatedAt: new Date() });
-    return { success: true };
+    return act;
   });
+  if (isTest() && updatedActive) memorySecretsStore.set(openId, { active: updatedActive, pending: null, updatedAt: new Date() });
+  return { success: true };
 }
 
 export async function updateActiveSlotAtomic(openId: string, patch: Partial<MfaSlot>): Promise<void> {
-  await firestore.runTransaction(async (tx: any) => {
+  const updated = await firestore.runTransaction(async (tx: any) => {
     const r = await readAuthSecretsRecord(openId, tx);
-    if (!r.active) return;
-    const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc, updated = { ...r.active, ...patch };
-    tx.set(firestore.collection("authSecrets").doc(openId), { active: updated, pending: r.pending ?? null, updatedAt: now });
+    if (!r.active) return null;
+    const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc, act = { ...r.active, ...patch };
+    tx.set(firestore.collection("authSecrets").doc(openId), { active: act, pending: r.pending ?? null, updatedAt: now });
     if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: true, updatedAt: now });
-    memorySecretsStore.set(openId, { active: updated, pending: r.pending ?? null, updatedAt: new Date() });
+    return act;
   });
+  if (isTest() && updated) memorySecretsStore.set(openId, { active: updated, pending: null, updatedAt: new Date() });
 }
 export async function disableUserMfa(openId: string): Promise<void> {
-  memorySecretsStore.delete(openId);
-  if (isTest()) return;
+  if (isTest()) { memorySecretsStore.delete(openId); return; }
   await firestore.runTransaction(async (tx: any) => {
     const uDoc = await findUserDocHelper(tx, openId), now = Timestamp.fromDate(new Date());
     tx.set(firestore.collection("authSecrets").doc(openId), { active: null, pending: null, updatedAt: now });
