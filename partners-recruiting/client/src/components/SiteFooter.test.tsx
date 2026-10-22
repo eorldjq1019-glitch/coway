@@ -36,16 +36,16 @@ describe("SiteFooter", () => {
 
     const bizInfo = screen.getByTestId("footer-biz-info");
     expect(bizInfo).toBeTruthy();
-    expect(bizInfo.textContent).toContain("상호: 유한회사 더좋은컴퍼니");
+    expect(bizInfo.textContent).toContain("상호: 주식회사 코웨이더좋은대리점");
     expect(bizInfo.textContent).toContain("대표자: 장종호");
-    expect(bizInfo.textContent).toContain("사업자등록번호: 164-81-03858");
+    expect(bizInfo.textContent).toContain("사업자등록번호: 505-81-88475");
     expect(bizInfo.textContent).toContain("주소: 부산광역시 동구 중앙대로 263, 지하 1층 505호(초량동, 국제오피스텔)");
     expect(bizInfo.textContent).toContain("이메일: eorldjq1019@gmail.com");
 
     // Coway Co.Ltd string must be completely absent
     expect(container.textContent).not.toContain("Coway Co");
     expect(container.textContent).not.toContain("Coway Co.Ltd");
-    expect(screen.getByText(/© 유한회사 더좋은컴퍼니/)).toBeTruthy();
+    expect(screen.getByText(/© 주식회사 코웨이더좋은대리점/)).toBeTruthy();
   });
 
   it("(b) DB 에 bizNumber 가 다른 값이면 DB 값이 이김", () => {
@@ -59,8 +59,8 @@ describe("SiteFooter", () => {
     const bizInfo = screen.getByTestId("footer-biz-info");
     expect(bizInfo).toBeTruthy();
     expect(bizInfo.textContent).toContain("사업자등록번호: 999-88-77777");
-    expect(bizInfo.textContent).not.toContain("164-81-03858");
-    expect(bizInfo.textContent).toContain("상호: 유한회사 더좋은컴퍼니");
+    expect(bizInfo.textContent).not.toContain("505-81-88475");
+    expect(bizInfo.textContent).toContain("상호: 주식회사 코웨이더좋은대리점");
   });
 
   it("(c) csPhone 이 비면 고객센터 줄이 없고, email 이 비면 기본 이메일이 보임", () => {
