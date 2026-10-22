@@ -15,6 +15,9 @@ owns:
   - partners-recruiting/server/routers.ts
   - partners-recruiting/server/onboardingToggle.notFound.test.ts
   - _prod_batches/REPORT_PL-B7b1.md
+  - partners-recruiting/shared/sharedCopyParity.test.ts
+  - customer-home/scripts/harness/ds/shared-copy-parity.gate.mjs
+  - customer-home/scripts/harness/ds/shared-copy-parity.gate.test.mjs
 owns_source: 클로드 확인(main 028fcbf) — partners-recruiting/client/src/pages/Apply.tsx:127-139 submit.mutate 에 consentVersion 없음, 서버 스키마 server/partnersSchemas.ts:19 `consentVersion: z.string().max(32).optional()`, routers.ts:89-90 `createConsultation({ ...consultation` 로 그대로 전달, server/db/core.ts:100-104 값이 PRIVACY_CONSENT_VERSION 과 같을 때만 저장(없으면 null), :105 consentTextHash = sha256(JSON.stringify(privacyConsentSections)) / Apply.tsx:30-45 consentItems 의 privacy·marketing 본문이 하드코딩 — shared/privacyConsent.ts:4-11(PRIVACY_CONSENT_VERSION "2026-09-13", sections 4개)과 문구가 다름, shared 본문은 PrivacyConsentDialog.tsx·LegalPage.tsx 도 사용, 고정 해시 시험 shared/privacyConsent.test.ts:9-16 / server/db/leadNotification.ts:23 targetRoles ["manager","admin","agent"](admin 은 역할 아님), 고객앱 기본값 customer-home/server/db/notifications.ts:37 ["agent","manager","branch_manager","president","super_admin"] / server/routers.ts:123 onboardingToggle `throw new Error("유효하지 않은 고객 확인 링크입니다.")`, 같은 파일 :157·169 는 TRPCError 사용. core.ts·operationsSurveys.ts 는 PL-B7a·B7b2 영역이라 제외.
 verify: cd partners-recruiting && npm run check && npm run harness && npm test && npm run build
 attempt: 1
@@ -41,6 +44,8 @@ open:
    - 시험(leadNotification.test.ts): 저장 문서 targetRoles 가 정확히 위 5개, "admin" 미포함. leadFlow.idempotent.test.ts:139·148 의 `["manager","admin","agent"]` 기대값과 it 설명을 새 5개 역할로 갱신(단언 삭제 금지).
 4. **onboardingToggle NOT_FOUND**: routers.ts:123 을 `throw new TRPCError({ code: "NOT_FOUND", message: "유효하지 않은 고객 확인 링크입니다." })` 로. 다른 줄은 바꾸지 마라.
    - 새 시험 `server/onboardingToggle.notFound.test.ts`: getCustomerPortal 이 null → TRPCError code NOT_FOUND, toggleOnboardingTask 호출 0회(기존 라우터 시험의 목 방식 복사).
+5. **사본 동일성 검사의 줄바꿈 무시**(PL-B7a 후속): partners-recruiting/shared/sharedCopyParity.test.ts 와 customer-home/scripts/harness/ds/shared-copy-parity.gate.mjs 가 작업 트리 바이트를 그대로 비교해, 저장소 내용(인덱스)이 같아도 한쪽만 CRLF 로 체크아웃되면 실패한다(main 작업 트리 실측: stripUndefined.ts·phoneNormalize.ts 가 i/lf 로 같은데 w/lf ↔ w/crlf 로 불일치). 두 곳 모두 비교 전에 양쪽 내용의 `\r\n` 을 `\n` 으로 바꾼 뒤 비교한다(그 외 정규화 금지 — 공백·BOM 차이는 여전히 실패). 기존 DS copy-parity.gate.mjs·partners copyParity.test.ts 는 건드리지 마라.
+   - 시험: shared-copy-parity.gate.test.mjs 에 임시 폴더 사본이 CRLF·원본 LF(내용 같음) → pass true / 한 글자 다름 → pass false(기존 단언 유지) / BOM 만 다름 → pass false.
 
 ## 하지 마라 / 해도 된다
 - 하지 마라: core.ts·operationsSurveys.ts 수정, 동의 문구 의미 변경·새 문구 작성, PRIVACY_CONSENT_VERSION 올리기, ConsentAccordion.tsx 수정.
