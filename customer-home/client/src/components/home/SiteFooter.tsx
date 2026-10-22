@@ -67,7 +67,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
                   alt="코웨이"
                   className="w-4 h-4 object-contain shrink-0"
                 />
-                <span>{t("footer.officialPartnerBadge", { defaultValue: "공식 파트너" })}</span>
+                <span>{t("footer.officialPartnerBadge", { defaultValue: "공식대리점" })}</span>
               </div>
             </div>
           </div>

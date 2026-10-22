@@ -103,4 +103,11 @@ describe("customer-home SiteFooter", () => {
     const { container } = render(<SiteFooter />);
     expect(container.textContent).not.toContain("법정보관");
   });
+
+  it("(f) does not render 공식 파트너", () => {
+    mockConfigData = [];
+    const { container } = render(<SiteFooter />);
+    expect(container.textContent).not.toContain("공식 파트너");
+    expect(container.textContent).toContain("공식대리점");
+  });
 });
