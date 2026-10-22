@@ -145,6 +145,7 @@ export function buildStorePayload({
       monthlyTotal: Math.round(monthlyTotal || 0),
       items,
       interestCategories: values.interestCategories || [],
+      preferredTimeUnset: true,
       ...(typeof unknownPriceCount === "number" ? { unknownPriceCount } : {}),
     },
     contactPreference: {

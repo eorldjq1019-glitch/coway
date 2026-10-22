@@ -80,6 +80,11 @@ describe("storeConsultLogic", () => {
     expect(payload.consent).toBe(true);
   });
 
+  it("buildStorePayload는 planJson.preferredTimeUnset을 항상 true로 포함한다", () => {
+    const payload = buildStorePayload({ values: validValues });
+    expect(payload.planJson.preferredTimeUnset).toBe(true);
+  });
+
   it("추천 코드: 빈 문자열, 공백, 33자 이상, 특수문자 포함 시 생략(undefined)", () => {
     const p1 = buildStorePayload({ values: validValues, referralCode: "" });
     expect(p1.referralCode).toBeUndefined();

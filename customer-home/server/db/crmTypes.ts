@@ -5,7 +5,7 @@ export type PreferredChannel = "kakao" | "sms" | "email" | "phone";
 
 export type ConsultationRequest = {
   id: string; name: string; phone: string; email?: string | null; preferredAt: Date; timezone: string;
-  planJson: { productIds: string[]; monthlyTotal: number; term?: string; budget?: string; interestCategories?: string[] };
+  planJson: { productIds: string[]; monthlyTotal: number; term?: string; budget?: string; interestCategories?: string[]; preferredTimeUnset?: boolean };
   sourceToken?: string | null; portalToken?: string | null; portalTokenHash?: string | null; confirmationTokenHash?: string | null; completionTokenHash?: string | null; customerTokenHash?: string | null; newPortalTokenHash?: string | null; portalExpiresAt?: Date | null; portalLastAccessAt?: Date | null;
   consentAt: Date; status: ConsultationStatus; leadStage: ConsultationLeadStage; priority: ConsultationPriority;
   assigneeId?: string | null; assigneeName?: string | null; nextActionAt?: Date | null; slaDueAt?: Date | null;

@@ -79,6 +79,7 @@ export function buildPromoPayload({
     planJson: {
       productIds,
       monthlyTotal: 0,
+      ...(preferredAt ? {} : { preferredTimeUnset: true }),
     },
     preferredChannel: "phone" as const,
     source: buildPromoSource(effectiveSlug ?? null, utm),

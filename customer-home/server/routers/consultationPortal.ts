@@ -2,7 +2,7 @@ import { z } from "zod";
 import { randomBytes, createHash } from "crypto";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, agentProcedure, router } from "../_core/trpc.js";
-import { firestore } from "../_core/firestore.js";
+import { firestore } from "../_core/firestore.js"; import { FieldValue } from "firebase-admin/firestore";
 import { createConsultationActivity, getConsultationRequestByPortalToken, touchConsultationPortal, updateConsultationRequest } from "../db.js";
 import { isPartnerApplication, isHiddenFromCustomerLeads } from "../leadSourceMatch.js";
 import { recordPortalEvent } from "../db/portalEvents.js";
@@ -80,7 +80,7 @@ export const consultationPortalRouter = router({
           timezone: input.timezone,
           status: "scheduled",
           nextActionAt: preferredAt,
-          updatedAt: new Date(),
+          updatedAt: new Date(), "planJson.preferredTimeUnset": FieldValue.delete(),
         });
       });
 
