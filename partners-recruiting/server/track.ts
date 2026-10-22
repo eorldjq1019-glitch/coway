@@ -83,6 +83,8 @@ export async function handlePartnersTrack(req: Request, res: Response): Promise<
       res.status(429).json({ error: "TOO_MANY_REQUESTS" });
       return;
     }
+    res.status(503).json({ error: "RATE_LIMIT_UNAVAILABLE" });
+    return;
   }
 
   try {

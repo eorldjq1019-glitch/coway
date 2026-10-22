@@ -3,12 +3,14 @@ import { handlePartnersTrack } from "./track.js";
 import { resetRateLimitForTests } from "./rateLimit.js";
 import * as rateLimitModule from "./rateLimit.js";
 
+const mockBatch = vi.fn().mockReturnValue({
+  set: vi.fn(),
+  commit: vi.fn().mockResolvedValue(undefined),
+});
+
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
-    batch: () => ({
-      set: vi.fn(),
-      commit: vi.fn().mockResolvedValue(undefined),
-    }),
+    batch: () => mockBatch(),
     collection: () => ({
       doc: vi.fn(() => ({})),
     }),
@@ -47,6 +49,9 @@ describe("partners handlePartnersTrack rate limiting & error handling", () => {
   beforeEach(() => {
     resetRateLimitForTests();
     vi.restoreAllMocks();
+    mockBatch.mockClear();
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   });
 
   it("(a) returns 429 TOO_MANY_REQUESTS when 60 req/min limit is exceeded", async () => {
@@ -65,7 +70,11 @@ describe("partners handlePartnersTrack rate limiting & error handling", () => {
     expect(resExceed.body).toEqual({ error: "TOO_MANY_REQUESTS" });
   });
 
-  it("(b) fails open when assertRateLimit throws a non-TOO_MANY_REQUESTS error", async () => {
+  it("(b) fails closed with 503 when assertRateLimit throws a non-TOO_MANY_REQUESTS error", async () => {
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "test-key";
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
     const ip = "192.168.10.2";
     const spy = vi.spyOn(rateLimitModule, "assertRateLimit").mockRejectedValueOnce(
       new Error("Redis connection failure")
@@ -76,8 +85,10 @@ describe("partners handlePartnersTrack rate limiting & error handling", () => {
     await handlePartnersTrack(req, res);
 
     expect(spy).toHaveBeenCalled();
-    expect(res.statusCode).toBe(200);
-    expect(res.body).toEqual({ success: true, count: 1 });
+    expect(res.statusCode).toBe(503);
+    expect(res.body).toEqual({ error: "RATE_LIMIT_UNAVAILABLE" });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(mockBatch).not.toHaveBeenCalled();
   });
 
   it("(c) returns 500 without error message details on unexpected error", async () => {
