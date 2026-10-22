@@ -361,4 +361,30 @@ describe("M8: Appointments, Overlap Prevention & iCal Tests", () => {
       expect(val).not.toBeUndefined();
     }
   });
+
+  it("10. iCal 피드 RFC 5545 이스케이프: 이름에 개행, 세미콜론, 쉼표, 역슬래시가 포함될 때 올바르게 이스케이프", async () => {
+    mockGet.mockResolvedValueOnce({
+      docs: [
+        {
+          id: "appt-escape-1",
+          data: () => ({
+            consultationId: "c-esc",
+            customerName: "홍\r\n길동;,\\",
+            phone: "01088889999",
+            type: "installation",
+            startAt: new Date("2026-09-05T10:00:00.000Z"),
+            endAt: new Date("2026-09-05T11:00:00.000Z"),
+            agentId: "ag-pro",
+            agentName: "김\r\n프로;,\\",
+            address: "서울시 강남구",
+            status: "scheduled",
+          }),
+        },
+      ],
+    });
+
+    const icsContent = await generateIcsFeed("ag-pro");
+    expect(icsContent).toContain("SUMMARY:[코웨이 설치] 홍\\n길동\\;\\,\\\\ 고객님");
+    expect(icsContent).toContain("DESCRIPTION:고객: 홍\\n길동\\;\\,\\\\\\n연락처: 010-****-9999\\n주소: 서울시 강남구\\n담당: 김\\n프로\\;\\,\\\\");
+  });
 });

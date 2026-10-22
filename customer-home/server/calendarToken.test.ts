@@ -66,13 +66,25 @@ describe("calendarToken — 캘린더 토큰 정책 및 검증", () => {
     const res = await issueCalendarTokenPolicy(callerManager, { assigneeId: "user-branch1", expiresInHours: 24 });
     expect(res).toHaveProperty("token");
     expect(res).toHaveProperty("url");
-    expect(res.token.startsWith("user-branch1.")).toBe(true);
+    expect(Buffer.from(res.token.split(".")[0], "base64url").toString("utf8")).toBe("user-branch1");
   });
 
   it("president 의 'all' 요청은 정상 통과", async () => {
     const callerPresident = { role: "president", branchId: null, openId: "pres-1" };
     const res = await issueCalendarTokenPolicy(callerPresident, { assigneeId: "all", expiresInHours: 168 });
     expect(res).toHaveProperty("token");
-    expect(res.token.startsWith("all.")).toBe(true);
+    expect(Buffer.from(res.token.split(".")[0], "base64url").toString("utf8")).toBe("all~pres-1");
+  });
+
+  it("신형 4분할 토큰 규격(subjectB64.expiresAt.sv.sig) 발급 검증", async () => {
+    const callerPresident = { role: "president", branchId: null, openId: "pres-1" };
+    const res = await issueCalendarTokenPolicy(callerPresident, { assigneeId: "all", expiresInHours: 168 });
+    const parts = res.token.split(".");
+    expect(parts).toHaveLength(4);
+    const [subjectB64, expiresAtStr, svStr, sig] = parts;
+    expect(Buffer.from(subjectB64, "base64url").toString("utf8")).toBe("all~pres-1");
+    expect(Number(expiresAtStr)).toBeGreaterThan(Date.now());
+    expect(svStr).toBe("1");
+    expect(sig).toMatch(/^[0-9a-f]{64}$/);
   });
 });

@@ -17,7 +17,7 @@ import { registerClientErrorRoute } from "./clientErrorRoute.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
-import { generateIcsFeed } from "../db/appointments.js";
+import { registerCalendarFeedRoute } from "./calendarFeedRoute.js";
 import { CSP_DIRECTIVES, isCspEnforced } from "../../shared/csp.js";
 import { saveCspReport } from "../db/cspReports.js";
 import { assertRateLimit } from "../rateLimit.js";
@@ -149,32 +149,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   registerStoreSeoRoutes(app);
   app.post("/api/track", handleTrackRequest);
 
-  // iCalendar Feed for Appointments (Scoped & Signed via CALENDAR_FEED_SECRET)
-  app.get("/api/calendar.ics", async (req, res) => {
-    const token = typeof req.query.token === "string" ? req.query.token : undefined;
-    const secret = env.CALENDAR_FEED_SECRET || ENV.calendarFeedSecret;
-    if (!token || !secret) return res.status(401).send("Unauthorized: valid signed token required");
-    const parts = token.split(".");
-    if (parts.length !== 3) return res.status(401).send("Unauthorized: invalid token format");
-    const [assigneeId, expiresAtStr, sig] = parts;
-    const expiresAt = Number(expiresAtStr);
-    if (!expiresAt || isNaN(expiresAt) || Date.now() > expiresAt) {
-      return res.status(401).send("Unauthorized: token expired or invalid");
-    }
-    const expectedSig = crypto.createHmac("sha256", secret).update(`${assigneeId}:${expiresAtStr}`).digest("hex");
-    try {
-      const a = Buffer.from(sig, "hex"), b = Buffer.from(expectedSig, "hex");
-      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).send("Unauthorized: token signature mismatch");
-    } catch {
-      return res.status(401).send("Unauthorized: signature check failed");
-    }
-    let ics: string;
-    try { ics = await generateIcsFeed(assigneeId === "all" ? "" : assigneeId); } catch { return res.status(500).send("Calendar feed unavailable"); }
-    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
-    res.setHeader("Content-Disposition", 'attachment; filename="appointments.ics"');
-    res.setHeader("Cache-Control", "no-store, private");
-    res.setHeader("Referrer-Policy", "no-referrer").send(ics);
-  });
+  registerCalendarFeedRoute(app);
 
   // tRPC API
   app.use(

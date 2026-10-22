@@ -1,3 +1,4 @@
+import { escapeIcsText } from "./icsEscape.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { createHash } from "node:crypto";
 import { TRPCError } from "@trpc/server";
@@ -15,7 +16,6 @@ export interface Appointment {
   startAt: Date; endAt: Date; agentId: string; agentName?: string;
   status: "scheduled" | "completed" | "cancelled"; notes?: string; createdAt: Date;
 }
-
 export const MAX_APPOINTMENT_MS = 24 * 60 * 60 * 1000;
 const toDateSafe = (v: any): Date => (v?.toDate ? v.toDate() : new Date(v));
 
@@ -168,7 +168,6 @@ export function getUpcomingAppointmentsForNotification(
   const windowEnd = new Date(now.getTime() + 48 * 3600 * 1000);
   return appointments.filter((a) => a.status === "scheduled" && a.startAt >= windowStart && a.startAt <= windowEnd);
 }
-
 function formatIcsDate(d: Date): string {
   return d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 }
@@ -187,8 +186,8 @@ export async function generateIcsFeed(assigneeId: string): Promise<string> {
     lines.push(
       "BEGIN:VEVENT", `UID:appt-${app.id}@coway.live`, `DTSTAMP:${formatIcsDate(new Date())}`,
       `DTSTART:${formatIcsDate(app.startAt)}`, `DTEND:${formatIcsDate(app.endAt)}`,
-      `SUMMARY:${typeLabel} ${app.customerName} 고객님`,
-      `DESCRIPTION:고객: ${app.customerName}\\n연락처: ${app.phone}\\n주소: ${shortAddress}\\n담당: ${app.agentName || app.agentId}`,
+      `SUMMARY:${typeLabel} ${escapeIcsText(app.customerName)} 고객님`,
+      `DESCRIPTION:고객: ${escapeIcsText(app.customerName)}\\n연락처: ${app.phone}\\n주소: ${escapeIcsText(shortAddress)}\\n담당: ${escapeIcsText(app.agentName || app.agentId)}`,
       "STATUS:CONFIRMED", "END:VEVENT"
     );
   }

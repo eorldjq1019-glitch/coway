@@ -1,12 +1,10 @@
 import type { Request, Response } from "express";
-import { sdk } from "./sdk.js";
 import { captureServerError } from "./monitoring.js";
-import { consumeToken, hqReportTokens } from "../routers/hqReportExport.js";
-import { createAuditLog } from "../db/admin.users.js";
 
 export async function handleHqReportDownload(req: Request, res: Response): Promise<void> {
   let u: any;
   try {
+    const { sdk } = await import("./sdk.js");
     u = await sdk.authenticateRequest(req);
   } catch (err: unknown) {
     res.status(401).json({ error: "UNAUTHORIZED", message: "세션이 필요합니다." });
@@ -23,6 +21,7 @@ export async function handleHqReportDownload(req: Request, res: Response): Promi
     return;
   }
 
+  const { consumeToken, hqReportTokens } = await import("../routers/hqReportExport.js");
   const token = req.params?.token ?? "";
   const peek = hqReportTokens.get(token);
   if (peek?.issuerOpenId && peek.issuerOpenId !== u.openId) {
@@ -41,6 +40,7 @@ export async function handleHqReportDownload(req: Request, res: Response): Promi
     return;
   }
 
+  const { createAuditLog } = await import("../db/admin.users.js");
   await createAuditLog({
     action: "intake.hq_report_download",
     actorId: u.openId ?? u.id ?? "president",
