@@ -72,4 +72,35 @@ describe("shared-copy-parity.gate (단위)", () => {
       env.cleanup();
     }
   });
+
+  it("임시 폴더 사본이 CRLF·원본 LF(내용 같음) → pass true", async () => {
+    const env = setupMockPairDirs();
+    try {
+      const target = path.join(env.partDir, "stripUndefined.ts");
+      const lfContent = fs.readFileSync(target, "utf-8");
+      const crlfContent = lfContent.replace(/\n/g, "\r\n");
+      fs.writeFileSync(target, crlfContent, "utf-8");
+
+      const res = await run(env.baseDir);
+      expect(res.pass).toBe(true);
+    } finally {
+      env.cleanup();
+    }
+  });
+
+  it("BOM 만 다름 → pass false", async () => {
+    const env = setupMockPairDirs();
+    try {
+      const target = path.join(env.partDir, "stripUndefined.ts");
+      const content = fs.readFileSync(target);
+      const bomBuffer = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), content]);
+      fs.writeFileSync(target, bomBuffer);
+
+      const res = await run(env.baseDir);
+      expect(res.pass).toBe(false);
+      expect(res.error).toContain("stripUndefined.ts");
+    } finally {
+      env.cleanup();
+    }
+  });
 });

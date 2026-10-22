@@ -23,10 +23,10 @@ describe("partners-recruiting ↔ customer-home shared copy parity", () => {
       expect(fs.existsSync(partnersPath), `Missing in partners: ${file}`).toBe(true);
       expect(fs.existsSync(customerPath), `Missing in customer-home: ${file}`).toBe(true);
 
-      const bufPartners = fs.readFileSync(partnersPath);
-      const bufCustomer = fs.readFileSync(customerPath);
+      const contentPartners = fs.readFileSync(partnersPath, "binary").replace(/\r\n/g, "\n");
+      const contentCustomer = fs.readFileSync(customerPath, "binary").replace(/\r\n/g, "\n");
 
-      expect(bufPartners.equals(bufCustomer), `Byte parity mismatch for ${file}`).toBe(true);
+      expect(contentPartners === contentCustomer, `Byte parity mismatch for ${file}`).toBe(true);
     });
   }
 });

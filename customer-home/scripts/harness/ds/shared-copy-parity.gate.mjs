@@ -43,10 +43,10 @@ export async function run(baseDir) {
       };
     }
 
-    const custBuf = fs.readFileSync(custFile);
-    const partBuf = fs.readFileSync(partFile);
+    const custContent = fs.readFileSync(custFile, "binary").replace(/\r\n/g, "\n");
+    const partContent = fs.readFileSync(partFile, "binary").replace(/\r\n/g, "\n");
 
-    if (!custBuf.equals(partBuf)) {
+    if (custContent !== partContent) {
       return {
         name,
         pass: false,
