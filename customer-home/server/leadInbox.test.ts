@@ -75,6 +75,7 @@ describe("M1: leadInbox & notifications core unit tests", () => {
           return q;
         }),
         orderBy: vi.fn(() => q),
+        startAfter: vi.fn(() => q),
         limit: vi.fn(() => q),
         get: vi.fn(async () => {
           if (hasRecipientFilter) {
@@ -118,6 +119,7 @@ describe("M1: leadInbox & notifications core unit tests", () => {
       const q: any = {
         where: vi.fn(() => q),
         orderBy: vi.fn(() => q),
+        startAfter: vi.fn(() => q),
         limit: vi.fn(() => q),
         get: vi.fn().mockResolvedValue({ docs: [notifItem] }),
       };
@@ -125,6 +127,7 @@ describe("M1: leadInbox & notifications core unit tests", () => {
         doc: vi.fn().mockReturnValue({ set: mockSet, update: mockUpdate }),
         where: vi.fn(() => q),
         orderBy: vi.fn(() => q),
+        startAfter: vi.fn(() => q),
         limit: vi.fn(() => q),
         get: vi.fn().mockResolvedValue({ docs: [notifItem] }),
       };

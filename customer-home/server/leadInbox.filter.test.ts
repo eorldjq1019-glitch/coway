@@ -16,6 +16,12 @@ const createMockQuery = (docs: any[]) => {
       return createMockQuery(filtered);
     }),
     orderBy: vi.fn(() => q),
+    startAfter: vi.fn((...args: any[]) => {
+      const cursorId = args.length === 1 && typeof args[0] === "object" ? args[0]?.id : (args.length >= 2 ? args[1] : args[0]);
+      const idx = q._docs.findIndex((d: any) => d.id === cursorId);
+      const remaining = idx >= 0 ? q._docs.slice(idx + 1) : q._docs;
+      return createMockQuery(remaining);
+    }),
     limit: vi.fn((n: number) => createMockQuery(q._docs.slice(0, n))),
     get: vi.fn(async () => ({ docs: q._docs, size: q._docs.length, empty: q._docs.length === 0 })),
     count: vi.fn(() => ({ get: vi.fn(async () => ({ data: () => ({ count: q._docs.length }) })) })),

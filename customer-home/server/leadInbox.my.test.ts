@@ -17,6 +17,8 @@ vi.mock("./_core/firestore.js", () => ({
       const q: any = {
         where: (...a: any[]) => { rec.wheres.push(a); return q; },
         orderBy: () => { rec.orderBy++; return q; },
+        startAfter: () => q,
+        count: () => ({ get: async () => ({ data: () => ({ count: 0 }) }) }),
         limit: () => q,
         get: async () => {
           const f = rec.wheres.find((w) => w[0] === "assigneeId" || w[0] === "assignedToUserId");
@@ -48,6 +50,6 @@ describe("leadInbox.list scope my — 직접 조회", () => {
     const { leadInboxRouter } = await import("./routers/leadInbox.js");
     const caller = leadInboxRouter.createCaller({ user: { openId: "me", role: "agent", branchId: "b1" } } as any);
     await caller.list({ scope: "branch" });
-    expect(calls.some((c) => c.orderBy === 1)).toBe(true);
+    expect(calls.some((c) => c.orderBy >= 1)).toBe(true);
   });
 });
