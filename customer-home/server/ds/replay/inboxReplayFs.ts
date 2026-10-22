@@ -72,10 +72,8 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
         const rowRef = db.doc(`dsInbox/${id}`), snap = await tx.get(rowRef);
         if (!snap.exists) return { kind: "lost" };
         const row = parseDocToRow(snap.data());
-        if (targetId !== (row.targetId ?? row.id)) return { kind: "lost" };
-        // targetKey 없는 행(3차 이전 형식)은 같은 대상 조회에 안 잡혀 순서가 깨진다 — 처리하지 않고 거부(운영 미연결이라 0건, 생기면 백필 후 재생)
-        if (snap.data().targetKey !== targetId) return { kind: "lost" };
-        // 대상 키 = 대상 id ?? 자기 id — 대상 열이 빈 행도 같은 머리 문서 규칙을 따른다(inboxFs 삽입·PG coalesce 와 같음)
+        // 대상 키 = 대상 id ?? 자기 id(inboxFs·PG coalesce 와 같음). targetKey 없는 옛 형식 행은 같은 대상 조회에 안 잡혀 거부(운영 미연결 0건, 생기면 백필)
+        if (targetId !== (row.targetId ?? row.id) || snap.data().targetKey !== targetId) return { kind: "lost" };
         const headRef = db.doc(`dsInboxHead/${targetId}`);
         const nowUs = extractReadTimeUs(snap);
         let priorRows: ReplayRow[] = [], head = headSnap?.exists ? headSnap.data() : null;
