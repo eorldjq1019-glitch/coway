@@ -1630,5 +1630,6 @@
   "agentPause.clear": "解除",
   "agentPause.saved": "割当除外が設定されました。",
   "agentPause.cleared": "割当除外が解除されました。",
-  "agentPause.failed": "割当除外の設定に失敗しました。"
+  "agentPause.failed": "割当除外の設定に失敗しました。",
+  "opsDashboard.overviewTruncatedNotice": "直近5,000件を基準に集計しました"
 }

@@ -6,6 +6,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import AdminOverview from "./AdminOverview";
 
 let capturedDays: number | null = null;
+let truncatedFlag = false;
 const mockRefetchOverview = vi.fn();
 
 vi.mock("./AdminShell", () => ({
@@ -55,7 +56,7 @@ vi.mock("@/lib/trpc", () => ({
                 { branchId: "b1", branchName: "강남지점", leads: 20, contracts: 7 },
               ],
               funnel: null,
-              truncated: false,
+              truncated: truncatedFlag,
             },
             isLoading: false,
             refetch: mockRefetchOverview,
@@ -87,6 +88,7 @@ vi.mock("@/lib/trpc", () => ({
 describe("AdminOverview component tests", () => {
   beforeEach(() => {
     capturedDays = null;
+    truncatedFlag = false;
     vi.clearAllMocks();
   });
 
@@ -122,5 +124,18 @@ describe("AdminOverview component tests", () => {
     const { container } = render(<AdminOverview />);
     const grid = container.querySelector(".grid-cols-2");
     expect(grid).not.toBeNull();
+  });
+});
+
+describe("AdminOverview truncated notice", () => {
+  afterEach(() => { cleanup(); truncatedFlag = false; });
+  it("truncated true 면 안내 문구를 보인다", () => {
+    truncatedFlag = true;
+    render(<AdminOverview />);
+    expect(screen.getByText("최근 5,000건 기준으로 집계했어요")).toBeDefined();
+  });
+  it("truncated false 면 안내 문구가 없다", () => {
+    render(<AdminOverview />);
+    expect(screen.queryByText("최근 5,000건 기준으로 집계했어요")).toBeNull();
   });
 });

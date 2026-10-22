@@ -1630,5 +1630,6 @@
   "agentPause.clear": "Clear",
   "agentPause.saved": "Assignment exclusion has been set.",
   "agentPause.cleared": "Assignment exclusion has been cleared.",
-  "agentPause.failed": "Failed to configure assignment exclusion."
+  "agentPause.failed": "Failed to configure assignment exclusion.",
+  "opsDashboard.overviewTruncatedNotice": "Counted from the most recent 5,000 records"
 }

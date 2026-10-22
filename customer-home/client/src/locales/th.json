@@ -1615,5 +1615,6 @@
   "leadSearch.stageOnHold": "พักการดำเนินการ/รอติดต่อกลับ",
   "admin.customers.searchTruncated": "ผลการค้นหาเกิน 600 รายการ แสดงเฉพาะ 600 รายการล่าสุด กรุณาค้นหาด้วยเบอร์โทรศัพท์ที่ถูกต้อง",
   "confirmIntake.goHome": "หน้าแรก",
-  "confirmIntake.contactHint": "หากต้องการความช่วยเหลือ กรุณาติดต่อเจ้าหน้าที่ปรึกษาของคุณ"
+  "confirmIntake.contactHint": "หากต้องการความช่วยเหลือ กรุณาติดต่อเจ้าหน้าที่ปรึกษาของคุณ",
+  "opsDashboard.overviewTruncatedNotice": "สรุปจากข้อมูลล่าสุด 5,000 รายการ"
 }

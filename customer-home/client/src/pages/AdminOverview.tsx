@@ -10,8 +10,10 @@ import { GroupedBarChart } from "@/components/admin/charts/GroupedBarChart";
 import { HBarChart } from "@/components/admin/charts/HBarChart";
 import { adminPath } from "@/lib/adminPath";
 import { isWon } from "@shared/leadOutcome";
+import { useI18n } from "@/lib/i18n/useI18n";
 
 export default function AdminOverview() {
+  const { t } = useI18n();
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -81,6 +83,9 @@ export default function AdminOverview() {
   return (
     <AdminShell eyebrow="OPERATIONS" title="전체 현황">
       <div className="space-y-6">
+        {overviewQuery.data?.truncated === true && (
+          <p className="text-xs text-[var(--admin-text-muted)]">{t("opsDashboard.overviewTruncatedNotice")}</p>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-[var(--admin-text-muted)]">조회 기간:</span>
