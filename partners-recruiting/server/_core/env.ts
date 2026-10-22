@@ -12,6 +12,12 @@ export const ENV = {
   dataPrimary: process.env.DATA_PRIMARY ?? "",
 };
 
+export function getKeyReadiness(): { envelope: boolean; ipHash: boolean } {
+  const envelope = (process.env.SENSITIVE_ENVELOPE_KEY ?? ENV.sensitiveEnvelopeKey ?? "").trim().length >= 32;
+  const ipHash = (process.env.IP_HASH_SECRET ?? "").trim().length >= 32;
+  return { envelope, ipHash };
+}
+
 export function validateCoreEnv() {
   if (!ENV.sensitiveEnvelopeKey || ENV.sensitiveEnvelopeKey.length < 32) {
     console.warn("[CONFIG WARN] SENSITIVE_ENVELOPE_KEY 가 없거나 32자 미만입니다. 두 앱(partners·customer-home)이 같은 값을 쓰는지 확인하세요.");
@@ -28,6 +34,16 @@ export function validateCoreEnv() {
     }
     if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) {
       throw new Error("[CONFIG] UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are required in production.");
+    }
+
+    const readiness = getKeyReadiness();
+    if (!readiness.envelope || !readiness.ipHash) {
+      const missingKeys: string[] = [];
+      if (!readiness.envelope) missingKeys.push("SENSITIVE_ENVELOPE_KEY");
+      if (!readiness.ipHash) missingKeys.push("IP_HASH_SECRET");
+      console.error(
+        `[CONFIG] 운영 필수 키(${missingKeys.join(", ")})가 없거나 32자 미만입니다. 2단계 배포에서 기동 거부 예정`
+      );
     }
   } else {
     if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON && !process.env.VITE_FIREBASE_PROJECT_ID && !process.env.FIREBASE_PROJECT_ID) {
