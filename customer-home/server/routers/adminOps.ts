@@ -19,6 +19,7 @@ import { adminOpsLeadProcedures } from "../procedures/adminOpsLead.js";
 import { runUpdateConsultationRequest } from "../procedures/updateConsultationRequest.js";
 import { invalidateRead } from "../db/readCache.js";
 import { operationNotesProcedures } from "../procedures/operationNotes.js";
+import { assertRateLimit } from "../rateLimit.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,
@@ -75,12 +76,13 @@ export const adminOpsRouter = router({
       });
     }),
   unmaskConsultationPhone: firebaseAgentProcedure
-    .input(z.object({ consultationId: z.string().min(1), reason: z.string().max(255).default("상담 및 안내 전화 발신") }))
+    .input(z.object({ consultationId: z.string().min(1), reason: z.string().trim().min(2).max(255) }))
     .mutation(async ({ input, ctx }) => {
       const lead = await assertLeadAccessById(input.consultationId, ctx.user);
+      const actorId = ctx.user?.openId ?? "firebase-admin";
+      await assertRateLimit(`unmask:${actorId}`, { maxRequests: 30, windowMs: 60 * 60 * 1000 });
       const rawPhone = lead.phone || "연락처 없음";
       const phone = decryptLeadField(rawPhone, true);
-      const actorId = ctx.user?.openId ?? "firebase-admin";
       const maskedLabel = lead.name ? maskDisplayName(decryptLeadField(lead.name, false)) : undefined;
       await createAuditLog({
         actorId,

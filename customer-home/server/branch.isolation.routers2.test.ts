@@ -145,14 +145,14 @@ describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 �
     expect(mockUpdate).toHaveBeenCalledTimes(1);
   });
   it("5-1. adminOps.unmaskConsultationPhone: A지점 agent->B문서 FORBIDDEN & audit 0회", async () => {
-    await expect(callerFor(gnAg).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(callerFor(gnAg).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd", reason: "상담 확인" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(dbModule.createAuditLog).not.toHaveBeenCalled();
   });
   it("5-2. adminOps.unmaskConsultationPhone: branchId 없는 manager -> FORBIDDEN", async () => {
-    await expect(callerFor(noMg).adminOps.unmaskConsultationPhone({ consultationId: "lead-gn" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(callerFor(noMg).adminOps.unmaskConsultationPhone({ consultationId: "lead-gn", reason: "상담 확인" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
   it("5-3. adminOps.unmaskConsultationPhone: president 통과", async () => {
-    expect(await callerFor(pres).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd" })).toHaveProperty("phone");
+    expect(await callerFor(pres).adminOps.unmaskConsultationPhone({ consultationId: "lead-bd", reason: "상담 확인" })).toHaveProperty("phone");
   });
   it("6-1. adminOps.updateConsultationRequest: A지점 agent->B문서 FORBIDDEN & update 0회", async () => {
     await expect(callerFor(gnAg).adminOps.updateConsultationRequest({ id: "lead-bd", status: "contacted" })).rejects.toMatchObject({ code: "FORBIDDEN" });
@@ -194,7 +194,6 @@ describe("COWAY-FIX-A1-2: 라우터 지점 격리 3변형 및 무결성 보강 �
     expect(dispatcherDb.dispatchNextAvailableAgent).toHaveBeenCalledWith("gangnam", "lead-gn");
   });
   it("10-1. leadTimeline.inboxLeads: assignedToUserId 만 있는 리드가 본인 목록에 포함", async () => {
-    const list = await callerFor(gnAg).leadTimeline.inboxLeads({ scope: "my" });
-    expect(list.some((item) => item.id === "lead-assigned-only")).toBe(true);
+    expect((await callerFor(gnAg).leadTimeline.inboxLeads({ scope: "my" })).some((item) => item.id === "lead-assigned-only")).toBe(true);
   });
 });
