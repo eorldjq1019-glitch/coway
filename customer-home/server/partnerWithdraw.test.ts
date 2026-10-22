@@ -56,7 +56,26 @@ vi.mock("./_core/firestore.js", () => ({
         };
       }
       if (colName === "consultationRequests") {
+        function makeConsultQuery(filters: Array<{ f: string; v: any; op: string }> = []) {
+          const q: any = {
+            where: vi.fn((f: string, op: string, v: any) => makeConsultQuery([...filters, { f, op, v }])),
+            limit: vi.fn(() => q),
+            get: vi.fn(async () => {
+              let docs = Object.values(consultationRequestsStore);
+              for (const { f, op, v } of filters) {
+                if (op === "==") docs = docs.filter((d) => d[f] === v);
+                else if (op === "in" && Array.isArray(v)) docs = docs.filter((d) => v.includes(d[f]));
+              }
+              return {
+                empty: docs.length === 0,
+                docs: docs.map((d) => ({ id: d.id, data: () => d })),
+              };
+            }),
+          };
+          return q;
+        }
         return {
+          ...makeConsultQuery(),
           doc: vi.fn((id: string) => ({
             id,
             get: vi.fn(async () => ({

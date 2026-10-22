@@ -6,6 +6,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { ReferralCodeToggleList } from "./ReferralCodeToggleList";
 import { PartnerWithdrawDialog } from "./PartnerWithdrawDialog";
 import { PARTNER_WITHDRAW_TEXTS } from "@/lib/partnerWithdrawTexts";
+import { toast } from "sonner";
 
 let mockRole = "agent";
 const mockMutate = vi.fn();
@@ -154,5 +155,28 @@ describe("SJ3: PartnerWithdrawDialog & ReferralCodeToggleList tests", () => {
     const badge = screen.getByTestId("partner-withdraw-badge");
     expect(badge).toBeDefined();
     expect(badge.textContent).toContain(PARTNER_WITHDRAW_TEXTS.badgePrefix);
+  });
+
+  it("PRECONDITION_FAILED 에러 시 해당 메시지를 토스트 에러로 표시", () => {
+    render(
+      <PartnerWithdrawDialog
+        open={true}
+        code="CWTEST"
+        onOpenChange={vi.fn()}
+      />
+    );
+
+    const textarea = screen.getByTestId("partner-withdraw-reason") as HTMLTextAreaElement;
+    fireEvent.change(textarea, { target: { value: "활동 중단 요청" } });
+
+    const confirmBtn = screen.getByTestId("partner-withdraw-confirm-btn") as HTMLButtonElement;
+    fireEvent.click(confirmBtn);
+
+    expect(mockMutate).toHaveBeenCalledTimes(1);
+    const options = mockMutate.mock.calls[0][1];
+    const errMsg = "정산이 끝나지 않은 보상이 있어 탈퇴를 보류합니다. 정산·지급을 마친 뒤 다시 시도하세요.";
+    options.onError({ message: errMsg });
+
+    expect(toast.error).toHaveBeenCalledWith(errMsg);
   });
 });
