@@ -100,12 +100,14 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "과거 버전 이력에서 이전 약관 본문을 불러와 재편집할 수 있습니다.", minRole: "president" },
     ],
     cautions: [
-      { text: "상호·대표자 등 필수 치환자({{...}})가 누락된 경우 저장이 차단됩니다.", minRole: "president" },
+      { text: "본문에 채워지지 않은 {{…}} 항목이 하나라도 남아 있으면 저장이 거부됩니다.", minRole: "president" },
       { text: "약관은 법적 구속력을 가지므로 충분한 법률 검토를 거친 뒤 개정하세요.", minRole: "president" },
+      { text: "다른 사람이 먼저 개정하면 저장이 거부됩니다. 새로고침해 최신 본문을 확인한 뒤 다시 저장하세요.", minRole: "president" },
+      { text: "시행일은 현재 시행 중인 날짜보다 앞당길 수 없습니다(같은 날은 가능).", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminLegalDocs.tsx"],
-    sourceHash: "243fb4ef4134",
-    reviewedAt: "2026-10-20",
+    sourceHash: "8a7f419a5467",
+    reviewedAt: "2026-10-23",
   },
   "/audit-logs": {
     route: "/audit-logs",
