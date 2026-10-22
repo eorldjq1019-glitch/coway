@@ -19,6 +19,7 @@ vi.mock("./_core/firestore.js", () => {
     limit: vi.fn(() => dummyQuery),
     get: vi.fn(async () => ({ docs: [dummyDoc] })),
     doc: vi.fn(() => ({
+      id: "doc-mock",
       get: vi.fn(async () => ({ exists: true, data: () => dummyDoc.data() })),
       update: vi.fn(async () => ({})),
       set: vi.fn(async () => ({})),
@@ -27,6 +28,7 @@ vi.mock("./_core/firestore.js", () => {
   return {
     firestore: {
       collection: vi.fn(() => dummyQuery),
+      runTransaction: vi.fn(async (fn: any) => fn({ update: vi.fn(), create: vi.fn() })),
     },
   };
 });

@@ -7,13 +7,17 @@ let mockConsultations: any[] = [];
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
     collection: vi.fn(() => ({
-      where: vi.fn(() => ((o: any) => ({ ...o, orderBy: vi.fn(() => o) }))({
-        limit: vi.fn(() => ({
-          get: vi.fn(async () => ({
-            docs: mockConsultations.map((doc) => ({ id: doc.id, data: () => doc })),
+      where: vi.fn(() => {
+        const q: any = {
+          orderBy: vi.fn(() => q),
+          limit: vi.fn(() => ({
+            get: vi.fn(async () => ({
+              docs: mockConsultations.map((doc) => ({ id: doc.id, data: () => doc })),
+            })),
           })),
-        })),
-      })),
+        };
+        return q;
+      }),
     })),
   },
 }));
