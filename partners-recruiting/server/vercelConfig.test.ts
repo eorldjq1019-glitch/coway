@@ -67,5 +67,17 @@ describe("partners-recruiting vercel.json configuration integrity", () => {
     expect(pkg.packageManager).toBeUndefined();
     expect(Object.prototype.hasOwnProperty.call(pkg, "packageManager")).toBe(false);
   });
-});
 
+  it("CSP connect-src 에 Sentry ingest 도메인이 허용되어 있어야 한다 (PL-B7c-6)", () => {
+    const config = readVercelConfig();
+    const headers = config.headers?.[0]?.headers || [];
+    const csp = headers.find((h: any) => h.key === "Content-Security-Policy")?.value || "";
+
+    const connectSrcMatch = csp.match(/connect-src\s+([^;]+)/);
+    expect(connectSrcMatch).toBeTruthy();
+    const connectSrc = connectSrcMatch ? connectSrcMatch[1] : "";
+
+    expect(connectSrc).toContain("https://*.ingest.sentry.io");
+    expect(connectSrc).toContain("https://*.ingest.us.sentry.io");
+  });
+});
