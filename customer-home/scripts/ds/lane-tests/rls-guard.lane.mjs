@@ -52,6 +52,17 @@ describe("ds.privacy.rlsGuard", () => {
       "SELECT relrowsecurity AS rls, has_table_privilege('anon', 'public.rg_probe', 'SELECT') AS anon_sel FROM pg_class WHERE oid = 'public.rg_probe'::regclass"
     );
     expect(st).toEqual({ rls: false, anon_sel: true }); // 부분 적용 0
+    // 표식을 위조해도 DB 이름이 ds_lane 이 아니면(운영 Supabase 는 postgres) 거부
+    const other = new URL(laneEnv().pgDirectUrl);
+    other.pathname = "/postgres";
+    const c2 = new pg.Client({ connectionString: other.toString() });
+    await c2.connect();
+    try {
+      await c2.query("SET ds.grants_target = 'lane'");
+      await expect(c2.query(read("server/ds/grants.sql"))).rejects.toThrow(/레인 PG 전용/);
+    } finally {
+      await c2.end();
+    }
     await apply();
     expect(await one("SELECT has_table_privilege('anon', 'public.rg_probe', 'SELECT') AS s")).toEqual({ s: false });
   });
@@ -115,7 +126,29 @@ describe("ds.privacy.rlsGuard", () => {
     await client.query("GRANT EXECUTE ON FUNCTION public.rg_f_d() TO authenticated");
     await client.query("GRANT USAGE ON SEQUENCE fs.rg_s_d TO anon");
     await client.query("GRANT CREATE ON SCHEMA ds TO ds_replicator");
+    await client.query("GRANT UPDATE ON SEQUENCE fs.rg_s_d TO ds_replicator");
+    await client.query("GRANT TRIGGER, REFERENCES ON ds.inbox TO ds_app, ds_audit_ro");
+    // 전역 기본 ACL 로 손님에게 주는 경로 — 스키마별 REVOKE 로는 안 닫힌다
+    await client.query("ALTER DEFAULT PRIVILEGES FOR ROLE rg_deployer GRANT SELECT ON TABLES TO anon");
+    await client.query("ALTER DEFAULT PRIVILEGES FOR ROLE rg_deployer GRANT USAGE ON SEQUENCES TO authenticated");
     await apply();
+    await client.query("SET ROLE rg_deployer");
+    try {
+      await client.query("CREATE TABLE public.rg_t_g (id int)");
+      await client.query("CREATE SEQUENCE ds.rg_s_g");
+    } finally {
+      await client.query("RESET ROLE");
+    }
+    expect(await one(
+      "SELECT has_table_privilege('anon', 'public.rg_t_g', 'SELECT') AS t, has_sequence_privilege('authenticated', 'ds.rg_s_g', 'USAGE') AS s"
+    )).toEqual({ t: false, s: false });
+    expect(await one(
+      `SELECT has_sequence_privilege('ds_replicator', 'fs.rg_s_d', 'UPDATE') AS seq_upd,
+              has_sequence_privilege('ds_replicator', 'fs.rg_s_d', 'USAGE') AS seq_use,
+              has_table_privilege('ds_app', 'ds.inbox', 'TRIGGER') OR has_table_privilege('ds_app', 'ds.inbox', 'REFERENCES') AS app_extra,
+              has_table_privilege('ds_audit_ro', 'ds.inbox', 'TRIGGER') OR has_table_privilege('ds_audit_ro', 'ds.inbox', 'TRUNCATE') AS ro_extra,
+              has_table_privilege('ds_replicator', 'ds.inbox', 'TRUNCATE') AS repl_trunc`
+    )).toEqual({ seq_upd: false, seq_use: true, app_extra: false, ro_extra: false, repl_trunc: true });
     const guestAcl = await client.query(
       `SELECT cl.relname AS obj FROM pg_class cl JOIN pg_namespace n ON n.oid = cl.relnamespace, aclexplode(cl.relacl) a
          WHERE n.nspname = ANY($1) AND (a.grantee = 0 OR pg_get_userbyid(a.grantee) IN ('anon','authenticated'))

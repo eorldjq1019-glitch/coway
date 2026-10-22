@@ -23,8 +23,12 @@ DECLARE
   creators text[] := ARRAY[]::text[];
   member_sql text;
 BEGIN
-  IF current_setting('ds.grants_target', true) IS DISTINCT FROM 'lane' THEN
-    RAISE EXCEPTION 'grants.sql: 레인 PG 전용(세션에 SET ds.grants_target = ''lane'' 없음) — 운영 적용은 DS39';
+  -- 세션 표식은 접속자가 위조할 수 있으므로 서버가 정하는 값(DB 이름 ds_lane·루프백 주소)도 함께 본다.
+  -- Supabase 운영 DB 는 이름이 postgres 이고 외부 주소로 접속하므로 표식을 위조해도 여기서 멈춘다.
+  IF current_setting('ds.grants_target', true) IS DISTINCT FROM 'lane'
+     OR current_database() <> 'ds_lane'
+     OR NOT coalesce(host(inet_server_addr()) IN ('127.0.0.1', '::1'), false) THEN
+    RAISE EXCEPTION 'grants.sql: 레인 PG 전용(SET ds.grants_target = ''lane'' + DB ds_lane + 루프백 접속 필요) — 운영 적용은 DS39';
   END IF;
 
   FOREACH c IN ARRAY watched LOOP
@@ -86,6 +90,9 @@ BEGIN
         CASE WHEN g.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(g.grantee)) END);
     END LOOP;
 
+    -- 내부 역할은 먼저 표·시퀀스 권한을 모두 회수한 뒤 정확히 필요한 것만 다시 준다(남는 TRIGGER·REFERENCES·시퀀스 UPDATE 0)
+    EXECUTE format('REVOKE ALL ON ALL TABLES IN SCHEMA %I FROM ds_app, ds_replicator, ds_audit_ro', s);
+    EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA %I FROM ds_app, ds_replicator, ds_audit_ro', s);
     EXECUTE format('GRANT USAGE ON SCHEMA %I TO ds_app, ds_replicator, ds_audit_ro', s);
     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA %I TO ds_app, ds_replicator', s);
     EXECUTE format('GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA %I TO ds_app, ds_replicator', s);
@@ -114,6 +121,21 @@ BEGIN
   FOREACH c IN ARRAY creators LOOP
     EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC', c);
   END LOOP;
+  -- 전역(스키마 없음)·관리 스키마의 기본 ACL 이 손님에게 주는 권한 회수 — 스키마별 REVOKE 는 전역 GRANT 를 상쇄하지 못한다.
+  -- 생성 역할 여부와 무관하게 모든 역할의 기본 ACL 을 본다(나중에 CREATE 를 받으면 바로 새기 때문).
+  FOR g IN SELECT DISTINCT pg_get_userbyid(d.defaclrole) AS owner_role, d.defaclnamespace AS nsp, d.defaclobjtype AS objtype,
+                  CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(pg_get_userbyid(a.grantee)) END AS who
+           FROM pg_default_acl d, aclexplode(d.defaclacl) a
+           WHERE (d.defaclnamespace = 0 OR d.defaclnamespace IN (SELECT oid FROM pg_namespace WHERE nspname = ANY(schemas)))
+             AND (a.grantee = 0 OR pg_get_userbyid(a.grantee) IN ('anon', 'authenticated')) LOOP
+    IF NOT pg_has_role(current_user, g.owner_role, 'MEMBER') THEN
+      RAISE EXCEPTION 'grants.sql: 역할 % 의 기본 ACL(손님 부여)을 회수할 수 없음(현재 역할 % 이 구성원 아님)', g.owner_role, current_user;
+    END IF;
+    EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE %I %s REVOKE ALL ON %s FROM %s', g.owner_role,
+      CASE WHEN g.nsp = 0 THEN '' ELSE format('IN SCHEMA %I', (SELECT nspname FROM pg_namespace WHERE oid = g.nsp)) END,
+      CASE g.objtype WHEN 'r' THEN 'TABLES' WHEN 'S' THEN 'SEQUENCES' WHEN 'f' THEN 'FUNCTIONS' WHEN 'T' THEN 'TYPES' ELSE 'SCHEMAS' END,
+      g.who);
+  END LOOP;
 
   -- 자체 검증: REVOKE 는 다른 grantor 가 준 권한을 조용히 남길 수 있다 — 남아 있으면 실패로 끝낸다(트랜잭션 전체 취소).
   IF EXISTS (
@@ -132,8 +154,12 @@ BEGIN
     UNION ALL
     SELECT 1 FROM pg_namespace n, aclexplode(coalesce(n.nspacl, acldefault('n', n.nspowner))) a
       WHERE n.nspname = ANY(schemas) AND (a.grantee = 0 OR pg_get_userbyid(a.grantee) IN ('anon', 'authenticated'))
+    UNION ALL
+    SELECT 1 FROM pg_default_acl d, aclexplode(d.defaclacl) a
+      WHERE (d.defaclnamespace = 0 OR d.defaclnamespace IN (SELECT oid FROM pg_namespace WHERE nspname = ANY(schemas)))
+        AND (a.grantee = 0 OR pg_get_userbyid(a.grantee) IN ('anon', 'authenticated'))
   ) THEN
-    RAISE EXCEPTION 'grants.sql: 손님·PUBLIC 권한이 표·시퀀스·함수·스키마 ACL 에 남음';
+    RAISE EXCEPTION 'grants.sql: 손님·PUBLIC 권한이 표·시퀀스·함수·스키마·기본 ACL 에 남음';
   END IF;
   FOR m IN EXECUTE member_sql USING watched, internal LOOP
     RAISE EXCEPTION 'grants.sql: 역할 구성원 % → % 이 회수되지 않고 남음', m.mname, m.rname;
