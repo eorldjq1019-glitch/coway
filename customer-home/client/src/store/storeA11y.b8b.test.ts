@@ -64,6 +64,7 @@ import { StoreCartDrawer } from "./StoreCartDrawer";
 import { StoreMobileMenu } from "./StoreMobileMenu";
 import { StoreConsultModal } from "./StoreConsultModal";
 import { StoreSearch } from "./pages/StoreSearch";
+import { buildFallbackCategories } from "./StoreHeader";
 import Promo from "@/pages/Promo";
 import { StoreProductBody } from "./pages/StoreProductBody";
 import { StoreCategory } from "./pages/StoreCategory";
@@ -85,13 +86,10 @@ describe("store a11y & dialog focus trap (PL-B8b-2)", () => {
   it("StoreCartDrawer: opens with focus on close button, aria-label='장바구니', closes on Escape", () => {
     mockUiState.isCartOpen = true;
     render(React.createElement(StoreCartDrawer));
-
     const dialog = screen.getByRole("dialog");
     expect(dialog.getAttribute("aria-label")).toBe("장바구니");
-
     const closeBtn = screen.getByRole("button", { name: STORE_TEXT.close });
     expect(document.activeElement).toBe(closeBtn);
-
     fireEvent.keyDown(window, { key: "Escape" });
     expect(mockUiState.closeCart).toHaveBeenCalledTimes(1);
   });
@@ -99,13 +97,10 @@ describe("store a11y & dialog focus trap (PL-B8b-2)", () => {
   it("StoreMobileMenu: opens with focus on close button, aria-label='메뉴', closes on Escape", () => {
     mockUiState.isMobileMenuOpen = true;
     render(React.createElement(StoreMobileMenu));
-
     const dialog = screen.getByRole("dialog");
     expect(dialog.getAttribute("aria-label")).toBe("메뉴");
-
     const closeBtn = screen.getByRole("button", { name: STORE_TEXT.close });
     expect(document.activeElement).toBe(closeBtn);
-
     fireEvent.keyDown(window, { key: "Escape" });
     expect(mockUiState.closeMobileMenu).toHaveBeenCalledTimes(1);
   });
@@ -113,10 +108,8 @@ describe("store a11y & dialog focus trap (PL-B8b-2)", () => {
   it("StoreConsultModal: name and phone inputs are linked to labels via htmlFor/id", () => {
     mockUiState.isConsultOpen = true;
     render(React.createElement(StoreConsultModal));
-
     const nameInput = screen.getByLabelText(STORE_TEXT.nameLabel);
     expect(nameInput.id).toBe("store-consult-name");
-
     const phoneInput = screen.getByLabelText(STORE_TEXT.phoneLabel);
     expect(phoneInput.id).toBe("store-consult-phone");
   });
@@ -137,25 +130,37 @@ describe("noindex meta tag (PL-B8b-3)", () => {
 
   it("StoreSearch renders noindex meta tag", () => {
     render(React.createElement(StoreSearch));
-    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
-    expect(meta).not.toBeNull();
+    expect(document.querySelector('meta[name="robots"][content="noindex"]')).not.toBeNull();
   });
 
   it("Promo renders noindex meta tag", () => {
     render(React.createElement(Promo));
-    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
-    expect(meta).not.toBeNull();
+    expect(document.querySelector('meta[name="robots"][content="noindex"]')).not.toBeNull();
   });
 
   it("StoreProductBody does not render noindex meta tag", () => {
     render(React.createElement(StoreProductBody));
-    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
-    expect(meta).toBeNull();
+    expect(document.querySelector('meta[name="robots"][content="noindex"]')).toBeNull();
   });
 
   it("StoreCategory does not render noindex meta tag", () => {
     render(React.createElement(StoreCategory));
-    const meta = document.querySelector('meta[name="robots"][content="noindex"]');
-    expect(meta).toBeNull();
+    expect(document.querySelector('meta[name="robots"][content="noindex"]')).toBeNull();
+  });
+});
+
+describe("buildFallbackCategories (PL-B8b-4)", () => {
+  it("builds fallback categories with href starting with /search?q=", () => {
+    const products = [{ category: "정수기" }, { category: "공기청정기" }, { category: "정수기" }];
+    const fallback = buildFallbackCategories(products);
+    expect(fallback).toHaveLength(2);
+    expect(fallback[0].href).toBe(`/search?q=${encodeURIComponent("정수기")}`);
+    expect(fallback[0].href.startsWith("/search?q=")).toBe(true);
+    expect(fallback[1].href.startsWith("/search?q=")).toBe(true);
+  });
+
+  it("returns empty array for empty products", () => {
+    expect(buildFallbackCategories()).toEqual([]);
+    expect(buildFallbackCategories([])).toEqual([]);
   });
 });
