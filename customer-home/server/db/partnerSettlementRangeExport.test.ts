@@ -34,8 +34,8 @@ vi.mock("./leadCrypto.js", () => ({
   decryptLeadField: (val: any) => val || "계좌 미등록",
 }));
 
-vi.mock("./partnerExportName.js", () => ({
-  csvCell: (v: unknown) => (v === null || v === undefined ? '""' : `"${String(v).replace(/"/g, '""')}"`),
+vi.mock("./partnerExportName.js", async () => ({
+  ...(await vi.importActual<typeof import("./partnerExportName.js")>("./partnerExportName.js")),
   getPartnerRealName: vi.fn().mockResolvedValue(null),
 }));
 
@@ -241,6 +241,49 @@ describe("partnerSettlementRangeExport", () => {
     });
 
     expect(result.csvContent).toContain(",100000,3000,500,3500,96500,");
+    expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
+  });
+
+  it("8. escapes formula injection characters and quotes in partnerName for range CSV", async () => {
+    mockGetMonthlySettlement.mockResolvedValue({ status: "confirmed" });
+    const formulaNames = [
+      { name: "=SUM(1+1)", expected: `"'=SUM(1+1)"` },
+      { name: "+1", expected: `"'+1"` },
+      { name: "-1", expected: `"'-1"` },
+      { name: "@x", expected: `"'@x"` },
+      { name: "\tx", expected: `"'\tx"` },
+      { name: "\rx", expected: `"'\rx"` },
+      { name: 'a"b', expected: '"a""b"' },
+      { name: "일반이름", expected: '"일반이름"' },
+    ];
+    mockListReferralCodes.mockResolvedValue(
+      formulaNames.map((item, idx) => ({
+        code: `P_${idx}`,
+        partnerName: item.name,
+      }))
+    );
+    mockGetMonthProjection.mockResolvedValue(
+      formulaNames.map((item, idx) => ({
+        partnerCode: `P_${idx}`,
+        name: item.name,
+        bankName: "국민은행",
+        accountNumber: "123-456",
+        gross: 100000,
+        usageCount: 2,
+        status: "confirmed",
+      }))
+    );
+
+    const result = await exportPartnerSettlementRangeCsv({
+      fromYm: "2026-08",
+      toYm: "2026-08",
+      actorId: "president-1",
+    });
+
+    for (const item of formulaNames) {
+      expect(result.csvContent).toContain(item.expected);
+    }
+    expect(result.csvContent).toContain(",2,100000,");
     expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
   });
 });

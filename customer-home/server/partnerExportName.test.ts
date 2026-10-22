@@ -35,6 +35,15 @@ describe("partnerExportName tests", () => {
     expect(csvCell(null)).toBe('""');
     expect(csvCell(undefined)).toBe('""');
     expect(csvCell("a,b")).toBe('"a,b"');
+    expect(csvCell('a"b')).toBe('"a""b"');
+    expect(csvCell("일반이름")).toBe('"일반이름"');
+    expect(csvCell(123)).toBe('"123"');
+    expect(csvCell("=SUM(1+1)")).toBe(`"'=SUM(1+1)"`);
+    expect(csvCell("+1")).toBe(`"'+1"`);
+    expect(csvCell("-1")).toBe(`"'-1"`);
+    expect(csvCell("@x")).toBe(`"'@x"`);
+    expect(csvCell("\tx")).toBe(`"'\tx"`);
+    expect(csvCell("\rx")).toBe(`"'\rx"`);
   });
 
   it("getPartnerLabel tests", async () => {

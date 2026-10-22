@@ -1,11 +1,12 @@
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "./collections.js";
 import { decryptLeadField } from "./leadCrypto.js";
+import { escapeCsv } from "../../shared/csvEscape.js";
 
 export function csvCell(v: unknown): string {
   if (v === null || v === undefined) return '""';
-  const str = String(v).replace(/"/g, '""');
-  return `"${str}"`;
+  const res = escapeCsv(v);
+  return res === "" ? '""' : res;
 }
 
 export async function getPartnerLabel(code: string): Promise<string> {

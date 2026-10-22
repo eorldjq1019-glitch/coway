@@ -291,4 +291,45 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     expect(summary).toHaveProperty("totalDeals", 0);
     expect(summary).toHaveProperty("records");
   });
+
+  it("escapes formula injection characters and quotes in partnerName for monthly CSV", async () => {
+    const formulaNames = [
+      { name: "=SUM(1+1)", expected: `"'=SUM(1+1)"` },
+      { name: "+1", expected: `"'+1"` },
+      { name: "-1", expected: `"'-1"` },
+      { name: "@x", expected: `"'@x"` },
+      { name: "\tx", expected: `"'\tx"` },
+      { name: "\rx", expected: `"'\rx"` },
+      { name: 'a"b', expected: '"a""b"' },
+      { name: "일반이름", expected: '"일반이름"' },
+    ];
+    for (let i = 0; i < formulaNames.length; i++) {
+      const item = formulaNames[i];
+      partnerSettlementsStore[`p_${i}`] = {
+        yearMonth: "2026-09",
+        partnerId: `p_${i}`,
+        code: `CODE_${i}`,
+        status: "confirmed",
+        snapshot: {
+          partnerId: `p_${i}`,
+          code: `CODE_${i}`,
+          partnerName: item.name,
+          bankName: "국민은행",
+          accountNumber: "123-456",
+          usageCount: 1,
+          grossAmount: 50000,
+          netPayout: 48350,
+        },
+      };
+    }
+    const result = await exportPartnerSettlementCsv({
+      year: 2026,
+      month: 9,
+      actorId: "test-admin",
+    });
+    for (const item of formulaNames) {
+      expect(result.csvContent).toContain(item.expected);
+    }
+    expect(result.csvContent).toContain(",1,50000,");
+  });
 });
