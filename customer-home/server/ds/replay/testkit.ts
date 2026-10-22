@@ -1,12 +1,7 @@
 import crypto from "node:crypto";
 import {
-  type InboxReplayPort,
-  type ReplayRow,
-  type ClaimResult,
-  type ReplayOutcome,
-  BLOCKING_STATUSES,
-  ReplayNotBlockingError,
-  ReplayResolveTooLargeError,
+  type InboxReplayPort, type ReplayRow, type ClaimResult, type ReplayOutcome,
+  BLOCKING_STATUSES, ReplayNotBlockingError,
 } from "./types.js";
 import { selectReplayable, decideClaim, releasableAfterResolve } from "./select.js";
 import { validateResolveInput } from "./resolve.js";
@@ -23,32 +18,23 @@ export function createMemoryInboxReplayPort(initialTimeUs = 1000) {
     async listReplayable({ limit }) {
       return selectReplayable(Array.from(store.values()), currentTimeUs, limit);
     },
-    async claim({ id, owner, leaseMs }): Promise<ClaimResult> {
+    async claim({ id, owner, leaseMs, targetId }): Promise<ClaimResult> {
       const row = store.get(id);
       if (!row) return { kind: "lost" };
+      if (targetId !== undefined && (targetId ?? null) !== (row.targetId ?? null)) return { kind: "lost" };
       const prior = row.targetId ? Array.from(store.values()).filter((r) => r.targetId === row.targetId) : [];
       const dec = decideClaim(row, prior, currentTimeUs);
       if (dec.kind === "lost" || dec.kind === "prior_open") return dec;
-      if (dec.kind === "prior_blocking") {
-        if (row.status === "pending") row.status = "blocked_by_prior";
-        return dec;
-      }
-      if (dec.kind === "poison") {
-        row.status = "poison";
-        return dec;
-      }
-      row.leaseGen += 1;
-      row.claims += 1;
-      row.leaseOwner = owner;
-      row.leaseUntilUs = currentTimeUs + leaseMs * 1000;
-      row.status = "processing";
+      if (dec.kind === "prior_blocking") { if (row.status === "pending") row.status = "blocked_by_prior"; return dec; }
+      if (dec.kind === "poison") { row.status = "poison"; return dec; }
+      row.leaseGen += 1; row.claims += 1; row.leaseOwner = owner;
+      row.leaseUntilUs = currentTimeUs + leaseMs * 1000; row.status = "processing";
       return { kind: "claimed", gen: row.leaseGen, leaseUntilUs: row.leaseUntilUs, claims: row.claims };
     },
     async heartbeat({ id, owner, gen, leaseMs }) {
       const r = store.get(id);
       if (!r || r.status !== "processing" || r.leaseOwner !== owner || r.leaseGen !== gen) return false;
-      r.leaseUntilUs = currentTimeUs + leaseMs * 1000;
-      return true;
+      r.leaseUntilUs = currentTimeUs + leaseMs * 1000; return true;
     },
     async complete({ id, owner, gen, outcome }: { id: string; owner: string; gen: number; outcome: ReplayOutcome }) {
       const r = store.get(id);
@@ -66,16 +52,20 @@ export function createMemoryInboxReplayPort(initialTimeUs = 1000) {
       if (!row) throw new Error("Not found");
       if (!BLOCKING_STATUSES.has(row.status)) throw new ReplayNotBlockingError(`Not blocking: ${row.status}`);
       const tRows = row.targetId ? Array.from(store.values()).filter((r) => r.targetId === row.targetId) : [];
-      if (tRows.filter((r) => r.status === "blocked_by_prior").length > 450) throw new ReplayResolveTooLargeError();
       const releasable = releasableAfterResolve(row, tRows);
       if (injectAuditFailure) throw new Error("INJECTED_AUDIT_FAILURE");
       const fromStatus = row.status;
       row.status = valid.resolution; row.claims = 0;
       for (const relId of releasable) { const b = store.get(relId); if (b) b.status = "pending"; }
-      audits.push({
-        id: crypto.randomUUID(), inboxId: valid.id, actor: valid.actor, note: valid.note ?? null,
-        fromStatus, toStatus: valid.resolution, releasedIds: releasable, at: currentTimeUs,
-      });
+      const BATCH = 400;
+      if (releasable.length === 0) {
+        audits.push({ id: crypto.randomUUID(), inboxId: valid.id, actor: valid.actor, note: valid.note ?? null, fromStatus, toStatus: valid.resolution, releasedIds: [], at: currentTimeUs });
+      } else {
+        for (let i = 0; i < releasable.length; i += BATCH) {
+          const chunk = releasable.slice(i, i + BATCH);
+          audits.push({ id: crypto.randomUUID(), inboxId: valid.id, actor: valid.actor, note: valid.note ?? null, fromStatus: i === 0 ? fromStatus : "blocked_by_prior", toStatus: i === 0 ? valid.resolution : "pending", releasedIds: chunk, at: currentTimeUs });
+        }
+      }
       return { released: releasable };
     },
   };
@@ -91,10 +81,7 @@ function normalizeTimeVal(v: any): any {
   if (v === null || v === undefined) return null;
   if (typeof v.toMillis === "function") return v.toMillis();
   if (v instanceof Date) return v.getTime();
-  if (typeof v === "string") {
-    const ms = new Date(v).getTime();
-    return Number.isNaN(ms) ? v : ms;
-  }
+  if (typeof v === "string") { const ms = new Date(v).getTime(); return Number.isNaN(ms) ? v : ms; }
   return v;
 }
 
@@ -106,26 +93,42 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
   const db = {
     doc: (p: string) => ({ path: p, id: p.split("/").pop() }),
     collection(col: string) {
-      const createQuery = (filters: any[] = [], limitCount?: number): any => ({
-        where(field: string, op: string, val: any) {
-          return createQuery([...filters, { field, op, val }], limitCount);
-        },
-        limit(n: number) {
-          return createQuery(filters, n);
-        },
+      const createQuery = (filters: any[] = [], limitCount?: number, orders: any[] = []): any => ({
+        where(field: string, op: string, val: any) { return createQuery([...filters, { field, op, val }], limitCount, orders); },
+        orderBy(field: any, dir: string = "asc") { return createQuery(filters, limitCount, [...orders, { field, dir }]); },
+        limit(n: number) { return createQuery(filters, n, orders); },
         async get() {
           const docs: any[] = [];
           for (const [k, v] of Array.from(store.entries())) {
             if (!k.startsWith(`${col}/`)) continue;
             const ok = filters.every((f) => {
-              const dVal = normalizeTimeVal(v.data[f.field]);
-              const fVal = normalizeTimeVal(f.val);
+              const dVal = normalizeTimeVal(v.data[f.field]), fVal = normalizeTimeVal(f.val);
               if (f.op === "==") return dVal === fVal;
               if (f.op === "<=") return dVal !== null && dVal !== undefined && dVal <= fVal;
               if (f.op === "<") return dVal !== null && dVal !== undefined && dVal < fVal;
+              if (f.op === "in") return Array.isArray(f.val) && f.val.includes(v.data[f.field]);
               return true;
             });
             if (ok) docs.push({ id: k.split("/").pop(), data: () => ({ ...v.data }) });
+          }
+          if (orders.length > 0) {
+            docs.sort((a, b) => {
+              for (const ord of orders) {
+                const isDocId = ord.field === "__name__" || typeof ord.field !== "string" || ord.field?.isDocumentId?.();
+                let cmp = 0;
+                if (isDocId) { cmp = a.id.localeCompare(b.id); }
+                else {
+                  const aVal = normalizeTimeVal(a.data()[ord.field]), bVal = normalizeTimeVal(b.data()[ord.field]);
+                  if (aVal !== bVal) {
+                    if (aVal === null || aVal === undefined) cmp = -1;
+                    else if (bVal === null || bVal === undefined) cmp = 1;
+                    else cmp = aVal < bVal ? -1 : 1;
+                  }
+                }
+                if (cmp !== 0) return ord.dir === "desc" ? -cmp : cmp;
+              }
+              return 0;
+            });
           }
           const sliced = limitCount !== undefined ? docs.slice(0, limitCount) : docs;
           return { docs: sliced };
@@ -135,19 +138,16 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
     },
     async runTransaction<T>(updateFunction: (tx: any) => Promise<T>): Promise<T> {
       for (let attempt = 0; attempt < 10; attempt++) {
-        const readVersions = new Map<string, number>();
-        const writes: (() => void)[] = [];
+        const readVersions = new Map<string, number>(), writes: (() => void)[] = [];
         const tx = {
           async get(refOrQ: any) {
             if (refOrQ.get) return refOrQ.get();
             const it = store.get(refOrQ.path);
             readVersions.set(refOrQ.path, it ? it.version : 0);
             return {
-              exists: !!it,
-              data: () => (it ? { ...it.data } : undefined),
+              exists: !!it, data: () => (it ? { ...it.data } : undefined),
               readTime: {
-                seconds: Math.floor(currentTimeUs / 1_000_000),
-                nanoseconds: (currentTimeUs % 1_000_000) * 1000,
+                seconds: Math.floor(currentTimeUs / 1_000_000), nanoseconds: (currentTimeUs % 1_000_000) * 1000,
                 toMillis: () => Math.floor(currentTimeUs / 1000),
               },
             };
@@ -160,9 +160,7 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
             });
           },
           set(ref: any, data: any) {
-            writes.push(() => {
-              store.set(ref.path, { data: { ...data }, version: (store.get(ref.path)?.version ?? 0) + 1 });
-            });
+            writes.push(() => store.set(ref.path, { data: { ...data }, version: (store.get(ref.path)?.version ?? 0) + 1 }));
           },
           update(ref: any, data: any) {
             writes.push(() => {
@@ -180,9 +178,7 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
           for (const w of writes) w();
           return res;
         } catch (err: any) {
-          if (err.message?.includes("Optimistic conflict") && attempt < 9) {
-            continue;
-          }
+          if (err.message?.includes("Optimistic conflict") && attempt < 9) continue;
           throw err;
         }
       }
@@ -190,8 +186,7 @@ export function createFakeOptimisticFsDb(initialTimeUs = 1000) {
     },
   };
   return {
-    db, store,
-    get nowUs() { return currentTimeUs; },
+    db, store, get nowUs() { return currentTimeUs; },
     advance(us: number) { currentTimeUs += us; },
     set failAuditCreate(v: boolean) { failAuditCreate = v; },
     get failAuditCreate() { return failAuditCreate; },

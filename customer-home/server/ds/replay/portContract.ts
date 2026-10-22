@@ -70,10 +70,10 @@ export function runInboxReplayPortContract(
       await h.seedRow({ id: "z", targetId: "T-SAME", receivedAtUs: 100_000_000, status: "pending" });
       await h.seedRow({ id: "a", targetId: "T-SAME", receivedAtUs: 100_000_000, status: "pending" });
 
-      const claimZ = await h.port.claim({ id: "z", owner: "w1", leaseMs: 30_000 });
+      const claimZ = await h.port.claim({ id: "z", owner: "w1", leaseMs: 30_000, targetId: "T-SAME" });
       expect(claimZ.kind).toBe("prior_open");
 
-      const claimA = await h.port.claim({ id: "a", owner: "w1", leaseMs: 30_000 });
+      const claimA = await h.port.claim({ id: "a", owner: "w1", leaseMs: 30_000, targetId: "T-SAME" });
       expect(claimA.kind).toBe("claimed");
     });
 
@@ -83,7 +83,7 @@ export function runInboxReplayPortContract(
       await h.seedRow({ id: "p-block", targetId: "T-B", receivedAtUs: 100_000_000, status: "conflict" });
       await h.seedRow({ id: "p-after", targetId: "T-B", receivedAtUs: 200_000_000, status: "pending" });
 
-      const res = await h.port.claim({ id: "p-after", owner: "w", leaseMs: 30_000 });
+      const res = await h.port.claim({ id: "p-after", owner: "w", leaseMs: 30_000, targetId: "T-B" });
       expect(res.kind).toBe("prior_blocking");
     });
 

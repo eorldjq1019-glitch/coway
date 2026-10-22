@@ -70,7 +70,7 @@ export interface InboxReplayPort {
   readonly side: "pg" | "fs";
   nowUs(): Promise<number>;
   listReplayable(opts: { limit: number }): Promise<ReplayRow[]>;
-  claim(opts: { id: string; owner: string; leaseMs: number }): Promise<ClaimResult>;
+  claim(opts: { id: string; owner: string; leaseMs: number; targetId?: string | null }): Promise<ClaimResult>;
   heartbeat(opts: { id: string; owner: string; gen: number; leaseMs: number }): Promise<boolean>;
   complete(opts: { id: string; owner: string; gen: number; outcome: ReplayOutcome }): Promise<boolean>;
   resolve(opts: { id: string; resolution: "resolved" | "superseded"; actor: string; note?: string }): Promise<{ released: string[] }>;

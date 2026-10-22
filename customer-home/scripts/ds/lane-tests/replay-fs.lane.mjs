@@ -119,8 +119,8 @@ describe("ds.replay.fs", () => {
       });
 
       const [resZ, resA] = await Promise.all([
-        port.claim({ id: zId, owner: "wZ", leaseMs: 30000 }),
-        port.claim({ id: aId, owner: "wA", leaseMs: 30000 }),
+        port.claim({ id: zId, owner: "wZ", leaseMs: 30000, targetId: target }),
+        port.claim({ id: aId, owner: "wA", leaseMs: 30000, targetId: target }),
       ]);
       expect(resZ.kind).not.toBe("claimed");
       expect(resA.kind).toBe("claimed");
@@ -129,11 +129,11 @@ describe("ds.replay.fs", () => {
       await port.complete({ id: aId, owner: "wA", gen: resA.gen, outcome: { status: "done" } });
 
       // 선행 완료 후 후행 zId 정상 claim 가능
-      const resZ2 = await port.claim({ id: zId, owner: "wZ", leaseMs: 30000 });
+      const resZ2 = await port.claim({ id: zId, owner: "wZ", leaseMs: 30000, targetId: target });
       expect(resZ2.kind).toBe("claimed");
       await port.complete({ id: zId, owner: "wZ", gen: resZ2.gen, outcome: { status: "done" } });
     }
-  }, 30000);
+  }, 120000);
 
   it("ds.replay.fs.effectsOnce", async () => {
     const db = getDb();

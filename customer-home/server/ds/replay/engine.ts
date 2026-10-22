@@ -24,6 +24,10 @@ import {
 } from "./policy.js";
 import { startHeartbeat } from "./heartbeat.js";
 
+const safeAlert = async (fn: () => void | Promise<void>, k: string, id: string) => {
+  try { await fn(); } catch { console.error("alert failed", k, id); }
+};
+
 export interface ReplayEngineOptions {
   port: InboxReplayPort;
   fenced: FencedRunner;
@@ -31,13 +35,8 @@ export interface ReplayEngineOptions {
   handlers: ReplayHandler[] | Map<string, ReplayHandler>;
   readControl: () => Promise<any>;
   alert: AlertPort;
-  functionDeadlineMs?: number;
-  taskCapMs?: number;
-  graceMs?: number;
-  nowMs?: () => number;
-  owner?: string;
-  leaseMs?: number;
-  heartbeatIntervalMs?: number;
+  functionDeadlineMs?: number; taskCapMs?: number; graceMs?: number; nowMs?: () => number;
+  owner?: string; leaseMs?: number; heartbeatIntervalMs?: number;
 }
 
 export interface ReplayCycleSummary {
@@ -67,16 +66,12 @@ export class ReplayEngine {
       (opts.targetStore === "supabase" && opts.fenced.store === "pg");
     if (!validStore) throw new Error(`Target store mismatch: ${opts.targetStore} vs ${opts.fenced.store}`);
 
-    this.port = opts.port;
-    this.fenced = opts.fenced;
-    this.targetStore = opts.targetStore;
-    this.readControl = opts.readControl;
-    this.alert = opts.alert;
+    this.port = opts.port; this.fenced = opts.fenced; this.targetStore = opts.targetStore;
+    this.readControl = opts.readControl; this.alert = opts.alert;
     this.taskCapMs = opts.taskCapMs ?? REPLAY_TASK_CAP_MS;
     this.graceMs = opts.graceMs ?? REPLAY_GRACE_MS;
     this.functionDeadlineMs = opts.functionDeadlineMs ?? REPLAY_DEFAULT_DEADLINE_MS;
-    this.nowMs = opts.nowMs ?? Date.now;
-    this.owner = opts.owner ?? crypto.randomUUID();
+    this.nowMs = opts.nowMs ?? Date.now; this.owner = opts.owner ?? crypto.randomUUID();
     this.leaseMs = opts.leaseMs ?? REPLAY_LEASE_MS;
     this.heartbeatIntervalMs = opts.heartbeatIntervalMs ?? REPLAY_HEARTBEAT_MS;
 
@@ -117,12 +112,12 @@ export class ReplayEngine {
       const remaining = this.functionDeadlineMs - (this.nowMs() - cycleStartMs);
       if (remaining < this.taskCapMs + this.graceMs) break;
 
-      const claim = await this.port.claim({ id: row.id, owner: this.owner, leaseMs: this.leaseMs });
+      const claim = await this.port.claim({ id: row.id, owner: this.owner, leaseMs: this.leaseMs, targetId: row.targetId });
       if (claim.kind === "lost") { summary.lost++; continue; }
       if (claim.kind === "prior_open") { summary.priorOpen++; continue; }
       if (claim.kind === "prior_blocking") { summary.blockedMarked++; continue; }
       if (claim.kind === "poison") {
-        await this.alert.poison({ id: row.id, kind: row.kind, code: "POISON_MAX_CLAIMS" });
+        await safeAlert(() => this.alert.poison({ id: row.id, kind: row.kind, code: "POISON_MAX_CLAIMS" }), row.kind, row.id);
         summary.poisoned++; continue;
       }
 
@@ -165,12 +160,12 @@ export class ReplayEngine {
         if (err instanceof ReplayRejectedError) outcome = { status: "rejected", code: err.code };
         else if (err instanceof DsFenceError) { outcome = { status: "released" }; stopCycle = true; }
         else if (err instanceof ReplayFencedError || err instanceof ReplayAbortedError) {
-          await this.alert.fenceStale({ id: row.id, kind: row.kind, code: "FENCE_STALE" });
+          await safeAlert(() => this.alert.fenceStale({ id: row.id, kind: row.kind, code: "FENCE_STALE" }), row.kind, row.id);
           outcome = null;
         } else if (err instanceof ReplayMarkerMismatchError) {
           outcome = { status: "conflict", code: "MARKER_HASH_MISMATCH" };
-          await this.alert.conflict({ id: row.id, kind: row.kind, code: "MARKER_HASH_MISMATCH" });
-          await this.alert.markerMismatch({ id: row.id, kind: row.kind, code: "MARKER_HASH_MISMATCH" });
+          await safeAlert(() => this.alert.conflict({ id: row.id, kind: row.kind, code: "MARKER_HASH_MISMATCH" }), row.kind, row.id);
+          await safeAlert(() => this.alert.markerMismatch({ id: row.id, kind: row.kind, code: "MARKER_HASH_MISMATCH" }), row.kind, row.id);
         } else if (err?.message === "TASK_CAP_TIMEOUT" || ctrl.signal.aborted) {
           outcome = { status: "retry", code: "TIMEOUT", nextAttemptAtUs: (this.nowMs() + computeBackoffMs(row.attempts)) * 1000 };
         } else if (shouldFail(row.attempts + 1)) {

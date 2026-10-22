@@ -26,25 +26,17 @@ describe("ds.replay.leaseSteal (단위) 및 제어·targetStore 검증", () => {
     const runner: FencedRunner = { store: "firestore", run: vi.fn() as any };
 
     expect(() =>
-      new ReplayEngine({
-        port: kit.port, fenced: runner, targetStore: "supabase", // 어긋남
-        handlers: [], readControl: async () => makeControl(), alert,
-      })
+      new ReplayEngine({ port: kit.port, fenced: runner, targetStore: "supabase", handlers: [], readControl: async () => makeControl(), alert })
     ).toThrow();
   });
 
   it("targetStore 불일치 시: 사이클 즉시 종료 (not_target_primary), 조회 0건", async () => {
-    const kit = createMemoryInboxReplayPort();
-    const alert = createAlertPort();
+    const kit = createMemoryInboxReplayPort(), alert = createAlertPort();
     const runner: FencedRunner = { store: "firestore", run: vi.fn() as any };
-
     const engine = new ReplayEngine({
-      port: kit.port, fenced: runner, targetStore: "firestore",
-      handlers: [],
-      readControl: async () => makeControl({ primary: "supabase" }), // primary가 supabase
-      alert,
+      port: kit.port, fenced: runner, targetStore: "firestore", handlers: [],
+      readControl: async () => makeControl({ primary: "supabase" }), alert,
     });
-
     const summary = await engine.runCycle();
     expect(summary.blocked).toBe("not_target_primary");
     expect(summary.listed).toBe(0);
@@ -52,27 +44,19 @@ describe("ds.replay.leaseSteal (단위) 및 제어·targetStore 검증", () => {
   });
 
   it("제어 레코드 닫힘(open=false) 및 unreadable 시 즉시 차단", async () => {
-    const kit = createMemoryInboxReplayPort();
-    const alert = createAlertPort();
+    const kit = createMemoryInboxReplayPort(), alert = createAlertPort();
     const runner: FencedRunner = { store: "firestore", run: vi.fn() as any };
-
     const engineClosed = new ReplayEngine({
-      port: kit.port, fenced: runner, targetStore: "firestore",
-      handlers: [],
-      readControl: async () => makeControl({ open: false }),
-      alert,
+      port: kit.port, fenced: runner, targetStore: "firestore", handlers: [],
+      readControl: async () => makeControl({ open: false }), alert,
     });
-    const sClosed = await engineClosed.runCycle();
-    expect(sClosed.blocked).toBe("control_closed");
+    expect((await engineClosed.runCycle()).blocked).toBe("control_closed");
 
     const engineUnreadable = new ReplayEngine({
-      port: kit.port, fenced: runner, targetStore: "firestore",
-      handlers: [],
-      readControl: async () => null, // 읽기 불가
-      alert,
+      port: kit.port, fenced: runner, targetStore: "firestore", handlers: [],
+      readControl: async () => null, alert,
     });
-    const sUnreadable = await engineUnreadable.runCycle();
-    expect(sUnreadable.blocked).toBe("control_unreadable");
+    expect((await engineUnreadable.runCycle()).blocked).toBe("control_unreadable");
   });
 
   it("leaseSteal (a): A 멈춤 -> B gen2 적용 -> A 깨어남 fenced 거부, A complete 0회", async () => {
@@ -168,5 +152,43 @@ describe("ds.replay.leaseSteal (단위) 및 제어·targetStore 검증", () => {
     expect(s.conflict).toBe(1);
     expect(kit.store.get("row-hash")?.status).toBe("conflict");
     expect(alertCalls.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("경보 실패 격리: alert.conflict 가 throw -> 건은 conflict 로 complete, 다음 건 계속", async () => {
+    const kit = createMemoryInboxReplayPort(1000);
+    const alert = createAlertPort({
+      conflict: () => { throw new Error("ALERT_BOOM"); },
+    });
+    kit.store.set("row-c1", {
+      id: "row-c1", kind: "lead", targetId: "T1", receivedAtUs: 1000, status: "pending",
+      attempts: 0, claims: 0, leaseGen: 0, leaseOwner: null, leaseUntilUs: null, nextAttemptAtUs: null,
+      payloadEnc: "enc", refRaw: null, verified: true,
+    });
+    kit.store.set("row-c2", {
+      id: "row-c2", kind: "lead", targetId: "T2", receivedAtUs: 2000, status: "pending",
+      attempts: 0, claims: 0, leaseGen: 0, leaseOwner: null, leaseUntilUs: null, nextAttemptAtUs: null,
+      payloadEnc: "enc", refRaw: null, verified: true,
+    });
+    const runner: FencedRunner = {
+      store: "firestore",
+      async run(args) {
+        if (args.id === "row-c1") throw new ReplayMarkerMismatchError();
+        return { applied: true, value: "ok" };
+      },
+    };
+    const handler: ReplayHandler = {
+      kind: "lead",
+      lastCustomerActionAtUs: async () => null,
+      apply: async (row, ctx) => { await ctx.fenced(async () => {}); return { status: "done" }; },
+    };
+    const engine = new ReplayEngine({
+      port: kit.port, fenced: runner, targetStore: "firestore",
+      handlers: [handler], readControl: async () => makeControl(), alert,
+    });
+    const s = await engine.runCycle();
+    expect(s.conflict).toBe(1);
+    expect(s.done).toBe(1);
+    expect(kit.store.get("row-c1")?.status).toBe("conflict");
+    expect(kit.store.get("row-c2")?.status).toBe("done");
   });
 });

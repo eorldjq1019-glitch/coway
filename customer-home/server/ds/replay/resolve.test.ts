@@ -107,7 +107,7 @@ describe("ds.replay.resolve (단위) — 입력 검증 및 감사 규격", () =>
     expect(kit.audits.length).toBe(0);
   });
 
-  it("450개 초과 blocked_by_prior 존재 시: ReplayResolveTooLargeError 및 쓰기 0건", async () => {
+  it("resolve 상한: 차단 451건 -> 전부 재개 및 감사 기록 수 = 트랜잭션 수", async () => {
     const kit = createMemoryInboxReplayPort(5000);
     kit.store.set("blk-big", {
       id: "blk-big",
@@ -145,11 +145,9 @@ describe("ds.replay.resolve (단위) — 입력 검증 및 감사 규격", () =>
       });
     }
 
-    await expect(
-      resolveBlockedPrior(kit.port, { id: "blk-big", resolution: "resolved", actor: "admin" })
-    ).rejects.toThrow(ReplayResolveTooLargeError);
-
-    expect(kit.audits.length).toBe(0);
-    expect(kit.store.get("blk-big")?.status).toBe("conflict");
+    const res = await resolveBlockedPrior(kit.port, { id: "blk-big", resolution: "resolved", actor: "admin" });
+    expect(res.released.length).toBe(451);
+    expect(kit.audits.length).toBe(2);
+    expect(kit.store.get("blk-big")?.status).toBe("resolved");
   });
 });
