@@ -222,14 +222,16 @@ describe("ds.replay.inboxFs (단위) — tx-ledger 및 WORM 소스 검증", () =
     for (let i = 0; i < 60; i++) fake.store.set(`dsInbox/old${i}`, { data: { id: `old${i}`, kind: "lead", targetId: null, status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(1000 + i) }, version: 1 });
     fake.store.set("dsInbox/oldp", { data: { id: "oldp", kind: "lead", targetId: "TL", status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(900) }, version: 1 });
     fake.store.set("dsInbox/oldc", { data: { id: "oldc", kind: "lead", targetId: null, status: "conflict", claims: 0, leaseGen: 0, receivedAt: iso(800) }, version: 1 });
+    fake.store.set("dsInbox/blankp", { data: { id: "blankp", kind: "lead", targetId: "   ", targetKey: "   ", status: "processing", leaseOwner: "w", leaseGen: 1, claims: 1, receivedAt: iso(600) }, version: 1 });
     fake.store.set("dsInbox/blank", { data: { id: "blank", kind: "lead", targetId: "   ", targetKey: "   ", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(700) }, version: 1 });
     fake.store.set("dsInbox/new", { data: { id: "new", kind: "lead", targetId: null, targetKey: "new", status: "pending", claims: 0, leaseGen: 0, receivedAt: iso(5000) }, version: 1 });
     const port = createInboxReplayFs(fake.db);
     expect((await port.listReplayable({ limit: 50 })).map((r) => r.id)).toEqual(["new"]);
     expect((await port.claim({ id: "old0", owner: "w", leaseMs: 30000, targetId: "old0" })).kind).toBe("lost");
     expect(await port.complete({ id: "oldp", owner: "w", gen: 1, outcome: { status: "done" } })).toBe(false);
+    expect(await port.complete({ id: "blankp", owner: "w", gen: 1, outcome: { status: "done" } })).toBe(false);
     await expect(port.resolve({ id: "oldc", resolution: "resolved", actor: "admin" })).rejects.toThrow("DS_REPLAY_LEGACY_ROW");
-    for (const id of ["old0", "oldp", "oldc"]) expect(fake.store.get(`dsInbox/${id}`)?.version).toBe(1);
+    for (const id of ["old0", "oldp", "oldc", "blankp"]) expect(fake.store.get(`dsInbox/${id}`)?.version).toBe(1);
     expect([...fake.store.keys()].filter((k) => k.startsWith("dsInboxHead/") || k.startsWith("dsInboxAudit/"))).toEqual([]);
   });
 });

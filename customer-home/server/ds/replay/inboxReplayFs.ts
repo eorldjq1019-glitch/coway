@@ -128,7 +128,7 @@ export function createInboxReplayFs(db: FsReplayDb): InboxReplayPort {
       // 트랜잭션 밖에서 targetId 를 얻고, 트랜잭션 안에서는 head → 행 순으로 읽어 행 targetId 를 재검증한다
       const pre = await db.doc(`dsInbox/${id}`).get();
       if (!pre.exists) return false;
-      const targetKey = pre.data().targetKey; if (typeof targetKey !== "string") return false; // 저장된 대상 키(옛 형식 행 거부)
+      const targetKey = pre.data().targetKey; if (typeof targetKey !== "string" || targetKey.trim() === "") return false; // 저장된 대상 키(옛 형식 행 거부)
       return db.runTransaction(async (tx: any) => {
         const headRef = db.doc(`dsInboxHead/${targetKey}`);
         const headSnap = await tx.get(headRef);
