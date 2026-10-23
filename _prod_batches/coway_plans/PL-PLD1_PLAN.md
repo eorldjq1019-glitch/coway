@@ -53,3 +53,9 @@ owns 추가: customer-home/scripts/admin-qa/uxTabTargets.mjs, customer-home/scri
 6. 상태 select: statuses 맵(leadFilterUtils.ts:1-11)은 그대로(상세 서랍 getStatusLabel 이 씀). 행 select 옵션만 server/db/partnerTypes.ts:4 leadStatuses 5개 — 시험에서 배열 일치 단언. 현재 값이 5개 밖이면 그 값을 disabled 옵션으로 보여 준다.
 7. AdminPartnerLeads.tsx 줄 확보: 검색·정렬 툴바(:84-109)를 PartnerLeadFilterChips.tsx 로 옮기는 것 허용, 머리글·더 보기도 그 파일에서 export. 200줄을 넘게 되면 멈추고 REPORT.
 8. 탭 개수 = 날짜 + 3필터 적용 후(검색어 제외).
+
+## r2 이어서(10-23 클로드) — 이 레인에는 직전 시도가 남긴 **커밋 안 된 변경**이 있다(1~7 구현 완료, 하네스 62/63)
+owns 추가: customer-home/client/src/lib/adminHelp/screens/partners.ts
+1. 남은 실패: check-admin-help "도움말 낡음: /partner-leads — AdminPartnerLeads.tsx 이 바뀌었습니다". partners.ts '/partner-leads' 항목에 바뀐 화면을 한 줄 반영("담당자·우선순위·상담 결과로 걸러 보고, 탭은 지원 중·승인 완료·보류·탈락으로 나뉩니다. 100건이 넘으면 목록 끝 '더 보기'.") 후 `MSYS_NO_PATHCONV=1 node scripts/admin-help-hash.mjs /partner-leads` 값으로 sourceHash·reviewedAt 갱신.
+2. 지금까지의 변경을 **할 일 번호별로 커밋**(`feat(coway): PL-PLD1-<번호> …`)하고 REPORT 를 커밋. 남아 있는 변경을 원복하지 마라(checkout·reset·stash 금지).
+3. verify(하네스) 를 다시 포그라운드로 끝까지 돌려 63/63 원문을 REPORT 에.
