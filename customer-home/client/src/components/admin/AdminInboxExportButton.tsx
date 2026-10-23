@@ -7,18 +7,13 @@ import { ConfirmActionDialog } from "./ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import { printCsvAsPdf } from "@/lib/printCsvAsPdf";
 
-export interface AdminInboxExportButtonProps {
-  source?: "partner";
-}
+export interface AdminInboxExportButtonProps { source?: "partner"; }
+const inputCls = "w-full rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1.5 text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none";
 
 const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ source }) => {
-  const { t } = useI18n();
-  const meQuery = trpc.admin.me.useQuery();
-  const userRole = meQuery.data?.role ?? "";
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [format, setFormat] = useState<"csv" | "pdf">("csv");
+  const { t } = useI18n(), meQuery = trpc.admin.me.useQuery(), userRole = meQuery.data?.role ?? "";
+  const [open, setOpen] = useState(false), [error, setError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false), [format, setFormat] = useState<"csv" | "pdf">("csv");
   const [form, setForm] = useState({ from: "", to: "", status: "all", reason: "", includeContact: false });
 
   const exportMutation = trpc.consultationsExport.exportCsv.useMutation({
@@ -38,8 +33,7 @@ const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ so
         a.click();
         URL.revokeObjectURL(a.href);
       }
-      setOpen(false);
-      setError(null);
+      setOpen(false); setError(null);
     },
     onError: (err: any) => setError(err.message || t("admin.inbox.exportError")),
   });
@@ -48,38 +42,35 @@ const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ so
 
   const doExport = () => {
     exportMutation.mutate({
-      from: form.from || undefined,
-      to: form.to || undefined,
+      from: form.from || undefined, to: form.to || undefined,
       status: form.status === "all" ? undefined : form.status,
-      includeContact: form.includeContact,
-      reason: form.reason.trim(),
-      source,
+      includeContact: form.includeContact, reason: form.reason.trim(), source,
     });
   };
 
   const handleDownload = () => {
     setError(null);
-    if (!form.reason.trim() || form.reason.trim().length < 5) {
-      setError(t("admin.inbox.exportReasonRequired"));
-      return;
-    }
-    if (form.includeContact) {
-      setConfirmOpen(true);
-      return;
-    }
+    if (!form.reason.trim() || form.reason.trim().length < 5) { setError(t("admin.inbox.exportReasonRequired")); return; }
+    if (form.includeContact) { setConfirmOpen(true); return; }
     doExport();
   };
-  const inputCls = "w-full rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1.5 text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none";
+
+  const isPartner = source === "partner";
+  const btnText = isPartner ? t("admin.inbox.partnerExportCsv") : t("admin.inbox.exportCsv");
+  const modalTitle = isPartner ? t("admin.inbox.partnerExportModalTitle") : t("admin.inbox.exportModalTitle");
+  const modalDesc = isPartner ? t("admin.inbox.partnerExportModalDesc") : t("admin.inbox.exportModalDesc");
+  const statusLabel = isPartner ? t("admin.inbox.partnerExportStatus") : t("admin.inbox.exportStatus");
+  const includeContactLabel = isPartner ? t("admin.inbox.partnerExportIncludeContact") : t("admin.inbox.exportIncludeContact");
+  const statusOptions = isPartner
+    ? [["all", "admin.inbox.partnerStatusAll"], ["applying", "admin.inbox.partnerStatusApplying"], ["approved", "admin.inbox.partnerStatusApproved"], ["rejected", "admin.inbox.partnerStatusRejected"]]
+    : [["all", "admin.inbox.statusAll"], ["new", "admin.inbox.statusNew"], ["in_progress", "admin.inbox.statusInProgress"], ["submitted-to-hq", "admin.inbox.statusHq"], ["completed", "admin.inbox.statusCompleted"], ["cancelled", "admin.inbox.statusCancelled"]];
+  const confirmTexts = isPartner ? CONFIRM_TEXT.partnerContactCsv : CONFIRM_TEXT.inboxContactCsv;
 
   return (
     <>
-      <button
-        data-testid="admin-inbox-export-btn"
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-text-main)] transition-colors hover:border-[var(--admin-accent)] hover:bg-[var(--admin-accent-glow)] hover:text-[var(--admin-accent-text)]"
-      >
+      <button data-testid="admin-inbox-export-btn" onClick={() => setOpen(true)} className="flex items-center gap-1.5 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-text-main)] transition-colors hover:border-[var(--admin-accent)] hover:bg-[var(--admin-accent-glow)] hover:text-[var(--admin-accent-text)]">
         <FileSpreadsheet className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />
-        <span>{t("admin.inbox.exportCsv")}</span>
+        <span>{btnText}</span>
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
@@ -87,14 +78,11 @@ const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ so
             <div className="mb-4 flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet className="h-5 w-5 text-[var(--admin-accent-text)]" />
-                <h3 className="text-base font-bold text-[var(--admin-text-main)]">{t("admin.inbox.exportModalTitle")}</h3>
+                <h3 className="text-base font-bold text-[var(--admin-text-main)]">{modalTitle}</h3>
               </div>
-              <button onClick={() => setOpen(false)} className="rounded p-1 text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]">
-                <X className="h-4 w-4" />
-              </button>
+              <button onClick={() => setOpen(false)} className="rounded p-1 text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"><X className="h-4 w-4" /></button>
             </div>
-            <p className="mb-4 text-xs text-[var(--admin-text-muted)]">{t("admin.inbox.exportModalDesc")}</p>
-
+            <p className="mb-4 text-xs text-[var(--admin-text-muted)]">{modalDesc}</p>
             <div className="space-y-3 text-xs">
               <div>
                 <label className="mb-1 block font-medium text-[var(--admin-text-muted)]">{t("admin.inbox.exportFormat")}</label>
@@ -109,7 +97,6 @@ const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ so
                   </label>
                 </div>
               </div>
-
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="mb-1 block font-medium text-[var(--admin-text-muted)]">{t("admin.inbox.exportFrom")}</label>
@@ -120,75 +107,37 @@ const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ so
                   <input type="date" value={form.to} onChange={(e) => setForm((p) => ({ ...p, to: e.target.value }))} className={inputCls} />
                 </div>
               </div>
-
               <div>
-                <label className="mb-1 block font-medium text-[var(--admin-text-muted)]">{t("admin.inbox.exportStatus")}</label>
+                <label className="mb-1 block font-medium text-[var(--admin-text-muted)]">{statusLabel}</label>
                 <select value={form.status} onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))} className={inputCls}>
-                  {[["all", "admin.inbox.statusAll"], ["new", "admin.inbox.statusNew"], ["in_progress", "admin.inbox.statusInProgress"], ["submitted-to-hq", "admin.inbox.statusHq"], ["completed", "admin.inbox.statusCompleted"], ["cancelled", "admin.inbox.statusCancelled"]].map(([val, k]) => (
-                    <option key={val} value={val}>{t(k)}</option>
-                  ))}
+                  {statusOptions.map(([val, k]) => (<option key={val} value={val}>{t(k)}</option>))}
                 </select>
               </div>
-
               <div>
                 <label className="mb-1 block font-medium text-[var(--admin-text-muted)]">{t("admin.inbox.exportReason")}</label>
                 <input type="text" value={form.reason} placeholder={t("admin.inbox.exportReasonPlaceholder")} onChange={(e) => setForm((p) => ({ ...p, reason: e.target.value }))} className={inputCls} />
               </div>
-
               <div className="rounded-lg border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-3">
                 <label className="flex items-start gap-2 cursor-pointer">
                   <input type="checkbox" checked={form.includeContact} onChange={(e) => setForm((p) => ({ ...p, includeContact: e.target.checked }))} className="mt-0.5 rounded border-[var(--admin-card-border)] text-[var(--admin-accent)] focus:ring-[var(--admin-accent)]" />
                   <div>
-                    <span className="font-semibold text-[var(--admin-text-main)]">{t("admin.inbox.exportIncludeContact")}</span>
+                    <span className="font-semibold text-[var(--admin-text-main)]">{includeContactLabel}</span>
                     <p className="mt-0.5 text-[11px] text-[var(--admin-warning-text)]">{t("admin.inbox.unmaskWarning")}</p>
                   </div>
                 </label>
               </div>
-
-              {error && (
-                <div className="flex items-center gap-1.5 text-[var(--admin-danger)] text-xs">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{error}</span>
-                </div>
-              )}
+              {error && (<div className="flex items-center gap-1.5 text-[var(--admin-danger)] text-xs"><AlertCircle className="h-4 w-4 shrink-0" /><span>{error}</span></div>)}
             </div>
-
             <div className="mt-5 flex justify-end gap-2 border-t border-[var(--admin-card-border)] pt-3">
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-[var(--admin-card-border)] px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:bg-[var(--admin-accent-glow)]">
-                {t("admin.inbox.exportCancel")}
-              </button>
-              <button
-                data-testid="admin-inbox-export-dialog-submit"
-                type="button"
-                disabled={exportMutation.isPending}
-                onClick={handleDownload}
-                className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--admin-on-accent)] transition-colors hover:opacity-90 disabled:opacity-50"
-              >
-                {exportMutation.isPending ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>{t("admin.inbox.exporting")}</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="h-3.5 w-3.5" />
-                    <span>{t("admin.inbox.exportDownload")}</span>
-                  </>
-                )}
+              <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-[var(--admin-card-border)] px-3 py-1.5 text-xs text-[var(--admin-text-muted)] hover:bg-[var(--admin-accent-glow)]">{t("admin.inbox.exportCancel")}</button>
+              <button data-testid="admin-inbox-export-dialog-submit" type="button" disabled={exportMutation.isPending} onClick={handleDownload} className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--admin-on-accent)] transition-colors hover:opacity-90 disabled:opacity-50">
+                {exportMutation.isPending ? (<><Loader2 className="h-3.5 w-3.5 animate-spin" /><span>{t("admin.inbox.exporting")}</span></>) : (<><Download className="h-3.5 w-3.5" /><span>{t("admin.inbox.exportDownload")}</span></>)}
               </button>
             </div>
           </div>
         </div>
       )}
-
-      <ConfirmActionDialog
-        open={confirmOpen}
-        onOpenChange={setConfirmOpen}
-        {...CONFIRM_TEXT.inboxContactCsv}
-        cancelLabel={CONFIRM_TEXT.cancel}
-        pending={exportMutation.isPending}
-        onConfirm={() => { setConfirmOpen(false); doExport(); }}
-      />
+      <ConfirmActionDialog open={confirmOpen} onOpenChange={setConfirmOpen} {...confirmTexts} cancelLabel={CONFIRM_TEXT.cancel} pending={exportMutation.isPending} onConfirm={() => { setConfirmOpen(false); doExport(); }} />
     </>
   );
 };
