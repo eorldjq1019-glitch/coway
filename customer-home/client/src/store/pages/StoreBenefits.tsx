@@ -61,7 +61,7 @@ export function StoreBenefits() {
           </div>
         ) : activeTab === "promotion" ? (
           promoBanners.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-16 text-center">{STORE_TEXT.reviewsEmpty}</p>
+            <p className="text-sm text-muted-foreground py-16 text-center">{STORE_TEXT.benefitsPromotionEmpty}</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {promoBanners.map((b) => (
@@ -85,7 +85,7 @@ export function StoreBenefits() {
           )
         ) : activeTab === "gift" ? (
           giftBanners.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-16 text-center">{STORE_TEXT.reviewsEmpty}</p>
+            <p className="text-sm text-muted-foreground py-16 text-center">{STORE_TEXT.benefitsGiftEmpty}</p>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {giftBanners.map((b) => (

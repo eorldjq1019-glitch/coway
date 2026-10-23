@@ -92,6 +92,8 @@ export const STORE_TEXT = {
   categoryEmpty: "이 분류에는 지금 보여드릴 제품이 없습니다",
   searchEmpty: "검색 결과가 없습니다",
   reviewsEmpty: "후기 준비 중입니다",
+  benefitsPromotionEmpty: "지금 진행 중인 프로모션이 없습니다",
+  benefitsGiftEmpty: "지금 준비된 사은품이 없습니다",
   searchGuide: "2자 이상의 검색어를 입력해주세요.",
   // 홈 섹션
   bestSectionTitle: "베스트 추천",
