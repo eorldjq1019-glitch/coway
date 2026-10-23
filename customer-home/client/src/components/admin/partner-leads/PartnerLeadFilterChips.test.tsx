@@ -51,7 +51,7 @@ describe("PartnerLeadFilterChips tests", () => {
     expect(handlePriorityChange).toHaveBeenCalledWith("urgent");
 
     // 상담 결과 select
-    const resultSelect = screen.getByLabelText("상담 결과 필터");
+    const resultSelect = screen.getByLabelText("지원 진행 결과 필터");
     expect(resultSelect).toBeDefined();
     fireEvent.change(resultSelect, { target: { value: "보류" } });
     expect(handleResultTypeChange).toHaveBeenCalledWith("보류");

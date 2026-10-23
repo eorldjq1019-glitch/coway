@@ -40,7 +40,7 @@ export function CampaignFunnelSection({
           <ExperienceState
             kind="empty"
             title="전환 데이터가 아직 없습니다."
-            description="추천 링크 유입과 상담 신청이 누적되면 퍼널을 확인할 수 있습니다."
+            description="추천 링크 유입과 지원 신청이 누적되면 퍼널을 확인할 수 있습니다."
             className="admin-state-inline"
           />
         )}

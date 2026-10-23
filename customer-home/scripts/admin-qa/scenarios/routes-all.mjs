@@ -25,7 +25,7 @@ export const ROUTES = [
   { path: "/admin/marketing-consents", kind: "page", expectHeading: "마케팅 수신 동의자 관리", minRole: "president" },
   { path: "/admin/callcenter", kind: "page", expectHeading: "콜센터 (데모)", minRole: "super_admin" },
   { path: "/admin/growth", kind: "page", expectHeading: "고객 혜택·추천 설정", minRole: "manager" },
-  { path: "/admin/partner-leads", kind: "page", expectHeading: "세컨드잡 리드", minRole: "agent" },
+  { path: "/admin/partner-leads", kind: "page", expectHeading: "세컨드잡 지원자", minRole: "agent" },
   { path: "/admin/partner-referrals", kind: "page", expectHeading: "추천인 실적 & 3.3% 세무 정산", minRole: "agent" },
   { path: "/admin/partner-hub", kind: "page", expectHeading: "세컨드잡 운영 허브", minRole: "manager" },
   { path: "/admin/partner-content", kind: "page", expectHeading: "세컨드잡 콘텐츠 스튜디오", minRole: "manager" },

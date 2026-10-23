@@ -19,6 +19,12 @@ export interface ComplianceFlagsProps {
   className?: string;
 }
 
+const COMPLIANCE_STATUS_LABELS: Record<ComplianceFlagItem["status"], string> = {
+  flagged: "확인 필요",
+  held: "보류 중",
+  cleared: "해제됨",
+};
+
 export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = "" }) => {
   const { t } = useI18n();
   const utils = trpc.useUtils();
@@ -28,7 +34,8 @@ export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = ""
   const resolveMutation = trpc.partnerReview.resolveFlag.useMutation({
     onSuccess: (_, vars) => {
       utils.partnerReview.complianceFlags.invalidate();
-      toast.success(`이상 징후 플래그 상태가 [${vars.status}] 처리되었습니다.`);
+      const statusLabel = COMPLIANCE_STATUS_LABELS[vars.status] ?? vars.status;
+      toast.success(`이상 징후 플래그 상태가 [${statusLabel}] 처리되었습니다.`);
     },
     onError: (err) => toast.error(err.message || "플래그 상태 변경 실패"),
   });
@@ -72,7 +79,7 @@ export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = ""
                     item.status === "cleared" ? "bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]" :
                     "bg-[var(--admin-warning-soft)] text-[var(--admin-warning-text)]"
                   }`}>
-                    {item.status.toUpperCase()}
+                    {COMPLIANCE_STATUS_LABELS[item.status] ?? item.status.toUpperCase()}
                   </span>
                 </div>
                 <div className="text-[var(--admin-text-muted)] text-[11px]">{item.reason}</div>

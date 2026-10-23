@@ -10,7 +10,7 @@ import "./AdminPartnerStyles.css";
 
 const metrics = [
   { key: "visits", label: "방문", icon: Users, tone: "blue" },
-  { key: "ctaClicks", label: "상담 버튼 클릭", icon: MousePointerClick, tone: "cyan" },
+  { key: "ctaClicks", label: "신청 버튼 클릭", icon: MousePointerClick, tone: "cyan" },
   { key: "formStarts", label: "신청 시작", icon: ClipboardCheck, tone: "navy" },
   { key: "submitted", label: "신청 접수", icon: Send, tone: "green" },
 ] as const;
@@ -35,7 +35,7 @@ function AnalyticsContent() {
       <div className="partner-heading">
         <div>
           <h1>세컨드잡 운영 분석</h1>
-          <span>실제 유입과 상담 신청 데이터를 실시간으로 확인합니다.</span>
+          <span>실제 유입과 지원 신청 데이터를 실시간으로 확인합니다.</span>
         </div>
         <div className="partner-chip">
           <BarChart3 size={16} /> 실시간 집계
@@ -46,7 +46,7 @@ function AnalyticsContent() {
         <ExperienceState
           kind="loading"
           title="운영 지표를 불러오고 있어요."
-          description="최근 30일의 유입과 상담 신청 데이터를 집계하고 있습니다."
+          description="최근 30일의 유입과 지원 신청 데이터를 집계하고 있습니다."
         />
       ) : analytics.isError ? (
         <ExperienceState
@@ -86,7 +86,7 @@ function AnalyticsContent() {
             <div className="partner-section-heading">
               <div>
                 <h2>추천 코드별 신청 현황</h2>
-                <p>최근 30일 동안 추천인 코드를 통해 유입된 상담 신청 건수입니다.</p>
+                <p>최근 30일 동안 추천인 코드로 들어온 고객 상담 건수입니다.</p>
               </div>
             </div>
             {data?.referralLeads && data.referralLeads.length > 0 ? (

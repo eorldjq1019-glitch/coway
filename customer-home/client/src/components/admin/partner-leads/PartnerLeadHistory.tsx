@@ -31,9 +31,9 @@ type UnifiedItem = {
 };
 
 const TEXT_CONSTANTS = {
-  sectionTitle: "상담 및 변경 이력",
+  sectionTitle: "지원·변경 이력",
   emptyHistory: "기록된 메모나 이력이 없습니다.",
-  defaultAuthor: "상담원",
+  defaultAuthor: "담당자",
   systemAuthor: "시스템",
   badgeNote: "메모",
   badgeEvent: "이력",

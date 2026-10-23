@@ -359,7 +359,7 @@ describe("partnerAutoIssue", () => {
     for (const n of notifs) {
       expect(n.type).toBe("system");
       expect(n.title).toBe("세컨드잡 회원 자동 발급");
-      expect(n.message).toBe("1명 자동 발급 — 포털 링크 문자는 세컨드잡 리드 화면에서 보내 주세요");
+      expect(n.message).toBe("1명 자동 발급 — 포털 링크 문자는 세컨드잡 지원자 화면에서 보내 주세요");
       expect(n.entityType).toBe("partner_auto_issue");
     }
   });

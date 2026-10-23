@@ -118,7 +118,7 @@ export async function autoIssuePendingPartners(
             recipientId,
             type: "system",
             title: "세컨드잡 회원 자동 발급",
-            message: `${issued}명 자동 발급 — 포털 링크 문자는 세컨드잡 리드 화면에서 보내 주세요`,
+            message: `${issued}명 자동 발급 — 포털 링크 문자는 세컨드잡 지원자 화면에서 보내 주세요`,
             entityType: "partner_auto_issue",
           }).catch((err) => {
             captureServerError(err, { stage: "partnerAutoIssue.notifyOp", recipientId });

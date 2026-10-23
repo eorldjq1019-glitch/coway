@@ -35,7 +35,7 @@ export const REFERRAL_UI_TEXT = {
   copyShareSuccessToast: "공정위 고지 포함 세컨드잡 추천 링크를 복사했습니다.",
   copyCodeSuccessToast: "추천인 코드를 복사했습니다.",
   thirtyDayNotice: "이 링크로 들어온 고객의 상담은 30일 동안 이 사람 추천으로 기록돼요",
-  issuerHeaderTitle: "추천인 코드 자동 발급",
+  issuerHeaderTitle: "추천인 코드 발급",
   issuerHeaderDesc: "지점을 선택하고 이름과 연락처를 입력하면 코드가 자동 발급됩니다.",
   issuerSubmitPending: "발급 중...",
   issuerSubmitBtn: "코드 발급하기",

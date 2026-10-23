@@ -100,7 +100,7 @@ export function AdminPartnerSiteSettingsContent() {
           />
 
           <section className="partner-section">
-            <h2>상담 채널 및 메시지 제공자</h2>
+            <h2>문의 채널 및 메시지 제공자</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", marginTop: "0.5rem" }}>
               <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
                 카카오 채널 URL
@@ -120,7 +120,7 @@ export function AdminPartnerSiteSettingsContent() {
           </section>
 
           <section className="partner-section">
-            <h2>히어로 수익 수치 및 단정 문구 근거 (recruitingClaims)</h2>
+            <h2>히어로 수익 수치 및 단정 문구 근거</h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.5rem" }}>
               <label style={{ fontSize: "0.85rem" }}>최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
               <label style={{ fontSize: "0.85rem" }}>월 평균: <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} placeholder="월평균 수익" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
@@ -132,7 +132,7 @@ export function AdminPartnerSiteSettingsContent() {
               <label style={{ fontSize: "0.85rem" }}>공지 기준월: <input type="text" value={claimsAsOf} onChange={(e) => setClaimsAsOf(e.target.value)} placeholder="2026-09" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
             </div>
             <label style={{ fontSize: "0.85rem", display: "block", marginTop: "0.6rem" }}>
-              단정 문구 근거 (evidenceNote - 비어있으면 히어로 소득 미노출):
+              단정 문구 근거 메모 (비어 있으면 히어로 소득 미노출):
               <input type="text" value={evidenceNote} onChange={(e) => setEvidenceNote(e.target.value)} placeholder="2026년 2분기 세컨드잡 정산 실적 기준" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} />
             </label>
           </section>
@@ -142,7 +142,7 @@ export function AdminPartnerSiteSettingsContent() {
             <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "0.5rem" }}>
               <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.3rem", cursor: "pointer" }}>
                 <input type="checkbox" checked={selfRentalAllowed} onChange={(e) => setSelfRentalAllowed(e.target.checked)} />
-                selfRentalAllowed (본인 렌탈 수수료 허용)
+                본인 렌탈 수수료 허용
               </label>
             </div>
           </section>

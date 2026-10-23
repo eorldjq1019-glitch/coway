@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { resolveStaffSelectValue } from "./staffSelect";
 import { getRoleLabel } from "@shared/roleLabels";
 import { priorities } from "./leadFilterUtils";
-import { PARTNER_LEAD_TEXTS, CONSULTATION_RESULT_OPTIONS } from "./partnerLeadTexts";
+import { PARTNER_LEAD_TEXTS, CONSULTATION_RESULT_OPTIONS, PARTNER_RESULT_LABELS } from "./partnerLeadTexts";
 
 type LeadData = {
   id: string; name: string; phone: string; status: string;
@@ -160,7 +160,7 @@ export const PartnerLeadControlsSection: React.FC<{
           onChange={(e) => onUpdateLead({ id: lead.id, resultType: e.target.value || null })}
         >
           <option value="">{PARTNER_LEAD_TEXTS.resultUndecided}</option>
-          {CONSULTATION_RESULT_OPTIONS.map((v) => (<option key={v} value={v}>{v}</option>))}
+          {CONSULTATION_RESULT_OPTIONS.map((v) => (<option key={v} value={v}>{PARTNER_RESULT_LABELS[v] ?? v}</option>))}
         </select>
       </label>
     </div>

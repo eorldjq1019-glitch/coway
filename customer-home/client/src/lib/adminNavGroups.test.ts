@@ -16,7 +16,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     }
   });
 
-  it("상담원(agent)에게 보이는 항목이 [지점 현황, 내 상담 목록, 상담 관리, 세컨드잡 리드] 순서여야 한다", () => {
+  it("상담원(agent)에게 보이는 항목이 [지점 현황, 내 상담 목록, 상담 관리, 세컨드잡 지원자] 순서여야 한다", () => {
     const agentRank = ROLE_RANK["agent"] ?? 1;
     const agentVisibleItems = NAV_GROUPS
       .filter((g) => agentRank >= (ROLE_RANK[g.minRole] ?? 1))
@@ -27,7 +27,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
       "지점 현황",
       "내 상담 목록",
       "상담 관리",
-      "세컨드잡 리드",
+      "세컨드잡 지원자",
     ]);
   });
 

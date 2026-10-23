@@ -1,7 +1,7 @@
 import React from "react";
-import { CalendarClock, PhoneCall, Zap } from "lucide-react";
+import { CalendarClock, PhoneCall } from "lucide-react";
 import { priorities, getStatusLabel, getPartnerStatusLabel, type LeadFilterInput } from "./leadFilterUtils";
-import { PARTNER_LEAD_TEXTS } from "./partnerLeadTexts";
+import { PARTNER_LEAD_TEXTS, PARTNER_RESULT_LABELS } from "./partnerLeadTexts";
 import { resolveAssigneeDisplayName, type StaffLike } from "./leadAssignee";
 
 export const ROW_LEAD_STATUSES = ["new", "contacted", "qualified", "closed", "archived"] as const;
@@ -50,10 +50,9 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
   disabled = false,
   staffList = [],
 }) => {
-  const isEveningPreferred = lead.preferredTime?.includes("저녁") || lead.preferredTime?.includes("18") || lead.preferredTimeSlot?.includes("18");
-  const goldenTimeBadge = isEveningPreferred ? "직장인 골든 (17:30~18:30)" : "주부 골든 (14:00~15:30)";
   const assigneeDisplayName = resolveAssigneeDisplayName(lead, staffList, PARTNER_LEAD_TEXTS.unassigned);
-  const resultDisplay = (lead.resultType ?? "").trim() || "결과 미정";
+  const rawResult = (lead.resultType ?? "").trim();
+  const resultDisplay = rawResult ? (PARTNER_RESULT_LABELS[rawResult] ?? rawResult) : "진행 미정";
   const isCustomStatus = !ROW_LEAD_STATUSES.includes(lead.status as RowLeadStatus);
 
   return (
@@ -69,7 +68,7 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
         {lead.partnerApprovalStatus === "approved" ? (
           <small className="partner-tag approved">파트너 승인</small>
         ) : lead.partnerApprovalStatus === "rejected" ? (
-          <small className="partner-tag rejected">파트너 거절</small>
+          <small className="partner-tag rejected">탈락(거절)</small>
         ) : null}
         {lead.duplicateCount > 1 ? (
           <small className="duplicate-lead">중복 {lead.duplicateCount}건</small>
@@ -81,7 +80,6 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
           <span>{lead.preferredTime}</span>
         </div>
         <small>{lead.preferredTimeSlot || PARTNER_LEAD_TEXTS.unspecifiedTime}</small>
-        <span className="lead-golden-badge"><Zap size={12} /> {goldenTimeBadge}</span>
       </div>
       <div className="lead-contact-method">{lead.preferredContactMethod}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>

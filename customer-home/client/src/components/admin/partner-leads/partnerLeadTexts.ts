@@ -30,7 +30,7 @@ export const PARTNER_LEAD_TEXTS = {
   toastApprovedPrefix: "추천인 코드 [",
   toastApprovedSuffix: "] 발급 완료",
   toastRejected: "세컨드잡 신청을 거절했습니다.",
-  toastMemoSaved: "상담 메모가 저장되었습니다.",
+  toastMemoSaved: "메모가 저장되었습니다.",
   statusAriaLabelSuffix: " 신청 상태",
 
   // Drawer Header & Status
@@ -56,7 +56,7 @@ export const PARTNER_LEAD_TEXTS = {
   applyInfoTitle: "지원 정보",
   region: "희망 지역",
   inflowRoute: "유입 경로",
-  recommenderCode: "추천 코드",
+  recommenderCode: "유입 추천코드",
   duplicateCount: "중복 지원",
   directInflow: "직접 유입",
   noUtm: "UTM 없음",
@@ -65,8 +65,8 @@ export const PARTNER_LEAD_TEXTS = {
   // Approval Section
   approvalTitle: "세컨드잡 활동 승인",
   approvedStatus: "승인 완료",
-  approvedCodePrefix: "추천인 코드: ",
-  rejectedStatus: "가입 거절됨",
+  approvedCodePrefix: "발급 추천코드: ",
+  rejectedStatus: "탈락(거절)",
   approveBtn: "정식 승인",
   rejectBtn: "거절",
   copyShareLink: "공정위 안심 추천링크 복사",
@@ -76,14 +76,14 @@ export const PARTNER_LEAD_TEXTS = {
 
   // Controls Section
   controlsTitle: "담당 및 진행",
-  assigneeLabel: "담당 상담원",
+  assigneeLabel: "담당자",
   priorityLabel: "우선순위",
-  resultLabel: "상담 결과",
+  resultLabel: "지원 진행 결과",
   resultUndecided: "미정",
 
   // Note Section
   noteTitle: "내부 메모",
-  notePlaceholder: "상담 내용과 다음 조치를 기록하세요.",
+  notePlaceholder: "지원자와 통화한 내용과 다음 조치를 기록하세요.",
   saveNote: "메모 저장",
 
   // Masking Modal
@@ -93,7 +93,7 @@ export const PARTNER_LEAD_TEXTS = {
 
   // Dialog & State
   emptyTitle: "지원자를 선택하세요",
-  emptyDesc: "목록에서 지원자를 클릭하면 상세 상담 내역과 세컨드잡 승인을 진행할 수 있습니다.",
+  emptyDesc: "목록에서 지원자를 클릭하면 지원 내용 확인과 세컨드잡 승인을 진행할 수 있습니다.",
   loadErrorTitle: "정보를 불러오지 못했습니다",
   loadErrorDesc: "네트워크 또는 서버 상태를 확인 후 다시 시도해 주세요.",
   retry: "다시 시도",
@@ -120,3 +120,11 @@ export const CONSULTATION_RESULT_OPTIONS = [
   "관심 없음",
   "전환 완료",
 ] as const;
+
+export const PARTNER_RESULT_LABELS: Record<string, string> = {
+  "상담 예정": "면접·상담 예정",
+  "관심 있음": "지원 의사 있음",
+  "보류": "보류",
+  "관심 없음": "지원 의사 없음",
+  "전환 완료": "활동 시작",
+};

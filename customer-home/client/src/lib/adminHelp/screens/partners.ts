@@ -5,13 +5,13 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     route: "/partner-leads",
     summary: "세컨드잡(파트너) 지원자를 검토하고 승인·거절하는 곳입니다.",
     tasks: [
-      { text: "담당자·우선순위·상담 결과로 걸러 보고, 탭은 지원 중·승인 완료·보류·탈락으로 나뉩니다. 100건이 넘으면 목록 끝 '더 보기'." },
+      { text: "담당자·우선순위·지원 진행 결과로 걸러 보고, 탭은 지원 중·승인 완료·보류·탈락으로 나뉩니다. 100건이 넘으면 목록 끝 '더 보기'." },
       { text: "사람(지원자)을 누르면 오른쪽 서랍이 열립니다(ESC·바깥 클릭으로 닫기)." },
       { text: "[번호 보기]를 눌러 세컨드잡 사유(지원 안내 통화·면접 일정·승인·코드 안내·정산 안내)를 선택하면 번호가 보이며 [전화 걸기]·[번호 복사]를 할 수 있습니다." },
       { text: "세컨드잡 활동을 검토하여 [정식 승인]하거나 [거절]하며, 승인 후 추천 코드와 [공정위 안심 추천링크 복사]를 활용합니다.", minRole: "manager" },
-      { text: "담당, 우선순위, 상담 결과를 지정하여 진행 상황을 관리합니다." },
+      { text: "담당, 우선순위, 지원 진행 결과를 지정하여 진행 상황을 관리합니다." },
       { text: "내부 메모를 기록하고 지원자의 처리 이력을 확인합니다." },
-      { text: "대표 이상은 [엑셀 받기]로 지원자 목록을 다운로드합니다.", minRole: "president" },
+      { text: "대표 이상은 [지원자 목록 엑셀 받기]로 지원자 목록을 다운로드합니다.", minRole: "president" },
     ],
     cautions: [
       { text: "승인과 거절은 되돌릴 수 없으며 전용 페이지 주소는 본인에게만 전달하세요." },
@@ -19,8 +19,8 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 심사 기록 남기기는 의견용이며 승인은 정식 파트너 승인으로 합니다." },
     ],
     sourceFiles: ["client/src/pages/AdminPartnerLeads.tsx"],
-    sourceHash: "5e3ed0f07fc0",
-    reviewedAt: "2026-10-23",
+    sourceHash: "d97a75d1d100",
+    reviewedAt: "2026-10-24",
   },
   "/partner-referrals": {
     route: "/partner-referrals",
@@ -49,7 +49,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     ],
     sourceFiles: ["client/src/pages/AdminReferralPerformance.tsx"],
     sourceHash: "1a633ad0255e",
-    reviewedAt: "2026-10-21",
+    reviewedAt: "2026-10-24",
   },
   "/partner-hub": {
     route: "/partner-hub",
@@ -58,7 +58,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "운영 분석 — 최근 30일 파트너 사이트 방문·신청 지표와 우수·무활동 파트너 현황을 확인합니다.", minRole: "manager" },
       { text: "콘텐츠 스튜디오 — 교육·공지·FAQ·후기 등 파트너 사이트 공개 콘텐츠를 등록하고 수정합니다.", minRole: "manager" },
       { text: "세컨드잡 홈 화면 — 파트너 첫 화면 히어로 슬라이드와 커리어 성공 카드를 관리합니다.", minRole: "president" },
-      { text: "추천 캠페인 — 모집 캠페인 생성, 링크/QR 발급, 성과 분석 및 지원자 CSV를 받습니다.", minRole: "manager" },
+      { text: "추천 캠페인 — 모집 캠페인 생성, 링크/QR 발급, 성과 분석(승인 전환) 및 지원자 CSV를 받습니다.", minRole: "manager" },
       { text: "프로모션 링크에 이름을 붙여 저장하고 링크별 신청 수를 봅니다(지점 안에서만)", minRole: "manager" },
       { text: "발송 준비 목록 — 알림 템플릿 문안 관리 및 대기 항목의 준비·재시도 상태를 정돈합니다(문자 기능 활성화 시 노출).", minRole: "manager" },
       { text: "사이트 설정 — 카카오 채널 연결, 최고 수익·지원금 문구 및 산출 근거 메모를 저장합니다.", minRole: "president" },
@@ -77,6 +77,6 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       "client/src/pages/AdminPartnerHub.tsx",
     ],
     sourceHash: "27044c68ee13",
-    reviewedAt: "2026-10-21",
+    reviewedAt: "2026-10-24",
   },
 };

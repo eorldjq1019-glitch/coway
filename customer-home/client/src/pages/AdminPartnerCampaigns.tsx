@@ -47,7 +47,7 @@ function CampaignsScreen() {
         <ExperienceState
           kind="loading"
           title="캠페인 성과를 집계하고 있어요."
-          description="리드·완료 전환·광고비 데이터를 확인하는 중입니다."
+          description="리드·승인 전환·광고비 데이터를 확인하는 중입니다."
           className="admin-state-card"
         />
       ) : analytics.isError || campaigns.isError ? (
@@ -63,11 +63,11 @@ function CampaignsScreen() {
         <>
           <div className="metric-strip">
             <article>
-              <small>캠페인 리드</small>
+              <small>지원자 수</small>
               <strong>{total}건</strong>
             </article>
             <article>
-              <small>완료 전환</small>
+              <small>승인 전환</small>
               <strong>{totalCompleted}건</strong>
             </article>
             <article>
@@ -75,7 +75,7 @@ function CampaignsScreen() {
               <strong>{cpl === null ? "—" : `${cpl.toLocaleString()}원`}</strong>
             </article>
             <article>
-              <small>완료 전환당 광고비</small>
+              <small>승인 전환당 광고비</small>
               <strong>{costPerCompletion === null ? "—" : `${costPerCompletion.toLocaleString()}원`}</strong>
             </article>
           </div>
@@ -88,7 +88,7 @@ function CampaignsScreen() {
                 <BarChart3 size={17} />
                 <div>
                   <h2>캠페인별 성과</h2>
-                  <p>광고비 대비 리드·완료 전환 효율을 비교합니다.</p>
+                  <p>광고비 대비 리드·승인 전환 효율을 비교합니다.</p>
                 </div>
               </div>
               <div className="campaign-list">

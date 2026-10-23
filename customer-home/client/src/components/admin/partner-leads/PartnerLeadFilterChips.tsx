@@ -1,7 +1,7 @@
 import React from "react";
 import { Search, Ban, RotateCcw } from "lucide-react";
 import { priorities } from "./leadFilterUtils";
-import { CONSULTATION_RESULT_OPTIONS, PARTNER_LEAD_TEXTS } from "./partnerLeadTexts";
+import { CONSULTATION_RESULT_OPTIONS, PARTNER_LEAD_TEXTS, PARTNER_RESULT_LABELS } from "./partnerLeadTexts";
 import type { StaffLike } from "./leadAssignee";
 
 export interface PartnerLeadFilterChipsProps {
@@ -97,18 +97,18 @@ export const PartnerLeadFilterChips: React.FC<PartnerLeadFilterChipsProps> = ({
           ))}
         </select>
 
-        {/* 상담 결과 필터 */}
+        {/* 지원 진행 결과 필터 */}
         <select
           className="admin-filter-select"
           value={resultTypeFilter}
           onChange={(e) => onResultTypeChange(e.target.value)}
-          aria-label="상담 결과 필터"
+          aria-label="지원 진행 결과 필터"
         >
-          <option value="all">결과: 전체</option>
-          <option value="unspecified">결과 미정</option>
+          <option value="all">진행 결과: 전체</option>
+          <option value="unspecified">진행 미정</option>
           {CONSULTATION_RESULT_OPTIONS.map((opt) => (
             <option key={opt} value={opt}>
-              {opt}
+              {PARTNER_RESULT_LABELS[opt] ?? opt}
             </option>
           ))}
         </select>
