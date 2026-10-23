@@ -98,7 +98,7 @@ export async function submitPartnerReview(
       tx.create(notifRef, {
         targetRole: "agent",
         type: "partner_review_result",
-        title: input.reviewStatus === "approved" ? "파트너스 승인 완료" : "파트너스 심사 보류/거절",
+        title: input.reviewStatus === "approved" ? "세컨드잡 심사 의견: 승인 권고" : "세컨드잡 심사 의견: 보류·거절",
         body: input.reviewNotes,
         actionUrl: `/partner/p/${partnerId}`,
         isRead: false,

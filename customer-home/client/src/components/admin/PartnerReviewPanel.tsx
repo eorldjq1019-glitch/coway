@@ -19,15 +19,14 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
   className = "",
 }) => {
   const { t } = useI18n();
-  const [idVerified, setIdVerified] = useState(true);
-  const [bankAccountVerified, setBankAccountVerified] = useState(true);
+  const [idVerified, setIdVerified] = useState(false);
+  const [bankAccountVerified, setBankAccountVerified] = useState(false);
   const [trainingCompleted, setTrainingCompleted] = useState(false);
   const [reviewNotes, setReviewNotes] = useState("");
 
   const submitMutation = trpc.partnerReview.submitReview.useMutation({
-    onSuccess: (_, vars) => {
-      const statusText = vars.reviewStatus === "approved" ? "승인" : "보류/거절";
-      toast.success(`${partnerName} 님의 파트너 심사가 [${statusText}] 처리되었습니다.`);
+    onSuccess: () => {
+      toast.success(`${partnerName} 님의 심사 의견이 기록되었습니다. 실제 승인은 '정식 승인' 버튼으로 진행하세요.`);
       setReviewNotes("");
       onReviewed?.();
     },
@@ -83,7 +82,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
             onChange={(e) => setBankAccountVerified(e.target.checked)}
             className="rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent-text)] focus:ring-0"
           />
-          <span>정산용 본인 명의 계좌 사본 확인 (수수료 입금 계좌)</span>
+          <span>정산용 본인 명의 계좌 사본 확인 (수수료 입금 계좌) (승인 뒤 회원이 포털에서 등록 — 선택)</span>
         </label>
         <label className="flex items-center gap-2.5 cursor-pointer">
           <input
@@ -124,7 +123,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
         <button
           type="button"
           onClick={() => handleSubmit("approved")}
-          disabled={submitMutation.isPending || !idVerified || !bankAccountVerified}
+          disabled={submitMutation.isPending || !idVerified}
           className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-2 font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50"
         >
           <CheckCircle2 className="h-4 w-4" />
