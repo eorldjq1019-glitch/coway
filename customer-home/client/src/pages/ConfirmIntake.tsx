@@ -70,92 +70,92 @@ export function ConfirmIntake() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
       <meta name="robots" content="noindex" />
-      <div className="max-w-md w-full rounded-2xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-cyan-500/10 text-cyan-400 mx-auto mb-4">
+      <div className="max-w-md w-full rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-cyan-500/10 text-cyan-500 mx-auto mb-4">
           <Shield className="w-6 h-6" />
         </div>
-        <h1 className="text-xl font-bold text-center text-slate-100 mb-2">{t("confirmIntake.title")}</h1>
-        <p className="text-xs text-center text-slate-400 mb-6">{t("confirmIntake.subtitle")}</p>
+        <h1 className="text-xl font-bold text-center text-foreground mb-2">{t("confirmIntake.title")}</h1>
+        <p className="text-xs text-center text-muted-foreground mb-6">{t("confirmIntake.subtitle")}</p>
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-8 text-slate-400 gap-3">
-            <Loader2 className="w-6 h-6 animate-spin text-cyan-400" />
+          <div className="flex flex-col items-center justify-center py-8 text-muted-foreground gap-3">
+            <Loader2 className="w-6 h-6 animate-spin text-cyan-500" />
             <span className="text-sm">{t("confirmIntake.loading")}</span>
           </div>
         ) : error ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-center">
-              <AlertCircle className="w-6 h-6 text-red-400 mx-auto mb-2" />
-              <p className="text-sm text-red-300 font-medium">{error}</p>
-              <p className="text-xs text-slate-400 mt-2">{t("confirmIntake.contactHint")}</p>
+              <AlertCircle className="w-6 h-6 text-red-500 mx-auto mb-2" />
+              <p className="text-sm text-red-500 font-medium">{error}</p>
+              <p className="text-xs text-muted-foreground mt-2">{t("confirmIntake.contactHint")}</p>
             </div>
-            <Button onClick={() => setLocation("/")} className="w-full h-11 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
+            <Button onClick={() => setLocation("/")} className="w-full h-11 bg-muted hover:bg-muted/80 text-foreground font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
               <span>{t("confirmIntake.goHome")}</span>
             </Button>
           </div>
         ) : confirmed ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
-              <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto mb-2" />
-              <h2 className="text-base font-bold text-emerald-300 mb-1">{t("confirmIntake.successTitle")}</h2>
-              <p className="text-xs text-emerald-400/90 mb-4">{t("confirmIntake.successMessage")}</p>
+              <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
+              <h2 className="text-base font-bold text-emerald-500 mb-1">{t("confirmIntake.successTitle")}</h2>
+              <p className="text-xs text-emerald-500/90 mb-4">{t("confirmIntake.successMessage")}</p>
               {data?.name && (
-                <div className="text-xs text-slate-400 border-t border-emerald-500/20 pt-3">
-                  <span className="text-slate-300 font-medium">{data.name}</span>
+                <div className="text-xs text-muted-foreground border-t border-emerald-500/20 pt-3">
+                  <span className="text-foreground font-medium">{data.name}</span>
                   {t("confirmIntake.confirmedSuffix")}
                 </div>
               )}
             </div>
-            <Button onClick={() => setLocation("/")} className="w-full h-11 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
+            <Button onClick={() => setLocation("/")} className="w-full h-11 bg-muted hover:bg-muted/80 text-foreground font-bold rounded-xl transition-colors flex items-center justify-center gap-2">
               <span>{t("confirmIntake.goHome")}</span>
             </Button>
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-2.5 text-xs">
+            <div className="rounded-xl border border-border bg-card p-4 space-y-2.5 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-400">{t("confirmIntake.customer")}</span>
-                <span className="font-semibold text-slate-200">{data?.name}</span>
+                <span className="text-muted-foreground">{t("confirmIntake.customer")}</span>
+                <span className="font-semibold text-foreground">{data?.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">{t("confirmIntake.phone")}</span>
-                <span className="font-mono text-slate-300">{data?.phone}</span>
+                <span className="text-muted-foreground">{t("confirmIntake.phone")}</span>
+                <span className="font-mono text-foreground">{data?.phone}</span>
               </div>
               {data?.productInterest?.length > 0 && (
-                <div className="flex justify-between items-start pt-1 border-t border-slate-800/60">
-                  <span className="text-slate-400">{t("confirmIntake.productInterest")}</span>
-                  <span className="font-medium text-cyan-300 text-right">{data.productInterest.join(", ")}</span>
+                <div className="flex justify-between items-start pt-1 border-t border-border">
+                  <span className="text-muted-foreground">{t("confirmIntake.productInterest")}</span>
+                  <span className="font-medium text-cyan-600 dark:text-cyan-400 text-right">{data.productInterest.join(", ")}</span>
                 </div>
               )}
             </div>
 
-            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-[11px] text-amber-300 flex items-start gap-2">
+            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 text-[11px] text-amber-600 dark:text-amber-300 flex items-start gap-2">
               <Clock className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{t("confirmIntake.expiryWarning")}</span>
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-1">
-              <label className="flex items-center min-h-[44px] gap-2.5 cursor-pointer py-1 text-xs font-semibold text-slate-200 select-none border-b border-slate-800/60 pb-2">
-                <input type="checkbox" checked={allAgreed} onChange={(e) => toggleAll(e.target.checked)} className="w-4 h-4 rounded border-slate-700 bg-slate-900 accent-cyan-500 cursor-pointer" />
+            <div className="rounded-xl border border-border bg-card p-3 space-y-1">
+              <label className="flex items-center min-h-[44px] gap-2.5 cursor-pointer py-1 text-xs font-semibold text-foreground select-none border-b border-border pb-2">
+                <input type="checkbox" checked={allAgreed} onChange={(e) => toggleAll(e.target.checked)} className="w-4 h-4 rounded border-input bg-background accent-cyan-500 cursor-pointer" />
                 <span>{CONFIRM_INTAKE_TEXTS.agreeAll}</span>
               </label>
-              <label className="flex items-center justify-between min-h-[44px] gap-2 cursor-pointer py-1 text-xs text-slate-300 select-none">
+              <label className="flex items-center justify-between min-h-[44px] gap-2 cursor-pointer py-1 text-xs text-foreground select-none">
                 <span className="flex items-center gap-2.5">
-                  <input type="checkbox" checked={privacyAgreed} onChange={(e) => setPrivacyAgreed(e.target.checked)} className="w-4 h-4 rounded border-slate-700 bg-slate-900 accent-cyan-500 cursor-pointer" />
+                  <input type="checkbox" checked={privacyAgreed} onChange={(e) => setPrivacyAgreed(e.target.checked)} className="w-4 h-4 rounded border-input bg-background accent-cyan-500 cursor-pointer" />
                   <span>{CONFIRM_INTAKE_TEXTS.agreePrivacy}</span>
                 </span>
-                <a href="/privacy" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-cyan-400 underline hover:text-cyan-300 text-xs shrink-0 p-1">
+                <a href="/privacy" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-cyan-600 dark:text-cyan-400 underline hover:opacity-80 text-xs shrink-0 p-1">
                   {CONFIRM_INTAKE_TEXTS.viewDetails}
                 </a>
               </label>
-              <label className="flex items-center justify-between min-h-[44px] gap-2 cursor-pointer py-1 text-xs text-slate-300 select-none">
+              <label className="flex items-center justify-between min-h-[44px] gap-2 cursor-pointer py-1 text-xs text-foreground select-none">
                 <span className="flex items-center gap-2.5">
-                  <input type="checkbox" checked={termsAgreed} onChange={(e) => setTermsAgreed(e.target.checked)} className="w-4 h-4 rounded border-slate-700 bg-slate-900 accent-cyan-500 cursor-pointer" />
+                  <input type="checkbox" checked={termsAgreed} onChange={(e) => setTermsAgreed(e.target.checked)} className="w-4 h-4 rounded border-input bg-background accent-cyan-500 cursor-pointer" />
                   <span>{CONFIRM_INTAKE_TEXTS.agreeTerms}</span>
                 </span>
-                <a href="/terms" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-cyan-400 underline hover:text-cyan-300 text-xs shrink-0 p-1">
+                <a href="/terms" target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} className="text-cyan-600 dark:text-cyan-400 underline hover:opacity-80 text-xs shrink-0 p-1">
                   {CONFIRM_INTAKE_TEXTS.viewDetails}
                 </a>
               </label>
@@ -164,7 +164,7 @@ export function ConfirmIntake() {
             <Button
               onClick={handleConfirm}
               disabled={submitting || !allAgreed}
-              className="w-full h-11 bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+              className="w-full h-11 bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               <span>{submitting ? t("confirmIntake.submitting") : t("confirmIntake.confirmButton")}</span>
