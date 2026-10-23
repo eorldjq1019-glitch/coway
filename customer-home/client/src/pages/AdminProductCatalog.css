@@ -150,6 +150,12 @@
   color: var(--admin-text-muted);
 }
 
+.form-section label:has(> input[type="checkbox"]),
+.form-section label.form-check {
+  flex-direction: row;
+  align-items: center;
+}
+
 .form-section label span {
   font-weight: 500;
 }
@@ -158,6 +164,12 @@
 .form-section input,
 .form-section textarea {
   font-size: 13px;
+}
+
+.form-section input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  padding: 0;
 }
 
 .form-section select {

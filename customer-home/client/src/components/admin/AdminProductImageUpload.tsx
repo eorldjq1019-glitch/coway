@@ -100,7 +100,7 @@ export function AdminProductImageUpload({ entityId, currentImage, onImageChange,
             onSelect={(key) => onImageChange(key)}
           />
         </div>
-        <label className="product-ai-bg-toggle">
+        <label className="product-ai-bg-toggle form-check">
           <input
             type="checkbox"
             checked={removeBackground}

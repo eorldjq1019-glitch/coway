@@ -81,15 +81,15 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
             <Home size={13} /> 추천 주거 형태 타겟팅 (체크박스 선택)
           </span>
           <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: "var(--admin-text-main)" }}>
-            <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+            <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
               <input type="checkbox" checked={hasStudio} onChange={() => toggleHousingTag("원룸", hasStudio)} />
               <span>원룸 (35m²)</span>
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+            <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
               <input type="checkbox" checked={hasTwoRoom} onChange={() => toggleHousingTag("투룸", hasTwoRoom)} />
               <span>투룸 (59m²)</span>
             </label>
-            <label style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+            <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
               <input type="checkbox" checked={hasApt84} onChange={() => toggleHousingTag("다가구", hasApt84)} />
               <span>다가구 (84m²)</span>
             </label>
