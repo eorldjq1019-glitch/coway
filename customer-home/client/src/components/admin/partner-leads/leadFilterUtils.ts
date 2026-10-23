@@ -1,3 +1,11 @@
+import {
+  partnerStageOf as sharedPartnerStageOf,
+  PARTNER_STAGE_LABELS,
+  PARTNER_LEAD_STATUS_LABELS,
+  partnerLeadStatusLabel,
+  type PartnerStage as SharedPartnerStage,
+} from "../../../../../shared/partnerStage";
+
 export const statuses = {
   new: "신규",
   contacted: "연락 완료",
@@ -10,9 +18,16 @@ export const statuses = {
   agent_pending_confirmation: "대리 접수 확인 대기",
 } as const;
 
+export const partnerStatuses = PARTNER_LEAD_STATUS_LABELS;
+
 export function getStatusLabel(status?: string | null): string {
   if (!status) return "기타";
   return (statuses as Record<string, string>)[status] ?? "기타";
+}
+
+export function getPartnerStatusLabel(status?: string | null): string {
+  if (!status) return "기타";
+  return partnerLeadStatusLabel(status) || getStatusLabel(status);
 }
 
 export const priorities = {
@@ -41,25 +56,9 @@ export function partnerStageOf(lead: {
   partnerApprovalStatus?: string | null;
   resultType?: string | null;
 }): PartnerStage {
-  // ① 승인(approved) → 승인 완료
-  if (lead.partnerApprovalStatus === "approved") {
-    return "approved";
-  }
-
-  // ② 거절 조건 전부 또는 resultType ∈ {보류, 관심 없음} → 보류·탈락
-  if (
-    lead.partnerApprovalStatus === "rejected" ||
-    lead.status === "rejected" ||
-    lead.status === "cancelled" ||
-    (lead.status === "closed" && lead.partnerApprovalStatus !== "approved") ||
-    lead.resultType === "보류" ||
-    lead.resultType === "관심 없음"
-  ) {
-    return "rejected";
-  }
-
-  // ③ 나머지 → 지원 중 ("new")
-  return "new";
+  const stage = sharedPartnerStageOf(lead);
+  if (stage === "applying") return "new";
+  return stage;
 }
 
 export function filterLeads<T extends LeadFilterInput>(
