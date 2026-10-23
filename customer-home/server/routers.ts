@@ -59,6 +59,7 @@ import { overviewRouter } from "./routers/overview.js";
 import { settlementPolicyRouter } from "./routers/settlementPolicyRouter.js";
 import { settlementExportRouter } from "./routers/settlementExportRouter.js";
 import { promoLinkRouter } from "./routers/promoLinkRouter.js";
+import { roleMenuPermsRouter } from "./routers/roleMenuPermsRouter.js";
 
 export const appRouter = router({
   promoLink: promoLinkRouter,
@@ -121,6 +122,7 @@ export const appRouter = router({
   overview: overviewRouter,
   settlementPolicy: settlementPolicyRouter,
   settlementExport: settlementExportRouter,
+  roleMenuPerms: roleMenuPermsRouter,
 });
 
 export type AppRouter = typeof appRouter;
