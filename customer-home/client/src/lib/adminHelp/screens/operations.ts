@@ -61,6 +61,7 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "가입 대기자에게 직급을 부여하여 승인하거나 가입을 거절합니다.", minRole: "president" },
       { text: "재직 직원의 직급을 변경하거나 권한 회수 및 퇴사 처리를 진행합니다.", minRole: "president" },
       { text: "상담원 카드에서 휴가 등으로 인한 '배정 제외(휴가)' 설정 및 복귀일을 지정하거나 제외를 해제합니다." },
+      { text: "휴가는 달력에서 시작일과 종료일을 고르며, 그 기간에만 자동 배정에서 빠집니다." },
       { text: "OTP 초기화 사유(5자 이상)를 입력해 기존 인증 기기를 해제하고 재등록하도록 합니다.", minRole: "president" },
       { text: "상담 이력이 없는 계정은 완전 삭제하고 이력이 있으면 익명화 후 퇴사 처리합니다.", minRole: "president" },
     ],
@@ -69,7 +70,7 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "본인 및 동급 이상 관리자, 타 지점 직원의 직급은 변경할 수 없습니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminUserApproval.tsx"],
-    sourceHash: "8dcba095b5fd",
+    sourceHash: "ca05b60d8b79",
     reviewedAt: "2026-10-21",
   },
   "/pricing-rules": {
