@@ -8,13 +8,12 @@ import {
   sortByAppliedDesc,
   sortByAppliedAsc,
 } from "./leadFilterUtils";
+import { leadAssigneeOf } from "./leadAssignee";
 
 export type PartnerPipelineTabKey = "all" | PartnerStage;
-
 export interface PartnerStageCounts {
   all: number;
   new: number;
-  interview: number;
   approved: number;
   rejected: number;
 }
@@ -24,109 +23,89 @@ export interface UsePartnerLeadFiltersOptions {
   initialQuery?: string;
   initialRange?: LeadRange;
   initialSort?: "latest" | "oldest";
+  initialAssignee?: string;
+  initialPriority?: string;
+  initialResultType?: string;
 }
 
-export function usePartnerLeadFilters<T extends LeadFilterInput & { createdAt?: unknown }>(
-  leads: T[],
-  options?: UsePartnerLeadFiltersOptions
-) {
-  const [stageFilter, setStageFilter] = useState<PartnerPipelineTabKey>(
-    options?.initialStage ?? "all"
-  );
+export function usePartnerLeadFilters<
+  T extends LeadFilterInput & {
+    createdAt?: unknown;
+    resultType?: string | null;
+    priority?: string;
+    assigneeId?: string | null;
+    assignedToUserId?: string | null;
+  }
+>(leads: T[], options?: UsePartnerLeadFiltersOptions) {
+  const [stageFilter, setStageFilter] = useState<PartnerPipelineTabKey>(options?.initialStage ?? "all");
   const [query, setQuery] = useState(options?.initialQuery ?? "");
-  const [sortOrder, setSortOrder] = useState<"latest" | "oldest">(
-    options?.initialSort ?? "latest"
-  );
+  const [sortOrder, setSortOrder] = useState<"latest" | "oldest">(options?.initialSort ?? "latest");
+  const [assigneeFilter, setAssigneeFilter] = useState<string>(options?.initialAssignee ?? "all");
+  const [priorityFilter, setPriorityFilter] = useState<string>(options?.initialPriority ?? "all");
+  const [resultTypeFilter, setResultTypeFilter] = useState<string>(options?.initialResultType ?? "all");
 
   const [dateRange, setDateRange] = useState<LeadRange>(() => {
     if (options?.initialRange) return options.initialRange;
     const todayYmd = ymdKst(new Date());
-    return {
-      kind: "month",
-      year: Number(todayYmd.slice(0, 4)),
-      month: Number(todayYmd.slice(5, 7)),
-    };
+    return { kind: "month", year: Number(todayYmd.slice(0, 4)), month: Number(todayYmd.slice(5, 7)) };
   });
 
+  const resetFilters = () => {
+    setAssigneeFilter("all"); setPriorityFilter("all"); setResultTypeFilter("all"); setQuery("");
+  };
+
+  const isFiltered = assigneeFilter !== "all" || priorityFilter !== "all" || resultTypeFilter !== "all" || Boolean(query.trim());
+
   const leadCountByMonth = useMemo(() => {
-    const targetYear =
-      dateRange.kind === "month"
-        ? dateRange.year
-        : Number(ymdKst(new Date()).slice(0, 4));
+    const targetYear = dateRange.kind === "month" ? dateRange.year : Number(ymdKst(new Date()).slice(0, 4));
     return countByMonthKst(leads, targetYear);
   }, [leads, dateRange]);
 
-  const dateFilteredLeads = useMemo(() => {
-    return leads.filter((lead) => {
-      if (!lead.createdAt) return true;
-      return inRange(lead.createdAt, dateRange);
+  const dateFilteredLeads = useMemo(() => leads.filter((l) => !l.createdAt || inRange(l.createdAt, dateRange)), [leads, dateRange]);
+
+  // 탭 개수 산출 기준: 날짜 + 3필터(담당자, 우선순위, 상담결과)
+  const filterPassLeads = useMemo(() => {
+    return dateFilteredLeads.filter((lead) => {
+      if (assigneeFilter !== "all") {
+        const uid = leadAssigneeOf(lead);
+        if (assigneeFilter === "unassigned" ? uid : uid !== assigneeFilter) return false;
+      }
+      if (priorityFilter !== "all" && lead.priority !== priorityFilter) return false;
+      if (resultTypeFilter !== "all") {
+        const res = (lead.resultType ?? "").trim();
+        if (resultTypeFilter === "unspecified" ? res : res !== resultTypeFilter) return false;
+      }
+      return true;
     });
-  }, [leads, dateRange]);
+  }, [dateFilteredLeads, assigneeFilter, priorityFilter, resultTypeFilter]);
 
   const counts = useMemo<PartnerStageCounts>(() => {
-    let newCount = 0;
-    let interviewCount = 0;
-    let approvedCount = 0;
-    let rejectedCount = 0;
-
-    for (const lead of dateFilteredLeads) {
+    let newCount = 0, approvedCount = 0, rejectedCount = 0;
+    for (const lead of filterPassLeads) {
       const stage = partnerStageOf(lead);
       if (stage === "new") newCount++;
-      else if (stage === "interview") interviewCount++;
       else if (stage === "approved") approvedCount++;
       else if (stage === "rejected") rejectedCount++;
     }
-
-    return {
-      all: dateFilteredLeads.length,
-      new: newCount,
-      interview: interviewCount,
-      approved: approvedCount,
-      rejected: rejectedCount,
-    };
-  }, [dateFilteredLeads]);
+    return { all: filterPassLeads.length, new: newCount, approved: approvedCount, rejected: rejectedCount };
+  }, [filterPassLeads]);
 
   const filteredLeads = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    const result = dateFilteredLeads.filter((lead) => {
-      if (stageFilter !== "all") {
-        const stage = partnerStageOf(lead);
-        if (stage !== stageFilter) return false;
-      }
-
+    const result = filterPassLeads.filter((lead) => {
+      if (stageFilter !== "all" && partnerStageOf(lead) !== stageFilter) return false;
       if (normalizedQuery) {
-        const searchable = [
-          lead.name,
-          lead.phone,
-          lead.assigneeName,
-          lead.referralCode,
-          lead.issuedReferralCode,
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        if (!searchable.includes(normalizedQuery)) return false;
+        const s = [lead.name, lead.phone, lead.assigneeName, lead.referralCode, lead.issuedReferralCode].filter(Boolean).join(" ").toLowerCase();
+        if (!s.includes(normalizedQuery)) return false;
       }
-
       return true;
     });
-
-    return sortOrder === "oldest"
-      ? sortByAppliedAsc(result)
-      : sortByAppliedDesc(result);
-  }, [dateFilteredLeads, stageFilter, query, sortOrder]);
+    return sortOrder === "oldest" ? sortByAppliedAsc(result) : sortByAppliedDesc(result);
+  }, [filterPassLeads, stageFilter, query, sortOrder]);
 
   return {
-    stageFilter,
-    setStageFilter,
-    query,
-    setQuery,
-    sortOrder,
-    setSortOrder,
-    dateRange,
-    setDateRange,
-    leadCountByMonth,
-    counts,
-    filteredLeads,
+    stageFilter, setStageFilter, query, setQuery, sortOrder, setSortOrder,
+    assigneeFilter, setAssigneeFilter, priorityFilter, setPriorityFilter, resultTypeFilter, setResultTypeFilter,
+    resetFilters, isFiltered, dateRange, setDateRange, leadCountByMonth, counts, filteredLeads,
   };
 }

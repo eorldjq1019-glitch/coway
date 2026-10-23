@@ -1,3 +1,10 @@
+.partner-filter-section { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+.partner-filter-chips-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.partner-filter-reset-btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--admin-card-border); background: var(--admin-bg); color: var(--admin-text-main); cursor: pointer; font-size: 12px; }
+.partner-load-more-btn { padding: 8px 20px; border-radius: 8px; border: 1px solid var(--admin-card-border); background: var(--admin-card); color: var(--admin-accent-text); font-weight: 600; font-size: 13px; }
+.result-type-chip { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: var(--admin-bg); border: 1px solid var(--admin-card-border); }
+.partner-tab-count { font-size: 12px; margin-left: 2px; }
+
 .admin-screen { width: 100%; max-width: 1280px; margin: 0 auto; padding: 14px 8px 36px; color: var(--admin-text-main); }
 .admin-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin: 9px 0 27px; }
 .admin-heading p, .admin-section-head p { margin: 0; color: var(--admin-accent-text); font-size: 12px; font-weight: 800; letter-spacing: 1.1px; }
