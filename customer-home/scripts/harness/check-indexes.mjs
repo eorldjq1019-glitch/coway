@@ -6,10 +6,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const CONST_MAP = {
-  CONSULTATIONS: "consultationRequests",
-  APPOINTMENTS: "appointments",
-  USERS: "users",
-  AUDIT_LOGS: "auditLogs",
+  CONSULTATIONS: "consultationRequests", APPOINTMENTS: "appointments",
+  USERS: "users", AUDIT_LOGS: "auditLogs",
 };
 
 export function loadDefinedIndexes(indexesFilePath) {
@@ -19,6 +17,20 @@ export function loadDefinedIndexes(indexesFilePath) {
   const raw = fs.readFileSync(indexesFilePath, "utf-8");
   const data = JSON.parse(raw);
   return data.indexes || [];
+}
+
+export function findDuplicateIndexes(indexes = []) {
+  const seen = new Set();
+  const duplicates = [];
+  for (const idx of indexes) {
+    const key = `${idx.collectionGroup}|${idx.queryScope || ""}|${JSON.stringify(idx.fields || [])}`;
+    if (seen.has(key)) {
+      duplicates.push(idx);
+    } else {
+      seen.add(key);
+    }
+  }
+  return duplicates;
 }
 
 export function extractCompositeQueries(serverDir) {
@@ -120,6 +132,18 @@ export function checkIndexes(baseDir, customIndexesPath, customServerDir) {
   const indexesPath = customIndexesPath || path.resolve(rootDir, "firestore.indexes.json");
   const definedIndexes = loadDefinedIndexes(indexesPath);
 
+  const duplicates = findDuplicateIndexes(definedIndexes);
+  if (duplicates.length > 0) {
+    const dupNames = duplicates.map(
+      (d) => `${d.collectionGroup} (${d.queryScope || "COLLECTION"}): [${(d.fields || []).map((f) => f.fieldPath).join(", ")}]`
+    );
+    return {
+      pass: false,
+      error: `중복 복합 인덱스 (${duplicates.length}건): ${dupNames.join("; ")}`,
+      duplicates,
+    };
+  }
+
   const serverDir = customServerDir || path.resolve(baseDir, "server");
   const extractedQueries = extractCompositeQueries(serverDir);
 
@@ -152,23 +176,11 @@ export function checkIndexes(baseDir, customIndexesPath, customServerDir) {
 export function checkIndexesGate(baseDir) {
   try {
     const res = checkIndexes(baseDir);
-    if (!res.pass) {
-      return {
-        name: "복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)",
-        pass: false,
-        error: res.error,
-      };
-    }
-    return {
-      name: "복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)",
-      pass: true,
-    };
+    return res.pass
+      ? { name: "복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)", pass: true }
+      : { name: "복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)", pass: false, error: res.error };
   } catch (err) {
-    return {
-      name: "복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)",
-      pass: false,
-      error: err.message,
-    };
+    return { name: "복합 쿼리 Firestore 인덱스 정의 검사 (firestore.indexes.json)", pass: false, error: err.message };
   }
 }
 
