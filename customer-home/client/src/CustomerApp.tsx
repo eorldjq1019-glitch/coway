@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Redirect, Route, Switch, useLocation } from "wouter";
 import { track } from "./lib/track";
+import { gaPageView } from "./lib/ga4";
 import { maskTokenPath } from "../../shared/tokenPath";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -109,6 +110,7 @@ function CustomerApp() {
 
   useEffect(() => {
     track("page_view", maskTokenPath(location));
+    gaPageView(location);
   }, [location]);
 
   return (
