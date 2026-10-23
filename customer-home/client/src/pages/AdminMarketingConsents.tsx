@@ -98,7 +98,8 @@ export default function AdminMarketingConsents() {
           {isPresident && (
             <button
               type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--admin-accent)] text-[var(--admin-on-accent)] rounded text-xs font-medium hover:opacity-90"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--admin-accent)] text-[var(--admin-on-accent)] rounded text-xs font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
+              disabled={items.length === 0}
               onClick={() => setExportModal(true)}
             >
               <Download size={13} /> {selectedIds.length === 0 ? CONFIRM_TEXT.marketingCsvAll : CONFIRM_TEXT.marketingCsvSelected(selectedIds.length)}
