@@ -2243,7 +2243,7 @@
         "name": "logout"
       },
       "file": "server/routers/misc.ts",
-      "line": 77,
+      "line": 79,
       "chain": [
         "resolveFirebaseUser",
         "getBearerToken",
@@ -2275,7 +2275,7 @@
         "name": "me"
       },
       "file": "server/routers/misc.ts",
-      "line": 14,
+      "line": 15,
       "chain": [
         "resolveFirebaseUser",
         "getBearerToken",
@@ -2290,7 +2290,9 @@
         "verifySession",
         "validateSessionLiveness",
         "isSessionValid",
-        "isMfaFresh"
+        "isMfaFresh",
+        "menuGrantsForRole",
+        "getRoleMenuGrants"
       ],
       "writes": [
         "server/_core/monitoring.ts:73:update",

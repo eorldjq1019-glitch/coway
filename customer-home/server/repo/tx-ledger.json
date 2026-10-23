@@ -1050,6 +1050,16 @@
       "reads": null,
       "guarantee": null,
       "raceTest": null
+    },
+    {
+      "site": "server/db/roleMenuPerms.ts#saveRoleMenuGrants#1",
+      "line": 79,
+      "domain": "R6",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
     }
   ]
 }
