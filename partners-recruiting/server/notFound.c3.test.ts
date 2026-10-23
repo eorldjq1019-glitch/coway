@@ -1,4 +1,9 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
+
+vi.mock("../server/ds/health.js", () => ({
+  buildDsHealthHandler: () => (_req: any, res: any) => res.json({ status: "ok" }),
+}));
+
 import http from "node:http";
 import app from "../api/index.js";
 
