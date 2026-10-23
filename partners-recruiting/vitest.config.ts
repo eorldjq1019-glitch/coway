@@ -28,6 +28,7 @@ export default defineConfig({
             "client/**/*.spec.tsx",
             "shared/**/*.test.ts",
             "scripts/check-brand.test.mjs",
+            "scripts/build-route-heads.test.mjs",
           ],
         },
       },

@@ -18,12 +18,13 @@ describe("WalletCard (Orange Leather Wallet Section)", () => {
   beforeEach(() => { mockCommissionData = TEST_COMMISSION; });
   afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
-  it("설정이 없는 경우 0원 대신 '관리자 설정 후 표시됩니다' 안내를 렌더한다 (회귀 핀 5)", () => {
+  it("설정이 없으면 0원도 숫자도 없이 상담 안내 문구를 렌더한다", () => {
     mockCommissionData = null;
     const { container } = render(<WalletCard sequenceDone={true} />);
-    expect(container.textContent).toContain("관리자 설정 후 표시됩니다");
+    expect(container.textContent).toContain("예상 수입은 상담 때 제품별로 안내해 드려요");
     expect(container.textContent).not.toContain("0원");
     expect(container.textContent).not.toContain("평균");
+    expect(container.textContent).not.toContain("관리자 설정 후 표시됩니다");
   });
 
   it("4장의 누끼 카드 누적 합계는 첫 시나리오 금액과 정확히 1원 단위까지 일치한다", () => {

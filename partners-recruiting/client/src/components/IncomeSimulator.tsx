@@ -47,6 +47,15 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
   const prevNetRef = useRef<number>(0);
   const [delta, setDelta] = useState<number>(0);
 
+  const handleCta = () => {
+    track({
+      eventType: "cta_click",
+      path: "/#simulator",
+      visitorId,
+      ...attribution,
+    });
+  };
+
   const items: PayoutItem[] = useMemo(
     () => CATEGORIES.map((cat) => ({ category: cat, units: units[cat] ?? 0 })),
     [units]
@@ -71,8 +80,15 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
     return (
       <section id="income-simulator" className="py-14 px-4 max-w-[1168px] mx-auto" aria-label="수입 시뮬레이터">
         <div className="rounded-xl bg-background border border-border p-8 text-center shadow-[var(--shadow-subtle)]">
-          <h2 className="text-xl font-bold text-foreground mb-2">예상 활동 수익 (평균)</h2>
-          <p className="text-sm text-muted-foreground m-0">수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.</p>
+          <h2 className="text-xl font-bold text-foreground mb-2">예상 활동 수익</h2>
+          <p className="text-sm text-muted-foreground mb-4">제품별 수수료는 상담 때 자세히 안내해 드려요.</p>
+          <a
+            href="/apply"
+            onClick={handleCta}
+            className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:opacity-90 transition-opacity"
+          >
+            상담 신청하기
+          </a>
         </div>
       </section>
     );
@@ -89,15 +105,6 @@ export function IncomeSimulator({ onNetChange }: IncomeSimulatorProps) {
       const current = prev[cat] ?? 0;
       const next = Math.max(0, Math.min(10, current + diff));
       return { ...prev, [cat]: next };
-    });
-  };
-
-  const handleCta = () => {
-    track({
-      eventType: "cta_click",
-      path: "/#simulator",
-      visitorId,
-      ...attribution,
     });
   };
 

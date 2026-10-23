@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, useLocation } from "wouter";
+import { gaPageView } from "./lib/ga4";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LoadingSkeleton } from "./components/LoadingSkeleton";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -34,10 +35,14 @@ function Router() {
   const [location] = useLocation();
   const isApply = location.startsWith("/apply");
 
+  useEffect(() => {
+    gaPageView(location);
+  }, [location]);
+
   return (
     <>
       <a className="skip-link" href="#app-main">본문으로 바로가기</a>
-      <SiteHeader />
+      {!isApply && <SiteHeader />}
       <div id="app-main" tabIndex={-1}>
         <Switch>
           <Route path="/" component={Home} />

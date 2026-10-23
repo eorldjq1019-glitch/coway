@@ -15,6 +15,7 @@ import { resolveCareerScenarios } from "@/data/careerScenarios";
 import { useFaqFilter } from "@/hooks/useFaqFilter";
 import { trpc } from "@/lib/trpc";
 import { track as trackEvent } from "@/lib/track";
+import { gaCtaClick } from "@/lib/ga4";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 import { share } from "@/lib/share";
 import type { HeroProductCardItem } from "@/lib/randomProductImage";
@@ -71,7 +72,10 @@ export default function Home() {
           <HeroScrollSequence
             heroItems={heroItems}
             onItemsPicked={handleItemsPicked}
-            onCtaClick={() => track({ eventType: "cta_click", path: "/", visitorId, ...attribution })}
+            onCtaClick={() => {
+              track({ eventType: "cta_click", path: "/", visitorId, ...attribution });
+              gaCtaClick("hero");
+            }}
             currentAmount={amountSource === "simulator" ? simulatedAmount : undefined}
             sequenceDone={sequenceDone}
             onSequenceDone={() => setSequenceDone(true)}

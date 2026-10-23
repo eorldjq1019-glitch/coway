@@ -9,6 +9,7 @@ import { validateCoreEnv } from "../server/_core/env.js";
 import { handlePartnersTrack } from "../server/track.js";
 import { maintenanceGate, isEmergencyActive } from "../server/_core/maintenanceGate.js";
 import { buildDsHealthHandler } from "../server/ds/health.js";
+import { partnersApiNotFoundHandler, partnersNotFoundHandler } from "../server/notFoundHtml.js";
 
 validateCoreEnv();
 
@@ -48,5 +49,8 @@ app.use(
 app.post("/api/track", handlePartnersTrack);
 
 app.get("/api/health", buildDsHealthHandler());
+
+app.use(partnersApiNotFoundHandler);
+app.use(partnersNotFoundHandler);
 
 export default app;

@@ -6,13 +6,13 @@ import { getCompletionGuide, getCompletionTimeLabel } from "@/lib/consultationCo
 import { getAssigneeGuide } from "@/lib/customerJourney";
 import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { OPERATING_NOTICE } from "@shared/operatingHours";
 
 export default function ApplyComplete() {
   const [, setLocation] = useLocation();
   const config = trpc.public.config.useQuery();
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token");
-  const customerToken = params.get("customer");
   const state = params.get("state");
   const isExisting = state === "existing";
 
@@ -58,15 +58,11 @@ export default function ApplyComplete() {
         <div><CheckCircle2 size={17} /><span><small>다음 단계</small><strong>{guide.nextStep}</strong></span></div>
       </div>
       <p className="completion-note">{guide.note}</p>
+      <p className="completion-note completion-operating-notice">{OPERATING_NOTICE}</p>
       {guide.method === "카카오톡" && config.data?.kakaoChannelUrl ? (
         <a className="kakao-complete" href={config.data.kakaoChannelUrl} target="_blank" rel="noreferrer">
           <MessageCircle size={18} /> 카카오톡 채널 열기
         </a>
-      ) : null}
-      {customerToken ? (
-        <button type="button" className="customer-portal-link" onClick={() => setLocation(`/customer?token=${customerToken}`)}>
-          신청 상태·활동 체크리스트 확인하기
-        </button>
       ) : null}
     </>
   );

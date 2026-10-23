@@ -9,21 +9,24 @@ import { ConsentAccordion, type ConsentItem } from "@/components/ConsentAccordio
 import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
 import { track as trackEvent } from "@/lib/track";
+import { gaLead } from "@/lib/ga4";
 import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY } from "@shared/privacyConsent";
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 import { ApplyDayLockNotice, isDayLocked } from "./ApplyDayLockNotice";
+import { OPERATING_NOTICE } from "@shared/operatingHours";
+import { timeOptions, weekdayOptions, sanitizePreferenceDraft } from "./ApplyTimeOptions";
 
-const timeOptions = [
-  { label: "오전 9시~12시", slots: ["오전 9시~10시", "오전 10시~11시", "오전 11시~12시"] },
-  { label: "오후 12시~3시", slots: ["오후 12시~1시", "오후 1시~2시", "오후 2시~3시"] },
-  { label: "오후 3시~6시", slots: ["오후 3시~4시", "오후 4시~5시", "오후 5시~6시"] },
-  { label: "오후 6시 이후", slots: ["오후 6시~7시", "오후 7시~8시", "오후 8시 이후"] },
-  { label: "상담 가능 시간 별도 협의", slots: ["평일 저녁", "주말 오전", "주말 오후", "시간 조율 희망"] },
-] as const;
+
+
+
+
+
+
+
 const contactMethodOptions = [
   { value: "전화", caption: "전화로 안내받기" }, { value: "문자 메시지", caption: "문자로 안내받기" }, { value: "카카오톡", caption: "카카오톡으로 안내받기" },
+
 ] as const;
-const weekdayOptions = ["월", "화", "수", "목", "금", "토", "일"] as const;
 const draftKey = "coway-partners-apply-preferences";
 type ContactMethod = (typeof contactMethodOptions)[number]["value"];
 type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
@@ -36,7 +39,7 @@ const consentItems: ConsentItem[] = [
 ];
 
 function getPreferenceDraft(): PreferenceDraft {
-  try { return JSON.parse(window?.localStorage?.getItem?.(draftKey) || window?.sessionStorage?.getItem?.(draftKey) || "{}"); } catch { return {}; }
+  try { return sanitizePreferenceDraft(JSON.parse(window?.localStorage?.getItem?.(draftKey) || window?.sessionStorage?.getItem?.(draftKey) || "{}")); } catch { return {}; }
 }
 
 export default function Apply() {
@@ -60,6 +63,7 @@ export default function Apply() {
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
     onSuccess: (result) => {
+      gaLead();
       trackEvent("apply_submit", "apply");
       try { window?.localStorage?.removeItem?.(draftKey); window?.sessionStorage?.removeItem?.(draftKey); } catch {}
       setIdempotencyKey(crypto.randomUUID());
@@ -133,6 +137,8 @@ export default function Apply() {
         <p className="apply-eyebrow">세컨드잡 상담 신청</p>
         <h1>새로운 가능성,<br /><strong>가볍게 상담부터</strong> 시작하세요.</h1>
         <p className="apply-lead">희망 시간에 맞춰 담당자가 연락드리고, 공식대리점 활동 흐름을 안내해 드립니다.</p>
+        <p className="apply-lead">상담 신청은 무료이고, 신청한다고 가입·결제가 되지 않아요. 담당자가 하는 일과 수수료를 먼저 설명해 드려요.</p>
+        <p className="apply-operating-notice text-xs text-muted-foreground mt-2">{OPERATING_NOTICE}</p>
         <div className="apply-progress" aria-label={`상담 신청 입력 진행도 ${progress.percent}%`}>
           <div><span>상담 신청 준비</span><strong>{progress.completed}/{progress.total}</strong></div>
           <div className="apply-progress-track"><i style={{ width: `${progress.percent}%` }} /></div>
