@@ -7,6 +7,7 @@ import { adminPath } from "@/lib/adminPath";
 import { toast } from "sonner";
 import { PARTNER_OPS_TEXT } from "@/lib/partnerOpsText";
 import { parseHqCsv } from "./hqCsvParse";
+import { HqConfirmButton } from "./HqConfirmButton";
 
 interface HqSettlementUploadProps {
   yearMonth: string;
@@ -88,7 +89,10 @@ export function HqSettlementUpload({ yearMonth, onMatchSuccess }: HqSettlementUp
                 />
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-2 items-center">
+                {matchResult && (
+                  <HqConfirmButton yearMonth={yearMonth} onSuccess={onMatchSuccess} />
+                )}
                 <Button
                   size="sm"
                   onClick={handleParseAndUpload}
