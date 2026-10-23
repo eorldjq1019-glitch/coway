@@ -10,6 +10,7 @@ import { HomeProductFinder } from "./sections/HomeProductFinder";
 import { HomeReviewSection } from "./sections/HomeReviewSection";
 import { HomeVideoSection } from "./sections/HomeVideoSection";
 import { HomeBenefitSection } from "./sections/HomeBenefitSection";
+import { HomeFaqSection } from "./sections/HomeFaqSection";
 import { HomeQuickConsult } from "./sections/HomeQuickConsult";
 import { Reveal } from "./sections/Reveal";
 
@@ -88,9 +89,14 @@ function StoreHomeContentView({
             break;
           case "quickConsult":
             node = (
-              <Reveal key="quickConsult">
-                <HomeQuickConsult />
-              </Reveal>
+              <React.Fragment key="quickConsult">
+                <Reveal key="faq">
+                  <HomeFaqSection />
+                </Reveal>
+                <Reveal key="quickConsult">
+                  <HomeQuickConsult />
+                </Reveal>
+              </React.Fragment>
             );
             break;
           default:
