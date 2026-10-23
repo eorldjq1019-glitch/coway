@@ -8,6 +8,11 @@ describe("M30: HTTP 본문 한도 검증 (bodyLimit.test.ts)", () => {
     app.post("/test-body-limit", (req, res) => {
       res.json({ ok: true, size: req.body?.data?.length ?? 0 });
     });
+    const stack = (app as any)._router.stack;
+    const layer = stack.pop();
+    const idx = stack.findIndex((l: any) => l.name === "apiNotFoundHandler");
+    expect(idx).toBeGreaterThan(-1);
+    stack.splice(idx, 0, layer);
 
     const server = http.createServer(app);
     await new Promise<void>((resolve) => server.listen(0, resolve));
