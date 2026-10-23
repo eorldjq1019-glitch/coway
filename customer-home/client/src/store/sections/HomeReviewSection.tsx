@@ -25,13 +25,30 @@ export function HomeReviewSection() {
 
   const handleReviewScroll = useCallback(() => {
     const el = reviewTrackRef.current;
-    if (!el) return;
-    const itemWidth = el.firstElementChild ? (el.firstElementChild as HTMLElement).offsetWidth + 16 : 1;
-    const idx = Math.round(el.scrollLeft / itemWidth);
-    setReviewIndex(Math.max(0, Math.min(idx, items.length - 1)));
-  }, [items.length]);
+    if (!el || el.clientWidth === 0) return;
+    const first = el.firstElementChild as HTMLElement | null;
+    const cardWidth = first ? first.offsetWidth + 16 : el.clientWidth;
+    const idx = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollLeft / cardWidth)));
+    if (idx !== reviewIndex) setReviewIndex(idx);
+  }, [items.length, reviewIndex]);
 
-  if (isLoading || isError || items.length === 0) return null;
+  if (isLoading) return null;
+
+  if (isError) {
+    return (
+      <div className="w-full py-4 text-center border border-border rounded-lg mb-8">
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="text-xs text-primary font-semibold hover:underline"
+        >
+          {STORE_TEXT.retry}
+        </button>
+      </div>
+    );
+  }
+
+  if (items.length === 0) return null;
 
   return (
     <section className="relative w-full mb-10">
