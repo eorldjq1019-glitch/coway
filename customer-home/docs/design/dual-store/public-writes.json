@@ -1469,7 +1469,7 @@
         "name": "POST /api/csp-report"
       },
       "file": "server/_core/app.ts",
-      "line": 81,
+      "line": 83,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -1502,7 +1502,7 @@
         "name": "POST /api/track"
       },
       "file": "server/_core/app.ts",
-      "line": 150,
+      "line": 152,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
