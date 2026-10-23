@@ -96,10 +96,10 @@ export default function AdminUserApproval() {
         <AgentAssignPauseControl user={u} onSuccess={() => utils.admin.listUsers.invalidate()} />
       )}
       {canForceLogout(meQuery.data?.role, u.role) && (
-        <div style={{ marginTop: "6px", display: "flex", justifyContent: "flex-end" }}>
+        <div style={{ marginTop: "6px", display: "flex", justifyContent: "flex-end", flexWrap: "wrap" }}>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button size="sm" variant="outline" disabled={forceLogoutMut.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)" }}>
+              <Button size="sm" variant="outline" disabled={forceLogoutMut.isPending} style={{ height: "24px", fontSize: "11px", borderColor: "var(--admin-danger)", color: "var(--admin-danger-text)", whiteSpace: "nowrap" }}>
                 {ADMIN_STATE_TEXT.forceLogoutBtn}
               </Button>
             </AlertDialogTrigger>

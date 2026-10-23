@@ -129,7 +129,7 @@ export function AdminUserPurgeRow({
           </Button>
         )}
 
-        {!user.isPurged && (
+        {!user.isPurged && !isPresidentUser && uid !== currentUserId && (
           <Button size="sm" variant="ghost" style={{ height: "26px", fontSize: "11px", color: "var(--admin-danger-text)" }} disabled={isPending} onClick={() => onOpenPurge(user)}>
             <Trash2 size={12} className="mr-1" /> 삭제
           </Button>

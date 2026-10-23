@@ -159,7 +159,9 @@ export function AdminBranchManager() {
                         {b.active ? "활성" : "비활성"}
                       </button>
                       <button className="branch-btn-subtle" onClick={() => startEdit(b)} title="수정"><Edit2 size={12} /></button>
-                      <button className="branch-btn-subtle" onClick={() => handleDelete(b)} disabled={deleteMutation.isPending} title="삭제"><Trash2 size={12} /></button>
+                      {b.tier !== "headquarters" && (
+                        <button className="branch-btn-subtle" onClick={() => handleDelete(b)} disabled={deleteMutation.isPending} title="삭제"><Trash2 size={12} /></button>
+                      )}
                     </div>
                   </div>
                   {editingId === b.id && (
