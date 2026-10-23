@@ -99,7 +99,7 @@ export function AdminIntakeSchemaEditor() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <div>
           <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0, color: "var(--admin-text-main)" }}>
-            본사 접수 스키마 동적 편집기 (v{schema.version})
+            본사 접수 스키마 동적 편집기 (현재 버전 v{schema.version})
           </h3>
           <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", margin: "4px 0 0 0" }}>
             내일 전달받는 본사 전산 목록에 맞춰 코드 수정 없이 항목/순서/필수 여부를 즉시 편집합니다.
@@ -110,7 +110,7 @@ export function AdminIntakeSchemaEditor() {
             <Plus size={14} style={{ marginRight: "4px" }} /> 항목 추가
           </Button>
           <Button size="sm" onClick={handleSave} disabled={saveMutation.isPending || !isValidDraft} style={{ fontWeight: 700, fontSize: "12px" }}>
-            <Save size={14} style={{ marginRight: "4px" }} /> 저장 (v{schema.version + 1})
+            <Save size={14} style={{ marginRight: "4px" }} /> 저장
           </Button>
         </div>
       </div>
@@ -184,6 +184,11 @@ export function AdminIntakeSchemaEditor() {
           </div>
         ))}
       </div>
+      {schema.fields.length > 5 && (
+        <div style={{ marginTop: "6px", textAlign: "center", fontSize: "11px", color: "var(--admin-text-muted)" }}>
+          아래로 더 있습니다 ↓
+        </div>
+      )}
     </div>
   );
 }
