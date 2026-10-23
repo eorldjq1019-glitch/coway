@@ -37,7 +37,7 @@ export function ProductGallery({ product, selectedVariantId }: ProductGalleryPro
               className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-all shrink-0 ${
                 idx === activeIdx ? "border-primary" : "border-border/60 opacity-70 hover:opacity-100"
               }`}
-              aria-label={`Thumbnail ${idx + 1}`}
+              aria-label={STORE_TEXT.thumbnailAriaLabel(idx + 1)}
             >
               <img src={img} alt="" className="w-full h-full object-cover" />
             </button>

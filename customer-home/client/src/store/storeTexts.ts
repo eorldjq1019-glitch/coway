@@ -13,7 +13,6 @@ export const STORE_TEXT = {
   navReviews: "리뷰",
   viewAll: "전체보기",
   categoryProduct: "제품",
-
   // 공통 버튼 및 액션
   consultApply: "상담 신청",
   callConsult: "전화 상담",
@@ -31,14 +30,12 @@ export const STORE_TEXT = {
   close: "닫기",
   remove: "삭제",
   retry: "다시 시도",
-
   // 동적 문구 생성 함수
   otherUnknownCount: (n: number) => `외 ${n}개 상담 시 안내`,
   managerBanner: (name: string) => `${name} 매니저가 안내합니다`,
   termMonths: (term: number) => `${term}개월`,
   cartCountLabel: (count: number) => `장바구니 (${count})`,
   careOnlyNotice: (care: string) => `이 제품은 ${care}만 가능합니다`,
-
   // 가격 및 상담 관련 문구
   consultNotice: "상담 시 안내",
   consultCompleteTitle: "상담 신청이 완료되었습니다",
@@ -46,7 +43,6 @@ export const STORE_TEXT = {
   consultOperatingNotice: OPERATING_NOTICE,
   rateLimitNotice: "잠시 후(최대 15분) 다시 시도하거나 전화 상담을 이용해주세요.",
   generalError: "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
-
   // 상담 신청 창 (모달) 필드 라벨
   modalTitle: "상담 신청",
   nameLabel: "이름",
@@ -60,42 +56,35 @@ export const STORE_TEXT = {
   privacyConsent: "개인정보 수집 및 이용 동의 (필수)",
   marketingConsent: "마케팅 정보 수신 동의 (선택)",
   viewPrivacyTerms: "약관 보기",
-
   // 버튼 종류 이름 (intakeIntent)
   btnConsult: "상담 신청",
   btnApply: "렌탈 신청",
   btnPurchase: "구매 상담 문의",
   submitting: "신청 접수 중...",
-
   // 관리 방식
   careTypeVisit: "방문관리",
   careTypeSelf: "자가관리",
-
   // 입력 검증 오류
   nameError: "이름을 1~20자의 한글 또는 영문으로 입력해주세요.",
   phoneError: "올바른 휴대폰 번호 형식을 입력해주세요.",
   noteError: "메모는 40자 이하로 입력해주세요.",
   privacyError: "개인정보 수집 및 이용 동의가 필요합니다.",
   interestError: "관심 품목을 올바르게 선택해주세요.",
-
   // 장바구니 서랍
   cartEmpty: "담은 제품이 없습니다.",
   continueShopping: "계속 둘러보기",
   applyAllCart: "한 번에 상담 신청",
   calculating: "계산 중...",
   benefitTitle: "코웨이 공식 판매처 혜택",
-
   // 탭 라벨
   tabDetail: "상세 설명",
   tabSpec: "제품 사양",
   tabPrice: "가격표",
   tabCard: "제휴카드 혜택",
-
   // 정렬 라벨
   sortRecommend: "추천순",
   sortPriceAsc: "렌탈료 낮은순",
   sortPriceDesc: "렌탈료 높은순",
-
   // 목록 및 검색
   loadMore: "더 보기",
   totalCount: (n: number) => `총 ${n}개`,
@@ -104,7 +93,6 @@ export const STORE_TEXT = {
   searchEmpty: "검색 결과가 없습니다",
   reviewsEmpty: "후기 준비 중입니다",
   searchGuide: "2자 이상의 검색어를 입력해주세요.",
-
   // 홈 섹션
   bestSectionTitle: "베스트 추천",
   reviewSectionTitle: "고객 리얼 리뷰",
@@ -114,11 +102,16 @@ export const STORE_TEXT = {
   viewMoreReviews: "리뷰 전체보기",
   officialReviewBadge: "코웨이 공식몰 구매 후기",
   officialReviewSource: "출처: 코웨이 공식몰",
+  ownReviewNotice: "고객 작성 후기 · 관리자 확인 후 게시",
+  reviewPhotoAlt: (category?: string | null) => `${category || "제품"} 후기 사진`,
+  defaultBannerTitle: "프로모션 배너",
+  thumbnailAriaLabel: (n: number) => `썸네일 ${n}`,
+  detailImageAlt: (name?: string, index?: number) => (name ? `${name} 상세 이미지 ${index ?? 1}` : `상세 이미지 ${index ?? 1}`),
+  breadcrumbAriaLabel: "현재 위치",
   viewAllReviews: "후기 전체 보기",
   productReviewsTitle: "구매 후기",
   quickConsultTitle: "빠른 상담 신청",
   quickConsultSubtitle: "전문 상담 매니저가 친절하게 맞춤 안내를 도와드립니다.",
-
   // 혜택 3가지
   benefit1Num: "01",
   benefit1Title: "부담 DOWN",
@@ -129,7 +122,6 @@ export const STORE_TEXT = {
   benefit3Num: "03",
   benefit3Title: "공식 특별 사은품",
   benefit3Desc: "정품 사은품 및 추가 혜택 제공",
-
   // 제품 상세
   selectType: "타입",
   selectColor: "색상 선택",
@@ -139,8 +131,7 @@ export const STORE_TEXT = {
   noCardSelect: "제휴카드 선택 안 함",
   cardDiscountBadge: "제휴카드 적용 시",
   cardFullDiscount: "제휴카드 실적 충족 시 전액 할인",
-  promoLine: (months: number, fee: string | null) =>
-    `렌탈료 납부 월부터 ${months}개월간 월 ${fee}원`,
+  promoLine: (months: number, fee: string | null) => `렌탈료 납부 월부터 ${months}개월간 월 ${fee}원`,
   promoNote: "행사 기간 이후에는 약정 할인 렌탈료가 청구됩니다",
   manualsTitle: "사용설명서",
   manualDefault: "사용설명서 PDF",
@@ -151,7 +142,6 @@ export const STORE_TEXT = {
   relatedCombos: "함께 쓰면 좋은 제품",
   emptyDetailInfo: "상세 정보가 준비 중입니다.",
   emptySpecInfo: "사양 정보가 준비 중입니다.",
-
   // 혜택 페이지
   benefitTabPromo: "프로모션",
   benefitTabCard: "제휴카드",
@@ -162,18 +152,15 @@ export const STORE_TEXT = {
   cardDiscountCol: "할인 금액",
   cardMinSpendDesc: (spend: number) => `${spend.toLocaleString()}원 이상`,
   cardDiscountDesc: (discount: number) => `${discount.toLocaleString()}원 할인`,
-  cardSummary: (count: number, maxDiscount: number) =>
-    `제휴카드 ${count}종 · 전월 실적에 따라 월 최대 ${(maxDiscount || 0).toLocaleString()}원 할인`,
+  cardSummary: (count: number, maxDiscount: number) => `제휴카드 ${count}종 · 전월 실적에 따라 월 최대 ${(maxDiscount || 0).toLocaleString()}원 할인`,
   cardToggleExpand: "카드별 보기 ▾",
   cardToggleCollapse: "카드별 접기 ▴",
   cardFootnote: "전월 카드 이용 실적 기준 월 할인 금액",
   cardEmpty: "등록된 제휴카드가 없습니다.",
-
   // 404 및 안내
   notFoundTitle: "페이지를 찾을 수 없습니다",
   notFoundDesc: "존재하지 않거나 삭제된 페이지입니다.",
   goHome: "홈으로 이동",
-
   // 후기 작성
   writeReviewBtn: "후기 쓰기",
   reviewFormTitle: "후기 작성",

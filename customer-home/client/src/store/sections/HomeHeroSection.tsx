@@ -9,6 +9,7 @@ import { bannerDeadlineLabel } from "./homeTopLogic";
 import { isHeroBannerVisible } from "./homeHeroFilter";
 import { useInViewAutoplay } from "./useInViewAutoplay";
 import { HOME_TOP_TEXT } from "./homeTopTexts";
+import { STORE_TEXT } from "../storeTexts";
 
 export function HomeHeroSection() {
   const { data: allBanners, isLoading, isError, refetch } = trpc.store.banners.useQuery();
@@ -105,12 +106,13 @@ export function HomeHeroSection() {
           {banners.map((b, idx) => {
             const deadline = bannerDeadlineLabel(b.endAt, now);
             const isFirst = idx === 0;
+            const bannerTitle = (b.title && b.title.trim()) || STORE_TEXT.defaultBannerTitle;
             return (
               <div key={b.id || idx} className="relative w-full h-full shrink-0 snap-start flex items-center justify-center bg-neutral-900">
-                <a href={b.linkUrl || "#"} className="block w-full h-full relative">
+                <a href={b.linkUrl || "#"} aria-label={bannerTitle} className="block w-full h-full relative">
                   <picture>
                     {b.mobileImageUrl && <source media="(max-width: 767px)" srcSet={b.mobileImageUrl} />}
-                    <img src={b.imageUrl} alt={b.title || ""} width={1200} height={400} fetchPriority={isFirst ? "high" : "auto"} loading={isFirst ? "eager" : "lazy"} decoding={isFirst ? "sync" : "async"} className="w-full h-full object-cover" />
+                    <img src={b.imageUrl} alt={bannerTitle} width={1200} height={400} fetchPriority={isFirst ? "high" : "auto"} loading={isFirst ? "eager" : "lazy"} decoding={isFirst ? "sync" : "async"} className="w-full h-full object-cover" />
                   </picture>
                   {deadline && (
                     <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-black/85 text-white text-xs font-semibold">

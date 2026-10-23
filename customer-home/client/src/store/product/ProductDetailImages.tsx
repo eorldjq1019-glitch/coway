@@ -6,12 +6,14 @@ export interface ProductDetailImagesProps {
   detailImages?: string[];
   detailImagesMobile?: string[];
   detailsHtml?: string | null;
+  productName?: string;
 }
 
 export function ProductDetailImages({
   detailImages = [],
   detailImagesMobile = [],
   detailsHtml,
+  productName,
 }: ProductDetailImagesProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -34,12 +36,24 @@ export function ProductDetailImages({
           <>
             <div className="flex flex-col items-center md:hidden" data-testid="detail-images-mobile">
               {mobileList.map((src: string, idx: number) => (
-                <img key={idx} src={src} alt="" loading="lazy" className="w-full max-w-3xl object-contain" />
+                <img
+                  key={idx}
+                  src={src}
+                  alt={STORE_TEXT.detailImageAlt(productName, idx + 1)}
+                  loading="lazy"
+                  className="w-full max-w-3xl object-contain"
+                />
               ))}
             </div>
             <div className="hidden md:flex flex-col items-center" data-testid="detail-images-desktop">
               {desktopList.map((src: string, idx: number) => (
-                <img key={idx} src={src} alt="" loading="lazy" className="w-full max-w-3xl object-contain" />
+                <img
+                  key={idx}
+                  src={src}
+                  alt={STORE_TEXT.detailImageAlt(productName, idx + 1)}
+                  loading="lazy"
+                  className="w-full max-w-3xl object-contain"
+                />
               ))}
             </div>
           </>
@@ -57,22 +71,21 @@ export function ProductDetailImages({
             <button
               type="button"
               onClick={() => setIsExpanded(true)}
-              className="flex items-center gap-1 px-6 py-2.5 rounded-full bg-background border border-border shadow-md text-xs font-semibold text-foreground hover:border-primary min-h-[44px]"
+              className="flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-md hover:bg-primary/90 transition-all min-h-[44px]"
             >
               <span>{STORE_TEXT.expandDetail}</span>
               <ChevronDown className="w-4 h-4" />
             </button>
           </div>
         )}
-
       </div>
 
       {hasContent && isExpanded && (
-        <div className="flex justify-center mt-6">
+        <div className="flex justify-center pt-6">
           <button
             type="button"
             onClick={() => setIsExpanded(false)}
-            className="flex items-center gap-1 px-6 py-2.5 rounded-full bg-background border border-border shadow-sm text-xs font-semibold text-foreground hover:border-primary min-h-[44px]"
+            className="flex items-center gap-1.5 px-6 py-2.5 rounded-full border border-border bg-card text-foreground text-sm font-semibold hover:bg-muted/40 transition-all min-h-[44px]"
           >
             <span>{STORE_TEXT.foldDetail}</span>
             <ChevronUp className="w-4 h-4" />
