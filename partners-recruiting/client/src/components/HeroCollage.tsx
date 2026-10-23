@@ -76,7 +76,7 @@ function HeroHeadlineBlock({
           id="hero-cta"
           href={ctaHref}
           onClick={onCtaClick}
-          className="rainbow-outline inline-flex items-center justify-center px-8 py-3.5 text-base font-bold bg-primary text-primary-foreground rounded-xl no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all"
+          className="rainbow-outline inline-flex items-center justify-center min-h-[44px] whitespace-nowrap px-8 py-3.5 text-base font-bold bg-primary text-primary-foreground rounded-xl no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all"
         >
           {ctaText}
         </Link>
@@ -90,7 +90,7 @@ function HeroHeadlineBlock({
 
 export function HeroCollage({
   onCtaClick, onItemsPicked, eyebrow: propEyebrow, headline: propHeadline,
-  statLine: propStatLine, ctaText = "신청하기", ctaHref = "/apply", prefersReducedMotion,
+  statLine: propStatLine, ctaText = "내가 신청하고 수수료 받아가자", ctaHref = "/apply", prefersReducedMotion,
 }: HeroCollageProps) {
   const motionReduced = useReducedMotion(), shouldReduceMotion = prefersReducedMotion ?? motionReduced;
   const { data: slidesData } = trpc.public.heroSlides.useQuery();

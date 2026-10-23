@@ -73,7 +73,7 @@ export interface HeroScrollSequenceProps {
 
 export function HeroScrollSequence({
   heroItems: propHeroItems, onItemsPicked, onCtaClick, eyebrow: propEyebrow, headline: propHeadline, statLine: propStatLine,
-  ctaText = "신청하기", ctaHref = "/apply", currentAmount, sequenceDone, onSequenceDone, onScenarioChange, prefersReducedMotion: propReducedMotion, progressOverride,
+  ctaText = "내가 신청하고 수수료 받아가자", ctaHref = "/apply", currentAmount, sequenceDone, onSequenceDone, onScenarioChange, prefersReducedMotion: propReducedMotion, progressOverride,
 }: HeroScrollSequenceProps) {
   const trackRef = useRef<HTMLDivElement>(null), hookReducedMotion = useReducedMotion(), shouldReduceMotion = propReducedMotion ?? hookReducedMotion;
   const [headlineActive, setHeadlineActive] = useState(true), [walletActive, setWalletActive] = useState(false);
@@ -171,7 +171,7 @@ export function HeroScrollSequence({
           </h1>
           <p className="text-xs sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">{statLine}</p>
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
-            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
+            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center min-h-[44px] whitespace-nowrap px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
             <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
           </div>
           {headlineActive && currentProgressVal < 0.05 && <p className="text-[11px] text-muted-foreground mt-3 animate-pulse">↓ 스크롤해서 예상 수입까지 확인해 보세요</p>}
