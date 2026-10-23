@@ -1,13 +1,17 @@
 import React from "react";
 import { CalendarClock, PhoneCall, Zap } from "lucide-react";
-import { statuses, priorities, type LeadFilterInput } from "./leadFilterUtils";
+import { priorities, getStatusLabel, type LeadFilterInput } from "./leadFilterUtils";
 import { PARTNER_LEAD_TEXTS } from "./partnerLeadTexts";
+import { resolveAssigneeDisplayName, type StaffLike } from "./leadAssignee";
+
+export const ROW_LEAD_STATUSES = ["new", "contacted", "qualified", "closed", "archived"] as const;
+export type RowLeadStatus = (typeof ROW_LEAD_STATUSES)[number];
 
 export type PartnerLeadItem = LeadFilterInput & {
   id: string;
   name: string;
   phone: string;
-  status: keyof typeof statuses;
+  status: string;
   priority: keyof typeof priorities;
   resultType?: string | null;
   preferredTime: string;
@@ -15,6 +19,7 @@ export type PartnerLeadItem = LeadFilterInput & {
   preferredContactMethod: string;
   preferredDays?: string | null;
   assignedToUserId?: string | null;
+  assigneeId?: string | null;
   assigneeName?: string | null;
   partnerApprovalStatus: "pending" | "approved" | "rejected";
   issuedReferralCode?: string | null;
@@ -32,8 +37,9 @@ type PartnerLeadRowProps = {
   lead: PartnerLeadItem;
   isSelected: boolean;
   onSelect: (id: string) => void;
-  onStatusChange: (id: string, status: keyof typeof statuses) => void;
+  onStatusChange: (id: string, status: string) => void;
   disabled?: boolean;
+  staffList?: StaffLike[];
 };
 
 export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
@@ -42,9 +48,13 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
   onSelect,
   onStatusChange,
   disabled = false,
+  staffList = [],
 }) => {
   const isEveningPreferred = lead.preferredTime?.includes("저녁") || lead.preferredTime?.includes("18") || lead.preferredTimeSlot?.includes("18");
   const goldenTimeBadge = isEveningPreferred ? "직장인 골든 (17:30~18:30)" : "주부 골든 (14:00~15:30)";
+  const assigneeDisplayName = resolveAssigneeDisplayName(lead, staffList, PARTNER_LEAD_TEXTS.unassigned);
+  const resultDisplay = (lead.resultType ?? "").trim() || "결과 미정";
+  const isCustomStatus = !ROW_LEAD_STATUSES.includes(lead.status as RowLeadStatus);
 
   return (
     <article
@@ -53,10 +63,7 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
     >
       <div>
         <strong>{lead.name}</strong>
-        <a
-          href={`tel:${lead.phone.replace(/[^0-9+]/g, "")}`}
-          onClick={(e) => e.stopPropagation()}
-        >
+        <a href={`tel:${lead.phone.replace(/[^0-9+]/g, "")}`} onClick={(e) => e.stopPropagation()}>
           <PhoneCall size={13} /> {lead.phone}
         </a>
         {lead.partnerApprovalStatus === "approved" ? (
@@ -73,18 +80,19 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
           <CalendarClock size={14} />
           <span>{lead.preferredTime}</span>
         </div>
-        <small>
-          {lead.preferredTimeSlot || PARTNER_LEAD_TEXTS.unspecifiedTime}
-        </small>
-        <span className="lead-golden-badge">
-          <Zap size={12} /> {goldenTimeBadge}
-        </span>
+        <small>{lead.preferredTimeSlot || PARTNER_LEAD_TEXTS.unspecifiedTime}</small>
+        <span className="lead-golden-badge"><Zap size={12} /> {goldenTimeBadge}</span>
       </div>
       <div className="lead-contact-method">{lead.preferredContactMethod}</div>
-      <div>
-        <span className={`priority-pill ${lead.priority}`}>{priorities[lead.priority] ?? lead.priority}</span>
+      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+          <span className={`priority-pill ${lead.priority}`}>{priorities[lead.priority] ?? lead.priority}</span>
+          <span className="result-type-chip" style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)" }}>
+            {resultDisplay}
+          </span>
+        </div>
         <small style={{ fontSize: "12px", color: "var(--admin-text-main)" }}>
-          {lead.assigneeName || PARTNER_LEAD_TEXTS.unassigned}
+          {assigneeDisplayName}
         </small>
       </div>
       <div>
@@ -96,13 +104,18 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
       <select
         value={lead.status}
         onClick={(e) => e.stopPropagation()}
-        onChange={(e) => onStatusChange(lead.id, e.target.value as keyof typeof statuses)}
+        onChange={(e) => onStatusChange(lead.id, e.target.value)}
         disabled={disabled}
         aria-label={`${lead.name} 신청 상태`}
       >
-        {Object.entries(statuses).map(([v, label]) => (
-          <option key={v} value={v}>
-            {label}
+        {isCustomStatus && (
+          <option value={lead.status} disabled>
+            {getStatusLabel(lead.status)}
+          </option>
+        )}
+        {ROW_LEAD_STATUSES.map((st) => (
+          <option key={st} value={st}>
+            {getStatusLabel(st)}
           </option>
         ))}
       </select>
