@@ -7,6 +7,7 @@ import { useConsultKey } from "./useConsultKey";
 import { useSheetFocusTrap } from "./useSheetFocusTrap";
 import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 import { trpc } from "@/lib/trpc";
+import { gaLead } from "@/lib/ga4";
 
 export function StoreConsultModal() {
   const { isConsultOpen, closeConsult, consultOptions, emptyCart } = useStoreUi();
@@ -64,10 +65,13 @@ export function StoreConsultModal() {
         values, intent: consultOptions?.intent, items: consultOptions?.items, monthlyTotal: consultOptions?.monthlyTotal,
         path: typeof window !== "undefined" ? window.location.pathname : "/", referralCode: getStoredReferralCode(), idempotencyKey,
       });
-      await createConsultMutation.mutateAsync(payload as any);
+      const res = await createConsultMutation.mutateAsync(payload as any);
       consultKey.reset();
       setIsDone(true);
       if (consultOptions?.intent === "apply") emptyCart();
+      if (res && (res as any).isDuplicate !== true && (res as any).id && (res as any).id !== "consultation-ok" && !website) {
+        gaLead((res as any).id, "store_consult_modal");
+      }
     } catch (err: unknown) {
       setServerError(consultErrorMessage(err));
     }

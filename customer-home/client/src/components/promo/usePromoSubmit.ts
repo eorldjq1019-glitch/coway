@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
+import { gaLead } from "@/lib/ga4";
 import { normalizePhone } from "@/lib/phone";
 import { useUtmParams } from "./useUtmParams";
 import { buildPromoSource, normalizeLandingSlug } from "./landingSlug";
@@ -125,7 +126,10 @@ export function usePromoSubmit(
   }>({});
 
   const mutation = trpc.consultations.create.useMutation({
-    onSuccess: () => {
+    onSuccess: (data: any, variables: any) => {
+      if (data && data.isDuplicate !== true && data.id && data.id !== "consultation-ok" && !variables?.website) {
+        gaLead(data.id, effectiveSlug ? `promo_${effectiveSlug}` : "promo");
+      }
       options?.onSuccess?.();
     },
     onError: (err) => {

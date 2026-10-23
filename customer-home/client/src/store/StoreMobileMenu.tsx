@@ -5,6 +5,7 @@ import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
 import { useSheetFocusTrap } from "./useSheetFocusTrap";
 import { trpc } from "@/lib/trpc";
+import { gaContactClick } from "@/lib/ga4";
 import brandAssets from "@shared/brandAssets.json";
 
 export function StoreMobileMenu() {
@@ -138,6 +139,7 @@ export function StoreMobileMenu() {
           {phone ? (
             <a
               href={`tel:${phone.replace(/[^0-9]/g, "")}`}
+              onClick={() => gaContactClick("phone", "store_mobile_menu")}
               className="w-full h-11 rounded-lg bg-[#c2410c] text-white text-sm font-semibold flex items-center justify-center gap-2"
             >
               <Phone className="w-4 h-4" />

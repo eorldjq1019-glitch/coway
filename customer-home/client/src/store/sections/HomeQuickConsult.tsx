@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { gaLead } from "@/lib/ga4";
 import { STORE_TEXT } from "../storeTexts";
 import { validateConsultForm, buildStorePayload, consultErrorMessage, consultFingerprint } from "../storeConsultLogic";
 import { useConsultKey } from "../useConsultKey";
@@ -57,9 +58,12 @@ export function HomeQuickConsult() {
         referralCode: getStoredReferralCode(),
         idempotencyKey,
       });
-      await createMutation.mutateAsync(payload as any);
+      const res = await createMutation.mutateAsync(payload as any);
       consultKey.reset();
       setIsSuccess(true);
+      if (res && (res as any).isDuplicate !== true && (res as any).id && (res as any).id !== "consultation-ok") {
+        gaLead((res as any).id, "home_quick_consult");
+      }
     } catch (err) {
       setServerError(consultErrorMessage(err));
     }

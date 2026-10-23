@@ -4,6 +4,7 @@ import { Menu, Search, ShoppingBag, Phone, ChevronDown } from "lucide-react";
 import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
 import { trpc } from "@/lib/trpc";
+import { gaContactClick } from "@/lib/ga4";
 import brandAssets from "@shared/brandAssets.json";
 
 export function buildFallbackCategories(products?: Array<{ category?: string | null }>) {
@@ -79,7 +80,7 @@ export function StoreHeader() {
 
         <div className="flex items-center gap-1 md:gap-3">
           {phone && (
-            <a href={`tel:${phone.replace(/[^0-9]/g, "")}`} className="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-foreground hover:text-[#c2410c]" aria-label={STORE_TEXT.callConsult}>
+            <a href={`tel:${phone.replace(/[^0-9]/g, "")}`} onClick={() => gaContactClick("phone", "store_header")} className="hidden md:flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-foreground hover:text-[#c2410c]" aria-label={STORE_TEXT.callConsult}>
               <Phone className="w-4 h-4 text-[#c2410c]" />
               <span>{phone}</span>
             </a>

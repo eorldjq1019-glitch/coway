@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { trpc } from "@/lib/trpc";
+import { trpc } from "@/lib/trpc"; import { gaLead } from "@/lib/ga4";
 import { Product, SummaryRoom } from "@/components/home/types";
 import { getStoredReferralCode } from "@/hooks/useReferralAttribution";
 import { useConsultValidation, type ConsultFieldErrors } from "./useConsultValidation";
@@ -51,9 +51,11 @@ export function useHomeDialogs({
       if (next && !prev) {
         setIdempotencyKey(crypto.randomUUID());
         setWebsite("");
+
       }
       if (!next && prev) {
         setWebsite("");
+
       }
       return next;
     });
@@ -77,8 +79,12 @@ export function useHomeDialogs({
       setIsDuplicate(data.isDuplicate === true);
       setConsultationId(data.id);
       setConsultSent(true);
+      if (data && (data as any).isDuplicate !== true && data.id && data.id !== "consultation-ok" && !website) {
+        gaLead(data.id, "home_dialog");
+      }
       setIdempotencyKey(crypto.randomUUID());
       setWebsite("");
+
     },
     onError: (error) => {
       toast.error(error.message || t("home.toast.consultFailed"));

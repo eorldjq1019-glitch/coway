@@ -3,6 +3,7 @@ import { Phone, MessageSquare, ArrowUp } from "lucide-react";
 import { useStoreUi } from "./StoreUiContext";
 import { STORE_TEXT } from "./storeTexts";
 import { trpc } from "@/lib/trpc";
+import { gaContactClick } from "@/lib/ga4";
 
 export function StoreFloatingContact() {
   const { openConsult } = useStoreUi();
@@ -28,6 +29,7 @@ export function StoreFloatingContact() {
       {phone && (
         <a
           href={`tel:${phone.replace(/[^0-9]/g, "")}`}
+          onClick={() => gaContactClick("phone", "store_floating_contact")}
           className="w-full py-1.5 px-1 text-xs font-semibold text-foreground hover:text-[#c2410c] flex flex-col items-center gap-1 border-b border-border/60 pb-2.5"
         >
           <Phone className="w-4 h-4 text-[#c2410c]" />
