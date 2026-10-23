@@ -17,7 +17,7 @@ export const productUpsertBaseSchema = z.object({
   powerUnit: z.enum(["W", "kWh/월", "kWh/년"]).optional(),
   installationConditions: z.string().max(255).optional(),
   badge: z.enum(["추천", "베스트"]).optional(),
-  image: z.string().min(1).max(1024),
+  image: z.string().min(1).max(1024).regex(/^(https:\/\/|\/assets\/|\/manus-storage\/)/, "image URL must start with https://, /assets/, or /manus-storage/"),
   specs: z.tuple([z.string(), z.string()]),
   description: z.string().max(2000).optional(),
   monthlyFee: z.number().int().min(0).max(99_999_999),

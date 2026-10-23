@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { PRODUCT_FORM_TEXTS } from "@/lib/productFormTexts";
+import { UPLOAD_MAX_BYTES } from "@shared/uploadLimits";
 import { moveItem, clampDetailImages, MAX_DETAIL_IMAGES, MAX_SPEC_ROWS, SPEC_LABEL_MAX, SPEC_VALUE_MAX } from "./productDetailForm.logic";
 import type { ProductFormData } from "./AdminProductFormTypes";
 
@@ -45,7 +46,7 @@ export function AdminProductDetailTab({ productId, formData, update }: Props) {
           toast.error(`${file.name}: ${PRODUCT_FORM_TEXTS.invalidFileType}`);
           continue;
         }
-        if (file.size > 8_000_000) {
+        if (file.size > UPLOAD_MAX_BYTES) {
           toast.error(`${file.name}: ${PRODUCT_FORM_TEXTS.fileTooLarge}`);
           continue;
         }

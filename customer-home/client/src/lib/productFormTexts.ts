@@ -1,3 +1,5 @@
+import { UPLOAD_MAX_LABEL } from "../../../shared/uploadLimits.js";
+
 export const PRODUCT_FORM_TEXTS = {
   detailTabLabel: "상세 정보",
   detailNotice: "공식 홈페이지에서 가져온 자료가 들어 있습니다. 고치면 새 사이트 상세에 바로 반영됩니다.",
@@ -11,7 +13,7 @@ export const PRODUCT_FORM_TEXTS = {
   uploadSuccess: "상세 이미지가 업로드되었습니다.",
   uploadFailed: "이미지 업로드에 실패했습니다.",
   invalidFileType: "JPG, PNG, WEBP 이미지만 업로드 가능합니다.",
-  fileTooLarge: "이미지 크기는 8MB 이하여야 합니다.",
+  fileTooLarge: `이미지 크기는 ${UPLOAD_MAX_LABEL} 이하여야 합니다.`,
   specsTableTitle: "스펙표",
   specsTableCount: (count: number, max: number) => `항목 (${count}/${max})`,
   addSpecRowButton: "스펙 행 추가",

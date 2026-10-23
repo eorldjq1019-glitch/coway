@@ -18,6 +18,8 @@ import { maskName } from "../../shared/pii.js"; import { ROLE_RANK } from "../..
 import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { generateUniqueReferralCode } from "../db/partnerReferrals.js";
 import { resolveOwnerNames } from "../db/referralOwnerName.js";
+import { upsertHeroSlideInputSchema, upsertCareerCardInputSchema, uploadImageInputSchema } from "../partnerAdminSchemas.js";
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_LABEL } from "../../shared/uploadLimits.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
@@ -132,16 +134,16 @@ export const partnerAdminRouter = router({
   upsertCampaign: firebaseAdminProcedure.input(campaignInputSchema).mutation(({ input }) => upsertCampaign(input)),
   setCampaignEnabled: firebaseAdminProcedure.input(z.object({ id: z.string().min(1), enabled: z.boolean() })).mutation(async ({ input, ctx }) => { await setCampaignEnabled(input.id, input.enabled); await createAuditLog({ action: "partner_campaign.toggle", actorId: ctx.user?.openId ?? "admin", actorEmail: ctx.user?.email ?? null, entityType: "campaign", entityId: input.id, afterJson: { enabled: input.enabled } }); return { success: true }; }),
   heroSlides: presidentProcedure.query(() => listHeroSlides()),
-  upsertHeroSlide: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().min(1), alt: z.string().default(""), eyebrow: z.string().default(""), headline: z.string().min(1), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertHeroSlide(input)),
+  upsertHeroSlide: presidentProcedure.input(upsertHeroSlideInputSchema).mutation(({ input }) => upsertHeroSlide(input)),
   deleteHeroSlide: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => { await deleteHeroSlide(input.id); void createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "hero_slide", entityId: input.id, afterJson: { id: input.id, kind: "heroSlide" } }).catch((err) => captureServerError(err, { stage: "partnerAdmin.deleteHeroSlide.audit" })); return { success: true }; }),
   careerCards: presidentProcedure.query(() => listCareerCards()),
-  upsertCareerCard: presidentProcedure.input(z.object({ id: z.string().optional(), imageUrl: z.string().default(""), alt: z.string().default(""), pretext: z.string().default(""), title: z.string().min(1), story: z.string().default(""), tag: z.string().default(""), order: z.number().int().default(0), enabled: z.boolean().default(true) })).mutation(({ input }) => upsertCareerCard(input)),
+  upsertCareerCard: presidentProcedure.input(upsertCareerCardInputSchema).mutation(({ input }) => upsertCareerCard(input)),
   deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => { await deleteCareerCard(input.id); void createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "career_card", entityId: input.id, afterJson: { id: input.id, kind: "careerCard" } }).catch((err) => captureServerError(err, { stage: "partnerAdmin.deleteCareerCard.audit" })); return { success: true }; }),
-  uploadImage: presidentProcedure.input(z.object({ folder: z.enum(["hero-slides", "career-cards"]), fileName: z.string().min(1).max(120).regex(/^[\w.-]{1,120}$/), mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]).default("image/jpeg"), base64: z.string().min(1) })).mutation(async ({ input }) => {
+  uploadImage: presidentProcedure.input(uploadImageInputSchema).mutation(async ({ input }) => {
     let validated;
     try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); }
     catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
-    if (validated.buffer.length > 5 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "이미지 크기는 5MB를 초과할 수 없습니다." });
+    if (validated.buffer.length > UPLOAD_MAX_BYTES) throw new TRPCError({ code: "BAD_REQUEST", message: `이미지 크기는 ${UPLOAD_MAX_LABEL}를 초과할 수 없습니다.` });
     return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
   }),
   exportSettlementCsv: presidentProcedure.input(z.object({ year: z.number().int().optional(), month: z.number().int().optional(), branchId: z.string().optional() })).mutation(async ({ input, ctx }) => {

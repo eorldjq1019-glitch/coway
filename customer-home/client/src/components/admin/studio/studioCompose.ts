@@ -3,6 +3,8 @@
  * 200줄 단일 책임 원칙 준수
  */
 
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_LABEL } from "@shared/uploadLimits";
+
 export interface StudioTransformParams {
   canvasWidth: number;
   canvasHeight: number;
@@ -143,7 +145,7 @@ export async function prepareImageUpload(imgSrc: string) {
   if (!["image/jpeg", "image/png", "image/webp"].includes(blob.type)) {
     throw new Error("Only JPG, PNG, WEBP formats are supported.");
   }
-  if (blob.size > 8_000_000) throw new Error("Image size must be 8MB or less.");
+  if (blob.size > UPLOAD_MAX_BYTES) throw new Error(`Image size must be ${UPLOAD_MAX_LABEL} or less.`);
   const base64 = await blobToBase64(blob);
   const ext = blob.type === "image/png" ? ".png" : blob.type === "image/webp" ? ".webp" : ".jpg";
   return { blob, base64, ext };

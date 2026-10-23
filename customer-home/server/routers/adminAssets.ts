@@ -6,32 +6,33 @@ import { firebaseAdminProcedure, router } from "../_core/trpc.js";
 import { createAuditLog, createMediaAsset, listMediaAssets, findMediaAssetByHash } from "../db.js";
 import { storageGetSignedUrl, storagePut } from "../storage.js";
 import { detectFileSignature, validateUploadFile } from "../../shared/fileSignature.js";
+import { UPLOAD_MAX_BYTES } from "../../shared/uploadLimits.js";
 import { claimAiJob, finishAiJob, failAiJob } from "../db/aiJobClaim.js";
+
+export const adminAssetUploadInputSchema = z.object({
+  assetType: z.enum(["product", "scene", "store"]),
+  entityId: z
+    .string()
+    .min(1)
+    .max(96)
+    .regex(/^[A-Za-z0-9._-]+$/, "entityId에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
+  fileName: z
+    .string()
+    .min(1)
+    .max(120)
+    .regex(/^[\w.-]{1,120}$/, "파일명에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
+  mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  byteSize: z.number().int().positive().max(UPLOAD_MAX_BYTES),
+  base64: z.string().min(1),
+  removeBackground: z.boolean().default(false),
+});
 
 export const adminAssetsRouter = router({
   list: firebaseAdminProcedure
     .input(z.object({ entityId: z.string().max(96).optional() }).optional())
     .query(({ input }) => listMediaAssets(input?.entityId)),
   upload: firebaseAdminProcedure
-    .input(
-      z.object({
-        assetType: z.enum(["product", "scene", "store"]),
-        entityId: z
-          .string()
-          .min(1)
-          .max(96)
-          .regex(/^[A-Za-z0-9._-]+$/, "entityId에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
-        fileName: z
-          .string()
-          .min(1)
-          .max(120)
-          .regex(/^[\w.-]{1,120}$/, "파일명에는 영문, 숫자, ., _, - 만 사용할 수 있습니다."),
-        mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
-        byteSize: z.number().int().positive().max(8_000_000),
-        base64: z.string().min(1),
-        removeBackground: z.boolean().default(false),
-      })
-    )
+    .input(adminAssetUploadInputSchema)
     .mutation(async ({ input, ctx }) => {
       let validated;
       try {

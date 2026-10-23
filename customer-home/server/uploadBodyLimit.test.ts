@@ -19,6 +19,14 @@ describe("FX-ASSET1: 업로드 경로 본문 한도", () => {
       expect((await post("/api/trpc/adminAssets.upload", 2)).status).not.toBe(413);
       expect((await post("/api/trpc/adminAssets.upload", 6)).status).toBe(413);
       expect((await post("/api/trpc/adminOps.consultationRequests", 1.5)).status).toBe(413);
+
+      const base64Len = Math.ceil(3_500_000 / 3) * 4;
+      const b64Res = await fetch(`http://127.0.0.1:${port}/api/trpc/adminAssets.upload`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ base64: "A".repeat(base64Len) }),
+      });
+      expect(b64Res.status).not.toBe(413);
     } finally {
       server.close();
     }

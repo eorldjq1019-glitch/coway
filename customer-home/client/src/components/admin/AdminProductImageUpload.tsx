@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { AdminProductImagePicker } from "./AdminProductImagePicker";
 import { imageUrl } from "@/lib/productImageUrl";
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_LABEL } from "@shared/uploadLimits";
 
 interface Props {
   entityId: string;
@@ -23,8 +24,8 @@ export function AdminProductImageUpload({ entityId, currentImage, onImageChange,
       toast.error("JPG, PNG, WEBP 이미지만 업로드 가능합니다.");
       return;
     }
-    if (file.size > 8_000_000) {
-      toast.error("이미지 크기는 8MB 이하여야 합니다.");
+    if (file.size > UPLOAD_MAX_BYTES) {
+      toast.error(`이미지 크기는 ${UPLOAD_MAX_LABEL} 이하여야 합니다.`);
       return;
     }
 
@@ -108,7 +109,7 @@ export function AdminProductImageUpload({ entityId, currentImage, onImageChange,
           <Sparkles size={13} />
           <span>AI 배경 자동 제거 (투명 PNG)</span>
         </label>
-        <small className="product-upload-hint">JPG, PNG, WEBP (최대 8MB) 또는 R2 라이브러리</small>
+        <small className="product-upload-hint">JPG, PNG, WEBP (최대 {UPLOAD_MAX_LABEL}) 또는 R2 라이브러리</small>
       </div>
     </div>
   );

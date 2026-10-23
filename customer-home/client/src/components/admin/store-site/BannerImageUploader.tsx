@@ -4,6 +4,7 @@ import { Upload } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
 import { STORE_SITE_TEXT } from "@/lib/storeSiteAdminTexts";
+import { UPLOAD_MAX_BYTES, UPLOAD_MAX_LABEL } from "@shared/uploadLimits";
 
 interface BannerImageUploaderProps {
   imageUrl: string;
@@ -28,8 +29,8 @@ export function BannerImageUploader({
       toast.error("JPG, PNG, WEBP 파일만 가능합니다.");
       return;
     }
-    if (file.size > 8_000_000) {
-      toast.error("이미지 크기는 8MB 이하여야 합니다.");
+    if (file.size > UPLOAD_MAX_BYTES) {
+      toast.error(`이미지 크기는 ${UPLOAD_MAX_LABEL} 이하여야 합니다.`);
       return;
     }
 
