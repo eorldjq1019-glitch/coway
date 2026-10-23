@@ -3,6 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { ROLE_RANK, normalizeRole } from "@shared/roles";
 import type { SectionId } from "@shared/homeLayout";
 import { StoreHomeContent } from "@/store/StoreHomeContent";
+import { StoreUiProvider } from "@/store/StoreUiContext";
 import { useHomeEditorState } from "@/components/admin/home-editor/useHomeEditorState";
 import { usePublishActions } from "@/components/admin/home-editor/usePublishActions";
 import { useHomePreviewSync } from "@/components/admin/home-editor/useHomePreviewSync";
@@ -108,7 +109,9 @@ export function AdminHomeEditorContent() {
       />
 
       <main className="w-full flex-1">
-        <StoreHomeContent layout={editor.layout} showHidden wrapSection={wrapSection} />
+        <StoreUiProvider>
+          <StoreHomeContent layout={editor.layout} showHidden wrapSection={wrapSection} />
+        </StoreUiProvider>
       </main>
 
       <SortDrawer
