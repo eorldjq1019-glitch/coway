@@ -15,10 +15,10 @@ export default function LeadSurvey() {
     onError: (error) => toast.error(error.message || "의견을 보내지 못했습니다. 다시 시도해 주세요."),
   });
 
-  if (!token) return <main className="survey-page py-16 px-4"><ExperienceState kind="empty" title="유효하지 않은 설문 링크입니다." description="상담 담당자가 전달한 설문 링크로 다시 접속해 주세요." actionLabel="소개 페이지로 이동" actionKind="navigate" onAction={() => { window.location.href = "/"; }} /></main>;
-  if (survey.isLoading) return <main className="survey-page py-16 px-4"><ExperienceState kind="loading" title="설문을 준비하고 있어요." description="잠시만 기다려 주세요." /></main>;
-  if (survey.isError) return <main className="survey-page py-16 px-4"><ExperienceState kind="error" title="설문을 불러오지 못했어요." description="네트워크 연결을 확인한 뒤 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => survey.refetch()} /></main>;
-  if (!survey.data) return <main className="survey-page py-16 px-4"><ExperienceState kind="empty" title="유효하지 않은 설문 링크입니다." description="상담 담당자가 전달한 설문 링크로 다시 접속해 주세요." actionLabel="소개 페이지로 이동" actionKind="navigate" onAction={() => { window.location.href = "/"; }} /></main>;
+  if (!token) return <main className="survey-page py-16 px-4 max-w-[560px] mx-auto"><ExperienceState kind="empty" title="유효하지 않은 설문 링크입니다." description="상담 담당자가 전달한 설문 링크로 다시 접속해 주세요." actionLabel="소개 페이지로 이동" actionKind="navigate" onAction={() => { window.location.href = "/"; }} /></main>;
+  if (survey.isLoading) return <main className="survey-page py-16 px-4 max-w-[560px] mx-auto"><ExperienceState kind="loading" title="설문을 준비하고 있어요." description="잠시만 기다려 주세요." /></main>;
+  if (survey.isError) return <main className="survey-page py-16 px-4 max-w-[560px] mx-auto"><ExperienceState kind="error" title="설문을 불러오지 못했어요." description="네트워크 연결을 확인한 뒤 다시 시도해 주세요." actionLabel="다시 시도" onAction={() => survey.refetch()} /></main>;
+  if (!survey.data) return <main className="survey-page py-16 px-4 max-w-[560px] mx-auto"><ExperienceState kind="empty" title="유효하지 않은 설문 링크입니다." description="상담 담당자가 전달한 설문 링크로 다시 접속해 주세요." actionLabel="소개 페이지로 이동" actionKind="navigate" onAction={() => { window.location.href = "/"; }} /></main>;
 
   if (survey.data?.submittedAt) {
     return (

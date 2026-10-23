@@ -42,7 +42,7 @@ function Router() {
   return (
     <>
       <a className="skip-link" href="#app-main">본문으로 바로가기</a>
-      <SiteHeader />
+      {!isApply && <SiteHeader />}
       <div id="app-main" tabIndex={-1}>
         <Switch>
           <Route path="/" component={Home} />

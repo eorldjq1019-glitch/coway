@@ -8,6 +8,8 @@
   --font-sans: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
   --color-background: var(--color-background);
   --color-foreground: var(--color-foreground);
+  --color-card: var(--color-background);
+  --color-card-foreground: var(--color-foreground);
   --color-primary: var(--color-primary);
   --color-primary-foreground: var(--color-primary-foreground);
   --color-muted: var(--color-muted);
@@ -166,6 +168,7 @@
 /* PartnerTools */
 .tools-page { min-height: 100vh; background: var(--color-background); color: var(--color-foreground); }
 .tools-hero { padding: 32px 20px 24px; text-align: center; background: var(--color-background); border-bottom: 1px solid var(--color-border); }
+.tools-hero em { font-style: normal; }
 .tools-hero p { font-size: 11px; font-weight: 800; color: var(--color-muted-foreground); margin: 0 0 8px; }
 .tools-hero h1 { font-size: 28px; font-weight: 800; color: var(--color-foreground); margin: 0 0 8px; }
 .tools-hero span { font-size: 13px; color: var(--color-muted-foreground); }

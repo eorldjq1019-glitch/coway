@@ -19,6 +19,7 @@ export interface HeroCollageProps {
 
 const BW_CARD_BG = ["bg-muted/50", "bg-muted/75", "bg-muted"];
 const BW_CARD_SHADOW = "0 1px 2px rgba(0,0,0,.08)";
+const AD_NOTE = "* 자세한 조건은 상담 시 안내";
 
 function HeroCardInner({ item }: { item: HeroProductCardItem }) {
   if (item.kind === "photo") {
@@ -70,6 +71,9 @@ function HeroHeadlineBlock({
       </h1>
       <p className="text-base sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">
         {statLine}
+      </p>
+      <p className="text-[11px] text-muted-foreground mt-1">
+        {AD_NOTE}
       </p>
       <div className="flex flex-col sm:flex-row items-center gap-3 mt-2">
         <Link

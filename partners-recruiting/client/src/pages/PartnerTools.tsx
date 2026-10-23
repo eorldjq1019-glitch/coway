@@ -104,10 +104,6 @@ export default function PartnerTools() {
     <main className="tools-page bg-background text-foreground pb-24">
       <a className="skip-link" href="#tools-main">{copy.skip}</a>
       <header className="tools-hero border-b border-border bg-background">
-        <div className="flex items-center justify-between max-w-[900px] mx-auto mb-4">
-          <a href="/" className="tools-brand text-foreground">coway <span>공식대리점</span></a>
-          <button type="button" className="locale-toggle border border-border bg-background text-foreground" onClick={() => setLocale((current) => current === "ko" ? "en" : "ko")} aria-label={locale === "ko" ? "Switch to English" : "한국어로 전환"}>{copy.language}</button>
-        </div>
         <p className="text-xs font-bold text-muted-foreground">{copy.eyebrow}</p>
         <h1 className="text-2xl font-bold text-foreground">{copy.title}</h1>
         <span className="text-muted-foreground">{copy.description}</span>

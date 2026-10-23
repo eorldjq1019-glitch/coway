@@ -76,4 +76,15 @@ describe("PartnerTools", () => {
     const titleEls = screen.getAllByText("신규 파트너를 위한 온보딩 교육");
     expect(titleEls.length).toBeGreaterThan(0);
   });
+
+  it("EN 토글 버튼이 렌더되지 않고 제목 em 요소가 존재한다", () => {
+    const { container } = render(<PartnerTools />);
+    expect(screen.queryByRole("button", { name: /Switch to English/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /한국어로 전환/i })).toBeNull();
+    expect(container.querySelector(".locale-toggle")).toBeNull();
+
+    const em = container.querySelector(".tools-hero em");
+    expect(em).not.toBeNull();
+    expect(em?.textContent).toContain("공식대리점 활동 도구");
+  });
 });
