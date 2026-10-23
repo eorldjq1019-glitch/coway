@@ -1287,6 +1287,7 @@
         "prepareIntakePlanAndSnapshot",
         "formatTermForPlan",
         "createConsultationCore",
+        "resolveConsultationSpecialCode",
         "getConsentLegalMeta",
         "validateReferralCode",
         "handleFailure",
@@ -1991,7 +1992,7 @@
         "name": "create"
       },
       "file": "server/routers/consultations.ts",
-      "line": 161,
+      "line": 151,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2023,6 +2024,7 @@
         "saveDegradedLead",
         "hashIp",
         "createConsultationCore",
+        "resolveConsultationSpecialCode",
         "getConsentLegalMeta",
         "validateReferralCode",
         "handleFailure",
@@ -2660,7 +2662,7 @@
         "name": "get"
       },
       "file": "server/routers/pricingRules.ts",
-      "line": 24,
+      "line": 28,
       "chain": [
         "getPublicPricingRules",
         "cachedPublicRead",
@@ -2796,7 +2798,7 @@
         "name": "intakeSchema"
       },
       "file": "server/routers/systemConfigs.ts",
-      "line": 65,
+      "line": 66,
       "chain": [
         "getIntakeSchema",
         "captureServerError"
