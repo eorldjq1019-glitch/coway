@@ -120,11 +120,11 @@ export function computeMetricsFromDocs(
     if (!byOpenId.has(k) || docId === k) byOpenId.set(k, data);
   }
   let onDutyAgents = 0;
-  for (const data of byOpenId.values()) {
+  Array.from(byOpenId.values()).forEach((data) => {
     const st = data.workStatus || data.status;
     const isToday = !data.date || data.date === todayStr;
     if (isToday && (st === "on_duty" || st === "on")) onDutyAgents++;
-  }
+  });
 
   return {
     todayNewLeads,
