@@ -1,4 +1,5 @@
 export const HOME_TOP_TEXT = {
+  heroApply: "내 가전제품",
   rentalApply: "렌탈 신청",
   consultApply: "상담 신청",
   consult: "상담",

@@ -77,7 +77,7 @@ export function HomeHeroSection() {
             <p className="text-xs md:text-sm text-muted-foreground mt-1">{HOME_TOP_TEXT.defaultProductDesc}</p>
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <button type="button" onClick={() => openConsult({ intent: "apply" })} className="flex-1 md:flex-none h-12 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[.98] transition-transform duration-75">{HOME_TOP_TEXT.rentalApply}</button>
+            <button type="button" onClick={() => openConsult({ intent: "apply" })} className="flex-1 md:flex-none h-12 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[.98] transition-transform duration-75">{HOME_TOP_TEXT.heroApply}</button>
             <button type="button" onClick={() => openConsult({ intent: "consult" })} className="h-12 px-4 text-xs font-semibold text-muted-foreground hover:text-foreground active:scale-[.98] transition-transform duration-75">{HOME_TOP_TEXT.consultApply}</button>
           </div>
         </div>
@@ -143,7 +143,7 @@ export function HomeHeroSection() {
 
       <div className="flex items-center justify-between gap-3 mt-3 px-1">
         <button type="button" onClick={() => openConsult({ intent: "apply" })} style={{ animationDelay: "80ms" }} className="hd2-enter flex-1 h-12 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 active:scale-[.98] transition-transform duration-75 flex items-center justify-center shadow-sm">
-          {HOME_TOP_TEXT.rentalApply}
+          {HOME_TOP_TEXT.heroApply}
         </button>
         <button type="button" onClick={() => openConsult({ intent: "consult" })} style={{ animationDelay: "160ms" }} className="hd2-enter h-12 px-5 rounded-lg border border-border/80 bg-card hover:bg-muted/50 text-foreground font-semibold text-xs active:scale-[.98] transition-transform duration-75 shrink-0">
           {HOME_TOP_TEXT.consultApply}
