@@ -7,6 +7,7 @@ import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { presentMessageJob } from "./messageJobPresenter.js";
 import { buildUserNameMap } from "./userNameLookup.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
+import { getUserByOpenId } from "./admin.users.js";
 import { cachedRead, invalidateRead } from "./readCache.js";
 export const clearStaffUsersCache = () => invalidateRead("staffUsers");
 
@@ -110,20 +111,14 @@ export async function getOperationsLead(id: string | number) {
   lead.name = (!decName || decName === "[복호화 오류]" || decName.startsWith("enc:v1:")) ? "(복호화 실패)" : decName;
 
   const rawPhone = typeof lead.phone === "string" ? lead.phone : (typeof lead.customerPhone === "string" ? lead.customerPhone : "");
-  if (rawPhone.startsWith("enc:v1:")) {
-    const decPhone = decryptLeadField(rawPhone, false);
-    lead.phone = (!decPhone || decPhone === "[복호화 오류]" || decPhone.startsWith("enc:v1:")) ? "010-****-****" : maskPhoneNumber(decPhone);
-  } else {
-    lead.phone = rawPhone ? maskPhoneNumber(rawPhone) : "";
-  }
+  lead.phone = rawPhone.startsWith("enc:v1:")
+    ? ((dec) => (!dec || dec === "[복호화 오류]" || dec.startsWith("enc:v1:")) ? "010-****-****" : maskPhoneNumber(dec))(decryptLeadField(rawPhone, false))
+    : (rawPhone ? maskPhoneNumber(rawPhone) : "");
 
   const rawEmail = typeof lead.email === "string" ? lead.email : "";
-  if (rawEmail.startsWith("enc:v1:")) {
-    const decEmail = decryptLeadField(rawEmail, false);
-    lead.email = (!decEmail || decEmail === "[복호화 오류]" || decEmail.startsWith("enc:v1:")) ? "" : maskEmail(decEmail);
-  } else {
-    lead.email = rawEmail ? maskEmail(rawEmail) : "";
-  }
+  lead.email = rawEmail.startsWith("enc:v1:")
+    ? ((dec) => (!dec || dec === "[복호화 오류]" || dec.startsWith("enc:v1:")) ? "" : maskEmail(dec))(decryptLeadField(rawEmail, false))
+    : (rawEmail ? maskEmail(rawEmail) : "");
   for (const [k, v] of Object.entries(lead)) {
     if (typeof v === "string" && v.includes("enc:v1:")) delete lead[k];
   }
@@ -160,7 +155,17 @@ export async function updateOperationsLead(
   if (input.status) update.status = input.status;
   if (input.priority) update.priority = input.priority;
   if (input.resultType !== undefined) update.resultType = input.resultType;
-  if (input.assignedToUserId !== undefined) update.assignedToUserId = input.assignedToUserId ? String(input.assignedToUserId) : null;
+  if (input.assignedToUserId !== undefined) {
+    if (input.assignedToUserId) {
+      const assignedId = String(input.assignedToUserId);
+      update.assignedToUserId = assignedId;
+      const user = await getUserByOpenId(assignedId);
+      update.assigneeName = user?.name ? user.name : assignedId;
+    } else {
+      update.assignedToUserId = null;
+      update.assigneeName = null;
+    }
+  }
   if (input.nextFollowUpAt !== undefined) update.nextFollowUpAt = input.nextFollowUpAt ? Timestamp.fromDate(input.nextFollowUpAt) : null;
   if (input.preferredDays !== undefined) update.preferredDays = input.preferredDays;
 
