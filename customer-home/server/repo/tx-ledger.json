@@ -273,7 +273,7 @@
     },
     {
       "site": "server/db/catalog.ts#upsertProductCatalogItem#1",
-      "line": 49,
+      "line": 53,
       "domain": "R5a",
       "newFn": null,
       "invariant": null,

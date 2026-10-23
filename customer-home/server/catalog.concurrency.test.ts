@@ -24,7 +24,7 @@ describe("카탈로그 동시성 및 낙관적 락 무결성 테스트 (A3)", ()
     id: "user-mgr",
     openId: "open-mgr",
     email: "mgr@coway.test",
-    role: "manager",
+    role: "president",
     createdAt: new Date(),
     updatedAt: new Date(),
     lastSignedIn: new Date(),

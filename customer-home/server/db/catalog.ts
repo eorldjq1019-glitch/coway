@@ -1,7 +1,10 @@
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import type { CatalogProductWithVersion, DbCatalogProduct, InsertProduct } from "./catalogTypes.js";
 import { invalidateCatalogCache } from "./catalogCache.js";
+import { priceFieldsChanged } from "./productPriceGuard.js";
+import { txAuditLog } from "./txAudit.js";
 
 export type {
   MediaAssetType, InsertMediaAsset, MediaAsset, InsertMarkerClickEvent, MarkerClickEvent, SceneOrderStatus, InsertSceneProductOrder, SceneProductOrder, InsertCatalogTag, CatalogTag, InsertProduct, Product, InsertProductRentalPlan, ProductRentalPlan, ProductPricingMeta, ViewportBreakpoint, InsertProductPosition, ProductPosition, ProductI18nMap, DbCatalogProduct, CatalogProductWithVersion,
@@ -33,8 +36,10 @@ export async function reorderProducts(items: Array<{ id: string; sortOrder: numb
 
 export async function upsertProductCatalogItem(
   productData: InsertProduct & { expectedVersion?: number },
-  rentalPlans?: Record<string, number>,
-  positions?: { desktop?: { left: number; top: number }; tablet?: { left: number; top: number }; mobile?: { left: number; top: number } }
+  rentalPlans: Record<string, number> | undefined,
+  positions: { desktop?: { left: number; top: number }; tablet?: { left: number; top: number }; mobile?: { left: number; top: number } } | undefined,
+  actorRole: string,
+  schedule?: { priceTable: any; actor: string; actorEmail?: string | null }
 ): Promise<{ version: number }> {
   if (rentalPlans) {
     const terms = Object.keys(rentalPlans);
@@ -45,6 +50,7 @@ export async function upsertProductCatalogItem(
   const productId = productData.id;
   const now = new Date();
   const { expectedVersion, ...restData } = productData;
+  const scheduleAuditDocId = schedule ? firestore.collection("auditLogs").doc().id : "";
 
   const newVersion = await firestore.runTransaction(async (tx) => {
     const docRef = firestore.collection("products").doc(productId);
@@ -62,10 +68,31 @@ export async function upsertProductCatalogItem(
       if (expectedVersion !== undefined && curVer !== expectedVersion) throw new Error("CONFLICT_VERSION_MISMATCH");
       nextVer = curVer + 1;
     }
+
+    const currentDoc = snap.exists ? (snap.data() as any) : null;
+    const currentPlans: Record<string, number> = {};
+    if (plansSnap) {
+      plansSnap.docs.forEach((d) => {
+        const dData = d.data();
+        if (dData?.term && typeof dData.monthlyFee === "number") currentPlans[dData.term] = dData.monthlyFee;
+      });
+    }
+    const isPrivileged = actorRole === "president" || actorRole === "super_admin" || actorRole === "system";
+    const nextPricing = {
+      monthlyFee: restData.monthlyFee,
+      priceTable: schedule?.priceTable ?? restData.priceTable,
+      promotions: restData.promotions,
+      rentalPlans,
+    };
+    if (priceFieldsChanged(currentDoc, currentPlans, nextPricing) && !isPrivileged) {
+      throw new TRPCError({ code: "FORBIDDEN", message: "가격(월 요금·가격표·약정별 요금·프로모션) 변경은 대표만 할 수 있습니다." });
+    }
+
     const raw: Record<string, unknown> = {
       ...restData, id: productId, version: nextVer, updatedAt: Timestamp.fromDate(now),
       createdAt: restData.createdAt ? Timestamp.fromDate(restData.createdAt) : (snap.exists ? snap.data()?.createdAt : Timestamp.fromDate(now)),
     };
+    if (schedule) delete raw.priceTable;
     tx.set(docRef, Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined)), { merge: true });
 
     if (rentalPlans && plansSnap) {
@@ -96,6 +123,30 @@ export async function upsertProductCatalogItem(
         const resolvedSceneId = restData.sceneId ?? (snap.exists ? snap.data()?.sceneId : undefined);
         if (resolvedSceneId) posDoc.sceneId = resolvedSceneId;
         tx.set(ref, posDoc);
+      });
+    }
+
+    if (schedule && scheduleAuditDocId) {
+      const pendingRef = firestore.collection("products").doc(productId).collection("pendingPricing").doc("latest");
+      tx.set(pendingRef, {
+        productId,
+        priceTable: schedule.priceTable,
+        effectiveFrom: schedule.priceTable.effectiveFrom,
+        scheduledBy: schedule.actor,
+        createdAt: Timestamp.fromDate(now),
+      });
+      txAuditLog(tx, scheduleAuditDocId, {
+        actorId: schedule.actor,
+        actorEmail: schedule.actorEmail ?? null,
+        action: "product.schedule_price",
+        entityType: "product",
+        entityId: productId,
+        afterJson: {
+          productId,
+          effectiveFrom: schedule.priceTable.effectiveFrom,
+          scheduledBy: schedule.actor,
+          priceTable: schedule.priceTable,
+        },
       });
     }
 

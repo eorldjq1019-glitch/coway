@@ -12,7 +12,8 @@ export async function seedProductCatalog() {
     await upsertProductCatalogItem(
       { ...base, specsJson: specs, tagsJson: tags, visible: 1 } as any,
       rentalPlans,
-      positions
+      positions,
+      "system"
     );
     if ((item as any).priceTable) {
       computeRentalQuote({ priceTable: (item as any).priceTable, term: 84, careType: "self" });

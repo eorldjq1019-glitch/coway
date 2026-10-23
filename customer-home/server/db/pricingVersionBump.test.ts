@@ -347,7 +347,7 @@ describe("PL-B4a: Price Application Routes Optimistic Lock Version Bump", () => 
 
       // Form with expectedVersion=3 CONFLICT
       await expect(
-        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 })
+        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 }, undefined, undefined, "president")
       ).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
 
       // Form with expectedVersion=4 SUCCESS
@@ -355,7 +355,7 @@ describe("PL-B4a: Price Application Routes Optimistic Lock Version Bump", () => 
         id: "p1",
         name: "정수기",
         expectedVersion: 4,
-      });
+      }, undefined, undefined, "president");
       expect(successRes.version).toBe(5);
     });
 
@@ -388,14 +388,14 @@ describe("PL-B4a: Price Application Routes Optimistic Lock Version Bump", () => 
       expect(typeof pDoc?.version).toBe("number");
 
       await expect(
-        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 })
+        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 }, undefined, undefined, "president")
       ).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
 
       const successRes = await upsertProductCatalogItem({
         id: "p1",
         name: "정수기",
         expectedVersion: 4,
-      });
+      }, undefined, undefined, "president");
       expect(successRes.version).toBe(5);
     });
 
@@ -428,14 +428,14 @@ describe("PL-B4a: Price Application Routes Optimistic Lock Version Bump", () => 
       expect(typeof pDoc?.version).toBe("number");
 
       await expect(
-        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 })
+        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 }, undefined, undefined, "president")
       ).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
 
       const successRes = await upsertProductCatalogItem({
         id: "p1",
         name: "정수기",
         expectedVersion: 4,
-      });
+      }, undefined, undefined, "president");
       expect(successRes.version).toBe(5);
     });
 
@@ -472,14 +472,14 @@ describe("PL-B4a: Price Application Routes Optimistic Lock Version Bump", () => 
         expect(typeof pDoc?.version).toBe("number");
 
         await expect(
-          upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 })
+          upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 }, undefined, undefined, "president")
         ).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
 
         const successRes = await upsertProductCatalogItem({
           id: "p1",
           name: "정수기",
           expectedVersion: 4,
-        });
+        }, undefined, undefined, "president");
         expect(successRes.version).toBe(5);
       } finally {
         mockStore.collectionGroup = originalCG;
@@ -522,14 +522,14 @@ describe("PL-B4a: Price Application Routes Optimistic Lock Version Bump", () => 
       expect(typeof pDoc?.version).toBe("number");
 
       await expect(
-        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 })
+        upsertProductCatalogItem({ id: "p1", name: "정수기", expectedVersion: 3 }, undefined, undefined, "president")
       ).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
 
       const successRes = await upsertProductCatalogItem({
         id: "p1",
         name: "정수기",
         expectedVersion: 4,
-      });
+      }, undefined, undefined, "president");
       expect(successRes.version).toBe(5);
     });
 
@@ -554,7 +554,7 @@ describe("PL-B4a: Price Application Routes Optimistic Lock Version Bump", () => 
       expect(pDoc?.version).toBe(1);
 
       await expect(
-        upsertProductCatalogItem({ id: "p-legacy", name: "구형정수기", expectedVersion: 0 })
+        upsertProductCatalogItem({ id: "p-legacy", name: "구형정수기", expectedVersion: 0 }, undefined, undefined, "president")
       ).rejects.toThrow("CONFLICT_VERSION_MISMATCH");
     });
 
