@@ -98,7 +98,7 @@ export function AdminPartnerHeroSection() {
           <label>이미지 URL</label>
           <div className="image-input-group">
             <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https:// 또는 파일 업로드" />
-            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
+            <button type="button" className="admin-btn admin-btn-outline" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}>
               <Upload size={14} /> {upload.isPending ? "업로드중..." : "업로드"}
             </button>
             <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileUpload} />
@@ -112,30 +112,32 @@ export function AdminPartnerHeroSection() {
         ) : null}
 
         <div className="form-row">
-          <label>대체 텍스트 (Alt)</label>
+          <label>대체 텍스트</label>
           <input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="이미지 설명 (접근성/SEO)" />
         </div>
         <div className="form-row">
-          <label>상단 소제목 (Eyebrow)</label>
+          <label>상단 소제목</label>
           <input type="text" value={eyebrow} onChange={(e) => setEyebrow(e.target.value)} placeholder="예: COWAY PARTNERS" />
         </div>
         <div className="form-row">
-          <label>헤드라인 (Headline)</label>
+          <label>헤드라인</label>
           <input type="text" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="슬라이드 메인 헤드라인 제목" />
         </div>
 
-        <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
-          <label style={{ flex: 1 }}>
-            정렬 순서
-            <input type="number" value={order} onChange={(e) => setOrder(parseInt(e.target.value, 10) || 0)} />
-          </label>
-          <label style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "18px", cursor: "pointer" }}>
-            <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-            활성화 노출
-          </label>
+        <div className="form-row">
+          <div style={{ display: "flex", gap: "16px", alignItems: "center" }}>
+            <label style={{ flex: 1 }}>
+              정렬 순서
+              <input type="number" value={order} onChange={(e) => setOrder(parseInt(e.target.value, 10) || 0)} />
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "18px", cursor: "pointer" }}>
+              <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+              활성화 노출
+            </label>
+          </div>
         </div>
 
-        <button type="button" disabled={!imageUrl.trim() || !headline.trim() || save.isPending} onClick={handleSave} style={{ marginTop: "16px" }}>
+        <button type="button" className="admin-btn admin-btn-approve" disabled={!imageUrl.trim() || !headline.trim() || save.isPending} onClick={handleSave} style={{ marginTop: "16px" }}>
           <Save size={15} /> {save.isPending ? ADMIN_STATE_TEXT.saving : editingId ? "수정 완료" : "슬라이드 등록"}
         </button>
       </section>

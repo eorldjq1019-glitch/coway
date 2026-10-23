@@ -95,11 +95,11 @@ export function AdminPartnerCareerSection() {
           <div className="image-input-group">
             <input type="text" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://... 또는 업로드" />
             <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" style={{ display: "none" }} />
-            <button type="button" className="admin-outline" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}><Upload size={14} /> 업로드</button>
+            <button type="button" className="admin-btn admin-btn-outline" onClick={() => fileInputRef.current?.click()} disabled={upload.isPending}><Upload size={14} /> 업로드</button>
           </div>
         </div>
         <div className="form-grid-2">
-          <div className="form-row"><label>대체 텍스트 (Alt)</label><input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="예: 30대 주부 파트너" /></div>
+          <div className="form-row"><label>대체 텍스트</label><input type="text" value={alt} onChange={(e) => setAlt(e.target.value)} placeholder="예: 30대 주부 파트너" /></div>
           <div className="form-row"><label>카테고리 태그</label><input type="text" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="예: 주부 파트너, 투잡, 1인 창업" /></div>
         </div>
         <div className="form-grid-2">
@@ -108,8 +108,8 @@ export function AdminPartnerCareerSection() {
         </div>
         <div className="form-row"><label>성공 스토리 본문</label><textarea value={story} onChange={(e) => setStory(e.target.value)} placeholder="세컨드잡 활동을 통해 변화된 삶의 이야기를 입력하세요." rows={3} /></div>
         <div className="form-actions" style={{ display: "flex", gap: "8px" }}>
-          <button type="submit" className="admin-primary" disabled={save.isPending}><Save size={14} /> {editingId ? "수정 저장" : "새 카드 추가"}</button>
-          {editingId && <button type="button" className="admin-outline" onClick={resetForm}><X size={14} /> 취소</button>}
+          <button type="submit" className="admin-btn admin-btn-approve" disabled={save.isPending}><Save size={14} /> {editingId ? "수정 저장" : "새 카드 추가"}</button>
+          {editingId && <button type="button" className="admin-btn admin-btn-outline" onClick={resetForm}><X size={14} /> 취소</button>}
         </div>
       </form>
 
@@ -121,10 +121,10 @@ export function AdminPartnerCareerSection() {
               <p style={{ margin: "2px 0 0", fontSize: "11px", color: "var(--admin-text-main)" }}>{card.pretext}</p>
             </div>
             <div style={{ display: "flex", gap: "6px" }}>
-              <button type="button" className="admin-outline" onClick={() => handleEdit(card)}><Edit3 size={13} /></button>
+              <button type="button" className="admin-btn admin-btn-outline" onClick={() => handleEdit(card)}><Edit3 size={13} /></button>
               <button
                 type="button"
-                className="admin-outline"
+                className="admin-btn admin-btn-outline"
                 disabled={remove.isPending}
                 onClick={() => {
                   if (remove.isPending) return;
