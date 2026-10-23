@@ -8,7 +8,7 @@ export interface RelatedPurgeCounts {
   satisfactionSurveys: number; appointments: number; referralUsages: number;
   consultationActivities: number; subActivities: number; subMessages: number;
   subEstimates: number; consultationNotes: number; consultationEvents: number;
-  leadGuards: number; messageJobs: number; operatorNotifications: number;
+  leadGuards: number; partnerLeadGuards: number; partnerLeadAliases: number; messageJobs: number; operatorNotifications: number;
   legalHold: boolean; errors: string[];
 }
 
@@ -55,7 +55,7 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     consultationDoc: 0, intakePackets: 0, sensitiveEnvelopes: 0, satisfactionSurveys: 0,
     appointments: 0, referralUsages: 0, consultationActivities: 0, subActivities: 0,
     subMessages: 0, subEstimates: 0, consultationNotes: 0, consultationEvents: 0,
-    leadGuards: 0, messageJobs: 0, operatorNotifications: 0, legalHold: opts.legalHold, errors: [],
+    leadGuards: 0, partnerLeadGuards: 0, partnerLeadAliases: 0, messageJobs: 0, operatorNotifications: 0, legalHold: opts.legalHold, errors: [],
   };
 
   // a. Consultation doc
@@ -151,6 +151,16 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     await forEachPage(() => firestore.collection("leadGuards").where("consultationId", "==", cId),
       docs => batchDeleteDocs(docs, n => counts.leadGuards += n));
   } catch { counts.errors.push("leadGuards"); }
+
+  try {
+    await forEachPage(() => firestore.collection("partnerLeadGuards").where("consultationId", "==", cId),
+      docs => batchDeleteDocs(docs, n => counts.partnerLeadGuards += n));
+  } catch { counts.errors.push("partnerLeadGuards"); }
+
+  try {
+    await forEachPage(() => firestore.collection("partnerLeadAliases").where("consultationId", "==", cId),
+      docs => batchDeleteDocs(docs, n => counts.partnerLeadAliases += n));
+  } catch { counts.errors.push("partnerLeadAliases"); }
 
   // j. messageJobs
   try { await purgeMessageJobsForLead(cId, new Date()); counts.messageJobs = 1; } catch { counts.errors.push("messageJobs"); }
