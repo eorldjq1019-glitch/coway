@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { normalizeRole } from "@shared/roles";
 import { isNavVisible, NAV_FLAG_MAP } from "@shared/adminNavFlags";
 import { FlagContext } from "@/contexts/FlagContext";
-import { ADMIN_BASE } from "@/lib/adminPath";
+import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import {
   ROLE_RANK,
   type NavItem,
@@ -16,6 +16,24 @@ import { AdminNavSearchNotice } from "./AdminNavSearchNotice";
 import "./AdminNavAccordion.css";
 
 export { ROLE_RANK, type NavItem, type NavGroup, matchesNavSearch, NAV_GROUPS };
+
+const PARTNER_SUBPATHS = new Set([
+  "/partner-content",
+  "/partner-campaigns",
+  "/partner-messages",
+  "/partner-analytics",
+  "/partner-frontend",
+  "/partner-settings",
+]);
+
+export function activeHrefOf(path: string): string {
+  const clean = (path || "").split("?")[0].split("#")[0].replace(/\/+$/, "");
+  const rest = clean.startsWith(ADMIN_BASE) ? clean.slice(ADMIN_BASE.length) || "/" : clean;
+  if (PARTNER_SUBPATHS.has(rest)) {
+    return adminPath("/partner-hub");
+  }
+  return clean;
+}
 
 interface AdminNavAccordionProps {
   currentPath: string;
@@ -42,10 +60,12 @@ export function AdminNavAccordion({
   const normalized = normalizeRole(userRole);
   const userRank = ROLE_RANK[normalized] ?? 0;
 
+  const effectivePath = activeHrefOf(currentPath);
+
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
     for (const g of NAV_GROUPS) {
-      init[g.id] = g.id === "today" || g.items.some((i) => i.href === currentPath);
+      init[g.id] = g.id === "today" || g.items.some((i) => i.href === effectivePath);
     }
     return init;
   });
@@ -107,7 +127,7 @@ export function AdminNavAccordion({
 
       <nav className="admin-nav-accordion" aria-label="사이드바 메뉴">
         {filteredGroups.map((group) => {
-          const hasActive = group.visibleItems.some((i) => i.href === currentPath);
+          const hasActive = group.visibleItems.some((i) => i.href === effectivePath);
           const isOpen = isSearching ? true : Boolean(openGroups[group.id] || hasActive);
 
           return (
@@ -148,7 +168,7 @@ export function AdminNavAccordion({
                         )}
                         <button
                           type="button"
-                          className={cn("admin-nav-item", currentPath === item.href && "is-active")}
+                          className={cn("admin-nav-item", effectivePath === item.href && "is-active")}
                           onClick={() => onNavigate(item.href)}
                         >
                           <item.icon size={14} className="nav-item-icon" />

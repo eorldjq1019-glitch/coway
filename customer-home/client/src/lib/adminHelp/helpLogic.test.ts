@@ -57,4 +57,19 @@ describe("helpLogic", () => {
       );
     });
   });
+
+  describe("getScreenHelp partner subpaths mapping", () => {
+    it("maps 6 partner subpaths to /partner-hub help", async () => {
+      const { getScreenHelp } = await import("./helpLogic");
+      const { ADMIN_BASE } = await import("../adminPath");
+      const hub = getScreenHelp(`${ADMIN_BASE}/partner-hub`);
+      expect(hub).toBeDefined();
+      expect(getScreenHelp(`${ADMIN_BASE}/partner-content`)).toEqual(hub);
+      expect(getScreenHelp(`${ADMIN_BASE}/partner-campaigns`)).toEqual(hub);
+      expect(getScreenHelp(`${ADMIN_BASE}/partner-messages`)).toEqual(hub);
+      expect(getScreenHelp(`${ADMIN_BASE}/partner-analytics`)).toEqual(hub);
+      expect(getScreenHelp(`${ADMIN_BASE}/partner-frontend`)).toEqual(hub);
+      expect(getScreenHelp(`${ADMIN_BASE}/partner-settings`)).toEqual(hub);
+    });
+  });
 });
