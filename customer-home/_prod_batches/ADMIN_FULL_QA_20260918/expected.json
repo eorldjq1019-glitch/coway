@@ -145,7 +145,6 @@
    "admin.forceLogout",
    "adminQuotes.save",
    "appointments.create",
-   "leadTimeline.addActivity",
    "leadTimeline.scheduleCallback",
    "auth.logout",
    "partnerAdmin.createSurvey",

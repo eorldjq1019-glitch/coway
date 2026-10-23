@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { agentProcedure, router } from "../_core/trpc.js";
-import { addTimelineActivity, getTimelineActivities, scheduleLeadCallback } from "../db/timeline.js";
+import { getTimelineActivities, scheduleLeadCallback } from "../db/timeline.js";
 import { firestore } from "../_core/firestore.js";
 import { canAccessLead } from "../../shared/leadAccess.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
@@ -34,30 +34,6 @@ export const leadTimelineRouter = router({
     .query(async ({ input, ctx }) => {
       await assertLeadAccess(input.consultationId, ctx.user!);
       return getTimelineActivities(input.consultationId);
-    }),
-
-  addActivity: agentProcedure
-    .input(
-      z.object({
-        consultationId: z.string(),
-        type: z.enum(["call", "visit", "quote_sent", "status_change", "note", "stage_changed"]),
-        note: z.string().min(1).max(2000),
-        metadata: z.record(z.string(), z.unknown()).optional(),
-        newStage: z.string().optional(),
-      })
-    )
-    .mutation(async ({ input, ctx }) => {
-      await assertLeadAccess(input.consultationId, ctx.user!);
-      const id = await addTimelineActivity({
-        consultationId: input.consultationId,
-        type: input.type,
-        note: input.note,
-        actorId: ctx.user!.openId,
-        actorName: ctx.user!.name || "상담원",
-        metadata: input.metadata,
-        newStage: input.newStage,
-      });
-      return { success: true, activityId: id };
     }),
 
   scheduleCallback: agentProcedure
