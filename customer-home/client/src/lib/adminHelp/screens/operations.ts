@@ -30,10 +30,11 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "접수 양식과 세일즈 문안은 저장 즉시 고객 화면 및 상담창에 반영됩니다.", minRole: "president" },
       { text: "사실과 다른 혜택은 켜지 마세요(표시광고법). 저장 후 홈 반영까지 몇 분 걸릴 수 있습니다.", minRole: "president" },
+      { text: "SLA(긴급 5~120분·일반 30~1440분)와 자동 배정 근무 시간(시작이 끝보다 빨라야 함)은 한 번에 저장되며, 범위를 벗어나면 저장이 거부됩니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminSystem.tsx"],
-    sourceHash: "76d155025abc",
-    reviewedAt: "2026-10-18",
+    sourceHash: "ba82b3390bff",
+    reviewedAt: "2026-10-23",
   },
   "/branches": {
     route: "/branches",
