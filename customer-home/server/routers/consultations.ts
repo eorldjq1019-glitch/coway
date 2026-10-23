@@ -18,6 +18,7 @@ import { hashIp } from "../db/partnerCompliance.js";
 import { onDuplicateConsultation, onReferralConsultation } from "../db/referralGuards.js";
 import { runPostCreateEffects, handleFailure, getConsentLegalMeta } from "../db/consultationPostCreate.js";
 import { recordReapplyActivity } from "../db/reapplyActivity.js";
+import { resolveConsultationSpecialCode } from "../db/specialCodes.js";
 
 export const QuoteSnapshotSchema = z.object({
   rulesVersion: z.number().int().positive().optional(), priceTableVersion: z.number().int().positive().optional(),
@@ -39,22 +40,11 @@ export async function createConsultationCore(input: any) {
   }
   const now = new Date();
 
-  let finalSnapshot = input.quoteSnapshot;
-  let finalSpecialCode = input.specialCode;
-  if (input.specialCode) {
-    try {
-      const spDoc = await firestore.collection("special_codes").doc(input.specialCode).get();
-      const spData = spDoc.exists ? (spDoc.data() as any) : null;
-      const isSpValid = Boolean(spData?.active && (!spData.validTo || new Date(spData.validTo) >= now));
-      if (!isSpValid) {
-        if (finalSnapshot) { const { specialCode: _drop, ...rest } = finalSnapshot; finalSnapshot = { ...rest, channel: "general" }; }
-        finalSpecialCode = undefined;
-      }
-    } catch {
-      if (finalSnapshot) { const { specialCode: _drop, ...rest } = finalSnapshot; finalSnapshot = { ...rest, channel: "general" }; }
-      finalSpecialCode = undefined;
-    }
-  }
+  const { finalSpecialCode, finalSnapshot } = await resolveConsultationSpecialCode(
+    input.specialCode,
+    input.quoteSnapshot,
+    now
+  );
 
   let id: string; let portalToken: string; let portalExpiresAt: Date; let confirmationToken: string;
   const { consentVersion, consentTextHash } = await getConsentLegalMeta();

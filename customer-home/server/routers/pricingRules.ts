@@ -1,24 +1,28 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
-import { router, publicProcedure, presidentProcedure, managerProcedure } from "../_core/trpc.js";
+import { router, publicProcedure, presidentProcedure } from "../_core/trpc.js";
 import { firestore } from "../_core/firestore.js";
 import { createAuditLog } from "../db.js";
 import {
-  DEFAULT_PRICING_RULES,
   GlobalPricingRules,
   SpecialCodeSchema,
-  SpecialCode,
 } from "../../shared/pricing.js";
 import { GlobalPricingRulesSaveSchema } from "../../shared/pricingRulesGuard.js";
 import { savePricingRulesHistory } from "../db/pricingHistory.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { getPublicPricingRules } from "../db/pricingRulesRead.js";
-
 import { exportPriceTablesCsv, importPriceTablesCsv } from "../db/pricingBulk.js";
 import { expireDuePromotions } from "../db/pricingPromotions.js";
 import { applyScheduledPricing } from "../db/pricingSchedule.js";
 import { getSpecialCodeStats } from "../db/specialCodeStats.js";
 import { assertPublicIpLimit } from "../publicIpLimit.js";
+import {
+  createSpecialCode,
+  updateSpecialCode,
+  deleteSpecialCode,
+  listSpecialCodes,
+  validateSpecialCodeEntry,
+} from "../db/specialCodes.js";
 
 export const pricingRulesRouter = router({
   get: publicProcedure.query(async () => {
@@ -55,83 +59,23 @@ export const pricingRulesRouter = router({
     }),
 
   specialCodes: router({
-    list: presidentProcedure.query(async () => {
-      const snap = await firestore.collection("special_codes").get();
-      return snap.docs.map((d) => {
-        const data = d.data();
-        return {
-          code: d.id,
-          label: String(data?.label ?? ""),
-          channel: "special" as const,
-          validFrom: String(data?.validFrom ?? ""),
-          validTo: String(data?.validTo ?? ""),
-          active: Boolean(data?.active ?? true),
-        };
-      });
-    }),
-
-    create: presidentProcedure.input(SpecialCodeSchema).mutation(async ({ ctx, input }) => {
-      await firestore.collection("special_codes").doc(input.code).set(input);
-      await createAuditLog({
-        action: "special_code.create", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "special_code", entityId: input.code, afterJson: { code: input.code, active: input.active },
-      });
-      return { success: true };
-    }),
-
-    update: presidentProcedure.input(SpecialCodeSchema).mutation(async ({ ctx, input }) => {
-      await firestore.collection("special_codes").doc(input.code).set(input, { merge: true });
-      await createAuditLog({
-        action: "special_code.update", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "special_code", entityId: input.code, afterJson: { code: input.code, active: input.active },
-      });
-      return { success: true };
-    }),
-
-    delete: presidentProcedure.input(z.object({ code: z.string() })).mutation(async ({ ctx, input }) => {
-      await firestore.collection("special_codes").doc(input.code).delete();
-      await createAuditLog({
-        action: "special_code.delete", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-        entityType: "special_code", entityId: input.code, afterJson: { deleted: true },
-      });
-      return { success: true };
-    }),
+    list: presidentProcedure.query(() => listSpecialCodes()),
+    create: presidentProcedure.input(SpecialCodeSchema).mutation(({ ctx, input }) =>
+      createSpecialCode(input, { id: ctx.user.openId, email: ctx.user?.email ?? null })
+    ),
+    update: presidentProcedure.input(SpecialCodeSchema).mutation(({ ctx, input }) =>
+      updateSpecialCode(input, { id: ctx.user.openId, email: ctx.user?.email ?? null })
+    ),
+    delete: presidentProcedure.input(z.object({ code: z.string() })).mutation(({ ctx, input }) =>
+      deleteSpecialCode(input.code, { id: ctx.user.openId, email: ctx.user?.email ?? null })
+    ),
   }),
 
   validateSpecialCode: publicProcedure
     .input(z.object({ code: z.string().min(1).max(64) }))
     .query(async ({ input, ctx }) => {
       await assertPublicIpLimit(ctx, "special-code", 60, 15 * 60 * 1000);
-      if (!input.code) return null;
-      try {
-        const doc = await firestore.collection("special_codes").doc(input.code).get();
-        if (!doc.exists) return null;
-        const data = doc.data() as any;
-        if (!data || !data.active) return null;
-        const now = new Date();
-        if (data.validFrom !== undefined && data.validFrom !== null) {
-          const fromStr = String(data.validFrom).trim();
-          if (!fromStr) return null;
-          const fromDate = new Date(fromStr);
-          if (Number.isNaN(fromDate.getTime()) || fromDate > now) return null;
-        }
-        if (data.validTo !== undefined && data.validTo !== null) {
-          const toStr = String(data.validTo).trim();
-          if (!toStr) return null;
-          const toDate = new Date(toStr);
-          if (Number.isNaN(toDate.getTime()) || toDate < now) return null;
-        }
-        return {
-          code: String(data.code || doc.id),
-          label: String(data.label || ""),
-          channel: (data.channel ?? "special") as "special",
-          active: Boolean(data.active),
-          validFrom: data.validFrom !== undefined ? String(data.validFrom) : undefined,
-          validTo: data.validTo !== undefined ? String(data.validTo) : undefined,
-        };
-      } catch {
-        return null;
-      }
+      return validateSpecialCodeEntry(input.code);
     }),
 
   expirePromotions: presidentProcedure.mutation(async ({ ctx }) => {

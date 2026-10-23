@@ -89,14 +89,27 @@ export const VariantSchema = z.object({
 });
 export type Variant = z.infer<typeof VariantSchema>;
 
-export const SpecialCodeSchema = z.object({
-  code: z.string(),
-  label: z.string(),
-  channel: z.literal("special"),
-  validFrom: z.string(),
-  validTo: z.string(),
-  active: z.boolean().default(true),
-});
+const isValidYmd = (s: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+};
+
+export const SpecialCodeSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9_-]{2,32}$/),
+    label: z.string().trim().min(1).max(40),
+    channel: z.literal("special"),
+    validFrom: z.string().refine(isValidYmd),
+    validTo: z.string().refine(isValidYmd),
+    active: z.boolean().default(true),
+  })
+  .refine((d) => d.validFrom <= d.validTo, { path: ["validTo"] });
 export type SpecialCode = z.infer<typeof SpecialCodeSchema>;
 
 export const HousingIdSchema = z.enum(["studio", "tworoom", "apt84"]);
@@ -151,18 +164,11 @@ export const DEFAULT_PRICING_RULES: GlobalPricingRules = {
   registrationFee: 100000,
   registrationInstallments: 10,
   bundle: {
-    newRate: 5,
-    rerentRate: 3,
-    simultaneousRate: 10,
-    simultaneousRerentRate: 6,
-    simultaneousWaivesRegistration: true,
+    newRate: 5, rerentRate: 3, simultaneousRate: 10, simultaneousRerentRate: 6, simultaneousWaivesRegistration: true,
   },
   prepay: { 12: 6, 24: 8, 36: 10 },
   business: { 36: 3, 60: 5, 72: 6, 84: 7 },
-  penalty: {
-    purifierGroupRate: 10,
-    mattressGroupRate: 20,
-  },
+  penalty: { purifierGroupRate: 10, mattressGroupRate: 20 },
   totalTermMap: { 36: 60, 60: 60, 72: 72, 84: 84, 108: 108 },
   cards: [
     { issuer: "신한", annualFee: 27000, tiers: [{ minSpend: 300000, discount: 13000 }, { minSpend: 700000, discount: 17000 }, { minSpend: 1500000, discount: 30000 }] },
