@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import React from "react";
 (globalThis as any).React = React;
-import { AdminProductFormBasic } from "./AdminProductFormBasic";
+import { AdminProductFormBasic, SHOW_LEGACY_PRODUCT_FIELDS } from "./AdminProductFormBasic";
 import { DEFAULT_FORM, type ProductFormData } from "./AdminProductFormTypes";
 
 const { recordedModalProps } = vi.hoisted(() => ({
@@ -66,14 +66,16 @@ describe("AdminProductFormBasic Component", () => {
     expect(screen.getByDisplayValue("아이콘 정수기 2")).toBeDefined();
   });
 
-  it("2. 'AI 공간 합성 스튜디오 열기' 버튼이 존재한다", () => {
+  it("2. SHOW_LEGACY_PRODUCT_FIELDS 가 false 면 'AI 공간 합성 스튜디오 열기' 버튼이 없다", () => {
     const updateFn = vi.fn();
     render(<AdminProductFormBasic formData={baseFormData} isEditing={true} update={updateFn} />);
-    const studioBtn = screen.getByRole("button", { name: /AI 공간 합성 스튜디오 열기/ });
-    expect(studioBtn).toBeDefined();
+    expect(screen.queryByText(/AI 공간 합성 스튜디오 열기/)).toBeNull();
+    expect(screen.queryByText("대표 배지")).toBeNull();
+    expect(screen.queryByText(/추천 주거 형태 타겟팅/)).toBeNull();
+    expect(screen.queryByText("제품 크기 (mm)")).toBeNull();
   });
 
-  it("3. 원본 보존 — 같은 formData.id로 이미지만 변경 시 모달의 productImage 원본이 유지된다", () => {
+  it.skipIf(!SHOW_LEGACY_PRODUCT_FIELDS)("3. 원본 보존 — 같은 formData.id로 이미지만 변경 시 모달의 productImage 원본이 유지된다", () => {
     const updateFn = vi.fn();
     const { rerender, container } = render(
       <AdminProductFormBasic formData={baseFormData} isEditing={true} update={updateFn} />
@@ -97,7 +99,7 @@ describe("AdminProductFormBasic Component", () => {
       .toBe("https://cdn.coway.com/icon_original.png");
   });
 
-  it("4. 원본 갱신 — formData.id 변경 시 모달의 productImage가 새 제품의 이미지로 갱신된다", () => {
+  it.skipIf(!SHOW_LEGACY_PRODUCT_FIELDS)("4. 원본 갱신 — formData.id 변경 시 모달의 productImage가 새 제품의 이미지로 갱신된다", () => {
     const updateFn = vi.fn();
     const { rerender, container } = render(
       <AdminProductFormBasic formData={baseFormData} isEditing={true} update={updateFn} />
