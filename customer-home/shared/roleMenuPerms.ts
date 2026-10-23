@@ -33,7 +33,7 @@ export const MENU_DEFAULT_MIN_ROLE: Record<MenuId, "agent" | "manager" | "presid
   products: "manager",
   growth: "manager",
   partnerLeads: "agent",
-  partnerReferrals: "agent",
+  partnerReferrals: "manager", // 사장님 10-23: 상담원 기본 잠금
   partnerHub: "manager",
   overview: "president",
   branches: "president",
@@ -44,6 +44,9 @@ export const MENU_DEFAULT_MIN_ROLE: Record<MenuId, "agent" | "manager" | "presid
   marketingConsents: "president",
   auditLogs: "president",
 };
+
+// 코덱스 r1·A안(사장님 확인 대기): 운영 설정 8개 메뉴는 현장 3직급에게 켤 수 없다 — 저장값이 true 여도 false.
+export const PRESIDENT_ONLY_MENUS: readonly MenuId[] = MENU_IDS.filter((id) => MENU_DEFAULT_MIN_ROLE[id] === "president");
 
 export type RoleMenuGrants = Record<MenuId, Record<FieldStaffMenuRole, boolean>>;
 
@@ -70,10 +73,11 @@ export function normalizeGrants(raw: unknown): RoleMenuGrants {
       ? (map[id] as Record<string, unknown>)
       : null;
 
+    const locked = PRESIDENT_ONLY_MENUS.includes(id);
     result[id] = {
-      agent: typeof row?.agent === "boolean" ? row.agent : false,
-      manager: typeof row?.manager === "boolean" ? row.manager : false,
-      branch_manager: typeof row?.branch_manager === "boolean" ? row.branch_manager : false,
+      agent: !locked && row?.agent === true,
+      manager: !locked && row?.manager === true,
+      branch_manager: !locked && row?.branch_manager === true,
     };
   }
   return result;
@@ -85,6 +89,7 @@ export function canAccessMenu(role: unknown, menuId: string, grants?: unknown): 
   const r = role === "developer" ? "super_admin" : typeof role === "string" ? role : "";
   if (r === "president" || r === "super_admin") return true;
   if (r !== "agent" && r !== "manager" && r !== "branch_manager") return false;
+  if (PRESIDENT_ONLY_MENUS.includes(menuId as MenuId)) return false;
 
   if (!grants || typeof grants !== "object") return false;
   const g = grants as Record<string, Record<string, unknown>>;

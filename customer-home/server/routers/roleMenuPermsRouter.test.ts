@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { appRouter } from "../routers.js";
-import { defaultGrants, MENU_IDS } from "../../shared/roleMenuPerms.js";
+import { defaultGrants, MENU_IDS, PRESIDENT_ONLY_MENUS, FIELD_STAFF_MENU_ROLES } from "../../shared/roleMenuPerms.js";
+import { PRESIDENT_ONLY_SAVE_ERR_MSG } from "./roleMenuPermsRouter.js";
 
 const mockDocs = new Map<string, any>();
 let simulateDegraded = false;
@@ -101,7 +102,7 @@ describe("server/routers/roleMenuPermsRouter (PL-RP1-3)", () => {
 
     // president save
     const updatedGrants = defaultGrants();
-    updatedGrants.auditLogs.agent = true;
+    updatedGrants.insights.agent = true;
     const saveRes = await presCaller.roleMenuPerms.save({
       grants: updatedGrants,
       expectedVersion: 0,
@@ -112,7 +113,7 @@ describe("server/routers/roleMenuPermsRouter (PL-RP1-3)", () => {
     const adminCaller = createCaller({ openId: "dev-1", role: "super_admin", email: "dev@coway.test" });
     const adminGet = await adminCaller.roleMenuPerms.get();
     expect(adminGet.version).toBe(1);
-    expect(adminGet.grants.auditLogs.agent).toBe(true);
+    expect(adminGet.grants.insights.agent).toBe(true);
 
     const saveRes2 = await adminCaller.roleMenuPerms.save({
       grants: updatedGrants,
@@ -148,5 +149,35 @@ describe("server/routers/roleMenuPermsRouter (PL-RP1-3)", () => {
     ).rejects.toThrow("현재 저장소 상태가 저하(degraded)되어 권한표를 저장할 수 없습니다.");
 
     expect(mockDocs.size).toBe(0);
+  });
+
+  it("대표가 8메뉴 × 3직급 각각 그 한 칸만 true 인 grants 로 save(24회) 시 BAD_REQUEST 및 쓰기 0", async () => {
+    const presCaller = createCaller({ openId: "pres-1", role: "president" });
+    for (const m of PRESIDENT_ONLY_MENUS) {
+      for (const r of FIELD_STAFF_MENU_ROLES) {
+        const testGrants = defaultGrants();
+        testGrants[m][r] = true;
+        await expect(
+          presCaller.roleMenuPerms.save({
+            grants: testGrants,
+            expectedVersion: 0,
+          })
+        ).rejects.toMatchObject({ code: "BAD_REQUEST", message: PRESIDENT_ONLY_SAVE_ERR_MSG });
+      }
+    }
+    expect(mockDocs.size).toBe(0);
+  });
+
+  it("DB에 8메뉴가 true 로 저장되어 있어도 roleMenuPerms.get() 조회 시 false 로 정규화된다", async () => {
+    const presCaller = createCaller({ openId: "pres-1", role: "president" });
+    mockDocs.set("systemConfigs/roleMenuPermissions", {
+      grants: { ...defaultGrants(), auditLogs: { agent: true, manager: true, branch_manager: true } },
+      version: 3,
+    });
+    const res = await presCaller.roleMenuPerms.get();
+    expect(res.grants.auditLogs.agent).toBe(false);
+    expect(res.grants.auditLogs.manager).toBe(false);
+    expect(res.grants.auditLogs.branch_manager).toBe(false);
+    expect(res.version).toBe(3);
   });
 });

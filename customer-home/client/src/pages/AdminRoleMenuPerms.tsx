@@ -7,6 +7,8 @@ import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "@/lib/trpc";
 import {
   defaultGrants,
+  normalizeGrants,
+  PRESIDENT_ONLY_MENUS,
   type RoleMenuGrants,
   type MenuId,
   FIELD_STAFF_MENU_ROLES,
@@ -25,6 +27,8 @@ export default function AdminRoleMenuPerms() {
   const [expectedVersion, setExpectedVersion] = useState<number | null>(null);
   const [conflictMsg, setConflictMsg] = useState<string | null>(null);
 
+  const isLocked = (id: MenuId) => PRESIDENT_ONLY_MENUS.includes(id);
+
   useEffect(() => {
     if (permsQuery.data) {
       setGrants(permsQuery.data.grants);
@@ -36,7 +40,7 @@ export default function AdminRoleMenuPerms() {
   const isSaving = saveMutation.isPending;
 
   const handleToggle = (menuId: MenuId, role: FieldStaffMenuRole) => {
-    if (isDegraded || !grants) return;
+    if (isDegraded || !grants || isLocked(menuId)) return;
     setGrants((prev) => {
       if (!prev) return prev;
       return {
@@ -59,7 +63,7 @@ export default function AdminRoleMenuPerms() {
     setConflictMsg(null);
     try {
       const res = await saveMutation.mutateAsync({
-        grants,
+        grants: normalizeGrants(grants),
         expectedVersion,
       });
       setExpectedVersion(res.version);
@@ -97,7 +101,8 @@ export default function AdminRoleMenuPerms() {
         </div>
 
         <div className="p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded text-sm text-blue-900 dark:text-blue-200">
-          {t("roleMenuPerms.superAdminNotice", { defaultValue: "대표·개발자는 항상 모든 메뉴를 봅니다" })}
+          <div>{t("roleMenuPerms.superAdminNotice", { defaultValue: "대표·개발자는 항상 모든 메뉴를 봅니다" })}</div>
+          <div className="mt-1 text-xs">{t("roleMenuPerms.presidentOnlyNotice", { defaultValue: "운영 설정 8개 메뉴는 대표 전용이라 상담원·팀장·지점장에게 켤 수 없습니다." })}</div>
         </div>
 
         {isDegraded && (
@@ -139,13 +144,16 @@ export default function AdminRoleMenuPerms() {
                       </tr>
                     )}
                     <tr className="border-b hover:bg-muted/20">
-                      <td className="py-2.5 px-4">{t(meta.labelKey, { defaultValue: meta.id })}</td>
+                      <td className="py-2.5 px-4">
+                        {t(meta.labelKey, { defaultValue: meta.id })}
+                        {isLocked(meta.id) && <span className="ml-2 text-xs text-muted-foreground">{t("roleMenuPerms.presidentOnly", { defaultValue: "대표 전용" })}</span>}
+                      </td>
                       {FIELD_STAFF_MENU_ROLES.map((role) => (
                         <td key={role} className="py-2.5 px-4 text-center">
                           <Switch
-                            checked={activeGrants[meta.id]?.[role] === true}
+                            checked={!isLocked(meta.id) && activeGrants[meta.id]?.[role] === true}
                             onCheckedChange={() => handleToggle(meta.id, role)}
-                            disabled={isDegraded || isSaving}
+                            disabled={isDegraded || isSaving || isLocked(meta.id)}
                             aria-label={`${t(meta.labelKey, { defaultValue: meta.id })} ${t(ROLE_LABEL_KEYS[role], { defaultValue: role })}`}
                           />
                         </td>

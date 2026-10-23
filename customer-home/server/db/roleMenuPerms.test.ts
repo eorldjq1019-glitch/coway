@@ -92,7 +92,7 @@ describe("server/db/roleMenuPerms (PL-RP1-2)", () => {
 
   it("expectedVersion: 0 으로 최초 저장 시 version: 1 로 생성되고 감사로그가 기록된다", async () => {
     const newGrants = defaultGrants();
-    newGrants.auditLogs.agent = true; // agent에게 감사로그 허용
+    newGrants.insights.agent = true; // agent에게 운영 대시보드 허용
 
     const saveRes = await saveRoleMenuGrants({
       grants: newGrants,
@@ -107,14 +107,14 @@ describe("server/db/roleMenuPerms (PL-RP1-2)", () => {
     const doc = mockStore.get("systemConfigs/roleMenuPermissions");
     expect(doc).toBeDefined();
     expect(doc.version).toBe(1);
-    expect(doc.grants.auditLogs.agent).toBe(true);
+    expect(doc.grants.insights.agent).toBe(true);
 
     // 감사로그 확인
     const auditEntries = Array.from(mockStore.entries()).filter(([k]) => k.startsWith("auditLogs/"));
     expect(auditEntries.length).toBe(1);
     expect(auditEntries[0][1].action).toBe("roleMenuPerms.update");
     expect(auditEntries[0][1].actorId).toBe("pres-001");
-    expect(auditEntries[0][1].afterJson.changedKeys).toContain("auditLogs.agent:false->true");
+    expect(auditEntries[0][1].afterJson.changedKeys).toContain("insights.agent:false->true");
   });
 
   it("저장 후 조회 시 변경된 내용과 새 버전이 반영된다", async () => {
@@ -187,13 +187,13 @@ describe("server/db/roleMenuPerms (PL-RP1-2)", () => {
       expect(presGrants[id]).toBe(true);
     }
 
-    // agent는 기본 5개만 true
+    // agent는 기본 4개만 true
     const agentGrants = await menuGrantsForRole("agent");
     expect(agentGrants.dashboard).toBe(true);
     expect(agentGrants.inbox).toBe(true);
     expect(agentGrants.customers).toBe(true);
     expect(agentGrants.partnerLeads).toBe(true);
-    expect(agentGrants.partnerReferrals).toBe(true);
+    expect(agentGrants.partnerReferrals).toBe(false);
     expect(agentGrants.insights).toBe(false);
     expect(agentGrants.auditLogs).toBe(false);
   });

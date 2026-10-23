@@ -14,6 +14,7 @@ import { normalizeRole as sanitizeRole } from "./roles.js";
 import { isMfaRequiredRole } from "../../shared/roles.js";
 import { resolveBranchScope } from "../../shared/branchScope.js";
 import { listOrganizationUnits } from "../db/business.org.js";
+import { enforceRole } from "./menuGate.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -101,28 +102,22 @@ const requireFirebaseUser = t.middleware(async opts => {
 export const firebaseAuthedProcedure = t.procedure.use(requireFirebaseUser);
 
 export const agentProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async ({ ctx, next }) => {
-    if (!["agent", "manager", "branch_manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "승인 대기 중입니다." });
-    }
+  t.middleware(async ({ ctx, next, path }) => {
+    await enforceRole(path, ctx.user?.role, ["agent", "manager", "branch_manager", "president", "super_admin"], "승인 대기 중입니다.");
     return next();
   }),
 );
 
 export const managerProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async ({ ctx, next }) => {
-    if (!["manager", "branch_manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
-      throw new TRPCError({ code: "FORBIDDEN", message: `팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})` });
-    }
+  t.middleware(async ({ ctx, next, path }) => {
+    await enforceRole(path, ctx.user?.role, ["manager", "branch_manager", "president", "super_admin"], `팀장 이상의 권한이 필요합니다. (${NOT_ADMIN_ERR_MSG})`);
     return next();
   }),
 );
 
 export const branchManagerProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async ({ ctx, next }) => {
-    if (!["branch_manager", "president", "super_admin"].includes(ctx.user?.role ?? "")) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "지점장 이상의 권한이 필요합니다." });
-    }
+  t.middleware(async ({ ctx, next, path }) => {
+    await enforceRole(path, ctx.user?.role, ["branch_manager", "president", "super_admin"], "지점장 이상의 권한이 필요합니다.");
     return next();
   }),
 );
@@ -142,10 +137,8 @@ export const hqEditorProcedure = firebaseAuthedProcedure.use(
 );
 
 export const presidentProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async ({ ctx, next }) => {
-    if (!["president", "super_admin"].includes(ctx.user?.role ?? "")) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
-    }
+  t.middleware(async ({ ctx, next, path }) => {
+    await enforceRole(path, ctx.user?.role, ["president", "super_admin"], "사장님(대표) 이상의 권한이 필요합니다.");
     return next();
   }),
 );

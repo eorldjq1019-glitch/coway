@@ -64,6 +64,13 @@ vi.mock("./firebaseToken", async (importOriginal) => {
   return { ...actual, verifyFirebaseIdToken: vi.fn() };
 });
 
+vi.mock("./db/roleMenuPerms.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/roleMenuPerms.js")>();
+  const { defaultGrants } = await import("../shared/roleMenuPerms.js");
+  return { ...actual, getRoleMenuGrants: async () => ({ grants: defaultGrants(), version: 0, degraded: false }) };
+});
+
+
 function makeContext(token: string, origin?: string): TrpcContext {
   const reqHeaders: Record<string, string> = { authorization: `Bearer ${token}` };
   if (origin !== undefined) {

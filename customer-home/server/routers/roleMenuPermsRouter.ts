@@ -5,6 +5,9 @@ import {
   getRoleMenuGrants,
   saveRoleMenuGrants,
 } from "../db/roleMenuPerms.js";
+import { PRESIDENT_ONLY_MENUS, FIELD_STAFF_MENU_ROLES } from "../../shared/roleMenuPerms.js";
+
+export const PRESIDENT_ONLY_SAVE_ERR_MSG = "운영 설정 8개 메뉴(대표 전용)는 상담원·팀장·지점장에게 켤 수 없습니다.";
 
 const fieldRolePermsSchema = z.object({
   agent: z.boolean(),
@@ -46,6 +49,9 @@ export const roleMenuPermsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      if (PRESIDENT_ONLY_MENUS.some((m) => FIELD_STAFF_MENU_ROLES.some((r) => input.grants[m][r]))) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: PRESIDENT_ONLY_SAVE_ERR_MSG });
+      }
       // createAuditLog is performed atomically inside saveRoleMenuGrants via txAuditLog
       const current = await getRoleMenuGrants({ bypassCache: true });
       if (current.degraded) {

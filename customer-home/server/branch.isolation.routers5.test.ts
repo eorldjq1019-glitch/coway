@@ -51,6 +51,13 @@ vi.mock("./db/portalMessages.js", () => ({
   markPortalMessagesAsRead: vi.fn().mockResolvedValue({ count: 0 }),
 }));
 
+vi.mock("./db/roleMenuPerms.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/roleMenuPerms.js")>();
+  const { defaultGrants } = await import("../shared/roleMenuPerms.js");
+  return { ...actual, getRoleMenuGrants: async () => ({ grants: defaultGrants(), version: 0, degraded: false }) };
+});
+
+
 function callerFor(user: User) {
   return appRouter.createCaller({
     user,

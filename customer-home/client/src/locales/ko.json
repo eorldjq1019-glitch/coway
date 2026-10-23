@@ -1816,6 +1816,8 @@
   "roleMenuPerms.title": "직급별 메뉴 권한",
   "roleMenuPerms.subtitle": "운영 메뉴 열람 권한을 직급별로 세세하게 설정합니다.",
   "roleMenuPerms.superAdminNotice": "대표·개발자는 항상 모든 메뉴를 봅니다",
+  "roleMenuPerms.presidentOnly": "대표 전용",
+  "roleMenuPerms.presidentOnlyNotice": "운영 설정 8개 메뉴는 대표 전용이라 상담원·팀장·지점장에게 켤 수 없습니다.",
   "roleMenuPerms.degradedNotice": "권한표를 불러오지 못했습니다 — 저장할 수 없습니다",
   "roleMenuPerms.resetToDefaults": "기본값으로 되돌리기",
   "roleMenuPerms.save": "저장",

@@ -141,9 +141,13 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
     cautions: [
       { text: "대표와 개발자는 항상 모든 메뉴를 열람할 수 있습니다.", minRole: "president" },
       { text: "다른 관리자가 먼저 수정한 경우 버전 충돌 안내가 표시되며 새로고침 후 다시 저장해야 합니다.", minRole: "president" },
+      { text: "저장한 권한은 서버에 최대 1분 안에 반영됩니다. 이미 열린 화면은 새로고침해야 메뉴가 바뀝니다.", minRole: "president" },
+      { text: "운영 설정 8개 메뉴는 대표 전용이라 상담원·팀장·지점장에게 켤 수 없습니다.", minRole: "president" },
+      { text: "추천인 실적 & 정산은 기본값에서 상담원에게 꺼져 있습니다. 켜면 실적 표와 보상 이력 보기만 열리고, 승인·정산 기능은 상담원에게 열리지 않습니다.", minRole: "president" },
+      { text: "운영 대시보드·세컨드잡 운영은 화면 안에서 팀장 이상만 쓰도록 되어 있어 상담원에게 켜도 아직 열리지 않습니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminRoleMenuPerms.tsx"],
-    sourceHash: "ce20c77139ee",
+    sourceHash: "dc8c6f144b3b",
     reviewedAt: "2026-10-23",
   },
 };

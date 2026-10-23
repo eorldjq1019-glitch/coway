@@ -6,6 +6,8 @@ import {
   defaultGrants,
   normalizeGrants,
   canAccessMenu,
+  PRESIDENT_ONLY_MENUS,
+  type RoleMenuGrants,
   type MenuId,
 } from "./roleMenuPerms";
 
@@ -37,15 +39,15 @@ describe("shared/roleMenuPerms (PL-RP1-1)", () => {
   it("기본값이 지금 minRole과 18개 모두 일치한다", () => {
     const dflt = defaultGrants();
 
-    // agent minRole 5개: agent, manager, branch_manager 모두 true
-    const agentMenus: MenuId[] = ["dashboard", "inbox", "customers", "partnerLeads", "partnerReferrals"];
+    // agent minRole 4개: agent, manager, branch_manager 모두 true
+    const agentMenus: MenuId[] = ["dashboard", "inbox", "customers", "partnerLeads"];
     for (const m of agentMenus) {
       expect(MENU_DEFAULT_MIN_ROLE[m]).toBe("agent");
       expect(dflt[m]).toEqual({ agent: true, manager: true, branch_manager: true });
     }
 
-    // manager minRole 5개: manager, branch_manager true, agent false
-    const managerMenus: MenuId[] = ["insights", "storeSite", "products", "growth", "partnerHub"];
+    // manager minRole 6개: manager, branch_manager true, agent false
+    const managerMenus: MenuId[] = ["insights", "storeSite", "products", "growth", "partnerHub", "partnerReferrals"];
     for (const m of managerMenus) {
       expect(MENU_DEFAULT_MIN_ROLE[m]).toBe("manager");
       expect(dflt[m]).toEqual({ agent: false, manager: true, branch_manager: true });
@@ -139,5 +141,49 @@ describe("shared/roleMenuPerms (PL-RP1-1)", () => {
     expect(canAccessMenu("branch_manager", "inbox", dflt)).toBe(true);
     expect(canAccessMenu("branch_manager", "insights", dflt)).toBe(true);
     expect(canAccessMenu("branch_manager", "auditLogs", dflt)).toBe(false);
+  });
+
+  describe("PL-RP2 대표 전용 8메뉴", () => {
+    it("PRESIDENT_ONLY_MENUS 가 지정된 8개 목록과 같다", () => {
+      expect(PRESIDENT_ONLY_MENUS).toEqual([
+        "overview", "branches", "approvals", "system",
+        "pricingRules", "legal", "marketingConsents", "auditLogs",
+      ]);
+    });
+
+    it("normalizeGrants({ auditLogs: { agent: true, manager: true, branch_manager: true }, inbox: { agent: true } }) → auditLogs 세 칸 false, inbox.agent true", () => {
+      const g = normalizeGrants({
+        auditLogs: { agent: true, manager: true, branch_manager: true } as any,
+        inbox: { agent: true } as any,
+      });
+      expect(g.auditLogs.agent).toBe(false);
+      expect(g.auditLogs.manager).toBe(false);
+      expect(g.auditLogs.branch_manager).toBe(false);
+      expect(g.inbox.agent).toBe(true);
+    });
+
+    it("8메뉴 세 칸이 전부 true 인 객체로 canAccessMenu(현장 3직급, 8메뉴) 24칸 전부 false, president/super_admin/developer 는 8메뉴 전부 true", () => {
+      const allTrue = {} as RoleMenuGrants;
+      for (const id of MENU_IDS) {
+        allTrue[id] = { agent: true, manager: true, branch_manager: true };
+      }
+      for (const m of PRESIDENT_ONLY_MENUS) {
+        for (const r of FIELD_STAFF_MENU_ROLES) {
+          expect(canAccessMenu(r, m, allTrue)).toBe(false);
+        }
+        expect(canAccessMenu("president", m, allTrue)).toBe(true);
+        expect(canAccessMenu("super_admin", m, allTrue)).toBe(true);
+        expect(canAccessMenu("developer", m, allTrue)).toBe(true);
+      }
+    });
+
+    it("defaultGrants() 의 8메뉴 24칸 false", () => {
+      const d = defaultGrants();
+      for (const m of PRESIDENT_ONLY_MENUS) {
+        for (const r of FIELD_STAFF_MENU_ROLES) {
+          expect(d[m][r]).toBe(false);
+        }
+      }
+    });
   });
 });

@@ -92,6 +92,8 @@ describe("AdminRoleMenuPerms", () => {
       "roleMenuPerms.roles.agent",
       "roleMenuPerms.roles.manager",
       "roleMenuPerms.roles.branch_manager",
+      "roleMenuPerms.presidentOnly",
+      "roleMenuPerms.presidentOnlyNotice",
     ];
 
     for (const key of requiredKeys) {
@@ -164,5 +166,43 @@ describe("AdminRoleMenuPerms", () => {
 
     fireEvent.click(saveButton);
     expect(mockSaveMutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("대표 전용 8메뉴 잠금: 스위치 24개 disabled, 대표 전용 뱃지 8개, 우회 저장 방지", async () => {
+    const rawGrants = defaultGrants();
+    rawGrants.auditLogs.agent = true; // 서버 정규화를 우회한 가상 데이터
+    mockGetData = {
+      grants: rawGrants,
+      version: 1,
+      degraded: false,
+    };
+
+    render(<AdminRoleMenuPerms />);
+    const switches = screen.getAllByRole("switch");
+    const disabledSwitches = switches.filter((s) => (s as HTMLButtonElement).disabled);
+    expect(disabledSwitches.length).toBe(24);
+
+    const badges = screen.getAllByText("대표 전용");
+    expect(badges.length).toBe(8);
+
+    const auditAgentSwitch = screen.getByRole("switch", { name: "감사 로그 상담원" });
+    expect(auditAgentSwitch.getAttribute("aria-checked")).toBe("false");
+
+    // 그 스위치 클릭 시도 후 저장
+    fireEvent.click(auditAgentSwitch);
+    const saveButton = screen.getByRole("button", { name: "저장" });
+    fireEvent.click(saveButton);
+
+    await waitFor(() => expect(mockSaveMutateAsync).toHaveBeenCalledTimes(1));
+    const savedGrants = savedPayloads[0].grants;
+    const presidentOnly = [
+      "overview", "branches", "approvals", "system",
+      "pricingRules", "legal", "marketingConsents", "auditLogs",
+    ];
+    for (const m of presidentOnly) {
+      for (const r of ["agent", "manager", "branch_manager"] as const) {
+        expect(savedGrants[m as any][r]).toBe(false);
+      }
+    }
   });
 });

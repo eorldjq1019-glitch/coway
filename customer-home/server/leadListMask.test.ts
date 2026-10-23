@@ -98,6 +98,13 @@ vi.mock("./db.js", async (importOriginal) => {
   };
 });
 
+vi.mock("./db/roleMenuPerms.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/roleMenuPerms.js")>();
+  const { defaultGrants } = await import("../shared/roleMenuPerms.js");
+  return { ...actual, getRoleMenuGrants: async () => ({ grants: defaultGrants(), version: 0, degraded: false }) };
+});
+
+
 function callerAs(user: any) {
   vi.mocked(firebaseToken.verifyFirebaseIdToken).mockResolvedValue({
     user_id: user.openId, email: user.email ?? undefined,

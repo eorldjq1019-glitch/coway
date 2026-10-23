@@ -78,6 +78,13 @@ vi.mock("./db/crmDispatcher.js", () => ({
   prepareSmsTemplate: vi.fn().mockResolvedValue({ success: true }),
 }));
 
+vi.mock("./db/roleMenuPerms.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/roleMenuPerms.js")>();
+  const { defaultGrants } = await import("../shared/roleMenuPerms.js");
+  return { ...actual, getRoleMenuGrants: async () => ({ grants: defaultGrants(), version: 0, degraded: false }) };
+});
+
+
 function callerFor(user: User) {
   return appRouter.createCaller({ user, req: { headers: {}, ip: "127.0.0.1" } as any, res: {} as any } as TrpcContext);
 }

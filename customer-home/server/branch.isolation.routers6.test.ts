@@ -41,6 +41,13 @@ vi.mock("./db.js", () => ({
   createAuditLog: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("./db/roleMenuPerms.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./db/roleMenuPerms.js")>();
+  const { defaultGrants } = await import("../shared/roleMenuPerms.js");
+  return { ...actual, getRoleMenuGrants: async () => ({ grants: defaultGrants(), version: 0, degraded: false }) };
+});
+
+
 function callerFor(user: User) {
   return appRouter.createCaller({
     user,
