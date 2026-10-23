@@ -96,6 +96,11 @@
   flex-direction: column;
   position: relative;
   transition: opacity 0.2s ease;
+  border: 1px solid var(--admin-card-border);
+  border-radius: 8px;
+  background: var(--admin-card);
+  padding: 8px;
+  box-sizing: border-box;
 }
 
 .admin-product-card-item.is-hidden-product .admin-product-card-container {
@@ -111,7 +116,7 @@
 /* 고객 카드는 흰 배경 기준 디자인이므로 관리자 다크 테마에서도 카드 미리보기 영역만 고객 화면 토큰(라이트)을 적용 */
 .admin-product-card-container {
   position: relative;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
   color-scheme: light;
   background: #ffffff;
