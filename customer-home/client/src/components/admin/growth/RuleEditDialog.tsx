@@ -104,7 +104,7 @@ export function RuleEditDialog({ target, open, onClose, onSaved, allProducts }: 
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="admin-dialog max-w-lg">
         <DialogHeader>
           <DialogTitle>{isPromo ? GROWTH_TEXTS.dialogPromoTitle : GROWTH_TEXTS.dialogCompatTitle}</DialogTitle>
         </DialogHeader>

@@ -37,7 +37,7 @@ export function BannerEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+      <DialogContent className="admin-dialog max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-sm font-semibold">
             {form.id ? "배너 수정" : STORE_SITE_TEXT.bannerNew}

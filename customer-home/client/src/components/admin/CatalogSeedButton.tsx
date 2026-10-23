@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { Database, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,7 +70,7 @@ export function CatalogSeedButton({ onComplete }: CatalogSeedButtonProps) {
       </Button>
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="admin-dialog max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Database size={18} className="text-primary" />

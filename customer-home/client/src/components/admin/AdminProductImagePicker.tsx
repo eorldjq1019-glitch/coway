@@ -70,7 +70,7 @@ export function AdminProductImagePicker({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-5">
+      <DialogContent className="admin-dialog max-w-2xl max-h-[85vh] flex flex-col p-5">
         <DialogHeader className="pb-2 border-b">
           <DialogTitle className="text-base font-bold flex items-center gap-2">
             <Images className="w-4 h-4 text-primary" />
