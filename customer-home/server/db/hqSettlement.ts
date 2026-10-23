@@ -18,6 +18,7 @@ export interface OurReferralRecord {
   productName?: string;
   estimatedAmount: number;
   referralCode?: string;
+  createdAt?: Date | string;
 }
 
 export interface MatchedPair {
@@ -91,13 +92,50 @@ export function matchHqSettlement(
 }
 
 export async function saveHqSettlementRows(yearMonth: string, rows: HqSettlementRow[]): Promise<void> {
-  const batch = firestore.batch();
-  const col = firestore.collection(`hqSettlementRows/${yearMonth}/rows`);
-  for (const r of rows) {
-    const docRef = col.doc(r.id);
-    batch.set(docRef, { ...r, yearMonth, updatedAt: Timestamp.fromDate(new Date()) });
+  const existingSnap = await firestore.collection(`hqSettlementRows/${yearMonth}/rows`).get();
+  const now = Timestamp.fromDate(new Date());
+
+  if (existingSnap.size + rows.length <= 500) {
+    const batch = firestore.batch();
+    for (const doc of existingSnap.docs) {
+      batch.delete(doc.ref);
+    }
+    const col = firestore.collection(`hqSettlementRows/${yearMonth}/rows`);
+    for (const r of rows) {
+      batch.set(col.doc(r.id), { ...r, yearMonth, updatedAt: now });
+    }
+    await batch.commit();
+    return;
   }
-  await batch.commit();
+
+  if (existingSnap.size > 0) {
+    let delBatch = firestore.batch();
+    let count = 0;
+    for (const doc of existingSnap.docs) {
+      delBatch.delete(doc.ref);
+      count++;
+      if (count === 500) {
+        await delBatch.commit();
+        delBatch = firestore.batch();
+        count = 0;
+      }
+    }
+    if (count > 0) await delBatch.commit();
+  }
+
+  const col = firestore.collection(`hqSettlementRows/${yearMonth}/rows`);
+  let setBatch = firestore.batch();
+  let count = 0;
+  for (const r of rows) {
+    setBatch.set(col.doc(r.id), { ...r, yearMonth, updatedAt: now });
+    count++;
+    if (count === 500) {
+      await setBatch.commit();
+      setBatch = firestore.batch();
+      count = 0;
+    }
+  }
+  if (count > 0) await setBatch.commit();
 }
 
 export async function listHqSettlementRows(yearMonth: string): Promise<HqSettlementRow[]> {
