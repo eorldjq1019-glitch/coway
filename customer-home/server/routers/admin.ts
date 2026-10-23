@@ -10,6 +10,7 @@ import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { handleSameAccountDedupe } from "../db/admin.userDocs.js";
+import { menuGrantsForRole } from "../db/roleMenuPerms.js";
 
 export async function getAuthClient() {
   const { getAuth } = await import("firebase-admin/auth");
@@ -54,6 +55,7 @@ export const adminRouter = router({
   me: firebaseAuthedProcedure.query(async ({ ctx }) => ({
     openId: ctx.user?.openId ?? "", email: ctx.user?.email ?? null,
     role: ctx.user?.role ?? "pending", name: ctx.user?.name ?? null, phone: ctx.user?.phone ?? null,
+    menuGrants: await menuGrantsForRole(ctx.user?.role ?? "pending"),
     ...(ctx.user?.branchId ? { branchId: ctx.user.branchId, branchName: "코웨이 Live Showroom" } : {}),
   })),
   registerProfile: firebaseAuthedProcedure.input(z.object({ name: z.string().min(2), phone: z.string().min(9), requestedRole: z.enum(["agent", "manager"]).optional() })).mutation(async ({ input, ctx }) => {

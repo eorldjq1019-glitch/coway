@@ -9,6 +9,7 @@ import { sanitizeUserRecord } from "../db/authSecrets.js";
 import { parse as parseCookieHeader } from "cookie";
 import { sdk, validateSessionLiveness, isMfaFresh } from "../_core/sdk.js";
 import { ENV, isTest } from "../_core/env.js";
+import { menuGrantsForRole } from "../db/roleMenuPerms.js";
 
 export const authRouter = router({
   me: publicProcedure.query(async (opts) => {
@@ -72,6 +73,7 @@ export const authRouter = router({
       mfaSetupRequired,
       mfaEnforced,
       backupCodesRemaining,
+      menuGrants: await menuGrantsForRole(user.role ?? "pending"),
     };
   }),
   logout: publicProcedure.mutation(async ({ ctx }) => {

@@ -114,6 +114,26 @@ describe("Admin Access Control & Approval Workflow", () => {
         role: "pending",
         name: null,
         phone: null,
+        menuGrants: {
+          dashboard: false,
+          inbox: false,
+          customers: false,
+          insights: false,
+          storeSite: false,
+          products: false,
+          growth: false,
+          partnerLeads: false,
+          partnerReferrals: false,
+          partnerHub: false,
+          overview: false,
+          branches: false,
+          approvals: false,
+          system: false,
+          pricingRules: false,
+          legal: false,
+          marketingConsents: false,
+          auditLogs: false,
+        },
       });
     });
 

@@ -7,6 +7,17 @@ import { upsertUser } from "./db.js";
 
 const testUsers = new Map<string, any>();
 
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: () => ({
+      doc: () => ({
+        get: async () => ({ exists: false, data: () => undefined }),
+        set: async () => {},
+      }),
+    }),
+  },
+}));
+
 vi.mock("./db/sessions.js", () => ({
   isSessionValid: vi.fn(async () => true),
   createSessionDoc: vi.fn(async () => {}),
@@ -109,6 +120,26 @@ describe("auth.me Whitelist and Auth Path Security (FIX3-A)", () => {
       mfaSetupRequired: true,
       mfaEnforced: false,
       backupCodesRemaining: 2,
+      menuGrants: {
+        dashboard: true,
+        inbox: true,
+        customers: true,
+        insights: true,
+        storeSite: true,
+        products: true,
+        growth: true,
+        partnerLeads: true,
+        partnerReferrals: true,
+        partnerHub: true,
+        overview: false,
+        branches: false,
+        approvals: false,
+        system: false,
+        pricingRules: false,
+        legal: false,
+        marketingConsents: false,
+        auditLogs: false,
+      },
     });
   });
 
