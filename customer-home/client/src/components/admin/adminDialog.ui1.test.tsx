@@ -6,6 +6,7 @@ import { BannerEditDialog } from "./store-site/BannerEditDialog";
 import { RuleEditDialog } from "./growth/RuleEditDialog";
 import { CatalogSeedButton } from "./CatalogSeedButton";
 import { AdminProductImagePicker } from "./AdminProductImagePicker";
+import type { BannerFormData } from "@/lib/storeSiteAdminLogic";
 
 vi.mock("sonner", () => ({
   toast: {
@@ -45,6 +46,20 @@ vi.mock("@/lib/trpc", () => {
   };
 });
 
+const sampleBannerForm: BannerFormData = {
+  id: "b1",
+  kind: "hero",
+  title: "배너",
+  subtitle: "부제목",
+  imageUrl: "https://example.com/banner.png",
+  mobileImageUrl: "https://example.com/mobile.png",
+  linkUrl: "https://example.com",
+  videoUrl: "",
+  visible: true,
+  startAt: "",
+  endAt: "",
+};
+
 describe("PL-UI1-2 admin-dialog class presence", () => {
   afterEach(() => {
     cleanup();
@@ -56,9 +71,10 @@ describe("PL-UI1-2 admin-dialog class presence", () => {
       <BannerEditDialog
         open={true}
         onOpenChange={() => {}}
-        form={{ id: "b1", kind: "hero", title: "배너" }}
+        form={sampleBannerForm}
         onChange={() => {}}
         onSave={() => {}}
+        isSubmitting={false}
       />
     );
     const dialog = document.querySelector(".admin-dialog");
