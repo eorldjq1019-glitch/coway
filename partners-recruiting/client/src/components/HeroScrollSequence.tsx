@@ -9,8 +9,7 @@ import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomPro
 import { getHeroCardSlots, getBoardCardSlots, getHeroSlotCardLayout, slotCardTopAt, computeScrollProgress } from "./heroLayout";
 import { getHeroCardTheme, getCardBackground, HERO_CARD_SHADOW, HERO_PRODUCT_IMAGE_FILTER, HERO_PHOTO_OVERLAY_GRADIENT, HERO_LABEL_BG } from "./heroCardTheme";
 import { resolveHeroCopy, splitHeadline } from "./heroCopy";
-
-const AD_NOTE = "* 자세한 조건은 상담 시 안내";
+import { HeroExplainer } from "./HeroExplainer";
 
 export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCardItem[] {
   return [...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
@@ -172,7 +171,7 @@ export function HeroScrollSequence({
             {lastLineRest ? `${lastLineRest} ` : ""}{lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}
           </h1>
           <p className="text-xs sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">{statLine}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">{AD_NOTE}</p>
+          <HeroExplainer />
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
             <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center min-h-[44px] whitespace-nowrap px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
             <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
