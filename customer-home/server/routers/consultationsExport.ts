@@ -18,10 +18,8 @@ function kstDateTime(val: any): string {
   if (!val) return "";
   const d = toKstDate(val);
   if (isNaN(d.getTime())) return "";
-  const time = d.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  return `${ymdKst(d)} ${time}`;
+  return `${ymdKst(d)} ${d.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
 }
-
 
 function parseTime(val: any): number | null {
   if (!val) return null;
@@ -31,27 +29,16 @@ function parseTime(val: any): number | null {
   return isNaN(d.getTime()) ? null : d.getTime();
 }
 
-async function fetchConsultations(
-  field?: "status" | "leadStage",
-  val?: string,
-  from?: string,
-  to?: string
-) {
+async function fetchConsultations(field?: "status" | "leadStage", val?: string, from?: string, to?: string) {
   let q: any = firestore.collection(CONSULTATIONS);
-  if (field && val) {
-    q = q.where(field, "==", val);
-  }
+  if (field && val) q = q.where(field, "==", val);
   if (from) {
     const fromDate = from.length <= 10 ? kstDayStart(from) : new Date(from);
-    if (!isNaN(fromDate.getTime())) {
-      q = q.where("createdAt", ">=", Timestamp.fromDate(fromDate));
-    }
+    if (!isNaN(fromDate.getTime())) q = q.where("createdAt", ">=", Timestamp.fromDate(fromDate));
   }
   if (to) {
     const toTime = (to.length <= 10 ? kstDayEnd(to) : new Date(to)).getTime();
-    if (!isNaN(toTime)) {
-      q = q.where("createdAt", "<=", Timestamp.fromDate(new Date(toTime)));
-    }
+    if (!isNaN(toTime)) q = q.where("createdAt", "<=", Timestamp.fromDate(new Date(toTime)));
   }
   return await q.orderBy("createdAt", "desc").limit(1001).get();
 }
@@ -114,29 +101,23 @@ export const consultationsExportRouter = router({
       let maskedDocMap = new Map<string, { bankName: string; maskedAccount: string; accountHolder: string }>();
 
       if (isPartnerOnly) {
-        const approvedPartnerIds = docs
-          .filter((d) => d.partnerApprovalStatus === "approved")
-          .map((d) => d.id);
-
+        const approvedPartnerIds = docs.filter((d) => d.partnerApprovalStatus === "approved").map((d) => d.id);
         if (input.includeContact) {
           bankMap = await getDecryptedBankAccountsForExport(approvedPartnerIds);
         } else if (approvedPartnerIds.length > 0) {
-          const chunkSize = 10;
-          for (let i = 0; i < approvedPartnerIds.length; i += chunkSize) {
-            const chunk = approvedPartnerIds.slice(i, i + chunkSize);
-            await Promise.all(
-              chunk.map(async (id) => {
-                const snap = await firestore.collection("partnerBankAccounts").doc(id).get();
-                if (snap.exists) {
-                  const data = snap.data();
-                  maskedDocMap.set(id, {
-                    bankName: data?.bankName || "",
-                    maskedAccount: data?.maskedAccount || (data?.last4 ? `***-${data.last4}` : ""),
-                    accountHolder: data?.accountHolder || "",
-                  });
-                }
-              })
-            );
+          for (let i = 0; i < approvedPartnerIds.length; i += 10) {
+            const chunk = approvedPartnerIds.slice(i, i + 10);
+            await Promise.all(chunk.map(async (id) => {
+              const snap = await firestore.collection("partnerBankAccounts").doc(id).get();
+              if (snap.exists) {
+                const data = snap.data();
+                maskedDocMap.set(id, {
+                  bankName: data?.bankName || "",
+                  maskedAccount: data?.maskedAccount || (data?.last4 ? `***-${data.last4}` : ""),
+                  accountHolder: data?.accountHolder || "",
+                });
+              }
+            }));
           }
         }
       }
@@ -162,46 +143,24 @@ export const consultationsExportRouter = router({
         const consentDate = doc.marketingConsentAt ? kstDateTime(doc.marketingConsentAt) : (doc.consentAt ? kstDateTime(doc.consentAt) : "");
 
         const cols = [
-          escapeCsv(createdAt),
-          escapeCsv(name),
-          escapeCsv(phone),
-          escapeCsv(region),
-          escapeCsv(status),
-          escapeCsv(assignee),
+          escapeCsv(createdAt), escapeCsv(name), escapeCsv(phone), escapeCsv(region), escapeCsv(status), escapeCsv(assignee),
         ];
         if (isPartnerOnly) {
-          let bankCell = "";
-          let holderCell = "";
+          let bankCell = "", holderCell = "";
           if (doc.partnerApprovalStatus === "approved") {
             if (input.includeContact) {
               const b = bankMap.get(doc.id);
-              if (b) {
-                bankCell = `${b.bankName} ${b.accountNumber}`;
-                holderCell = b.accountHolder || "";
-              }
+              if (b) { bankCell = `${b.bankName} ${b.accountNumber}`; holderCell = b.accountHolder || ""; }
             } else {
               const m = maskedDocMap.get(doc.id);
-              if (m) {
-                bankCell = `${m.bankName} ${m.maskedAccount}`;
-                holderCell = m.accountHolder || "";
-              }
+              if (m) { bankCell = `${m.bankName} ${m.maskedAccount}`; holderCell = m.accountHolder || ""; }
             }
           }
-          cols.push(
-            escapeCsv(approvalKo),
-            escapeCsv(issuedCode),
-            escapeCsv(bankCell),
-            escapeCsv(holderCell)
-          );
+          cols.push(escapeCsv(approvalKo), escapeCsv(issuedCode), escapeCsv(bankCell), escapeCsv(holderCell));
         }
         cols.push(
-          escapeCsv(contractNumber),
-          escapeCsv(hqDate),
-          escapeCsv(installDate),
-          escapeCsv(settlement),
-          escapeCsv(marketingConsent),
-          escapeCsv(nightConsent),
-          escapeCsv(consentDate)
+          escapeCsv(contractNumber), escapeCsv(hqDate), escapeCsv(installDate), escapeCsv(settlement),
+          escapeCsv(marketingConsent), escapeCsv(nightConsent), escapeCsv(consentDate)
         );
         return cols.join(",");
       });

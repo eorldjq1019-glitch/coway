@@ -5,60 +5,37 @@ const mockAuditLogs: any[] = [];
 let mockLeads: any[] = [];
 const mockBankMap = new Map<string, any>();
 
-vi.mock("./_core/firestore.js", () => {
-  return {
-    firestore: {
-      collection: (colName: string) => {
-        if (colName === "auditLogs") {
-          return {
-            add: async (data: any) => {
-              mockAuditLogs.push(data);
-              return { id: `audit-${mockAuditLogs.length}` };
-            },
-          };
-        }
-        if (colName === "partnerBankAccounts") {
-          return {
-            doc: (id: string) => ({
-              get: async () => {
-                const data = mockBankMap.get(id);
-                return { exists: Boolean(data), data: () => data, id };
-              },
-            }),
-          };
-        }
-        // consultations
+vi.mock("./_core/firestore.js", () => ({
+  firestore: {
+    collection: (colName: string) => {
+      if (colName === "auditLogs") {
         return {
-          where: () => ({
-            where: () => ({
-              orderBy: () => ({
-                limit: () => ({
-                  get: async () => ({
-                    docs: mockLeads.map((l) => ({ id: l.id, data: () => l })),
-                  }),
-                }),
-              }),
-            }),
-            orderBy: () => ({
-              limit: () => ({
-                get: async () => ({
-                  docs: mockLeads.map((l) => ({ id: l.id, data: () => l })),
-                }),
-              }),
-            }),
-          }),
-          orderBy: () => ({
-            limit: () => ({
-              get: async () => ({
-                docs: mockLeads.map((l) => ({ id: l.id, data: () => l })),
-              }),
-            }),
+          add: async (data: any) => {
+            mockAuditLogs.push(data);
+            return { id: `audit-${mockAuditLogs.length}` };
+          },
+        };
+      }
+      if (colName === "partnerBankAccounts") {
+        return {
+          doc: (id: string) => ({
+            get: async () => {
+              const data = mockBankMap.get(id);
+              return { exists: Boolean(data), data: () => data, id };
+            },
           }),
         };
-      },
+      }
+      const q = {
+        where: () => q,
+        orderBy: () => q,
+        limit: () => q,
+        get: async () => ({ docs: mockLeads.map((l) => ({ id: l.id, data: () => l })) }),
+      };
+      return q;
     },
-  };
-});
+  },
+}));
 
 vi.mock("./_core/sensitiveEnvelope.js", () => ({
   decryptSensitiveData: vi.fn(({ cipherText }: any) => {
