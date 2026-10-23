@@ -5,6 +5,7 @@ import {
   Terminal, Search, Activity, type LucideIcon,
 } from "lucide-react";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
+import type { MenuId } from "@shared/roleMenuPerms";
 import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 
 export { ROLE_RANK };
@@ -14,6 +15,7 @@ export interface NavItem {
   label: string;
   icon: LucideIcon | any;
   minRole: "agent" | "manager" | "president" | "super_admin";
+  menuId?: MenuId | string;
   live?: boolean;
   keywords?: string;
   section?: string;
@@ -37,39 +39,40 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "today", title: "업무", icon: LayoutDashboard, minRole: "agent",
     items: [
-      { section: "상담", href: ADMIN_BASE, label: "지점 현황", icon: LayoutDashboard, minRole: "agent", live: true },
-      { section: "상담", href: adminPath("/inbox"), label: "내 상담 목록", icon: Inbox, minRole: "agent", live: true },
-      { section: "상담", href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent" },
-      { section: "실적", href: adminPath("/insights"), label: "운영 대시보드", icon: BarChart3, minRole: "manager" },
+      { section: "상담", href: ADMIN_BASE, label: "지점 현황", icon: LayoutDashboard, minRole: "agent", menuId: "dashboard", live: true },
+      { section: "상담", href: adminPath("/inbox"), label: "내 상담 목록", icon: Inbox, minRole: "agent", menuId: "inbox", live: true },
+      { section: "상담", href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent", menuId: "customers" },
+      { section: "실적", href: adminPath("/insights"), label: "운영 대시보드", icon: BarChart3, minRole: "manager", menuId: "insights" },
     ],
   },
   {
     id: "showroom", title: "고객 사이트", icon: Boxes, minRole: "manager",
     items: [
-      { section: "화면·제품", href: adminPath("/store-site"), label: "고객 사이트 관리", icon: Sliders, minRole: "manager" },
-      { section: "화면·제품", href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager" },
-      { section: "혜택", href: adminPath("/growth"), label: "고객 혜택·추천 설정", icon: Sparkles, minRole: "manager" },
+      { section: "화면·제품", href: adminPath("/store-site"), label: "고객 사이트 관리", icon: Sliders, minRole: "manager", menuId: "storeSite" },
+      { section: "화면·제품", href: adminPath("/products"), label: "제품 관리", icon: Package, minRole: "manager", menuId: "products" },
+      { section: "혜택", href: adminPath("/growth"), label: "고객 혜택·추천 설정", icon: Sparkles, minRole: "manager", menuId: "growth" },
     ],
   },
   {
     id: "partners", title: "세컨드잡", icon: Megaphone, minRole: "agent",
     items: [
-      { section: "지원자", href: adminPath("/partner-leads"), label: "세컨드잡 리드", icon: UserCheck, minRole: "agent" },
-      { section: "실적·정산", href: adminPath("/partner-referrals"), label: "추천인 실적 & 정산", icon: Award, minRole: "agent" },
-      { section: "운영", href: adminPath("/partner-hub"), label: "세컨드잡 운영", icon: Sliders, minRole: "manager", keywords: "운영 분석 콘텐츠 홈 화면 추천 캠페인 발송 준비 목록 사이트 설정" },
+      { section: "지원자", href: adminPath("/partner-leads"), label: "세컨드잡 리드", icon: UserCheck, minRole: "agent", menuId: "partnerLeads" },
+      { section: "실적·정산", href: adminPath("/partner-referrals"), label: "추천인 실적 & 정산", icon: Award, minRole: "agent", menuId: "partnerReferrals" },
+      { section: "운영", href: adminPath("/partner-hub"), label: "세컨드잡 운영", icon: Sliders, minRole: "manager", menuId: "partnerHub", keywords: "운영 분석 콘텐츠 홈 화면 추천 캠페인 발송 준비 목록 사이트 설정" },
     ],
   },
   {
     id: "operations", title: "운영 설정", icon: Settings, minRole: "president",
     items: [
-      { section: "현황", href: adminPath("/overview"), label: "전체 현황", icon: LayoutDashboard, minRole: "president" },
-      { section: "조직·권한", href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president" },
-      { section: "조직·권한", href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president" },
-      { section: "가격·문구", href: adminPath("/system"), label: "고객 문구·운영 기준", icon: Settings, minRole: "president", live: true },
-      { section: "가격·문구", href: adminPath("/pricing-rules"), label: "가격 규칙", icon: BadgePercent, minRole: "president" },
-      { section: "가격·문구", href: adminPath("/legal"), label: "약관 관리", icon: BookOpen, minRole: "president" },
-      { section: "고객 정보·기록", href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "president" },
-      { section: "고객 정보·기록", href: adminPath("/audit-logs"), label: "감사 로그", icon: ShieldAlert, minRole: "president" },
+      { section: "현황", href: adminPath("/overview"), label: "전체 현황", icon: LayoutDashboard, minRole: "president", menuId: "overview" },
+      { section: "조직·권한", href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president", menuId: "branches" },
+      { section: "조직·권한", href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president", menuId: "approvals" },
+      { section: "조직·권한", href: adminPath("/role-permissions"), label: "직급별 메뉴 권한", icon: ShieldCheck, minRole: "president" },
+      { section: "가격·문구", href: adminPath("/system"), label: "고객 문구·운영 기준", icon: Settings, minRole: "president", menuId: "system", live: true },
+      { section: "가격·문구", href: adminPath("/pricing-rules"), label: "가격 규칙", icon: BadgePercent, minRole: "president", menuId: "pricingRules" },
+      { section: "가격·문구", href: adminPath("/legal"), label: "약관 관리", icon: BookOpen, minRole: "president", menuId: "legal" },
+      { section: "고객 정보·기록", href: adminPath("/marketing-consents"), label: "마케팅 수신 동의자", icon: Megaphone, minRole: "president", menuId: "marketingConsents" },
+      { section: "고객 정보·기록", href: adminPath("/audit-logs"), label: "감사 로그", icon: ShieldAlert, minRole: "president", menuId: "auditLogs" },
     ],
   },
   {
@@ -98,9 +101,6 @@ export const LEGACY_SCENE_TEXTS = {
   sceneLabel: "장면 (Scene)",
   noneOption: "선택 안 함 (고객 스토어 전용)",
   coordinatesTitle: "마커 좌표 (백분율 %)",
-  desktop: "데스크톱",
-  tablet: "태블릿",
-  mobile: "모바일",
-  left: "X (좌측 %)",
-  top: "Y (상단 %)",
+  presetKitchen: "주방 전경",
+  presetLiving: "거실 전경",
 } as const;

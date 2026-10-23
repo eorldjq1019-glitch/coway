@@ -21,9 +21,15 @@ interface AdminNavAccordionProps {
   currentPath: string;
   userRole: string;
   onNavigate: (href: string) => void;
+  menuGrants?: Record<string, boolean>;
 }
 
-export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNavAccordionProps) {
+export function AdminNavAccordion({
+  currentPath,
+  userRole,
+  onNavigate,
+  menuGrants,
+}: AdminNavAccordionProps) {
   const [search, setSearch] = useState("");
   const isFlagEnabled = useContext(FlagContext);
   const flagRecord = useMemo(() => {
@@ -51,9 +57,21 @@ export function AdminNavAccordion({ currentPath, userRole, onNavigate }: AdminNa
   const hasEmail = search.includes("@");
   const isSearching = !hasEmail && search.trim().length > 0;
 
-  const filteredGroups = NAV_GROUPS.filter((g) => userRank >= (ROLE_RANK[g.minRole] ?? 0)).map((group) => {
+  const filteredGroups = NAV_GROUPS.map((group) => {
+    if (group.id === "super_admin" && userRank < (ROLE_RANK.super_admin ?? 5)) {
+      return { ...group, visibleItems: [] };
+    }
+
     const visibleItems = group.items
-      .filter((item) => userRank >= (ROLE_RANK[item.minRole] ?? 0))
+      .filter((item) => {
+        if (menuGrants && typeof menuGrants === "object") {
+          if (item.menuId) {
+            return menuGrants[item.menuId] === true;
+          }
+          return userRank >= (ROLE_RANK[item.minRole] ?? 0);
+        }
+        return userRank >= (ROLE_RANK[item.minRole] ?? 0);
+      })
       .filter((item) => isNavVisible(item.href.slice(ADMIN_BASE.length) || "/", flagRecord ?? {}))
       .filter((item) => !isSearching || matchesNavSearch(item, search));
     return { ...group, visibleItems };

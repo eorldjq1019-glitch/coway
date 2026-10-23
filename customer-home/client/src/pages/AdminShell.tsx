@@ -91,6 +91,7 @@ export default function AdminShell({
         </div>
 
         <AdminNavAccordion
+          menuGrants={meQuery.data?.menuGrants}
           currentPath={location}
           userRole={userRole}
           onNavigate={(href) => {
