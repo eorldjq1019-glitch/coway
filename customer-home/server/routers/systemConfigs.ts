@@ -9,6 +9,7 @@ import { getEffectiveIntakeSchema } from "../db/intakeSchemaGate.js";
 import { scaleProcedures } from "../procedures/systemConfigsScale.js";
 import { HOME_BENEFITS_KEY, SITE_VERIFICATION_KEY, homeBenefitsSchema, siteVerificationSchema } from "../../shared/homeBenefits.js";
 import { isDeveloperOnlyKey, isClosedFromPresidentList } from "../systemConfigKeys.js";
+import { validateSingleConfigValue, saveManySystemConfigs } from "../db/systemConfigBatch.js";
 
 export function maskSecretString(str: string | undefined | null): string {
   if (!str || typeof str !== "string") return "";
@@ -132,6 +133,8 @@ export const systemConfigsRouter = router({
         const parsed = siteVerificationSchema.safeParse(input.valueJson);
         if (!parsed.success) throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid site_verification" });
         finalValueJson = parsed.data;
+      } else {
+        finalValueJson = validateSingleConfigValue(trimmedKey, input.valueJson);
       }
       const isPublicOverride = trimmedKey === HOME_BENEFITS_KEY || trimmedKey === SITE_VERIFICATION_KEY;
       const isSecretConfig = isPublicOverride ? false : isServerSecretKey(trimmedKey, input.isSecret);
@@ -170,6 +173,24 @@ export const systemConfigsRouter = router({
         afterJson: { isSecret: finalIsSecret, key: trimmedKey },
       });
       return { success: true };
+    }),
+  saveMany: presidentProcedure
+    .input(
+      z.object({
+        entries: z
+          .array(z.object({ key: z.string().min(1), valueJson: z.unknown(), isSecret: z.number().int().default(0) }))
+          .min(1)
+          .max(5),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const role = normalizeRole(ctx.user?.role);
+      const isDeveloper = role === "super_admin" || ctx.user?.openId === ENV.ownerOpenId;
+      return saveManySystemConfigs(
+        input.entries,
+        { id: ctx.user?.openId ?? "firebase-admin", email: ctx.user?.email ?? null },
+        isDeveloper
+      );
     }),
   exportStaticSnapshot: developerProcedure.mutation(async () => {
     const scriptPath = "../../scripts/export-static-snapshot.mjs";

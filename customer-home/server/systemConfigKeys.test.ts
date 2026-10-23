@@ -104,11 +104,11 @@ describe("systemConfigKeys & Developer Key Security Guards", () => {
 
   it("super_admin and developer string role can save developer keys", async () => {
     const adminCaller = systemConfigsRouter.createCaller(superAdminCtx);
-    await adminCaller.save({ key: "sla", valueJson: { limit: 60 } });
+    await adminCaller.save({ key: "sla", valueJson: { emergencySla: 30, normalSla: 240 } });
     expect(mockSetSystemConfig).toHaveBeenCalledTimes(1);
 
     const devCaller = systemConfigsRouter.createCaller(developerStringCtx);
-    await devCaller.save({ key: "autoAssign", valueJson: { enabled: true } });
+    await devCaller.save({ key: "autoAssign", valueJson: { enabled: true, onlyOnDuty: true, workStart: "09:00", workEnd: "18:00" } });
     expect(mockSetSystemConfig).toHaveBeenCalledTimes(2);
   });
 

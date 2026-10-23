@@ -13,7 +13,7 @@ export function SystemOperationsForm() {
   const { t } = useI18n();
   const utils = trpc.useUtils();
   const configsQuery = trpc.systemConfigs.list.useQuery();
-  const saveMut = trpc.systemConfigs.save.useMutation();
+  const saveManyMut = trpc.systemConfigs.saveMany.useMutation();
   const [emergencySla, setEmergencySla] = useState(30);
   const [normalSla, setNormalSla] = useState(240);
   const [autoAssignEnabled, setAutoAssignEnabled] = useState(true);
@@ -42,8 +42,13 @@ export function SystemOperationsForm() {
     e.preventDefault();
     if (configsQuery.isLoading || configsQuery.isError) return;
     try {
-      await saveMut.mutateAsync({ key: "sla", valueJson: { emergencySla, normalSla }, isSecret: 0 });
-      await saveMut.mutateAsync({ key: "autoAssign", valueJson: { enabled: autoAssignEnabled, onlyOnDuty, workStart, workEnd }, isSecret: 0 });
+      await saveManyMut.mutateAsync({
+        entries: [
+          { key: "sla", valueJson: { emergencySla, normalSla }, isSecret: 0 },
+          { key: "autoAssign", valueJson: { enabled: autoAssignEnabled, onlyOnDuty, workStart, workEnd }, isSecret: 0 },
+        ],
+      });
+
       utils.systemConfigs.invalidate();
       setSavedSuccess(true);
       toast.success("시스템 설정이 저장되었습니다.");
@@ -60,8 +65,8 @@ export function SystemOperationsForm() {
           </h3>
           <p className="text-xs text-[var(--admin-text-muted)]">{t("systemConfig.subtitle")}</p>
         </div>
-        <button type="submit" disabled={saveMut.isPending || configsQuery.isLoading || configsQuery.isError} className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">
-          {saveMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-[var(--admin-success)]" /> : null}
+        <button type="submit" disabled={saveManyMut.isPending || configsQuery.isLoading || configsQuery.isError} className="flex items-center gap-1.5 rounded-xl bg-[var(--admin-accent)] px-4 py-1.5 text-xs font-bold text-[var(--admin-on-accent)] hover:opacity-90 disabled:opacity-50">
+          {saveManyMut.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedSuccess ? <Check className="h-3.5 w-3.5 text-[var(--admin-success)]" /> : null}
           <span>{savedSuccess ? t("systemConfig.saved") : t("systemConfig.saveBtn")}</span>
         </button>
       </div>
