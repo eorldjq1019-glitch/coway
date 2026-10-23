@@ -4,6 +4,7 @@ import { TRPCError } from "@trpc/server";
 import { router, publicProcedure, branchScopedProcedure, firebaseAuthedProcedure } from "../_core/trpc.js";
 import { flagGuard } from "../_core/flagGuard.js";
 import { generatePartnerPortalToken, verifyPartnerPortalToken, recordPortalToken, resolvePartnerBranchId, getPartnerPortalSummary, getPartnerPortalInbox, referralCodeOwner } from "../db/partnerPortal.js";
+import { getPartnerReviewPublic } from "../db/partnerOnboarding.js";
 import { savePartnerDoc, getPartnerDocs } from "../db/partnerDocs.js";
 import { signPartnerDocs } from "../db/partnerDocSign.js";
 import { savePartnerBankAccount, getPartnerBankAccountMasked, SUPPORTED_BANKS } from "../db/partnerBankAccounts.js";
@@ -104,6 +105,20 @@ export const partnerPortalRouter = router({
       }
     }),
 
+  reviewStatus: publicProcedure
+    .input(z.object({ token: z.string() }))
+    .query(async ({ input, ctx }) => {
+      await assertRateLimit(`token:partnerPortal.reviewStatus:${getClientIp(ctx.req)}`, { maxRequests: 30, windowMs: 60 * 1000 });
+      const payload = await verifyPartnerPortalToken(input.token);
+      if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
+      try {
+        return await getPartnerReviewPublic(payload.partnerId);
+      } catch (err: any) {
+        captureServerError(err, { stage: "partnerPortal.reviewStatus" });
+        throw err;
+      }
+    }),
+
   uploadDoc: publicProcedure
     .use(flagGuard("partner_doc_upload"))
     .input(
@@ -117,13 +132,9 @@ export const partnerPortalRouter = router({
     )
     .mutation(async ({ input }) => {
       const payload = await verifyPartnerPortalToken(input.token);
-      if (!payload) {
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
-      }
+      if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       const rateRes = await checkRateGuardLimit(`partner_doc:${payload.partnerId}`, 5, 86400_000);
-      if (!rateRes.allowed) {
-        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "일일 서류 업로드 한도(5건)를 초과했습니다." });
-      }
+      if (!rateRes.allowed) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "일일 서류 업로드 한도(5건)를 초과했습니다." });
       let validated;
       try {
         validated = validateUploadFile({
@@ -135,17 +146,10 @@ export const partnerPortalRouter = router({
       } catch (err: any) {
         throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "서류 파일 검증 실패" });
       }
-      const upload = await storagePut(
-        `partner-docs/${payload.partnerId}/${validated.safeFileName}`,
-        validated.buffer,
-        validated.detectedMime
-      );
+      const upload = await storagePut(`partner-docs/${payload.partnerId}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
       const docId = await savePartnerDoc({
-        partnerId: payload.partnerId,
-        docType: input.docType,
-        fileName: validated.safeFileName,
-        fileUrl: "",
-        fileKey: upload.key,
+        partnerId: payload.partnerId, docType: input.docType,
+        fileName: validated.safeFileName, fileUrl: "", fileKey: upload.key,
       });
       return { docId, success: true, fileName: validated.safeFileName };
     }),
@@ -166,32 +170,21 @@ export const partnerPortalRouter = router({
   }),
 
   saveBankAccount: publicProcedure
-    .input(
-      z.object({
-        token: z.string(),
-        bankName: z.enum(SUPPORTED_BANKS),
-        accountHolder: z.string().min(2).max(20),
-        accountNumber: z.string().min(8).max(25).regex(/^[0-9-]+$/),
-      })
-    )
+    .input(z.object({
+      token: z.string(), bankName: z.enum(SUPPORTED_BANKS),
+      accountHolder: z.string().min(2).max(20), accountNumber: z.string().min(8).max(25).regex(/^[0-9-]+$/),
+    }))
     .mutation(async ({ input, ctx }) => {
       const payload = await verifyPartnerPortalToken(input.token);
-      if (!payload) {
-        throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
-      }
+      if (!payload) throw new TRPCError({ code: "UNAUTHORIZED", message: "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요" });
       const clientIp = ctx.req?.ip || (ctx.req?.headers && (ctx.req.headers["x-forwarded-for"] as string)) || "unknown";
       const rateRes = await checkRateGuardLimit(`partner_bank:${payload.partnerId}`, 5, 3600_000);
-      if (!rateRes.allowed) {
-        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "계좌 등록 시도 한도(시간당 5회)를 초과했습니다." });
-      }
+      if (!rateRes.allowed) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "계좌 등록 시도 한도(시간당 5회)를 초과했습니다." });
       const result = await savePartnerBankAccount(payload.partnerId, input.bankName, input.accountNumber, input.accountHolder);
       const last4 = input.accountNumber.replace(/\D/g, "").slice(-4);
       await createAuditLog({
-        actorId: payload.partnerId,
-        actorEmail: null,
-        action: "partner_portal.save_bank_account",
-        entityType: "partner",
-        entityId: payload.partnerId,
+        actorId: payload.partnerId, actorEmail: null, action: "partner_portal.save_bank_account",
+        entityType: "partner", entityId: payload.partnerId,
         afterJson: { bankName: input.bankName, accountHolder: input.accountHolder, last4, ip: String(clientIp) },
       });
       return result;

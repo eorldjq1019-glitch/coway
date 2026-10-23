@@ -34,6 +34,34 @@ export async function getPartnerReview(partnerId: string): Promise<PartnerReview
   };
 }
 
+export interface PartnerReviewPublic {
+  reviewStatus: "pending" | "approved" | "rejected";
+  idVerified: boolean;
+  bankAccountVerified: boolean;
+  trainingCompleted: boolean;
+  reviewedAt: Date | null;
+}
+
+export async function getPartnerReviewPublic(partnerId: string): Promise<PartnerReviewPublic> {
+  const review = await getPartnerReview(partnerId);
+  if (!review) {
+    return {
+      reviewStatus: "pending",
+      idVerified: false,
+      bankAccountVerified: false,
+      trainingCompleted: false,
+      reviewedAt: null,
+    };
+  }
+  return {
+    reviewStatus: review.reviewStatus,
+    idVerified: review.idVerified,
+    bankAccountVerified: review.bankAccountVerified,
+    trainingCompleted: review.trainingCompleted,
+    reviewedAt: review.reviewedAt ?? null,
+  };
+}
+
 export async function submitPartnerReview(
   partnerId: string,
   input: {

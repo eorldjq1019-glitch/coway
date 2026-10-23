@@ -1,8 +1,11 @@
-import { useMemo } from "react";
 import { useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { PartnerBankAccountCard } from "@/components/partner/PartnerBankAccountCard";
-import { Users, TrendingUp, Award, ShieldCheck } from "lucide-react";
+import { PartnerShareLinkCard } from "@/components/partner/PartnerShareLinkCard";
+import { PartnerMonthlySettlements } from "@/components/partner/PartnerMonthlySettlements";
+import { PartnerReviewStatusCard } from "@/components/partner/PartnerReviewStatusCard";
+import { PARTNER_PORTAL_TEXTS } from "@/components/partner/partnerPortalTexts";
+import { Users, TrendingUp, Award, ShieldCheck, Clock } from "lucide-react";
 import type { PartnerPortalInboxItem } from "@shared/partnerPortalTypes";
 import { useI18n } from "@/lib/i18n/useI18n";
 
@@ -22,8 +25,14 @@ export default function PartnerPortal() {
     { enabled: Boolean(token), retry: false }
   );
 
+  const reviewStatusQuery = trpc.partnerPortal.reviewStatus.useQuery(
+    { token },
+    { enabled: Boolean(token), retry: false }
+  );
+
   const summary = summaryQuery.data;
   const inbox = (inboxQuery.data as PartnerPortalInboxItem[]) ?? [];
+  const review = reviewStatusQuery.data;
 
   if (!token) {
     return (
@@ -60,10 +69,13 @@ export default function PartnerPortal() {
     );
   }
 
+  const pendingComm = summary?.stats?.pendingCommission ?? 0;
+
   return (
     <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6">
       <meta name="robots" content="noindex" />
       <div className="max-w-3xl mx-auto space-y-6">
+        {/* 1. Header */}
         <header className="flex items-center justify-between">
           <div>
             <span className="text-xs font-bold text-emerald-800 tracking-wider">COWAY PARTNERS</span>
@@ -80,43 +92,74 @@ export default function PartnerPortal() {
           </div>
         </header>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-              <Users className="w-3.5 h-3.5 text-slate-400" /> {t("partnerPortal.leadsCount")}
-            </span>
-            <div className="text-2xl font-bold text-slate-900 mt-1">
-              {t("partnerPortal.countUnit", { count: summary?.stats?.leads ?? 0 })}
-            </div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-600" /> {t("partnerPortal.contractsCount")}
-            </span>
-            <div className="text-2xl font-bold text-emerald-700 mt-1">
-              {t("partnerPortal.countUnit", { count: summary?.stats?.contracts ?? 0 })}
-            </div>
-          </div>
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-amber-500" /> {t("partnerPortal.commission")}
-            </span>
-            <div className="text-2xl font-bold text-amber-600 mt-1">
-              {t("partnerPortal.wonUnit", { amount: (summary?.stats?.commissionTotal ?? 0).toLocaleString() })}
-            </div>
-            {summary?.stats?.commissionIsEstimate !== false && (
-              <span className="inline-block mt-1 text-[11px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                {t("partnerPortal.estimatedSettlement")}
+        {/* 2. Stats Grid (+ Pending Commission) */}
+        <div className="space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
+                <Users className="w-3.5 h-3.5 text-slate-400" /> {t("partnerPortal.leadsCount")}
               </span>
-            )}
+              <div className="text-2xl font-bold text-slate-900 mt-1">
+                {t("partnerPortal.countUnit", { count: summary?.stats?.leads ?? 0 })}
+              </div>
+            </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-600" /> {t("partnerPortal.contractsCount")}
+              </span>
+              <div className="text-2xl font-bold text-emerald-700 mt-1">
+                {t("partnerPortal.countUnit", { count: summary?.stats?.contracts ?? 0 })}
+              </div>
+            </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
+                <Award className="w-3.5 h-3.5 text-amber-500" /> {t("partnerPortal.commission")}
+              </span>
+              <div className="text-2xl font-bold text-amber-600 mt-1">
+                {t("partnerPortal.wonUnit", { amount: (summary?.stats?.commissionTotal ?? 0).toLocaleString() })}
+              </div>
+              {summary?.stats?.commissionIsEstimate !== false && (
+                <span className="inline-block mt-1 text-[11px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                  {t("partnerPortal.estimatedSettlement")}
+                </span>
+              )}
+            </div>
           </div>
+          {pendingComm > 0 && (
+            <div className="flex items-center justify-between px-4 py-2.5 bg-amber-50/70 border border-amber-200 rounded-lg text-xs text-amber-900">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <Clock className="w-3.5 h-3.5 text-amber-600" />
+                {PARTNER_PORTAL_TEXTS.pendingCommissionNotice}
+                <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                  {PARTNER_PORTAL_TEXTS.estimateBadge}
+                </span>
+              </span>
+              <span className="font-bold text-amber-800 text-sm">
+                {pendingComm.toLocaleString()}원
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Bank Account Registration Card */}
+        {/* 3. Review Status */}
+        <PartnerReviewStatusCard
+          reviewStatus={review?.reviewStatus}
+          idVerified={review?.idVerified}
+          bankAccountVerified={review?.bankAccountVerified}
+          trainingCompleted={review?.trainingCompleted}
+          isLoading={reviewStatusQuery.isLoading}
+        />
+
+        {/* 4. Referral Share Link */}
+        {summary?.code && <PartnerShareLinkCard code={summary.code} />}
+
+        {/* 5. Monthly Settlements */}
+        <PartnerMonthlySettlements settlements={summary?.monthlySettlements ?? []} />
+
+        {/* 6. Bank Account Registration Card */}
         <PartnerBankAccountCard token={token} />
 
-        {/* Inbox / Referred Leads */}
+        {/* 7. Inbox / Referred Leads */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
           <h3 className="font-semibold text-slate-800 text-base mb-3 flex items-center gap-2">
             <Users className="w-4 h-4 text-slate-600" /> {t("partnerPortal.referredLeadsTitle")}

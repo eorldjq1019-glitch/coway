@@ -16,6 +16,7 @@ const SENSITIVE_PROCEDURES = new Set([
   "partnerPortal.docs",
   "partnerPortal.getBankAccount",
   "partnerPortal.saveBankAccount",
+  "partnerPortal.reviewStatus",
   "partnerAdmin.revealBankAccount",
   "partnerAdmin.bankAccountView",
   "partnerAdmin.exportSettlementCsv",

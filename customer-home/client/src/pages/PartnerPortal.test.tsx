@@ -13,7 +13,24 @@ let mockSummaryData: any = {
     visitors: 2,
     commissionIsEstimate: true,
   },
-  monthlySettlements: [],
+  monthlySettlements: [
+    {
+      month: "2026-10",
+      contracts: 1,
+      grossAmount: 50000,
+      withholdingTax: 1650,
+      netAmount: 48350,
+      status: "scheduled",
+    },
+  ],
+};
+
+let mockReviewStatusData: any = {
+  reviewStatus: "approved",
+  idVerified: true,
+  bankAccountVerified: true,
+  trainingCompleted: true,
+  reviewedAt: "2026-10-20T00:00:00.000Z",
 };
 
 vi.mock("wouter", () => ({
@@ -60,6 +77,13 @@ vi.mock("@/lib/trpc", () => ({
           isLoading: false,
         }),
       },
+      reviewStatus: {
+        useQuery: () => ({
+          data: mockReviewStatusData,
+          isError: false,
+          isLoading: false,
+        }),
+      },
     },
   },
 }));
@@ -101,5 +125,28 @@ describe("M43: PartnerPortal client render tests", () => {
     };
     const html = renderToString(<PartnerPortal />);
     expect(html).not.toContain("정산 확정 전(추정치)");
+  });
+
+  it("PL-PT1: renders pendingCommission, reviewStatus, referralLink, and monthlySettlements cards", () => {
+    mockSummaryData = {
+      ...mockSummaryData,
+      stats: { ...mockSummaryData.stats, pendingCommission: 15000 },
+    };
+    const html = renderToString(<PartnerPortal />);
+    // Pending commission notice
+    expect(html).toContain("확정 전 예상 수수료");
+    expect(html).toContain("15,000");
+
+    // Review Status card
+    expect(html).toContain("파트너 심사 진행 상황");
+    expect(html).toContain("승인 완료");
+
+    // Share link card
+    expect(html).toContain("내 추천 링크");
+    expect(html).toContain("TEST-CODE-100");
+
+    // Monthly settlements card
+    expect(html).toContain("월별 정산 내역");
+    expect(html).toContain("2026-10");
   });
 });
