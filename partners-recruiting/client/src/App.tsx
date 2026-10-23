@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, useLocation } from "wouter";
+import { gaPageView } from "./lib/ga4";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { LoadingSkeleton } from "./components/LoadingSkeleton";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -33,6 +34,10 @@ function RouteLoading() {
 function Router() {
   const [location] = useLocation();
   const isApply = location.startsWith("/apply");
+
+  useEffect(() => {
+    gaPageView(location);
+  }, [location]);
 
   return (
     <>

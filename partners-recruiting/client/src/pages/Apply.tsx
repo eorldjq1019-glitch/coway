@@ -9,6 +9,7 @@ import { ConsentAccordion, type ConsentItem } from "@/components/ConsentAccordio
 import { TextSizeControl } from "@/components/TextSizeControl";
 import { SiteFooter } from "@/components/SiteFooter";
 import { track as trackEvent } from "@/lib/track";
+import { gaLead } from "@/lib/ga4";
 import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY } from "@shared/privacyConsent";
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 import { ApplyDayLockNotice, isDayLocked } from "./ApplyDayLockNotice";
@@ -62,6 +63,7 @@ export default function Apply() {
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
     onSuccess: (result) => {
+      gaLead();
       trackEvent("apply_submit", "apply");
       try { window?.localStorage?.removeItem?.(draftKey); window?.sessionStorage?.removeItem?.(draftKey); } catch {}
       setIdempotencyKey(crypto.randomUUID());
