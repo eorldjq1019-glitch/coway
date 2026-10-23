@@ -85,6 +85,8 @@ export default [
 
       const textarea = page.locator("textarea").first();
       await textarea.waitFor({ state: "visible", timeout: 10000 });
+      // 문서 조회가 끝나 시드 본문이 들어온 뒤에 채운다(조회 완료 시 화면이 본문을 덮어써 자리표시자가 사라지는 경합 방지)
+      await page.waitForFunction(() => (document.querySelector("textarea")?.value || "").includes("처리방침입니다"), null, { timeout: 10000 });
 
       // 거부 경로: 자리표시자({{...}}) 포함 시 저장 버튼 비활성화 확인 (부수효과 0회)
       await textarea.fill("# 개인정보처리방침\n{{COMPANY_NAME}} 개인정보 방침");
