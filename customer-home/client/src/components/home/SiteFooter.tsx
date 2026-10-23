@@ -49,7 +49,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
               {address && <p>사업장 소재지: {address}</p>}
               {csPhone && (
                 <p className="flex items-center gap-1.5 pt-1 text-slate-300">
-                  <PhoneCall className="w-3.5 h-3.5 text-primary" />
+                  <PhoneCall className="w-3.5 h-3.5 text-slate-300" />
                   <span>고객 상담 / 접수 안내: {csPhone}</span>
                 </p>
               )}
@@ -75,15 +75,15 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
           {/* 우측: 약관 링크 */}
           <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end justify-between gap-4 border-t border-slate-900 md:border-t-0 pt-4 md:pt-0">
             <div className="flex flex-wrap items-center gap-4 text-xs">
-              <Link href="/guide" className="text-slate-400 hover:text-primary transition-colors">
+              <Link href="/guide" className="text-slate-400 hover:text-white transition-colors">
                 {t("footer.guide")}
               </Link>
               <span className="text-slate-700">|</span>
-              <Link href="/privacy" className="font-semibold text-slate-300 hover:text-primary transition-colors">
+              <Link href="/privacy" className="font-semibold text-slate-300 hover:text-white transition-colors">
                 {t("footer.privacy")}
               </Link>
               <span className="text-slate-700">|</span>
-              <Link href="/terms" className="text-slate-400 hover:text-primary transition-colors">
+              <Link href="/terms" className="text-slate-400 hover:text-white transition-colors">
                 {t("footer.terms")}
               </Link>
             </div>
