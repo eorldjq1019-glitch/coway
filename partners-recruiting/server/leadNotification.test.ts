@@ -39,8 +39,8 @@ describe("createLeadNewNotification", () => {
     const doc = docs[0];
     expect(doc?.id).toBe("lead_new_c123");
     expect(doc?.data.type).toBe("lead_new");
-    expect(doc?.data.title).toBe("새 공식대리점 상담 신청");
-    expect(doc?.data.message).toBe("홍**님이 상담을 신청했습니다.");
+    expect(doc?.data.title).toBe("새 세컨드잡 지원");
+    expect(doc?.data.message).toBe("홍**님이 세컨드잡에 지원했습니다.");
     expect(doc?.data.recipientId).toBeNull();
     expect(doc?.data.targetRoles).toEqual(["agent", "manager", "branch_manager", "president", "super_admin"]);
     expect(doc?.data.targetRoles).not.toContain("admin");
@@ -110,8 +110,8 @@ describe("createLeadNewNotification", () => {
     const doc = docs.find((d) => d.id === "lead_reapply_c100_key-abc");
     expect(doc).toBeDefined();
     expect(doc?.data.type).toBe("lead_reapply");
-    expect(doc?.data.title).toBe("공식대리점 재신청");
-    expect(doc?.data.message).toBe("홍**님이 다시 신청했습니다.");
+    expect(doc?.data.title).toBe("세컨드잡 재지원");
+    expect(doc?.data.message).toBe("홍**님이 다시 지원했습니다.");
     expect(doc?.data.branchId).toBe("branch-1");
 
     const res2 = await createLeadNewNotification({

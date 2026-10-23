@@ -21,8 +21,8 @@ export async function createLeadNewNotification(input: {
   try {
     await firestore.collection(OPERATOR_NOTIFICATIONS).doc(id).create(toFirestoreDoc({
       type: isReapply ? "lead_reapply" : "lead_new",
-      title: isReapply ? "공식대리점 재신청" : "새 공식대리점 상담 신청",
-      message: isReapply ? `${maskDisplayName(input.name)}님이 다시 신청했습니다.` : `${maskDisplayName(input.name)}님이 상담을 신청했습니다.`,
+      title: isReapply ? "세컨드잡 재지원" : "새 세컨드잡 지원",
+      message: isReapply ? `${maskDisplayName(input.name)}님이 다시 지원했습니다.` : `${maskDisplayName(input.name)}님이 세컨드잡에 지원했습니다.`,
       recipientId: null,
       targetRoles: [...LEAD_NOTIFICATION_ROLES],
       branchId: input.branchId ?? null,
