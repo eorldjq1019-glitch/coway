@@ -5,6 +5,7 @@ import { getPriceDisclosure } from "@shared/priceDisclosure";
 import { PriceDisclosureLine } from "./PriceDisclosureLine";
 import { STORE_TEXT } from "./storeTexts";
 import { cardThumb } from "./storeTypeOptions";
+import { displayModel } from "@shared/displayModel";
 import type { GlobalPricingRules } from "@shared/pricing";
 
 interface StoreProductCardProps {
@@ -46,7 +47,7 @@ export function StoreProductCard({ product, rules }: StoreProductCardProps) {
 
       <div className="p-3.5 flex flex-col gap-1.5">
         <p className="text-xs text-muted-foreground font-mono truncate">
-          {product.modelCode || product.model || ""}
+          {displayModel(product.modelCode || product.model || "")}
         </p>
 
         <h3 className="text-sm font-semibold text-foreground line-clamp-1 group-hover:text-primary transition-colors">

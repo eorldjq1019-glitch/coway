@@ -1,6 +1,7 @@
 import type { PriceTable, TermMonths, CareType } from "@shared/pricing";
 import type { StoreCategoryNode } from "@shared/storeTypes";
 import { DEFAULT_HOME_LAYOUT, type CategoryShortcutGroup } from "@shared/homeLayout";
+import { displayModel } from "@shared/displayModel";
 import { galleryImages } from "../storePageLogic";
 import { cardThumb } from "../storeTypeOptions";
 
@@ -162,7 +163,7 @@ export function bestCardModel(product: any, rank: number): BestCardModel | null 
     rank,
     id: product.id,
     name: product.name,
-    model: product.modelCode || product.model || "",
+    model: displayModel(product.modelCode || product.model || ""),
     thumb: cardThumb(product) || galleryImages(product)[0] || "",
     listFee: cell.listFee,
     monthlyFee: cell.monthlyFee,

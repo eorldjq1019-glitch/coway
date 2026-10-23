@@ -10,6 +10,7 @@ import { isHeroBannerVisible } from "./homeHeroFilter";
 import { useInViewAutoplay } from "./useInViewAutoplay";
 import { HOME_TOP_TEXT } from "./homeTopTexts";
 import { STORE_TEXT } from "../storeTexts";
+import { displayModel } from "@shared/displayModel";
 
 export function HomeHeroSection() {
   const { data: allBanners, isLoading, isError, refetch } = trpc.store.banners.useQuery();
@@ -88,7 +89,7 @@ export function HomeHeroSection() {
               <Link key={p.id} href={`/product/${p.id}`} className="flex items-center gap-3 p-3 rounded-lg border border-border/70 hover:border-primary/50">
                 {thumb && <img src={thumb} alt={p.name} width={56} height={56} className="w-14 h-14 object-cover rounded" />}
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-muted-foreground font-mono truncate">{p.model}</p>
+                  <p className="text-xs text-muted-foreground font-mono truncate">{displayModel(p.model)}</p>
                   <p className="text-sm font-semibold text-foreground truncate">{p.name}</p>
                 </div>
               </Link>

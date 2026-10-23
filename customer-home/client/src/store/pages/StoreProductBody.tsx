@@ -22,6 +22,7 @@ import { ProductCombos } from "../product/ProductCombos";
 import { ProductMobileBottomBar } from "../product/ProductMobileBottomBar";
 import { StoreBreadcrumb, findDeepestCategoryForProduct, productBreadcrumbItems } from "../StoreBreadcrumb";
 import { formatAsOfDate } from "@shared/priceDisclosure";
+import { displayModel } from "@shared/displayModel";
 import type { TermMonths, CareType } from "@shared/pricing";
 
 export function StoreProductBody() {
@@ -135,7 +136,7 @@ export function StoreProductBody() {
 
         <div className="flex flex-col gap-4">
           <div>
-            <p className="text-xs text-muted-foreground font-mono mb-1">{product.modelCode || product.model || ""}</p>
+            <p className="text-xs text-muted-foreground font-mono mb-1">{displayModel(product.modelCode || product.model || "")}</p>
             <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">{product.name}</h1>
             {badges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
