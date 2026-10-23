@@ -34,37 +34,31 @@ export type LeadFilterInput = {
   createdAt?: unknown;
 };
 
-export type PartnerStage = "new" | "interview" | "approved" | "rejected";
+export type PartnerStage = "new" | "approved" | "rejected";
 
 export function partnerStageOf(lead: {
   status?: string | null;
   partnerApprovalStatus?: string | null;
+  resultType?: string | null;
 }): PartnerStage {
-  // 1. 거절: 승인 거절 상태이거나, 상담 취소/거절/비승인 종결 상태인 경우 (접수에 절대 섞이지 않음)
-  if (
-    lead.partnerApprovalStatus === "rejected" ||
-    lead.status === "rejected" ||
-    lead.status === "cancelled" ||
-    (lead.status === "closed" && lead.partnerApprovalStatus !== "approved")
-  ) {
-    return "rejected";
-  }
-
-  // 2. 승인 완료: 파트너 승인이 완료된 경우
+  // ① 승인(approved) → 승인 완료
   if (lead.partnerApprovalStatus === "approved") {
     return "approved";
   }
 
-  // 3. 면접·상담: 연락 완료 또는 상담 진행 중인 경우
+  // ② 거절 조건 전부 또는 resultType ∈ {보류, 관심 없음} → 보류·탈락
   if (
-    lead.status === "qualified" ||
-    lead.status === "contacted" ||
-    lead.status === "scheduled"
+    lead.partnerApprovalStatus === "rejected" ||
+    lead.status === "rejected" ||
+    lead.status === "cancelled" ||
+    (lead.status === "closed" && lead.partnerApprovalStatus !== "approved") ||
+    lead.resultType === "보류" ||
+    lead.resultType === "관심 없음"
   ) {
-    return "interview";
+    return "rejected";
   }
 
-  // 4. 접수: 신규 지원자
+  // ③ 나머지 → 지원 중 ("new")
   return "new";
 }
 

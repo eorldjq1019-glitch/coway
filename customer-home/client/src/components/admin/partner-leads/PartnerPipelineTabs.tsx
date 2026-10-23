@@ -1,5 +1,5 @@
 import React from "react";
-import { Layers, Clock, PhoneCall, CheckCircle2, Ban } from "lucide-react";
+import { Layers, Clock, CheckCircle2, Ban } from "lucide-react";
 import { PARTNER_LEAD_TEXTS } from "./partnerLeadTexts";
 import type {
   PartnerPipelineTabKey,
@@ -13,6 +13,7 @@ export interface PartnerPipelineTabsProps {
   onTabChange: (tab: PartnerPipelineTabKey) => void;
   counts: PartnerStageCounts;
   className?: string;
+  hasMore?: boolean;
 }
 
 interface TabItem {
@@ -24,7 +25,6 @@ interface TabItem {
 const TABS: TabItem[] = [
   { key: "all", label: PARTNER_LEAD_TEXTS.tabAll, icon: Layers },
   { key: "new", label: PARTNER_LEAD_TEXTS.tabNew, icon: Clock },
-  { key: "interview", label: PARTNER_LEAD_TEXTS.tabInterview, icon: PhoneCall },
   { key: "approved", label: PARTNER_LEAD_TEXTS.tabApproved, icon: CheckCircle2 },
   { key: "rejected", label: PARTNER_LEAD_TEXTS.tabRejected, icon: Ban },
 ];
@@ -34,6 +34,7 @@ export const PartnerPipelineTabs: React.FC<PartnerPipelineTabsProps> = ({
   onTabChange,
   counts,
   className = "",
+  hasMore = false,
 }) => {
   return (
     <div
@@ -49,20 +50,20 @@ export const PartnerPipelineTabs: React.FC<PartnerPipelineTabsProps> = ({
         return (
           <button
             key={tab.key}
-            type="button"
             role="tab"
+            type="button"
             aria-selected={isActive}
-            className={`partner-pipeline-tab ${isActive ? "is-active" : ""}`.trim()}
+            className={`partner-tab-btn ${isActive ? "active" : ""}`.trim()}
             onClick={() => onTabChange(tab.key)}
           >
-            <Icon size={15} />
+            <Icon size={14} />
             <span>{tab.label}</span>
-            <span>({count})</span>
+            <span className="partner-tab-count">
+              ({count}{hasMore ? "+" : ""})
+            </span>
           </button>
         );
       })}
     </div>
   );
 };
-
-export default PartnerPipelineTabs;

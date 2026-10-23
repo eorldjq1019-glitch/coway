@@ -7,10 +7,10 @@ export const PARTNER_LEAD_TEXTS = {
 
   // Pipeline & Filter Tabs
   tabAll: "전체",
-  tabNew: "접수",
-  tabInterview: "면접·상담",
+  tabNew: "지원 중",
+  tabInterview: "지원 중",
   tabApproved: "승인 완료",
-  tabRejected: "거절",
+  tabRejected: "보류·탈락",
 
   // Search & Sort
   searchPlaceholder: "이름, 연락처, 담당자, 추천 코드로 검색",

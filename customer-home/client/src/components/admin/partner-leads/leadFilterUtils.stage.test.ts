@@ -1,39 +1,61 @@
-import { describe, expect, it } from "vitest";
-import { partnerStageOf } from "./leadFilterUtils";
+import { describe, it, expect } from "vitest";
+import { partnerStageOf, type PartnerStage } from "./leadFilterUtils";
 
-describe("leadFilterUtils.stage tests (RD3 단계 판정)", () => {
-  it("거절(승인상태 rejected) → rejected (접수 아님)", () => {
-    // 신규(status: 'new') 상태더라도 partnerApprovalStatus 가 rejected 이면 절대 '접수'가 아니라 '거절'이어야 함
-    const lead = {
-      status: "new",
-      partnerApprovalStatus: "rejected",
-    };
-    expect(partnerStageOf(lead)).toBe("rejected");
+describe("leadFilterUtils.stage tests (PL-PLD1 단계 판정 갱신)", () => {
+  it("1. 승인(approved) → 항상 approved (승인 완료 우선)", () => {
+    // approved + 보류
+    expect(
+      partnerStageOf({
+        partnerApprovalStatus: "approved",
+        status: "contacted",
+        resultType: "보류",
+      })
+    ).toBe("approved");
+
+    // approved + 관심 없음
+    expect(
+      partnerStageOf({
+        partnerApprovalStatus: "approved",
+        resultType: "관심 없음",
+      })
+    ).toBe("approved");
   });
 
-  it("승인(승인상태 approved) → approved", () => {
-    const lead = {
-      status: "contacted",
-      partnerApprovalStatus: "approved",
-    };
-    expect(partnerStageOf(lead)).toBe("approved");
+  it("2. 거절 조건 및 resultType 보류/관심 없음 → rejected (보류·탈락)", () => {
+    // 거절 승인상태
+    expect(
+      partnerStageOf({
+        partnerApprovalStatus: "rejected",
+        status: "new",
+      })
+    ).toBe("rejected");
+
+    // 상태 취소/거절
+    expect(partnerStageOf({ status: "cancelled" })).toBe("rejected");
+    expect(partnerStageOf({ status: "rejected" })).toBe("rejected");
+    expect(partnerStageOf({ status: "closed", partnerApprovalStatus: "pending" })).toBe("rejected");
+
+    // resultType '보류' 또는 '관심 없음'
+    expect(partnerStageOf({ status: "new", resultType: "보류" })).toBe("rejected");
+    expect(partnerStageOf({ status: "qualified", resultType: "관심 없음" })).toBe("rejected");
   });
 
-  it("contacted / qualified → interview (면접·상담)", () => {
-    expect(partnerStageOf({ status: "contacted", partnerApprovalStatus: "pending" })).toBe("interview");
-    expect(partnerStageOf({ status: "qualified", partnerApprovalStatus: "pending" })).toBe("interview");
-    expect(partnerStageOf({ status: "scheduled", partnerApprovalStatus: "pending" })).toBe("interview");
-  });
-
-  it("새 지원 → new (접수)", () => {
+  it("3. 나머지 지원자 → new (지원 중)", () => {
+    // 신규 지원
     expect(partnerStageOf({ status: "new", partnerApprovalStatus: "pending" })).toBe("new");
     expect(partnerStageOf({ status: "new" })).toBe("new");
     expect(partnerStageOf({ status: "agent_pending_confirmation" })).toBe("new");
-  });
 
-  it("상담 취소(cancelled) 및 거절 상태값 → rejected", () => {
-    expect(partnerStageOf({ status: "cancelled", partnerApprovalStatus: "pending" })).toBe("rejected");
-    expect(partnerStageOf({ status: "rejected", partnerApprovalStatus: "pending" })).toBe("rejected");
-    expect(partnerStageOf({ status: "closed", partnerApprovalStatus: "pending" })).toBe("rejected");
+    // 면접·상담 진행 중 (contacted, qualified, scheduled)
+    expect(partnerStageOf({ status: "contacted", partnerApprovalStatus: "pending" })).toBe("new");
+    expect(partnerStageOf({ status: "qualified", partnerApprovalStatus: "pending" })).toBe("new");
+    expect(partnerStageOf({ status: "scheduled", partnerApprovalStatus: "pending" })).toBe("new");
+
+    // resultType null, undefined, 목록 밖 문자열
+    expect(partnerStageOf({ status: "contacted", resultType: null })).toBe("new");
+    expect(partnerStageOf({ status: "contacted", resultType: "상담 예정" })).toBe("new");
+    expect(partnerStageOf({ status: "qualified", resultType: "관심 있음" })).toBe("new");
+    expect(partnerStageOf({ status: "qualified", resultType: "전환 완료" })).toBe("new");
+    expect(partnerStageOf({ status: "qualified", resultType: "알수없는결과" })).toBe("new");
   });
 });
