@@ -84,8 +84,10 @@ describe("Apply.dayLock — 요일별 신청 잠금 안내 및 버튼 제어", (
 
     const { container } = render(<Apply />);
 
-    // 안내 박스 없음 확인
+    // 당일 잠금 안내 박스(빨간 경고) 없음 확인
     expect(screen.queryByTestId("apply-day-lock-notice")).toBeNull();
+    // 상시 잠금 안내 박스(회색 안내) 표시 확인
+    expect(screen.getByTestId("apply-day-lock-info")).toBeDefined();
 
     // 개인정보 동의 체크 전: disabled, 체크 후: 활성화
     const submitBtn = screen.getByRole("button", { name: "상담 신청하기" }) as HTMLButtonElement;

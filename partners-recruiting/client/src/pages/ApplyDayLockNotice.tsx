@@ -46,18 +46,31 @@ interface ApplyDayLockNoticeProps {
 }
 
 export function ApplyDayLockNotice({ lockedWeekdays, now = new Date() }: ApplyDayLockNoticeProps) {
-  if (!isDayLocked(lockedWeekdays, now)) return null;
-  const today = kstWeekdayFromDate(now);
-  const todayName = KST_WEEKDAY_NAMES[today] ?? "";
-  const lockedListText = formatLockedDaysText(lockedWeekdays || []);
+  if (!Array.isArray(lockedWeekdays) || lockedWeekdays.length === 0) return null;
 
+  if (isDayLocked(lockedWeekdays, now)) {
+    const today = kstWeekdayFromDate(now);
+    const todayName = KST_WEEKDAY_NAMES[today] ?? "";
+    const lockedListText = formatLockedDaysText(lockedWeekdays);
+
+    return (
+      <div
+        role="alert"
+        data-testid="apply-day-lock-notice"
+        className="p-3 mb-4 rounded-xl text-sm font-medium border text-red-600 bg-red-500/10 border-red-500/30"
+      >
+        오늘({todayName})은 신청을 받지 않습니다. 잠금 요일: {lockedListText}. 다른 요일에 다시 신청해 주세요.
+      </div>
+    );
+  }
+
+  const lockedListText = formatLockedDaysText(lockedWeekdays);
   return (
     <div
-      role="alert"
-      data-testid="apply-day-lock-notice"
-      className="p-3 mb-4 rounded-xl text-sm font-medium border text-red-600 bg-red-500/10 border-red-500/30"
+      data-testid="apply-day-lock-info"
+      className="p-3 mb-4 rounded-xl text-sm border border-border text-muted-foreground"
     >
-      오늘({todayName})은 신청을 받지 않습니다. 잠금 요일: {lockedListText}. 다른 요일에 다시 신청해 주세요.
+      {lockedListText}요일에는 신청을 받지 않아요. 다른 요일에 신청해 주세요.
     </div>
   );
 }

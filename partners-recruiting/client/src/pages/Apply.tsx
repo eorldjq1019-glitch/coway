@@ -12,20 +12,12 @@ import { track as trackEvent } from "@/lib/track";
 import { gaLead } from "@/lib/ga4";
 import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY } from "@shared/privacyConsent";
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
-import { ApplyDayLockNotice, isDayLocked } from "./ApplyDayLockNotice";
+import { ApplyDayLockNotice, isDayLocked, KST_WEEKDAY_SHORT } from "./ApplyDayLockNotice";
 import { OPERATING_NOTICE } from "@shared/operatingHours";
 import { timeOptions, weekdayOptions, sanitizePreferenceDraft } from "./ApplyTimeOptions";
 
-
-
-
-
-
-
-
 const contactMethodOptions = [
   { value: "전화", caption: "전화로 안내받기" }, { value: "문자 메시지", caption: "문자로 안내받기" }, { value: "카카오톡", caption: "카카오톡으로 안내받기" },
-
 ] as const;
 const draftKey = "coway-partners-apply-preferences";
 type ContactMethod = (typeof contactMethodOptions)[number]["value"];
@@ -59,6 +51,20 @@ export default function Apply() {
   const configQuery = trpc.public.config?.useQuery ? trpc.public.config.useQuery() : { data: null };
   const configData = configQuery.data;
   const isLocked = isDayLocked(configData?.applyLockedWeekdays);
+  const lockedDayStrings = useMemo(() => {
+    const list = configData?.applyLockedWeekdays;
+    if (!Array.isArray(list)) return [];
+    return list.map((d) => KST_WEEKDAY_SHORT[d]).filter(Boolean);
+  }, [configData?.applyLockedWeekdays]);
+
+  useEffect(() => {
+    if (lockedDayStrings.length > 0) {
+      setPreferredDays((current) => {
+        const filtered = current.filter((d) => !lockedDayStrings.includes(d));
+        return filtered.length !== current.length ? filtered : current;
+      });
+    }
+  }, [lockedDayStrings]);
   const values = { name, phone, preferredTime, preferredTimeSlot, preferredContactMethod, consent: consentValues.privacy };
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
@@ -151,7 +157,20 @@ export default function Apply() {
           <label><span>연락처</span><input id="apply-phone-input" value={phone} onChange={(event) => setPhone(formatKoreanMobilePhone(event.target.value))} onBlur={() => validateField("phone")} placeholder="010-0000-0000" inputMode="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} required />{fieldError("phone")}</label>
           <label><span>상담 희망 시간</span><select id="apply-time-select" value={preferredTime} onChange={(event) => { setPreferredTime(event.target.value); setPreferredTimeSlot(""); setErrors((current) => ({ ...current, preferredTime: undefined, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTime")} aria-invalid={Boolean(errors.preferredTime)} aria-describedby={errors.preferredTime ? "preferredTime-error" : undefined} required><option value="" disabled>상담 가능 시간을 선택해 주세요</option>{timeOptions.map((time) => <option key={time.label} value={time.label}>{time.label}</option>)}</select>{fieldError("preferredTime")}</label>
           <label><span>세부 상담 시간대</span><select id="apply-timeslot-select" value={preferredTimeSlot} onChange={(event) => { setPreferredTimeSlot(event.target.value); setErrors((current) => ({ ...current, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTimeSlot")} disabled={!preferredTime} aria-invalid={Boolean(errors.preferredTimeSlot)} aria-describedby={errors.preferredTimeSlot ? "preferredTimeSlot-error" : undefined} required><option value="" disabled>{preferredTime ? "희망 시간대를 선택해 주세요" : "상담 희망 시간을 먼저 선택해 주세요"}</option>{timeOptions.find((time) => time.label === preferredTime)?.slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select>{fieldError("preferredTimeSlot")}</label>
-          <fieldset className="weekday-field"><legend>상담 가능 요일 <small>(선택)</small></legend><p>가능한 요일을 선택하면 상담 일정 조율에 참고합니다.</p><div>{weekdayOptions.map((day) => <label key={day} className={preferredDays.includes(day) ? "selected" : ""}><input type="checkbox" checked={preferredDays.includes(day)} onChange={() => setPreferredDays((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day])} />{day}</label>)}</div></fieldset>
+          <fieldset className="weekday-field"><legend>상담 가능 요일 <small>(선택)</small></legend><p>가능한 요일을 선택하면 상담 일정 조율에 참고합니다.</p><div>{weekdayOptions.map((day) => {
+            const isDayDisabled = lockedDayStrings.includes(day);
+            return (
+              <label key={day} className={`${preferredDays.includes(day) ? "selected" : ""} ${isDayDisabled ? "opacity-50 cursor-not-allowed text-muted-foreground" : ""}`}>
+                <input
+                  type="checkbox"
+                  checked={preferredDays.includes(day)}
+                  disabled={isDayDisabled}
+                  onChange={() => setPreferredDays((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day])}
+                />
+                {day}{isDayDisabled && <span className="text-xs ml-1">(신청 불가)</span>}
+              </label>
+            );
+          })}</div></fieldset>
           <fieldset className="contact-method-field" aria-describedby={errors.preferredContactMethod ? "preferredContactMethod-error" : undefined}><legend>선호 연락 방법</legend><p>상담 전담자가 안내를 드릴 방법을 선택해 주세요.</p><div className="contact-method-options">{contactMethodOptions.map((method) => <label key={method.value} className={`contact-method-option ${preferredContactMethod === method.value ? "selected" : ""}`}><input type="radio" name="preferredContactMethod" value={method.value} checked={preferredContactMethod === method.value} onChange={() => { setPreferredContactMethod(method.value); setErrors((current) => ({ ...current, preferredContactMethod: undefined })); }} required /><strong>{method.value}</strong><small>{method.caption}</small></label>)}</div>{fieldError("preferredContactMethod")}</fieldset>
           {attribution.referralCode && isReferralVerified() && <div className="referral-note"><Check size={15} /> 추천 코드 <strong>{attribution.referralCode}</strong>가 적용되었어요.</div>}
           <div className="mt-5">
