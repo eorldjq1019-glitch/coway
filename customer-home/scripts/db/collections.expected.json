@@ -1,7 +1,7 @@
 {
-  "total": 117,
-  "properCount": 68,
-  "simpleCount": 49,
+  "total": 119,
+  "properCount": 72,
+  "simpleCount": 47,
   "proper": [
     "activities(하위)",
     "agentAttendances",
@@ -40,10 +40,13 @@
     "messageTemplates",
     "operationNotes",
     "operatorNotifications",
+    "partnerLeadAliases",
+    "partnerLeadGuards",
     "partnerPortalTokens",
     "partnerReviews",
     "partnerSettlements",
     "pendingPricing(하위)",
+    "pricing_rules_history",
     "productPositions",
     "productRentalPlans",
     "products",
@@ -69,6 +72,7 @@
     "storeCategories",
     "storeReviews",
     "sync_failures",
+    "systemConfigs",
     "users",
     "votes"
   ],
@@ -100,7 +104,6 @@
     "partnerHeroSlides",
     "partners",
     "priceHistory(하위)",
-    "pricing_rules_history",
     "privacy_consents",
     "privacyRequests",
     "productCompatibilityRules",
@@ -119,7 +122,6 @@
     "statusHistory(하위)",
     "system_feature_flags",
     "system_meta",
-    "systemConfigs",
     "systemConfigurations",
     "trackingEvents"
   ]
