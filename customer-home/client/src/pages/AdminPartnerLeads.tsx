@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RefreshCw, Search, Ban } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { ROLE_RANK } from "@shared/roles";
@@ -14,6 +14,11 @@ import { AdminInboxExportButton } from "@/components/admin/AdminInboxExportButto
 import { AdminLeadDateQuickBar } from "@/components/admin/AdminLeadDateQuickBar";
 import { PartnerPipelineTabs } from "@/components/admin/partner-leads/PartnerPipelineTabs";
 import { usePartnerLeadFilters } from "@/components/admin/partner-leads/usePartnerLeadFilters";
+import {
+  PartnerLeadFilterChips,
+  PartnerLeadTableHeader,
+  PartnerLeadLoadMore,
+} from "@/components/admin/partner-leads/PartnerLeadFilterChips";
 import { PARTNER_LEADS_TEXT } from "@/lib/partnerLeadsText";
 import { PARTNER_LEAD_TEXTS } from "@/components/admin/partner-leads/partnerLeadTexts";
 import "./AdminPartnerLeads.css";
@@ -28,7 +33,6 @@ function PartnerLeadsContent() {
   const detail = trpc.partnerAdmin.leadDetail.useQuery({ id: selectedId ?? "" }, { enabled: Boolean(selectedId) });
 
   const refresh = () => Promise.all([leadInbox.refetch(), selectedId ? utils.partnerAdmin.leadDetail.invalidate({ id: selectedId }) : Promise.resolve()]);
-
   const update = trpc.partnerAdmin.updateLead.useMutation({ onSuccess: refresh, onError: (e) => toast.error(e.message) });
   const addNote = trpc.partnerAdmin.addLeadNote.useMutation({
     onSuccess: () => { setNote(""); refresh(); toast.success(PARTNER_LEAD_TEXTS.toastMemoSaved); },
@@ -79,37 +83,28 @@ function PartnerLeadsContent() {
         activeTab={filters.stageFilter}
         onTabChange={filters.setStageFilter}
         counts={filters.counts}
+        hasMore={Boolean(leadInbox.hasMore)}
       />
 
-      <div className="partner-toolbar">
-        <div className="partner-search-box">
-          <Search size={15} />
-          <input
-            type="text"
-            placeholder={PARTNER_LEAD_TEXTS.searchPlaceholder}
-            value={filters.query}
-            onChange={(e) => filters.setQuery(e.target.value)}
-            aria-label={PARTNER_LEAD_TEXTS.searchPlaceholder}
-          />
-          {filters.query && (
-            <button type="button" onClick={() => filters.setQuery("")} aria-label={PARTNER_LEAD_TEXTS.searchClear}>
-              <Ban size={13} />
-            </button>
-          )}
-        </div>
-        <select
-          className="admin-filter-select"
-          value={filters.sortOrder}
-          onChange={(e) => filters.setSortOrder(e.target.value as "latest" | "oldest")}
-          aria-label={PARTNER_LEAD_TEXTS.sortLabel}
-        >
-          <option value="latest">{PARTNER_LEAD_TEXTS.sortLatest}</option>
-          <option value="oldest">{PARTNER_LEAD_TEXTS.sortOldest}</option>
-        </select>
-      </div>
+      <PartnerLeadFilterChips
+        staffList={staff.data ?? []}
+        assigneeFilter={filters.assigneeFilter}
+        onAssigneeChange={filters.setAssigneeFilter}
+        priorityFilter={filters.priorityFilter}
+        onPriorityChange={filters.setPriorityFilter}
+        resultTypeFilter={filters.resultTypeFilter}
+        onResultTypeChange={filters.setResultTypeFilter}
+        query={filters.query}
+        onQueryChange={filters.setQuery}
+        sortOrder={filters.sortOrder}
+        onSortOrderChange={filters.setSortOrder}
+        onReset={filters.resetFilters}
+        isFiltered={filters.isFiltered}
+      />
 
       <div className="partner-split-layout">
         <div className="partner-lead-list">
+          <PartnerLeadTableHeader />
           {filters.filteredLeads.map((lead) => (
             <div key={lead.id} className="partner-lead-card">
               <PartnerLeadRow
@@ -117,6 +112,7 @@ function PartnerLeadsContent() {
                 isSelected={selectedId === lead.id}
                 onSelect={setSelectedId}
                 onStatusChange={(id, status) => update.mutate({ id, status: status as any })}
+                staffList={staff.data ?? []}
               />
               {lead.partnerApprovalStatus === "approved" && (
                 <div className="partner-link-badge-row">
@@ -129,6 +125,13 @@ function PartnerLeadsContent() {
               )}
             </div>
           ))}
+
+          <PartnerLeadLoadMore
+            hasMore={Boolean(leadInbox.hasMore)}
+            isLoadingMore={Boolean(leadInbox.isLoadingMore)}
+            onLoadMore={() => leadInbox.loadMore?.()}
+          />
+
           {leadInbox.isLoading && <div className="partner-empty-state"><p>{PARTNER_LEADS_TEXT.loading}</p></div>}
           {leadInbox.isError && (
             <div className="partner-empty-state">
