@@ -58,8 +58,13 @@ export const productsRouter = router({
   upsert: firebaseAdminProcedure.input(productUpsertInput).mutation(async ({ input, ctx }) => {
     try {
       const { rentalPlans, positions, specs, tags, visible, expectedVersion, ...baseProduct } = input;
-      const sched = await (await import("../db/pricingScheduleSplit.js")).maybeSchedulePriceTable(input.id, input.priceTable, ctx.user?.email ?? ctx.user?.openId ?? "admin");
+      const { isPriceTableScheduled } = await import("../db/pricingScheduleSplit.js");
+      const sched = isPriceTableScheduled(input.priceTable);
       const cleanBaseProduct: any = Object.fromEntries(Object.entries(baseProduct).filter(([k, v]) => v !== undefined && (!sched.scheduled || k !== "priceTable")));
+      const actor = ctx.user?.email ?? ctx.user?.openId ?? "admin";
+      const scheduleOption = sched.scheduled && input.priceTable
+        ? { priceTable: input.priceTable, actor, actorEmail: ctx.user?.email ?? null }
+        : undefined;
       const res = await upsertProductCatalogItem(
         {
           ...cleanBaseProduct,
@@ -71,13 +76,16 @@ export const productsRouter = router({
           specsJson: specs, tagsJson: tags || [], visible: visible ? 1 : 0,
         },
         rentalPlans,
-        positions
+        positions,
+        ctx.user?.role ?? "anonymous",
+        scheduleOption
       );
       const actorId = ctx.user?.openId ?? "firebase-admin";
       await createAuditLog({ actorId, actorEmail: ctx.user?.email ?? null, action: "product.upsert", entityType: "product", entityId: input.id, afterJson: { ...input, version: res.version } });
       if (input.priceTable && !sched.scheduled) await saveProductPriceHistory(input.id, input.priceTable, actorId);
       return { success: true, version: res.version };
     } catch (err: any) {
+      if (err instanceof TRPCError) throw err;
       if (err?.message === "CONFLICT_VERSION_MISMATCH") throw new TRPCError({ code: "CONFLICT", message: "다른 관리자가 먼저 제품 정보를 수정했습니다. 새로고침 후 다시 시도해주세요." });
       throw err;
     }
