@@ -1,37 +1,51 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { leaveStatus, leaveDays, type LeaveStatus } from "../../../../shared/leavePeriod.js";
+import { ymdKst } from "../../../../shared/kst.js";
+import { LeaveRangeCalendar } from "./LeaveRangeCalendar";
+import { Calendar as CalendarIcon } from "lucide-react";
 
 export interface AgentUserItem {
   id?: string;
   openId?: string;
   name?: string | null;
   role?: string;
+  assignPauseFrom?: string | null;
   assignPausedUntil?: string | null;
 }
 
 export interface AgentAssignPauseControlProps {
   user: AgentUserItem;
   onSuccess?: () => void;
+  todayKst?: string;
 }
 
-export function AgentAssignPauseControl({ user, onSuccess }: AgentAssignPauseControlProps) {
+export function formatKoreanDate(dStr: string): string {
+  const [y, m, d] = dStr.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  const dow = ["일", "월", "화", "수", "목", "금", "토"][date.getUTCDay()];
+  return `${m}월 ${d}일(${dow})`;
+}
+
+export function AgentAssignPauseControl({ user, onSuccess, todayKst }: AgentAssignPauseControlProps) {
   const { t } = useI18n();
-  const currentUntil = user.assignPausedUntil ?? null;
-  const [dateInput, setDateInput] = useState(currentUntil ?? "");
+  const today = todayKst ?? ymdKst();
+  const [rangeFrom, setRangeFrom] = useState<string | null>(user.assignPauseFrom ?? null);
+  const [rangeUntil, setRangeUntil] = useState<string | null>(user.assignPausedUntil ?? null);
+  const [popoverOpen, setPopoverOpen] = useState(false);
 
   useEffect(() => {
-    setDateInput(currentUntil ?? "");
-  }, [currentUntil]);
+    setRangeFrom(user.assignPauseFrom ?? null);
+    setRangeUntil(user.assignPausedUntil ?? null);
+  }, [user.assignPauseFrom, user.assignPausedUntil]);
 
   const adminApi = trpc.admin as Record<string, any>;
   if (!adminApi.setAssignPause) {
-    adminApi.setAssignPause = {
-      useMutation: () => ({ mutate: () => {}, isPending: false }),
-    };
+    adminApi.setAssignPause = { useMutation: () => ({ mutate: () => {}, isPending: false }) };
   }
 
   const setAssignPauseMut = trpc.admin.setAssignPause.useMutation({
@@ -40,7 +54,8 @@ export function AgentAssignPauseControl({ user, onSuccess }: AgentAssignPauseCon
         toast.success(t("agentPause.saved", { defaultValue: "배정 제외가 설정되었습니다." }));
       } else {
         toast.success(t("agentPause.cleared", { defaultValue: "배정 제외가 해제되었습니다." }));
-        setDateInput("");
+        setRangeFrom(null);
+        setRangeUntil(null);
       }
       onSuccess?.();
     },
@@ -50,15 +65,12 @@ export function AgentAssignPauseControl({ user, onSuccess }: AgentAssignPauseCon
   });
 
   const handleSave = () => {
-    if (!dateInput) {
-      toast.error("복귀 날짜(YYYY-MM-DD)를 입력해 주세요.");
-      return;
-    }
     const targetUserId = user.openId || user.id;
-    if (!targetUserId) return;
+    if (!targetUserId || !rangeUntil) return;
     setAssignPauseMut.mutate({
       userId: targetUserId,
-      until: dateInput,
+      from: rangeFrom,
+      until: rangeUntil,
     });
   };
 
@@ -71,77 +83,75 @@ export function AgentAssignPauseControl({ user, onSuccess }: AgentAssignPauseCon
     });
   };
 
-  const isPaused = Boolean(currentUntil);
-  const statusDisplay = currentUntil
-    ? `${currentUntil.length >= 10 ? currentUntil.slice(5) : currentUntil}까지 배정 제외`
-    : null;
+  const currentStatus: LeaveStatus = leaveStatus(user.assignPauseFrom, user.assignPausedUntil, today);
+  const statusLabel = currentStatus === "onLeave"
+    ? t("agentPause.statusOnLeave", { defaultValue: "휴가 중" })
+    : currentStatus === "scheduled"
+    ? t("agentPause.statusScheduled", { defaultValue: "휴가 예정" })
+    : t("agentPause.statusNone", { defaultValue: "없음" });
+
+  const isPaused = Boolean(user.assignPausedUntil);
+  const days = rangeFrom && rangeUntil ? leaveDays(rangeFrom, rangeUntil) : null;
+  const summaryText = rangeFrom && rangeUntil && days !== null
+    ? `${formatKoreanDate(rangeFrom)} ~ ${formatKoreanDate(rangeUntil)} · ${days}일`
+    : rangeUntil ? `시작일 미기록 ~ ${formatKoreanDate(rangeUntil)}` : null;
+
+  const badgeBg = currentStatus === "onLeave" ? "#fef3c7" : currentStatus === "scheduled" ? "#dbeafe" : "#f3f4f6";
+  const badgeColor = currentStatus === "onLeave" ? "#92400e" : currentStatus === "scheduled" ? "#1e40af" : "#6b7280";
 
   return (
     <div
       style={{
-        marginTop: "6px",
-        padding: "8px 10px",
-        background: "var(--admin-bg)",
-        border: "1px solid var(--admin-card-border)",
-        borderRadius: "6px",
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "8px",
-        fontSize: "12px",
+        marginTop: "6px", padding: "8px 10px", background: "var(--admin-bg)",
+        border: "1px solid var(--admin-card-border)", borderRadius: "6px",
+        display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between",
+        gap: "8px", fontSize: "12px",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
         <span style={{ fontWeight: 600, color: "var(--admin-text-main)" }}>
           {t("agentPause.label", { defaultValue: "배정 제외(휴가)" })}
         </span>
-        {statusDisplay && (
-          <span
-            style={{
-              padding: "2px 6px",
-              borderRadius: "4px",
-              background: "var(--admin-card)",
-              border: "1px solid var(--admin-warning)",
-              color: "var(--admin-warning-text)",
-              fontSize: "11px",
-              fontWeight: 500,
-            }}
-          >
-            {statusDisplay}
-          </span>
+        <span style={{ padding: "2px 6px", borderRadius: "4px", background: badgeBg, color: badgeColor, fontSize: "11px", fontWeight: 600 }}>
+          {statusLabel}
+        </span>
+        {summaryText && (
+          <span style={{ color: "var(--admin-text-muted, #6b7280)", fontSize: "11px" }}>{summaryText}</span>
         )}
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-        <Input
-          type="date"
-          aria-label={t("agentPause.dateInputLabel", { defaultValue: "배정 제외 복귀일" })}
-          value={dateInput}
-          onChange={(e) => setDateInput(e.target.value)}
-          disabled={setAssignPauseMut.isPending}
-          style={{
-            height: "26px",
-            fontSize: "11px",
-            width: "135px",
-            padding: "2px 6px",
-            background: "var(--admin-card)",
-            borderColor: "var(--admin-card-border)",
-            color: "var(--admin-text-main)",
-          }}
-        />
+        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={setAssignPauseMut.isPending}
+              style={{ height: "26px", fontSize: "11px", padding: "0 8px" }}
+            >
+              <CalendarIcon size={12} style={{ marginRight: "4px" }} />
+              {t("agentPause.rangeSelect", { defaultValue: "기간 선택" })}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" style={{ width: "auto", padding: "8px" }}>
+            <LeaveRangeCalendar
+              value={{ from: rangeFrom, until: rangeUntil }}
+              todayKst={today}
+              onChange={(range) => {
+                setRangeFrom(range.from);
+                setRangeUntil(range.until);
+                setPopoverOpen(false);
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+
         <Button
           size="sm"
           variant="outline"
           onClick={handleSave}
-          disabled={setAssignPauseMut.isPending || !dateInput}
-          style={{
-            height: "26px",
-            fontSize: "11px",
-            padding: "0 8px",
-            borderColor: "var(--admin-card-border)",
-            color: "var(--admin-text-main)",
-          }}
+          disabled={setAssignPauseMut.isPending || !rangeUntil}
+          style={{ height: "26px", fontSize: "11px", padding: "0 8px" }}
         >
           {t("agentPause.save", { defaultValue: "저장" })}
         </Button>
@@ -155,8 +165,8 @@ export function AgentAssignPauseControl({ user, onSuccess }: AgentAssignPauseCon
               height: "26px",
               fontSize: "11px",
               padding: "0 8px",
-              borderColor: "var(--admin-danger)",
-              color: "var(--admin-danger-text)",
+              borderColor: "var(--admin-danger, #ef4444)",
+              color: "var(--admin-danger-text, #ef4444)",
             }}
           >
             {t("agentPause.clear", { defaultValue: "해제" })}
