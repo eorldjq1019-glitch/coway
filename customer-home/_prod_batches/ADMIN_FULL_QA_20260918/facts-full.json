@@ -2,9 +2,9 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "982cf56c-ca9d-4225-bf02-7c0406d26cfe",
-    "startedAt": "2026-10-23T01:09:36.337Z",
-    "commit": "dbbacc8725464e82c871776f6d30a5afde110589",
+    "nonce": "b250bd9d-e805-41e0-baa3-b7ecfeac16b5",
+    "startedAt": "2026-10-23T04:40:51.514Z",
+    "commit": "c4be5311b98635ca90b560f684b136668ce7c503",
     "mode": "emulator"
   },
   "routes": {
@@ -437,7 +437,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:5994cc865c0f8d74a8198817:92ff905f69b5e224576059ff227a6417:f3975c72b0f57468007bc251f023e1bd",
+        "actual": "enc:v1:1c41c74e18ec81fb362d5f77:2135a3c4b13fdb13537f5b1b2bc3aec9:6649f181da703cc76d01b35829bc11c7",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -733,8 +733,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "CWE9X6RY",
-        "expected": "CWE9X6RY"
+        "actual": "CWZ8PURA",
+        "expected": "CWZ8PURA"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -812,12 +812,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1792717704,
-          "_nanoseconds": 547000000
+          "_seconds": 1792730370,
+          "_nanoseconds": 451000000
         },
         "expected": {
-          "_seconds": 1792717704,
-          "_nanoseconds": 547000000
+          "_seconds": 1792730370,
+          "_nanoseconds": 451000000
         }
       },
       "consoleErrors": [],
@@ -1723,8 +1723,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1792717773366",
-        "expected": "qa_cfg_1792717773366"
+        "actual": "qa_cfg_1792730448343",
+        "expected": "qa_cfg_1792730448343"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -2345,17 +2345,18 @@
     ],
     "reads": {
       "/admin": {
-        "total": 338,
+        "total": 340,
         "byCollection": {
           "users": 28,
+          "system_feature_flags": 2,
           "agentAttendances": 18,
-          "consultationRequests": 78,
           "operatorNotifications": 6,
+          "consultationRequests": 78,
           "productPositions": 27,
           "productRentalPlans": 36,
           "products": 143,
-          "operationNotes": 0,
-          "organizationUnits": 2
+          "organizationUnits": 2,
+          "operationNotes": 0
         }
       },
       "/admin/products": {
@@ -2365,8 +2366,8 @@
           "agentAttendances": 2,
           "storeCategories": 0,
           "operatorNotifications": 6,
-          "productRentalPlans": 36,
           "productPositions": 27,
+          "productRentalPlans": 36,
           "products": 143,
           "systemConfigs": 2,
           "organizationUnits": 2
@@ -2402,9 +2403,10 @@
         }
       },
       "/admin/approvals": {
-        "total": 30,
+        "total": 32,
         "byCollection": {
           "users": 20,
+          "system_feature_flags": 2,
           "agentAttendances": 2,
           "operatorNotifications": 6,
           "organizationUnits": 2
@@ -2415,8 +2417,8 @@
         "byCollection": {
           "users": 2,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
-          "organizationUnits": 2
+          "organizationUnits": 2,
+          "operatorNotifications": 6
         }
       },
       "/admin/inbox": {
@@ -2424,8 +2426,8 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "consultationRequests": 5,
+          "operatorNotifications": 6,
           "organizationUnits": 2
         }
       },
@@ -2434,10 +2436,10 @@
         "byCollection": {
           "users": 20,
           "agentAttendances": 2,
-          "consultationRequests": 27,
           "operatorNotifications": 6,
-          "productRentalPlans": 36,
+          "consultationRequests": 27,
           "productPositions": 27,
+          "productRentalPlans": 36,
           "products": 143,
           "organizationUnits": 2
         }
@@ -2463,9 +2465,9 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "promotionRules": 1,
           "productCompatibilityRules": 1,
           "operatorNotifications": 6,
+          "promotionRules": 1,
           "productRentalPlans": 36,
           "productPositions": 27,
           "products": 143,
@@ -2477,10 +2479,10 @@
         "byCollection": {
           "users": 17,
           "agentAttendances": 2,
-          "consultationRequests": 26,
           "operatorNotifications": 6,
-          "organizationUnits": 2,
-          "compliance_flags": 1
+          "consultationRequests": 26,
+          "compliance_flags": 1,
+          "organizationUnits": 2
         }
       },
       "/admin/partner-referrals": {
@@ -2492,11 +2494,11 @@
           "referralUsages": 0,
           "referralCodes": 28,
           "siteSettings": 8,
-          "rewardAdjustments": 0,
-          "consultationRequests": 0,
-          "attributionDisputes": 1,
-          "organizationUnits": 2,
           "settlements": 6,
+          "rewardAdjustments": 0,
+          "organizationUnits": 2,
+          "attributionDisputes": 1,
+          "consultationRequests": 0,
           "partnerSettlements": 0
         }
       },
@@ -2507,23 +2509,22 @@
           "agentAttendances": 2,
           "operatorNotifications": 6,
           "siteSettings": 2,
-          "organizationUnits": 2,
-          "appNotifications": 1,
           "referralUsages": 0,
+          "organizationUnits": 2,
           "trackingEvents": 0,
+          "appNotifications": 1,
           "consultationRequests": 23,
           "referralCodes": 8
         }
       },
       "/admin/partner-content": {
-        "total": 15,
+        "total": 13,
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
           "operatorNotifications": 6,
           "contentItems": 0,
-          "organizationUnits": 2,
-          "system_feature_flags": 2
+          "organizationUnits": 2
         }
       },
       "/admin/partner-frontend": {
@@ -2542,8 +2543,8 @@
           "users": 4,
           "agentAttendances": 2,
           "campaigns": 2,
-          "trackingEvents": 0,
           "operatorNotifications": 6,
+          "trackingEvents": 0,
           "consultationRequests": 50,
           "promoLinks": 0,
           "organizationUnits": 2,
@@ -2567,24 +2568,25 @@
           "agentAttendances": 2,
           "appNotifications": 1,
           "trackingEvents": 0,
-          "referralUsages": 0,
           "operatorNotifications": 6,
           "consultationRequests": 23,
+          "referralUsages": 0,
           "settlements": 2,
-          "rewardAdjustments": 0,
           "partnerSettlements": 0,
+          "rewardAdjustments": 0,
           "referralCodes": 18,
           "organizationUnits": 2
         }
       },
       "/admin/partner-settings": {
-        "total": 37,
+        "total": 39,
         "byCollection": {
           "users": 3,
-          "siteSettings": 24,
           "agentAttendances": 2,
+          "siteSettings": 24,
           "operatorNotifications": 6,
-          "organizationUnits": 2
+          "organizationUnits": 2,
+          "system_feature_flags": 2
         }
       },
       "/admin/insights": {
@@ -2599,15 +2601,14 @@
         }
       },
       "/admin/pricing-rules": {
-        "total": 18,
+        "total": 16,
         "byCollection": {
           "users": 3,
           "systemConfigs": 2,
           "agentAttendances": 2,
           "special_codes": 1,
           "operatorNotifications": 6,
-          "organizationUnits": 2,
-          "system_feature_flags": 2
+          "organizationUnits": 2
         }
       },
       "/admin/legal": {
@@ -2626,8 +2627,8 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "systemConfigurations": 1,
+          "operatorNotifications": 6,
           "systemConfigs": 2,
           "organizationUnits": 2
         }
