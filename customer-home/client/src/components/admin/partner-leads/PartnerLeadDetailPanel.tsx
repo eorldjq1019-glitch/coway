@@ -6,6 +6,7 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
 import { PiiWatermark } from "@/components/admin/PiiWatermark";
 import { priorities, getStatusLabel } from "./leadFilterUtils";
+import { partnerStageOf, PARTNER_STAGE_LABELS } from "../../../../../shared/partnerStage";
 import { MaskingReasonModal } from "./MaskingReasonModal";
 import { trpc } from "@/lib/trpc";
 import { fmtKst } from "@/lib/adminDate";
@@ -94,7 +95,7 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
             <h3>{detailData?.lead?.name || PARTNER_LEAD_TEXTS.titleSuffix}</h3>
             {detailData?.lead && (
               <div className="partner-drawer-header-meta">
-                <span className={`status-badge status-${detailData.lead.status}`}>{getStatusLabel(detailData.lead.status)}</span>
+                <span className={`status-badge status-${detailData.lead.status}`}>{PARTNER_STAGE_LABELS[partnerStageOf(detailData.lead)]}</span>
                 {detailData.lead.createdAt && <span>{fmtKst(detailData.lead.createdAt)}</span>}
               </div>
             )}

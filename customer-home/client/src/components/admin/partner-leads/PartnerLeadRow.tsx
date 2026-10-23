@@ -1,6 +1,6 @@
 import React from "react";
 import { CalendarClock, PhoneCall, Zap } from "lucide-react";
-import { priorities, getStatusLabel, type LeadFilterInput } from "./leadFilterUtils";
+import { priorities, getStatusLabel, getPartnerStatusLabel, type LeadFilterInput } from "./leadFilterUtils";
 import { PARTNER_LEAD_TEXTS } from "./partnerLeadTexts";
 import { resolveAssigneeDisplayName, type StaffLike } from "./leadAssignee";
 
@@ -101,24 +101,31 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
           {[lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(" / ") || PARTNER_LEAD_TEXTS.noUtm}
         </small>
       </div>
-      <select
-        value={lead.status}
-        onClick={(e) => e.stopPropagation()}
-        onChange={(e) => onStatusChange(lead.id, e.target.value)}
-        disabled={disabled}
-        aria-label={`${lead.name} 신청 상태`}
-      >
-        {isCustomStatus && (
-          <option value={lead.status} disabled>
-            {getStatusLabel(lead.status)}
-          </option>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+        {lead.partnerApprovalStatus === "approved" && (
+          <span className="partner-tag approved" style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "4px" }}>
+            승인 완료
+          </span>
         )}
-        {ROW_LEAD_STATUSES.map((st) => (
-          <option key={st} value={st}>
-            {getStatusLabel(st)}
-          </option>
-        ))}
-      </select>
+        <select
+          value={lead.status}
+          onClick={(e) => e.stopPropagation()}
+          onChange={(e) => onStatusChange(lead.id, e.target.value)}
+          disabled={disabled}
+          aria-label={`${lead.name} 신청 상태`}
+        >
+          {isCustomStatus && (
+            <option value={lead.status} disabled>
+              {getPartnerStatusLabel(lead.status)}
+            </option>
+          )}
+          {ROW_LEAD_STATUSES.map((st) => (
+            <option key={st} value={st}>
+              {getPartnerStatusLabel(st)}
+            </option>
+          ))}
+        </select>
+      </div>
     </article>
   );
 };

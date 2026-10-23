@@ -236,7 +236,7 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
     expect(html).toContain("세컨드잡 지원자 관리");
   });
 
-  it("5. 상세 패널에 enc:v1 없음·상태 '신규'·역할 '대표' 한글 표시", () => {
+  it("5. 상세 패널에 enc:v1 없음·상태 '지원 중'·역할 '대표' 한글 표시", () => {
     const detailData: DetailData = {
       lead: {
         id: "lead-test-2",
@@ -273,7 +273,7 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
     );
 
     expect(html).not.toContain("enc:v1");
-    expect(html).toContain("신규");
+    expect(html).toContain("지원 중");
     expect(html).toContain("홍대표 (대표)");
   });
 
