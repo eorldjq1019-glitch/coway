@@ -96,11 +96,11 @@ export function BarChart({
                 />
               )}
 
-              {(count <= 31 || idx % Math.ceil(count / 15) === 0) && (
+              {(count <= 15 || idx % Math.ceil(count / 15) === 0) && (
                 <text
                   x={startX + totalBarWidth / 2}
                   y={height - 6}
-                  fontSize={Math.min(3.5, slotWidth * 0.4)}
+                  fontSize={Math.max(6, Math.min(8, slotWidth * 0.7))}
                   fill="var(--admin-text-muted)"
                   textAnchor="middle"
                 >

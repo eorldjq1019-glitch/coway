@@ -36,17 +36,24 @@ export function FunnelBars({ data }: FunnelBarsProps) {
     );
   }
 
+  const hasNullCount = data.some((d) => d.count === null);
   const validCounts = data.map((d) => d.count).filter((c): c is number => typeof c === "number");
   const maxCount = Math.max(...validCounts, 1);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "10px", width: "100%" }}>
+      {hasNullCount && (
+        <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", paddingBottom: "4px", borderBottom: "1px dashed var(--admin-card-border)" }}>
+          방문 통계는 본사 전체 보기에서만 보여요
+        </div>
+      )}
       {data.map((item, idx) => {
         const key = item.step || item.stage || String(idx);
         const label = STAGE_LABELS[key] || key;
         const isNullCount = item.count === null;
         const countVal = item.count ?? 0;
         const pct = isNullCount ? 0 : Math.round((countVal / maxCount) * 100);
+        const barWidth = isNullCount || countVal <= 0 ? 0 : Math.max(pct, 2);
         const color =
           idx === 0
             ? "#3b82f6"
@@ -62,7 +69,7 @@ export function FunnelBars({ data }: FunnelBarsProps) {
               </span>
               <span style={{ color: "var(--admin-text-muted)" }}>
                 {isNullCount ? (
-                  <span style={{ fontSize: "11px" }}>방문 통계는 본사 전체 보기에서만 보여요</span>
+                  <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>—</span>
                 ) : (
                   <>
                     <strong style={{ color: "var(--admin-text-main)" }}>
@@ -82,10 +89,10 @@ export function FunnelBars({ data }: FunnelBarsProps) {
                 overflow: "hidden",
               }}
             >
-              {!isNullCount && (
+              {!isNullCount && barWidth > 0 && (
                 <div
                   style={{
-                    width: `${Math.max(pct, 2)}%`,
+                    width: `${barWidth}%`,
                     height: "100%",
                     background: color,
                     borderRadius: "6px",
