@@ -36,8 +36,10 @@ describe("customer-home SiteFooter", () => {
     mockConfigData = [];
     const { container } = render(<SiteFooter />);
 
+    expect(screen.getByText("footer.guide")).toBeTruthy();
     expect(screen.getByText("footer.privacy")).toBeTruthy();
     expect(screen.getByText("footer.terms")).toBeTruthy();
+    expect(container.querySelector('a[href="/guide"]')).toBeTruthy();
 
     expect(container.textContent).toContain("주식회사 코웨이더좋은대리점");
     expect(container.textContent).toContain("대표자: 장종호");
@@ -109,5 +111,13 @@ describe("customer-home SiteFooter", () => {
     const { container } = render(<SiteFooter />);
     expect(container.textContent).not.toContain("공식 파트너");
     expect(container.textContent).toContain("공식대리점");
+  });
+
+  it("(g) renders /guide link with footer.guide text", () => {
+    mockConfigData = [];
+    const { container } = render(<SiteFooter />);
+    const guideLink = container.querySelector('a[href="/guide"]');
+    expect(guideLink).toBeTruthy();
+    expect(guideLink?.textContent).toContain("footer.guide");
   });
 });
