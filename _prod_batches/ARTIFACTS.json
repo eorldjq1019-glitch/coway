@@ -12419,5 +12419,86 @@
       ]
     ],
     "minCount": []
+  },
+  "PL-B4c": {
+    "files": [
+      "_prod_batches/REPORT_PL-B4c.md",
+      "customer-home/server/db/productPriceGuard.ts",
+      "customer-home/server/products.priceRole.test.ts",
+      "customer-home/client/src/components/admin/AdminProductForm.priceRole.test.tsx"
+    ],
+    "grep": [
+      [
+        "customer-home/server/db/productPriceGuard.ts",
+        "priceFieldsChanged"
+      ],
+      [
+        "customer-home/server/db/catalog.ts",
+        "priceFieldsChanged"
+      ],
+      [
+        "customer-home/server/db/catalog.ts",
+        "FORBIDDEN"
+      ],
+      [
+        "customer-home/server/seedProducts.ts",
+        "system"
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductForm.tsx",
+        "canR2"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/db/catalog.ts",
+        200
+      ],
+      [
+        "customer-home/server/routers/products.ts",
+        200
+      ],
+      [
+        "customer-home/client/src/components/admin/AdminProductForm.tsx",
+        200
+      ]
+    ],
+    "minCount": []
+  },
+  "PL-B3d1": {
+    "files": [
+      "_prod_batches/REPORT_PL-B3d1.md",
+      "customer-home/server/db/hqReconcile.ts",
+      "customer-home/server/hqReconcile.b3d1.test.ts"
+    ],
+    "grep": [
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        "hqReconciliations|hqReconcile"
+      ],
+      [
+        "customer-home/server/db/hqReconcile.ts",
+        "decryptLeadField"
+      ],
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        "auditOnce"
+      ]
+    ],
+    "wired": [],
+    "absent": [],
+    "maxLines": [
+      [
+        "customer-home/server/routers/partnerSettlementRouter.ts",
+        200
+      ],
+      [
+        "customer-home/server/db/hqSettlement.ts",
+        200
+      ]
+    ],
+    "minCount": []
   }
 }
