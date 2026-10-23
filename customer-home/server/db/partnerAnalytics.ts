@@ -96,14 +96,14 @@ export async function getPartnerAdvancedAnalytics(branchIds?: string[]) {
       isScoped ? Promise.resolve({ docs: [] } as any) : firestore.collection("trackingEvents").where("createdAt", ">=", ninetyDaysAgo).orderBy("createdAt", "desc").limit(5000).get(),
     ]);
     const statusMap = new Map<string, number>(), channelMap = new Map<string, number>();
-    const consultationList: { status?: string; utmCampaign?: string; referralCode?: string }[] = [];
+    const consultationList: { status?: string; utmCampaign?: string; referralCode?: string; partnerApprovalStatus?: string }[] = [];
     consultationsSnap.docs.forEach((doc) => {
       const data = doc.data();
       if (isScoped && (!data.branchId || !branchIds.includes(data.branchId))) return;
       const status = (data.status as string | undefined) ?? "new", channel = (data.preferredContactMethod as string | undefined) ?? "전화";
       statusMap.set(status, (statusMap.get(status) ?? 0) + 1);
       channelMap.set(channel, (channelMap.get(channel) ?? 0) + 1);
-      consultationList.push({ status, utmCampaign: data.utmCampaign, referralCode: data.referralCode });
+      consultationList.push({ status, utmCampaign: data.utmCampaign, referralCode: data.referralCode, partnerApprovalStatus: data.partnerApprovalStatus });
     });
     const campaignStats = campaignsSnap.docs.map((doc) => {
       const cData = doc.data(), id = doc.id, utmCampaign = cData.utmCampaign ?? null, referralCode = cData.referralCode ?? null;
@@ -112,7 +112,7 @@ export async function getPartnerAdvancedAnalytics(branchIds?: string[]) {
         for (const lead of consultationList) {
           if ((utmCampaign && lead.utmCampaign === utmCampaign) || (referralCode && lead.referralCode === referralCode)) {
             leads += 1;
-            if (lead.status === "closed") completed += 1;
+            if (lead.partnerApprovalStatus === "approved") completed += 1;
           }
         }
       }
