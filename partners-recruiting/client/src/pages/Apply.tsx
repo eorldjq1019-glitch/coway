@@ -13,18 +13,19 @@ import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 import { ApplyDayLockNotice, isDayLocked } from "./ApplyDayLockNotice";
 import { OPERATING_NOTICE } from "@shared/operatingHours";
+import { timeOptions, weekdayOptions, sanitizePreferenceDraft } from "./ApplyTimeOptions";
 
-const timeOptions = [
-  { label: "오전 9시~12시", slots: ["오전 9시~10시", "오전 10시~11시", "오전 11시~12시"] },
-  { label: "오후 12시~3시", slots: ["오후 12시~1시", "오후 1시~2시", "오후 2시~3시"] },
-  { label: "오후 3시~6시", slots: ["오후 3시~4시", "오후 4시~5시", "오후 5시~6시"] },
-  { label: "오후 6시 이후", slots: ["오후 6시~7시", "오후 7시~8시", "오후 8시 이후"] },
-  { label: "상담 가능 시간 별도 협의", slots: ["평일 저녁", "주말 오전", "주말 오후", "시간 조율 희망"] },
-] as const;
+
+
+
+
+
+
+
 const contactMethodOptions = [
   { value: "전화", caption: "전화로 안내받기" }, { value: "문자 메시지", caption: "문자로 안내받기" }, { value: "카카오톡", caption: "카카오톡으로 안내받기" },
+
 ] as const;
-const weekdayOptions = ["월", "화", "수", "목", "금", "토", "일"] as const;
 const draftKey = "coway-partners-apply-preferences";
 type ContactMethod = (typeof contactMethodOptions)[number]["value"];
 type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
@@ -37,7 +38,7 @@ const consentItems: ConsentItem[] = [
 ];
 
 function getPreferenceDraft(): PreferenceDraft {
-  try { return JSON.parse(window?.localStorage?.getItem?.(draftKey) || window?.sessionStorage?.getItem?.(draftKey) || "{}"); } catch { return {}; }
+  try { return sanitizePreferenceDraft(JSON.parse(window?.localStorage?.getItem?.(draftKey) || window?.sessionStorage?.getItem?.(draftKey) || "{}")); } catch { return {}; }
 }
 
 export default function Apply() {
