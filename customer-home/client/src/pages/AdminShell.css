@@ -4,6 +4,8 @@
   color: var(--admin-text-main, #111111);
   font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
   overflow-x: clip;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   --admin-on-amber: #1c1917;
   --admin-info-text: #1e40af;
   --background: var(--admin-card);
@@ -204,6 +206,16 @@
   .admin-shell-content { padding: 14px 12px 32px; }
   .admin-branch-empty-hint { display: none; }
 }
+@media (max-width: 768px) {
+  .notification-bell-panel {
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
+    top: 64px !important;
+    width: auto !important;
+  }
+}
+
 /* shadcn Button default variant (#d46f3a, 3.42:1) → admin 스코프 WCAG AA 보정
    white on #a5561e = 4.57:1 (AA ✓) — !important 없이는 Tailwind arbitrary value가 이김 */
 .admin-shell [data-slot="button"].bg-\[\#d46f3a\] {

@@ -9,6 +9,10 @@
   border-radius: var(--admin-radius-sm);
   font-size: var(--admin-fs-xs);
   font-weight: 600;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .admin-branch-select {

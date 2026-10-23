@@ -77,7 +77,7 @@ export default function AdminCustomers() {
         <AdminCustomerQuickSearch />
 
         {/* 3분할 탭 네비게이션: 칸반 / 고객 목록 / 운영 설정 */}
-        <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid var(--admin-card-border)", marginBottom: "20px" }}>
+        <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid var(--admin-card-border)", marginBottom: "20px", overflowX: "auto" }}>
           <button
             onClick={() => setActiveTab("kanban")}
             style={{
@@ -92,6 +92,8 @@ export default function AdminCustomers() {
               color: activeTab === "kanban" ? "var(--admin-accent-text)" : "var(--admin-text-muted)",
               cursor: "pointer",
               fontSize: "14px",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
             }}
           >
             <LayoutGrid size={16} /> 칸반 보드
@@ -110,6 +112,8 @@ export default function AdminCustomers() {
               color: activeTab === "table" ? "var(--admin-accent-text)" : "var(--admin-text-muted)",
               cursor: "pointer",
               fontSize: "14px",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
             }}
           >
             <ListFilter size={16} /> 고객 목록 (테이블)
@@ -128,6 +132,8 @@ export default function AdminCustomers() {
               color: activeTab === "calendar" ? "var(--admin-accent-text)" : "var(--admin-text-muted)",
               cursor: "pointer",
               fontSize: "14px",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
             }}
           >
             <Calendar size={16} /> 방문·설치 일정

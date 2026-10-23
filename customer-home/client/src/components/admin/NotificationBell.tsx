@@ -90,6 +90,7 @@ export function NotificationBell() {
 
       {isOpen && (
         <div
+          className="notification-bell-panel"
           style={{
             position: "absolute",
             right: 0,

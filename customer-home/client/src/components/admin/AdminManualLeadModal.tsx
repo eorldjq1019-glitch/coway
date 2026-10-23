@@ -142,12 +142,12 @@ export function AdminManualLeadModal({ open, onClose, onRegistered }: Props) {
               <div className="admin-form-group"><label>연락처 *</label><Input value={phone} onChange={(e) => setPhone(formatPhoneInput(e.target.value))} placeholder="010-0000-0000" /></div>
             </div>
             {duplicateLead && (
-              <div style={{ background: "var(--admin-warning-soft)", border: "1px solid #fde68a", padding: "8px 12px", borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--admin-warning-text)" }}>
+              <div style={{ background: "var(--admin-warning-soft)", border: "1px solid #fde68a", padding: "8px 12px", borderRadius: "6px", display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--admin-warning-text)", flexWrap: "wrap" }}>
                 <AlertTriangle size={15} color="var(--admin-warning)" />
                 {duplicateLead.name ? (
-                  <span><strong>이미 등록된 고객입니다</strong> ({duplicateLead.name} / 담당: {duplicateLead.assigneeName || "미배정"} / {duplicateLead.leadStage})</span>
+                  <span style={{ minWidth: 0 }}><strong>이미 등록된 고객입니다</strong> ({duplicateLead.name} / 담당: {duplicateLead.assigneeName || "미배정"} / {duplicateLead.leadStage})</span>
                 ) : (
-                  <span><strong>타 지점에 이미 등록된 고객입니다</strong></span>
+                  <span style={{ minWidth: 0 }}><strong>타 지점에 이미 등록된 고객입니다</strong></span>
                 )}
               </div>
             )}
