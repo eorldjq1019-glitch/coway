@@ -21,7 +21,7 @@ const activityScenarios = [
     cls: "card-c",
     pre: "상담 과정이 낯설게 느껴진다면",
     title: "운영팀의 안내에 따라 한 단계씩 진행해요.",
-    story: "상담 신청부터 다음 준비 단계까지 현재 상태와 필요한 행동을 고객 포털에서 확인할 수 있습니다.",
+    story: "상담 신청부터 다음 준비 단계까지 현재 상태와 필요한 행동을 신청 현황 화면에서 확인할 수 있습니다.",
     tag: "상태 확인·후속 안내",
     image: "/manus-storage/coway-merit-support_1adb263d.jpg",
     alt: "전담 매니저의 후속 지원을 받는 모습",

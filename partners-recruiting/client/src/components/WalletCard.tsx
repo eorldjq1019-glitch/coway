@@ -145,7 +145,7 @@ export function WalletCard({
 
   const caption = hasRate && hasEvidence
     ? `※ 관리자가 등록한 기본 수수료 단가(기준 ${commission.asOf})로 계산한 평균 예시입니다. 수수료는 약정기간이 길수록, 방문관리(코디)를 선택할수록 높아집니다. 실제 지급액은 제품·약정·관리방식·원천징수(3.3%)·본사 정산에 따라 달라지며 보장되지 않습니다.`
-    : "※ 관리자 수수료 단가 및 기준 시점 설정 후 시뮬레이션 예상액이 표시됩니다.";
+    : "※ 예상 수입은 상담 때 제품별로 안내해 드려요.";
 
   return (
     <section id="wallet" className="py-8 px-4 flex flex-col items-center justify-center relative z-40 overflow-visible" aria-label="예상 수입 지갑">
@@ -165,13 +165,13 @@ export function WalletCard({
           </div>
           <div data-testid="wallet-amount-text" className="absolute top-[52%] inset-x-0 flex flex-col items-center justify-center text-center px-4 relative z-40" style={{ textShadow: "0 2px 8px rgba(0,0,0,0.35)" }}>
             <div className="flex items-baseline justify-center gap-1.5">
-              <span className={`text-foreground font-extrabold tracking-tight font-display whitespace-nowrap ${isUnconfigured ? "text-base sm:text-xl" : "text-3xl sm:text-4xl"}`}>
-                {isUnconfigured ? "관리자 설정 후 표시됩니다" : shouldReduceMotion ? `평균 ${targetValue.toLocaleString()}원` : isDone ? `평균 ${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
+              <span className={`text-foreground font-extrabold tracking-tight font-display whitespace-nowrap ${isUnconfigured ? "text-xs sm:text-sm text-center leading-relaxed font-medium" : "text-3xl sm:text-4xl"}`}>
+                {isUnconfigured ? "예상 수입은 상담 때 제품별로 안내해 드려요" : shouldReduceMotion ? `평균 ${targetValue.toLocaleString()}원` : isDone ? `평균 ${displayedAmount.toLocaleString()}원` : <motion.span>{countUpText}</motion.span>}
               </span>
               {!isUnconfigured && hasEvidence && <span className="text-muted-foreground text-[11px] font-medium">기준: {commission.asOf}</span>}
             </div>
             <span className="text-muted-foreground text-xs mt-1 font-medium truncate max-w-[min(340px,calc(100vw-48px))]">
-              {isUnconfigured ? "수수료 단가가 등록되면 예상 수익이 표시됩니다" : source === "simulator" ? `평균 ${targetValue.toLocaleString()}원 (시뮬레이터 입력 기준)` : activeScenario.sublabel ? `평균 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})` : `평균 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
+              {isUnconfigured ? "" : source === "simulator" ? `평균 ${targetValue.toLocaleString()}원 (시뮬레이터 입력 기준)` : activeScenario.sublabel ? `평균 ${targetValue.toLocaleString()}원 (${activeScenario.sublabel})` : `평균 ${targetValue.toLocaleString()}원 (${activeScenario.label} 기준 예시)`}
             </span>
           </div>
         </WalletArt>

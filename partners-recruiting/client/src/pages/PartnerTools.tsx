@@ -131,7 +131,7 @@ export default function PartnerTools() {
         {!hasRate ? (
           <section className="tool-grid tool-calculator rounded-xl border border-border bg-background p-6 shadow-[var(--shadow-subtle)] text-foreground text-center">
             <div className="tool-card-heading justify-center"><div><h2 className="text-foreground">{copy.calculatorTitle}</h2></div></div>
-            <p className="text-sm text-muted-foreground m-0">{locale === "ko" ? "수수료 단가 설정 후 상세 수익 계산기를 이용하실 수 있습니다." : "The income estimator will be available once reference rates are configured."}</p>
+            <p className="text-sm text-muted-foreground m-0">{locale === "ko" ? "제품별 수수료는 상담 때 자세히 안내해 드려요." : "The income estimator will be available once reference rates are configured."}</p>
           </section>
         ) : (
           <section className="tool-grid tool-calculator rounded-xl border border-border bg-background p-6 shadow-[var(--shadow-subtle)] text-foreground">

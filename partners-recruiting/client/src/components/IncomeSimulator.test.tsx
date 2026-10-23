@@ -39,8 +39,10 @@ describe("IncomeSimulator", () => {
   it("renders empty state card when perUnitKrw is null and byCategory is absent", () => {
     mockConfigData = { commission: { perUnitKrw: null } };
     const { container } = render(<IncomeSimulator />);
-    expect(container.textContent).toContain("예상 활동 수익 (평균)");
-    expect(container.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
+    expect(container.textContent).toContain("예상 활동 수익");
+    expect(container.textContent).toContain("제품별 수수료는 상담 때 자세히 안내해 드려요.");
+    expect(container.textContent).toContain("상담 신청하기");
+    expect(container.textContent).not.toContain("수수료 단가 설정 후");
   });
 
   it("renders net payout value matching computePayout and contains disclaimer and 12-month projection", () => {
@@ -112,7 +114,7 @@ describe("IncomeSimulator", () => {
     mockConfigData = { commission: { perUnitKrw: null } };
     const { container } = render(<IncomeSimulator />);
     const guide = container.querySelector("p");
-    expect(guide?.textContent).toContain("수수료 단가 설정 후 상세 시뮬레이션 계산기를 이용하실 수 있습니다.");
+    expect(guide?.textContent).toContain("제품별 수수료는 상담 때 자세히 안내해 드려요.");
     expect(guide?.textContent).not.toContain("평균");
   });
 
