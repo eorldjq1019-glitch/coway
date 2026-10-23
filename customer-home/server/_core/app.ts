@@ -26,6 +26,8 @@ import { shouldCaptureTrpcError } from "./trpcErrorPolicy.js";
 import { readCounterRoutes } from "./qaReadCounter.js";
 import { maintenanceGate } from "./maintenanceGate.js";
 import { publicCacheControl } from "./publicCacheControl.js";
+import { apiNotFoundHandler, notFoundHandler } from "./notFoundHtml.js";
+
 interface HelmetCspOptions { contentSecurityPolicy?: { reportOnly?: boolean; directives?: Record<string, string[]> }; }
 
 export function helmet(options?: HelmetCspOptions) {
@@ -167,6 +169,8 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
     })
   );
   readCounterRoutes(app);
+  app.use(apiNotFoundHandler);
+  app.use(notFoundHandler);
   app.use(jsonErrorHandler);
 
   return { app, configError };
