@@ -335,6 +335,22 @@
     "tsType": null,
     "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
   },
+  "partnerLeadGuards": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "파트너스 재신청 병합 보호 문서(PL-B7b2) — 운영·업무 프로세스 관리 데이터"
+  },
+  "partnerLeadAliases": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "파트너스 재신청 멱등 키 별칭(PL-B7b2) — 운영·업무 프로세스 관리 데이터"
+  },
   "leadGuards": {
     "grade": "A",
     "copy": "full",
