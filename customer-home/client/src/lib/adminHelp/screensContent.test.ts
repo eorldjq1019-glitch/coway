@@ -5,9 +5,10 @@ import { getScreenHelp } from "./helpLogic";
 import { NAV_GROUPS } from "../../components/admin/AdminNavAccordion";
 
 describe("screensContent", () => {
-  it("SCREEN_HELP 키가 정확히 24개이고 NAV_GROUPS 경로와 같다", () => {
+  it("SCREEN_HELP 키가 정확히 25개이고 NAV_GROUPS 경로와 같다", () => {
     const screenKeys = Object.keys(SCREEN_HELP);
-    expect(screenKeys).toHaveLength(24);
+    expect(screenKeys).toHaveLength(25);
+    expect(screenKeys).toContain("/role-permissions");
 
     const navRoutes = NAV_GROUPS.flatMap((group) =>
       group.items.map((item) =>

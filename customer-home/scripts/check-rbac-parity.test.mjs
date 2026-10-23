@@ -26,6 +26,22 @@ describe("check-rbac-parity", () => {
     ]);
   });
 
+  it("extractAppRoutes: menuId 라우트 및 숨은 경로(menuId + minRole) 수집", () => {
+    const sample = `
+      <Route path={adminPath("/audit-logs")}><AdminProtected menuId="auditLogs"><AdminAuditLogs /></AdminProtected></Route>
+      <Route path={adminPath("/products")}><AdminProtected menuId="products"><AdminProductCatalog /></AdminProtected></Route>
+      <Route path={adminPath("/partner-content")}><AdminProtected menuId="partnerHub" minRole="manager"><AdminPartnerContent /></AdminProtected></Route>
+      <Route path={ADMIN_BASE + "/store-site/home-editor"}><AdminProtected menuId="storeSite" minRole="president"><AdminHomeEditor /></AdminProtected></Route>
+    `;
+    const routes = extractAppRoutes(sample);
+    expect(routes).toEqual([
+      { path: "/admin/audit-logs", minRole: "president" },
+      { path: "/admin/products", minRole: "manager" },
+      { path: "/admin/partner-content", minRole: "manager" },
+      { path: "/admin/store-site/home-editor", minRole: "president" },
+    ]);
+  });
+
   it("extractNavRoutes: adminPath, ADMIN_BASE, 옛 문자열 형식 모두 추출", () => {
     const sample = `
       { href: adminPath("/inbox"), minRole: "agent" },

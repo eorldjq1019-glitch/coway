@@ -1,87 +1,53 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ROLE_RANK } from "../shared/roles.ts";
+import { MENU_DEFAULT_MIN_ROLE } from "../shared/roleMenuPerms.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const defaultBaseDir = path.resolve(__dirname, "..");
-import { ROLE_RANK } from "../shared/roles.ts";
 export { ROLE_RANK };
+
 // Route -> Primary tRPC procedures defining access control
 export const ROUTE_PROCEDURE_MAP = {
-  "/admin": ["admin.me"],
-  "/admin/overview": ["overview.summary"],
-  "/admin/products": ["products.adminList"],
-  "/admin/store-site": ["storeAdmin.categoryList"],
-  "/admin/store-site/home-editor": ["homeLayout.editorState"],
-  "/admin/assets": ["assets.list"],
-  "/admin/audit": ["auditLogs.list"],
-  "/admin/audit-logs": ["auditLogs.list"],
-  "/admin/developer-console": ["developer.getSettings"],
-  "/admin/developer/:section": ["developer.getSettings"],
-  "/admin/tags": ["adminOps.tags"],
-  "/admin/approvals": ["admin.setUserRole", "admin.updateUserRole", "admin.approveUser"],
-  "/admin/staff-approvals": ["admin.listUsers"],
-  "/admin/operations": ["adminOps.scheduledPublications"],
-  "/admin/inbox": ["leadInbox.consultationRequestsSince"],
-  "/admin/customers": ["crm.listConsultations"],
-  "/admin/marketing-consents": ["marketingConsents.list"],
-  "/admin/callcenter": ["callcenter.list"],
-  "/admin/mbo": ["plannerMbo.myMbo"],
-  "/admin/inventory": ["inventoryScm.listInventories", "inventoryScm.listDispatches"],
-  "/admin/growth": ["growth.list"],
-  "/admin/partner-leads": ["partnerAdmin.leads"],
-  "/admin/partner-referrals": ["partnerAdmin.referrals"],
-  "/admin/partner-hub": ["partnerAdmin.analytics"],
-  "/admin/partner-content": ["partnerAdmin.templates"],
-  "/admin/partner-frontend": ["partnerAdmin.settings"],
+  "/admin": ["admin.me"], "/admin/overview": ["overview.summary"],
+  "/admin/products": ["products.adminList"], "/admin/store-site": ["storeAdmin.categoryList"],
+  "/admin/store-site/home-editor": ["homeLayout.editorState"], "/admin/assets": ["assets.list"],
+  "/admin/audit": ["auditLogs.list"], "/admin/audit-logs": ["auditLogs.list"],
+  "/admin/developer-console": ["developer.getSettings"], "/admin/developer/:section": ["developer.getSettings"],
+  "/admin/tags": ["adminOps.tags"], "/admin/approvals": ["admin.setUserRole", "admin.updateUserRole", "admin.approveUser"],
+  "/admin/staff-approvals": ["admin.listUsers"], "/admin/operations": ["adminOps.scheduledPublications"],
+  "/admin/inbox": ["leadInbox.consultationRequestsSince"], "/admin/customers": ["crm.listConsultations"],
+  "/admin/marketing-consents": ["marketingConsents.list"], "/admin/callcenter": ["callcenter.list"],
+  "/admin/mbo": ["plannerMbo.myMbo"], "/admin/inventory": ["inventoryScm.listInventories", "inventoryScm.listDispatches"],
+  "/admin/growth": ["growth.list"], "/admin/partner-leads": ["partnerAdmin.leads"],
+  "/admin/partner-referrals": ["partnerAdmin.referrals"], "/admin/partner-hub": ["partnerAdmin.analytics"],
+  "/admin/partner-content": ["partnerAdmin.templates"], "/admin/partner-frontend": ["partnerAdmin.settings"],
   "/admin/partner-campaigns": ["partnerCampaign.list", "partnerCampaign.conversions", "partnerCampaign.leaderboard"],
   "/admin/partner-messages": ["partnerAdmin.templates", "partnerAdmin.messageQueue"],
   "/admin/partner-analytics": ["partnerAdmin.analytics"],
   "/admin/partner-settings": ["partnerAdmin.settings", "partnerAdmin.updateSettings"],
-  "/admin/insights": ["opsDashboard.summary"],
-  "/admin/pricing-rules": ["pricingRules.list"],
-  "/admin/legal": ["legal.list"],
-  "/admin/system": ["systemConfigs.list"],
+  "/admin/insights": ["opsDashboard.summary"], "/admin/pricing-rules": ["pricingRules.list"],
+  "/admin/legal": ["legal.list"], "/admin/system": ["systemConfigs.list"],
+  "/admin/role-permissions": ["roleMenuPerms.get"],
 };
+
 export const PROCEDURE_ROLES = {
-  "admin.me": "agent",
-  "admin.listUsers": "manager",
-  "admin.setUserRole": "president",
-  "overview.summary": "president",
-  "admin.updateUserRole": "president",
-  "admin.approveUser": "president",
-  "auditLogs.list": "president",
-  "developer.getSettings": "super_admin",
-  "callcenter.list": "super_admin",
-  "partnerAdmin.settings": "president",
-  "partnerAdmin.updateSettings": "president",
-  "partnerAdmin.templates": "manager",
-  "partnerAdmin.messageQueue": "manager",
-  "partnerAdmin.analytics": "manager",
-  "partnerAdmin.leads": "agent",
-  "partnerAdmin.referrals": "agent",
-  "partnerCampaign.list": "manager",
-  "partnerCampaign.conversions": "manager",
-  "partnerCampaign.leaderboard": "manager",
-  "inventoryScm.listInventories": "manager",
-  "inventoryScm.listDispatches": "manager",
-  "products.adminList": "manager",
-  "showroomScenes.list": "manager",
-  "storeAdmin.categoryList": "manager",
-  "homeLayout.editorState": "president",
-  "assets.list": "manager",
-  "adminOps.tags": "manager",
-  "adminOps.scheduledPublications": "president",
-  "marketingConsents.list": "president",
-  "opsDashboard.summary": "manager",
-  "pricingRules.list": "president",
-  "legal.list": "president",
-  "systemConfigs.list": "president",
-  "growth.list": "manager",
-  "leadInbox.consultationRequestsSince": "agent",
-  "crm.listConsultations": "agent",
-  "plannerMbo.myMbo": "agent",
+  "admin.me": "agent", "admin.listUsers": "manager", "admin.setUserRole": "president",
+  "overview.summary": "president", "admin.updateUserRole": "president", "admin.approveUser": "president",
+  "auditLogs.list": "president", "developer.getSettings": "super_admin", "callcenter.list": "super_admin",
+  "partnerAdmin.settings": "president", "partnerAdmin.updateSettings": "president",
+  "partnerAdmin.templates": "manager", "partnerAdmin.messageQueue": "manager",
+  "partnerAdmin.analytics": "manager", "partnerAdmin.leads": "agent", "partnerAdmin.referrals": "agent",
+  "partnerCampaign.list": "manager", "partnerCampaign.conversions": "manager", "partnerCampaign.leaderboard": "manager",
+  "inventoryScm.listInventories": "manager", "inventoryScm.listDispatches": "manager",
+  "products.adminList": "manager", "showroomScenes.list": "manager", "storeAdmin.categoryList": "manager",
+  "homeLayout.editorState": "president", "assets.list": "manager", "adminOps.tags": "manager",
+  "adminOps.scheduledPublications": "president", "marketingConsents.list": "president",
+  "opsDashboard.summary": "manager", "pricingRules.list": "president", "legal.list": "president",
+  "systemConfigs.list": "president", "growth.list": "manager", "leadInbox.consultationRequestsSince": "agent",
+  "crm.listConsultations": "agent", "plannerMbo.myMbo": "agent", "roleMenuPerms.get": "president",
 };
 
 export function extractAppRoutes(appTsxContent) {
@@ -95,8 +61,19 @@ export function extractAppRoutes(appTsxContent) {
       if (leg) p = leg[1];
     }
     if (!p) continue;
-    const role = line.match(/minRole="([^"]+)"/);
-    if (role) routes.push({ path: p, minRole: role[1] });
+    const roleMatch = line.match(/minRole="([^"]+)"/);
+    const menuMatch = line.match(/menuId="([^"]+)"/);
+    let minRole = null;
+    if (roleMatch && menuMatch) {
+      const rMin = roleMatch[1];
+      const rMenu = MENU_DEFAULT_MIN_ROLE[menuMatch[1]];
+      minRole = (ROLE_RANK[rMin] ?? 0) >= (ROLE_RANK[rMenu] ?? 0) ? rMin : rMenu;
+    } else if (menuMatch) {
+      minRole = MENU_DEFAULT_MIN_ROLE[menuMatch[1]];
+    } else if (roleMatch) {
+      minRole = roleMatch[1];
+    }
+    if (minRole) routes.push({ path: p, minRole });
   }
   return routes;
 }
@@ -120,8 +97,7 @@ export function extractNavRoutes(navAccordionContent) {
 
 export function checkRbacParity(baseDir = defaultBaseDir, overrides = null) {
   const violations = [];
-  let appRoutes;
-  let navRoutes;
+  let appRoutes, navRoutes;
   if (overrides) {
     appRoutes = overrides.appRoutes ?? [];
     navRoutes = overrides.navRoutes ?? [];
@@ -137,9 +113,7 @@ export function checkRbacParity(baseDir = defaultBaseDir, overrides = null) {
     navRoutes = extractNavRoutes(fs.readFileSync(navFile, "utf-8"));
   }
   if (appRoutes.length < 10 || navRoutes.length < 10) {
-    violations.push(
-      `[FAIL] 경로 추출 실패 — 가짜 통과 방지 (appRoutes: ${appRoutes.length}, navRoutes: ${navRoutes.length})`
-    );
+    violations.push(`[FAIL] 경로 추출 실패 — 가짜 통과 방지 (appRoutes: ${appRoutes.length}, navRoutes: ${navRoutes.length})`);
   }
   const navMap = new Map(navRoutes.map((n) => [n.href, n.minRole]));
 
@@ -148,13 +122,11 @@ export function checkRbacParity(baseDir = defaultBaseDir, overrides = null) {
     if (navRole && navRole !== r.minRole) {
       violations.push(`[MISMATCH] ${r.path}: App.tsx minRole (${r.minRole}) != AdminNavAccordion minRole (${navRole})`);
     }
-
     const procs = ROUTE_PROCEDURE_MAP[r.path];
     if (!procs) {
       violations.push(`[UNMAPPED_ROUTE] ${r.path} is defined in App.tsx but missing in ROUTE_PROCEDURE_MAP`);
       continue;
     }
-
     const screenRank = ROLE_RANK[r.minRole] ?? 0;
     for (const proc of procs) {
       const procRole = PROCEDURE_ROLES[proc];
@@ -164,26 +136,18 @@ export function checkRbacParity(baseDir = defaultBaseDir, overrides = null) {
       }
       const procRank = ROLE_RANK[procRole] ?? 0;
       if (screenRank > procRank) {
-        violations.push(
-          `[PRIVILEGE_PARITY_FAIL] ${r.path} 화면 등급 (${r.minRole}: ${screenRank}) > ${proc} API 등급 (${procRole}: ${procRank})`
-        );
+        violations.push(`[PRIVILEGE_PARITY_FAIL] ${r.path} 화면 등급 (${r.minRole}: ${screenRank}) > ${proc} API 등급 (${procRole}: ${procRank})`);
       }
     }
   }
-
   return violations;
 }
 
 export async function checkRbacParityGate(baseDir = defaultBaseDir) {
   const violations = checkRbacParity(baseDir);
-  if (violations.length === 0) {
-    return { name: "화면-API 등급 정합성 검사 (check-rbac-parity)", pass: true };
-  }
-  return {
-    name: "화면-API 등급 정합성 검사 (check-rbac-parity)",
-    pass: false,
-    error: violations.join("\n"),
-  };
+  return violations.length === 0
+    ? { name: "화면-API 등급 정합성 검사 (check-rbac-parity)", pass: true }
+    : { name: "화면-API 등급 정합성 검사 (check-rbac-parity)", pass: false, error: violations.join("\n") };
 }
 
 if (process.argv[1] && process.argv[1].endsWith("check-rbac-parity.mjs")) {

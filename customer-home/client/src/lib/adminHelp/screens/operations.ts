@@ -130,4 +130,20 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
     sourceHash: "24233dfab50f",
     reviewedAt: "2026-10-23",
   },
+  "/role-permissions": {
+    route: "/role-permissions",
+    summary: "운영 메뉴 열람 권한을 직급별(상담원·팀장·지점장)로 세세하게 설정하는 곳입니다.",
+    tasks: [
+      { text: "메뉴별 직급 열람 권한 스위치를 켜거나 끕니다.", minRole: "president" },
+      { text: "기본값으로 되돌리기 버튼으로 초기 권한표 상태로 복원합니다.", minRole: "president" },
+      { text: "변경사항 저장 버튼을 눌러 직급별 메뉴 권한 설정을 저장합니다.", minRole: "president" },
+    ],
+    cautions: [
+      { text: "대표와 개발자는 항상 모든 메뉴를 열람할 수 있습니다.", minRole: "president" },
+      { text: "다른 관리자가 먼저 수정한 경우 버전 충돌 안내가 표시되며 새로고침 후 다시 저장해야 합니다.", minRole: "president" },
+    ],
+    sourceFiles: ["client/src/pages/AdminRoleMenuPerms.tsx"],
+    sourceHash: "ce20c77139ee",
+    reviewedAt: "2026-10-23",
+  },
 };

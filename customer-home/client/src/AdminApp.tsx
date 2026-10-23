@@ -39,6 +39,7 @@ const AdminMarketingConsents = lazy(() => import("./pages/AdminMarketingConsents
 const AdminLegalDocs = lazy(() => import("./pages/AdminLegalDocs"));
 const AdminSystem = lazy(() => import("./pages/AdminSystem"));
 const AdminOverview = lazy(() => import("./pages/AdminOverview"));
+const AdminRoleMenuPerms = lazy(() => import("./pages/AdminRoleMenuPerms"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminRoleGate").then((m) => ({ default: m.AdminProtected })));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -67,7 +68,9 @@ export function Router() {
         <Route path={adminPath("/developer/:section")}><AdminProtected minRole="super_admin"><AdminDeveloper /></AdminProtected></Route>
         <Route path={adminPath("/tags")}><Redirect to={adminPath("/products")} replace /></Route>
         <Route path={adminPath("/approvals")}><AdminProtected menuId="approvals"><AdminUserApproval /></AdminProtected></Route>
-        <Route path={adminPath("/branches")}><AdminProtected menuId="branches"><AdminBranchManager /></AdminProtected></Route>
+        <Route
+          path={adminPath("/branches")}
+        ><AdminProtected menuId="branches"><AdminBranchManager /></AdminProtected></Route>
         <Route path={ADMIN_BASE + "/operations"}><Redirect to={adminPath("/")} replace /></Route>
         <Route path={adminPath("/overview")}><AdminProtected menuId="overview"><AdminOverview /></AdminProtected></Route>
         <Route path={adminPath("/inbox")}><AdminProtected menuId="inbox"><AdminInbox /></AdminProtected></Route>
@@ -90,6 +93,7 @@ export function Router() {
         <Route path={adminPath("/pricing-rules")}><AdminProtected menuId="pricingRules"><AdminPricingRules /></AdminProtected></Route>
         <Route path={adminPath("/legal")}><AdminProtected menuId="legal"><AdminLegalDocs /></AdminProtected></Route>
         <Route path={adminPath("/system")}><AdminProtected menuId="system"><AdminSystem /></AdminProtected></Route>
+        <Route path={adminPath("/role-permissions")}><AdminProtected minRole="president"><AdminRoleMenuPerms /></AdminProtected></Route>
         <Route component={NotFound} />
       </Switch>
     </Suspense>
