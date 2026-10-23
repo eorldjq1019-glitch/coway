@@ -137,6 +137,7 @@ export default function Apply() {
         <p className="apply-eyebrow">세컨드잡 상담 신청</p>
         <h1>새로운 가능성,<br /><strong>가볍게 상담부터</strong> 시작하세요.</h1>
         <p className="apply-lead">희망 시간에 맞춰 담당자가 연락드리고, 공식대리점 활동 흐름을 안내해 드립니다.</p>
+        <p className="apply-lead">상담 신청은 무료이고, 신청한다고 가입·결제가 되지 않아요. 담당자가 하는 일과 수수료를 먼저 설명해 드려요.</p>
         <p className="apply-operating-notice text-xs text-muted-foreground mt-2">{OPERATING_NOTICE}</p>
         <div className="apply-progress" aria-label={`상담 신청 입력 진행도 ${progress.percent}%`}>
           <div><span>상담 신청 준비</span><strong>{progress.completed}/{progress.total}</strong></div>
