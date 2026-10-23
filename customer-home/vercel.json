@@ -176,11 +176,23 @@
       "destination": "/$1/index.html"
     },
     {
-      "source": "/(en|ms|th|id|vi|zh|ja)/(.*)",
+      "source": "/(en|ms|th|id|vi|zh|ja)/",
       "destination": "/$1/index.html"
     },
     {
-      "source": "/confirm/(.*)",
+      "source": "/(en|ms|th|id|vi|zh|ja)/(privacy|terms|promo)",
+      "destination": "/$1/index.html"
+    },
+    {
+      "source": "/(en|ms|th|id|vi|zh|ja)/(p|r|my-consultation)/([^/]+)",
+      "destination": "/$1/index.html"
+    },
+    {
+      "source": "/(en|ms|th|id|vi|zh|ja)/partner/p/([^/]+)",
+      "destination": "/$1/index.html"
+    },
+    {
+      "source": "/confirm/([^/]+)",
       "destination": "/index.html"
     },
     {
@@ -200,8 +212,72 @@
       "destination": "/api/index.ts"
     },
     {
-      "source": "/(.*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/r/([^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/plan/([^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/confirm",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/confirm/([^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/my-consultation/([^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/partner/p/([^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/store",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/search",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/m/([^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/p/([^/]+)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/home-preview",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/404",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/showroom-k7q2m9xa",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.ts"
     }
   ]
 }

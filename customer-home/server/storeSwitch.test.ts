@@ -5,7 +5,7 @@ import path from "node:path";
 describe("ST9 — 새 고객 사이트 교체 무결성 검증 (storeSwitch)", () => {
   const baseDir = path.resolve(__dirname, "..");
 
-  it("vercel.json: 3개 source noindex 헤더 존재 및 rewrites '/' 부재", () => {
+  it("vercel.json: 3개 source noindex 헤더 존재 및 rewrites '/' -> /index.html", () => {
     const raw = fs.readFileSync(path.join(baseDir, "vercel.json"), "utf8");
     const config = JSON.parse(raw);
 
@@ -25,7 +25,8 @@ describe("ST9 — 새 고객 사이트 교체 무결성 검증 (storeSwitch)", (
     }
 
     const rootRewrite = config.rewrites?.find((r: any) => r.source === "/");
-    expect(rootRewrite).toBeUndefined();
+    expect(rootRewrite).toBeDefined();
+    expect(rootRewrite.destination).toBe("/index.html");
   });
 
   it("client/index.html: hreflang 2개(x-default, ko)만 존재 및 옛 3D 문구 부재", () => {
