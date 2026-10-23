@@ -116,10 +116,10 @@ export function StoreHeader() {
       )}
 
       <nav className="hidden md:block border-t border-border/60 bg-background text-sm font-medium">
-        <div className="max-w-[1200px] mx-auto px-4 h-12 flex items-center gap-8 relative">
+        <div className="max-w-[1200px] mx-auto px-4 min-h-12 flex flex-wrap items-center gap-x-5 xl:gap-x-8 relative">
           {mainCategories.map((cat: any) => (
             <div key={cat.id || cat.slug} className="relative py-3 group" onMouseEnter={() => setActiveDropdown(cat.slug)} onMouseLeave={() => setActiveDropdown(null)}>
-              <Link href={cat.href ?? `/c/${cat.slug}`} className="flex items-center gap-1 text-foreground hover:text-[#c2410c] py-1">
+              <Link href={cat.href ?? `/c/${cat.slug}`} className="flex items-center gap-1 text-foreground hover:text-[#c2410c] py-1 whitespace-nowrap">
                 <span>{cat.name}</span>
                 {cat.children && cat.children.length > 0 && <ChevronDown className="w-3.5 h-3.5 opacity-60" />}
               </Link>
