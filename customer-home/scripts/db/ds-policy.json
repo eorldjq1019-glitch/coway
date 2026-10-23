@@ -335,6 +335,14 @@
     "tsType": null,
     "note": "운영·카탈로그·설정·업무 프로세스 관리 데이터"
   },
+  "hqReconciliations": {
+    "grade": "B",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "본사 대사 실행 요약(PL-B3d1, 건수만) — 운영·업무 프로세스 관리 데이터"
+  },
   "partnerLeadGuards": {
     "grade": "B",
     "copy": "full",

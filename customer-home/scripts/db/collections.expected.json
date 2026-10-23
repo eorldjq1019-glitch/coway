@@ -1,7 +1,7 @@
 {
-  "total": 119,
+  "total": 120,
   "properCount": 72,
-  "simpleCount": 47,
+  "simpleCount": 48,
   "proper": [
     "activities(하위)",
     "agentAttendances",
@@ -90,6 +90,7 @@
     "cspReports",
     "customerNotificationJobs",
     "dailyStats",
+    "hqReconciliations",
     "installationAssessments",
     "integrationSyncJobs",
     "llmCache",
