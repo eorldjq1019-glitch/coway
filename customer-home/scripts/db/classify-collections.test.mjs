@@ -31,7 +31,7 @@ describe("SU2 - classify-collections & tx-ledger", () => {
         import { firestore } from "./firebase";
         export async function updateConfig(key: string, val: any) {
           await firestore.runTransaction(async (tx) => {
-            const ref = firestore.collection("systemConfigs").doc(key);
+            const ref = firestore.collection("catalogTags").doc(key);
             tx.set(ref, { val });
           });
         }
@@ -39,13 +39,13 @@ describe("SU2 - classify-collections & tx-ledger", () => {
       fs.writeFileSync(path.join(serverDir, "service.ts"), fakeCode, "utf8");
 
       const result = classifyCollections({ root: tmpDir });
-      expect(result.proper).toContain("systemConfigs");
+      expect(result.proper).toContain("catalogTags");
 
       // expected의 simple에 있던 것이 proper로 승격되었는지 대조
       const expected = JSON.parse(fs.readFileSync(expectedPath, "utf8"));
       const expSimpleSet = new Set(expected.simple);
       const elevated = result.proper.filter((c) => expSimpleSet.has(c));
-      expect(elevated).toContain("systemConfigs");
+      expect(elevated).toContain("catalogTags");
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
