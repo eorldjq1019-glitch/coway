@@ -10,19 +10,13 @@ import { formatWon } from "@/lib/formatMoney"; import { LeadIntakeInfo } from ".
 export function formatPreferredTime(t: unknown): string {
   if (!t) return "상시 가능";
   if (typeof (t as any)?.toDate === "function") {
-    return fmtKst((t as any).toDate(), {
-      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-    });
+    return fmtKst((t as any).toDate(), { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
   if (typeof (t as any)?.seconds === "number") {
-    return fmtKst(new Date((t as any).seconds * 1000), {
-      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-    });
+    return fmtKst(new Date((t as any).seconds * 1000), { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
   if (t instanceof Date) {
-    return fmtKst(t, {
-      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-    });
+    return fmtKst(t, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
   if (typeof t === "string") {
     const trimmed = t.trim();
@@ -30,9 +24,7 @@ export function formatPreferredTime(t: unknown): string {
     if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
       const parsed = new Date(trimmed);
       if (!isNaN(parsed.getTime())) {
-        return fmtKst(parsed, {
-          year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-        });
+        return fmtKst(parsed, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
       }
     }
     return trimmed;
