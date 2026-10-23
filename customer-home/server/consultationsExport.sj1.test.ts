@@ -4,6 +4,7 @@ import { resetRateLimitForTests } from "./rateLimit.js";
 
 const mockAuditLogs: any[] = [];
 let mockLeads: any[] = [];
+const orderByCalls: Array<{ field: string; direction: string }> = [];
 
 vi.mock("./_core/firestore.js", () => {
   function makeQuery(items: any[]) {
@@ -20,7 +21,10 @@ vi.mock("./_core/firestore.js", () => {
         }
         return makeQuery(next);
       }),
-      orderBy: vi.fn(() => qObj),
+      orderBy: vi.fn((field: string, direction?: string) => {
+        orderByCalls.push({ field, direction: direction ?? "asc" });
+        return qObj;
+      }),
       limit: vi.fn(() => qObj),
       get: vi.fn(async () => ({
         docs: filtered.map((l) => ({ id: l.id, data: () => l })),
@@ -69,6 +73,21 @@ describe("PL-SJ1 server/consultationsExport.sj1.test.ts 파트너 내보내기 �
   beforeEach(() => {
     resetRateLimitForTests();
     mockAuditLogs.length = 0;
+    orderByCalls.length = 0;
+  });
+
+  it("파트너 내보내기 시 옛 지원자 조회에 orderBy(createdAt, desc)가 적용되는지 검증", async () => {
+    mockLeads = [];
+    const caller = createCaller({ id: "pres-1", openId: "pres-1", role: "president" });
+    await caller.exportCsv({
+      source: "partner",
+      reason: "옛 지원자 최신순 정렬 검증",
+    });
+
+    const hasCreatedAtDesc = orderByCalls.some(
+      (call) => call.field === "createdAt" && call.direction === "desc"
+    );
+    expect(hasCreatedAtDesc).toBe(true);
   });
 
   it("승인 1·거절 1·지원 중 1 + 고객 상담 1200건 섞인 목 -> 파트너 CSV 행 3개(고객 0, 잘림 없음)", async () => {

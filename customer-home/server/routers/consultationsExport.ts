@@ -30,7 +30,7 @@ async function fetchConsultations(field?: "status" | "leadStage", val?: string, 
 async function fetchPartnerDocs(from?: string, to?: string, status?: string) {
   const [inSnap, allSnap] = await Promise.all([
     firestore.collection(CONSULTATIONS).where("source", "in", ["partner", "partner_application"]).limit(1001).get(),
-    firestore.collection(CONSULTATIONS).limit(1001).get(),
+    firestore.collection(CONSULTATIONS).orderBy("createdAt", "desc").limit(1001).get(),
   ]);
   const map = new Map<string, any>();
   inSnap.docs.forEach((d: any) => map.set(d.id, { id: d.id, ...d.data() }));
