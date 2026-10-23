@@ -41,22 +41,32 @@ export function normalizeI18nPayload(raw: unknown): Record<string, { name?: stri
   return out;
 }
 
-export function buildProductUpsertPayload(formData: ProductFormData, initialProduct: DbCatalogProduct | null) {
+export function buildProductUpsertPayload(formData: ProductFormData, initialProduct: DbCatalogProduct | null, canEditPrice = true) {
   const isEditing = Boolean(initialProduct);
   const finalVariants = formData.variants && formData.variants.length > 0
     ? formData.variants
     : [{ id: "default", colorName: "기본", isDefault: true, productImage: formData.image, status: "active" as const }];
 
-  const priced = hasPriceCells(formData.priceTable);
-  const calcFee = resolveMonthlyFee(formData.priceTable, formData.monthlyFee);
-  const derivedPlans = priced ? deriveRentalPlans(formData.priceTable) : {
-    ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}),
-    ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}),
-    ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}),
-    ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}),
-  };
-  const initialVersion = (initialProduct as { version?: number } | null)?.version;
+  let calcFee: number, derivedPlans: Record<string, number>, priceTable: any, promotions: any;
+  if (!canEditPrice && initialProduct) {
+    calcFee = initialProduct.monthlyFee ?? 0;
+    derivedPlans = initialProduct.rentalPlans ?? {};
+    priceTable = (initialProduct as any).priceTable;
+    promotions = (initialProduct as any).promotions;
+  } else {
+    const priced = hasPriceCells(formData.priceTable);
+    calcFee = resolveMonthlyFee(formData.priceTable, formData.monthlyFee);
+    derivedPlans = priced ? deriveRentalPlans(formData.priceTable) : {
+      ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}),
+      ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}),
+      ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}),
+      ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}),
+    };
+    priceTable = formData.priceTable;
+    promotions = formData.promotions;
+  }
 
+  const initialVersion = (initialProduct as { version?: number } | null)?.version;
   const selectedScene = formData.sceneId?.trim();
   const hasScene = Boolean(selectedScene);
 
@@ -91,8 +101,8 @@ export function buildProductUpsertPayload(formData: ProductFormData, initialProd
     } : undefined,
     variants: finalVariants,
     sceneImages: formData.sceneImages as any,
-    priceTable: formData.priceTable,
-    promotions: formData.promotions,
+    priceTable,
+    promotions,
     detailImages: clampDetailImages(formData.detailImages ?? []),
     specsTable: normalizeSpecs(formData.specsTable ?? []),
     dimensions: buildDimensionsPayload((formData as { dimensions?: unknown }).dimensions),
@@ -109,16 +119,17 @@ interface UseProductSaveOptions {
   initialProduct: DbCatalogProduct | null;
   initialFormData: ProductFormData;
   onSuccess: () => void;
+  canEditPrice?: boolean;
 }
 
-export function useProductSave({ initialProduct, initialFormData, onSuccess }: UseProductSaveOptions) {
+export function useProductSave({ initialProduct, initialFormData, onSuccess, canEditPrice = true }: UseProductSaveOptions) {
   const { t } = useI18n();
   const utils = trpc.useUtils();
   const isEditing = Boolean(initialProduct);
 
   const [flowState, setFlowState] = useState<ProductSaveFlowState<ReturnType<typeof buildProductUpsertPayload>>>(createInitialProductSaveFlowState);
-  const latestRef = useRef({ initialProduct, initialFormData, isEditing, onSuccess, t });
-  latestRef.current = { initialProduct, initialFormData, isEditing, onSuccess, t };
+  const latestRef = useRef({ initialProduct, initialFormData, isEditing, onSuccess, t, canEditPrice });
+  latestRef.current = { initialProduct, initialFormData, isEditing, onSuccess, t, canEditPrice };
 
   const controllerRef = useRef<ProductSaveFlowController<ReturnType<typeof buildProductUpsertPayload>, ProductFormData>>(null as any);
 
@@ -136,9 +147,7 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
         toast.error(err.message || "제품 저장에 실패했습니다.");
       }
     },
-    onSettled: () => {
-      controllerRef.current?.settled();
-    },
+    onSettled: () => { controllerRef.current?.settled(); },
   });
 
   const mutateRef = useRef(upsertMutation.mutate);
@@ -148,17 +157,13 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
     controllerRef.current = createSaveFlowController({
       mutate: (snapshot) => mutateRef.current(snapshot),
       buildPayload: (currentFormData) => {
-        const { initialProduct: initProd, initialFormData: initForm, isEditing: editing } = latestRef.current;
-        const currentPayload = buildProductUpsertPayload(currentFormData!, initProd);
-        const initialPayload = editing ? buildProductUpsertPayload(initForm, initProd) : null;
+        const { initialProduct: initProd, initialFormData: initForm, isEditing: editing, canEditPrice: editPrice } = latestRef.current;
+        const currentPayload = buildProductUpsertPayload(currentFormData!, initProd, editPrice);
+        const initialPayload = editing ? buildProductUpsertPayload(initForm, initProd, editPrice) : null;
         return { currentPayload, initialPayload, isEditing: editing };
       },
-      needsConfirm: (_payload, currentFormData) => {
-        return shouldShowSaveConfirm(latestRef.current.initialProduct, currentFormData!);
-      },
-      onStateChange: (nextState) => {
-        setFlowState(nextState);
-      },
+      needsConfirm: (_payload, currentFormData) => shouldShowSaveConfirm(latestRef.current.initialProduct, currentFormData!),
+      onStateChange: (nextState) => setFlowState(nextState),
     });
   }
 
@@ -174,13 +179,10 @@ export function useProductSave({ initialProduct, initialFormData, onSuccess }: U
     }
   };
 
-  const handleConfirm = () => controllerRef.current.confirm();
-  const handleCancel = () => controllerRef.current.cancel();
-
   return {
     requestSave,
-    handleConfirm,
-    handleCancel,
+    handleConfirm: () => controllerRef.current.confirm(),
+    handleCancel: () => controllerRef.current.cancel(),
     isConfirmOpen: flowState.status === "confirming",
     pendingChanges: flowState.status === "confirming" ? flowState.changes : [],
     isSaving: upsertMutation.isPending || flowState.status === "saving",

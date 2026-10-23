@@ -9,9 +9,10 @@ interface Props {
   formData: ProductFormData;
   update: <K extends keyof ProductFormData>(key: K, value: ProductFormData[K]) => void;
   onNavigatePriceTable?: () => void;
+  disabled?: boolean;
 }
 
-export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePriceTable }: Props) {
+export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePriceTable, disabled = false }: Props) {
   const { t } = useI18n();
   const priced = hasPriceCells(formData.priceTable);
   const derivedPlans = priced ? deriveRentalPlans(formData.priceTable) : {};
@@ -23,6 +24,9 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
     <>
       <section className="form-section">
         <h4>렌탈 요금 체계 (원/월)</h4>
+        {disabled && (
+          <p className="text-xs text-amber-600 font-medium mb-2">가격은 대표만 바꿀 수 있습니다.</p>
+        )}
         {priced ? (
           <div className="space-y-3 p-4 bg-muted/30 border rounded-lg">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -39,6 +43,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   variant="outline"
                   size="sm"
                   onClick={onNavigatePriceTable}
+                  disabled={disabled}
                 >
                   {t("admin.productForm.editInPriceTable") || "가격표 탭에서 수정"}
                 </Button>
@@ -66,6 +71,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   onChange={(e) => update("monthlyFee", e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="31900"
                   required
+                  disabled={disabled}
                 />
               </label>
               <label>
@@ -75,6 +81,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   value={formData.plan3}
                   onChange={(e) => update("plan3", e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="선택 입력"
+                  disabled={disabled}
                 />
               </label>
             </div>
@@ -86,6 +93,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   value={formData.plan5}
                   onChange={(e) => update("plan5", e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="선택 입력"
+                  disabled={disabled}
                 />
               </label>
               <label>
@@ -95,6 +103,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   value={formData.plan7}
                   onChange={(e) => update("plan7", e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="선택 입력"
+                  disabled={disabled}
                 />
               </label>
               <label>
@@ -104,6 +113,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   value={formData.plan9}
                   onChange={(e) => update("plan9", e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="선택 입력"
+                  disabled={disabled}
                 />
               </label>
             </div>

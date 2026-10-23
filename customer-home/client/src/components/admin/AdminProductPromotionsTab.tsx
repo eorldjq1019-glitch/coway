@@ -9,12 +9,14 @@ import type { Promotion } from "../../../../shared/pricing";
 interface Props {
   promotions: Promotion[];
   onChange: (promotions: Promotion[]) => void;
+  disabled?: boolean;
 }
 
-export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
+export function AdminProductPromotionsTab({ promotions, onChange, disabled = false }: Props) {
   const now = new Date();
 
   const addPromo = () => {
+    if (disabled) return;
     const newPromo: Promotion = {
       id: `promo_${Date.now()}`,
       label: "신규 프로모션",
@@ -29,15 +31,20 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
   };
 
   const removePromo = (id: string) => {
+    if (disabled) return;
     onChange(promotions.filter((p) => p.id !== id));
   };
 
   const updatePromo = (id: string, patch: Partial<Promotion>) => {
+    if (disabled) return;
     onChange(promotions.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   };
 
   return (
     <div className="space-y-6">
+      {disabled && (
+        <p className="text-xs text-amber-600 font-medium">가격은 대표만 바꿀 수 있습니다.</p>
+      )}
       <div className="flex items-center justify-between border-b pb-3">
         <div>
           <h3 className="text-base font-semibold text-foreground">개별 제품 프로모션</h3>
@@ -45,7 +52,7 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
             특정 기간 동안 추가 할인 또는 면제 혜택을 제공합니다.
           </p>
         </div>
-        <Button size="sm" onClick={addPromo} className="gap-1.5">
+        <Button size="sm" onClick={addPromo} className="gap-1.5" disabled={disabled}>
           <Plus className="w-4 h-4" /> 프로모션 추가
         </Button>
       </div>
@@ -74,6 +81,7 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
                       onChange={(e) => updatePromo(promo.id, { label: e.target.value })}
                       className="font-medium text-sm h-8 w-60"
                       placeholder="프로모션명"
+                      disabled={disabled}
                     />
                     {isExpired && (
                       <span className="text-[10px] px-2 py-0.5 rounded bg-destructive/10 text-destructive flex items-center gap-1 font-bold">
@@ -86,6 +94,7 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
                     variant="ghost"
                     className="text-destructive h-7 w-7 p-0"
                     onClick={() => removePromo(promo.id)}
+                    disabled={disabled}
                   >
                     <Trash2 className="w-4 h-4" />
                   </Button>
@@ -98,6 +107,7 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
                       value={promo.kind}
                       onChange={(e) => updatePromo(promo.id, { kind: e.target.value as any })}
                       className="w-full h-8 mt-1 rounded-md border border-input bg-background px-2 text-xs"
+                      disabled={disabled}
                     >
                       <option value="flatDiscountMonths">월 정액 할인</option>
                       <option value="halfPriceMonths">반값 개월 혜택</option>
@@ -115,6 +125,7 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
                         updatePromo(promo.id, promo.kind === "halfPriceMonths" ? { months: val } : { amount: val });
                       }}
                       className="h-8 mt-1 text-xs"
+                      disabled={disabled}
                     />
                   </div>
                   <div>
@@ -124,6 +135,7 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
                       value={promo.from?.slice(0, 10) || ""}
                       onChange={(e) => updatePromo(promo.id, { from: e.target.value })}
                       className="h-8 mt-1 text-xs"
+                      disabled={disabled}
                     />
                   </div>
                   <div>
@@ -133,6 +145,7 @@ export function AdminProductPromotionsTab({ promotions, onChange }: Props) {
                       value={promo.to?.slice(0, 10) || ""}
                       onChange={(e) => updatePromo(promo.id, { to: e.target.value })}
                       className="h-8 mt-1 text-xs"
+                      disabled={disabled}
                     />
                   </div>
                 </div>

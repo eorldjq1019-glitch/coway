@@ -35,13 +35,15 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
   const [formData, setFormData] = useState<ProductFormData>({ ...DEFAULT_FORM, sceneId: "" });
   const [initialFormData, setInitialFormData] = useState<ProductFormData>({ ...DEFAULT_FORM, sceneId: "" });
   const [activeTab, setActiveTab] = useState<FormTab>("basic");
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUploading] = useState(false);
   const isEditing = Boolean(initialProduct);
+  const canEditPrice = Boolean(canR2);
 
   const saveState = useProductSave({
     initialProduct,
     initialFormData,
     onSuccess,
+    canEditPrice,
   });
 
   useEffect(() => {
@@ -155,14 +157,14 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
       {activeTab === "basic" && (
         <div className="product-form-grid space-y-4">
           <AdminProductFormBasic formData={formData} isEditing={isEditing} update={update} />
-          <AdminProductFormPricingAndSpecs formData={formData} update={update} onNavigatePriceTable={() => setActiveTab("priceTable")} />
+          <AdminProductFormPricingAndSpecs formData={formData} update={update} onNavigatePriceTable={() => setActiveTab("priceTable")} disabled={!canEditPrice} />
           <AdminProductFormI18n formData={formData} update={update} />
         </div>
       )}
       {activeTab === "variants" && <AdminProductVariantsTab productId={formData.id} variants={formData.variants || []} onChange={(v) => update("variants", v)} />}
       {activeTab === "detail" && <AdminProductDetailTab productId={formData.id} formData={formData} update={update} />}
-      {activeTab === "priceTable" && <AdminProductPriceTableTab priceTable={formData.priceTable || { terms: [36, 60, 72, 84], careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }], cells: {}, autoDebitIncluded: true, version: 1 }} onChange={(p) => update("priceTable", p)} />}
-      {activeTab === "promotions" && <AdminProductPromotionsTab promotions={formData.promotions || []} onChange={(p) => update("promotions", p)} />}
+      {activeTab === "priceTable" && <AdminProductPriceTableTab priceTable={formData.priceTable || { terms: [36, 60, 72, 84], careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }, { type: "self", cycleMonths: 6, label: "셀프관리" }], cells: {}, autoDebitIncluded: true, version: 1 }} onChange={(p) => update("priceTable", p)} disabled={!canEditPrice} />}
+      {activeTab === "promotions" && <AdminProductPromotionsTab promotions={formData.promotions || []} onChange={(p) => update("promotions", p)} disabled={!canEditPrice} />}
 
       <AdminProductSaveConfirm
         isOpen={saveState.isConfirmOpen}

@@ -118,4 +118,35 @@ describe("productFormPayload", () => {
     expect(initialSnapshot.monthlyFee).toBe(31900);
     expect(initialSnapshot.monthlyFee).not.toBe(mutatedFormData.monthlyFee);
   });
+
+  it("팀장 저장 시 (canEditPrice=false) 원본 제품의 가격 필드(monthlyFee, rentalPlans, priceTable, promotions) 그대로 전송", () => {
+    const originalProduct: any = {
+      id: "prod-test-01",
+      name: "원래 제품",
+      monthlyFee: 31900,
+      rentalPlans: { "3년": 31900, "5년": 28900 },
+      priceTable: {
+        terms: [36, 60],
+        careTypes: [{ type: "visit", cycleMonths: 4, label: "방문관리" }],
+        cells: { "general:36:visit": { monthlyFee: 31900 } },
+        version: 1,
+      },
+      promotions: [{ id: "promo-1", label: "기존 프로모션" }],
+      version: 2,
+    };
+
+    const alteredForm: ProductFormData = {
+      ...baseForm,
+      monthlyFee: 99999,
+      plan3: 88888,
+      priceTable: undefined,
+      promotions: [],
+    };
+
+    const payload = buildProductUpsertPayload(alteredForm, originalProduct, false);
+    expect(payload.monthlyFee).toBe(31900);
+    expect(payload.rentalPlans).toEqual({ "3년": 31900, "5년": 28900 });
+    expect(payload.priceTable).toEqual(originalProduct.priceTable);
+    expect(payload.promotions).toEqual(originalProduct.promotions);
+  });
 });
