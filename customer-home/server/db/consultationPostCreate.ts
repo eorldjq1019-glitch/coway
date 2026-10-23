@@ -71,14 +71,17 @@ export async function runPostCreateEffects(
   try {
     const users = await listUsers();
     const ops = (Array.isArray(users) ? users : []).filter((u) => u.role === "agent" || u.role === "manager");
+    const isPartner = input.source === "partner" || input.source === "partner_application";
+    const notifTitle = isPartner ? "새 세컨드잡 지원" : "새 상담 신청";
+    const notifMsg = isPartner ? `${maskDisplayName(customerName)}님이 세컨드잡에 지원했습니다.` : `${maskDisplayName(customerName)}님이 상담을 신청했습니다.`;
     await Promise.all(
       ops.map((op) =>
         Promise.resolve(
           createOperatorNotification({
             recipientId: op.openId,
             type: "new_consultation",
-            title: "새 상담 신청",
-            message: `${maskDisplayName(customerName)}님이 상담을 신청했습니다.`,
+            title: notifTitle,
+            message: notifMsg,
             entityType: "consultation",
             entityId: String(id),
           })

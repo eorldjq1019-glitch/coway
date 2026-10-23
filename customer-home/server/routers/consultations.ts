@@ -112,7 +112,7 @@ export async function createConsultationCore(input: any) {
   } catch (e) { console.warn("[consultations.createActivity error]", e); }
 
   if (input.source !== "agent") {
-    await runPostCreateEffects(id, { name: input.name, branchId: input.branchId });
+    await runPostCreateEffects(id, { name: input.name, branchId: input.branchId, source: input.source });
   }
 
   if (effectiveReferralCode && isReferralValid) {
