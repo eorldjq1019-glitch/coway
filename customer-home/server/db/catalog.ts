@@ -84,7 +84,7 @@ export async function upsertProductCatalogItem(
       promotions: restData.promotions,
       rentalPlans,
     };
-    if (priceFieldsChanged(currentDoc, currentPlans, nextPricing) && !isPrivileged) {
+    if (snap.exists && priceFieldsChanged(currentDoc, currentPlans, nextPricing) && !isPrivileged) {
       throw new TRPCError({ code: "FORBIDDEN", message: "가격(월 요금·가격표·약정별 요금·프로모션) 변경은 대표만 할 수 있습니다." });
     }
 

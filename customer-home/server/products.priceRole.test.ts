@@ -3,21 +3,15 @@ import { priceFieldsChanged } from "./db/productPriceGuard.js";
 
 const docStore = new Map<string, any>();
 const auditLogs: any[] = [];
-let priceHistorySaved = 0;
-let failPendingSet = false;
+let priceHistorySaved = 0, failPendingSet = false;
 
 function makeRef(path: string) {
   const parts = path.split("/");
   const id = parts[parts.length - 1];
-  return {
-    id, path,
-    collection: (sub: string) => ({ doc: (subId = "latest") => makeRef(`${path}/${sub}/${subId}`) }),
-  };
+  return { id, path, collection: (sub: string) => ({ doc: (subId = "latest") => makeRef(`${path}/${sub}/${subId}`) }) };
 }
 
-vi.mock("./db/pricingHistory.js", () => ({
-  saveProductPriceHistory: vi.fn(async () => { priceHistorySaved++; return 1; }),
-}));
+vi.mock("./db/pricingHistory.js", () => ({ saveProductPriceHistory: vi.fn(async () => { priceHistorySaved++; return 1; }) }));
 
 vi.mock("./_core/firestore.js", () => ({
   firestore: {
@@ -25,12 +19,9 @@ vi.mock("./_core/firestore.js", () => ({
       doc: (id = `gen-${Math.random()}`) => makeRef(`${col}/${id}`),
       where: (field: string, op: string, val: any) => ({
         get: async () => {
-          const docs: any[] = [];
-          for (const [p, data] of docStore.entries()) {
-            if (p.startsWith(`${col}/`) && data?.[field] === val) {
-              docs.push({ id: p.split("/")[1], ref: makeRef(p), data: () => data });
-            }
-          }
+          const docs = [...docStore.entries()]
+            .filter(([p, data]) => p.startsWith(`${col}/`) && data?.[field] === val)
+            .map(([p, data]) => ({ id: p.split("/")[1], ref: makeRef(p), data: () => data }));
           return { docs, empty: docs.length === 0 };
         },
       }),
@@ -38,20 +29,12 @@ vi.mock("./_core/firestore.js", () => ({
     }),
     runTransaction: async (cb: any) => {
       const tx = {
-        get: async (target: any) => {
-          if (target.get) return await target.get();
-          const p = target.path;
-          return { exists: docStore.has(p), data: () => docStore.get(p) };
-        },
+        get: async (target: any) => target.get ? await target.get() : { exists: docStore.has(target.path), data: () => docStore.get(target.path) },
         set: (ref: any, data: any, opts?: any) => {
           if (failPendingSet && ref.path.includes("pendingPricing")) throw new Error("MOCK_PENDING_SET_FAIL");
-          const cur = docStore.get(ref.path) || {};
-          docStore.set(ref.path, opts?.merge ? { ...cur, ...data } : { ...data });
+          docStore.set(ref.path, opts?.merge ? { ...(docStore.get(ref.path) || {}), ...data } : { ...data });
         },
-        create: (ref: any, data: any) => {
-          if (ref.path.includes("auditLogs")) auditLogs.push(data);
-          docStore.set(ref.path, data);
-        },
+        create: (ref: any, data: any) => { if (ref.path.includes("auditLogs")) auditLogs.push(data); docStore.set(ref.path, data); },
         delete: (ref: any) => docStore.delete(ref.path),
         update: (ref: any, data: any) => docStore.set(ref.path, { ...(docStore.get(ref.path) || {}), ...data }),
       };
@@ -77,9 +60,7 @@ describe("PL-B4c: priceFieldsChanged (순수 함수)", () => {
     expect(priceFieldsChanged({ monthlyFee: 31900, priceTable: tA }, {}, { monthlyFee: 31900, priceTable: tB })).toBe(false);
   });
   it("셀 하나 monthlyFee 1원 다름 → true", () => {
-    const tA = { cells: { a: { monthlyFee: 31900 } } };
-    const tB = { cells: { a: { monthlyFee: 31901 } } };
-    expect(priceFieldsChanged({ monthlyFee: 31900, priceTable: tA }, {}, { monthlyFee: 31900, priceTable: tB })).toBe(true);
+    expect(priceFieldsChanged({ monthlyFee: 31900, priceTable: { cells: { a: { monthlyFee: 31900 } } } }, {}, { monthlyFee: 31900, priceTable: { cells: { a: { monthlyFee: 31901 } } } })).toBe(true);
   });
   it("promotions 추가 → true", () => {
     expect(priceFieldsChanged({ monthlyFee: 31900, promotions: [] }, {}, { monthlyFee: 31900, promotions: [{ id: "1" }] })).toBe(true);
@@ -101,25 +82,17 @@ describe("PL-B4c: priceFieldsChanged (순수 함수)", () => {
   });
 });
 
-describe("PL-B4c: 권한별 제품 저장 트랜잭션 검증 (통합 시나리오)", () => {
+describe("PL-B4c/PL-B4d: 권한별 제품 저장 트랜잭션 검증 (통합 시나리오)", () => {
   const baseInput = { id: "p1", name: "정수기", category: "정수기", model: "CP-1", image: "https://x/1.jpg", specs: ["a", "b"] as [string, string], monthlyFee: 31900 };
   const validPriceTable = {
-    terms: [36],
-    careTypes: [{ type: "visit" as const, cycleMonths: 4, label: "방문관리" }],
-    cells: { "general:36:visit": { monthlyFee: 35000 } },
-    autoDebitIncluded: false,
-    version: 1,
+    terms: [36], careTypes: [{ type: "visit" as const, cycleMonths: 4, label: "방문관리" }],
+    cells: { "general:36:visit": { monthlyFee: 35000 } }, autoDebitIncluded: false, version: 1,
   };
   const validPromotion = {
-    id: "promo1",
-    label: "할인",
-    kind: "flatDiscountMonths" as const,
-    amount: 2000,
-    terms: [36] as (36 | 60 | 72 | 84 | 108)[],
-    channels: ["general" as const],
-    from: "2026-01-01",
-    to: "2026-12-31",
+    id: "promo1", label: "할인", kind: "flatDiscountMonths" as const, amount: 2000,
+    terms: [36] as (36 | 60 | 72 | 84 | 108)[], channels: ["general" as const], from: "2026-01-01", to: "2026-12-31",
   };
+  const futureTable = { ...validPriceTable, effectiveFrom: "2099-01-01" };
 
   beforeEach(() => {
     docStore.clear();
@@ -142,13 +115,11 @@ describe("PL-B4c: 권한별 제품 저장 트랜잭션 검증 (통합 시나리�
   });
 
   it("팀장이 미래 시행 priceTable → FORBIDDEN·pendingPricing 0", async () => {
-    const futureTable = { ...validPriceTable, effectiveFrom: "2099-01-01" };
     await expect(getCaller("manager").upsert({ ...baseInput, expectedVersion: 1, priceTable: futureTable })).rejects.toThrow("대표만");
     expect(docStore.has("products/p1/pendingPricing/latest")).toBe(false);
   });
 
   it("대표 미래 시행 priceTable → 성공·pendingPricing 1·제품 priceTable 미변경", async () => {
-    const futureTable = { ...validPriceTable, effectiveFrom: "2099-01-01" };
     const res = await getCaller("president").upsert({ ...baseInput, expectedVersion: 1, priceTable: futureTable });
     expect(res.success).toBe(true);
     expect(docStore.has("products/p1/pendingPricing/latest")).toBe(true);
@@ -157,11 +128,39 @@ describe("PL-B4c: 권한별 제품 저장 트랜잭션 검증 (통합 시나리�
 
   it("팀장이 promotions 변경 → FORBIDDEN", async () => {
     await expect(getCaller("manager").upsert({ ...baseInput, expectedVersion: 1, promotions: [validPromotion] })).rejects.toThrow("대표만");
+    expect(docStore.get("products/p1").promotions).toBeUndefined();
+    expect(auditLogs).toHaveLength(0);
   });
 
-  it("팀장이 새 제품 monthlyFee 31900 → FORBIDDEN", async () => {
-    await expect(getCaller("manager").upsert({ ...baseInput, id: "p-new", monthlyFee: 31900 })).rejects.toThrow("대표만");
-    expect(docStore.has("products/p-new")).toBe(false);
+  it("팀장이 기존 제품 priceTable만 변경 → FORBIDDEN·쓰기 0", async () => {
+    await expect(getCaller("manager").upsert({ ...baseInput, expectedVersion: 1, priceTable: validPriceTable })).rejects.toThrow("대표만");
+    expect(docStore.get("products/p1").priceTable).toBeUndefined();
+    expect(auditLogs).toHaveLength(0);
+  });
+
+  it("팀장이 새 제품(p-new) monthlyFee 31900·priceTable·promotions 로 등록 → 성공", async () => {
+    const res = await getCaller("manager").upsert({
+      ...baseInput, id: "p-new", monthlyFee: 31900, priceTable: validPriceTable, promotions: [validPromotion],
+    });
+    expect(res.success).toBe(true);
+    expect(docStore.has("products/p-new")).toBe(true);
+    expect(docStore.get("products/p-new").monthlyFee).toBe(31900);
+  });
+
+  it("지점장(branch_manager)이 새 제품 가격 넣어 등록 → 성공", async () => {
+    const res = await getCaller("branch_manager").upsert({ ...baseInput, id: "p-bm", monthlyFee: 31900, priceTable: validPriceTable });
+    expect(res.success).toBe(true);
+    expect(docStore.get("products/p-bm").monthlyFee).toBe(31900);
+  });
+
+  it("상담원(agent)은 upsert 자체가 거부(managerProcedure)", async () => {
+    await expect(getCaller("agent").upsert({ ...baseInput, id: "p-agent", monthlyFee: 31900 })).rejects.toThrow();
+  });
+
+  it("팀장이 새 제품 등록 직후 같은 id로 가격 변경 시도 → FORBIDDEN", async () => {
+    const res = await getCaller("manager").upsert({ ...baseInput, id: "p-new2", monthlyFee: 31900 });
+    expect(res.success).toBe(true);
+    await expect(getCaller("manager").upsert({ ...baseInput, id: "p-new2", monthlyFee: 35000, expectedVersion: 1 })).rejects.toThrow("대표만");
   });
 
   it("버전 불일치 → CONFLICT(FORBIDDEN 아님, 쓰기 0)", async () => {
@@ -176,7 +175,6 @@ describe("PL-B4c: 권한별 제품 저장 트랜잭션 검증 (통합 시나리�
 
   it("대표 예약 저장 중 pendingPricing 쓰기 실패(목) → 제품 미변경·감사 0", async () => {
     failPendingSet = true;
-    const futureTable = { ...validPriceTable, effectiveFrom: "2099-01-01" };
     await expect(getCaller("president").upsert({ ...baseInput, expectedVersion: 1, priceTable: futureTable })).rejects.toThrow();
     expect(docStore.get("products/p1").name).toBe("정수기");
   });
