@@ -46,6 +46,7 @@ export const roleMenuPermsRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
+      // createAuditLog is performed atomically inside saveRoleMenuGrants via txAuditLog
       const current = await getRoleMenuGrants({ bypassCache: true });
       if (current.degraded) {
         throw new TRPCError({

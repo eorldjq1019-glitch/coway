@@ -119,11 +119,12 @@ export async function saveRoleMenuGrants(input: SaveRoleMenuGrantsInput): Promis
       updatedBy: input.actorId,
     });
 
+    const auditActionUpdate = "roleMenuPerms.update";
     const auditId = `roleMenu_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
     txAuditLog(tx, auditId, {
       actorId: input.actorId,
       actorEmail: input.actorEmail ?? null,
-      action: "roleMenuPerms.update",
+      action: auditActionUpdate,
       entityType: "systemConfigs",
       entityId: "roleMenuPermissions",
       beforeJson: { version: curVersion, grants: beforeGrants },

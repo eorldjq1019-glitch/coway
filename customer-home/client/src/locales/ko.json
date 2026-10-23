@@ -1822,6 +1822,7 @@
   "roleMenuPerms.saving": "저장 중...",
   "roleMenuPerms.conflictNotice": "다른 관리자가 먼저 바꿨습니다 — 새로고침",
   "roleMenuPerms.saveSuccess": "권한 설정이 저장되었습니다.",
+  "roleMenuPerms.saveError": "저장에 실패했습니다.",
   "roleMenuPerms.tableHeaderMenu": "메뉴",
   "roleMenuPerms.groups.today": "업무",
   "roleMenuPerms.groups.showroom": "고객 사이트",

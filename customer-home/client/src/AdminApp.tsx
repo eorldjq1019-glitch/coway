@@ -39,15 +39,15 @@ const AdminMarketingConsents = lazy(() => import("./pages/AdminMarketingConsents
 const AdminLegalDocs = lazy(() => import("./pages/AdminLegalDocs"));
 const AdminSystem = lazy(() => import("./pages/AdminSystem"));
 const AdminOverview = lazy(() => import("./pages/AdminOverview"));
-const AdminRoleMenuPerms = lazy(() => import("./pages/AdminRoleMenuPerms"));
+const AdminRoleMenuPerms = lazy(() => import("@/pages/AdminRoleMenuPerms"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
-const AdminProtected = lazy(() => import("./pages/AdminRoleGate").then((m) => ({ default: m.AdminProtected })));
+const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function PageLoading() {
   const [location] = useLocation();
-  if (location === adminPath("/login")) {
-    return null;
+  if (location.startsWith(ADMIN_BASE)) {
+    return <AdminLoadingScreen />;
   }
   return <AdminLoadingScreen />;
 }
