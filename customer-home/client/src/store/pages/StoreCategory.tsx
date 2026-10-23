@@ -10,6 +10,7 @@ import { StoreNotFound } from "../StoreNotFound";
 import { StoreSkeleton } from "../StoreSkeleton";
 import { StoreQueryError } from "../StoreQueryError";
 import { useStoreTitle } from "../useStoreTitle";
+import { StoreBreadcrumb } from "../StoreBreadcrumb";
 
 export function StoreCategory() {
   const [, params] = useRoute("/c/:slug");
@@ -94,6 +95,12 @@ export function StoreCategory() {
   return (
     <StoreLayout>
       <div className="py-2 md:py-4">
+        <StoreBreadcrumb
+          items={[
+            { label: STORE_TEXT.home, href: "/" },
+            { label: category.name },
+          ]}
+        />
         <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-4">{category.name}</h1>
         {isRoot && children.length > 0 && (
           <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">

@@ -20,6 +20,7 @@ import { ProductManuals } from "../product/ProductManuals";
 import { ProductReviews } from "../product/ProductReviews";
 import { ProductCombos } from "../product/ProductCombos";
 import { ProductMobileBottomBar } from "../product/ProductMobileBottomBar";
+import { StoreBreadcrumb, findDeepestCategoryForProduct, productBreadcrumbItems } from "../StoreBreadcrumb";
 import { formatAsOfDate } from "@shared/priceDisclosure";
 import type { TermMonths, CareType } from "@shared/pricing";
 
@@ -30,6 +31,7 @@ export function StoreProductBody() {
 
   const productQuery = trpc.store.product.useQuery({ id }, { enabled: Boolean(id) });
   const pricingRulesQuery = trpc.pricingRules.get.useQuery();
+  const catQuery = trpc.store.categories.useQuery();
   const product = productQuery.data;
   const isProdLoading = productQuery.isLoading;
   const pricingRules = pricingRulesQuery.data;
@@ -40,13 +42,7 @@ export function StoreProductBody() {
     if (pricingRulesQuery.isError) pricingRulesQuery.refetch();
   };
 
-  const title = isProdLoading
-    ? null
-    : isError
-      ? STORE_HOME_TITLE
-      : product
-        ? storeProductTitle(product.name, product.model)
-        : STORE_NOT_FOUND_TITLE;
+  const title = isProdLoading ? null : isError ? STORE_HOME_TITLE : product ? storeProductTitle(product.name, product.model) : STORE_NOT_FOUND_TITLE;
   useStoreTitle(title);
 
   const [selectedTypeIndex, setSelectedTypeIndex] = useState<number>(0);
@@ -54,6 +50,9 @@ export function StoreProductBody() {
   const activeTypeOption = typeOptions[selectedTypeIndex] || null;
   const pt = useMemo(() => activePriceTable(product, selectedTypeIndex), [product, selectedTypeIndex]);
   const productWithPt = useMemo(() => (product ? { ...product, priceTable: pt } : null), [product, pt]);
+
+  const deepestCategory = useMemo(() => findDeepestCategoryForProduct(catQuery.data, product?.id || ""), [catQuery.data, product?.id]);
+  const breadcrumbs = useMemo(() => productBreadcrumbItems(product?.name, deepestCategory), [product?.name, deepestCategory]);
 
   const terms = useMemo(() => availableTerms(pt), [pt]);
   const defaultTerm = terms.length > 0 ? terms[terms.length - 1] : (60 as TermMonths);
@@ -130,6 +129,7 @@ export function StoreProductBody() {
 
   return (
     <div className="py-4 md:py-8">
+      <StoreBreadcrumb items={breadcrumbs} />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
         <ProductGallery product={product} selectedVariantId={selectedVariantId} />
 
