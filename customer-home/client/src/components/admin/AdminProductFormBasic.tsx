@@ -6,6 +6,8 @@ import { AdminImageStudioModal } from "./studio/AdminImageStudioModal";
 import { type ProductFormData } from "./AdminProductFormTypes";
 import { CATEGORY_LABELS, resolveCategoryAlias } from "@shared/categoryLabels";
 
+export const SHOW_LEGACY_PRODUCT_FIELDS = false;
+
 interface Props {
   formData: ProductFormData;
   isEditing: boolean;
@@ -76,35 +78,39 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
         </div>
 
         {/* 주거 형태 타겟팅 체크박스 */}
-        <div style={{ background: "rgba(5, 150, 105, 0.1)", border: "1px solid rgba(52, 211, 153, 0.3)", borderRadius: "8px", padding: "10px 14px", marginTop: "10px" }}>
-          <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-success-text)", display: "flex", alignItems: "center", gap: "5px", marginBottom: "8px" }}>
-            <Home size={13} /> 추천 주거 형태 타겟팅 (체크박스 선택)
-          </span>
-          <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: "var(--admin-text-main)" }}>
-            <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
-              <input type="checkbox" checked={hasStudio} onChange={() => toggleHousingTag("원룸", hasStudio)} />
-              <span>원룸 (35m²)</span>
-            </label>
-            <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
-              <input type="checkbox" checked={hasTwoRoom} onChange={() => toggleHousingTag("투룸", hasTwoRoom)} />
-              <span>투룸 (59m²)</span>
-            </label>
-            <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
-              <input type="checkbox" checked={hasApt84} onChange={() => toggleHousingTag("다가구", hasApt84)} />
-              <span>다가구 (84m²)</span>
-            </label>
+        {SHOW_LEGACY_PRODUCT_FIELDS && (
+          <div style={{ background: "rgba(5, 150, 105, 0.1)", border: "1px solid rgba(52, 211, 153, 0.3)", borderRadius: "8px", padding: "10px 14px", marginTop: "10px" }}>
+            <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-success-text)", display: "flex", alignItems: "center", gap: "5px", marginBottom: "8px" }}>
+              <Home size={13} /> 추천 주거 형태 타겟팅 (체크박스 선택)
+            </span>
+            <div style={{ display: "flex", gap: "16px", fontSize: "12px", color: "var(--admin-text-main)" }}>
+              <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                <input type="checkbox" checked={hasStudio} onChange={() => toggleHousingTag("원룸", hasStudio)} />
+                <span>원룸 (35m²)</span>
+              </label>
+              <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                <input type="checkbox" checked={hasTwoRoom} onChange={() => toggleHousingTag("투룸", hasTwoRoom)} />
+                <span>투룸 (59m²)</span>
+              </label>
+              <label className="form-check" style={{ display: "flex", alignItems: "center", gap: "6px", cursor: "pointer" }}>
+                <input type="checkbox" checked={hasApt84} onChange={() => toggleHousingTag("다가구", hasApt84)} />
+                <span>다가구 (84m²)</span>
+              </label>
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="form-row-2" style={{ marginTop: "10px" }}>
-          <label>
-            <span>대표 배지</span>
-            <select value={formData.badge} onChange={(e) => update("badge", e.target.value as "추천" | "베스트" | "")}>
-              <option value="">없음</option>
-              <option value="추천">추천</option>
-              <option value="베스트">베스트</option>
-            </select>
-          </label>
+        <div className={SHOW_LEGACY_PRODUCT_FIELDS ? "form-row-2" : undefined} style={{ marginTop: "10px" }}>
+          {SHOW_LEGACY_PRODUCT_FIELDS && (
+            <label>
+              <span>대표 배지</span>
+              <select value={formData.badge} onChange={(e) => update("badge", e.target.value as "추천" | "베스트" | "")}>
+                <option value="">없음</option>
+                <option value="추천">추천</option>
+                <option value="베스트">베스트</option>
+              </select>
+            </label>
+          )}
           <label>
             <span>정렬 순서</span>
             <Input type="number" value={formData.sortOrder} onChange={(e) => update("sortOrder", Number(e.target.value))} />
@@ -112,49 +118,53 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
         </div>
 
         {/* 제품 치수 입력 3칸 */}
-        <div style={{ marginTop: "10px", padding: "8px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "8px", background: "var(--admin-bg)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-            <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-text-main)" }}>제품 크기 (mm)</span>
-            <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>치수를 넣으면 고객이 실제 크기로 볼 수 있습니다</span>
+        {SHOW_LEGACY_PRODUCT_FIELDS && (
+          <div style={{ marginTop: "10px", padding: "8px 12px", border: "1px solid var(--admin-card-border)", borderRadius: "8px", background: "var(--admin-bg)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+              <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-text-main)" }}>제품 크기 (mm)</span>
+              <span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>치수를 넣으면 고객이 실제 크기로 볼 수 있습니다</span>
+            </div>
+            <div className="form-row-3">
+              <label>
+                <span>가로</span>
+                <Input type="number" value={(formData as any).dimensions?.widthMm ?? ""}
+                  onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, widthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+                  placeholder="예: 180" />
+              </label>
+              <label>
+                <span>깊이</span>
+                <Input type="number" value={(formData as any).dimensions?.depthMm ?? ""}
+                  onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, depthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+                  placeholder="예: 340" />
+              </label>
+              <label>
+                <span>높이</span>
+                <Input type="number" value={(formData as any).dimensions?.heightMm ?? ""}
+                  onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, heightMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
+                  placeholder="예: 385" />
+              </label>
+            </div>
           </div>
-          <div className="form-row-3">
-            <label>
-              <span>가로</span>
-              <Input type="number" value={(formData as any).dimensions?.widthMm ?? ""}
-                onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, widthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
-                placeholder="예: 180" />
-            </label>
-            <label>
-              <span>깊이</span>
-              <Input type="number" value={(formData as any).dimensions?.depthMm ?? ""}
-                onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, depthMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
-                placeholder="예: 340" />
-            </label>
-            <label>
-              <span>높이</span>
-              <Input type="number" value={(formData as any).dimensions?.heightMm ?? ""}
-                onChange={(e) => update("dimensions" as any, { ...(formData as any).dimensions, heightMm: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
-                placeholder="예: 385" />
-            </label>
-          </div>
-        </div>
+        )}
       </section>
 
       <section className="form-section">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-          <h4 style={{ margin: 0 }}>이미지 및 공간 합성</h4>
-          <button
-            type="button"
-            onClick={() => setStudioOpen(true)}
-            style={{
-              display: "flex", alignItems: "center", gap: "6px",
-              background: "var(--admin-success)",
-              color: "var(--admin-on-accent)", border: "none", padding: "6px 12px", borderRadius: "6px",
-              fontSize: "11px", fontWeight: 800, cursor: "pointer",
-            }}
-          >
-            <Wand2 size={13} /> AI 공간 합성 스튜디오 열기
-          </button>
+          <h4 style={{ margin: 0 }}>이미지 및 사진 관리</h4>
+          {SHOW_LEGACY_PRODUCT_FIELDS && (
+            <button
+              type="button"
+              onClick={() => setStudioOpen(true)}
+              style={{
+                display: "flex", alignItems: "center", gap: "6px",
+                background: "var(--admin-success)",
+                color: "var(--admin-on-accent)", border: "none", padding: "6px 12px", borderRadius: "6px",
+                fontSize: "11px", fontWeight: 800, cursor: "pointer",
+              }}
+            >
+              <Wand2 size={13} /> AI 공간 합성 스튜디오 열기
+            </button>
+          )}
         </div>
 
         <AdminProductImageUpload
@@ -168,13 +178,15 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
         </label>
       </section>
 
-      <AdminImageStudioModal
-        isOpen={studioOpen}
-        onClose={() => setStudioOpen(false)}
-        productId={isEditing ? formData.id.trim() : ""}
-        productImage={baseProductImage || formData.image}
-        onSaveComposedImage={(url) => update("image", url)}
-      />
+      {SHOW_LEGACY_PRODUCT_FIELDS && (
+        <AdminImageStudioModal
+          isOpen={studioOpen}
+          onClose={() => setStudioOpen(false)}
+          productId={isEditing ? formData.id.trim() : ""}
+          productImage={baseProductImage || formData.image}
+          onSaveComposedImage={(url) => update("image", url)}
+        />
+      )}
     </>
   );
 }
