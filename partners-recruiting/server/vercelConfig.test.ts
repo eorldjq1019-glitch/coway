@@ -118,4 +118,45 @@ describe("partners-recruiting vercel.json configuration integrity", () => {
     expect(robotsContent).toMatch(/Disallow:\s*\/api/);
     expect(robotsContent).toContain("Sitemap: https://good.cowaygoodlife.kr/sitemap.xml");
   });
+
+  it("PL-C3: vercel.json rewrites 화면 경로 및 마지막 catch-all 규칙 검증", () => {
+    const config = readVercelConfig();
+    const rewrites: Array<{ source: string; destination: string }> = config.rewrites || [];
+    expect(rewrites.length).toBeGreaterThan(0);
+
+    const lastRule = rewrites[rewrites.length - 1];
+    expect(lastRule.source).toBe("/(.*)");
+    expect(lastRule.destination).toBe("/api/index.ts");
+
+    const appRoutes = [
+      "/",
+      "/strength",
+      "/tools",
+      "/customer",
+      "/campaign/sample-slug",
+      "/survey",
+      "/apply",
+      "/apply/complete",
+      "/privacy",
+      "/terms",
+      "/404",
+    ];
+
+    for (const route of appRoutes) {
+      const matched = rewrites.find((r) => new RegExp(`^${r.source}$`).test(route));
+      expect(matched, `route ${route} not matched`).toBeDefined();
+      expect(matched, `route ${route} matched catch-all`).not.toBe(lastRule);
+      expect(matched?.destination).toBe("/index.html");
+    }
+
+    const matchCampaignX = rewrites.find((r) => new RegExp(`^${r.source}$`).test("/campaign/x"));
+    expect(matchCampaignX?.destination).toBe("/index.html");
+
+    const matchCampaignXY = rewrites.find((r) => new RegExp(`^${r.source}$`).test("/campaign/x/y"));
+    expect(matchCampaignXY).toBe(lastRule);
+
+    const matchApi = rewrites.find((r) => new RegExp(`^${r.source}$`).test("/api/no-such"));
+    expect(matchApi?.destination).toBe("/api/index.ts");
+    expect(matchApi).not.toBe(lastRule);
+  });
 });
