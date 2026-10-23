@@ -28,11 +28,11 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     ],
     cautions: [
       { text: "5초가 지나 저장된 철회는 되돌릴 수 없으며 다운로드는 1시간 10회로 제한됩니다.", minRole: "manager" },
-      { text: "CSV 는 한 번에 5,000건까지이며 넘으면 필터로 나눠 내보내야 합니다.", minRole: "president" },
+      { text: "CSV 는 한 번에 5,000건까지이며 넘으면 필터로 나눠 내보내야 합니다. 목록이 0건이면 내보내기 버튼이 꺼집니다.", minRole: "president" },
       { text: "자주 묻는 것: 총 N명 표기는 현재 불러온 인원수입니다(더 불러올 인원이 있으면 N+ 표기).", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminMarketingConsents.tsx"],
-    sourceHash: "7e19455cca3a",
+    sourceHash: "dca67863ce97",
     reviewedAt: "2026-10-23",
   },
   "/growth": {
