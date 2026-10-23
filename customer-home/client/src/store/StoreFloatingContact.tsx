@@ -20,10 +20,10 @@ export function StoreFloatingContact() {
     }
   };
 
-  // PC(768px 이상): 항상 오른쪽 가운데 세로 칸 (전화(번호 있을 때) · 상담 신청 · 맨 위로), 767px 이하는 없음(하단 바)
+  // PC(1440px 이상): 항상 오른쪽 가운데 세로 칸 (전화(번호 있을 때) · 상담 신청 · 맨 위로), 1439px 이하는 숨김 (본문 겹침 방지)
   return (
     <aside
-      className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 bg-background border border-border rounded-lg p-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.12)] flex-col items-center gap-2.5 w-24 text-center"
+      className="hidden min-[1440px]:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 bg-background border border-border rounded-lg p-2.5 shadow-[0_4px_16px_rgba(0,0,0,0.12)] flex-col items-center gap-2.5 w-24 text-center"
       aria-label={STORE_TEXT.consultApply}
     >
       {phone && (
