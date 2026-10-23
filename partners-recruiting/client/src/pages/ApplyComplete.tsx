@@ -6,6 +6,7 @@ import { getCompletionGuide, getCompletionTimeLabel } from "@/lib/consultationCo
 import { getAssigneeGuide } from "@/lib/customerJourney";
 import { ExperienceState } from "@/components/ExperienceState";
 import { LoadingSkeleton } from "@/components/LoadingSkeleton";
+import { OPERATING_NOTICE } from "@shared/operatingHours";
 
 export default function ApplyComplete() {
   const [, setLocation] = useLocation();
@@ -58,6 +59,7 @@ export default function ApplyComplete() {
         <div><CheckCircle2 size={17} /><span><small>다음 단계</small><strong>{guide.nextStep}</strong></span></div>
       </div>
       <p className="completion-note">{guide.note}</p>
+      <p className="completion-note completion-operating-notice">{OPERATING_NOTICE}</p>
       {guide.method === "카카오톡" && config.data?.kakaoChannelUrl ? (
         <a className="kakao-complete" href={config.data.kakaoChannelUrl} target="_blank" rel="noreferrer">
           <MessageCircle size={18} /> 카카오톡 채널 열기

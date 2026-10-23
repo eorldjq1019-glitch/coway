@@ -12,6 +12,7 @@ import { track as trackEvent } from "@/lib/track";
 import { PRIVACY_CONSENT_VERSION, privacyConsentSections, MARKETING_CONSENT_BODY } from "@shared/privacyConsent";
 import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 import { ApplyDayLockNotice, isDayLocked } from "./ApplyDayLockNotice";
+import { OPERATING_NOTICE } from "@shared/operatingHours";
 
 const timeOptions = [
   { label: "오전 9시~12시", slots: ["오전 9시~10시", "오전 10시~11시", "오전 11시~12시"] },
@@ -133,6 +134,7 @@ export default function Apply() {
         <p className="apply-eyebrow">세컨드잡 상담 신청</p>
         <h1>새로운 가능성,<br /><strong>가볍게 상담부터</strong> 시작하세요.</h1>
         <p className="apply-lead">희망 시간에 맞춰 담당자가 연락드리고, 공식대리점 활동 흐름을 안내해 드립니다.</p>
+        <p className="apply-operating-notice text-xs text-muted-foreground mt-2">{OPERATING_NOTICE}</p>
         <div className="apply-progress" aria-label={`상담 신청 입력 진행도 ${progress.percent}%`}>
           <div><span>상담 신청 준비</span><strong>{progress.completed}/{progress.total}</strong></div>
           <div className="apply-progress-track"><i style={{ width: `${progress.percent}%` }} /></div>

@@ -71,6 +71,7 @@ export function HomeQuickConsult() {
         <CheckCircle2 className="w-10 h-10 text-primary" />
         <h3 className="text-lg font-bold text-foreground">{STORE_TEXT.consultCompleteTitle}</h3>
         <p className="text-xs text-muted-foreground">{STORE_TEXT.consultCompleteDesc}</p>
+        <p className="text-[11px] text-muted-foreground/80">{STORE_TEXT.consultOperatingNotice}</p>
       </section>
     );
   }

@@ -96,6 +96,7 @@ export function StoreConsultModal() {
             <CheckCircle className="w-12 h-12 text-foreground" />
             <h3 className="text-base font-bold text-foreground">{STORE_TEXT.consultCompleteTitle}</h3>
             <p className="text-xs text-muted-foreground max-w-xs">{STORE_TEXT.consultCompleteDesc}</p>
+            <p className="text-[11px] text-muted-foreground/80 max-w-xs">{STORE_TEXT.consultOperatingNotice}</p>
             <button type="button" onClick={closeConsult} className="mt-4 px-6 h-11 bg-primary text-primary-foreground text-sm font-semibold rounded-lg">
               {STORE_TEXT.close}
             </button>

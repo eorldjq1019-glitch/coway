@@ -1,3 +1,5 @@
+import { OPERATING_NOTICE } from "../../../shared/operatingHours";
+
 export const STORE_TEXT = {
   // 브랜드 및 네비게이션
   brandName: "코웨이",
@@ -41,6 +43,7 @@ export const STORE_TEXT = {
   consultNotice: "상담 시 안내",
   consultCompleteTitle: "상담 신청이 완료되었습니다",
   consultCompleteDesc: "빠른 시일 내에 전문 상담 매니저가 연락드리겠습니다.",
+  consultOperatingNotice: OPERATING_NOTICE,
   rateLimitNotice: "잠시 후(최대 15분) 다시 시도하거나 전화 상담을 이용해주세요.",
   generalError: "일시적인 오류가 발생했습니다. 잠시 후 다시 시도해주세요.",
 
