@@ -24,6 +24,8 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "consultations.export_csv": "상담 대장 CSV 내보내기",
   "crm.prepare_sms_template": "문자 템플릿 준비",
   "export.read": "내보내기 데이터 열람",
+  "feature_flag.disable": "기능 끄기",
+  "feature_flag.enable": "기능 켜기",
   "hq_report.export": "본사 보고서 내보내기",
   "intake.confirm_hq_transferred": "본사 이관 확인",
   "intake.confirm_transfer": "접수 이관 확정",

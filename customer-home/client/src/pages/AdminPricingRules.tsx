@@ -144,7 +144,7 @@ export function AdminPricingRules() {
             </div>
 
             <div className="p-5 border rounded-lg space-y-4" style={{ background: "var(--admin-card)", borderColor: "var(--admin-card-border)" }}>
-              <h2 className="text-sm font-semibold flex items-center gap-2" style={{ color: "var(--admin-text-main)" }}><Tag className="w-4 h-4 text-primary" /> 특판 프로모션 코드 (specialCodes)</h2>
+              <h2 className="text-sm font-semibold flex items-center gap-2" style={{ color: "var(--admin-text-main)" }}><Tag className="w-4 h-4 text-primary" /> 특판 프로모션 코드</h2>
               <div className="flex gap-2">
                 <Input placeholder="코드 (예: VIP2026)" value={newCode.code} onChange={(e) => setNewCode({ ...newCode, code: e.target.value })} className="h-8 text-xs font-mono" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />
                 <Input placeholder="라벨 (예: 임직원 특판)" value={newCode.label} onChange={(e) => setNewCode({ ...newCode, label: e.target.value })} className="h-8 text-xs" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />

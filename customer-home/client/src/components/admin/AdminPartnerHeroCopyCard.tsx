@@ -27,7 +27,7 @@ export function AdminPartnerHeroCopyCard({
       <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", marginTop: "0.5rem" }}>
         <label style={{ fontSize: "0.85rem", fontWeight: 500, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>윗줄 (eyebrow)</span>
+            <span>윗줄</span>
             <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>{heroEyebrow.length} / 40자</span>
           </div>
           <input
@@ -43,7 +43,7 @@ export function AdminPartnerHeroCopyCard({
 
         <label style={{ fontSize: "0.85rem", fontWeight: 500, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>큰 제목 (headline)</span>
+            <span>큰 제목</span>
             <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>{heroHeadline.length} / 40자</span>
           </div>
           <textarea
@@ -62,7 +62,7 @@ export function AdminPartnerHeroCopyCard({
 
         <label style={{ fontSize: "0.85rem", fontWeight: 500, display: "flex", flexDirection: "column", gap: "0.25rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>아랫줄 (statLine)</span>
+            <span>아랫줄</span>
             <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted, #5f5f5f)" }}>{heroStatLine.length} / 80자</span>
           </div>
           <input

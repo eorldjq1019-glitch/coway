@@ -87,7 +87,7 @@ export function CategoryForm({
           <Input
             value={form.slug}
             onChange={(e) => onChange({ ...form, slug: e.target.value })}
-            placeholder="e.g. water-purifier"
+            placeholder="예: water-purifier"
             className="h-8 text-xs font-mono"
             disabled={isEditing || isSubmitting}
           />
@@ -145,13 +145,10 @@ export function CategoryForm({
                 type="button"
                 onClick={() => toggleCategoryCode(code)}
                 disabled={isSubmitting}
-                className={`px-2 py-0.5 text-xs rounded border transition-colors ${
-                  active
-                    ? "bg-[var(--admin-accent,#0284c7)] text-[var(--admin-on-accent,#ffffff)] border-transparent"
-                    : "bg-transparent text-[var(--admin-text-muted)] border-[var(--admin-card-border)] hover:bg-[var(--admin-bg)]"
-                }`}
+                title={code}
+                className={`px-2 py-0.5 text-xs rounded border transition-colors ${active ? "bg-[var(--admin-accent,#0284c7)] text-[var(--admin-on-accent,#ffffff)] border-transparent" : "bg-transparent text-[var(--admin-text-muted)] border-[var(--admin-card-border)] hover:bg-[var(--admin-bg)]"}`}
               >
-                {label} ({code})
+                {label}
               </button>
             );
           })}

@@ -39,16 +39,16 @@ export function useAuditLogPaging(baseInput: ListInput, limit: number) {
 
 export const ACTION_OPTIONS = [
   { value: "all", label: "전체 액션" },
-  { value: "consultation.unmask_phone", label: "번호 마스킹 해제 (consultation.unmask_phone)" },
-  { value: "user.role_change", label: "역할 권한 변경 (user.role_change)" },
-  { value: "lead.purge_pii", label: "리드/고객 삭제 (lead.purge_pii)" },
-  { value: "mfa_auth_success", label: "로그인 (mfa_auth_success)" },
-  { value: "user.force_logout", label: "로그아웃 (user.force_logout)" },
-  { value: "partner.approve", label: "파트너 승인 (partner.approve)" },
-  { value: "partner.reject", label: "파트너 거절 (partner.reject)" },
-  { value: "consultation.force_unlock", label: "락 강제 해제 (consultation.force_unlock)" },
-  { value: "consultation.unlock", label: "락 해제 (consultation.unlock)" },
-  { value: "product.upsert", label: "제품 등록/수정 (product.upsert)" },
+  { value: "consultation.unmask_phone", label: "번호 마스킹 해제" },
+  { value: "user.role_change", label: "역할 권한 변경" },
+  { value: "lead.purge_pii", label: "리드/고객 삭제" },
+  { value: "mfa_auth_success", label: "로그인" },
+  { value: "user.force_logout", label: "로그아웃" },
+  { value: "partner.approve", label: "파트너 승인" },
+  { value: "partner.reject", label: "파트너 거절" },
+  { value: "consultation.force_unlock", label: "락 강제 해제" },
+  { value: "consultation.unlock", label: "락 해제" },
+  { value: "product.upsert", label: "제품 등록/수정" },
 ];
 
 interface AdminAuditLogFiltersProps {

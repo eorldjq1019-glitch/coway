@@ -111,7 +111,7 @@ function DashboardContent() {
               + 신규 고객 등록
             </Button>
             <div className="flex items-center gap-2 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1 text-xs text-[var(--admin-text-main)]">
-              <span className="text-[11px] text-[var(--admin-text-muted)]">2분 자동 폴링</span>
+              <span className="text-[11px] text-[var(--admin-text-muted)]">2분마다 자동 새로고침</span>
               <button
                 onClick={() => setAutoPolling((prev) => {
                   const next = !prev;

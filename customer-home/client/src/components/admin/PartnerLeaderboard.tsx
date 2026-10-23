@@ -45,7 +45,7 @@ export const PartnerLeaderboard: React.FC<PartnerLeaderboardProps> = ({
             </div>
           </div>
           <span className="rounded-full bg-[var(--admin-warning-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--admin-warning-text)] ring-1 ring-[var(--admin-warning-border)]">
-            Top 3 Leaders
+            상위 3명
           </span>
         </div>
 

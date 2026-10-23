@@ -6,7 +6,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
     summary: "오늘 들어온 상담 수와 상담원 근무 상태를 한눈에 보는 첫 화면입니다.",
     tasks: [
       { text: "숫자 카드 9개를 누르기 → 내 상담 목록으로 이동합니다." },
-      { text: "새로고침 → 숫자를 다시 불러옵니다(2분 자동 폴링 ON/OFF로 켜고 끌 수 있으며 선택이 기억됩니다)." },
+      { text: "새로고침 → 숫자를 다시 불러옵니다(2분마다 자동 새로고침 ON/OFF로 켜고 끌 수 있으며 선택이 기억됩니다)." },
       { text: "+ 신규 고객 등록(Alt+N) → 전화로 온 고객을 직접 등록합니다." },
       { text: "최근 접수 상담 줄의 배정 → 상담 관리 화면으로 이동합니다." },
       { text: "승인 센터 → 직원 승인 화면으로 이동합니다.", minRole: "president" },
@@ -19,7 +19,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 평균 첫 응답 기록이 없으면 — 로 표기됩니다." },
     ],
     sourceFiles: ["client/src/pages/AdminDashboard.tsx"],
-    sourceHash: "242e51499856",
+    sourceHash: "2ac8552265f8",
     reviewedAt: "2026-10-21",
   },
   "/inbox": {
@@ -67,7 +67,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "계약 체결 이후 단계(계약 완료 등)로 변경 시 계약 건수와 정산에 즉시 반영되며 개인정보 파기는 취소 불가합니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminCustomers.tsx"],
-    sourceHash: "2b4ed490ba4f",
-    reviewedAt: "2026-10-21",
+    sourceHash: "53443cac87c4",
+    reviewedAt: "2026-10-23",
   },
 };
