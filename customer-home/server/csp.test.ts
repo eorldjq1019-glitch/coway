@@ -33,6 +33,15 @@ describe("M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts)", () => {
     expect(CSP_HEADER_VALUE).not.toMatch(/frame-src[^;]*https:\/\/www\.youtube\.com/);
   });
 
+  it("shared/csp.ts 내 scriptSrc 및 connectSrc에 GA4 도메인이 포함되어야 한다 (PL-C1)", () => {
+    expect(CSP_DIRECTIVES.scriptSrc).toContain("https://www.googletagmanager.com");
+    expect(CSP_DIRECTIVES.connectSrc).toContain("https://*.google-analytics.com");
+    expect(CSP_DIRECTIVES.connectSrc).toContain("https://*.analytics.google.com");
+    expect(CSP_DIRECTIVES.connectSrc).toContain("https://www.googletagmanager.com");
+    expect(CSP_HEADER_VALUE).toContain("https://www.googletagmanager.com");
+    expect(CSP_HEADER_VALUE).toContain("https://*.google-analytics.com");
+  });
+
   it("vercel.json 내 CSP 헤더 값이 shared/csp.ts 의 CSP_HEADER_VALUE 와 100% 일치해야 한다 (정책 드리프트 방지)", () => {
     const vercelPath = path.resolve(__dirname, "../vercel.json");
     const vercelConfig = JSON.parse(fs.readFileSync(vercelPath, "utf8"));
