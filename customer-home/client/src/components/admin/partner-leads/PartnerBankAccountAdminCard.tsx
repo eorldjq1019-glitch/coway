@@ -72,14 +72,14 @@ export const PartnerBankAccountAdminCardInner: React.FC<{ partnerId: string }> =
   const data = bankQuery.data;
 
   return (
-    <section className="admin-drawer-section partner-bank-account-card">
+    <section className="admin-drawer-section">
       <h4>{PARTNER_BANK_ACCOUNT_TEXTS.sectionTitle}</h4>
       {bankQuery.isLoading ? (
         <p className="text-sm text-gray-500">조회 중...</p>
       ) : !data || !data.isRegistered ? (
         <p className="text-sm text-gray-500">{PARTNER_BANK_ACCOUNT_TEXTS.notRegistered}</p>
       ) : (
-        <div className="partner-bank-info space-y-2">
+        <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">
               {data.bankName} {data.maskedAccount || `***-${data.last4}`}

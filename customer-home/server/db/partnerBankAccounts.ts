@@ -1,8 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
-import { maskName } from "../../shared/pii.js";
-import { createAuditLog } from "./admin.js";
+import { maskName } from "../../shared/pii.js"; import { createAuditLog } from "./admin.js";
 
 export const SUPPORTED_BANKS = [
   "국민은행", "신한은행", "우리은행", "하나은행", "농협은행",
@@ -14,13 +13,12 @@ export type SupportedBank = (typeof SUPPORTED_BANKS)[number];
 export interface PartnerBankAccountDoc {
   partnerId: string;
   bankName: SupportedBank;
-  accountHolder?: string | null;
   cipherText: string;
   iv: string;
   authTag: string;
   last4: string;
   maskedAccount: string;
-  updatedAt: Timestamp;
+  updatedAt: Timestamp; accountHolder?: string | null;
 }
 
 export async function savePartnerBankAccount(
