@@ -150,8 +150,9 @@ export function AdminLeadSummaryCard({
         <LeadIntakeInfo lead={lead} />
         <div style={{ gridColumn: "span 2", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--admin-bg)", padding: "4px 8px", borderRadius: "6px", fontSize: "11px" }}>
           <div>
-            <small style={{ color: "var(--admin-text-muted)", marginRight: "6px" }}>{t("admin.drawer.consentMarketing")}:</small>
-            <strong>{isM ? `○ (${dtStr})` : "×"} · {t("admin.drawer.consentNight")} {isN ? "○" : "×"}</strong>
+            <strong>
+              {isM ? `광고 수신 동의함 (${dtStr})` : "광고 수신 동의 안 함"} · {isN ? "야간 연락 동의함" : "야간 연락 동의 안 함"}
+            </strong>
           </div>
           {isRe && (
             <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-danger-text)", background: "var(--admin-danger-soft)", padding: "1px 6px", borderRadius: "4px" }}>
