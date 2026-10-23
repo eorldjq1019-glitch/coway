@@ -12,6 +12,7 @@ import { ymdKst, toKstDate } from "../../shared/kst.js";
 import { kstDayStart, kstDayEnd } from "../../shared/kstRange.js";
 import { escapeCsv } from "../../shared/csvEscape.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
+import { getDecryptedBankAccountsForExport } from "../db/partnerBankAccounts.js";
 
 function kstDateTime(val: any): string {
   if (!val) return "";
@@ -106,8 +107,39 @@ export const consultationsExportRouter = router({
 
       // UTF-8 BOM (\uFEFF) + Header (주민등록번호 열은 절대 포함하지 않음)
       const header = isPartnerOnly
-        ? "\uFEFF접수일,고객명,연락처,지역,상태,담당,승인상태,발급추천코드,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일"
+        ? "\uFEFF접수일,고객명,연락처,지역,상태,담당,승인상태,발급추천코드,정산계좌,예금주,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일"
         : "\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일";
+
+      let bankMap = new Map<string, { bankName: string; accountNumber: string; accountHolder: string }>();
+      let maskedDocMap = new Map<string, { bankName: string; maskedAccount: string; accountHolder: string }>();
+
+      if (isPartnerOnly) {
+        const approvedPartnerIds = docs
+          .filter((d) => d.partnerApprovalStatus === "approved")
+          .map((d) => d.id);
+
+        if (input.includeContact) {
+          bankMap = await getDecryptedBankAccountsForExport(approvedPartnerIds);
+        } else if (approvedPartnerIds.length > 0) {
+          const chunkSize = 10;
+          for (let i = 0; i < approvedPartnerIds.length; i += chunkSize) {
+            const chunk = approvedPartnerIds.slice(i, i + chunkSize);
+            await Promise.all(
+              chunk.map(async (id) => {
+                const snap = await firestore.collection("partnerBankAccounts").doc(id).get();
+                if (snap.exists) {
+                  const data = snap.data();
+                  maskedDocMap.set(id, {
+                    bankName: data?.bankName || "",
+                    maskedAccount: data?.maskedAccount || (data?.last4 ? `***-${data.last4}` : ""),
+                    accountHolder: data?.accountHolder || "",
+                  });
+                }
+              })
+            );
+          }
+        }
+      }
 
       const rows = docs.map((doc) => {
         const createdAt = doc.createdAt ? ymdKst(doc.createdAt) : "";
@@ -138,7 +170,29 @@ export const consultationsExportRouter = router({
           escapeCsv(assignee),
         ];
         if (isPartnerOnly) {
-          cols.push(escapeCsv(approvalKo), escapeCsv(issuedCode));
+          let bankCell = "";
+          let holderCell = "";
+          if (doc.partnerApprovalStatus === "approved") {
+            if (input.includeContact) {
+              const b = bankMap.get(doc.id);
+              if (b) {
+                bankCell = `${b.bankName} ${b.accountNumber}`;
+                holderCell = b.accountHolder || "";
+              }
+            } else {
+              const m = maskedDocMap.get(doc.id);
+              if (m) {
+                bankCell = `${m.bankName} ${m.maskedAccount}`;
+                holderCell = m.accountHolder || "";
+              }
+            }
+          }
+          cols.push(
+            escapeCsv(approvalKo),
+            escapeCsv(issuedCode),
+            escapeCsv(bankCell),
+            escapeCsv(holderCell)
+          );
         }
         cols.push(
           escapeCsv(contractNumber),
@@ -166,8 +220,9 @@ export const consultationsExportRouter = router({
           totalMatched,
           truncated,
           reason: input.reason,
-          filters: { from: input.from, to: input.to, status: input.status },
+          filters: { from: input.from, to: input.to, status: input.status, source: input.source },
           includeContact: input.includeContact,
+          includesBankAccount: isPartnerOnly && input.includeContact && bankMap.size > 0,
           exportedAt: new Date().toISOString(),
         },
       });
