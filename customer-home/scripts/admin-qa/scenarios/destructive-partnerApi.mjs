@@ -183,7 +183,7 @@ export default [
       const rowId = `row-${Date.now()}`;
       await trpcCall(page, "partnerSettlement.matchHq", {
         yearMonth: cYearMonth,
-        rows: [{ id: rowId, sellerCode: "HQ001", orderDate: "2026-09-01", settlementAmount: 200000 }],
+        rows: [{ id: rowId, sellerCode: "HQ001", orderDate: `${cYearMonth}-01`, settlementAmount: 200000 }],
       });
       return {
         ui: "본사 대사 매칭 완료",
