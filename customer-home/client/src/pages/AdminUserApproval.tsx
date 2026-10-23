@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ShieldAlert, ShieldCheck, Clock, Ban, Search } from "lucide-react";
+import { useState, useEffect } from "react";
+import { ShieldAlert, ShieldCheck, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
@@ -12,16 +12,17 @@ import { AdminUserPurgeConfirmModal } from "@/components/admin/AdminUserPurgeCon
 import { Button } from "@/components/ui/button";
 import { AdminUserBranchPicker } from "@/components/admin/AdminUserBranchPicker";
 import { AgentAssignPauseControl } from "@/components/admin/AgentAssignPauseControl";
+import { StaffApprovalTabs } from "@/components/admin/StaffApprovalTabs";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { canForceLogout } from "@/lib/adminUiPerms";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { STAFF_TEXT } from "@/lib/staffText";
 import { sortByDateDesc, sortByNameKo } from "@/lib/listSort";
-import { LIST_SORT_TEXT } from "@/lib/listSortText";
+import { leaveStatus } from "../../../shared/leavePeriod.js";
+import { ymdKst } from "../../../shared/kst.js";
 import type { PublicUser } from "@/../../server/db/admin.users";
 import "./AdminUserApproval.css";
 
-// previewPurgeUser 사전 검증 후 purgeUser 연동
 export default function AdminUserApproval() {
   const utils = trpc.useUtils();
   const meQuery = trpc.admin.me.useQuery();
@@ -31,7 +32,8 @@ export default function AdminUserApproval() {
   const orgUnits = unitsQuery.data ?? [];
 
   const [search, setSearch] = useState("");
-  const [openPending, setOpenPending] = useState(true), [openActive, setOpenActive] = useState(true), [openRejected, setOpenRejected] = useState(false);
+  const [currentTab, setCurrentTab] = useState<string>("active");
+  const [hasInitializedTab, setHasInitializedTab] = useState(false);
   const [purgeTarget, setPurgeTarget] = useState<PublicUser | null>(null);
   const [mergeTarget, setMergeTarget] = useState<PublicUser | null>(null);
   const [confirmState, setConfirmState] = useState<{ isOpen: boolean; title: string; description: string; role: string; user?: PublicUser }>({ isOpen: false, title: "", description: "", role: "" });
@@ -51,12 +53,23 @@ export default function AdminUserApproval() {
     onError: (err) => toast.error(err.message || "이름 수정 실패."),
   });
 
+  useEffect(() => {
+    if (!hasInitializedTab && !usersQuery.isLoading && usersQuery.data) {
+      const rawPending = usersQuery.data.filter((u: any) => u.role === "pending");
+      setCurrentTab(rawPending.length > 0 ? "pending" : "active");
+      setHasInitializedTab(true);
+    }
+  }, [hasInitializedTab, usersQuery.isLoading, usersQuery.data]);
+
+  const today = ymdKst();
   const users = usersQuery.data ?? [];
   const q = search.trim().toLowerCase();
   const filtered = users.filter((u) => !q || (u.name ?? "").toLowerCase().includes(q) || (u.email ?? "").toLowerCase().includes(q));
   const pendingUsers = sortByDateDesc(filtered.filter((u) => u.role === "pending"), (u) => u.createdAt);
-  const activeAdmins = sortByNameKo(filtered.filter((u) => ["agent", "manager", "branch_manager", "president"].includes(u.role)), (u) => u.name);
   const rejectedUsers = filtered.filter((u) => ["rejected", "revoked", "resigned"].includes(u.role));
+  const activeStaff = filtered.filter((u) => ["agent", "manager", "branch_manager", "president", "super_admin"].includes(u.role));
+  const leaveUsers = sortByNameKo(activeStaff.filter((u) => ["onLeave", "scheduled"].includes(leaveStatus(u.assignPauseFrom, u.assignPausedUntil, today))), (u) => u.name);
+  const activeAdmins = sortByNameKo(activeStaff.filter((u) => ["none", "ended"].includes(leaveStatus(u.assignPauseFrom, u.assignPausedUntil, today))), (u) => u.name);
 
   if (meQuery.isLoading) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div></AdminShell>;
   if (!isAuthorized) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-no-access-card"><ShieldAlert size={32} color="var(--admin-danger)" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div></AdminShell>;
@@ -71,17 +84,10 @@ export default function AdminUserApproval() {
   const renderUserCard = (u: PublicUser) => (
     <div key={u.id} className="admin-user-card-wrapper">
       <AdminUserPurgeRow
-        user={u}
-        currentUserRole={meQuery.data?.role}
-        currentUserId={meQuery.data?.openId}
-        currentUserBranchId={meQuery.data?.branchId}
-        isPending={setUserRole.isPending}
-        onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })}
-        onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })}
-        onRequestConfirm={handleConfirmAction}
-        onOpenPurge={setPurgeTarget}
-        onOpenMerge={setMergeTarget}
-        onRefresh={() => utils.admin.listUsers.invalidate()}
+        user={u} currentUserRole={meQuery.data?.role} currentUserId={meQuery.data?.openId} currentUserBranchId={meQuery.data?.branchId}
+        isPending={setUserRole.isPending} onUpdateName={(id, name) => updateUserName.mutate({ openId: id, name })}
+        onSetRole={(id, role) => setUserRole.mutate({ openId: id, role: role as any })} onRequestConfirm={handleConfirmAction}
+        onOpenPurge={setPurgeTarget} onOpenMerge={setMergeTarget} onRefresh={() => utils.admin.listUsers.invalidate()}
       />
       {isAuthorized && (
         <AdminUserBranchPicker user={u} currentUserRole={meQuery.data?.role} orgUnits={orgUnits} onSuccess={() => utils.admin.listUsers.invalidate()} />
@@ -131,44 +137,17 @@ export default function AdminUserApproval() {
           <span style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>{usersQuery.isLoading ? STAFF_TEXT.loading : usersQuery.isError ? <>{ADMIN_STATE_TEXT.loadFailTitle} <Button size="sm" variant="outline" onClick={() => usersQuery.refetch()} style={{ height: "24px", fontSize: "11px" }}>{ADMIN_STATE_TEXT.retry}</Button></> : `총 ${filtered.length}명 / 전체 ${users.length}명`}</span>
         </div>
 
-        <section className="admin-approval-section">
-          <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenPending(!openPending)}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Clock size={16} color="var(--admin-warning)" /><h2>신규 가입 승인 대기자 ({pendingUsers.length})</h2><span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.newestJoined}</span>{pendingUsers.length > 0 && <span className="admin-pulse-badge">NEW</span>}</div>
-            <span>{openPending ? "▲" : "▼"}</span>
-          </button>
-          {openPending && (
-            <div className="admin-user-list">
-              {pendingUsers.map(renderUserCard)}
-              {!usersQuery.isLoading && !usersQuery.isError && pendingUsers.length === 0 && <div className="admin-empty-state">대기 중인 신규 가입자가 없습니다.</div>}
-            </div>
-          )}
-        </section>
-
-        <section className="admin-approval-section">
-          <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenActive(!openActive)}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><ShieldCheck size={16} color="var(--admin-success)" /><h2>활동 중인 관리자 및 상담원 ({activeAdmins.length})</h2><span style={{ fontSize: "11px", color: "var(--admin-text-muted)" }}>{LIST_SORT_TEXT.byName}</span></div>
-            <span>{openActive ? "▲" : "▼"}</span>
-          </button>
-          {openActive && (
-            <div className="admin-user-list">
-              {activeAdmins.map(renderUserCard)}
-            </div>
-          )}
-        </section>
-
-        {rejectedUsers.length > 0 && (
-          <section className="admin-approval-section">
-            <button type="button" className="admin-approval-accordion-head" onClick={() => setOpenRejected(!openRejected)}>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Ban size={16} color="var(--admin-text-muted)" /><h2>거절 / 퇴사자 목록 ({rejectedUsers.length})</h2></div>
-              <span>{openRejected ? "▲" : "▼"}</span>
-            </button>
-            {openRejected && (
-              <div className="admin-user-list">
-                {rejectedUsers.map(renderUserCard)}
-              </div>
-            )}
-          </section>
-        )}
+        <StaffApprovalTabs
+          currentTab={currentTab}
+          onTabChange={setCurrentTab}
+          pendingUsers={pendingUsers}
+          activeUsers={activeAdmins}
+          leaveUsers={leaveUsers}
+          rejectedUsers={rejectedUsers}
+          renderUserCard={renderUserCard}
+          todayKst={today}
+          isLoading={usersQuery.isLoading}
+        />
 
         {purgeTarget && (
           <AdminUserPurgeModal user={purgeTarget} isOpen={Boolean(purgeTarget)} currentUserRole={meQuery.data?.role} onClose={() => setPurgeTarget(null)} onSuccess={() => utils.admin.listUsers.invalidate()} />
