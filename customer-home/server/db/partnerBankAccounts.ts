@@ -1,6 +1,7 @@
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
+import { maskName } from "../../shared/pii.js";
 import { createAuditLog } from "./admin.js";
 
 export const SUPPORTED_BANKS = [
@@ -13,6 +14,7 @@ export type SupportedBank = (typeof SUPPORTED_BANKS)[number];
 export interface PartnerBankAccountDoc {
   partnerId: string;
   bankName: SupportedBank;
+  accountHolder?: string | null;
   cipherText: string;
   iv: string;
   authTag: string;
@@ -97,9 +99,30 @@ export async function revealPartnerBankAccount(
   return { bankName: d.bankName, accountNumber, last4: d.last4 };
 }
 
+export async function getPartnerBankAccountAdminView(
+  partnerId: string
+): Promise<{
+  isRegistered: boolean;
+  bankName?: SupportedBank;
+  last4?: string;
+  maskedAccount?: string;
+  accountHolderMasked?: string;
+}> {
+  const snap = await firestore.collection("partnerBankAccounts").doc(partnerId).get();
+  if (!snap.exists) return { isRegistered: false };
+  const d = snap.data() as PartnerBankAccountDoc;
+  return {
+    isRegistered: true,
+    bankName: d.bankName,
+    last4: d.last4,
+    maskedAccount: d.maskedAccount,
+    accountHolderMasked: d.accountHolder ? maskName(d.accountHolder) : undefined,
+  };
+}
+
 export async function getDecryptedBankAccountForExport(
   partnerId: string
-): Promise<{ bankName: string; accountNumber: string } | null> {
+): Promise<{ bankName: string; accountNumber: string; accountHolder?: string } | null> {
   try {
     const snap = await firestore.collection("partnerBankAccounts").doc(partnerId).get();
     if (!snap.exists) return null;
@@ -109,8 +132,40 @@ export async function getDecryptedBankAccountForExport(
       iv: d.iv,
       authTag: d.authTag,
     });
-    return { bankName: d.bankName, accountNumber };
+    return {
+      bankName: d.bankName,
+      accountNumber,
+      accountHolder: d.accountHolder || "",
+    };
   } catch {
     return null;
   }
+}
+
+export async function getDecryptedBankAccountsForExport(
+  ids: string[]
+): Promise<Map<string, { bankName: string; accountNumber: string; accountHolder: string }>> {
+  const result = new Map<string, { bankName: string; accountNumber: string; accountHolder: string }>();
+  if (!ids || ids.length === 0) return result;
+
+  const chunkSize = 10;
+  for (let i = 0; i < ids.length; i += chunkSize) {
+    const chunk = ids.slice(i, i + chunkSize);
+    const chunkResults = await Promise.all(
+      chunk.map(async (id) => {
+        const item = await getDecryptedBankAccountForExport(id);
+        return { id, item };
+      })
+    );
+    for (const { id, item } of chunkResults) {
+      if (item) {
+        result.set(id, {
+          bankName: item.bankName,
+          accountNumber: item.accountNumber,
+          accountHolder: item.accountHolder || "",
+        });
+      }
+    }
+  }
+  return result;
 }

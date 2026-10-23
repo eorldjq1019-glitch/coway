@@ -33,8 +33,10 @@ vi.mock("./_core/firestore.js", () => ({
 import {
   savePartnerBankAccount,
   getPartnerBankAccountMasked,
+  getPartnerBankAccountAdminView,
   revealPartnerBankAccount,
   getDecryptedBankAccountForExport,
+  getDecryptedBankAccountsForExport,
 } from "./db/partnerBankAccounts.js";
 
 describe("partnerBankAccounts 암복호화 왕복 및 PII 보안 검증", () => {
@@ -98,6 +100,24 @@ describe("partnerBankAccounts 암복호화 왕복 및 PII 보안 검증", () => 
     expect(exportData).not.toBeNull();
     expect(exportData?.bankName).toBe("하나은행");
     expect(exportData?.accountNumber).toBe("987654321098");
+    expect(exportData?.accountHolder).toBe("강감찬");
+
+    const adminView = await getPartnerBankAccountAdminView("partner-003");
+    expect(adminView).toEqual({
+      isRegistered: true,
+      bankName: "하나은행",
+      last4: "1098",
+      maskedAccount: "***-1098",
+      accountHolderMasked: "강*찬",
+    });
+
+    const batchRes = await getDecryptedBankAccountsForExport(["partner-003", "non-existent"]);
+    expect(batchRes.size).toBe(1);
+    expect(batchRes.get("partner-003")).toEqual({
+      bankName: "하나은행",
+      accountNumber: "987654321098",
+      accountHolder: "강감찬",
+    });
 
     const nonExistent = await getDecryptedBankAccountForExport("non-existent");
     expect(nonExistent).toBeNull();
