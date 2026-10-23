@@ -70,6 +70,7 @@ export const ALLOWED_UNSCOPED = {
   "partnerCampaign.list": "resolveBranchScope 지점 필터 적용", "partnerCampaign.conversions": "캠페인+이벤트 지점 이중검사",
   "partnerPortal.myReferralCode": "본인 추천 코드·링크", "partnerPortal.inbox": "공개 토큰 파트너 알림함",
   "partnerPortal.docs": "공개 토큰 파트너 문서", "partnerPortal.getBankAccount": "공개 토큰 마스킹 계좌",
+  "partnerPortal.reviewStatus": "공개 토큰 심사 진행 상황(메모 제외)",
   "partnerReview.getReview": "assertPartnerBranchAccess 지점 권한 검사", "partnerReview.complianceFlags": "branchId 쿼리 필터 적용",
   "partnerSettlement.listForMonth": "resolveBranchScope 지점 필터 적용", "partnerSettlement.getMonthly": "전사 월 정산 문서(지점 차단)",
   "partnerSettlement.tiers": "전사 수수료 구간 정책", "partnerSettlement.commissionTable": "전사 수수료표 마스터",

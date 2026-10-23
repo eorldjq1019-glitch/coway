@@ -23,6 +23,7 @@
   "partnerPortal.docs",
   "partnerPortal.getBankAccount",
   "partnerPortal.inbox",
+  "partnerPortal.reviewStatus",
   "partnerPortal.saveBankAccount",
   "partnerPortal.summary",
   "partnerPortal.uploadDoc",

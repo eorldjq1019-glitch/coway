@@ -2,7 +2,7 @@
   "meta": {
     "specRows": 55,
     "provisionalMax": 2,
-    "rowCount": 62,
+    "rowCount": 63,
     "reviewedUnresolved": [
       {
         "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -2314,7 +2314,7 @@
         "name": "docs"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 153,
+      "line": 157,
       "chain": [
         "flagGuard",
         "listFeatureFlagsWithState",
@@ -2355,7 +2355,7 @@
         "name": "getBankAccount"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 161,
+      "line": 165,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2389,7 +2389,7 @@
         "name": "inbox"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 91,
+      "line": 92,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2423,6 +2423,45 @@
       "provisional": false
     },
     {
+      "id": "trpc:customer:partnerPortal.reviewStatus",
+      "app": "customer",
+      "entry": {
+        "type": "trpc",
+        "name": "reviewStatus"
+      },
+      "file": "server/routers/partnerPortal.ts",
+      "line": 108,
+      "chain": [
+        "assertRateLimit",
+        "getRedisClient",
+        "isProd",
+        "isTest",
+        "captureServerError",
+        "getRedisLimiter",
+        "sweepExpiredEntries",
+        "getClientIp",
+        "verifyPartnerPortalToken",
+        "isPortalTokenRevoked",
+        "getPartnerReviewPublic",
+        "getPartnerReview",
+        "captureServerError",
+        "maskErrorPii",
+        "maskErrorPii",
+        "computeServerErrorDocId"
+      ],
+      "writes": [
+        "server/_core/monitoring.ts:73:update",
+        "server/_core/monitoring.ts:80:set"
+      ],
+      "unresolved": [],
+      "viaBestEffort": false,
+      "class": "확인 필요",
+      "kind": null,
+      "note": null,
+      "specRow": null,
+      "provisional": true
+    },
+    {
       "id": "trpc:customer:partnerPortal.saveBankAccount",
       "app": "customer",
       "entry": {
@@ -2430,7 +2469,7 @@
         "name": "saveBankAccount"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 168,
+      "line": 172,
       "chain": [
         "verifyPartnerPortalToken",
         "isPortalTokenRevoked",
@@ -2465,7 +2504,7 @@
         "name": "summary"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 75,
+      "line": 76,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2508,7 +2547,7 @@
         "name": "uploadDoc"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 107,
+      "line": 122,
       "chain": [
         "flagGuard",
         "listFeatureFlagsWithState",
