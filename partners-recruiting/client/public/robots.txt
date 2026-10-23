@@ -1,6 +1,4 @@
 User-agent: *
-Disallow: /customer
-Disallow: /survey
 Disallow: /api
 
-Sitemap: /sitemap.xml
+Sitemap: https://good.cowaygoodlife.kr/sitemap.xml
