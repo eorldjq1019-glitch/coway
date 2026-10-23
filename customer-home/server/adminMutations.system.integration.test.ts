@@ -35,11 +35,21 @@ describe("partnerSettlement.confirmHq", () => {
       grossAmount: 100000,
       updatedAt: new Date("2026-09-01T00:00:00Z"),
     });
+    await db.collection("hqReconciliations").doc(ym).set({
+      yearMonth: ym,
+      ranAt: new Date("2026-09-01T00:00:00Z"),
+      actorId: TEST_USERS.president.openId,
+      hqRowCount: 1,
+      matchedCount: 1,
+      onlyHqCount: 0,
+      onlyOursCount: 0,
+      unmappedCount: 0,
+    });
   });
 
   it("사장님 권한으로 마감된 월 정산을 본사 확정하고 status가 confirmed로 변경된다", async () => {
     const caller = callerAs(TEST_USERS.president.openId);
-    const res = await caller.partnerSettlement.confirmHq({ yearMonth: ym });
+    const res = await caller.partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "integ-confirm-hq-1" });
     expect(res.success).toBe(true);
 
     const docSnap = await db.collection("settlements").doc(ym).get();
@@ -49,7 +59,7 @@ describe("partnerSettlement.confirmHq", () => {
   it("상담원 권한으로 호출 시 FORBIDDEN 거절되고 정산 상태가 closed로 유지된다", async () => {
     const caller = callerAs(TEST_USERS.agent.openId);
     await expect(
-      caller.partnerSettlement.confirmHq({ yearMonth: ym })
+      caller.partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "integ-confirm-hq-2" })
     ).rejects.toThrow(TRPCError);
 
     const docSnap = await db.collection("settlements").doc(ym).get();

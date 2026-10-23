@@ -3,17 +3,18 @@ import { TRPCError } from "@trpc/server";
 import { router, managerProcedure, presidentProcedure } from "../_core/trpc.js";
 import { createAuditLog } from "../db.js";
 import { auditOnce } from "../db/settlementAudit.js";
+import { firestore } from "../_core/firestore.js";
 
 import { getMonthlySettlement } from "../db/partnerSettlements.js";
 import { closeMonthRewards, confirmPartnerRewards, confirmMonthRewards } from "../db/rewardSettlement.js";
 import { payAllRemaining } from "../db/rewardPayout.js";
 import { listBoardRows } from "../db/rewardHistory.js";
-import { listAttributionDisputes, resolveAttributionDispute, listReferralUsages, listReferralCodes, updatePartnerCowaySellerCode } from "../db/partnerReferrals.js";
+import { listAttributionDisputes, resolveAttributionDispute, updatePartnerCowaySellerCode } from "../db/partnerReferrals.js";
 import { getCommissionTiers, getCommissionTable, updateCommissionTiers } from "../db/partnerSettings.js";
 import { commissionTableSchema } from "../../shared/commissionTiers.js";
-import { matchHqSettlement, saveHqSettlementRows, listHqSettlementRows, type OurReferralRecord } from "../db/hqSettlement.js";
+import { listHqSettlementRows } from "../db/hqSettlement.js";
+import { runHqReconciliation, matchHqInputSchema, confirmHqInputSchema } from "../db/hqReconcile.js";
 import { type SettlementStatus } from "../../shared/settlementStatus.js";
-import { ymdKst } from "../../shared/kst.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
 
 export const partnerSettlementRouter = router({
@@ -122,55 +123,49 @@ export const partnerSettlementRouter = router({
     }),
 
   matchHq: presidentProcedure
-    .input(
-      z.object({
-        yearMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
-        rows: z.array(
-          z.object({
-            id: z.string(), sellerCode: z.string(), orderDate: z.string(),
-            modelName: z.string().optional(), status: z.string().optional(), settlementAmount: z.number(),
-          })
-        ).max(500),
-      })
-    )
+    .input(matchHqInputSchema)
     .mutation(async ({ ctx, input }) => {
-      await saveHqSettlementRows(input.yearMonth, input.rows);
-      const [usages, refCodes] = await Promise.all([listReferralUsages(), listReferralCodes()]);
-      const codeMap = new Map(refCodes.map((c) => [c.code, c]));
-      const ourRows: OurReferralRecord[] = [];
-      const unmapped: typeof usages = [];
-      for (const u of usages) {
-        const partner = codeMap.get(u.referralCode);
-        if (partner?.cowaySellerCode) {
-          ourRows.push({ id: u.id, sellerCode: partner.cowaySellerCode, orderDate: u.createdAt ? ymdKst(u.createdAt) : "", customerName: u.customerName, estimatedAmount: u.monthlyTotal, referralCode: u.referralCode });
-        } else {
-          unmapped.push(u);
-        }
+      return runHqReconciliation({
+        yearMonth: input.yearMonth,
+        rows: input.rows,
+        actorId: ctx.user.openId,
+        actorEmail: ctx.user?.email ?? null,
+      });
+    }),
+
+  confirmHq: presidentProcedure
+    .input(confirmHqInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      const reconSnap = await firestore.collection("hqReconciliations").doc(input.yearMonth).get();
+      if (!reconSnap.exists) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: "이 달의 본사 대사를 먼저 실행하세요.",
+        });
       }
-      const matchResult = matchHqSettlement(input.rows, ourRows);
-      const result = { ...matchResult, unmapped: matchResult.unmapped, unmappedUsages: unmapped };
-      await createAuditLog({
-        action: "settlement.match_hq",
+      const reconData = reconSnap.data();
+      const result: any = await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
+      const auditId = `settle_confirm_hq_${input.yearMonth}_${input.idempotencyKey}`;
+      await auditOnce(auditId, {
+        action: "settlement.confirm_hq",
         actorId: ctx.user.openId,
         actorEmail: ctx.user?.email ?? null,
         entityType: "settlement",
         entityId: input.yearMonth,
-        afterJson: { matchedCount: result.matched.length, onlyHqCount: result.onlyHq.length, onlyOursCount: result.onlyOurs.length, unmappedCount: result.unmapped.length },
+        afterJson: {
+          yearMonth: input.yearMonth,
+          status: "confirmed",
+          onlyHqCount: reconData?.onlyHqCount ?? 0,
+          onlyOursCount: reconData?.onlyOursCount ?? 0,
+          unmappedCount: reconData?.unmappedCount ?? 0,
+        },
       });
-      return result;
-    }),
-
-  confirmHq: presidentProcedure
-    .input(z.object({ yearMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), idempotencyKey: z.string().optional() }))
-    .mutation(async ({ ctx, input }) => {
-      const result: any = await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
-      if (!result?.isIdempotent) {
-        await createAuditLog({
-          action: "settlement.confirm_hq", actorId: ctx.user.openId, actorEmail: ctx.user?.email ?? null,
-          entityType: "settlement", entityId: input.yearMonth, afterJson: { yearMonth: input.yearMonth },
-        });
+      let snap = result?.snapshot;
+      if (snap && "accountNumber" in snap) {
+        const { accountNumber: _a, ...rest } = snap;
+        snap = rest;
       }
-      return { success: true, ...(result?.snapshot ? { snapshot: result.snapshot } : {}) };
+      return { success: true, ...(snap ? { snapshot: snap } : {}) };
     }),
 
   updatePartnerCowaySellerCode: presidentProcedure
