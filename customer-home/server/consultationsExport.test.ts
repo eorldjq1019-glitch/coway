@@ -16,6 +16,12 @@ vi.mock("./_core/firestore.js", () => {
           next = next.filter((l) => l.status === val);
         } else if (field === "leadStage") {
           next = next.filter((l) => l.leadStage === val);
+        } else if (field === "source") {
+          if (op === "in" && Array.isArray(val)) {
+            next = next.filter((l) => val.includes(l.source));
+          } else if (op === "==") {
+            next = next.filter((l) => l.source === val);
+          }
         } else if (field === "createdAt") {
           const targetTime = val?.toDate ? val.toDate().getTime() : val instanceof Date ? val.getTime() : new Date(val).getTime();
           if (op === ">=") {

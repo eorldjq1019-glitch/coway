@@ -26,13 +26,25 @@ vi.mock("./_core/firestore.js", () => ({
           }),
         };
       }
-      const q = {
-        where: () => q,
-        orderBy: () => q,
-        limit: () => q,
-        get: async () => ({ docs: mockLeads.map((l) => ({ id: l.id, data: () => l })) }),
-      };
-      return q;
+      function makeQuery(items: any[]) {
+        let filtered = [...items];
+        const qObj: any = {
+          where: (field: string, op: string, val: any) => {
+            let next = [...filtered];
+            if (field === "source" && op === "in" && Array.isArray(val)) {
+              next = next.filter((l) => val.includes(l.source));
+            } else if (field === "status") {
+              next = next.filter((l) => l.status === val);
+            }
+            return makeQuery(next);
+          },
+          orderBy: () => qObj,
+          limit: () => qObj,
+          get: async () => ({ docs: filtered.map((l) => ({ id: l.id, data: () => l })) }),
+        };
+        return qObj;
+      }
+      return makeQuery(mockLeads);
     },
   },
 }));
