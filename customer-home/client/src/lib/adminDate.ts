@@ -14,6 +14,7 @@ const DEFAULT_OPTS: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
   second: "2-digit",
   timeZone: KST,
+  hourCycle: "h23",
 };
 
 /**

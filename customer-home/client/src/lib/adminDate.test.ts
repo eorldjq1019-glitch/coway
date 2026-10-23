@@ -40,6 +40,11 @@ describe("fmtKst", () => {
     const result = fmtKst("2026-09-18T00:00:00Z");
     expect(result).toContain("09:00");
   });
+
+  it("hourCycle h23 적용으로 00시 포맷팅 검증", () => {
+    const result = fmtKst("2026-09-17T15:00:00Z"); // KST 2026-09-18 00:00:00
+    expect(result).toContain("00:00");
+  });
 });
 
 describe("fmtRelativeKst", () => {

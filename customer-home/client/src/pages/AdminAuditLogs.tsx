@@ -140,10 +140,13 @@ function AuditViewer() {
                         {auditActionLabel(log.action)}
                       </span>
                     </td>
-                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }}>
+                    <td style={{ padding: "10px 14px", color: "var(--admin-text-main)" }} title={log.entityId || undefined}>
                       <span>{auditEntityLabel(log.entityType)}</span>
-                      {log.entityLabel ? <span data-user-content>{` · ${log.entityLabel}`}</span> : null}
-                      {log.entityId ? <span data-user-content>{` (${log.entityId.slice(0, 8)})`}</span> : null}
+                      {log.entityLabel ? (
+                        <span data-user-content>{` · ${log.entityLabel}`}</span>
+                      ) : log.entityId ? (
+                        <span data-user-content>{` (${log.entityId.slice(0, 8)})`}</span>
+                      ) : null}
                     </td>
                     <td style={{ padding: "10px 14px" }}>
                       <button
