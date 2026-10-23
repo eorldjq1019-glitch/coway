@@ -11,6 +11,7 @@ import * as sessionsDb from "./db/sessions";
 import * as partnerReferralsDb from "./db/partnerReferrals";
 import * as collections from "./db/collections";
 import * as partnerPortalDb from "./db/partnerPortal";
+import { ymdKst } from "../shared/kst.js";
 
 vi.mock("./firebaseToken", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./firebaseToken")>();
@@ -252,16 +253,18 @@ describe("RBAC Tier & Permission Security", () => {
       vi.spyOn(adminDb, "upsertUser").mockResolvedValue(undefined as any);
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
 
+      const pauseDate = ymdKst(new Date(Date.now() + 30 * 86400000));
+
       await expect(
-        callerAs(agentUser).admin.setAssignPause({ userId: "open-target", until: "2099-12-31" })
+        callerAs(agentUser).admin.setAssignPause({ userId: "open-target", until: pauseDate })
       ).rejects.toThrow();
 
       await expect(
-        callerAs(managerUser).admin.setAssignPause({ userId: "open-target", until: "2099-12-31" })
+        callerAs(managerUser).admin.setAssignPause({ userId: "open-target", until: pauseDate })
       ).rejects.toThrow();
 
-      const res = await callerAs(presidentUser).admin.setAssignPause({ userId: "open-target", until: "2099-12-31" });
-      expect(res).toEqual({ success: true, assignPausedUntil: "2099-12-31" });
+      const res = await callerAs(presidentUser).admin.setAssignPause({ userId: "open-target", until: pauseDate });
+      expect(res).toEqual({ success: true, assignPausedUntil: pauseDate, assignPauseFrom: ymdKst(new Date()) });
     });
 
     it("rejects past dates with BAD_REQUEST", async () => {
@@ -274,7 +277,7 @@ describe("RBAC Tier & Permission Security", () => {
       vi.spyOn(adminDb, "upsertUser").mockResolvedValue(undefined as any);
       vi.spyOn(adminDb, "createAuditLog").mockResolvedValue();
       const res = await callerAs(presidentUser).admin.setAssignPause({ userId: "open-target", until: null });
-      expect(res).toEqual({ success: true, assignPausedUntil: null });
+      expect(res).toEqual({ success: true, assignPausedUntil: null, assignPauseFrom: null });
     });
   });
 });
