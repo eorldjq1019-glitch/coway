@@ -110,13 +110,11 @@ function MessagesContent() {
   if (!flagsQuery.isLoading && !smsActive) {
     return (
       <div className="partner-screen">
-        <div className="partner-heading">
-          <div>
-            <h1>문자 발송 준비</h1>
-            <span>문자 기능이 꺼져 있어 발송 준비 목록을 쓰지 않습니다. 켜는 곳: 개발자 → 기능 스위치 → 상담원 문자 발송</span>
-          </div>
-        </div>
-        <ExperienceState kind="empty" title="문자 기능이 꺼져 있어 발송 준비 목록을 쓰지 않습니다." description="켜는 곳: 개발자 → 기능 스위치 → 상담원 문자 발송" />
+        <ExperienceState
+          kind="empty"
+          title="문자 발송 준비"
+          description="문자 발송 기능이 꺼져 있습니다. 켜려면 본사(개발 담당)에 요청하세요."
+        />
       </div>
     );
   }
