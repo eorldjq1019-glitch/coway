@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SpecialCodeSchema } from "../shared/pricing.js";
 import { isSpecialCodeValid } from "./db/specialCodes.js";
+import { ymdKst } from "../shared/kst.js";
 
 const mockSpecialCodesStore = new Map<string, any>();
 const mockCreateRequest = vi.fn();
@@ -237,8 +238,8 @@ describe("PL-B6e-3: Special codes integrity & consultations normalization", () =
 
     it("상담 접수: validFrom 이 내일인 코드 → specialCode 제거·channel general", async () => {
       // 내일 코드
-      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-      const dayAfter = new Date(Date.now() + 86400000 * 5).toISOString().slice(0, 10);
+      const tomorrow = ymdKst(new Date(Date.now() + 86400000));
+      const dayAfter = ymdKst(new Date(Date.now() + 86400000 * 5));
       mockSpecialCodesStore.set("FUTURE_CODE", {
         code: "FUTURE_CODE",
         active: true,
