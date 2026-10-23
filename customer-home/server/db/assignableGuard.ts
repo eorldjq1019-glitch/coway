@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import * as adminUsers from "./admin.users.js";
 import * as dbAll from "../db.js";
-import { isTestAccountEmail } from "../../shared/testAccount.js";
+import { isSystemUser } from "../../shared/testAccount.js";
 
 export const NOT_ASSIGNABLE_ERR_MSG = "점검 계정이나 비활성 계정에는 상담을 배정할 수 없습니다.";
 
@@ -41,11 +41,10 @@ export async function assertAssignableUser(userIdOrOpenId: string | null | undef
     throw new TRPCError({ code: "BAD_REQUEST", message: NOT_ASSIGNABLE_ERR_MSG });
   }
 
-  const isSystem = (user as any).systemAccount === true;
-  const isTest = isTestAccountEmail(user.email);
+  const isSystem = isSystemUser(user);
   const isPendingOrRejected = user.role === "pending" || user.role === "rejected";
 
-  if (isSystem || isTest || isPendingOrRejected) {
+  if (isSystem || isPendingOrRejected) {
     throw new TRPCError({ code: "BAD_REQUEST", message: NOT_ASSIGNABLE_ERR_MSG });
   }
 }

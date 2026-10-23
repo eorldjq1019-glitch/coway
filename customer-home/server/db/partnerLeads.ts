@@ -8,6 +8,7 @@ import { presentMessageJob } from "./messageJobPresenter.js";
 import { buildUserNameMap } from "./userNameLookup.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
 import { getUserByOpenId } from "./admin.users.js";
+import { isSystemUser } from "../../shared/testAccount.js";
 import { cachedRead, invalidateRead } from "./readCache.js";
 export const clearStaffUsersCache = () => invalidateRead("staffUsers");
 
@@ -18,7 +19,7 @@ export * from "./partnerSurveys.js";
 export async function listStaffUsers() {
   return cachedRead("staffUsers", 60_000, async () => {
     const snap = await firestore.collection("users").where("role", "in", ["agent", "manager", "president", "developer"]).limit(1000).get();
-    const list = snap.docs.filter((d) => (d.data() ?? {}).systemAccount !== true).map((d) => {
+    const list = snap.docs.filter((d) => !isSystemUser({ id: d.id, ...d.data() })).map((d) => {
       const data = d.data() ?? {};
       return {
         id: d.id,

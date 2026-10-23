@@ -2,7 +2,7 @@ import { Timestamp, FieldValue } from "firebase-admin/firestore";
 import { TRPCError } from "@trpc/server";
 import { ENV } from "../_core/env.js";
 import { firestore } from "../_core/firestore.js";
-import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js";
+import { toFirestoreDoc, fromFirestoreDoc } from "./admin.shared.js"; import { isSystemUser } from "../../shared/testAccount.js";
 import { reassignLeads } from "./userMergeLeads.js"; import { sanitizeUserRecord, deleteAuthSecretsDoc } from "./authSecrets.js";
 export { createAuditLog, listAuditLogs, type AuditLog, type InsertAuditLog } from "./auditLogs.js";
 
@@ -80,7 +80,7 @@ function toPublicUser(docOrUser: any): PublicUser {
     workStatus: d.workStatus ?? null, requestedRole: d.requestedRole ?? null,
     lastSignedIn: d.lastSignedIn?.toDate ? d.lastSignedIn.toDate() : (d.lastSignedIn ? new Date(d.lastSignedIn) : null),
     duplicateEmail: Boolean(d.duplicateEmail), isPurged: Boolean(d.isPurged),
-    ...(d.systemAccount === true ? { systemAccount: true } : {}),
+    ...(isSystemUser(d) ? { systemAccount: true } : {}),
     assignPauseFrom: typeof d.assignPauseFrom === "string" ? d.assignPauseFrom : null, assignPausedUntil: typeof d.assignPausedUntil === "string" ? d.assignPausedUntil : null,
   };
 }
@@ -92,7 +92,7 @@ export async function listUsers(includeHiddenDev = false, skipCache = false): Pr
   const now = Date.now();
   if (!skipCache && userCache && now - userCache.cachedAt < 60_000) {
     const cached = userCache.users;
-    return includeHiddenDev ? cached : cached.filter((u) => u.role !== "super_admin" && !u.systemAccount);
+    return includeHiddenDev ? cached.filter((u) => !u.systemAccount) : cached.filter((u) => u.role !== "super_admin" && !u.systemAccount);
   }
   let users: PublicUser[] = [];
   try {
@@ -113,7 +113,7 @@ export async function listUsers(includeHiddenDev = false, skipCache = false): Pr
     u.duplicateEmail = Boolean(em && (emailCounts.get(em) ?? 0) > 1);
   }
   userCache = { users, cachedAt: now };
-  return includeHiddenDev ? users : users.filter((u) => u.role !== "super_admin" && !u.systemAccount);
+  return includeHiddenDev ? users.filter((u) => !u.systemAccount) : users.filter((u) => u.role !== "super_admin" && !u.systemAccount);
 }
 
 listUsers.toPublicUser = toPublicUser;

@@ -11,7 +11,7 @@ import { contractedAtPatch } from "../../shared/contractedAt.js";
 import { checkPhoneRateGuard } from "./rateGuard.js";
 import { toFirestoreDoc } from "./admin.shared.js";
 import { stripUndefined } from "../../shared/stripUndefined.js";
-import { isTestAccountEmail } from "../../shared/testAccount.js";
+import { isSystemUser } from "../../shared/testAccount.js";
 import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypto.js";
 import { sealTokenFields } from "./leadTokenSeal.js";
 import { getSlaMinutes } from "./slaConfig.js";
@@ -173,7 +173,7 @@ export async function autoAssignLead(params: {
     if (!agentDoc?.exists) { assignFailedReason = "agent_not_found"; return; }
     const txToday = ymdKst(now);
     const txOnLeave = isOnLeave(agentData?.assignPauseFrom, agentData?.assignPausedUntil, txToday);
-    const txSysOrTest = agentData?.systemAccount === true || isTestAccountEmail(agentData?.email);
+    const txSysOrTest = isSystemUser(agentData);
     if (agentData?.role !== "agent" || (agentData?.status ?? "active") !== "active" || txSysOrTest || txOnLeave) { assignFailedReason = "agent_inactive_or_transferred"; return; }
     const leadBranchId = leadData?.branchId, agentBranchId = agentData?.branchId;
     if (leadBranchId && (!agentBranchId || leadBranchId !== agentBranchId)) { assignFailedReason = "branch_mismatch"; return; }

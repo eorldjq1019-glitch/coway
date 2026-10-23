@@ -68,16 +68,17 @@ describe("SYS1: systemAccount 점검 계정 숨김 검증", () => {
     clearCache();
   });
 
-  it("① listUsers(false)에 systemAccount 대표 문서 없고, listUsers(true)엔 있음", async () => {
+  it("① listUsers(false)에 systemAccount 대표 문서 없고, listUsers(true)에도 시스템 계정은 제외(일반 super_admin은 보임)", async () => {
     const publicUsers = await listUsers(false);
     expect(publicUsers.some((u) => u.openId === "qa-sys-open")).toBe(false);
     expect(publicUsers.some((u) => u.systemAccount === true)).toBe(false);
 
     const devUsers = await listUsers(true);
-    expect(devUsers.some((u) => u.openId === "qa-sys-open")).toBe(true);
-    const qaUser = devUsers.find((u) => u.openId === "qa-sys-open");
-    expect(qaUser?.systemAccount).toBe(true);
-    expect(qaUser?.role).toBe("president");
+    expect(devUsers.some((u) => u.openId === "qa-sys-open")).toBe(false);
+    expect(devUsers.some((u) => u.systemAccount === true)).toBe(false);
+    expect(devUsers.some((u) => u.openId === "dev-super-open")).toBe(true);
+    const devSuper = devUsers.find((u) => u.openId === "dev-super-open");
+    expect(devSuper?.role).toBe("super_admin");
   });
 
   it("② listAssignees에 systemAccount 계정 없음", async () => {
@@ -111,7 +112,7 @@ describe("SYS1: systemAccount 점검 계정 숨김 검증", () => {
     expect(cachedPublic.some((u) => u.openId === "dev-super-open")).toBe(false);
 
     const cachedDev = await listUsers(true);
-    expect(cachedDev.some((u) => u.openId === "qa-sys-open")).toBe(true);
+    expect(cachedDev.some((u) => u.openId === "qa-sys-open")).toBe(false);
     expect(cachedDev.some((u) => u.openId === "dev-super-open")).toBe(true);
 
     const cachedAssignees = await listAssignees();

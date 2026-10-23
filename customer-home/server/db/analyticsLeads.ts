@@ -3,6 +3,7 @@ import { FIELD_STAFF_ROLES } from "../../shared/roles.js";
 import { isWon, calculateMedian } from "../../shared/leadOutcome.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
+import { isSystemUser } from "../../shared/testAccount.js";
 
 export interface FunnelStep {
   stage: string;
@@ -57,6 +58,21 @@ export function computeFunnelMetrics(leads: any[]): FunnelStep[] {
 }
 
 export function computeAgentPerformanceMetrics(leads: any[], users: any[]): AgentPerformance[] {
+  const excludedOpenIds = new Set<string>();
+  for (const u of users) {
+    if (isSystemUser(u)) {
+      if (u.openId) excludedOpenIds.add(String(u.openId));
+      if (u.id) excludedOpenIds.add(String(u.id));
+    }
+  }
+
+  const isExcludedId = (id: string | null | undefined): boolean => {
+    if (!id) return true;
+    const str = String(id).trim();
+    if (/^qa-system-/i.test(str)) return true;
+    return excludedOpenIds.has(str);
+  };
+
   const agentMap = new Map<string, {
     name: string;
     assigned: number;
@@ -66,9 +82,10 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
   }>();
 
   for (const u of users) {
+    if (isSystemUser(u)) continue;
     if (u.role && !FIELD_STAFF_ROLES.includes(u.role)) continue;
     const id = u.openId || u.id;
-    if (id) {
+    if (id && !isExcludedId(id)) {
       agentMap.set(id, {
         name: u.name || u.email || id,
         assigned: 0,
@@ -84,7 +101,7 @@ export function computeAgentPerformanceMetrics(leads: any[], users: any[]): Agen
       continue;
     }
     const assigneeId = leadAssigneeOf(lead);
-    if (!assigneeId) continue;
+    if (!assigneeId || isExcludedId(assigneeId)) continue;
 
     let stat = agentMap.get(assigneeId);
     if (!stat) {

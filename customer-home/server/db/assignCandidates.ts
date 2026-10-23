@@ -1,4 +1,4 @@
-import { isTestAccountEmail } from "../../shared/testAccount.js";
+import { isSystemUser } from "../../shared/testAccount.js";
 import { isOnLeave } from "../../shared/leavePeriod.js";
 
 export interface CandidateUser {
@@ -48,8 +48,7 @@ export function pickAssignCandidates({
     if (u.role !== "agent") return false;
     const status = u.status ?? "active";
     if (status !== "active") return false;
-    if (u.systemAccount === true) return false;
-    if (isTestAccountEmail(u.email)) return false;
+    if (isSystemUser(u)) return false;
     if (isOnLeave(u.assignPauseFrom, u.assignPausedUntil, todayKst)) {
       return false;
     }

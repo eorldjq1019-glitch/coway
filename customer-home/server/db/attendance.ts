@@ -1,4 +1,4 @@
-import { isTestAccountEmail } from "../../shared/testAccount.js";
+import { isSystemUser } from "../../shared/testAccount.js";
 import { FIELD_STAFF_ROLES } from "../../shared/roles.js";
 import { firestore } from "../_core/firestore.js";
 import { upsertUser } from "./admin.users.js";
@@ -116,8 +116,7 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
     const byOpenId = new Map<string, typeof snap.docs[0]>();
     for (const doc of snap.docs) {
       const data = doc.data();
-      if (data?.systemAccount === true) continue;
-      if (isTestAccountEmail(data?.email)) continue;
+      if (isSystemUser({ id: doc.id, ...data })) continue;
       const k = data.openId || doc.id;
       if (!byOpenId.has(k) || doc.id === k) byOpenId.set(k, doc);
     }

@@ -81,7 +81,8 @@ export const adminRouter = router({
       throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
     }
     const isMaster = role === "president" || role === "super_admin", all = await listUsers(role === "super_admin", true);
-    const sanitized: PublicUser[] = all.map((u: any) => (listUsers as any).toPublicUser?.(u) ?? u);
+    const visible = all.filter((u: any) => !u.systemAccount);
+    const sanitized: PublicUser[] = visible.map((u: any) => (listUsers as any).toPublicUser?.(u) ?? u);
     if (isMaster) return sanitized;
     const callerBranch = ctx.user?.branchId;
     return sanitized.filter((u: PublicUser) => (u.branchId === callerBranch) && (u.role === "agent" || u.role === "manager" || u.role === "pending"));

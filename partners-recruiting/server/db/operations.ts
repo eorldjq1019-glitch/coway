@@ -4,36 +4,41 @@ import { fromFirestoreDoc, type LeadPriority, type LeadStatus } from "./operatio
 import type { Consultation } from "./core.js";
 import { USERS, CONSULTATIONS, CONSULTATION_NOTES, CONSULTATION_EVENTS, MESSAGE_JOBS } from "../../shared/collections.js";
 import { decryptLeadField } from "./leadCrypto.js";
+import { isSystemUser } from "./systemUser.js";
 
 export * from "./operationsTypes.js";
 export * from "./operationsSurveys.js";
 
 export async function listStaffUsers() {
   const snap = await firestore.collection(USERS).where("role", "in", ["agent", "manager", "admin"]).get();
-  const list = snap.docs.map((d) => {
-    const data = d.data() ?? {};
-    return {
-      id: d.id,
-      name: typeof data.name === "string" ? data.name : "",
-      email: typeof data.email === "string" ? data.email : null,
-      role: (data.role ?? "agent") as "agent" | "manager" | "admin",
-    };
-  });
+  const list = snap.docs
+    .filter((d) => !isSystemUser({ id: d.id, ...d.data() }))
+    .map((d) => {
+      const data = d.data() ?? {};
+      return {
+        id: d.id,
+        name: typeof data.name === "string" ? data.name : "",
+        email: typeof data.email === "string" ? data.email : null,
+        role: (data.role ?? "agent") as "agent" | "manager" | "admin",
+      };
+    });
   return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
 }
 
 export async function listAllUsersForAdmin() {
   const snap = await firestore.collection(USERS).orderBy("lastSignedIn", "desc").get();
-  return snap.docs.map((d) => {
-    const data = fromFirestoreDoc<{ name?: string | null; email?: string | null; role?: string; lastSignedIn?: Date }>(d);
-    return {
-      id: d.id,
-      name: data.name ?? null,
-      email: data.email ?? null,
-      role: (data.role ?? "user") as "user" | "agent" | "manager" | "admin",
-      lastSignedIn: data.lastSignedIn ?? null,
-    };
-  });
+  return snap.docs
+    .filter((d) => !isSystemUser({ id: d.id, ...d.data() }))
+    .map((d) => {
+      const data = fromFirestoreDoc<{ name?: string | null; email?: string | null; role?: string; lastSignedIn?: Date }>(d);
+      return {
+        id: d.id,
+        name: data.name ?? null,
+        email: data.email ?? null,
+        role: (data.role ?? "user") as "user" | "agent" | "manager" | "admin",
+        lastSignedIn: data.lastSignedIn ?? null,
+      };
+    });
 }
 
 export async function setUserRole(userId: string | number, role: "user" | "agent" | "manager" | "admin") {
