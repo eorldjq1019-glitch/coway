@@ -101,6 +101,7 @@ export type AgentStatusItem = {
   todayCallCount: number;
   monthlyRevenueWon: number;
   lastCheckInTime?: string | null;
+  assignPauseFrom?: string | null;
   assignPausedUntil?: string | null;
 };
 
@@ -137,6 +138,7 @@ export async function listOnDutyAgents(branchId?: string): Promise<AgentStatusIt
         todayCallCount: calls.get(openId) ?? 0,
         monthlyRevenueWon: revenue.get(openId) ?? 0,
         lastCheckInTime: checkInDate ? checkInDate.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }) : null,
+        assignPauseFrom: typeof data.assignPauseFrom === "string" ? data.assignPauseFrom : null,
         assignPausedUntil: typeof data.assignPausedUntil === "string" ? data.assignPausedUntil : null,
       };
     });

@@ -11,18 +11,14 @@ import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { handleSameAccountDedupe } from "../db/admin.userDocs.js";
 
-/** firebase-admin/auth 는 Vercel 함수 초기화에서 로드 실패한 적이 있어(2026-10-06 운영 500) 필요할 때만 불러온다. */
 export async function getAuthClient() {
   const { getAuth } = await import("firebase-admin/auth");
   return getAuth();
 }
 
 async function disableAuthUser(uid: string, actorId: string, actorEmail: string | null) {
-  try {
-    await (await getAuthClient()).updateUser(uid, { disabled: true });
-  } catch (err: any) {
-    await createAuditLog({ actorId, actorEmail, action: "user.auth_disable_failed", entityType: "user", entityId: uid, afterJson: { error: err?.message || String(err) } });
-  }
+  try { await (await getAuthClient()).updateUser(uid, { disabled: true }); }
+  catch (err: any) { await createAuditLog({ actorId, actorEmail, action: "user.auth_disable_failed", entityType: "user", entityId: uid, afterJson: { error: err?.message || String(err) } }); }
 }
 
 async function handleSetUserRole(input: { openId: string; role: string }, ctx: any) {
@@ -44,9 +40,7 @@ async function handleSetUserRole(input: { openId: string; role: string }, ctx: a
     throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 사용자의 권한은 변경할 수 없습니다." });
   }
   await updateUserRole(input.openId, input.role as any);
-  if (input.role === "resigned" || input.role === "revoked") {
-    await bumpSessionVersion(input.openId);
-  }
+  if (input.role === "resigned" || input.role === "revoked") await bumpSessionVersion(input.openId);
   if (!existing.branchId && callerBranch) await upsertUser({ openId: input.openId, branchId: callerBranch });
   await createAuditLog({
     actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null,
@@ -62,14 +56,11 @@ export const adminRouter = router({
     role: ctx.user?.role ?? "pending", name: ctx.user?.name ?? null, phone: ctx.user?.phone ?? null,
     ...(ctx.user?.branchId ? { branchId: ctx.user.branchId, branchName: "코웨이 Live Showroom" } : {}),
   })),
-  registerProfile: firebaseAuthedProcedure
-    .input(z.object({ name: z.string().min(2), phone: z.string().min(9), requestedRole: z.enum(["agent", "manager"]).optional() }))
-    .mutation(async ({ input, ctx }) => {
-      const openId = ctx.user?.openId;
-      if (!openId) throw new TRPCError({ code: "UNAUTHORIZED", message: "인증 정보가 없습니다." });
-      await upsertUser({ openId, name: input.name.trim(), phone: input.phone.trim(), requestedRole: input.requestedRole ?? "agent" });
-      return { success: true };
-    }),
+  registerProfile: firebaseAuthedProcedure.input(z.object({ name: z.string().min(2), phone: z.string().min(9), requestedRole: z.enum(["agent", "manager"]).optional() })).mutation(async ({ input, ctx }) => {
+    if (!ctx.user?.openId) throw new TRPCError({ code: "UNAUTHORIZED", message: "인증 정보가 없습니다." });
+    await upsertUser({ openId: ctx.user.openId, name: input.name.trim(), phone: input.phone.trim(), requestedRole: input.requestedRole ?? "agent" });
+    return { success: true };
+  }),
   listAssignees: firebaseAgentProcedure.query(async ({ ctx }) => {
     const list = await listAssignees();
     if (ctx.user?.role === "president" || ctx.user?.role === "super_admin") return list;
@@ -87,62 +78,71 @@ export const adminRouter = router({
     if (role === "agent" || role === "pending" || role === "rejected" || role === "resigned" || role === "revoked" || (role === "manager" && !ctx.user?.branchId)) {
       throw new TRPCError({ code: "FORBIDDEN", message: "사장님(대표) 이상의 권한이 필요합니다." });
     }
-    const isMaster = role === "president" || role === "super_admin";
-    const all = await listUsers(role === "super_admin", true);
+    const isMaster = role === "president" || role === "super_admin", all = await listUsers(role === "super_admin", true);
     const sanitized: PublicUser[] = all.map((u: any) => (listUsers as any).toPublicUser?.(u) ?? u);
     if (isMaster) return sanitized;
     const callerBranch = ctx.user?.branchId;
     return sanitized.filter((u: PublicUser) => (u.branchId === callerBranch) && (u.role === "agent" || u.role === "manager" || u.role === "pending"));
   }),
-  updateUserName: firebaseAuthedProcedure
-    .input(z.object({ openId: z.string().min(1), name: z.string().min(1).max(50) }))
-    .mutation(async ({ input, ctx }) => {
-      const role = ctx.user?.role;
-      if (role !== "manager" && role !== "president" && role !== "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "직원 이름 수정 권한이 없습니다." });
-      const existing = await getUserByOpenId(input.openId);
-      if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
-      if (ctx.user?.openId !== input.openId) {
-        const callerRole = normalizeRole(role), callerRank = ROLE_RANK[callerRole] ?? 0, targetRank = ROLE_RANK[normalizeRole(existing.role)] ?? 0;
-        if (targetRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 이름은 변경할 수 없습니다." });
-        if (callerRank < (ROLE_RANK.president ?? 4) && (!ctx.user?.branchId || existing.branchId !== ctx.user.branchId)) {
-          throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 사용자의 이름은 변경할 수 없습니다." });
-        }
+  updateUserName: firebaseAuthedProcedure.input(z.object({ openId: z.string().min(1), name: z.string().min(1).max(50) })).mutation(async ({ input, ctx }) => {
+    const role = ctx.user?.role;
+    if (role !== "manager" && role !== "president" && role !== "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "직원 이름 수정 권한이 없습니다." });
+    const existing = await getUserByOpenId(input.openId);
+    if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
+    if (ctx.user?.openId !== input.openId) {
+      const callerRole = normalizeRole(role), callerRank = ROLE_RANK[callerRole] ?? 0, targetRank = ROLE_RANK[normalizeRole(existing.role)] ?? 0;
+      if (targetRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 이름은 변경할 수 없습니다." });
+      if (callerRank < (ROLE_RANK.president ?? 4) && (!ctx.user?.branchId || existing.branchId !== ctx.user.branchId)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "타 지점 사용자의 이름은 변경할 수 없습니다." });
       }
-      await upsertUser({ openId: input.openId, name: input.name.trim() });
-      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.name_change", entityType: "user", entityId: input.openId, beforeJson: { name: existing.name }, afterJson: { name: input.name.trim() } });
-      return { success: true, name: input.name.trim() };
-    }),
+    }
+    await upsertUser({ openId: input.openId, name: input.name.trim() });
+    await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.name_change", entityType: "user", entityId: input.openId, beforeJson: { name: existing.name }, afterJson: { name: input.name.trim() } });
+    return { success: true, name: input.name.trim() };
+  }),
   setUserRole: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) })).mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   updateUserRole: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager", "branch_manager", "president", "rejected", "pending", "revoked", "resigned"]) })).mutation(async ({ input, ctx }) => handleSetUserRole(input, ctx)),
   approveUser: presidentProcedure.input(z.object({ openId: z.string().min(1), role: z.enum(["agent", "manager"]).default("agent") })).mutation(async ({ input, ctx }) => handleSetUserRole({ openId: input.openId, role: input.role }, ctx)),
   setAssignPause: presidentProcedure
-    .input(z.object({ userId: z.string().min(1), until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜 형식(YYYY-MM-DD)이 올바르지 않습니다.").nullable() }))
+    .input(z.object({
+      userId: z.string().min(1),
+      from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜 형식(YYYY-MM-DD)이 올바르지 않습니다.").nullable().optional(),
+      until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "날짜 형식(YYYY-MM-DD)이 올바르지 않습니다.").nullable(),
+    }))
     .mutation(async ({ input, ctx }) => {
       const target = await getUserByOpenId(input.userId);
       if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
+      let finalFrom: string | null = null, finalUntil: string | null = null;
       if (input.until !== null) {
-        const { ymdKst } = await import("../../shared/kst.js");
-        if (input.until < ymdKst(new Date())) throw new TRPCError({ code: "BAD_REQUEST", message: "과거 날짜는 지정할 수 없습니다." });
+        const { cleanDate, leaveDays } = await import("../../shared/leavePeriod.js"), { ymdKst } = await import("../../shared/kst.js");
+        const until = cleanDate(input.until), today = ymdKst(new Date());
+        if (!until) throw new TRPCError({ code: "BAD_REQUEST", message: "유효하지 않은 날짜입니다." });
+        if (until < today) throw new TRPCError({ code: "BAD_REQUEST", message: "과거 날짜는 지정할 수 없습니다." });
+        const from = cleanDate(input.from ?? today);
+        if (!from) throw new TRPCError({ code: "BAD_REQUEST", message: "유효하지 않은 날짜입니다." });
+        if (from > until) throw new TRPCError({ code: "BAD_REQUEST", message: "시작일은 종료일보다 앞서야 합니다." });
+        const days = leaveDays(from, until);
+        if (days === null || days > 366) throw new TRPCError({ code: "BAD_REQUEST", message: "휴가 기간은 최대 366일까지 설정할 수 있습니다." });
+        finalFrom = from; finalUntil = until;
       }
-      await upsertUser({ openId: target.openId, assignPausedUntil: input.until });
-      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.set_assign_pause", entityType: "user", entityId: target.openId, beforeJson: { assignPausedUntil: (target as any).assignPausedUntil ?? null }, afterJson: { assignPausedUntil: input.until } });
-      return { success: true, assignPausedUntil: input.until };
+      await upsertUser({ openId: target.openId, assignPauseFrom: finalFrom, assignPausedUntil: finalUntil });
+      await createAuditLog({
+        actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.set_assign_pause", entityType: "user", entityId: target.openId,
+        beforeJson: { assignPauseFrom: (target as any).assignPauseFrom ?? null, assignPausedUntil: (target as any).assignPausedUntil ?? null },
+        afterJson: { assignPauseFrom: finalFrom, assignPausedUntil: finalUntil },
+      });
+      return { success: true, assignPauseFrom: finalFrom, assignPausedUntil: finalUntil };
     }),
-  setUserBranch: presidentProcedure
-    .input(z.object({ openId: z.string().min(1), branchId: z.string().min(1).nullable() }))
-    .mutation(async ({ input, ctx }) => {
-      const target = await getUserByOpenId(input.openId);
-      if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
-      const callerRole = normalizeRole(ctx.user?.role), callerRank = ROLE_RANK[callerRole] ?? 0, targetRank = ROLE_RANK[normalizeRole(target.role)] ?? 0;
-      if (targetRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 지점은 변경할 수 없습니다." });
-      if (input.branchId !== null) {
-        const org = await getOrganizationUnitFresh(input.branchId);
-        if (!org) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
-      }
-      await upsertUser({ openId: input.openId, branchId: input.branchId });
-      await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.set_branch", entityType: "user", entityId: input.openId, beforeJson: { branchId: target.branchId ?? null }, afterJson: { branchId: input.branchId } });
-      return { success: true };
-    }),
+  setUserBranch: presidentProcedure.input(z.object({ openId: z.string().min(1), branchId: z.string().min(1).nullable() })).mutation(async ({ input, ctx }) => {
+    const target = await getUserByOpenId(input.openId);
+    if (!target) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 사용자입니다." });
+    const callerRole = normalizeRole(ctx.user?.role), callerRank = ROLE_RANK[callerRole] ?? 0, targetRank = ROLE_RANK[normalizeRole(target.role)] ?? 0;
+    if (targetRank >= callerRank) throw new TRPCError({ code: "FORBIDDEN", message: "자신과 동급이거나 상위 등급 사용자의 지점은 변경할 수 없습니다." });
+    if (input.branchId !== null && !(await getOrganizationUnitFresh(input.branchId))) throw new TRPCError({ code: "BAD_REQUEST", message: "존재하지 않는 지점입니다." });
+    await upsertUser({ openId: input.openId, branchId: input.branchId });
+    await createAuditLog({ actorId: ctx.user?.openId ?? "admin-system", actorEmail: ctx.user?.email ?? null, action: "user.set_branch", entityType: "user", entityId: input.openId, beforeJson: { branchId: target.branchId ?? null }, afterJson: { branchId: input.branchId } });
+    return { success: true };
+  }),
   forceLogout: presidentProcedure.input(z.object({ userId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     const existing = await getUserByOpenId(input.userId);
     if ((ROLE_RANK[normalizeRole(existing?.role)] ?? 0) > (ROLE_RANK[normalizeRole(ctx.user?.role)] ?? 0)) throw new TRPCError({ code: "FORBIDDEN", message: "자신보다 상위 등급 사용자는 강제 로그아웃할 수 없습니다." });
