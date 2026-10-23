@@ -41,3 +41,13 @@ owns 밖 수정 금지, push 금지, 금고 접근 금지, BOM 금지, `npm inst
 ## 하지 마라 / 해도 된다
 - 하지 마라: 포털 쪽 계좌 등록 로직 변경, 평문 계좌를 Firestore 에 새로 저장, reveal 권한을 대표 아래로 내리기, 고객 상담 CSV 변경.
 - 해도 된다: 새 파일, 기존 시험의 CSV 헤더 기대값을 새 헤더로 갱신(단언 삭제 금지).
+
+## r1 검수 반영(상위 모델 적대 검수 10-23 — 위 본문과 충돌하면 이 절이 우선)
+owns 추가: customer-home/server/partnerSettlementExport.test.ts, customer-home/client/src/components/admin/partner-leads/partnerBankAccountTexts.ts, customer-home/server/_core/maintenanceGate.ts. (partnerLeadTexts.ts 는 PL-PLD1 소관 — 이 계약 문구는 전부 partnerBankAccountTexts.ts 에.)
+1. 정산 CSV: server/partnerSettlementExport.test.ts:130-131 기대값은 예금주 빈칸 열을 끼워 갱신만(삭제 금지). partnerSettlementRangeExport.ts:69·76 소계·합계 행의 앞 빈칸 `,,,,` 를 5개로, 시험 :217 갱신 + **모든 행의 열 수 = 헤더 열 수** 단언 추가(두 CSV 모두).
+2. 스냅샷 경로(partnerSettlementRows.ts:97-102, p.bankName 있음): 라이브 계좌번호가 스냅샷 복호화 계좌번호와 **같을 때만** 예금주를 적고 다르면 빈칸(옛 계좌 + 새 예금주 섞임 방지). 라이브 조회는 한 번 내보낼 때 partnerKey 당 1회(Map 캐시). 시험: 스냅샷 123-456 + 라이브 999-999/김철수 → 예금주 "". partnerSettlementRows.ts 는 새 export 를 import 하지 말고 기존 getDecryptedBankAccountForExport 결과를 `bank?.accountHolder ?? ""` 로 읽는다(기존 vi.mock 6곳이 accountHolder 없이 반환). accountHolder 는 MonthSettlementRow 에 **선택** 필드.
+3. bankAccountView 권한: approvePartner(partnerAdmin.ts:48-53)와 같은 조합 — 팀장 이상 아니면 FORBIDDEN → assertLeadAccessById(input.partnerId, ctx.user) → 지점 범위 검사. 시험: 상담원·다른 지점 팀장 FORBIDDEN, 없는 id NOT_FOUND. 이 프로시저는 decryptSensitiveData 를 부르지 않는다(문서의 bankName·maskedAccount·last4·accountHolder 만, 호출 0회 단언). partnerAdmin.ts 는 197줄 — 프로시저는 1~2줄, 로직은 partnerBankAccounts.ts helper. maintenanceGate.ts SENSITIVE 목록에 bankAccountView 추가.
+4. 카드 마운트: PartnerLeadDetailPanel 에서 `approved && isManagerOrAbove` 일 때만 조건부 렌더(카드 안 hook 앞 조기 return 금지). 대표 판정은 카드 안에서 trpc.admin.me 의 role ∈ {president, super_admin}. Panel props·AdminPartnerLeads.tsx 수정 금지. '담당 및 진행' 숨김 시험은 PartnerBankAccountAdminCard.test.tsx 안에서 Panel 을 approved/pending/rejected 로 렌더해 단언.
+5. 평문 잔존 금지: `revealBankAccount.useMutation({ gcTime: 0 })`, 결과는 mutateAsync 로 받아 useState 에만, setData·toast·console 금지, 언마운트 때 reset(). 시험: 닫은 뒤 queryClient.getMutationCache() JSON 에 평문 없음.
+6. 세컨드잡 리드 CSV(consultationsExport.ts): **승인 완료 행만** 계좌 조회(나머지는 빈칸). includeContact=false 면 계좌를 저장된 maskedAccount(복호화 없음), true 면 평문. 계좌는 정산 CSV 와 같게 "은행 계좌번호" 한 칸 + 예금주 한 칸(헤더 `정산계좌,예금주` 2열, 앞자리 0 보존 시험). 감사 로그 includesBankAccount 는 실제 평문 포함 여부, filters 에 source 추가. 10개씩 묶음 조회는 partnerBankAccounts.ts 의 `getDecryptedBankAccountsForExport(ids)`. 유지할 원문: `exportCsv: presidentProcedure`·`flagGuard("excel_data_export")`, Panel 의 `/m/${encodeURIComponent(` 1회.
+7. 예금주 마스킹은 shared/pii.ts maskName 재사용(본문의 "홍**" 규칙 대체). 계좌 표시는 저장값 maskedAccount 그대로. PartnerBankAccountDoc 형에 accountHolder 추가. 변형 시험: 예금주 null·공백·`=` 로 시작(CSV 3종 모두 수식 무력화)·1~2글자.

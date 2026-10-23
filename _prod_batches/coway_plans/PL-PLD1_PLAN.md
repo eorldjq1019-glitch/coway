@@ -42,3 +42,14 @@ owns 밖 수정 금지, push 금지, 금고 접근 금지, BOM 금지, `npm inst
 ## 하지 마라 / 해도 된다
 - 하지 마라: 고객 상담 관리 화면·AdminCustomerTable·LeadSearchBar·searchLeads 변경, 서버 leadStatuses·우선순위·결과 enum 변경, 일괄 작업 추가(이번 범위 밖), 상세 서랍 파일 수정.
 - 해도 된다: 새 컴포넌트·시험 파일, CSS 추가.
+
+## r1 검수 반영(상위 모델 적대 검수 10-23 — 위 본문과 충돌하면 이 절이 우선)
+owns 추가: customer-home/scripts/admin-qa/uxTabTargets.mjs, customer-home/scripts/admin-qa/ux-sweep.test.mjs, customer-home/scripts/check-admin-qa.test.mjs, customer-home/client/src/hooks/useLeadInbox.loadMore.pld1.test.ts, customer-home/client/src/components/admin/partner-leads/leadAssignee.ts.
+1. uxTabTargets.mjs:7 의 탭 라벨을 새 탭 라벨로 갱신(관련 시험 2개도 새 라벨로 — 단언 삭제 금지).
+2. 더 보기: useLeadInbox 의 useQuery·refetch·useAdminDashboardRefresh 인자는 그대로(useLeadInbox.refresh.test.ts 를 깨지 마라, useInfiniteQuery 금지). 다음 페이지는 버튼 클릭 때만 `utils.leadInbox.list.fetch({ source, scope, cursor })`. 합치기 규칙: id 로 중복 제거(1페이지 최신 우선), 1페이지 refetch 때 추가 페이지 유지, hasMore 면 결과 0건이어도 버튼 표시, 0건 페이지 오류 없이 처리, hasMore 동안 탭 개수 옆 "+". 시험은 useLeadInbox.loadMore.pld1.test.ts.
+3. 탭 판정 순서: ① 승인(approved) → 승인 완료 ② 기존 partnerStageOf 의 rejected 조건 전부 또는 resultType ∈ {보류, 관심 없음} → 보류·탈락 ③ 나머지 → 지원 중. 시험: approved+보류 → 승인 완료, closed+pending, resultType null, 목록 밖 문자열.
+4. 담당자: 서버 leadAssigneeOf(leadAccessHelpers.ts:20)와 같은 순서(`assigneeId || assignedToUserId`, 빈 문자열은 없음 취급)의 헬퍼를 leadAssignee.ts 에 두고 행·필터가 함께 쓴다. 이름은 staff 목록(openId·문서 id 둘 다 매칭) → assigneeName → 미배정. 변형 시험: assigneeId 만 있는 문서, 두 필드가 다른 문서, staff 에 없는 id.
+5. **서버 할 일 1 수정**: 담당자 변경 때 `assignedToUserId` 와 `assigneeName` 만 쓴다(**assigneeId 는 쓰지 마라** — autoAssign.ts:157 상담원 당일 배정 수·crm.ts:93·admin.users.ts:153 에 세컨드잡 리드가 섞인다). 기존 규칙(존재 검증 없이 저장) 유지 명시. 시험 추가: 상태만 바꾸는 호출은 담당 필드를 건드리지 않음 / openId 없는 직원은 getUserByOpenId 의 문서 id 대체 조회로 이름 / 이름 빈 사용자는 openId.
+6. 상태 select: statuses 맵(leadFilterUtils.ts:1-11)은 그대로(상세 서랍 getStatusLabel 이 씀). 행 select 옵션만 server/db/partnerTypes.ts:4 leadStatuses 5개 — 시험에서 배열 일치 단언. 현재 값이 5개 밖이면 그 값을 disabled 옵션으로 보여 준다.
+7. AdminPartnerLeads.tsx 줄 확보: 검색·정렬 툴바(:84-109)를 PartnerLeadFilterChips.tsx 로 옮기는 것 허용, 머리글·더 보기도 그 파일에서 export. 200줄을 넘게 되면 멈추고 REPORT.
+8. 탭 개수 = 날짜 + 3필터 적용 후(검색어 제외).
