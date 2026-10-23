@@ -5,6 +5,7 @@ import { FileText, Save, Download, Loader2, Check } from "lucide-react";
 import { withFeedback } from "@/lib/adminMutationFeedback";
 import { fmtKst } from "@/lib/adminDate";
 import { useRequestKey } from "@/hooks/useRequestKey";
+import { formatWon } from "@/lib/formatMoney";
 
 export interface EstimateEditorProps {
   consultationId: string;
@@ -158,7 +159,7 @@ export const EstimateEditor: React.FC<EstimateEditorProps> = ({
         <div>
           <label className="mb-1 block text-xs text-[var(--admin-text-muted)]">{t("estimate.finalMonthly")}</label>
           <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-accent-glow)] p-2 text-xs font-bold text-[var(--admin-accent-text)]">
-            {finalMonthly.toLocaleString()}원/월
+            {finalMonthly <= 0 ? formatWon(0, { t }) : `${finalMonthly.toLocaleString()}원/월`}
           </div>
         </div>
       </div>
