@@ -13,6 +13,7 @@ export const SHOWROOM_HELP: Record<string, ScreenHelp> = {
       { text: "제품 영구 삭제 및 R2 이미지 점검을 실행합니다.", minRole: "president" },
     ],
     cautions: [
+      { text: "제품의 가격(월 요금·가격표·약정별 요금·프로모션)은 대표만 바꿀 수 있습니다. 팀장은 가격 외 정보만 수정합니다.", minRole: "manager" },
       { text: "공개 상태 저장은 즉시 노출되며 되돌리기 버튼이 없으니 숨기려면 공개를 끄세요.", minRole: "manager" },
       { text: "동시 수정 시 덮어쓰지 않고 충돌 경고가 표시됩니다.", minRole: "manager" },
       { text: "자주 묻는 것: 가격표 예약일이 미래면 당일 0시부터 자동 적용됩니다.", minRole: "manager" },
