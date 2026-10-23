@@ -16,6 +16,7 @@ import {
   PartnerLeadApprovalSection,
   PartnerLeadControlsSection,
 } from "./PartnerLeadDetailSections";
+import { PartnerBankAccountAdminCard } from "./PartnerBankAccountAdminCard";
 import { PARTNER_LEAD_TEXTS, PARTNER_MASKING_REASONS } from "./partnerLeadTexts";
 import "./PartnerLeadDetail.css";
 
@@ -122,9 +123,18 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
                 onReject={() => onRejectPartner(detailData.lead.id)}
                 onCopyLink={() => handleCopyLink(detailData.lead.issuedReferralCode || detailData.lead.referralCode || "")}
               />
-              <PartnerLeadControlsSection
-                lead={detailData.lead} staffList={staffList} onUpdateLead={onUpdateLead}
-              />
+              {detailData.lead.partnerApprovalStatus === "approved" && isManagerOrAbove && (
+                <PartnerBankAccountAdminCard
+                  partnerId={detailData.lead.id}
+                  isManagerOrAbove={isManagerOrAbove}
+                  approvalStatus={detailData.lead.partnerApprovalStatus}
+                />
+              )}
+              {detailData.lead.partnerApprovalStatus !== "approved" && (
+                <PartnerLeadControlsSection
+                  lead={detailData.lead} staffList={staffList} onUpdateLead={onUpdateLead}
+                />
+              )}
               <section className="admin-drawer-section lead-note-box">
                 <h4><MessageSquarePlus size={15} style={{ display: "inline", verticalAlign: "middle", marginRight: "4px" }} />{PARTNER_LEAD_TEXTS.noteTitle}</h4>
                 <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={PARTNER_LEAD_TEXTS.notePlaceholder} maxLength={4000} rows={3} />
