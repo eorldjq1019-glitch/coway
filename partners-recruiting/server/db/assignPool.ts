@@ -1,4 +1,6 @@
 // 출처: customer-home/server/db/assignCandidates.ts
+import { isOnLeave } from "./leavePeriod.js";
+
 type StaffDocLike = { id: string; data: () => Record<string, unknown> | undefined };
 
 const HQ_ROLES = new Set(["president", "super_admin"]);
@@ -54,6 +56,7 @@ export function pickAssigneeIds(
       branchId: typeof data.branchId === "string" && data.branchId ? data.branchId : null,
       email: data.email,
       systemAccount: data.systemAccount === true,
+      assignPauseFrom: typeof data.assignPauseFrom === "string" ? data.assignPauseFrom.trim() : null,
       assignPausedUntil: typeof data.assignPausedUntil === "string" ? data.assignPausedUntil.trim() : null,
     };
   });
@@ -62,7 +65,7 @@ export function pickAssigneeIds(
     if (s.systemAccount) return false;
     if (isTestAccountEmail(s.email)) return false;
     if (s.status !== "active") return false;
-    if (s.assignPausedUntil && s.assignPausedUntil >= effectiveTodayKst) return false;
+    if (isOnLeave(s.assignPauseFrom, s.assignPausedUntil, effectiveTodayKst)) return false;
     return true;
   });
 

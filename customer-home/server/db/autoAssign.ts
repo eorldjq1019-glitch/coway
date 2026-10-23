@@ -16,7 +16,7 @@ import { encryptLeadField, computePhoneHash, maskDisplayName } from "./leadCrypt
 import { sealTokenFields } from "./leadTokenSeal.js";
 import { getSlaMinutes } from "./slaConfig.js";
 import { isWithinWorkHours } from "./workHours.js";
-import { pickAssignCandidates } from "./assignCandidates.js";
+import { pickAssignCandidates } from "./assignCandidates.js"; import { isOnLeave } from "../../shared/leavePeriod.js";
 import { findLegacyLeadIdOutsideTx, findDuplicateInTx, checkDuplicateLead, recordLeadGuard } from "./autoAssign.dedup.js";
 
 export { checkDuplicateLead, recordLeadGuard };
@@ -172,7 +172,7 @@ export async function autoAssignLead(params: {
     const agentDoc = userSnap.docs[0], agentData = agentDoc && agentDoc.exists ? agentDoc.data() : undefined;
     if (!agentDoc?.exists) { assignFailedReason = "agent_not_found"; return; }
     const txToday = ymdKst(now);
-    const txOnLeave = typeof agentData?.assignPausedUntil === "string" && agentData.assignPausedUntil.trim() >= txToday;
+    const txOnLeave = isOnLeave(agentData?.assignPauseFrom, agentData?.assignPausedUntil, txToday);
     const txSysOrTest = agentData?.systemAccount === true || isTestAccountEmail(agentData?.email);
     if (agentData?.role !== "agent" || (agentData?.status ?? "active") !== "active" || txSysOrTest || txOnLeave) { assignFailedReason = "agent_inactive_or_transferred"; return; }
     const leadBranchId = leadData?.branchId, agentBranchId = agentData?.branchId;

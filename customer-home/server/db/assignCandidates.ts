@@ -1,4 +1,5 @@
 import { isTestAccountEmail } from "../../shared/testAccount.js";
+import { isOnLeave } from "../../shared/leavePeriod.js";
 
 export interface CandidateUser {
   id?: string;
@@ -10,6 +11,7 @@ export interface CandidateUser {
   workStatus?: string | null;
   branchId?: string | null;
   systemAccount?: boolean;
+  assignPauseFrom?: string | null;
   assignPausedUntil?: string | null;
   [key: string]: unknown;
 }
@@ -29,7 +31,7 @@ export interface PickAssignCandidatesResult {
 
 /**
  * AS1: 상담 자동 배정 후보 선정 순수 함수
- * 1. 제외: role ≠ agent, status ≠ active, systemAccount === true, .local 이메일, 휴가(assignPausedUntil >= todayKst)
+ * 1. 제외: role ≠ agent, status ≠ active, systemAccount === true, .local 이메일, 휴가(isOnLeave)
  * 2. 지점 일치: 같은 지점 상담원이 1명 이상 있으면 그들로 한정
  * 3. 출근자 우선: preferOnDuty=true 일 때 출근자가 1명 이상이면 그들만(on_duty), 0명이면 남은 전체(all_active)
  */
@@ -48,7 +50,7 @@ export function pickAssignCandidates({
     if (status !== "active") return false;
     if (u.systemAccount === true) return false;
     if (isTestAccountEmail(u.email)) return false;
-    if (typeof u.assignPausedUntil === "string" && u.assignPausedUntil.trim() >= todayKst) {
+    if (isOnLeave(u.assignPauseFrom, u.assignPausedUntil, todayKst)) {
       return false;
     }
     return true;
@@ -71,10 +73,12 @@ export function pickAssignCandidates({
 
   return { candidates, basis: "all_active" };
 }
+
 export interface DispatchCandidate {
   openId: string;
   name?: string | null;
   todayCallCount?: number;
+  assignPauseFrom?: string | null;
   assignPausedUntil?: string | null;
   [key: string]: unknown;
 }
@@ -87,7 +91,7 @@ export function pickNextAvailableAgent<T extends DispatchCandidate>(
   todayKst: string
 ): T | null {
   const filtered = (Array.isArray(agents) ? agents : []).filter((a) => {
-    if (typeof a.assignPausedUntil === "string" && a.assignPausedUntil.trim() >= todayKst) {
+    if (isOnLeave(a.assignPauseFrom, a.assignPausedUntil, todayKst)) {
       return false;
     }
     return true;

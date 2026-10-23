@@ -11,6 +11,7 @@ describe("pickAssigneeIds (extra)", () => {
     systemAccount?: unknown,
     status?: unknown,
     assignPausedUntil?: unknown,
+    assignPauseFrom?: unknown,
   ) => ({
     id,
     data: () => ({
@@ -21,6 +22,7 @@ describe("pickAssigneeIds (extra)", () => {
       ...(systemAccount !== undefined ? { systemAccount } : {}),
       ...(status !== undefined ? { status } : {}),
       ...(assignPausedUntil !== undefined ? { assignPausedUntil } : {}),
+      ...(assignPauseFrom !== undefined ? { assignPauseFrom } : {}),
     }),
   });
 
@@ -83,5 +85,15 @@ describe("pickAssigneeIds (extra)", () => {
       makeDoc("user-local", "agent", "gangnam", "test@coway.local", "openid-local", false, "active"),
     ];
     expect(pickAssigneeIds(docs, "gangnam")).toEqual(["openid-normal"]);
+  });
+
+  it("case 23 (PL-LV1): 미래 휴가(from 내일) 직원은 오늘 배정됨 / 기간 중이면 제외 / 기존 데이터(from 없음, until 오늘) 제외", () => {
+    const today = "2026-10-21";
+    const docs = [
+      makeDoc("user-future", "agent", "gangnam", "f@coway.com", "openid-future", false, "active", "2026-10-28", "2026-10-22"),
+      makeDoc("user-during", "agent", "gangnam", "d@coway.com", "openid-during", false, "active", "2026-10-25", "2026-10-20"),
+      makeDoc("user-legacy", "agent", "gangnam", "l@coway.com", "openid-legacy", false, "active", "2026-10-21"),
+    ];
+    expect(pickAssigneeIds(docs, "gangnam", { todayKst: today })).toEqual(["openid-future"]);
   });
 });
