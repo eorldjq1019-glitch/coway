@@ -97,21 +97,21 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                 />
               </label>
               <label>
-                <span>7년 약정 요금</span>
+                <span>6년 약정 요금</span>
                 <Input
                   type="number"
-                  value={formData.plan7}
-                  onChange={(e) => update("plan7", e.target.value === "" ? "" : Number(e.target.value))}
+                  value={formData.plan6}
+                  onChange={(e) => update("plan6", e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="선택 입력"
                   disabled={disabled}
                 />
               </label>
               <label>
-                <span>9년 약정 요금</span>
+                <span>7년 약정 요금</span>
                 <Input
                   type="number"
-                  value={formData.plan9}
-                  onChange={(e) => update("plan9", e.target.value === "" ? "" : Number(e.target.value))}
+                  value={formData.plan7}
+                  onChange={(e) => update("plan7", e.target.value === "" ? "" : Number(e.target.value))}
                   placeholder="선택 입력"
                   disabled={disabled}
                 />

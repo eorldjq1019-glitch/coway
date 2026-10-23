@@ -51,6 +51,7 @@ export interface ProductFormData {
   monthlyFee: number | "";
   plan3: number | "";
   plan5: number | "";
+  plan6: number | "";
   plan7: number | "";
   plan9: number | "";
   placementLabel: string;
@@ -94,6 +95,7 @@ export const DEFAULT_FORM: ProductFormData = {
   monthlyFee: 0,
   plan3: "",
   plan5: "",
+  plan6: "",
   plan7: "",
   plan9: "",
   placementLabel: "",

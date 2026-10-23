@@ -67,6 +67,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
         monthlyFee: initialProduct.monthlyFee ?? 0,
         plan3: initialProduct.rentalPlans?.["3년"] ?? "",
         plan5: initialProduct.rentalPlans?.["5년"] ?? "",
+        plan6: initialProduct.rentalPlans?.["6년"] ?? "",
         plan7: initialProduct.rentalPlans?.["7년"] ?? "",
         plan9: initialProduct.rentalPlans?.["9년"] ?? "",
         placementLabel: initialProduct.placementLabel ?? "",

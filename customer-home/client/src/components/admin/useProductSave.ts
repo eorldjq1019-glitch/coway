@@ -59,6 +59,7 @@ export function buildProductUpsertPayload(formData: ProductFormData, initialProd
     derivedPlans = priced ? deriveRentalPlans(formData.priceTable) : {
       ...(formData.plan3 ? { "3년": Number(formData.plan3) } : {}),
       ...(formData.plan5 ? { "5년": Number(formData.plan5) } : {}),
+      ...(formData.plan6 ? { "6년": Number(formData.plan6) } : {}),
       ...(formData.plan7 ? { "7년": Number(formData.plan7) } : {}),
       ...(formData.plan9 ? { "9년": Number(formData.plan9) } : {}),
     };
