@@ -10,7 +10,16 @@ import { signOut } from "firebase/auth";
 
 vi.mock("@/lib/i18n/useI18n", () => ({
   useI18n: () => ({
-    t: (key: string) => key,
+    t: (key: string, params?: Record<string, any>) => {
+      if (params && Object.keys(params).length > 0) {
+        let res = key;
+        for (const [k, v] of Object.entries(params)) {
+          res += `[${k}:${v}]`;
+        }
+        return res;
+      }
+      return key;
+    },
   }),
 }));
 
@@ -127,7 +136,7 @@ function findElement(node: any, predicate: (el: any) => boolean): any {
   return null;
 }
 
-function evaluateAdminAuth(children: React.ReactNode, minRole: "agent" | "manager" = "manager") {
+function evaluateAdminAuth(children: React.ReactNode, minRole: "agent" | "manager" | "president" = "manager") {
   const refs: any[] = [];
   let refIndex = 0;
 
@@ -490,6 +499,25 @@ describe("AdminAuth Component - RoleGate & MFA Branch", () => {
 
     // 서버가 이번엔 정상(role president, authState ok)을 주어 signOut 이 추가로 불리지 않음 (총 1회)
     expect(signOut).toHaveBeenCalledTimes(1);
+  });
+
+  it("agent·president 거부 카드에 영문 role 없음 및 한글 직책 확인", () => {
+    mockMeData = {
+      role: "agent",
+      authState: "ok",
+      mfaEnforced: false,
+    };
+    currentAuthUser = { uid: "agent-001", email: "agent@coway.test" };
+    const agentDom = evaluateAdminAuth(
+      <div>관리자 전용</div>,
+      "president"
+    );
+    // 거부 카드의 p 태그 확인
+    const pEl = findElement(agentDom, (n) => n?.type === "p");
+    expect(pEl).not.toBeNull();
+    // 영문 role "agent" 가 직접 쓰이지 않고 한글 "상담원" 으로 변환됨
+    expect(pEl.props.children).not.toContain("현재 직책: agent");
+    expect(JSON.stringify(pEl.props)).toContain("상담원");
   });
 
   it("같은 uid 의 onAuthStateChanged 재호출(토큰 갱신)에서는 clear 가 일어나지 않는다(캐시 유지 단언 — 요청 횟수 그대로)", () => {

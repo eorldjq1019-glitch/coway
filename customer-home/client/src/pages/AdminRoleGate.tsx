@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { trpc } from "@/lib/trpc";
 import { ROLE_RANK, type UserRole } from "@shared/roles";
+import { getRoleLabel } from "@shared/roleLabels";
 import { MENU_DEFAULT_MIN_ROLE, type MenuId } from "@shared/roleMenuPerms";
 import { firebaseAuth } from "@/lib/firebase";
-import { ADMIN_BASE } from "@/lib/adminPath";
+import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import { preloadAdminPages } from "@/lib/adminPreload";
 import { AdminLoadingScreen } from "@/components/admin/AdminLoadingScreen";
@@ -125,15 +126,17 @@ export function RoleGate({
   }
 
   const targetLabel = effectiveMinRole === "president" ? t("admin.auth.rolePresident") : effectiveMinRole === "manager" ? t("admin.auth.roleManager") : t("admin.auth.roleAdmin");
+  const roleLabel = getRoleLabel(role);
 
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-card">
         <div className="admin-auth-kicker"><LockKeyhole size={16} /> {ADMIN_STATE_TEXT.insufficientPermissions}</div>
         <h1>{t("admin.auth.insufficientTitle")}</h1>
-        <p>{t("admin.auth.insufficientDesc", { targetLabel, role })}</p>
-        <div style={{ marginTop: "16px" }}>
+        <p>{t("admin.auth.insufficientDesc", { targetLabel, role: roleLabel })}</p>
+        <div style={{ marginTop: "16px", display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
           <Button onClick={() => (window.location.href = ADMIN_BASE)}>{t("admin.auth.backToDashboard")}</Button>
+          <Button variant="outline" onClick={() => (window.location.href = adminPath("/inbox"))}>내 상담 목록으로 이동</Button>
         </div>
       </section>
     </main>
