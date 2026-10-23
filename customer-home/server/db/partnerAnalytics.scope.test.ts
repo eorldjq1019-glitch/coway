@@ -114,7 +114,8 @@ describe("partnerAnalytics.scope - 지점 격리 스코프 검증", () => {
 
     const camp1 = adv.campaigns.find((c) => c.id === "camp-1");
     expect(camp1?.leads).toBe(2);
-    expect(camp1?.completed).toBe(1);
+    // 승인 전환 = partnerApprovalStatus approved (PL-SJ2-1) — camp1 승인 2건
+    expect(camp1?.completed).toBe(2);
 
     const camp2 = adv.campaigns.find((c) => c.id === "camp-2");
     expect(camp2?.leads).toBe(0);
@@ -143,7 +144,8 @@ describe("partnerAnalytics.scope - 지점 격리 스코프 검증", () => {
 
     const camp1 = adv.campaigns.find((c) => c.id === "camp-1");
     expect(camp1?.leads).toBe(2);
-    expect(camp1?.completed).toBe(1);
+    // 승인 전환 = partnerApprovalStatus approved (PL-SJ2-1) — camp1 승인 2건
+    expect(camp1?.completed).toBe(2);
 
     const camp2 = adv.campaigns.find((c) => c.id === "camp-2");
     expect(camp2?.leads).toBe(2);
