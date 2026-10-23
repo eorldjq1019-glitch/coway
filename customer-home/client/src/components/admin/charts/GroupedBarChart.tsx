@@ -54,7 +54,7 @@ export function GroupedBarChart({
   const totalLeads = useMemo(() => data.reduce((s, d) => s + d.leads, 0), [data]);
   const totalContracts = useMemo(() => data.reduce((s, d) => s + d.contracts, 0), [data]);
 
-  if (!buckets || buckets.length === 0) {
+  if (!buckets || buckets.length === 0 || (totalLeads === 0 && totalContracts === 0)) {
     return (
       <div
         style={{
@@ -66,7 +66,7 @@ export function GroupedBarChart({
           fontSize: "12px",
         }}
       >
-        데이터가 없습니다.
+        이 기간 데이터가 없습니다.
       </div>
     );
   }

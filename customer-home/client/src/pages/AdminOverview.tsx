@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Link } from "wouter";
-import { RefreshCw, ExternalLink, BarChart3, Building2 } from "lucide-react";
+import { RefreshCw, ChevronRight, BarChart3, Building2 } from "lucide-react";
 import AdminShell from "./AdminShell";
 import { trpc } from "@/lib/trpc";
 import { usePollInterval, ADMIN_POLL_INTERVALS } from "@/lib/adminPolling";
@@ -136,7 +136,7 @@ export default function AdminOverview() {
                 href={adminPath("/insights")}
                 className="text-xs text-[var(--admin-accent-text)] hover:underline flex items-center gap-1"
               >
-                운영 대시보드 <ExternalLink size={12} />
+                운영 대시보드 <ChevronRight size={14} />
               </Link>
             </div>
             <GroupedBarChart data={dailyChartData} height={200} />
@@ -154,7 +154,7 @@ export default function AdminOverview() {
                 href={adminPath("/branches")}
                 className="text-xs text-[var(--admin-accent-text)] hover:underline flex items-center gap-1"
               >
-                지점·조직 관리 <ExternalLink size={12} />
+                지점·조직 관리 <ChevronRight size={14} />
               </Link>
             </div>
             <HBarChart data={overviewQuery.data?.byBranch ?? []} />

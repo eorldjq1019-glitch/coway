@@ -106,7 +106,7 @@ export function OverviewCards({ liveMetrics, monthSummary }: OverviewCardsProps)
               {c.value}
             </div>
             {c.notice && (
-              <p className="mt-1 text-[11px] text-[var(--admin-text-muted)] truncate" title={c.notice}>
+              <p className="mt-1 text-[11px] text-[var(--admin-text-muted)] line-clamp-2" title={c.notice}>
                 {c.notice}
               </p>
             )}
