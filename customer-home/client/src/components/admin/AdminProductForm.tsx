@@ -37,7 +37,7 @@ export function AdminProductForm({ initialProduct, onSuccess, onCancel, canR2 = 
   const [activeTab, setActiveTab] = useState<FormTab>("basic");
   const [isUploading] = useState(false);
   const isEditing = Boolean(initialProduct);
-  const canEditPrice = Boolean(canR2);
+  const canEditPrice = Boolean(canR2) || !isEditing;
 
   const saveState = useProductSave({
     initialProduct,
