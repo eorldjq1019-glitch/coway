@@ -13,6 +13,7 @@ export interface MonthSettlementRow {
   partnerName: string;
   bankName: string;
   accountNumber: string;
+  accountHolder?: string;
   usageCount: number;
   grossAmount: number;
   incomeTax: number;
@@ -86,6 +87,7 @@ export async function buildMonthSettlementRows(
   }
 
   const targets = (codes && codes.length > 0) ? codes : proj.map((p) => ({ code: p.partnerCode }));
+  const liveBankCache = new Map<string, any>();
   for (const c of targets) {
     const partnerKey = (c as any)?.ownerId || (c as any)?.ownerConsultationId || (c as any)?.partnerId || c.code;
     const p = projMap.get(c.code) || (partnerKey ? projMap.get(partnerKey) : undefined);
@@ -96,9 +98,26 @@ export async function buildMonthSettlementRows(
 
     let bankName = p.bankName || "계좌 미등록";
     let accountNumber = p.accountNumber ? decryptLeadField(p.accountNumber, false) : "계좌 미등록";
-    if (bankName === "계좌 미등록" && partnerKey) {
-      const bank = await getDecryptedBankAccountForExport(partnerKey).catch(() => null);
-      if (bank) { bankName = bank.bankName; accountNumber = bank.accountNumber; }
+    let accountHolder = "";
+
+    const hasSnapshotBank = Boolean(p.bankName) && p.bankName !== "계좌 미등록";
+    if (partnerKey) {
+      let liveBank = liveBankCache.get(partnerKey);
+      if (liveBank === undefined) {
+        liveBank = await getDecryptedBankAccountForExport(partnerKey).catch(() => null);
+        liveBankCache.set(partnerKey, liveBank);
+      }
+      if (hasSnapshotBank) {
+        if (liveBank && liveBank.accountNumber === accountNumber) {
+          accountHolder = liveBank.accountHolder ?? "";
+        }
+      } else {
+        if (liveBank) {
+          bankName = liveBank.bankName;
+          accountNumber = liveBank.accountNumber;
+          accountHolder = liveBank.accountHolder ?? "";
+        }
+      }
     }
 
     const payoutStatus = p.status === "paid" || monthly?.status === "paid"
@@ -149,6 +168,7 @@ export async function buildMonthSettlementRows(
       partnerName: resolvedPartnerName,
       bankName,
       accountNumber,
+      accountHolder,
       usageCount,
       grossAmount,
       incomeTax,

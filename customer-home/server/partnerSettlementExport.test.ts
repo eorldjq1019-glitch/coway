@@ -127,8 +127,13 @@ describe("M35b: partnerSettlementExport CSV 정직화 검증", () => {
     const lines = result.csvContent.trim().split("\n");
     expect(lines.length).toBe(3);
 
-    expect(lines[1]).toContain(`"PARTNER_01","김철수","계좌 미등록 계좌 미등록",1,${DEFAULT_COMMISSION.perUnitKrw}`);
-    expect(lines[2]).toContain(`"PARTNER_02","이영희","계좌 미등록 계좌 미등록",1,${DEFAULT_COMMISSION.perUnitKrw}`);
+    expect(lines[1]).toContain(`"PARTNER_01","김철수","계좌 미등록 계좌 미등록","",1,${DEFAULT_COMMISSION.perUnitKrw}`);
+    expect(lines[2]).toContain(`"PARTNER_02","이영희","계좌 미등록 계좌 미등록","",1,${DEFAULT_COMMISSION.perUnitKrw}`);
+
+    const headerColCount = lines[0].split(",").length;
+    for (const line of lines) {
+      expect(line.split(",").length).toBe(headerColCount);
+    }
   });
 
   it("marks unregistered accounts as '계좌 미등록', returns summary, and decrypts registered accounts", async () => {

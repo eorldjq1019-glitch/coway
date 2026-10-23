@@ -35,6 +35,7 @@ vi.mock("./partnerExportName.js", () => ({
 }));
 
 import { buildMonthSettlementRows } from "./partnerSettlementRows.js";
+import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
 
 describe("partnerSettlementRows", () => {
   beforeEach(() => {
@@ -121,5 +122,44 @@ describe("partnerSettlementRows", () => {
     expect(r.localIncomeTax).toBe(300);
     expect(r.withholdingTotal).toBe(3300);
     expect(r.netPayout).toBe(96700);
+  });
+
+  it("6. 스냅샷 계좌번호와 라이브 계좌번호가 일치하면 예금주 채움, 불일치하면 빈칸", async () => {
+    mockGetMonthlySettlement.mockResolvedValue(null);
+    mockListReferralCodes.mockResolvedValue([
+      { code: "P1", ownerConsultationId: "lead-1" },
+      { code: "P2", ownerConsultationId: "lead-2" },
+    ]);
+    mockGetMonthProjection.mockResolvedValue([
+      {
+        partnerCode: "P1",
+        name: "홍길동",
+        gross: 100000,
+        bankName: "국민은행",
+        accountNumber: "123-456",
+      },
+      {
+        partnerCode: "P2",
+        name: "이순신",
+        gross: 100000,
+        bankName: "신한은행",
+        accountNumber: "123-456",
+      },
+    ]);
+
+    vi.mocked(getDecryptedBankAccountForExport).mockImplementation(async (id: string) => {
+      if (id === "lead-1") {
+        return { bankName: "국민은행", accountNumber: "123-456", accountHolder: "홍길동" };
+      }
+      if (id === "lead-2") {
+        return { bankName: "신한은행", accountNumber: "999-999", accountHolder: "김철수" };
+      }
+      return null;
+    });
+
+    const res = await buildMonthSettlementRows({ ym: "2026-08" });
+    expect(res.rows).toHaveLength(2);
+    expect(res.rows[0].accountHolder).toBe("홍길동");
+    expect(res.rows[1].accountHolder).toBe("");
   });
 });

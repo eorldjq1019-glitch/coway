@@ -35,7 +35,7 @@ export async function exportPartnerSettlementRangeCsv(params: RangeExportParams)
     if (cm > 12) { cm = 1; cy++; }
   }
 
-  const header = "\uFEFF지급월,세컨드잡 이름,코드,정산 계좌,건수,지급액,소득세(3%),지방소득세(소득세의 10%),원천징수 합계,실지급액,지급 상태\n";
+  const header = "\uFEFF지급월,세컨드잡 이름,코드,정산 계좌,예금주,건수,지급액,소득세(3%),지방소득세(소득세의 10%),원천징수 합계,실지급액,지급 상태\n";
   const rows: string[] = [];
   let grandUsage = 0, grandGross = 0, grandIncome = 0, grandLocal = 0, grandWithholding = 0, grandNet = 0;
   let totalRecords = 0, unregisterCount = 0;
@@ -59,21 +59,21 @@ export async function exportPartnerSettlementRangeCsv(params: RangeExportParams)
     for (const r of monthRecords) {
       if (r.code) collectedCodes.push(r.code);
       rows.push(
-        `${csvCell(r.ym)},${csvCell(r.partnerName)},${csvCell(r.code)},${csvCell(`${r.bankName} ${r.accountNumber}`)},${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localTax},${r.withholdingTotal},${r.netPayout},${csvCell(r.payoutStatus)}`
+        `${csvCell(r.ym)},${csvCell(r.partnerName)},${csvCell(r.code)},${csvCell(`${r.bankName} ${r.accountNumber}`)},${csvCell(r.accountHolder ?? "")},${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localTax},${r.withholdingTotal},${r.netPayout},${csvCell(r.payoutStatus)}`
       );
       mUsage += r.usageCount; mGross += r.grossAmount; mIncome += r.incomeTax;
       mLocal += r.localTax; mWithholding += r.withholdingTotal; mNet += r.netPayout;
     }
 
     const subMonthNum = parseInt(ym.slice(5), 10);
-    rows.push(`${csvCell(`${subMonthNum}월 소계`)},,,,${mUsage},${mGross},${mIncome},${mLocal},${mWithholding},${mNet},`);
+    rows.push(`${csvCell(`${subMonthNum}월 소계`)},,,,,${mUsage},${mGross},${mIncome},${mLocal},${mWithholding},${mNet},`);
 
     grandUsage += mUsage; grandGross += mGross; grandIncome += mIncome;
     grandLocal += mLocal; grandWithholding += mWithholding; grandNet += mNet;
     totalRecords += monthRecords.length;
   }
 
-  rows.push(`${csvCell("전체 합계")},,,,${grandUsage},${grandGross},${grandIncome},${grandLocal},${grandWithholding},${grandNet},`);
+  rows.push(`${csvCell("전체 합계")},,,,,${grandUsage},${grandGross},${grandIncome},${grandLocal},${grandWithholding},${grandNet},`);
   const csvContent = header + rows.join("\n");
   const sortedCodes = Array.from(new Set(collectedCodes)).sort((a, b) => a.localeCompare(b));
   const isTruncated = sortedCodes.length > 500;

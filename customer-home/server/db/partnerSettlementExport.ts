@@ -31,9 +31,9 @@ export async function exportPartnerSettlementCsv(params: {
   }
 
   const defaultPayoutStatus = monthly?.status === "paid" ? "지급완료" : (monthly?.status === "confirmed" ? "지급예정" : "예상");
-  const header = "\uFEFF지급연월,추천인코드,파트너스명,정산계좌,유치건수,총지급액(원),사업소득세(3%),지방소득세(소득세의 10%),실지급액,지급상태\n";
+  const header = "\uFEFF지급연월,추천인코드,파트너스명,정산계좌,예금주,유치건수,총지급액(원),사업소득세(3%),지방소득세(소득세의 10%),실지급액,지급상태\n";
   const rows = records.map((r) =>
-    `${csvCell(ym)},${csvCell(r.code)},${csvCell(r.partnerName)},${csvCell(`${r.bankName} ${r.accountNumber}`)},${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localIncomeTax},${r.netPayout},${csvCell(r.payoutStatus || defaultPayoutStatus)}`
+    `${csvCell(ym)},${csvCell(r.code)},${csvCell(r.partnerName)},${csvCell(`${r.bankName} ${r.accountNumber}`)},${csvCell(r.accountHolder ?? "")},${r.usageCount},${r.grossAmount},${r.incomeTax},${r.localIncomeTax},${r.netPayout},${csvCell(r.payoutStatus || defaultPayoutStatus)}`
   );
   const csvContent = header + rows.join("\n");
   const totalPayout = records.reduce((sum, r) => sum + r.netPayout, 0);

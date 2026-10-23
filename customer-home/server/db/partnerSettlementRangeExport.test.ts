@@ -214,10 +214,16 @@ describe("partnerSettlementRangeExport", () => {
 
     expect(result.recordCount).toBe(2);
     expect(result.csvContent).toContain('"7월 소계"');
-    expect(result.csvContent).toContain('"8월 소계",,,,0,0,0,0,0,0,');
+    expect(result.csvContent).toContain('"8월 소계",,,,,0,0,0,0,0,0,');
     expect(result.csvContent).toContain('"9월 소계"');
     expect(result.csvContent).toContain('"전체 합계"');
     expect(mockCreateAuditLog).toHaveBeenCalledTimes(1);
+
+    const lines = result.csvContent.trim().split("\n");
+    const headerColCount = lines[0].split(",").length;
+    for (const line of lines) {
+      expect(line.split(",").length).toBe(headerColCount);
+    }
   });
 
   it("7. 확정 달 저장 withholding이 재계산 값과 다를 때 저장값이 CSV에 반영", async () => {
