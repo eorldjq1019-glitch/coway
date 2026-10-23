@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home } from "lucide-react";
 import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n/useI18n";
+import { StoreLayout } from "@/store/StoreLayout";
 
 export default function NotFound() {
   const [, setLocation] = useLocation();
@@ -14,40 +15,42 @@ export default function NotFound() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background">
-      <Card className="w-full max-w-lg mx-4 shadow-sm border bg-card">
-        <CardContent className="pt-8 pb-8 text-center">
-          <div className="flex justify-center mb-6">
-            <div className="relative">
-              <div className="absolute inset-0 bg-muted rounded-full" />
-              <AlertCircle className="relative h-16 w-16 text-muted-foreground" />
+    <StoreLayout>
+      <div className="min-h-[60vh] w-full flex items-center justify-center bg-background">
+        <Card className="w-full max-w-lg mx-4 shadow-sm border bg-card">
+          <CardContent className="pt-8 pb-8 text-center">
+            <div className="flex justify-center mb-6">
+              <div className="relative">
+                <div className="absolute inset-0 bg-muted rounded-full" />
+                <AlertCircle className="relative h-16 w-16 text-muted-foreground" />
+              </div>
             </div>
-          </div>
 
-          <h1 className="text-4xl font-bold text-foreground mb-2">404</h1>
+            <h1 className="text-4xl font-bold text-foreground mb-2">404</h1>
 
-          <h2 className="text-xl font-semibold text-foreground mb-4">
-            {t("notFound.title")}
-          </h2>
+            <h2 className="text-xl font-semibold text-foreground mb-4">
+              {t("notFound.title")}
+            </h2>
 
-          <p className="text-muted-foreground mb-8 leading-relaxed">
-            {t("notFound.desc")}
-          </p>
+            <p className="text-muted-foreground mb-8 leading-relaxed">
+              {t("notFound.desc")}
+            </p>
 
-          <div
-            id="not-found-button-group"
-            className="flex flex-col sm:flex-row gap-3 justify-center"
-          >
-            <Button
-              onClick={handleGoHome}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 rounded-lg transition-colors cursor-pointer"
+            <div
+              id="not-found-button-group"
+              className="flex flex-col sm:flex-row gap-3 justify-center"
             >
-              <Home className="w-4 h-4 mr-2" />
-              {t("notFound.home")}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+              <Button
+                onClick={handleGoHome}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2.5 rounded-lg transition-colors cursor-pointer"
+              >
+                <Home className="w-4 h-4 mr-2" />
+                {t("notFound.home")}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </StoreLayout>
   );
 }
