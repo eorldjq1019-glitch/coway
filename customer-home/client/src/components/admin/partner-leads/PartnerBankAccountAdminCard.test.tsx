@@ -90,6 +90,7 @@ describe("PartnerBankAccountAdminCard & Panel controls integration", () => {
   it("6. Panel '담당 및 진행' 숨김: approved 면 ControlsSection 숨김, pending/rejected 면 표시", () => {
     const dummyProps = {
       isOpen: true, onClose: vi.fn(), selectedId: "lead-test-1", staffList: [],
+      isLoading: false, isError: false,
       isApproving: false, isRejecting: false, onApprovePartner: vi.fn(), onRejectPartner: vi.fn(),
       onUpdateLead: vi.fn(), note: "", setNote: vi.fn(), isAddingNote: false, onAddNote: vi.fn(), onRefetch: vi.fn(),
     };
