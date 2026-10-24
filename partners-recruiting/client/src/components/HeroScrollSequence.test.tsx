@@ -62,7 +62,7 @@ describe("HeroScrollSequence (P2 Motion & Polish + P4 Fallback)", () => {
     expect(container.querySelector("[aria-label='예상 수입 지갑']")).not.toBeNull();
   });
 
-  it("(b) progress 0 / 0.22 / 0.32 / 0.62 / 1에서 headline/카드/보드/지갑 opacity 및 제목 페이드 선행 검사", async () => {
+  it("(b) progress 0 / 0.08 / 0.18 / 0.62 / 1에서 headline/카드/보드/지갑 opacity 및 제목 페이드 선행 검사", async () => {
     const progress = framerMotion.motionValue(0);
     const { result } = renderHook(() => useHeroMotionValues(progress));
     const { headlineOpacity, cardOpacity, boardOpacity, walletOpacity } = result.current;
@@ -71,10 +71,10 @@ describe("HeroScrollSequence (P2 Motion & Polish + P4 Fallback)", () => {
     await act(async () => { progress.set(0); await new Promise((r) => setTimeout(r, 20)); });
     expect(headlineOpacity.get()).toBe(1); expect(cardOpacity.get()).toBe(1); expect(boardOpacity.get()).toBe(1);
 
-    await act(async () => { progress.set(0.22); await new Promise((r) => setTimeout(r, 20)); });
+    await act(async () => { progress.set(0.08); await new Promise((r) => setTimeout(r, 20)); });
     expect(headlineOpacity.get()).toBe(1);
 
-    await act(async () => { progress.set(0.32); await new Promise((r) => setTimeout(r, 20)); });
+    await act(async () => { progress.set(0.18); await new Promise((r) => setTimeout(r, 20)); });
     expect(headlineOpacity.get()).toBe(0);
 
     await act(async () => { progress.set(0.62); await new Promise((r) => setTimeout(r, 20)); });

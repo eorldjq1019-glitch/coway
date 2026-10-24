@@ -5,20 +5,34 @@ interface ConsultBarProps {
   heroTargetId?: string;
 }
 
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!target || !(target instanceof HTMLElement)) return false;
+  const tag = target.tagName.toLowerCase();
+  if (tag === "textarea" || tag === "select") return true;
+  if (tag === "input") {
+    const type = (target as HTMLInputElement).type?.toLowerCase();
+    if (type === "checkbox" || type === "radio" || type === "button" || type === "submit" || type === "reset" || type === "image") {
+      return false;
+    }
+    return true;
+  }
+  return false;
+}
+
 export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
-  const [visible, setVisible] = useState(false);
+  const [heroOutOfView, setHeroOutOfView] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     const target = document.getElementById(heroTargetId);
     if (!target) {
-      setVisible(true);
+      setHeroOutOfView(true);
       return;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // 히어로 CTA가 보이면 하단 바 숨김, 뷰포트를 벗어나면 표시
-        setVisible(!entry.isIntersecting);
+        setHeroOutOfView(!entry.isIntersecting);
       },
       { threshold: 0.1 }
     );
@@ -28,21 +42,34 @@ export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
   }, [heroTargetId]);
 
   useEffect(() => {
-    if (visible && typeof document !== "undefined") {
-      document.body.style.paddingBottom = "88px";
-    }
-    return () => {
-      if (typeof document !== "undefined") {
-        document.body.style.paddingBottom = "";
+    function handleFocusIn(e: FocusEvent) {
+      if (isEditableElement(e.target)) {
+        setIsEditing(true);
       }
+    }
+
+    function handleFocusOut(e: FocusEvent) {
+      if (isEditableElement(e.target)) {
+        setIsEditing(false);
+      }
+    }
+
+    document.addEventListener("focusin", handleFocusIn);
+    document.addEventListener("focusout", handleFocusOut);
+    return () => {
+      document.removeEventListener("focusin", handleFocusIn);
+      document.removeEventListener("focusout", handleFocusOut);
     };
-  }, [visible]);
+  }, []);
+
+  const visible = heroOutOfView && !isEditing;
 
   if (!visible) return null;
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 z-50 max-w-[560px] mx-auto transition-all duration-300 ease-out"
+      className="fixed left-4 right-4 z-50 max-w-[560px] mx-auto transition-all duration-300 ease-out"
+      style={{ bottom: "calc(16px + env(safe-area-inset-bottom))" }}
       role="region"
       aria-label="상담 신청 빠른 실행"
     >
@@ -53,7 +80,7 @@ export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
         </div>
         <Link
           href="/apply"
-          className="rainbow-outline px-4 py-2 text-xs font-bold text-foreground no-underline hover:opacity-90 flex-shrink-0"
+          className="rainbow-outline px-4 py-2 text-xs font-bold text-foreground no-underline hover:opacity-90 flex-shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center"
         >
           신청하기
         </Link>

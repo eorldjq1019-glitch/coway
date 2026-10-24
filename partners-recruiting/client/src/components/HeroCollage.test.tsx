@@ -39,7 +39,7 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
 
   it("히어로 CTA 링크가 /apply이고 rainbow-outline 스타일을 갖는다", () => {
     render(<HeroCollage />);
-    const cta = screen.getByText("신청하기");
+    const cta = screen.getByText("내가 신청하고 수수료 받아가자");
     expect(cta).toBeDefined();
     expect(cta.getAttribute("href")).toBe("/apply");
     expect(cta.className).toContain("rainbow-outline");

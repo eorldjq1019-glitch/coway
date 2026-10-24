@@ -9,6 +9,7 @@ import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomPro
 import { getHeroCardSlots, getBoardCardSlots, getHeroSlotCardLayout, slotCardTopAt, computeScrollProgress } from "./heroLayout";
 import { getHeroCardTheme, getCardBackground, HERO_CARD_SHADOW, HERO_PRODUCT_IMAGE_FILTER, HERO_PHOTO_OVERLAY_GRADIENT, HERO_LABEL_BG } from "./heroCardTheme";
 import { resolveHeroCopy, splitHeadline } from "./heroCopy";
+import { HeroExplainer } from "./HeroExplainer";
 
 export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCardItem[] {
   return [...heroItems.slice(0, 4).map((item) => ({ ...item, kind: item.kind ?? ("product" as const) })),
@@ -17,7 +18,7 @@ export function buildHeroCards(heroItems: HeroProductCardItem[]): HeroProductCar
 }
 
 export function useHeroMotionValues(progress: MotionValue<number>) {
-  const headlineOpacity = useTransform(progress, [0, 0.22, 0.32, 1], [1, 1, 0, 0]), headlineY = useTransform(progress, [0, 0.22, 0.32, 1], [0, 0, -60, -60]);
+  const headlineOpacity = useTransform(progress, [0, 0.08, 0.18, 1], [1, 1, 0, 0]), headlineY = useTransform(progress, [0, 0.08, 0.18, 1], [0, 0, -60, -60]);
   const boardOpacity = useTransform(progress, [0, 0.56, 0.62, 1], [1, 1, 0, 0]), boardScale = useTransform(progress, [0, 0.20, 0.30, 0.45, 0.62], [0.92, 0.92, 1, 1, 0.94]);
   const boardY = useTransform(progress, [0, 0.45, 0.62, 1], ["0vh", "0vh", "-75vh", "-75vh"]), cardOpacity = useTransform(progress, [0, 0.56, 0.62, 1], [1, 1, 0, 0]);
   const walletOpacity = useTransform(progress, [0, 0.50, 0.58, 1], [0, 0, 1, 1]), walletY = useTransform(progress, [0, 0.50, 0.68, 1], ["70vh", "70vh", "0vh", "0vh"]);
@@ -73,7 +74,7 @@ export interface HeroScrollSequenceProps {
 
 export function HeroScrollSequence({
   heroItems: propHeroItems, onItemsPicked, onCtaClick, eyebrow: propEyebrow, headline: propHeadline, statLine: propStatLine,
-  ctaText = "신청하기", ctaHref = "/apply", currentAmount, sequenceDone, onSequenceDone, onScenarioChange, prefersReducedMotion: propReducedMotion, progressOverride,
+  ctaText = "내가 신청하고 수수료 받아가자", ctaHref = "/apply", currentAmount, sequenceDone, onSequenceDone, onScenarioChange, prefersReducedMotion: propReducedMotion, progressOverride,
 }: HeroScrollSequenceProps) {
   const trackRef = useRef<HTMLDivElement>(null), hookReducedMotion = useReducedMotion(), shouldReduceMotion = propReducedMotion ?? hookReducedMotion;
   const [headlineActive, setHeadlineActive] = useState(true), [walletActive, setWalletActive] = useState(false);
@@ -170,15 +171,15 @@ export function HeroScrollSequence({
             {lastLineRest ? `${lastLineRest} ` : ""}{lastWord ? <RainbowWord>{lastWord}</RainbowWord> : null}
           </h1>
           <p className="text-xs sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">{statLine}</p>
+          <HeroExplainer />
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 mt-2 sm:mt-4">
-            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
-            <Link href="/customer" className="inline-flex items-center px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity">이미 세컨드잡 회원이신가요? 포털 →</Link>
+            <Link id="hero-cta" href={ctaHref} onClick={onCtaClick} className="rainbow-outline inline-flex items-center justify-center min-h-[44px] whitespace-nowrap px-6 py-2.5 sm:px-8 sm:py-3.5 text-sm sm:text-base font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all">{ctaText}</Link>
           </div>
           {headlineActive && currentProgressVal < 0.05 && <p className="text-[11px] text-muted-foreground mt-3 animate-pulse">↓ 스크롤해서 예상 수입까지 확인해 보세요</p>}
         </motion.div>
         <motion.div style={{ y: boardY, scale: boardScale, willChange: "transform" }} className="absolute inset-x-0 mx-auto w-full max-w-[92vw] sm:max-w-[640px] z-20 pointer-events-none flex items-center justify-center">
           <motion.div data-testid="hero-scroll-board" style={{ opacity: boardOpacity, willChange: "transform" }} className="absolute inset-0 rounded-[24px] bg-card border border-border shadow-[var(--shadow-subtle)]" />
-          <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center p-3 sm:p-5 w-full">
+          <div className="relative grid grid-cols-3 gap-2 sm:gap-3 justify-items-center items-center px-3 py-14 sm:px-5 sm:py-20 w-full">
             {cards.map((item, idx) => {
               const slot = cardSlots[idx] ?? cardSlots[0] ?? { x: 0, y: 0, rot: 0, w: 100 }, bSlot = boardSlots[idx] ?? boardSlots[0] ?? { x: 0, y: 0 };
               return <HeroMotionCard key={`${item.category}-${idx}`} item={item} idx={idx} progress={progress} cardOpacity={cardOpacity} startX={slot.x - bSlot.x} startY={slot.y - bSlot.y} startRot={slot.rot} w={slot.w} />;

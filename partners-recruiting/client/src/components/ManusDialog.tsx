@@ -57,7 +57,8 @@ export function ManusDialog({
             <div className="w-16 h-16 bg-muted rounded-xl border border-border flex items-center justify-center">
               <img
                 src={logo}
-                alt="Dialog graphic"
+                alt=""
+                aria-hidden="true"
                 className="w-10 h-10 rounded-md"
               />
             </div>

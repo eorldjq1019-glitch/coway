@@ -21,6 +21,15 @@ const requiredPaths = [
   { p: path.join(serverDistDir, "index.js"), desc: "server-dist/index.js" },
   { p: path.join(distDir, "index.html"), desc: "dist/index.html" },
   { p: path.join(distDir, "robots.txt"), desc: "dist/robots.txt" },
+  { p: path.join(distDir, "strength", "index.html"), desc: "dist/strength/index.html" },
+  { p: path.join(distDir, "tools", "index.html"), desc: "dist/tools/index.html" },
+  { p: path.join(distDir, "customer", "index.html"), desc: "dist/customer/index.html" },
+  { p: path.join(distDir, "survey", "index.html"), desc: "dist/survey/index.html" },
+  { p: path.join(distDir, "apply", "index.html"), desc: "dist/apply/index.html" },
+  { p: path.join(distDir, "apply", "complete", "index.html"), desc: "dist/apply/complete/index.html" },
+  { p: path.join(distDir, "privacy", "index.html"), desc: "dist/privacy/index.html" },
+  { p: path.join(distDir, "terms", "index.html"), desc: "dist/terms/index.html" },
+  { p: path.join(distDir, "404", "index.html"), desc: "dist/404/index.html" },
 ];
 
 const errors = [];

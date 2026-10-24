@@ -6,6 +6,8 @@ import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomPro
 import { buildHeroCards } from "./HeroScrollSequence";
 import { resolveHeroCopy, splitHeadline } from "./heroCopy";
 
+import { HeroExplainer } from "./HeroExplainer";
+
 export interface HeroCollageProps {
   onCtaClick?: () => void;
   onItemsPicked?: (items: HeroProductCardItem[]) => void;
@@ -71,17 +73,15 @@ function HeroHeadlineBlock({
       <p className="text-base sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">
         {statLine}
       </p>
+      <HeroExplainer />
       <div className="flex flex-col sm:flex-row items-center gap-3 mt-2">
         <Link
           id="hero-cta"
           href={ctaHref}
           onClick={onCtaClick}
-          className="rainbow-outline inline-flex items-center justify-center px-8 py-3.5 text-base font-bold bg-primary text-primary-foreground rounded-xl no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all"
+          className="rainbow-outline inline-flex items-center justify-center min-h-[44px] whitespace-nowrap px-8 py-3.5 text-base font-bold bg-primary text-primary-foreground rounded-xl no-underline hover:opacity-90 shadow-[var(--shadow-subtle)] transition-all"
         >
           {ctaText}
-        </Link>
-        <Link href="/customer" className="inline-flex items-center px-4 py-2 text-xs sm:text-sm font-semibold text-foreground hover:opacity-75 transition-opacity">
-          이미 세컨드잡 회원이신가요? 포털 →
         </Link>
       </div>
     </div>
@@ -90,7 +90,7 @@ function HeroHeadlineBlock({
 
 export function HeroCollage({
   onCtaClick, onItemsPicked, eyebrow: propEyebrow, headline: propHeadline,
-  statLine: propStatLine, ctaText = "신청하기", ctaHref = "/apply", prefersReducedMotion,
+  statLine: propStatLine, ctaText = "내가 신청하고 수수료 받아가자", ctaHref = "/apply", prefersReducedMotion,
 }: HeroCollageProps) {
   const motionReduced = useReducedMotion(), shouldReduceMotion = prefersReducedMotion ?? motionReduced;
   const { data: slidesData } = trpc.public.heroSlides.useQuery();

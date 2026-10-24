@@ -41,7 +41,7 @@ export function TextSizeControl() {
         aria-haspopup="true"
         aria-expanded={isOpen}
         aria-label="글자 크기 조절"
-        className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer border border-border bg-background"
+        className="w-8 h-8 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-[12px] font-bold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer border border-border bg-background"
       >
         Aa
       </button>

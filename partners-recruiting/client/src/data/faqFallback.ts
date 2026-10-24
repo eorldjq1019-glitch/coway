@@ -7,9 +7,13 @@ export interface FaqItem {
 
 export const defaultFaqCategories = ["전체", "지원", "활동", "보험", "직장인"];
 
-export const defaultFaqKeywords = ["지원 자격", "보험", "수수료", "직장인"];
+export const defaultFaqKeywords = ["비용", "지원 자격", "보험", "수수료", "직장인"];
 
 export const fallbackFaqs: FaqItem[] = [
+  { id: "faq-cost", category: "지원", question: "돈을 내야 하나요?", answer: "아니요. 가입비·교육비는 0원이고, 제품을 사야 하거나 실적을 채워야 하는 의무도 없어요. 상담 신청도 무료예요." },
+  { id: "faq-what", category: "지원", question: "무슨 일을 하나요?", answer: "코웨이 정수기·공기청정기 같은 렌탈 제품이 필요한 지인을 소개하는 일이에요. 소개받은 분이 렌탈 계약을 하면 그 건에 대한 수수료를 받아요. 제품 설명과 계약 접수는 담당자와 전용 앱이 도와드려요." },
+  { id: "faq-mlm", category: "활동", question: "다단계 아닌가요?", answer: "아니요. 다른 회원을 모집해서 받는 수당은 없어요. 내가 소개한 고객의 렌탈 계약에 대해서만 수수료가 생겨요." },
+  { id: "faq-payout", category: "활동", question: "수수료는 언제, 어떻게 받나요?", answer: "계약이 확정된 다음 달에 사업소득세 3.3%를 뗀 금액을 등록한 계좌로 입금해 드려요. 정확한 지급일은 상담 때 안내해 드려요." },
   { id: "eligibility", category: "지원", question: "지원 자격이 있나요?", answer: "만 19세 이상 내국인이라면 누구나 지원할 수 있어요. 성별, 연령, 학력, 경력, 직업은 무관합니다." },
   { id: "anyone", category: "활동", question: "정말 누구나 할 수 있나요?", answer: "상담 신청을 완료하면 담당자가 배정되어 담당자 안내부터 수수료 발생까지 활동하시는데 어려움이 없도록 적극 도와드릴 거예요." },
   { id: "insurance", category: "보험", question: "산재/고용보험에 가입 되나요?", answer: "코웨이 더좋은 공식대리점은 코웨이와 근로계약 관계에 있는 직원이 아닙니다. 다만 관련 법령상 특수형태근로종사자로서 산재보험과 고용보험에 의무가입 됩니다.\n※ 관련 법령 및 코웨이 더좋은 공식대리점 운영 기준에 따름(기준: 2026-09)" },

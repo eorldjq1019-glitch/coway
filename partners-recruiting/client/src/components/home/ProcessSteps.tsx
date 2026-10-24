@@ -35,9 +35,9 @@ export function ProcessSteps() {
         <div className="rounded-xl bg-background border border-border p-6 shadow-[var(--shadow-subtle)] flex flex-col justify-between">
           <div>
             <span className="text-xs font-bold text-muted-foreground block mb-1">03 수익창출</span>
-            <strong className="text-base font-bold text-foreground block mb-2">공식대리점 앱 주문</strong>
+            <strong className="text-base font-bold text-foreground block mb-2">전용 앱으로 렌탈 접수</strong>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed m-0">
-              공식대리점 전용 앱으로 상담부터 주문입력까지 한번에 OK!
+              고객이 렌탈을 원하면 전용 앱으로 바로 접수해요. 앱 사용법은 담당자가 알려 드려요.
             </p>
           </div>
         </div>
