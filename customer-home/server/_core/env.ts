@@ -18,12 +18,15 @@ export const ENV = {
   firestoreEmulatorHost: process.env.FIRESTORE_EMULATOR_HOST ?? "",
   mfaEnforce: process.env.MFA_ENFORCE ?? "",
   sentryDsn: process.env.SENTRY_DSN ?? "",
-  // Cloudflare R2 Storage
+  // Cloudflare R2 Storage (public & private)
   r2AccountId: process.env.R2_ACCOUNT_ID ?? "",
   r2AccessKeyId: process.env.R2_ACCESS_KEY_ID ?? "",
   r2SecretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "",
   r2BucketName: process.env.R2_BUCKET_NAME ?? "coway-assets",
   r2PublicUrl: process.env.R2_PUBLIC_URL ?? "",
+  r2PrivateBucketName: process.env.R2_PRIVATE_BUCKET_NAME ?? "",
+  r2PrivateAccessKeyId: process.env.R2_PRIVATE_ACCESS_KEY_ID ?? "",
+  r2PrivateSecretAccessKey: process.env.R2_PRIVATE_SECRET_ACCESS_KEY ?? "",
   // Supabase (PostgreSQL & Analytics)
   supabaseUrl: process.env.SUPABASE_URL ?? "",
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",

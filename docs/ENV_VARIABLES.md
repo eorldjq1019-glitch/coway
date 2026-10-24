@@ -76,6 +76,9 @@
 | `R2_ACCESS_KEY_ID` | customer | 선택 | Cloudflare R2 스토리지 Access Key ID | 기동 경고 출력, 관리자 이미지 업로드 비활성 | customer-home/server/_core/env.ts:22 |
 | `R2_ACCOUNT_ID` | customer | 선택 | Cloudflare R2 스토리지 계정 ID | 기동 경고 출력, 관리자 이미지 업로드 비활성 | customer-home/server/_core/env.ts:21 |
 | `R2_BUCKET_NAME` | customer | 선택 | Cloudflare R2 버킷명 | 기본값 `coway-assets` 사용 | customer-home/server/_core/env.ts:24 |
+| `R2_PRIVATE_BUCKET_NAME` | customer | 선택 | 서류 전용 Cloudflare R2 비공개 버킷명 | 미설정 시 서류 업로드 실패 (공개 버킷 대체 안 함) | customer-home/server/_core/env.ts:28 |
+| `R2_PRIVATE_ACCESS_KEY_ID` | customer | 선택 (비밀) | 서류 전용 Cloudflare R2 Access Key ID | 미설정 시 서류 업로드 실패 (공개 버킷 대체 안 함) | customer-home/server/_core/env.ts:29 |
+| `R2_PRIVATE_SECRET_ACCESS_KEY` | customer | 선택 (비밀) | 서류 전용 Cloudflare R2 Secret Access Key | 미설정 시 서류 업로드 실패 (공개 버킷 대체 안 함) | customer-home/server/_core/env.ts:30 |
 | `R2_PUBLIC_URL` | customer | 선택 | Cloudflare R2 CDN 퍼블릭 서빙 도메인 URL | 내부 스토리지 프록시(/manus-storage) 폴백 | customer-home/server/_core/env.ts:25 |
 | `R2_SECRET_ACCESS_KEY` | customer | 선택 | Cloudflare R2 스토리지 Secret Access Key | 기동 경고 출력, 관리자 이미지 업로드 비활성 | customer-home/server/_core/env.ts:23 |
 | `SUPABASE_DB_CA` | customer | 선택 | Supabase PostgreSQL 연결용 CA 인증서 PEM (비밀, 기본값 없음) | 프로덕션 기본 CA 또는 시스템 CA 사용 | customer-home/server/_core/env.ts:32 |
