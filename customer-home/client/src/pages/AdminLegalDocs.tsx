@@ -9,6 +9,7 @@ import AdminShell from "./AdminShell";
 import { hasLegalDocPlaceholders } from "../../../shared/legalPlaceholders.js";
 import { ymdKst } from "@shared/kst";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { legalAuthorLabel } from "@/lib/legalAuthorLabel";
 export { hasLegalDocPlaceholders };
 
 type DocType = "privacy_policy" | "terms_of_service";
@@ -60,7 +61,7 @@ export function AdminLegalDocs() {
             <ShieldCheck className="w-5 h-5 text-[var(--admin-accent-text)]" />
             법적 고지 및 약관 관리
           </h2>
-          <p className="text-xs text-[var(--admin-text-muted)] mt-1">개인정보처리방침 및 이용약관 개정 시 이전 버전은 WORM 규격으로 불변 보관됩니다.</p>
+          <p className="text-xs text-[var(--admin-text-muted)] mt-1">개인정보처리방침 및 이용약관 개정 시 이전 버전은 수정할 수 없게 그대로 보관됩니다.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => setPreviewMode(!previewMode)} className="border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-text-main)] text-xs">
@@ -151,7 +152,7 @@ export function AdminLegalDocs() {
           {(historyQuery.data || []).map((h) => (
             <div key={h.version} className="flex items-center justify-between p-2 rounded bg-[var(--admin-card)] text-[var(--admin-text-muted)]">
               <span className="font-mono text-[var(--admin-text-main)]">v{h.version} (시행: {h.effectiveDate})</span>
-              <span className="text-[11px] text-[var(--admin-text-muted)]">보관일: {fmtKst(h.archivedAt, { year: "numeric", month: "2-digit", day: "2-digit" })} by {h.updatedBy}</span>
+              <span className="text-[11px] text-[var(--admin-text-muted)]">보관일: {fmtKst(h.archivedAt, { year: "numeric", month: "2-digit", day: "2-digit" })} · 작성 {legalAuthorLabel(h.updatedBy)}</span>
               {h.contentMd && (
                 <button type="button" onClick={() => { setContentMd(h.contentMd); toast.success(ADMIN_STATE_TEXT.legalLoadedHint); }} className="text-[11px] px-2 py-0.5 rounded border border-[var(--admin-card-border)] text-[var(--admin-accent-text)]">
                   {ADMIN_STATE_TEXT.legalLoadVersion}

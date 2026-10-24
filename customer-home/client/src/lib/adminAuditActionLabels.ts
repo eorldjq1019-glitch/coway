@@ -1,4 +1,5 @@
 import { OPS_AUDIT_ACTION_MAP } from "./adminAuditActionLabelsOps";
+import { AUDIT_ACTION_MAP_EXTRA } from "./adminAuditActionLabelsExtra";
 
 export const AUDIT_ACTION_MAP: Record<string, string> = {
   "admin.export": "관리자 내보내기",
@@ -138,8 +139,6 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "auth.logout": "로그아웃",
   "lock.steal": "락 강제 해제",
   phone_unmasked: "전화번호 원문 열람",
-  "home_layout.publish": "홈 화면 게시",
-  "home_layout.rollback": "홈 화면 되돌리기",
   ...OPS_AUDIT_ACTION_MAP,
 };
 
@@ -191,7 +190,7 @@ export const AUDIT_ENTITY_MAP: Record<string, string> = {
 export function auditActionLabel(code: string): string {
   if (!code) return "";
   if (code.startsWith("product.bulk_tag_")) return "제품 태그 일괄 변경";
-  return AUDIT_ACTION_MAP[code] || code;
+  return AUDIT_ACTION_MAP_EXTRA[code] || AUDIT_ACTION_MAP[code] || code;
 }
 
 export function auditEntityLabel(type: string): string {

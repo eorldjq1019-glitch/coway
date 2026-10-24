@@ -24,7 +24,7 @@ export function AdminUserPurgeLeadModal({ consultationId: _id, customerName, isO
           <h3 style={{ fontSize: "16px", fontWeight: 700, margin: 0 }}>고객 개인정보 즉시 파기</h3>
         </div>
         <p style={{ fontSize: "12px", color: "var(--admin-text-muted)", marginBottom: "14px", lineHeight: 1.5 }}>
-          [{customerName}] 고객의 이름, 연락처 등 식별 정보를 완전히 파기(마스킹)합니다. 법정 보관 의무 및 WORM 감사로그에 사유가 기록됩니다.
+          [{customerName}] 고객의 이름, 연락처 등 식별 정보를 완전히 파기(마스킹)합니다. 법정 보관 의무 및 변경할 수 없는 감사 기록에 사유가 기록됩니다.
         </p>
         <Input
           placeholder="파기 사유 입력 (예: 고객 본인 삭제 요청)"

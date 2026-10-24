@@ -114,11 +114,11 @@ export function AdminSalesCopyEditor({ isPresident }: { isPresident: boolean }) 
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-[var(--admin-card-border)] pt-3">
         <div>
-          <label className="block text-xs font-bold text-[var(--admin-text-main)] mb-1">문자 공유 문구 (shareText)</label>
+          <label className="block text-xs font-bold text-[var(--admin-text-main)] mb-1">문자 공유 문구</label>
           <textarea rows={2} value={form.shareText} onChange={(e) => setForm((p) => ({ ...p, shareText: e.target.value }))} className="w-full rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2 text-xs text-[var(--admin-text-main)] focus:outline-none" />
         </div>
         <div>
-          <label className="block text-xs font-bold text-[var(--admin-text-main)] mb-1">한 줄 핵심 소개 (corePitch)</label>
+          <label className="block text-xs font-bold text-[var(--admin-text-main)] mb-1">한 줄 핵심 소개</label>
           <textarea rows={2} value={form.corePitch} onChange={(e) => setForm((p) => ({ ...p, corePitch: e.target.value }))} className="w-full rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-2 text-xs text-[var(--admin-text-main)] focus:outline-none" />
         </div>
       </div>

@@ -88,7 +88,7 @@ export const PARTNER_LEAD_TEXTS = {
 
   // Masking Modal
   modalTitleSuffix: "님 연락처 보기 — 사유 선택",
-  modalDescription: "개인정보보호법 및 공정위 지침에 따라 1회용 조회 사유가 WORM 감사 로그에 영구 기록됩니다.",
+  modalDescription: "개인정보보호법 및 공정위 지침에 따라 1회용 조회 사유가 변경할 수 없는 감사 기록에 영구 기록됩니다.",
   modalWarning: "※ 허위 사유 입력 시 관련 법령에 의해 처벌받을 수 있습니다.",
 
   // Dialog & State
