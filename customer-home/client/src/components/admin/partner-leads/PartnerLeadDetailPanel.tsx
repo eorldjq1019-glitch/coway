@@ -18,6 +18,7 @@ import {
   PartnerLeadControlsSection,
 } from "./PartnerLeadDetailSections";
 import { PartnerBankAccountAdminCard } from "./PartnerBankAccountAdminCard";
+import { PartnerContractAdminCard } from "./PartnerContractAdminCard";
 import { PARTNER_LEAD_TEXTS, PARTNER_MASKING_REASONS } from "./partnerLeadTexts";
 import "./PartnerLeadDetail.css";
 
@@ -125,11 +126,18 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
                 onCopyLink={() => handleCopyLink(detailData.lead.issuedReferralCode || detailData.lead.referralCode || "")}
               />
               {detailData.lead.partnerApprovalStatus === "approved" && isManagerOrAbove && (
-                <PartnerBankAccountAdminCard
-                  partnerId={detailData.lead.id}
-                  isManagerOrAbove={isManagerOrAbove}
-                  approvalStatus={detailData.lead.partnerApprovalStatus}
-                />
+                <>
+                  <PartnerBankAccountAdminCard
+                    partnerId={detailData.lead.id}
+                    isManagerOrAbove={isManagerOrAbove}
+                    approvalStatus={detailData.lead.partnerApprovalStatus}
+                  />
+                  <PartnerContractAdminCard
+                    partnerId={detailData.lead.id}
+                    isManagerOrAbove={isManagerOrAbove}
+                    approvalStatus={detailData.lead.partnerApprovalStatus}
+                  />
+                </>
               )}
               {detailData.lead.partnerApprovalStatus !== "approved" && (
                 <PartnerLeadControlsSection
