@@ -164,7 +164,9 @@ export async function getPartnerPortalSummary(partnerId: string, code: string, b
       const c = consultSnap.data()?.contract;
       contractInfo = (c && typeof c === "object") ? { status: c.status || "none", url: c.url ?? null, signedAt: c.signedAt ?? null } : { status: "none", url: null, signedAt: null };
     }
-  } catch {}
+  } catch (err) {
+    captureServerError(err, { stage: "partnerPortal.getSummary.contract" });
+  }
 
   return {
     partnerId, code, branchId: branchId || cd.branchId || "main",
