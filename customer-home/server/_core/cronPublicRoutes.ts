@@ -4,10 +4,12 @@ import { captureServerError } from "./monitoring.js";
 import { refreshAllPublic } from "../db/publicRefresh.js";
 import { registerCronOfficialPriceRoutes } from "./cronOfficialPriceRoutes.js";
 import { handleVercelSpendWebhook } from "../capacity/vercelSpendWebhook.js";
+import { handlePartnerContractWebhook } from "../partnerContract/contractWebhook.js";
 
 export function registerCronPublicRoutes(app: Express): void {
   registerCronOfficialPriceRoutes(app);
   app.post("/api/webhooks/vercel-spend", (req, res) => { void handleVercelSpendWebhook(req, res); });
+  app.post("/api/webhooks/partner-contract", (req, res) => { void handlePartnerContractWebhook(req, res); });
   app.all("/api/cron/refresh-public", async (req: Request, res: Response) => {
     if (!verifyCronAuth(req, res)) return;
     try {

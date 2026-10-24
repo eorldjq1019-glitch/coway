@@ -48,6 +48,7 @@ export const ENV = {
   mfaSetupGraceUntil: process.env.MFA_SETUP_GRACE_UNTIL ?? "",
   vercelSpendWebhookSecret: process.env.VERCEL_SPEND_WEBHOOK_SECRET ?? "",
   vercelTeamId: process.env.VERCEL_TEAM_ID ?? "",
+  partnerContractWebhookSecret: process.env.PARTNER_CONTRACT_WEBHOOK_SECRET ?? "",
 };
 
 export function isTest(env: NodeJS.ProcessEnv = process.env): boolean {

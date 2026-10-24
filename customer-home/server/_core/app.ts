@@ -10,6 +10,7 @@ import { registerCronRoutes } from "./cronRoutes.js";
 import { registerCronBackupRoutes } from "./cronBackupRoutes.js";
 import { registerCronPublicRoutes } from "./cronPublicRoutes.js";
 import { verifyVercelSpendRawBody } from "../capacity/vercelSpendWebhook.js";
+import { verifyPartnerContractRawBody } from "../partnerContract/contractWebhook.js";
 import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
 import { registerSiteVerificationRoutes } from "./siteVerificationRoutes.js";
 import { registerStoreSeoRoutes } from "./storeSeoRoutes.js";
@@ -106,7 +107,13 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
 
   // Configure body parser with strict 1mb limit
   app.use(["/api/trpc/adminAssets.upload", "/api/trpc/partnerAdmin.uploadImage"], express.json({ limit: "5mb" }));
-  app.use(express.json({ limit: "1mb", verify: verifyVercelSpendRawBody }));
+  app.use(express.json({
+    limit: "1mb",
+    verify: (req: any, res: any, buf: Buffer) => {
+      verifyVercelSpendRawBody(req, res, buf);
+      verifyPartnerContractRawBody(req, res, buf);
+    },
+  }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
   // 413 Payload Too Large handler
