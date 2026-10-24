@@ -52,6 +52,13 @@ vi.mock("./db/partnerDocs.js", () => ({
   getPartnerDocs: (...args: any[]) => mockGetPartnerDocs(...args),
 }));
 
+const mockPrivatePut = vi.fn().mockResolvedValue({ key: "partner-docs/p1/id_card.png" });
+const mockPrivateSignedUrl = vi.fn().mockResolvedValue("https://signed.r2.test/doc.jpg");
+vi.mock("./storagePrivate.js", () => ({
+  privatePut: (...args: any[]) => mockPrivatePut(...args),
+  privateSignedUrl: (...args: any[]) => mockPrivateSignedUrl(...args),
+}));
+
 describe("PL-A10 Unit Tests (partnerDocs.signed.test.ts)", () => {
   beforeEach(() => {
     vi.clearAllMocks();

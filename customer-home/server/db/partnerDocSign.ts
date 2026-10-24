@@ -1,5 +1,5 @@
 import { captureServerError } from "../_core/monitoring.js";
-import { storageGetSignedUrl } from "../storage.js";
+import { privateSignedUrl } from "../storagePrivate.js";
 import type { PartnerDocRecord } from "./partnerDocs.js";
 
 export type SignedPartnerDoc = Omit<PartnerDocRecord, "fileUrl"> & {
@@ -9,7 +9,7 @@ export type SignedPartnerDoc = Omit<PartnerDocRecord, "fileUrl"> & {
 export async function signPartnerDocs(
   docs: PartnerDocRecord[],
   partnerId: string,
-  signer: (key: string, expiresIn?: number) => Promise<string> = storageGetSignedUrl
+  signer: (key: string, expiresIn?: number) => Promise<string> = privateSignedUrl
 ): Promise<SignedPartnerDoc[]> {
   const prefix = `partner-docs/${partnerId}/`;
   const results: SignedPartnerDoc[] = [];

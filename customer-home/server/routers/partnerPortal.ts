@@ -10,7 +10,7 @@ import { signPartnerDocs } from "../db/partnerDocSign.js";
 import { savePartnerBankAccount, getPartnerBankAccountMasked, SUPPORTED_BANKS } from "../db/partnerBankAccounts.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { captureServerError } from "../_core/monitoring.js";
-import { storagePut } from "../storage.js";
+import { privatePut } from "../storagePrivate.js";
 import { validateUploadFile } from "../../shared/fileSignature.js";
 import { checkRateGuardLimit } from "../db/rateGuard.js";
 import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
@@ -146,7 +146,13 @@ export const partnerPortalRouter = router({
       } catch (err: any) {
         throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "서류 파일 검증 실패" });
       }
-      const upload = await storagePut(`partner-docs/${payload.partnerId}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
+      let upload;
+      try {
+        upload = await privatePut(`partner-docs/${payload.partnerId}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
+      } catch (err: any) {
+        captureServerError(err, { stage: "partnerPortal.uploadDoc.storage", partnerId: payload.partnerId });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "서류 저장소 준비 중입니다. 담당자에게 문의해 주세요." });
+      }
       const docId = await savePartnerDoc({
         partnerId: payload.partnerId, docType: input.docType,
         fileName: validated.safeFileName, fileUrl: "", fileKey: upload.key,
