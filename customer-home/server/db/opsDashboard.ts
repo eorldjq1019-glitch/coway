@@ -190,8 +190,8 @@ export function computeOpsDashboard(options: OpsDashboardComputeOptions) {
     agents,
     products,
     devices: options.analytics?.devices ? {
-      mobile: Number(options.analytics.devices.mobile || 0),
-      desktop: Number(options.analytics.devices.desktop || 0),
+      mobile: (Number(options.analytics.devices.mobile || 0) + Number(options.analytics.devices.desktop || 0)) ? Math.round((Number(options.analytics.devices.mobile || 0) / (Number(options.analytics.devices.mobile || 0) + Number(options.analytics.devices.desktop || 0))) * 100) : 0,
+      desktop: (Number(options.analytics.devices.mobile || 0) + Number(options.analytics.devices.desktop || 0)) ? 100 - (Math.round((Number(options.analytics.devices.mobile || 0) / (Number(options.analytics.devices.mobile || 0) + Number(options.analytics.devices.desktop || 0))) * 100)) : 0,
     } : null,
   };
 }

@@ -696,6 +696,7 @@
   "inbox.source.agent": "AI 에이전트 대리 접수",
   "inbox.source.home_form": "홈페이지 상담 신청",
   "inbox.source.home_tour": "옛 쇼룸 접수",
+  "inbox.source.store": "스토어 사이트",
   "inbox.myLeads": "내 배정 상담",
   "inbox.branchLeads": "지점 전체 상담",
   "inbox.empty": "현재 배정된 대기 상담이 없습니다.",

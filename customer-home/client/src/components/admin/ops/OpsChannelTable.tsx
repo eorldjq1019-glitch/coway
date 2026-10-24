@@ -61,7 +61,6 @@ export const OpsChannelTable: React.FC<OpsChannelTableProps> = ({ channels }) =>
                   <tr key={item.channel} className="hover:bg-[var(--admin-accent-glow)]">
                     <td className="py-2.5 pl-2 pr-3 font-medium text-[var(--admin-text-main)]">
                       {getLabel(item.channel)}
-                      <span className="ml-1 text-[11px] text-[var(--admin-text-muted)]">({item.channel})</span>
                     </td>
                     <td className="py-2.5 px-3 text-right text-[var(--admin-text-muted)]">
                       {item.leads.toLocaleString()}{t("opsDashboard.cases")}

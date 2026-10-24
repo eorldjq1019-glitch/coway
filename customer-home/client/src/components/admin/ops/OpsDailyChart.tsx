@@ -59,7 +59,7 @@ export const OpsDailyChart: React.FC<OpsDailyChartProps> = ({
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[var(--admin-warning-text)]" />
               <span>
-                {t("opsDashboard.kpiVisitors")} ({totalVisitors?.toLocaleString()})
+                {t("opsDashboard.kpiVisitors")}
                 {analyticsTruncated && ` (${t("opsDashboard.analyticsTruncatedNotice")})`}
               </span>
             </div>
