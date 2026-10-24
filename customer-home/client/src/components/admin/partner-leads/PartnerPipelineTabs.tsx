@@ -53,13 +53,13 @@ export const PartnerPipelineTabs: React.FC<PartnerPipelineTabsProps> = ({
             role="tab"
             type="button"
             aria-selected={isActive}
-            className={`partner-tab-btn ${isActive ? "active" : ""}`.trim()}
+            className={`partner-pipeline-tab ${isActive ? "is-active" : ""}`.trim()}
             onClick={() => onTabChange(tab.key)}
           >
-            <Icon size={14} />
+            <Icon size={15} />
             <span>{tab.label}</span>
             <span className="partner-tab-count">
-              ({count}{hasMore ? "+" : ""})
+              {count}{hasMore ? "+" : ""}
             </span>
           </button>
         );

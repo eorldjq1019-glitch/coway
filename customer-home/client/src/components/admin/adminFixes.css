@@ -555,6 +555,7 @@ html.admin-dark .admin-product-status.is-off {
   margin-bottom: 16px;
   overflow-x: auto;
   align-items: center;
+  scrollbar-width: none;
 }
 
 .partner-pipeline-tab {
@@ -586,6 +587,22 @@ html.admin-dark .admin-product-status.is-off {
   border-bottom-color: var(--admin-accent-text);
   color: var(--admin-accent-text);
   font-weight: 700;
+}
+
+.partner-pipeline-tab .partner-tab-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: var(--admin-bg); border: 1px solid var(--admin-card-border);
+  color: var(--admin-text-muted); font-size: 12px; font-weight: 600;
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.partner-pipeline-tab.is-active .partner-tab-count {
+  background: var(--admin-accent); border-color: var(--admin-accent); color: var(--admin-on-accent);
+}
+@media (max-width: 640px) {
+  .partner-pipeline-tabs { gap: 0; }
+  .partner-pipeline-tab { flex: 1 1 auto; justify-content: center; padding: 0 8px; gap: 4px; font-size: 13px; }
+  .partner-pipeline-tab > svg { display: none; }
 }
 
 .partner-link-badge-row {

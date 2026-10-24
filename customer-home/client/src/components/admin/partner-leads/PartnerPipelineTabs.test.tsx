@@ -30,16 +30,16 @@ describe("PartnerPipelineTabs tests (PL-PLD1 4탭 UI 및 필터 연동)", () => 
     expect(tabs).toHaveLength(4);
 
     expect(screen.getByText(PARTNER_LEAD_TEXTS.tabAll)).toBeDefined();
-    expect(screen.getByText("(10)")).toBeDefined();
+    expect(screen.getByText("10")).toBeDefined();
 
     expect(screen.getByText(PARTNER_LEAD_TEXTS.tabNew)).toBeDefined();
-    expect(screen.getByText("(7)")).toBeDefined();
+    expect(screen.getByText("7")).toBeDefined();
 
     expect(screen.getByText(PARTNER_LEAD_TEXTS.tabApproved)).toBeDefined();
-    expect(screen.getByText("(2)")).toBeDefined();
+    expect(screen.getByText("2")).toBeDefined();
 
     expect(screen.getByText(PARTNER_LEAD_TEXTS.tabRejected)).toBeDefined();
-    expect(screen.getByText("(1)")).toBeDefined();
+    expect(screen.getByText("1")).toBeDefined();
   });
 
   it("2. hasMore=true 일 때 개수 옆에 '+' 표시", () => {
@@ -52,10 +52,10 @@ describe("PartnerPipelineTabs tests (PL-PLD1 4탭 UI 및 필터 연동)", () => 
       />
     );
 
-    expect(screen.getByText("(10+)")).toBeDefined();
-    expect(screen.getByText("(7+)")).toBeDefined();
-    expect(screen.getByText("(2+)")).toBeDefined();
-    expect(screen.getByText("(1+)")).toBeDefined();
+    expect(screen.getByText("10+")).toBeDefined();
+    expect(screen.getByText("7+")).toBeDefined();
+    expect(screen.getByText("2+")).toBeDefined();
+    expect(screen.getByText("1+")).toBeDefined();
   });
 
   it("3. 탭 클릭 시 onTabChange 호출 및 선택된 탭 키 전달", () => {
