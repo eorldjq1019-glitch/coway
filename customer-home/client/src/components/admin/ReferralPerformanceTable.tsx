@@ -50,7 +50,7 @@ export function ReferralPerformanceTable({
       </div>
 
       <div className="partner-table-wrap">
-        <table className="partner-table">
+        <table className="partner-table admin-mtable">
           <thead>
             <tr>
               <th>코드</th>

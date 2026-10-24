@@ -52,9 +52,9 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
   return (
     <>
       <tr>
-        <td style={cellStyle}>
+        <td data-label="코드" style={cellStyle}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", fontWeight: 700 }}>
+            <strong style={{ fontSize: "14px", color: "var(--admin-text-main)", fontWeight: 700, whiteSpace: "nowrap" }}>
               {item.code}
             </strong>
             <button
@@ -76,7 +76,7 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
           </div>
         </td>
 
-        <td style={cellStyle}>
+        <td data-label="파트너 / 지점" style={cellStyle}>
           <div style={{ color: "var(--admin-text-main)", fontWeight: 600 }}>{item.label}</div>
           {item.ownerName && (
             <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "2px" }}>
@@ -85,7 +85,7 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
           )}
         </td>
 
-        <td style={cellStyle}>
+        <td data-label="건수" style={cellStyle}>
           <span style={{ fontWeight: 700, color: "var(--admin-text-main)" }}>
             {item.usageCount.toLocaleString()}건
           </span>
@@ -94,7 +94,7 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
           </span>
         </td>
 
-        <td style={cellStyle}>
+        <td data-label="이번 달 실적" style={cellStyle}>
           <div style={{ fontSize: "12px", color: "var(--admin-text-muted)" }}>
             예상(접수) <strong style={{ color: "var(--admin-text-main)", fontWeight: 700 }}>₩{(item.expectedThisMonth ?? 0).toLocaleString()}</strong>
           </div>
@@ -108,17 +108,17 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
           )}
         </td>
 
-        <td style={cellStyle}>
+        <td data-label="상태" style={cellStyle}>
           <span className={`referral-state ${item.enabled ? "on" : "off"}`}>
             {item.enabled ? "사용 중" : "중지"}
           </span>
         </td>
 
-        <td style={{ ...cellStyle, fontSize: "12px", color: "var(--admin-text-muted)" }}>
+        <td data-label="최근 유입" style={{ ...cellStyle, fontSize: "12px", color: "var(--admin-text-muted)" }}>
           {item.lastUsageAt ? fmtKst(item.lastUsageAt, { dateStyle: "short" }) : "—"}
         </td>
 
-        <td style={{ ...cellStyle, textAlign: "right" }}>
+        <td data-label="관리" style={{ ...cellStyle, textAlign: "right" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
             {isPresidentOrAbove && onSelectChangeCode && (
               <button

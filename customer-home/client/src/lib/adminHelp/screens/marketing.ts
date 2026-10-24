@@ -32,8 +32,8 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 총 N명 표기는 현재 불러온 인원수입니다(더 불러올 인원이 있으면 N+ 표기).", minRole: "manager" },
     ],
     sourceFiles: ["client/src/pages/AdminMarketingConsents.tsx"],
-    sourceHash: "dca67863ce97",
-    reviewedAt: "2026-10-23",
+    sourceHash: "0698d37aa5a9",
+    reviewedAt: "2026-10-25",
   },
   "/growth": {
     route: "/growth",

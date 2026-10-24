@@ -115,7 +115,7 @@ export default function AdminMarketingConsents() {
           <ExperienceState kind="empty" title="마케팅 동의자가 없습니다" description="마케팅 동의자가 없습니다." />
         ) : (
           <div className="amc-table-wrapper">
-            <table className="amc-table">
+            <table className="amc-table admin-mtable">
               <thead>
                 <tr>
                   <th style={{ width: 40 }}><input type="checkbox" checked={items.length > 0 && selectedIds.length === items.length} onChange={toggleSelectAll} /></th>
@@ -132,15 +132,15 @@ export default function AdminMarketingConsents() {
               <tbody>
                 {items.map((row) => (
                   <tr key={row.id}>
-                    <td><input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggleSelect(row.id)} /></td>
-                    <td className="font-medium text-[var(--admin-text-main)]">{row.name}</td>
-                    <td className="font-mono text-[var(--admin-text-muted)]">{row.phone}</td>
-                    <td><span className={`amc-badge ${row.source === "partner" ? "amc-badge-partner" : "amc-badge-customer"}`}>{row.source === "partner" ? "파트너" : "고객"}</span></td>
-                    <td className="text-[var(--admin-text-muted)]">{row.marketingConsentAt}</td>
-                    <td><span className="text-[var(--admin-success-text)] font-semibold">동의</span></td>
-                    <td>{row.needsRenewal ? <span className="amc-badge amc-badge-renewal">재동의 필요</span> : <span className="text-[var(--admin-success-text)] text-xs">유효</span>}</td>
-                    <td className="text-[var(--admin-text-muted)]">{row.lastContactedAt}</td>
-                    <td>
+                    <td data-label=""><input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggleSelect(row.id)} /></td>
+                    <td data-label="이름" className="font-medium text-[var(--admin-text-main)]">{row.name}</td>
+                    <td data-label="연락처(마스킹)" className="font-mono text-[var(--admin-text-muted)]">{row.phone}</td>
+                    <td data-label="출처"><span className={`amc-badge ${row.source === "partner" ? "amc-badge-partner" : "amc-badge-customer"}`}>{row.source === "partner" ? "파트너" : "고객"}</span></td>
+                    <td data-label="동의일시" className="text-[var(--admin-text-muted)]">{row.marketingConsentAt}</td>
+                    <td data-label="마케팅 수신 동의"><span className="text-[var(--admin-success-text)] font-semibold">동의</span></td>
+                    <td data-label="상태">{row.needsRenewal ? <span className="amc-badge amc-badge-renewal">재동의 필요</span> : <span className="text-[var(--admin-success-text)] text-xs">유효</span>}</td>
+                    <td data-label="최근 연락" className="text-[var(--admin-text-muted)]">{row.lastContactedAt}</td>
+                    <td data-label="작업">
                       <button type="button" className="text-xs text-[var(--admin-danger-text)] hover:underline flex items-center gap-1" onClick={() => setOptOutTarget({ id: row.id, name: row.name })}>
                         <UserX size={12} /> 철회
                       </button>

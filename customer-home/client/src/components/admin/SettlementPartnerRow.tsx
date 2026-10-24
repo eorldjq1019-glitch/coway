@@ -53,7 +53,7 @@ export const SettlementPartnerRow: React.FC<SettlementPartnerRowProps> = ({
   const toggleAllowed = canTogglePaid(role, monthStatus, row.rewardStatus);
 
   return (
-    <div className="flex items-center justify-between p-2 rounded bg-[var(--admin-card)] text-xs">
+    <div className="flex flex-wrap gap-2 items-center justify-between p-2 rounded bg-[var(--admin-card)] text-xs">
       <div className="flex items-center gap-2">
         <span className="font-semibold text-[var(--admin-text-main)]">{row.name}</span>
         <span className="text-[11px] font-mono text-[var(--admin-text-muted)]">({row.code})</span>
@@ -72,7 +72,7 @@ export const SettlementPartnerRow: React.FC<SettlementPartnerRowProps> = ({
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 whitespace-nowrap">
         <span className="text-[var(--admin-text-muted)] text-[11px]">
           {SETTLEMENT_REWARD_TEXT.contract} {row.contracts} · {SETTLEMENT_REWARD_TEXT.referral} {row.referrals}
         </span>

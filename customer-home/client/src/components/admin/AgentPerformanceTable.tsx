@@ -117,7 +117,7 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-[var(--admin-text-main)]">
+        <table className="w-full text-left text-xs text-[var(--admin-text-main)] admin-mtable">
           <thead className="border-b border-[var(--admin-card-border)] text-[11px] font-semibold text-[var(--admin-text-muted)]">
             <tr>
               <th className="py-2.5 pl-2 pr-2">#</th>
@@ -151,15 +151,15 @@ export const AgentPerformanceTable: React.FC<AgentPerformanceTableProps> = ({
 
                 return (
                   <tr key={id} className="hover:bg-[var(--admin-accent-glow)]">
-                    <td className="py-2.5 pl-2 pr-2 font-bold text-[var(--admin-text-muted)]">{idx + 1}</td>
-                    <td className="py-2.5 px-2 font-semibold text-[var(--admin-text-main)]">{name}</td>
-                    <td className="py-2.5 px-2 text-right text-[var(--admin-text-muted)]">{assigned}건</td>
-                    <td className="py-2.5 px-2 text-right font-bold text-[var(--admin-accent-text)]">{won}건</td>
-                    <td className="py-2.5 px-2 text-right font-semibold text-[var(--admin-accent-text)]">{agent.conversionRate}%</td>
-                    <td className="py-2.5 px-2 text-right text-[var(--admin-text-muted)]">{median}</td>
-                    <td className="py-2.5 px-2 text-right font-medium text-[var(--admin-warning-text)]">{w30}</td>
-                    <td className="py-2.5 px-2 text-right font-medium text-[var(--admin-success)]">{sla}</td>
-                    <td className="py-2.5 pr-2 pl-2 text-right text-[var(--admin-text-muted)]">{o24}건</td>
+                    <td data-label="순위" className="py-2.5 pl-2 pr-2 font-bold text-[var(--admin-text-muted)]">{idx + 1}</td>
+                    <td data-label={t("opsDashboard.agentName")} className="py-2.5 px-2 font-semibold text-[var(--admin-text-main)]">{name}</td>
+                    <td data-label={t("opsDashboard.agentAssigned")} className="py-2.5 px-2 text-right text-[var(--admin-text-muted)]">{assigned}건</td>
+                    <td data-label={t("opsDashboard.agentWon")} className="py-2.5 px-2 text-right font-bold text-[var(--admin-accent-text)]">{won}건</td>
+                    <td data-label={t("opsDashboard.agentConversion")} className="py-2.5 px-2 text-right font-semibold text-[var(--admin-accent-text)]">{agent.conversionRate}%</td>
+                    <td data-label={t("opsDashboard.agentFirstResponse")} className="py-2.5 px-2 text-right text-[var(--admin-text-muted)]">{median}</td>
+                    <td data-label={t("opsDashboard.agentWithin30")} className="py-2.5 px-2 text-right font-medium text-[var(--admin-warning-text)]">{w30}</td>
+                    <td data-label={t("opsDashboard.agentSla")} className="py-2.5 px-2 text-right font-medium text-[var(--admin-success)]">{sla}</td>
+                    <td data-label={t("opsDashboard.agentOver24h")} className="py-2.5 pr-2 pl-2 text-right text-[var(--admin-text-muted)]">{o24}건</td>
                   </tr>
                 );
               })

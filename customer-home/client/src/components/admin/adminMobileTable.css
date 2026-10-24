@@ -1,0 +1,10 @@
+/* 관리자 표 모바일 카드화 — 표에 .admin-mtable, 각 td 에 data-label="열 이름" */
+@media (max-width: 640px) {
+  .admin-mtable, .admin-mtable tbody, .admin-mtable tr, .admin-mtable td { display: block; width: 100%; }
+  .admin-mtable thead { display: none; }
+  .admin-mtable { min-width: 0 !important; }
+  .admin-mtable tr { border: 1px solid var(--admin-card-border); border-radius: 12px; background: var(--admin-card); padding: 10px 12px; margin-bottom: 10px; }
+  .admin-mtable td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0 !important; border: none !important; text-align: right; white-space: normal; word-break: keep-all; }
+  .admin-mtable td::before { content: attr(data-label); flex: 0 0 auto; color: var(--admin-text-muted); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+  .admin-mtable td[data-label=""]::before { content: none; }
+}
