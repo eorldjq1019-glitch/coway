@@ -133,6 +133,19 @@ describe("handlePartnerContractWebhook", () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it("returns 400 if partnerId is empty string (0 transactions/writes)", async () => {
+    const payload = {
+      eventId: "e-empty-partner",
+      type: "contract.signed",
+      partnerId: "",
+      occurredAt: new Date().toISOString(),
+    };
+    const { req, res } = makeReqRes(payload, secret);
+    await handlePartnerContractWebhook(req, res);
+    expect(res.statusCode).toBe(400);
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
   it("returns 400 if documentUrl is http (not https)", async () => {
     const payload = {
       eventId: "e1",
@@ -235,6 +248,87 @@ describe("handlePartnerContractWebhook", () => {
     expect(updated.contract.sentAt).toBe("2026-10-23T10:00:00.000Z");
     expect(updated.contract.signedAt).toBe("2026-10-23T12:00:00.000Z");
     expect(updated.contract.eventIds).toContain("e1-late-sent");
+  });
+
+  it("signed 상태에 late expired, declined 도착 -> status signed 유지, eventIds 추가", async () => {
+    for (const lateType of ["contract.expired", "contract.declined"] as const) {
+      mockDocData["p1"] = {
+        partnerApprovalStatus: "approved",
+        contract: {
+          status: "signed",
+          sentAt: "2026-10-23T10:00:00.000Z",
+          signedAt: "2026-10-23T12:00:00.000Z",
+          eventIds: ["e0"],
+        },
+      };
+      const eventId = `late-${lateType}`;
+      const payload = {
+        eventId,
+        type: lateType,
+        partnerId: "p1",
+        occurredAt: "2026-10-24T09:00:00.000Z",
+      };
+      const { req, res } = makeReqRes(payload, secret);
+      await handlePartnerContractWebhook(req, res);
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toEqual({ ok: true });
+      const updated = mockUpdate.mock.calls[mockUpdate.mock.calls.length - 1][0];
+      expect(updated.contract.status).toBe("signed");
+      expect(updated.contract.sentAt).toBe("2026-10-23T10:00:00.000Z");
+      expect(updated.contract.signedAt).toBe("2026-10-23T12:00:00.000Z");
+      expect(updated.contract.eventIds).toContain(eventId);
+    }
+  });
+
+  it("signed 상태에 signed(새 eventId) 도착 -> signedAt 최초값 유지", async () => {
+    mockDocData["p1"] = {
+      partnerApprovalStatus: "approved",
+      contract: {
+        status: "signed",
+        sentAt: "2026-10-23T10:00:00.000Z",
+        signedAt: "2026-10-23T12:00:00.000Z",
+        eventIds: ["e0"],
+      },
+    };
+    const payload = {
+      eventId: "e-signed-new",
+      type: "contract.signed",
+      partnerId: "p1",
+      occurredAt: "2026-10-24T15:00:00.000Z",
+    };
+    const { req, res } = makeReqRes(payload, secret);
+    await handlePartnerContractWebhook(req, res);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ ok: true });
+    const updated = mockUpdate.mock.calls[mockUpdate.mock.calls.length - 1][0];
+    expect(updated.contract.status).toBe("signed");
+    expect(updated.contract.signedAt).toBe("2026-10-23T12:00:00.000Z");
+    expect(updated.contract.eventIds).toContain("e-signed-new");
+  });
+
+  it("sent 상태에 expired 도착 -> 정상적으로 expired 상태로 전환", async () => {
+    mockDocData["p1"] = {
+      partnerApprovalStatus: "approved",
+      contract: {
+        status: "sent",
+        sentAt: "2026-10-23T10:00:00.000Z",
+        signedAt: null,
+        eventIds: ["e0"],
+      },
+    };
+    const payload = {
+      eventId: "e-expired",
+      type: "contract.expired",
+      partnerId: "p1",
+      occurredAt: "2026-10-24T10:00:00.000Z",
+    };
+    const { req, res } = makeReqRes(payload, secret);
+    await handlePartnerContractWebhook(req, res);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ ok: true });
+    const updated = mockUpdate.mock.calls[mockUpdate.mock.calls.length - 1][0];
+    expect(updated.contract.status).toBe("expired");
+    expect(updated.contract.eventIds).toContain("e-expired");
   });
 
   it("runTransaction 이 throw -> captureServerError 후 500 { error: 'INTERNAL' }", async () => {

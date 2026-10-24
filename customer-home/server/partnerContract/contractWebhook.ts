@@ -79,13 +79,13 @@ export async function handlePartnerContractWebhook(req: Request, res: Response):
       eventIds.unshift(payload.eventId);
       if (eventIds.length > 50) eventIds.length = 50;
 
-      const isLateSentWhenSigned = current.status === "signed" && payload.type === "contract.sent";
-      const targetStatus = isLateSentWhenSigned ? "signed" : typeToStatus(payload.type);
+      const isSigned = current.status === "signed";
+      const targetStatus = isSigned ? "signed" : typeToStatus(payload.type);
       const occurredAtIso = new Date(payload.occurredAt).toISOString(), nowIso = new Date().toISOString();
       let sentAt = current.sentAt ?? null;
-      if (payload.type === "contract.sent" && !isLateSentWhenSigned) sentAt = occurredAtIso;
+      if (payload.type === "contract.sent" && !isSigned) sentAt = occurredAtIso;
       let signedAt = current.signedAt ?? null;
-      if (payload.type === "contract.signed") signedAt = occurredAtIso;
+      if (payload.type === "contract.signed" && !signedAt) signedAt = occurredAtIso;
 
       const nextContract: PartnerContractData = {
         status: targetStatus,

@@ -49,7 +49,7 @@ export const WebhookPayloadSchema = z.object({
     "contract.declined",
     "contract.expired",
   ]),
-  partnerId: z.string(),
+  partnerId: z.string().min(1).max(200),
   externalId: z.string().max(200).optional(),
   occurredAt: z.string().datetime().or(z.string().refine((s) => !isNaN(Date.parse(s)), {
     message: "Invalid ISO date string",
