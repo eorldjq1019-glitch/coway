@@ -11,6 +11,7 @@ owns:
   - customer-home/server/_core/env.ts
   - customer-home/server/_core/maintenanceGate.ts
   - customer-home/server/_core/menuGate.ts
+  - customer-home/shared/menuProcedureMap.ts
   - customer-home/server/_core/menuProcedureMap.test.ts
   - customer-home/server/routers/partnerAdmin.ts
   - customer-home/server/db/partnerLeads.ts
@@ -36,10 +37,20 @@ owns:
   - _prod_batches/REPORT_PL-EC1.md
 owns_source: 클로드 확인(main a5c76fb + 서브 조사) — 지원자 문서 = consultationRequests(server/db/collections.ts:3), 승인 server/db/partnerReferrals.ts:31·73(partnerApprovalStatus "approved"), 승인 프로시저 server/routers/partnerAdmin.ts approvePartner(branchScopedProcedure + MANAGER_PLUS + assertLeadAccessById + 지점 검사), bankAccountView 같은 패턴 / 관리자 서랍 client/src/components/admin/partner-leads/PartnerLeadDetailPanel.tsx(:20~ DetailData.lead 타입, :108 PartnerBankAccountAdminCard 렌더 — approved && isManagerOrAbove 블록), 서버 상세 server/db/partnerLeads.ts:96 getOperationsLead / 웹훅 선례 server/capacity/vercelSpendWebhook.ts(:11~ rawBody 캡처 verify, :24 assertRateLimit, :36-39 HMAC + timingSafeEqual, env 미설정 503, :60 중복 처리) 등록 server/_core/cronPublicRoutes.ts:10, rawBody 캡처 server/_core/app.ts:109 `express.json({ limit: "1mb", verify: verifyVercelSpendRawBody })`(URL 접두사 조건), 실제 진입점 api/index.ts:3 → createApp, env 이름 server/_core/env.ts:49 / 포털 client/src/pages/PartnerPortal.tsx:18 partnerPortal.summary, :145-157 카드들, 서버 server/routers/partnerPortal.ts:76 → server/db/partnerPortal.ts:99 getPartnerPortalSummary, 타입 shared/partnerPortalTypes.ts:27 / 감사 로그 server/db/auditLogs.ts:17 createAuditLog / 엑셀 server/routers/consultationsExport.ts 파트너 헤더(PL-SJ1: `신청일,…,마케팅동의,동의일`) / 새 프로시저 등록 선례 PL-PT1b(fae1099): docs/design/dual-store/public-writes.json, scripts/check-branch-scope.mjs, scripts/harness/public-procedures.json, 메뉴 매핑 server/_core/menuGate.ts·menuProcedureMap.test.ts, 점검 모드 목록 server/_core/maintenanceGate.ts:20.
 verify: cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
+prior_failure:
+  - 1차는 80분 제한 시간에 걸려 커밋·REPORT 없이 끊겼다(파일 16개 미커밋으로 남음) — 이번엔 항목 하나 끝날 때마다 바로 커밋하라
+  - 웹훅 처리기가 트랜잭션 예외를 잡지 않아, Firestore 오류 시 응답 없이 요청이 매달린다(라우트가 void 로 호출)
+  - 순서가 뒤바뀐 알림(서명 완료 뒤 늦게 온 contract.sent)이 status 를 signed → sent 로 되돌린다
 open:
   - none
 ---
+
+## 2차 이어서 하기(클로드 검토 반영 — 먼저 읽을 것)
+- 레인에 1차가 남긴 변경이 있다(server/partnerContract/contractWebhook.ts·server/db/partnerContract.ts·shared/partnerContract.ts·카드 2개·시험들·배선). **되돌리지 말고 이어서** 완성하라. shared/menuProcedureMap.ts 수정은 메뉴 매핑 등록이라 허용(owns 에 추가됨).
+- 추가 수정 ① contractWebhook.ts 의 서명 검증 이후 처리 전체(본문 파싱~감사 로그)를 try/catch 로 감싸 예외 시 `captureServerError` 후 500 `{ error: "INTERNAL" }`(내부 메시지 노출 금지), 응답은 정확히 1회. 시험: runTransaction 이 throw → 500.
+- 추가 수정 ② 트랜잭션 안에서 현재 status 가 "signed" 인데 들어온 type 이 contract.sent 면 status·sentAt 은 그대로 두고 eventId 만 기록. 시험: signed 상태에 sent 도착 → status signed 유지.
+- 할 일 1~7 중 남은 것 마저(포털 카드 배치·엑셀 열·도움말 해시·REPORT 확인).
 
 # PL-EC1 — 세컨드잡 전자계약 연결부(외주 연동 대비)
 
