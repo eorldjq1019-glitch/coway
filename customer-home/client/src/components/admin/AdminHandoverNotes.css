@@ -97,6 +97,7 @@
 @media (max-width: 640px) {
   .admin-handover-card { padding: 16px; }
   .admin-handover-head { flex-direction: column; align-items: stretch; }
+  .admin-handover-head > div:first-child { flex: 0 0 auto; }
   .admin-handover-input-group > * { flex: 1 1 100%; }
   .admin-handover-radios { justify-content: flex-start; }
 }

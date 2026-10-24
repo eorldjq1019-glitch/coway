@@ -78,4 +78,15 @@ describe("PL-LD2 mobile polish regression suite", () => {
     expect(exportBtnTsx).toMatch(/whitespace-nowrap/);
     expect(hqBtnTsx).toMatch(/whitespace-nowrap/);
   });
+
+  it("(g) AdminHandoverNotes.css resets flex on .admin-handover-head > div:first-child in 640px media block", () => {
+    const css = fs.readFileSync(
+      path.join(baseDir, "src/components/admin/AdminHandoverNotes.css"),
+      "utf8"
+    );
+    const mediaBlock = css.split(/@media\s*\(\s*max-width:\s*640px\s*\)\s*\{/)[1] || "";
+    expect(mediaBlock).toMatch(
+      /\.admin-handover-head\s*>\s*div:first-child\s*\{[^}]*flex:\s*0\s+0\s+auto/
+    );
+  });
 });
