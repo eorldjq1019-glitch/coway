@@ -170,7 +170,7 @@ describe("PL-SJ1 server/consultationsExport.sj1.test.ts 파트너 내보내기 �
 
     const partnerHeader = partnerRes.csvContent.split("\n")[0];
     expect(partnerHeader).toBe(
-      "\uFEFF신청일,지원자명,연락처,희망지역,지원 상태,진행 상태,담당,승인상태,유입 추천코드,발급 추천코드,정산계좌,예금주,우선순위,진행 결과,마케팅동의,동의일"
+      "\uFEFF신청일,지원자명,연락처,희망지역,지원 상태,진행 상태,담당,승인상태,유입 추천코드,발급 추천코드,정산계좌,예금주,우선순위,진행 결과,마케팅동의,동의일,계약 상태,서명일"
     );
 
     const customerRes = await caller.exportCsv({

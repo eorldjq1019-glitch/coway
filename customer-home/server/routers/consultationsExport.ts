@@ -17,6 +17,8 @@ import { partnerStageOf, PARTNER_STAGE_LABELS, partnerLeadStatusLabel } from "..
 
 const PRIORITY_LABELS: Record<string, string> = { low: "낮음", normal: "보통", high: "높음", urgent: "긴급" };
 const parseTime = (val: any) => (!val ? null : val instanceof Date ? val.getTime() : typeof val.toDate === "function" ? val.toDate().getTime() : !isNaN(new Date(val).getTime()) ? new Date(val).getTime() : null);
+import { PARTNER_CONTRACT_STATUS_LABELS, type PartnerContractStatus } from "../../shared/partnerContract.js";
+
 const kstDateTime = (val: any) => { const d = toKstDate(val); return isNaN(d.getTime()) ? "" : `${ymdKst(d)} ${d.toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" })}`; };
 
 async function fetchConsultations(field?: "status" | "leadStage", val?: string, from?: string, to?: string) {
@@ -77,7 +79,7 @@ export const consultationsExportRouter = router({
       if (truncated) docs = docs.slice(0, 1000);
 
       const header = isPartnerOnly
-        ? "\uFEFF신청일,지원자명,연락처,희망지역,지원 상태,진행 상태,담당,승인상태,유입 추천코드,발급 추천코드,정산계좌,예금주,우선순위,진행 결과,마케팅동의,동의일"
+        ? "\uFEFF신청일,지원자명,연락처,희망지역,지원 상태,진행 상태,담당,승인상태,유입 추천코드,발급 추천코드,정산계좌,예금주,우선순위,진행 결과,마케팅동의,동의일,계약 상태,서명일"
         : "\uFEFF접수일,고객명,연락처,지역,상태,담당,계약번호,본사접수일,설치일,정산금액,마케팅동의,야간동의,동의일";
 
       let bankMap = new Map<string, any>(), maskedDocMap = new Map<string, any>();
@@ -109,7 +111,11 @@ export const consultationsExportRouter = router({
             const b = input.includeContact ? bankMap.get(doc.id) : maskedDocMap.get(doc.id);
             if (b) { bankCell = `${b.bankName} ${input.includeContact ? b.accountNumber : b.maskedAccount}`; holderCell = b.accountHolder || ""; }
           }
-          return [escapeCsv(createdAt), escapeCsv(name), escapeCsv(phone), escapeCsv(region), escapeCsv(supportStage), escapeCsv(progressStatus), escapeCsv(assignee), escapeCsv(approvalKo), escapeCsv(doc.referralCode || ""), escapeCsv(doc.issuedReferralCode || ""), escapeCsv(bankCell), escapeCsv(holderCell), escapeCsv(PRIORITY_LABELS[doc.priority] ?? doc.priority ?? ""), escapeCsv(doc.resultType || ""), escapeCsv(marketingConsent), escapeCsv(consentDate)].join(",");
+          const c = doc.contract;
+          const contractStatusKey: PartnerContractStatus = (c && typeof c === "object" && c.status) ? c.status : "none";
+          const contractStatusLabel = PARTNER_CONTRACT_STATUS_LABELS[contractStatusKey] || contractStatusKey;
+          const signedDate = (c && typeof c === "object" && c.signedAt) ? kstDateTime(c.signedAt) : "";
+          return [escapeCsv(createdAt), escapeCsv(name), escapeCsv(phone), escapeCsv(region), escapeCsv(supportStage), escapeCsv(progressStatus), escapeCsv(assignee), escapeCsv(approvalKo), escapeCsv(doc.referralCode || ""), escapeCsv(doc.issuedReferralCode || ""), escapeCsv(bankCell), escapeCsv(holderCell), escapeCsv(PRIORITY_LABELS[doc.priority] ?? doc.priority ?? ""), escapeCsv(doc.resultType || ""), escapeCsv(marketingConsent), escapeCsv(consentDate), escapeCsv(contractStatusLabel), escapeCsv(signedDate)].join(",");
         }
         return [escapeCsv(createdAt), escapeCsv(name), escapeCsv(phone), escapeCsv(region), escapeCsv(doc.leadStage || doc.status || ""), escapeCsv(assignee), escapeCsv(doc.contractNumber || ""), escapeCsv((doc.submittedToHqAt || doc.hqTransferredAt) ? ymdKst(doc.submittedToHqAt || doc.hqTransferredAt) : ""), escapeCsv((doc.installedAt || doc.installationDate || doc.installScheduledAt) ? ymdKst(doc.installedAt || doc.installationDate || doc.installScheduledAt) : ""), escapeCsv(Number(doc.settlementAmount ?? doc.planJson?.monthlyTotal ?? doc.monthlyTotal ?? 0)), escapeCsv(marketingConsent), escapeCsv(doc.nightConsentAt ? "Y" : "N"), escapeCsv(consentDate)].join(",");
       });
