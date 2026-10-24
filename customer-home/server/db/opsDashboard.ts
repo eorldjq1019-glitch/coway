@@ -1,5 +1,6 @@
 import { isWon, toDate, calculateMedian, getProductName } from "../../shared/leadOutcome.js";
 import { FIELD_STAFF_ROLES } from "../../shared/roles.js";
+import { isSystemUser } from "../../shared/testAccount.js";
 import { isPartnerApplication, leadSourceChannel } from "../leadSourceMatch.js";
 import { leadAssigneeOf } from "../leadAccessHelpers.js";
 import { ymdKst } from "../../shared/kst.js";
@@ -32,7 +33,7 @@ export function computeOpsDashboard(options: OpsDashboardComputeOptions) {
 
   const agentMap = new Map<string, any>();
   for (const u of options.users || []) {
-    if (u.role && !FIELD_STAFF_ROLES.includes(u.role)) continue;
+    if ((u.role && !FIELD_STAFF_ROLES.includes(u.role)) || isSystemUser(u)) continue;
     const uid = u.openId || u.id;
     agentMap.set(uid, {
       userId: uid, name: u.name || (u.email ? u.email.split("@")[0] : uid), role: u.role || "agent",

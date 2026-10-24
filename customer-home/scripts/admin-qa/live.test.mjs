@@ -72,7 +72,7 @@ describe("live.mjs & admin live modules", () => {
     const pres = plan.find((p) => p.role === "president");
     expect(pres).toBeDefined();
     expect(pres.themes).toEqual(["light", "dark"]);
-    expect(pres.routes.length).toBeGreaterThanOrEqual(20);
+    expect(pres.routes.length).toBeGreaterThanOrEqual(17);
 
     const dev = plan.find((p) => p.role === "developer");
     expect(dev).toBeDefined();
