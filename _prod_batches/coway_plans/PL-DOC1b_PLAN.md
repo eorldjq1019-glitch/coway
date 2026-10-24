@@ -1,10 +1,12 @@
 ---
-intent: PL-DOC1b — 10-24 배포 전 관리자 QA 실주행(main f042887)에서 연동 시험 1건 실패. server/adminMutations.partner.integration.test.ts "partnerPortal.uploadDoc 유효한 포털 토큰으로 신분증 서류를 정상 업로드…" 가 `TRPCError: 서류 저장소 준비 중입니다.` 로 실패 — PL-DOC1 이 uploadDoc 을 비공개 저장소(storagePrivate.privatePut)로 바꿨고, 실주행 환경에는 비공개 버킷 설정이 없어(설계대로) 예외가 난다. 이 연동 시험은 하네스 단위 게이트가 아니라 QA 레인에서만 돌아 DOC1 레인에서 걸리지 않았다.
+intent: PL-DOC1b — 10-24 배포 전 관리자 QA 실주행(main f042887)에서 나온 2건. (A) 연동 시험 1건 실패. server/adminMutations.partner.integration.test.ts "partnerPortal.uploadDoc 유효한 포털 토큰으로 신분증 서류를 정상 업로드…" 가 `TRPCError: 서류 저장소 준비 중입니다.` 로 실패 — PL-DOC1 이 uploadDoc 을 비공개 저장소(storagePrivate.privatePut)로 바꿨고, 실주행 환경에는 비공개 버킷 설정이 없어(설계대로) 예외가 난다. 이 연동 시험은 하네스 단위 게이트가 아니라 QA 레인에서만 돌아 DOC1 레인에서 걸리지 않았다. (B) 화면 품질 점검 콘솔 오류 24건(/admin/partner-leads, React "Encountered two children with the same key") — 담당자 필터 option key 가 `s.openId || s.id` 라 같은 openId 를 가진 직원 문서 둘(문서 id≠openId 인 옛 문서 + doc(openId) 문서)이면 겹친다. 클로드 서브에이전트가 에뮬레이터에서 재현·확정(대조군 0건, 재현군 key=점검 계정 uid 1건).
 risk: low
 owns:
   - customer-home/server/adminMutations.partner.integration.test.ts
+  - customer-home/client/src/components/admin/partner-leads/PartnerLeadFilterChips.tsx
+  - customer-home/client/src/components/admin/partner-leads/PartnerLeadFilterChips.dupkey.test.tsx
   - _prod_batches/REPORT_PL-DOC1b.md
-owns_source: 클로드 확인(main f042887) — c:/tmp/dep1024 QA 레인 `facts-full.integration.json` 실패 1건(위 시험, partnerPortal.ts:154 TRPCError). 같은 파일 :137-196 describe("partnerPortal.uploadDoc") 가 성공 경로(:157-175, fileKey `^partner-docs\/`·fileUrl "" 단언)와 거부 경로(:177-) 두 개. `grep -rlE "uploadDoc|partnerDocsView|reviewPartnerDoc|setContract|contractView|partner-contract" --include=*.integration.test.ts server` → 이 파일 하나. 비공개 저장소 모듈은 server/storagePrivate.ts(privatePut·privateSignedUrl·privateDelete).
+owns_source: 클로드 확인(main f042887) — c:/tmp/dep1024 QA 레인 `facts-full.integration.json` 실패 1건(위 시험, partnerPortal.ts:154 TRPCError). 같은 파일 :137-196 describe("partnerPortal.uploadDoc") 가 성공 경로(:157-175, fileKey `^partner-docs\/`·fileUrl "" 단언)와 거부 경로(:177-) 두 개. `grep -rlE "uploadDoc|partnerDocsView|reviewPartnerDoc|setContract|contractView|partner-contract" --include=*.integration.test.ts server` → 이 파일 하나. 비공개 저장소 모듈은 server/storagePrivate.ts(privatePut·privateSignedUrl·privateDelete). (B) PartnerLeadFilterChips.tsx:79 `<option key={s.openId || s.id} value={s.openId || s.id}>`(PLD1 2dbb9fb 추가), staffList 는 server/db/partnerLeads.ts:19 listStaffUsers 가 `{id: 문서id, openId: data.openId 또는 문서id}` 로 준다. 선례 PartnerLeadDetailSections.tsx:143 은 이미 `key={s.id}`. 기존 시험 PartnerLeadFilterChips.test.tsx 는 건드리지 않는다.
 verify: firebase emulators:exec --only firestore --project coway-2026 "cd customer-home && npx vitest run --config vitest.integration.config.ts server/adminMutations.partner.integration.test.ts" && cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
 attempt: 1
 open:
@@ -19,7 +21,8 @@ open:
 1. 이 시험 파일 맨 위에 `vi.mock("./storagePrivate.js", …)` 를 추가해 `privatePut` 이 실제 R2 에 접속하지 않고 `{ key: <받은 키> }` 를 돌려주게 한다(`privateSignedUrl`·`privateDelete` 도 목). `vi` 를 vitest import 에 추가.
 2. 성공 경로 시험에 단언 추가: privatePut 이 1회 호출됐고 첫 인자가 `partner-docs/partner-upload-doc-test/` 로 시작. 거부 경로(잘못된 토큰) 시험에 단언 추가: privatePut 0회, `partner_documents` 에 partnerId 가 이 시험의 것인 문서 0건.
 3. 기존 `expect(` 줄은 지우거나 약하게 바꾸지 마라.
+4. (B) PartnerLeadFilterChips.tsx:79 의 `key={s.openId || s.id}` 를 `key={s.id}` 로(value 는 그대로). **실패하는 시험 먼저**: 새 파일 PartnerLeadFilterChips.dupkey.test.tsx — staffList 에 `{id:"docA", openId:"same"}`·`{id:"same", openId:"same"}` 두 명을 넣어 렌더하고 `console.error` 스파이에 "same key" 경고 0회 단언, option 이 두 개 렌더되는지 단언. 수정 전에 실패하는 것을 확인한 뒤 고친다. 커밋 `fix(coway): PL-DOC1b 담당자 필터 option key 를 문서 id 로`.
 
 ## 하지 마라 / 해도 된다
-- 하지 마라: 소스 코드 수정, 비공개 버킷 설정값(가짜 포함)을 env 로 주입해 통과시키기, 다른 시험 파일 수정.
+- 하지 마라: 4번 한 줄 외 소스 코드 수정, 비공개 버킷 설정값(가짜 포함)을 env 로 주입해 통과시키기, 다른 시험 파일 수정.
 - 해도 된다: 이 파일 안 다른 describe 에 영향이 없도록 목을 `beforeEach` 에서 초기화(vi.mocked(...).mockClear()).
