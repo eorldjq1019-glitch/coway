@@ -50,6 +50,7 @@ open:
 작업 트리에 1차 구현(커밋 안 됨)이 남아 있다. 되돌리지 말고(checkout·reset·stash 금지) 이어서 한다.
 - (가) `git mv` 대신 새 파일 server/procedures/partnerDocsAdmin.ts 로 옮기고 server/routers/partnerDocsAdmin.ts 는 삭제, partnerAdmin.ts 의 import 경로를 `../procedures/partnerDocsAdmin.js` 로. partnerAdmin.ts 는 지금 200줄 — 더 늘리지 마라.
 - (나) 시험 4개는 **목(mock) 보강만** 한다: PartnerPortal.test.tsx 의 trpc 목에 `partnerPortal.docs`·`partnerPortal.uploadDoc`, AdminPartnerLeads.test.tsx·PartnerLeadDetail.test.tsx 의 trpc 목에 `partnerAdmin.partnerDocsView`·`partnerAdmin.reviewPartnerDoc`(기존 bankAccountView 목과 같은 형태). partnerDocs.signed.test.ts 는 "Item 2: 업로드 저장·응답" 의 uploadDoc 이 비공개 저장소를 타도록 `./storagePrivate.js` 목을 추가하고, "Item 3" 서명 경로가 privateSignedUrl 을 쓰면 그 목도 맞춘다. **기존 `expect(` 줄은 하나도 지우거나 약하게 바꾸지 마라**(Item 1 의 storage.ts 공개 URL 단언은 storage.ts 동작이 그대로이므로 그대로 통과해야 한다). 단언의 대상 함수만 바뀌어 꼭 고쳐야 하는 줄이 있으면 REPORT 에 원래 줄과 바꾼 줄을 나란히 적어라.
+- (라) server/storagePrivate.ts 는 `crypto.randomUUID()` 를 import 없이 전역에 기대고 있다 — 파일 맨 위에 `import crypto from "node:crypto";` 를 추가(다른 동작 변경 금지).
 - (다) 하네스 63/63 이 되면 항목별로 나눠 커밋(한 번에 커밋해도 되지만 제목은 `feat(coway): PL-DOC1 …`), REPORT 도 커밋.
 
 (아래는 1차 원문)
