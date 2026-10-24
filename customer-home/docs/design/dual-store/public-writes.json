@@ -1544,13 +1544,15 @@
         "handlePartnerContractWebhook",
         "assertRateLimit",
         "consultationDoc",
-        "typeToStatus",
-        "createAuditLog"
+        "createAuditLog",
+        "captureServerError"
       ],
       "writes": [
+        "server/_core/monitoring.ts:73:update",
+        "server/_core/monitoring.ts:80:set",
         "server/db/auditLogs.ts:24:add",
-        "server/partnerContract/contractWebhook.ts:134:runTransaction",
-        "server/partnerContract/contractWebhook.ts:198:update"
+        "server/partnerContract/contractWebhook.ts:102:update",
+        "server/partnerContract/contractWebhook.ts:66:runTransaction"
       ],
       "unresolved": [],
       "viaBestEffort": false,
