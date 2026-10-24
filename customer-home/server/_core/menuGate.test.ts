@@ -25,13 +25,13 @@ const REP_PATHS: Array<[MenuId, string, number, "RESTRICT" | "EXPAND"]> = [
   ["dashboard", "attendance.listAgentsWithStatus", 1, "RESTRICT"],
   ["inbox", "leadInbox.processCancel", 1, "RESTRICT"],
   ["customers", "leadSearch.listFilters", 1, "RESTRICT"],
-  ["insights", "opsDashboard.summary", 2, "RESTRICT"],
+  ["insights", "opsDashboard.summary", 2, "EXPAND"],
   ["storeSite", "storeAdmin.bannerList", 2, "EXPAND"],
   ["products", "products.upsert", 2, "EXPAND"],
   ["growth", "growthRules.updatePromotionRule", 2, "EXPAND"],
   ["partnerLeads", "partnerAdmin.leadDetail", 1, "RESTRICT"],
   ["partnerReferrals", "rewardSettlement.partnerHistory", 2, "EXPAND"],
-  ["partnerHub", "partnerAdmin.content", 2, "RESTRICT"],
+  ["partnerHub", "partnerAdmin.content", 2, "EXPAND"],
 ];
 
 describe("server/_core/menuGate (PL-RP2-2)", () => {
