@@ -93,19 +93,25 @@ export function AdminKanbanCRM() {
                       <span style={{ fontSize: "12px", fontWeight: 800, color: stage.color }}>{stage.label}</span>
                       <span style={{ fontSize: "11px", fontWeight: 800, color: "var(--admin-text-muted)" }}>{stageItems.length}</span>
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: "60px" }}>
-                      {stageItems.map((item) => (
-                        <KanbanCard
-                          key={item.id}
-                          item={item}
-                          currentUserId={meQuery.data?.openId}
-                          isUpdating={drag.updatingLeadId === item.id}
-                          isDragging={drag.draggedLead?.id === item.id}
-                          onSelect={setSelectedLead}
-                          onDragStart={drag.handleDragStart}
-                          onDragEnd={drag.handleDragEnd}
-                        />
-                      ))}
+                    <div style={{ display: "flex", flexDirection: "column", gap: "8px", minHeight: stageItems.length === 0 ? 0 : "60px" }}>
+                      {stageItems.length === 0 ? (
+                        <div style={{ padding: "10px 0", textAlign: "center", fontSize: "12px", color: "var(--admin-text-muted)" }}>
+                          고객 없음
+                        </div>
+                      ) : (
+                        stageItems.map((item) => (
+                          <KanbanCard
+                            key={item.id}
+                            item={item}
+                            currentUserId={meQuery.data?.openId}
+                            isUpdating={drag.updatingLeadId === item.id}
+                            isDragging={drag.draggedLead?.id === item.id}
+                            onSelect={setSelectedLead}
+                            onDragStart={drag.handleDragStart}
+                            onDragEnd={drag.handleDragEnd}
+                          />
+                        ))
+                      )}
                     </div>
                   </div>
                 );

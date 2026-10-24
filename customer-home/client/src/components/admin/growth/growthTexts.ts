@@ -17,6 +17,7 @@ export const GROWTH_TEXTS = {
   promoBenefitDefault: "동시 렌탈 시 월 10% 추가 할인",
   promoMinCountLabel: "최소 결합 제품 수 (2~10)",
   promoProductsLabel: "대상 제품 (선택 안 하면 전체)",
+  promoProductSearch: "제품 이름으로 찾기",
   promoCreateBtn: "프로모션 생성",
   promoEmptyNotice: "아직 규칙이 없습니다 — 예: 정수기+비데 함께 렌탈 시 첫 달 할인",
   promoSuccessCreate: "프로모션 룰이 등록되었습니다.",

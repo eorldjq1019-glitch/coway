@@ -150,7 +150,7 @@ function DashboardContent() {
         )}
 
         {/* 9개 실데이터 메트릭 그리드 */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-3">
           {cards.map((c) => (
             <MetricCard
               key={c.key}

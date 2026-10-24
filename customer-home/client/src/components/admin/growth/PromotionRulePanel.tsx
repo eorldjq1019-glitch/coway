@@ -19,6 +19,7 @@ export function PromotionRulePanel({ data, onRefetch, canDelete }: Props) {
   const [minCount, setMinCount] = useState(2);
   const [selected, setSelected] = useState<string[]>([]);
   const [editTarget, setEditTarget] = useState<RuleEditTarget | null>(null);
+  const [productQuery, setProductQuery] = useState("");
 
   const allProducts = trpc.products.adminList.useQuery(undefined, { retry: false }).data ?? [];
   const setProducts = trpc.growthRules.setPromotionProducts.useMutation({ onSuccess: () => onRefetch() });
@@ -80,23 +81,50 @@ export function PromotionRulePanel({ data, onRefetch, canDelete }: Props) {
           <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--admin-text-muted)" }}>
             {GROWTH_TEXTS.promoProductsLabel} ({selected.length}개)
           </span>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "6px" }}>
-            {allProducts.map((p) => {
-              const on = selected.includes(p.id);
-              return (
-                <button
-                  type="button"
-                  key={p.id}
-                  onClick={() => toggleSelect(p.id)}
-                  style={{
-                    padding: "4px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600,
-                    border: on ? "1px solid var(--admin-accent-text)" : "1px solid var(--admin-card-border)",
-                    background: on ? "var(--admin-accent-soft)" : "var(--admin-card)",
-                    color: on ? "var(--admin-accent-text)" : "var(--admin-text-main)", cursor: "pointer",
-                  }}
-                >{p.name}</button>
-              );
-            })}
+          <div style={{ marginTop: "4px" }}>
+            <input
+              type="search"
+              value={productQuery}
+              onChange={(e) => setProductQuery(e.target.value)}
+              placeholder={GROWTH_TEXTS.promoProductSearch}
+              style={{
+                width: "100%", padding: "6px 10px", fontSize: "12px", borderRadius: "6px",
+                border: "1px solid var(--admin-card-border)", background: "var(--admin-card)",
+                color: "var(--admin-text-main)", outline: "none", boxSizing: "border-box",
+              }}
+            />
+          </div>
+          <div
+            data-testid="promo-chips-container"
+            style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "6px", maxHeight: "240px", overflowY: "auto" }}
+          >
+            {allProducts
+              .filter((p) => {
+                const q = productQuery.trim().toLowerCase();
+                return !q || (p.name || "").toLowerCase().includes(q);
+              })
+              .sort((a, b) => {
+                const aSel = selected.includes(a.id) ? 1 : 0;
+                const bSel = selected.includes(b.id) ? 1 : 0;
+                return bSel - aSel;
+              })
+              .map((p) => {
+                const on = selected.includes(p.id);
+                return (
+                  <button
+                    type="button"
+                    key={p.id}
+                    aria-pressed={on}
+                    onClick={() => toggleSelect(p.id)}
+                    style={{
+                      padding: "4px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 600,
+                      border: on ? "1px solid var(--admin-accent-text)" : "1px solid var(--admin-card-border)",
+                      background: on ? "var(--admin-accent-soft)" : "var(--admin-card)",
+                      color: on ? "var(--admin-accent-text)" : "var(--admin-text-main)", cursor: "pointer",
+                    }}
+                  >{p.name}</button>
+                );
+              })}
           </div>
         </div>
         <Button type="submit" disabled={create.isPending}><Plus size={14} className="mr-1" /> {GROWTH_TEXTS.promoCreateBtn}</Button>

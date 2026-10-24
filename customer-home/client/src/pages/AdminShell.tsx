@@ -147,7 +147,7 @@ export default function AdminShell({
 
         <main className="admin-shell-content">
           {isIdle && <AdminIdleBanner onResume={resetIdle} />}
-          {meQuery.data && !(meQuery.data as any).onboardingDone && userRole === "agent" && (
+          {meQuery.data && !(meQuery.data as any).onboardingDone && userRole === "agent" && location === adminPath("/") && (
             <OnboardingChecklist />
           )}
           <div className="admin-breadcrumb flex items-center gap-2">
