@@ -37,10 +37,7 @@ export function generatePartnerPortalToken(
 }
 
 export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId?: string; code?: string; exp: number }) {
-  await firestore.collection("partnerPortalTokens").doc(jti).set({
-    partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "",
-    issuedAt: Timestamp.now(), expiresAt: Timestamp.fromMillis(meta.exp * 1000), revokedAt: null,
-  });
+  await firestore.collection("partnerPortalTokens").doc(jti).set({ partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "", issuedAt: Timestamp.now(), expiresAt: Timestamp.fromMillis(meta.exp * 1000), revokedAt: null });
 }
 
 export async function isPortalTokenRevoked(jti: string): Promise<boolean> {
@@ -59,14 +56,9 @@ export async function verifyPartnerPortalToken(token: string): Promise<PartnerPo
     const expected = crypto.createHmac("sha256", PORTAL_SECRET).update(encoded).digest("base64url");
     if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null;
     const payload: any = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
-    if (Date.now() / 1000 > payload.exp) return null;
-    if (typeof payload.jti !== "string" || payload.jti.trim().length === 0) return null;
-    if (await isPortalTokenRevoked(payload.jti)) return null;
-    if (!payload.code || typeof payload.code !== "string") return null;
+    if (Date.now() / 1000 > payload.exp || typeof payload.jti !== "string" || !payload.jti.trim() || await isPortalTokenRevoked(payload.jti) || !payload.code || typeof payload.code !== "string") return null;
     const codeSnap = await firestore.collection("referralCodes").doc(payload.code).get();
-    if (!codeSnap || !codeSnap.exists) return null;
-    const cd = codeSnap.data();
-    if (!cd || cd.enabled === false || cd.withdrawnAt) return null;
+    if (!codeSnap?.exists || !codeSnap.data() || codeSnap.data()?.enabled === false || codeSnap.data()?.withdrawnAt) return null;
     return payload as PartnerPortalTokenPayload;
   } catch { return null; }
 }
@@ -84,16 +76,9 @@ export function referralCodeOwner(docData: any): string | null { return partnerO
 
 export interface PartnerPortalSummary {
   partnerId: string; code: string; branchId: string;
-  stats: {
-    visitors: number; leads: number; contracts: number; referrals: number;
-    commissionTotal: number; pendingCommission: number; confirmedAt?: string;
-    commissionIsEstimate?: boolean;
-  };
-  monthlySettlements: Array<{
-    month: string; contracts: number; grossAmount: number; withholdingTax: number; netAmount: number;
-    status: "scheduled" | "paid" | "review"; confirmedAt?: string | null; paidAt?: string | null;
-    estimated?: number; hqAmount?: number; isEstimate?: boolean;
-  }>;
+  stats: { visitors: number; leads: number; contracts: number; referrals: number; commissionTotal: number; pendingCommission: number; confirmedAt?: string; commissionIsEstimate?: boolean; };
+  monthlySettlements: Array<{ month: string; contracts: number; grossAmount: number; withholdingTax: number; netAmount: number; status: "scheduled" | "paid" | "review"; confirmedAt?: string | null; paidAt?: string | null; estimated?: number; hqAmount?: number; isEstimate?: boolean; }>;
+  contract?: { status: "none" | "sent" | "signed" | "declined" | "expired"; url: string | null; signedAt: string | null; };
 }
 
 export async function getPartnerPortalSummary(partnerId: string, code: string, branchId?: string): Promise<PartnerPortalSummary> {
@@ -171,10 +156,21 @@ export async function getPartnerPortalSummary(partnerId: string, code: string, b
   }
 
   const pendingCommission = Math.round(commissionTotal * DEFAULT_COMMISSION.pendingAdvanceRate);
+
+  let contractInfo: PartnerPortalSummary["contract"] = undefined;
+  try {
+    const consultSnap = await firestore.collection("consultationRequests").doc(partnerId).get();
+    if (consultSnap?.exists) {
+      const c = consultSnap.data()?.contract;
+      contractInfo = (c && typeof c === "object") ? { status: c.status || "none", url: c.url ?? null, signedAt: c.signedAt ?? null } : { status: "none", url: null, signedAt: null };
+    }
+  } catch {}
+
   return {
     partnerId, code, branchId: branchId || cd.branchId || "main",
     stats: { visitors: leadsCount, leads: leadsCount, contracts, referrals, commissionTotal, pendingCommission, confirmedAt, commissionIsEstimate },
     monthlySettlements,
+    contract: contractInfo,
   };
 }
 

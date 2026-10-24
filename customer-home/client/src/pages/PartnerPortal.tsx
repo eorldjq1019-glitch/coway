@@ -4,6 +4,7 @@ import { PartnerBankAccountCard } from "@/components/partner/PartnerBankAccountC
 import { PartnerShareLinkCard } from "@/components/partner/PartnerShareLinkCard";
 import { PartnerMonthlySettlements } from "@/components/partner/PartnerMonthlySettlements";
 import { PartnerReviewStatusCard } from "@/components/partner/PartnerReviewStatusCard";
+import { PartnerContractCard } from "@/components/partner/PartnerContractCard";
 import { PARTNER_PORTAL_TEXTS } from "@/components/partner/partnerPortalTexts";
 import { Users, TrendingUp, Award, ShieldCheck, Clock } from "lucide-react";
 import type { PartnerPortalInboxItem } from "@shared/partnerPortalTypes";
@@ -149,6 +150,9 @@ export default function PartnerPortal() {
           trainingCompleted={review?.trainingCompleted}
           isLoading={reviewStatusQuery.isLoading}
         />
+
+        {/* 3-1. Contract Card (PL-EC1) */}
+        <PartnerContractCard contract={summary?.contract} />
 
         {/* 4. Referral Share Link */}
         {summary?.code && <PartnerShareLinkCard code={summary.code} />}

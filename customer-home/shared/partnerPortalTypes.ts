@@ -30,4 +30,9 @@ export interface PartnerPortalSummary {
   branchId: string;
   stats: PartnerPortalSummaryStats;
   monthlySettlements: PartnerPortalMonthlySettlement[];
+  contract?: {
+    status: "none" | "sent" | "signed" | "declined" | "expired";
+    url: string | null;
+    signedAt: string | null;
+  };
 }
