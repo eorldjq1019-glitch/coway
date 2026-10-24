@@ -14,10 +14,10 @@ import { AdminPartnerSiteSettingsContent } from "./AdminPartnerSiteSettings";
 import "./AdminPartnerStyles.css";
 
 const TABS = [
-  { id: "analytics", label: "운영 분석", icon: BarChart3, minRole: "manager" },
-  { id: "content", label: "콘텐츠 스튜디오", icon: BookOpen, minRole: "manager" },
+  { id: "analytics", label: "운영 분석", icon: BarChart3, minRole: "agent" },
+  { id: "content", label: "콘텐츠 스튜디오", icon: BookOpen, minRole: "agent" },
   { id: "frontend", label: "세컨드잡 홈 화면", icon: LayoutTemplate, minRole: "president" },
-  { id: "campaigns", label: "추천 캠페인", icon: Megaphone, minRole: "manager" },
+  { id: "campaigns", label: "추천 캠페인", icon: Megaphone, minRole: "agent" },
   { id: "messages", label: "발송 준비 목록", icon: MessageSquare, minRole: "manager" },
   { id: "settings", label: "사이트 설정", icon: Sliders, minRole: "president" },
 ] as const;
@@ -97,7 +97,7 @@ function PartnerHubContent() {
 
 export default function AdminPartnerHub() {
   return (
-    <AdminProtected minRole="manager">
+    <AdminProtected menuId="partnerHub">
       <PartnerHubContent />
     </AdminProtected>
   );

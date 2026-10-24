@@ -160,7 +160,7 @@ function OpsDashboardContent() {
 
 export default function AdminOpsDashboard() {
   return (
-    <AdminProtected minRole="manager">
+    <AdminProtected menuId="insights">
       <OpsDashboardContent />
     </AdminProtected>
   );

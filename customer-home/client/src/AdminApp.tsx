@@ -81,11 +81,11 @@ export function Router() {
         <Route path={adminPath("/partner-leads")}><AdminProtected menuId="partnerLeads"><AdminPartnerLeads /></AdminProtected></Route>
         <Route path={adminPath("/partner-referrals")}><AdminProtected menuId="partnerReferrals"><AdminReferralPerformance /></AdminProtected></Route>
         <Route path={adminPath("/partner-hub")}><AdminProtected menuId="partnerHub"><AdminPartnerHub /></AdminProtected></Route>
-        <Route path={adminPath("/partner-content")}><AdminProtected menuId="partnerHub" minRole="manager"><AdminPartnerContent /></AdminProtected></Route>
+        <Route path={adminPath("/partner-content")}><AdminProtected menuId="partnerHub"><AdminPartnerContent /></AdminProtected></Route>
         <Route path={adminPath("/partner-frontend")}><AdminProtected menuId="partnerHub" minRole="president"><AdminPartnerFrontend /></AdminProtected></Route>
-        <Route path={adminPath("/partner-campaigns")}><AdminProtected menuId="partnerHub" minRole="manager"><AdminPartnerCampaigns /></AdminProtected></Route>
+        <Route path={adminPath("/partner-campaigns")}><AdminProtected menuId="partnerHub"><AdminPartnerCampaigns /></AdminProtected></Route>
         <Route path={adminPath("/partner-messages")}><AdminProtected menuId="partnerHub" minRole="manager"><AdminPartnerMessages /></AdminProtected></Route>
-        <Route path={adminPath("/partner-analytics")}><AdminProtected menuId="partnerHub" minRole="manager"><AdminPartnerAnalytics /></AdminProtected></Route>
+        <Route path={adminPath("/partner-analytics")}><AdminProtected menuId="partnerHub"><AdminPartnerAnalytics /></AdminProtected></Route>
         <Route path={adminPath("/partner-settings")}><AdminProtected menuId="partnerHub" minRole="president"><AdminPartnerSiteSettings /></AdminProtected></Route>
         <Route path={adminPath("/insights")}><AdminProtected menuId="insights"><AdminOpsDashboard /></AdminProtected></Route>
         <Route path={ADMIN_BASE + "/visitors"}><Redirect to={adminPath("/insights")} replace /></Route>
