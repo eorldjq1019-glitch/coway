@@ -50,4 +50,22 @@ describe("screensContent", () => {
     expect(inboxHelp?.route).toBe("/inbox");
     expect(inboxHelp?.summary).toBe(SCREEN_HELP["/inbox"].summary);
   });
+
+  it('/partner-hub 및 /insights의 역할별 minRole이 올바르게 설정되어 있다', () => {
+    const hub = SCREEN_HELP["/partner-hub"];
+    expect(hub).toBeDefined();
+
+    const findTask = (prefix: string) => hub.tasks.find((t) => t.text.startsWith(prefix));
+    expect(findTask("운영 분석")?.minRole).toBe("agent");
+    expect(findTask("콘텐츠 스튜디오")?.minRole).toBe("agent");
+    expect(findTask("추천 캠페인")?.minRole).toBe("agent");
+    expect(findTask("발송 준비 목록")?.minRole).toBe("manager");
+
+    const insights = SCREEN_HELP["/insights"];
+    expect(insights).toBeDefined();
+    expect(insights.tasks).toHaveLength(3);
+    for (const task of insights.tasks) {
+      expect(task.minRole).toBe("agent");
+    }
+  });
 });
