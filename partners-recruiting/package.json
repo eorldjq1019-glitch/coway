@@ -125,6 +125,8 @@
     "@builder.io/vite-plugin-jsx-loc": {
       "vite": "$vite"
     },
+    "katex": "^0.18.11",
+    "undici": "^8.12.3",
     "zod": "^4.6.6"
   }
 }
