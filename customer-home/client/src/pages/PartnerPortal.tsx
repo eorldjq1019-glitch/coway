@@ -5,6 +5,7 @@ import { PartnerShareLinkCard } from "@/components/partner/PartnerShareLinkCard"
 import { PartnerMonthlySettlements } from "@/components/partner/PartnerMonthlySettlements";
 import { PartnerReviewStatusCard } from "@/components/partner/PartnerReviewStatusCard";
 import { PartnerContractCard } from "@/components/partner/PartnerContractCard";
+import { PartnerDocUploadCard } from "@/components/partner/PartnerDocUploadCard";
 import { PARTNER_PORTAL_TEXTS } from "@/components/partner/partnerPortalTexts";
 import { Users, TrendingUp, Award, ShieldCheck, Clock } from "lucide-react";
 import type { PartnerPortalInboxItem } from "@shared/partnerPortalTypes";
@@ -16,20 +17,9 @@ export default function PartnerPortal() {
   const [match2, params2] = useRoute("/:lang/partner/p/:token");
   const token = (match1 ? params1?.token : match2 ? params2?.token : "") ?? "";
 
-  const summaryQuery = trpc.partnerPortal.summary.useQuery(
-    { token },
-    { enabled: Boolean(token), retry: false }
-  );
-
-  const inboxQuery = trpc.partnerPortal.inbox.useQuery(
-    { token },
-    { enabled: Boolean(token), retry: false }
-  );
-
-  const reviewStatusQuery = trpc.partnerPortal.reviewStatus.useQuery(
-    { token },
-    { enabled: Boolean(token), retry: false }
-  );
+  const summaryQuery = trpc.partnerPortal.summary.useQuery({ token }, { enabled: Boolean(token), retry: false });
+  const inboxQuery = trpc.partnerPortal.inbox.useQuery({ token }, { enabled: Boolean(token), retry: false });
+  const reviewStatusQuery = trpc.partnerPortal.reviewStatus.useQuery({ token }, { enabled: Boolean(token), retry: false });
 
   const summary = summaryQuery.data;
   const inbox = (inboxQuery.data as PartnerPortalInboxItem[]) ?? [];
@@ -160,8 +150,9 @@ export default function PartnerPortal() {
         {/* 5. Monthly Settlements */}
         <PartnerMonthlySettlements settlements={summary?.monthlySettlements ?? []} />
 
-        {/* 6. Bank Account Registration Card */}
+        {/* 6. Bank Account & Documents Registration Cards */}
         <PartnerBankAccountCard token={token} />
+        <PartnerDocUploadCard token={token} />
 
         {/* 7. Inbox / Referred Leads */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">

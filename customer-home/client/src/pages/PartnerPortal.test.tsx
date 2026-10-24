@@ -84,6 +84,19 @@ vi.mock("@/lib/trpc", () => ({
           isLoading: false,
         }),
       },
+      docs: {
+        useQuery: () => ({
+          data: [],
+          isError: false,
+          isLoading: false,
+        }),
+      },
+      uploadDoc: {
+        useMutation: () => ({
+          mutateAsync: vi.fn(),
+          isPending: false,
+        }),
+      },
     },
   },
 }));
