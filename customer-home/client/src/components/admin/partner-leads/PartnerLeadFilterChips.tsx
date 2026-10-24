@@ -76,7 +76,7 @@ export const PartnerLeadFilterChips: React.FC<PartnerLeadFilterChipsProps> = ({
           <option value="all">담당자: 전체</option>
           <option value="unassigned">미배정</option>
           {staffList.map((s) => (
-            <option key={s.openId || s.id} value={s.openId || s.id}>
+            <option key={s.id} value={s.openId || s.id}>
               {s.name || s.openId || s.id}
             </option>
           ))}
