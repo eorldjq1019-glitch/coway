@@ -65,7 +65,7 @@ export const PerformanceUsageList: React.FC<PerformanceUsageListProps> = ({ usag
                     </span>
                   </td>
                   <td style={{ padding: "8px 12px", textAlign: "right", color: "var(--admin-text-muted)" }}>
-                    {fmtKst(u.createdAt, { dateStyle: "short", timeStyle: "short" })}
+                    {fmtKst(u.createdAt, { dateStyle: "medium", timeStyle: "short" })}
                   </td>
                 </tr>
               );

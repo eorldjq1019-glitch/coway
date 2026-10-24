@@ -73,7 +73,7 @@ export const RewardAdjustmentsPanel: React.FC<RewardAdjustmentsPanelProps> = ({ 
                 <div className="text-[11px] text-[var(--admin-text-muted)] flex items-center gap-2">
                   <span>{item.reason}</span>
                   <span>·</span>
-                  <time>{fmtKst(item.createdAt, { dateStyle: "short" })}</time>
+                  <time>{fmtKst(item.createdAt, { dateStyle: "medium" })}</time>
                 </div>
               </div>
 

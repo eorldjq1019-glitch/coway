@@ -148,7 +148,7 @@ function AnalyticsContent() {
                       <strong style={{ display: "block", fontSize: "0.9rem" }}>{item.title}</strong>
                       <p style={{ margin: "0.2rem 0", fontSize: "0.85rem", color: "var(--admin-text-muted)" }}>{item.body}</p>
                       <small style={{ color: "var(--admin-text-muted)" }}>
-                        {fmtKst(item.createdAt, { dateStyle: "short", timeStyle: "short" })}
+                        {fmtKst(item.createdAt, { dateStyle: "medium", timeStyle: "short" })}
                       </small>
                     </div>
                     <button

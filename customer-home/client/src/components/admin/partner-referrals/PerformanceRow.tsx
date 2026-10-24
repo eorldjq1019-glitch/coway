@@ -115,7 +115,7 @@ export const PerformanceRow: React.FC<PerformanceRowProps> = ({
         </td>
 
         <td data-label="최근 유입" style={{ ...cellStyle, fontSize: "12px", color: "var(--admin-text-muted)" }}>
-          {item.lastUsageAt ? fmtKst(item.lastUsageAt, { dateStyle: "short" }) : "—"}
+          {item.lastUsageAt ? fmtKst(item.lastUsageAt, { dateStyle: "medium" }) : "—"}
         </td>
 
         <td data-label="관리" style={{ ...cellStyle, textAlign: "right" }}>

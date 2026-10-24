@@ -7,6 +7,8 @@
   border-radius: var(--admin-radius-pill, 999px);
   border: 1px solid var(--admin-card-border);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  min-height: 36px;
+  box-sizing: border-box;
 }
 .agent-status-dot {
   width: 8px;
@@ -27,6 +29,9 @@
   cursor: pointer;
   outline: none;
   padding-right: 4px;
+  min-height: 28px;
+  height: 28px;
+  line-height: 28px;
 }
 
 .agent-status-bar { color: var(--admin-text-main); }

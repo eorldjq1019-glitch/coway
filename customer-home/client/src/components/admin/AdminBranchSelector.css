@@ -25,4 +25,8 @@
   border-radius: var(--admin-radius-sm);
   outline: none;
   cursor: pointer;
+  min-height: 32px;
+  height: 32px;
+  max-width: 42vw;
+  text-overflow: ellipsis;
 }
