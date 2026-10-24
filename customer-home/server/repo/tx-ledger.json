@@ -1060,6 +1060,26 @@
       "reads": null,
       "guarantee": null,
       "raceTest": null
+    },
+    {
+      "site": "server/db/partnerContract.ts#setPartnerContractByAdmin#1",
+      "line": 84,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/partnerContract/contractWebhook.ts#handlePartnerContractWebhook#1",
+      "line": 66,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
     }
   ]
 }

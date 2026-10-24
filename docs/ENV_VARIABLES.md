@@ -94,4 +94,5 @@
 | `VITE_PARTNERS_SITE_URL` | customer | 선택 | 파트너스(세컨드잡) 사이트 주소 — 관리자 캠페인 링크에 사용 | https://good.cowaygoodlife.kr | customer-home/client/src/lib/campaignText.ts:1 |
 | `VITE_SUPABASE_ANON_KEY` | customer | 선택 | Supabase 프론트엔드 공개 익명 키 | 클라이언트 직접 Supabase 접근 비활성 | customer-home/server/_core/env.ts:29 |
 | `VERCEL_SPEND_WEBHOOK_SECRET` | customer | 선택 (비밀) | Vercel 지출 웹훅 서명 검증 시크릿 (비밀) | 미설정 시 웹훅 수신 503 반환 | customer-home/server/_core/env.ts:48 |
+| `PARTNER_CONTRACT_WEBHOOK_SECRET` | customer | 선택 (비밀) | 외주 전자계약 웹훅 서명 검증 시크릿 | 미설정 시 웹훅 수신 503 | customer-home/server/_core/env.ts:51 |
 | `VERCEL_TEAM_ID` | customer | 선택 | Vercel 팀 식별자 (웹훅 payload 일치 검증) | 미설정 시 팀 ID 검증 생략 | customer-home/server/_core/env.ts:49 |

@@ -59,6 +59,7 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   owner_auto_promoted: "총괄 관리자 자동 승격",
   "owner.auto_promoted": "총괄 관리자 자동 승격",
   "partner.approve": "파트너 승인",
+  "partner.contract_update": "파트너 계약 정보 변경",
   "partner.portal_link_sent": "파트너 포털 링크 발송",
   "partner.reject": "파트너 거절",
   "partner.reveal_bank_account": "파트너 계좌번호 열람",
