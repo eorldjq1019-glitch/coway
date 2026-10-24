@@ -1,8 +1,17 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
+
+vi.mock("./storagePrivate.js", () => ({
+  privatePut: vi.fn(async (key: string) => ({ key })),
+  privateSignedUrl: vi.fn(async (key: string) => `https://signed.example.com/${key}`),
+  privateDelete: vi.fn(async () => true),
+}));
+
 import { TRPCError } from "@trpc/server";
+
 import { getTestDb, callerAs, TEST_USERS } from "./integration.setup.js";
 import { savePartnerBankAccount } from "./db/partnerBankAccounts.js";
 import { generatePartnerPortalToken } from "./db/partnerPortal.js";
+import { privatePut } from "./storagePrivate.js";
 
 describe("partnerAdmin.createSurvey", () => {
   const db = getTestDb();
@@ -140,6 +149,7 @@ describe("partnerPortal.uploadDoc", () => {
   let token = "";
 
   beforeEach(async () => {
+    vi.mocked(privatePut).mockClear();
     token = generatePartnerPortalToken({ partnerId, branchId: "gangnam", code: "P-DOC" });
     await db.collection("referralCodes").doc("P-DOC").set({
       code: "P-DOC",
@@ -173,6 +183,9 @@ describe("partnerPortal.uploadDoc", () => {
     expect(docSnap.data()?.docType).toBe("id_card");
     expect(docSnap.data()?.fileUrl).toBe("");
     expect(docSnap.data()?.fileKey).toMatch(/^partner-docs\//);
+
+    expect(privatePut).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(privatePut).mock.calls[0][0]).toMatch(/^partner-docs\/partner-upload-doc-test\//);
   });
 
   it("유효하지 않은 토큰으로 업로드 시 UNAUTHORIZED 거절된다", async () => {
@@ -186,5 +199,9 @@ describe("partnerPortal.uploadDoc", () => {
         mimeType: "image/png",
       })
     ).rejects.toThrow(TRPCError);
+
+    expect(privatePut).toHaveBeenCalledTimes(0);
+    const snap = await db.collection("partner_documents").where("partnerId", "==", partnerId).get();
+    expect(snap.size).toBe(0);
   });
 });
