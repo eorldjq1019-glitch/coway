@@ -42,8 +42,8 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 미배정 탭은 담당자가 지정되지 않은 상담 목록입니다." },
     ],
     sourceFiles: ["client/src/pages/AdminInbox.tsx"],
-    sourceHash: "77f169e23adb",
-    reviewedAt: "2026-10-23",
+    sourceHash: "5bc1d654e762",
+    reviewedAt: "2026-10-25",
   },
   "/customers": {
     route: "/customers",

@@ -46,11 +46,11 @@ export const AdminInbox: React.FC = () => {
             </h2>
             <p className="text-xs text-[var(--admin-text-muted)]">{t("inbox.subtitle", { defaultValue: "내게 배정된 상담과 실시간 SLA 마감 리스트" })}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setRealtimeMode((prev) => !prev)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium border transition-colors ${realtimeMode ? "border-[var(--admin-success-border)] bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]" : "border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}
-              title={realtimeMode ? "Realtime polling: 15s" : "Normal polling: 60s"}
+              className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium border transition-colors ${realtimeMode ? "border-[var(--admin-success-border)] bg-[var(--admin-success-soft)] text-[var(--admin-success-text)]" : "border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-text-muted)] hover:text-[var(--admin-text-main)]"}`}
+              title={realtimeMode ? "15초마다 새로고침" : "60초마다 새로고침"}
             >
               {realtimeMode ? "자동 새로고침 켜짐" : "자동 새로고침 꺼짐"}
             </button>

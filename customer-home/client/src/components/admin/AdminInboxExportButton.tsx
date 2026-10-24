@@ -68,7 +68,7 @@ const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ so
 
   return (
     <>
-      <button data-testid="admin-inbox-export-btn" onClick={() => setOpen(true)} className="flex items-center gap-1.5 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-text-main)] transition-colors hover:border-[var(--admin-accent)] hover:bg-[var(--admin-accent-glow)] hover:text-[var(--admin-accent-text)]">
+      <button data-testid="admin-inbox-export-btn" onClick={() => setOpen(true)} className="whitespace-nowrap flex items-center gap-1.5 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-text-main)] transition-colors hover:border-[var(--admin-accent)] hover:bg-[var(--admin-accent-glow)] hover:text-[var(--admin-accent-text)]">
         <FileSpreadsheet className="h-3.5 w-3.5 text-[var(--admin-accent-text)]" />
         <span>{btnText}</span>
       </button>

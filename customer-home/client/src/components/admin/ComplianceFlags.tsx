@@ -46,7 +46,7 @@ export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = ""
 
   return (
     <div className={`rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 text-xs text-[var(--admin-text-main)] space-y-4 ${className}`}>
-      <div className="flex items-center justify-between border-b border-[var(--admin-card-border)] pb-3">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--admin-card-border)] pb-3">
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-5 w-5 text-[var(--admin-danger-text)]" />
           <div>
@@ -54,7 +54,7 @@ export const ComplianceFlags: React.FC<ComplianceFlagsProps> = ({ className = ""
             <p className="text-[11px] text-[var(--admin-text-muted)]">{t("compliance.subtitle")}</p>
           </div>
         </div>
-        <span className="rounded-full bg-[var(--admin-danger-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--admin-danger-text)] ring-1 ring-[var(--admin-danger-border)]">
+        <span className="rounded-full bg-[var(--admin-danger-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--admin-danger-text)] ring-1 ring-[var(--admin-danger-border)] whitespace-nowrap shrink-0">
           {flags.filter((f) => f.status === "held").length}건 보류 중
         </span>
       </div>

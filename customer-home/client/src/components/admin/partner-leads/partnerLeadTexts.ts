@@ -59,7 +59,7 @@ export const PARTNER_LEAD_TEXTS = {
   recommenderCode: "유입 추천코드",
   duplicateCount: "중복 지원",
   directInflow: "직접 유입",
-  noUtm: "UTM 없음",
+  noUtm: "유입 경로 없음",
   unassigned: "미배정",
 
   // Approval Section

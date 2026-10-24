@@ -87,3 +87,16 @@
 .admin-shell-dark .admin-handover-meta { color: var(--admin-text-muted, #8ba396); }
 .admin-shell-dark .admin-handover-item.priority-urgent { background: rgba(220, 38, 38, 0.15); }
 .admin-shell-dark .admin-handover-item.priority-important { background: rgba(217, 119, 6, 0.15); }
+
+.admin-handover-head { gap: 10px; flex-wrap: wrap; }
+.admin-handover-head > div:first-child { flex: 1 1 220px; min-width: 0; }
+.admin-handover-radio-label { padding: 5px 10px; border: 1px solid var(--admin-card-border); border-radius: 999px; font-size: 12px; font-weight: 600; }
+.admin-handover-radio-label input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.admin-handover-radio-label:has(input:checked) { border-color: currentColor; background: var(--admin-bg); }
+.admin-handover-radio-label:has(input:focus-visible) { outline: 2px solid var(--admin-accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .admin-handover-card { padding: 16px; }
+  .admin-handover-head { flex-direction: column; align-items: stretch; }
+  .admin-handover-input-group > * { flex: 1 1 100%; }
+  .admin-handover-radios { justify-content: flex-start; }
+}

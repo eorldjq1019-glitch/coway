@@ -66,7 +66,7 @@ export const HqReportExportButton: React.FC = () => {
         onClick={() => { if (isAvailable) setOpen(true); }}
         disabled={!isAvailable}
         title={buttonTitle}
-        className="flex items-center gap-1.5 rounded-lg border border-[var(--admin-warning-border)] bg-[var(--admin-warning-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-warning-text)] transition-colors hover:border-[var(--admin-warning-border)] hover:bg-[var(--admin-warning-soft)] disabled:opacity-50 disabled:cursor-not-allowed"
+        className="whitespace-nowrap flex items-center gap-1.5 rounded-lg border border-[var(--admin-warning-border)] bg-[var(--admin-warning-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--admin-warning-text)] transition-colors hover:border-[var(--admin-warning-border)] hover:bg-[var(--admin-warning-soft)] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Lock className="h-3.5 w-3.5 text-[var(--admin-warning-text)]" />
         <span>{t("admin.inbox.hqExportBtn")}</span>

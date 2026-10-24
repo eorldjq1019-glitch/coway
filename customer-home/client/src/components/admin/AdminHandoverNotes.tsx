@@ -114,16 +114,16 @@ export function AdminHandoverNotes({ branchId: branchIdProp }: Props) {
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); if (noteText.trim() && branchId) addNote.mutate({ entityType: "branch", entityId: branchId, body: noteText.trim(), priority }); }} className="admin-handover-input-group">
           <Input style={{ flex: "1 1 200px", minWidth: 0 }} value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder={HANDOVER_TEXTS.inputPlaceholder} disabled={!branchId || addNote.isPending} />
-          <div className="admin-handover-radios" style={{ display: "flex", gap: "8px", alignItems: "center", flexShrink: 0, whiteSpace: "nowrap" }}>
-            <label className="admin-handover-radio-label" style={{ fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "3px", cursor: "pointer", whiteSpace: "nowrap", color: priority === "urgent" ? "var(--admin-danger)" : "var(--admin-text-muted)" }}>
+          <div className="admin-handover-radios">
+            <label className="admin-handover-radio-label" style={{ color: priority === "urgent" ? "var(--admin-danger)" : "var(--admin-text-muted)" }}>
               <input type="radio" name="p-new" checked={priority === "urgent"} onChange={() => setPriority("urgent")} />
               <span>{HANDOVER_TEXTS.priorityUrgent}</span>
             </label>
-            <label className="admin-handover-radio-label" style={{ fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "3px", cursor: "pointer", whiteSpace: "nowrap", color: priority === "important" ? "var(--admin-warning)" : "var(--admin-text-muted)" }}>
+            <label className="admin-handover-radio-label" style={{ color: priority === "important" ? "var(--admin-warning)" : "var(--admin-text-muted)" }}>
               <input type="radio" name="p-new" checked={priority === "important"} onChange={() => setPriority("important")} />
               <span>{HANDOVER_TEXTS.priorityImportant}</span>
             </label>
-            <label className="admin-handover-radio-label" style={{ fontSize: "11px", display: "inline-flex", alignItems: "center", gap: "3px", cursor: "pointer", whiteSpace: "nowrap", color: priority === "normal" ? "var(--admin-text-main)" : "var(--admin-text-muted)" }}>
+            <label className="admin-handover-radio-label" style={{ color: priority === "normal" ? "var(--admin-text-main)" : "var(--admin-text-muted)" }}>
               <input type="radio" name="p-new" checked={priority === "normal"} onChange={() => setPriority("normal")} />
               <span>{HANDOVER_TEXTS.priorityNormal}</span>
             </label>
