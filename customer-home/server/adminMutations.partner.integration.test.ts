@@ -1,11 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
 
-vi.mock("./storagePrivate.js", () => ({
-  privatePut: vi.fn(async (key: string) => ({ key })),
-  privateSignedUrl: vi.fn(async (key: string) => `https://signed.example.com/${key}`),
-  privateDelete: vi.fn(async () => true),
-}));
-
 import { TRPCError } from "@trpc/server";
 
 import { getTestDb, callerAs, TEST_USERS } from "./integration.setup.js";

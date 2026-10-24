@@ -17,6 +17,12 @@ vi.mock("./firebaseToken.js", async (importOriginal) => {
   };
 });
 
+vi.mock("./storagePrivate.js", () => ({
+  privatePut: vi.fn(async (key: string) => ({ key })),
+  privateSignedUrl: vi.fn(async (key: string) => `https://signed.example.test/${key}`),
+  privateDelete: vi.fn(async () => true),
+}));
+
 const APP_NAME = "qa-integ";
 
 export function getTestDb(): Firestore {
