@@ -190,6 +190,9 @@ describe("partnerPortal.uploadDoc", () => {
 
   it("유효하지 않은 토큰으로 업로드 시 UNAUTHORIZED 거절된다", async () => {
     const caller = callerAs();
+    const beforeSnap = await db.collection("partner_documents").where("partnerId", "==", partnerId).get();
+    const beforeCount = beforeSnap.size;
+
     await expect(
       caller.partnerPortal.uploadDoc({
         token: ["invalid", "expired", "token"].join("."),
@@ -201,7 +204,7 @@ describe("partnerPortal.uploadDoc", () => {
     ).rejects.toThrow(TRPCError);
 
     expect(privatePut).toHaveBeenCalledTimes(0);
-    const snap = await db.collection("partner_documents").where("partnerId", "==", partnerId).get();
-    expect(snap.size).toBe(0);
+    const afterSnap = await db.collection("partner_documents").where("partnerId", "==", partnerId).get();
+    expect(afterSnap.size).toBe(beforeCount);
   });
 });
