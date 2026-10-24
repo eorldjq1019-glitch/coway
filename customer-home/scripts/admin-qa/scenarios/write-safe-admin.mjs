@@ -16,7 +16,7 @@ async function seedLaneAgent(adminDb) {
     {
       openId: "qa-lane-agent",
       name: "QA상담원",
-      email: "qa-lane-agent@coway-2026.local",
+      email: "qa-lane-agent@example.com",
       role: "agent",
       branchId: null,
       workStatus: "active",
