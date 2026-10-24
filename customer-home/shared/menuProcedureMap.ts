@@ -88,6 +88,8 @@ export const MENU_RESTRICT_PROCEDURES: Readonly<Record<string, MenuList>> = {
   "partnerAdmin.analytics": ["partnerHub"],
   "partnerAdmin.approvePartner": ["partnerLeads"],
   "partnerAdmin.bankAccountView": ["partnerLeads"],
+  "partnerAdmin.contractView": ["partnerLeads"],
+  "partnerAdmin.setContract": ["partnerLeads"],
   "partnerAdmin.campaigns": ["partnerHub"],
   "partnerAdmin.content": ["partnerHub"],
   "partnerAdmin.leadDetail": ["partnerLeads"],

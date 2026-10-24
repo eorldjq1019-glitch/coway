@@ -33,8 +33,7 @@ export const partnerAdminRouter = router({
     const detail = await getOperationsLead(input.id);
     if (!detail) return null;
     const bId = (detail.lead as any)?.branchId;
-    if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) return null;
-    return detail;
+    return (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) ? null : detail;
   }),
   updateLead: firebaseAgentProcedure.input(leadUpdateSchema).mutation(async ({ input, ctx }) => {
     await assertLeadAccessById(input.id, ctx.user);
@@ -50,8 +49,7 @@ export const partnerAdminRouter = router({
     const bId = await resolvePartnerBranchId(input.consultationId, true);
     if (!bId) throw new TRPCError({ code: "NOT_FOUND", message: "존재하지 않는 상담 신청입니다." });
     if (ctx.branchScope.kind === "only" && !ctx.branchScope.ids.includes(bId)) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
-    const { approvePartnerWithPortal } = await import("../db/partnerApproval.js");
-    return approvePartnerWithPortal({ consultationId: input.consultationId, branchId: bId, actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, mode: "manual" });
+    return (await import("../db/partnerApproval.js")).approvePartnerWithPortal({ consultationId: input.consultationId, branchId: bId, actorId: ctx.user?.openId ?? "firebase-admin", actorEmail: ctx.user?.email ?? null, mode: "manual" });
   }),
   rejectPartner: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1) })).mutation(async ({ input, ctx }) => {
     await assertLeadAccessById(input.consultationId, ctx.user);
@@ -133,9 +131,7 @@ export const partnerAdminRouter = router({
   upsertCareerCard: presidentProcedure.input(upsertCareerCardInputSchema).mutation(({ input }) => upsertCareerCard(input)),
   deleteCareerCard: presidentProcedure.input(z.object({ id: z.string().min(1) })).mutation(async ({ input, ctx }) => { await deleteCareerCard(input.id); void createAuditLog({ actorId: ctx.user?.openId ?? "president", actorEmail: ctx.user?.email ?? null, action: "partner_cms.delete", entityType: "career_card", entityId: input.id, afterJson: { id: input.id, kind: "careerCard" } }).catch((err) => captureServerError(err, { stage: "partnerAdmin.deleteCareerCard.audit" })); return { success: true }; }),
   uploadImage: presidentProcedure.input(uploadImageInputSchema).mutation(async ({ input }) => {
-    let validated;
-    try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); }
-    catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
+    let validated; try { validated = validateUploadFile({ base64: input.base64, declaredMime: input.mimeType, fileName: input.fileName, allowedMimes: ["image/jpeg", "image/png", "image/webp"] }); } catch (err: any) { throw new TRPCError({ code: "BAD_REQUEST", message: err?.message || "이미지 유효성 검증에 실패했습니다." }); }
     if (validated.buffer.length > UPLOAD_MAX_BYTES) throw new TRPCError({ code: "BAD_REQUEST", message: `이미지 크기는 ${UPLOAD_MAX_LABEL}를 초과할 수 없습니다.` });
     return storagePut(`partners-assets/${input.folder}/${validated.safeFileName}`, validated.buffer, validated.detectedMime);
   }),
@@ -156,10 +152,21 @@ export const partnerAdminRouter = router({
   }),
   bankAccountView: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input, ctx }) => {
     if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-    const lead = await assertLeadAccessById(input.partnerId, ctx.user);
-    const bId = (lead as any)?.branchId;
+    const lead = await assertLeadAccessById(input.partnerId, ctx.user), bId = (lead as any)?.branchId;
     if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
     return (await import("../db/partnerBankAccounts.js")).getPartnerBankAccountAdminView(input.partnerId);
+  }),
+  contractView: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input, ctx }) => {
+    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    const lead = await assertLeadAccessById(input.partnerId, ctx.user), bId = (lead as any)?.branchId;
+    if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
+    return (await import("../db/partnerContract.js")).getPartnerContract(input.partnerId);
+  }),
+  setContract: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1), status: z.enum(["none", "sent", "signed", "declined", "expired"]).optional(), url: z.string().nullable().optional(), externalId: z.string().max(200).nullable().optional(), documentUrl: z.string().nullable().optional(), version: z.string().max(50).nullable().optional() })).mutation(async ({ input, ctx }) => {
+    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
+    const lead = await assertLeadAccessById(input.partnerId, ctx.user), bId = (lead as any)?.branchId;
+    if (ctx.branchScope.kind === "only" && (!bId || !ctx.branchScope.ids.includes(bId))) throw new TRPCError({ code: "FORBIDDEN", message: "해당 지점의 권한이 없습니다." });
+    return (await import("../db/partnerContract.js")).setPartnerContractByAdmin({ id: input.partnerId, status: input.status, url: input.url, externalId: input.externalId, documentUrl: input.documentUrl, version: input.version }, { actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin", actorEmail: ctx.user?.email ?? null, role: ctx.user?.role });
   }),
   settlementSummary: presidentProcedure.input(z.object({ yearMonth: z.string().default(() => monthKeyKst()) })).query(async ({ input }) => (await import("../db/partnerSettlementExport.js")).getMonthlySettlementSummary(input.yearMonth)),
   activePortalTokens: branchScopedProcedure.input(z.object({ partnerId: z.string().min(1) })).query(async ({ input, ctx }) => {
@@ -170,8 +177,7 @@ export const partnerAdminRouter = router({
     const snap = await (await import("../_core/firestore.js")).firestore.collection("partnerPortalTokens").where("partnerId", "==", input.partnerId).limit(500).get();
     const now = Math.floor(Date.now() / 1000);
     return snap.docs.map((d) => {
-      const data = d.data(), ca = data.createdAt;
-      const createdAt = ca?.toDate ? ca.toDate().toISOString() : (typeof ca === "string" ? ca : new Date().toISOString());
+      const data = d.data(), ca = data.createdAt, createdAt = ca?.toDate ? ca.toDate().toISOString() : (typeof ca === "string" ? ca : new Date().toISOString());
       return { jti: d.id, partnerId: data.partnerId, branchId: data.branchId || "main", code: data.code || "", createdAt, exp: data.exp || 0, revokedAt: data.revokedAt || null };
     }).filter((t) => !t.revokedAt && t.exp > now && (ctx.branchScope.kind !== "only" || ctx.branchScope.ids.includes(t.branchId))).slice(0, 100);
   }),
@@ -186,8 +192,7 @@ export const partnerAdminRouter = router({
     return { success: true };
   }),
   markPortalLinkSent: firebaseAdminProcedure.input(z.object({ consultationId: z.string().min(1), sent: z.boolean().default(true) })).mutation(async ({ input, ctx }) => {
-    const { markPortalLinkSent } = await import("../db/partnerLeads.js");
-    const res = await markPortalLinkSent(input.consultationId, input.sent);
+    const res = await (await import("../db/partnerLeads.js")).markPortalLinkSent(input.consultationId, input.sent);
     await createAuditLog({ actorId: ctx.user?.openId ?? ctx.user?.id ?? "admin", actorEmail: ctx.user?.email ?? null, action: "partner.portal_link_sent", entityType: "consultation", entityId: input.consultationId, afterJson: { portalLinkSentAt: res.portalLinkSentAt } });
     return res;
   }),

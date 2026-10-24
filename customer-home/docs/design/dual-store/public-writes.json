@@ -1,8 +1,8 @@
 {
   "meta": {
     "specRows": 55,
-    "provisionalMax": 2,
-    "rowCount": 63,
+    "provisionalMax": 3,
+    "rowCount": 64,
     "reviewedUnresolved": [
       {
         "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -1470,7 +1470,7 @@
         "name": "POST /api/csp-report"
       },
       "file": "server/_core/app.ts",
-      "line": 81,
+      "line": 82,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -1503,7 +1503,7 @@
         "name": "POST /api/track"
       },
       "file": "server/_core/app.ts",
-      "line": 150,
+      "line": 157,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -1532,6 +1532,35 @@
       "provisional": false
     },
     {
+      "id": "express:customer:POST /api/webhooks/partner-contract@server/_core/cronPublicRoutes.ts#1",
+      "app": "customer",
+      "entry": {
+        "type": "express",
+        "name": "POST /api/webhooks/partner-contract"
+      },
+      "file": "server/_core/cronPublicRoutes.ts",
+      "line": 12,
+      "chain": [
+        "handlePartnerContractWebhook",
+        "assertRateLimit",
+        "consultationDoc",
+        "typeToStatus",
+        "createAuditLog"
+      ],
+      "writes": [
+        "server/db/auditLogs.ts:24:add",
+        "server/partnerContract/contractWebhook.ts:134:runTransaction",
+        "server/partnerContract/contractWebhook.ts:198:update"
+      ],
+      "unresolved": [],
+      "viaBestEffort": false,
+      "class": "확인 필요",
+      "kind": null,
+      "note": null,
+      "specRow": null,
+      "provisional": true
+    },
+    {
       "id": "express:customer:POST /api/webhooks/vercel-spend@server/_core/cronPublicRoutes.ts#1",
       "app": "customer",
       "entry": {
@@ -1539,7 +1568,7 @@
         "name": "POST /api/webhooks/vercel-spend"
       },
       "file": "server/_core/cronPublicRoutes.ts",
-      "line": 10,
+      "line": 11,
       "chain": [
         "handleVercelSpendWebhook",
         "assertRateLimit",
