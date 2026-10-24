@@ -8,12 +8,19 @@ owns:
   - _prod_batches/REPORT_PL-DOC1b.md
 owns_source: 클로드 확인(main f042887) — c:/tmp/dep1024 QA 레인 `facts-full.integration.json` 실패 1건(위 시험, partnerPortal.ts:154 TRPCError). 같은 파일 :137-196 describe("partnerPortal.uploadDoc") 가 성공 경로(:157-175, fileKey `^partner-docs\/`·fileUrl "" 단언)와 거부 경로(:177-) 두 개. `grep -rlE "uploadDoc|partnerDocsView|reviewPartnerDoc|setContract|contractView|partner-contract" --include=*.integration.test.ts server` → 이 파일 하나. 비공개 저장소 모듈은 server/storagePrivate.ts(privatePut·privateSignedUrl·privateDelete). (B) PartnerLeadFilterChips.tsx:79 `<option key={s.openId || s.id} value={s.openId || s.id}>`(PLD1 2dbb9fb 추가), staffList 는 server/db/partnerLeads.ts:19 listStaffUsers 가 `{id: 문서id, openId: data.openId 또는 문서id}` 로 준다. 선례 PartnerLeadDetailSections.tsx:143 은 이미 `key={s.id}`. 기존 시험 PartnerLeadFilterChips.test.tsx 는 건드리지 않는다.
 verify: firebase emulators:exec --only firestore --project coway-2026 "cd customer-home && npx vitest run --config vitest.integration.config.ts server/adminMutations.partner.integration.test.ts" && cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
+prior_failure:
+  - 1차 거부 경로 단언 `partner_documents where partnerId == 이 시험 partnerId` 의 size 0 은, 같은 describe 의 성공 시험이 먼저 같은 partnerId 로 문서를 저장하고 integration.setup 이 시험 사이에 DB 를 비우지 않아 항상 실패한다 — 레인에 시드가 없어 연동 시험이 돌지 않아 못 잡았다
 open:
   - none
 ---
 
 # PL-DOC1b — 서류 업로드 연동 시험을 비공개 저장소 기준으로
+
+## 2차 이어서 하기
+커밋 7e82408·2032e18 은 그대로 둔다. 거부 경로 시험(잘못된 토큰)만 고친다: 호출 **전에** `partner_documents where partnerId == partnerId` 건수를 세고, 거부된 뒤 다시 세어 **같은지** 단언한다(`expect(after).toBe(before)`). `privatePut` 0회 단언은 그대로. 다른 줄은 바꾸지 마라. 연동 시험은 시드가 있어야 돈다 — 이번에도 에뮬레이터 실행은 하지 말고 하네스만 돌려라(클로드가 QA 레인으로 확인). 커밋 `test(coway): PL-DOC1b 거부 경로 단언을 전후 건수 비교로` + REPORT_PL-DOC1b.md 도 커밋.
+
+(아래는 1차 원문)
 
 이 레인에서 실행. owns 밖 수정 금지(특히 server/storagePrivate.ts·partnerPortal.ts 동작 변경 금지), push 금지, 금고 접근 금지, BOM 금지, `npm install` 금지. 모든 명령 포그라운드. verify 첫 명령은 저장소 루트(이 레인 최상위)에서 실행한다 — QA 레인(scripts/admin-qa/lane.mjs:114)과 같은 방식으로 Firestore 에뮬레이터 안에서 연동 시험을 돌린다(운영 DB 접속 없음, integration.setup 이 127.0.0.1 만 허용). 에뮬레이터가 안 뜨면 원문을 REPORT 에 적고 하네스만 돌려라 — 연동 시험은 클로드가 QA 레인으로 다시 확인한다. 커밋 `test(coway): PL-DOC1b 서류 업로드 연동 시험 비공개 저장소 목` + REPORT(verify 원문 끝 40줄).
 
