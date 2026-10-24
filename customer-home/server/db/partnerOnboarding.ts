@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
+import { resolvePartnerBranchId } from "./partnerPortal.js";
 
 export interface PartnerReviewData {
   partnerId: string;
@@ -82,6 +83,8 @@ export async function submitPartnerReview(
   const notifRef = firestore.collection("appNotifications").doc(notifDocId);
   const reviewRef = firestore.collection("partnerReviews").doc(partnerId);
   const now = new Date();
+  // ponytail: 트랜잭션 밖 지점 해석 — 심사와 지점 이동이 동시에 일어나면 옛 지점에 기록될 수 있다(라우터 assertPartnerBranchAccess 도 같은 한계), 필요하면 tx.get 으로 귀속 문서 재조회
+  const branchId = (await resolvePartnerBranchId(partnerId)) ?? null;
 
   await firestore.runTransaction(async (tx) => {
     const notifSnap = await tx.get(notifRef);
@@ -103,6 +106,7 @@ export async function submitPartnerReview(
         actionUrl: `/partner/p/${partnerId}`,
         isRead: false,
         createdAt: Timestamp.fromDate(now),
+        branchId,
       });
     }
   });

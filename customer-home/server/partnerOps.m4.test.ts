@@ -74,17 +74,17 @@ describe("FX-MD4", () => {
   it("알림: president 는 세 역할, manager 는 agent·manager", async () => {
     h.notif.mockResolvedValue([]);
     await partnerAdminRouter.createCaller(caller("president")).notifications();
-    expect(h.notif).toHaveBeenLastCalledWith(["agent", "manager", "admin"]);
+    expect(h.notif).toHaveBeenLastCalledWith(["agent", "manager", "admin"], { openId: "president-1", role: "president", branchId: "hq" });
     await partnerAdminRouter.createCaller(caller("manager")).notifications();
-    expect(h.notif).toHaveBeenLastCalledWith(["agent", "manager"]);
+    expect(h.notif).toHaveBeenLastCalledWith(["agent", "manager"], { openId: "manager-1", role: "manager", branchId: "hq" });
   });
 
   it("알림 조회: 배열은 역할마다 질의, 단일 agent 는 agent 만", async () => {
     const { listPartnerAppNotifications } = await vi.importActual<typeof import("./db/partnerAnalytics.js")>("./db/partnerAnalytics.js");
-    await listPartnerAppNotifications(["agent", "manager", "admin"]);
+    await listPartnerAppNotifications(["agent", "manager", "admin"], { role: "president", branchId: "hq" });
     expect(h.roleQueries).toEqual(["agent", "manager", "admin"]);
     h.roleQueries.length = 0;
-    await listPartnerAppNotifications("agent");
+    await listPartnerAppNotifications("agent", { role: "president", branchId: "hq" });
     expect(h.roleQueries).toEqual(["agent"]);
   });
 

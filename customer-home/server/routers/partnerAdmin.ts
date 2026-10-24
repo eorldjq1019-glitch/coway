@@ -91,17 +91,11 @@ export const partnerAdminRouter = router({
   templates: firebaseAdminProcedure.query(() => ensureMessageTemplates()),
   upsertTemplate: firebaseAdminProcedure.input(messageTemplateInputSchema).mutation(({ input }) => upsertMessageTemplate(input)),
   messageQueue: presidentProcedure.query(() => listMessageQueue()),
-  updateMessageJob: firebaseAdminProcedure.input(updateMessageJobInputSchema).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
-  analytics: branchScopedProcedure.input(analyticsDaysInputSchema).query(async ({ input, ctx }) => {
-    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-    return getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000), ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids);
-  }),
-  advancedAnalytics: branchScopedProcedure.query(async ({ ctx }) => {
-    if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-    return getPartnerAdvancedAnalytics(ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids);
-  }),
-  notifications: firebaseAdminProcedure.query(({ ctx }) => listPartnerAppNotifications((({ president: ["agent", "manager", "admin"], super_admin: ["agent", "manager", "admin"], manager: ["agent", "manager"], branch_manager: ["agent", "manager"] } as Record<string, Array<"agent" | "manager" | "admin">>)[ctx.user?.role ?? ""]) ?? ["agent"])),
-  readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input }) => markPartnerAppNotificationRead(input.id)),
+  updateMessageJob: presidentProcedure.input(updateMessageJobInputSchema).mutation(({ input }) => updateMessageJobStatus(input.id, input.status, input.error)),
+  analytics: branchScopedProcedure.input(analyticsDaysInputSchema).query(async ({ input, ctx }) => getPartnerAnalytics(new Date(Date.now() - input.days * 24 * 60 * 60 * 1000), ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids)),
+  advancedAnalytics: branchScopedProcedure.query(async ({ ctx }) => getPartnerAdvancedAnalytics(ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids)),
+  notifications: firebaseAdminProcedure.query(({ ctx }) => listPartnerAppNotifications((({ president: ["agent", "manager", "admin"], super_admin: ["agent", "manager", "admin"], manager: ["agent", "manager"], branch_manager: ["agent", "manager"] } as Record<string, Array<"agent" | "manager" | "admin">>)[ctx.user?.role ?? ""]) ?? ["agent"], ctx.user)),
+  readNotification: firebaseAdminProcedure.input(z.object({ id: z.string().min(1) })).mutation(({ input, ctx }) => markPartnerAppNotificationRead(input.id, ctx.user)),
   settings: presidentProcedure.query(async () => {
     const base = await getPartnerSiteSettings(), rawQuest = await partnerGetSetting("questRewards");
     let questRewards = { q1Reward: "스타벅스 커피 쿠폰", q2Reward: "활동지원금 5만원", q3Reward: "첫 계약 축하금 10만원" };

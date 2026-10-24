@@ -17,6 +17,14 @@ vi.mock("./_core/monitoring.js", () => ({
   }),
 }));
 
+import { appRouter } from "./routers.js";
+
+const h = vi.hoisted(() => ({ grants: null as unknown }));
+vi.mock("./db/roleMenuPerms.js", async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  getRoleMenuGrants: async () => ({ grants: h.grants, version: 0, degraded: false }),
+}));
+
 vi.mock("./_core/firestore.js", () => {
   const collectionHandler = (colName: string) => {
     let filters: Array<{ field: string; op: string; value: any }> = [];
@@ -180,7 +188,9 @@ import { clearPromoLinksCache } from "./db/promoLinks.js";
 import { clearPromoLinkCountsCache } from "./db/promoLinkCounts.js";
 
 describe("PL1: promoLinks router & database test", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    const { defaultGrants } = await import("../shared/roleMenuPerms.js");
+    h.grants = defaultGrants();
     mockPromoLinks.clear();
     mockPromoLinkNames.clear();
     mockConsultations.clear();
@@ -547,12 +557,17 @@ describe("PL1: promoLinks router & database test", () => {
   });
 
   it("11. 역할: agent가 create·list 직접 호출 -> FORBIDDEN, 쓰기 0회", async () => {
-    const agentCaller = createCaller({
-      role: "agent",
-      openId: "agent-1",
-      name: "상담원",
-      branchId: "b-1",
-    });
+    const agentCaller = appRouter.createCaller({
+      user: {
+        role: "agent",
+        openId: "agent-1",
+        id: "agent-1",
+        name: "상담원",
+        branchId: "b-1",
+      },
+      req: { headers: {} },
+      res: {},
+    } as any).promoLink;
 
     writeCount = 0;
 

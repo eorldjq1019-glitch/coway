@@ -1,12 +1,9 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { router, branchScopedProcedure } from "../_core/trpc.js";
-import { NOT_ADMIN_ERR_MSG } from "../../shared/const.js";
 import { createAuditLog } from "../db/auditLogs.js";
 import { createPromoLink, listPromoLinks } from "../db/promoLinks.js";
 import { getPromoLinkCounts } from "../db/promoLinkCounts.js";
-
-const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
 export const promoLinkRouter = router({
   create: branchScopedProcedure
@@ -20,11 +17,6 @@ export const promoLinkRouter = router({
       })
     )
     .mutation(async ({ input, ctx }) => {
-      const role = ctx.user?.role ?? "";
-      if (!MANAGER_PLUS.includes(role)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-      }
-
       if (!ctx.isGlobalAdmin && !ctx.enforcedBranchId) {
         throw new TRPCError({ code: "FORBIDDEN", message: "소속 지점이 없습니다." });
       }
@@ -66,9 +58,6 @@ export const promoLinkRouter = router({
 
   list: branchScopedProcedure.query(async ({ ctx }) => {
     const role = ctx.user?.role ?? "";
-    if (!MANAGER_PLUS.includes(role)) {
-      throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-    }
     return listPromoLinks(ctx.branchScope, role, ctx.user?.branchId);
   }),
 
@@ -79,11 +68,7 @@ export const promoLinkRouter = router({
         z.array(z.string()).max(20),
       ])
     )
-    .query(async ({ input, ctx }) => {
-      const role = ctx.user?.role ?? "";
-      if (!MANAGER_PLUS.includes(role)) {
-        throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN_ERR_MSG });
-      }
+    .query(async ({ input }) => {
       const slugs = Array.isArray(input) ? input : input.slugs;
       return getPromoLinkCounts(slugs);
     }),

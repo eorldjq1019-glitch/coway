@@ -38,6 +38,11 @@ vi.mock("./db.js", async (orig) => ({
   updateMessageJobStatus: async () => { fx.d.updateMessageJobCalled = true; return { id: "job-1", status: "ready" }; },
 }));
 
+vi.mock("./db/auditLogs.js", async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  createAuditLog: async () => {},
+}));
+
 vi.mock("./db/promoLinks.js", async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   createPromoLink: async () => { fx.d.promoCreateCalled = true; return { id: "p1", code: "promo1" }; },
@@ -94,29 +99,27 @@ describe("rp4.menuExpand (PL-RP4 1. 메뉴 확장 및 가드 검증)", () => {
     const onGrants = grantsWith([["partnerHub", "agent"]]);
     h.grants = onGrants;
     for (const path of EXPANDED_RP4) {
-      const allowed = await enforceRole(path, "agent", ["manager", "branch_manager", "president", "super_admin"], "B");
-      expect(allowed, `${path} should be allowed when partnerHub is on`).toBe(true);
+      await expect(enforceRole(path, "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).resolves.toBeUndefined();
     }
 
     h.grants = defaultGrants();
     for (const path of EXPANDED_RP4) {
-      const allowed = await enforceRole(path, "agent", ["manager", "branch_manager", "president", "super_admin"], "B");
-      expect(allowed, `${path} should be rejected when partnerHub is off`).toBe(false);
+      await expect(enforceRole(path, "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).rejects.toMatchObject({ code: "FORBIDDEN", message: "B" });
     }
   });
 
   it("2. enforceRole: agent + partnerHub 켬 -> templates, upsertTemplate 거부(팀장 이상 유지)", async () => {
     h.grants = grantsWith([["partnerHub", "agent"]]);
-    expect(await enforceRole("partnerAdmin.templates", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).toBe(false);
-    expect(await enforceRole("partnerAdmin.upsertTemplate", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).toBe(false);
+    await expect(enforceRole("partnerAdmin.templates", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).rejects.toMatchObject({ code: "FORBIDDEN", message: "B" });
+    await expect(enforceRole("partnerAdmin.upsertTemplate", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).rejects.toMatchObject({ code: "FORBIDDEN", message: "B" });
   });
 
   it("3. enforceRole: agent + insights 켬 -> opsDashboard.summary 통과 / 끔 -> 거부", async () => {
     h.grants = grantsWith([["insights", "agent"]]);
-    expect(await enforceRole("opsDashboard.summary", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).toBe(true);
+    await expect(enforceRole("opsDashboard.summary", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).resolves.toBeUndefined();
 
     h.grants = defaultGrants();
-    expect(await enforceRole("opsDashboard.summary", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).toBe(false);
+    await expect(enforceRole("opsDashboard.summary", "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).rejects.toMatchObject({ code: "FORBIDDEN", message: "B" });
   });
 
   it("4. enforceRole: manager + partnerHub 끔 -> 8개 거부(RESTRICT), manager 기본값 -> 통과", async () => {
@@ -124,22 +127,19 @@ describe("rp4.menuExpand (PL-RP4 1. 메뉴 확장 및 가드 검증)", () => {
     offGrants.partnerHub.manager = false;
     h.grants = offGrants;
     for (const path of EXPANDED_RP4) {
-      const allowed = await enforceRole(path, "manager", ["manager", "branch_manager", "president", "super_admin"], "B");
-      expect(allowed, `${path} should be rejected when partnerHub is off for manager`).toBe(false);
+      await expect(enforceRole(path, "manager", ["manager", "branch_manager", "president", "super_admin"], "B")).rejects.toMatchObject({ code: "FORBIDDEN" });
     }
 
     h.grants = defaultGrants();
     for (const path of EXPANDED_RP4) {
-      const allowed = await enforceRole(path, "manager", ["manager", "branch_manager", "president", "super_admin"], "B");
-      expect(allowed, `${path} should be allowed for manager by default`).toBe(true);
+      await expect(enforceRole(path, "manager", ["manager", "branch_manager", "president", "super_admin"], "B")).resolves.toBeUndefined();
     }
   });
 
   it("5. enforceRole: agent + partnerReferrals 켬 -> 정산/보상 7개 전부 거부 (HELD_BACK)", async () => {
     h.grants = grantsWith([["partnerReferrals", "agent"]]);
     for (const path of REWARD_HELD_BACK) {
-      const allowed = await enforceRole(path, "agent", ["manager", "branch_manager", "president", "super_admin"], "B");
-      expect(allowed, `${path} must be rejected for agent even if partnerReferrals is on`).toBe(false);
+      await expect(enforceRole(path, "agent", ["manager", "branch_manager", "president", "super_admin"], "B")).rejects.toMatchObject({ code: "FORBIDDEN", message: "B" });
     }
   });
 
@@ -176,9 +176,9 @@ describe("rp4.menuExpand (PL-RP4 1. 메뉴 확장 및 가드 검증)", () => {
   it("9. 라우터 호출: agent(A) + partnerHub 켬 -> promoLink.create, list, counts 허용 / 끔 -> FORBIDDEN / 지점 없음 -> create FORBIDDEN('소속 지점이 없습니다.')", async () => {
     h.grants = grantsWith([["partnerHub", "agent"]]);
     const agentCaller = appRouter.createCaller({ user: { id: "u-ag", openId: "op-ag", role: "agent", branchId: "A" }, req: { headers: {} }, res: {} } as any);
-    await expect(agentCaller.promoLink.create({ title: "T", targetUrl: "/test" })).resolves.not.toThrow();
+    await expect(agentCaller.promoLink.create({ name: "T", slug: "s-1" })).resolves.not.toThrow();
     await expect(agentCaller.promoLink.list()).resolves.not.toThrow();
-    await expect(agentCaller.promoLink.counts()).resolves.not.toThrow();
+    await expect(agentCaller.promoLink.counts({ slugs: ["s-1"] })).resolves.not.toThrow();
     expect(fx.d.promoCreateCalled).toBe(true);
     expect(fx.d.promoListCalled).toBe(true);
     expect(fx.d.promoCountsCalled).toBe(true);
@@ -186,13 +186,13 @@ describe("rp4.menuExpand (PL-RP4 1. 메뉴 확장 및 가드 검증)", () => {
     // partnerHub 끔 -> FORBIDDEN, 쓰기 0회
     fx.d.promoCreateCalled = false;
     h.grants = defaultGrants();
-    await expect(agentCaller.promoLink.create({ title: "T2", targetUrl: "/test" })).rejects.toThrow();
+    await expect(agentCaller.promoLink.create({ name: "T2", slug: "s-2" })).rejects.toThrow();
     expect(fx.d.promoCreateCalled).toBe(false);
 
     // agent 지점 없음 + partnerHub 켬 -> create FORBIDDEN("소속 지점이 없습니다."), 쓰기 0회
     h.grants = grantsWith([["partnerHub", "agent"]]);
     const noBranchAgentCaller = appRouter.createCaller({ user: { id: "u-ag-nobranch", openId: "op-ag", role: "agent", branchId: "" }, req: { headers: {} }, res: {} } as any);
-    await expect(noBranchAgentCaller.promoLink.create({ title: "T3", targetUrl: "/test" })).rejects.toThrow("소속 지점이 없습니다.");
+    await expect(noBranchAgentCaller.promoLink.create({ name: "T3", slug: "s-3" })).rejects.toThrow("소속 지점이 없습니다.");
     expect(fx.d.promoCreateCalled).toBe(false);
   });
 

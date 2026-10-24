@@ -1,10 +1,11 @@
 import { Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { firestore } from "../_core/firestore.js";
 import { CONSULTATIONS } from "./collections.js";
 import { memo } from "./readMemo.js";
 
 export type TrackingEventType = "page_view" | "cta_click" | "form_started" | "form_submitted" | "kakao_click" | "referral_visit";
-export type AppNotification = { id: string; targetRole: "agent" | "manager" | "admin"; type: string; title: string; body?: string | null; actionUrl?: string | null; isRead: boolean; createdAt: Date; };
+export type AppNotification = { id: string; targetRole: "agent" | "manager" | "admin"; type: string; title: string; body?: string | null; actionUrl?: string | null; isRead: boolean; createdAt: Date; branchId?: string | null; };
 
 function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
   const res: Record<string, unknown> = {};
@@ -146,17 +147,34 @@ export async function getPartnerAdvancedAnalytics(branchIds?: string[]) {
   });
 }
 
-export async function listPartnerAppNotifications(role: "agent" | "manager" | "admin" | Array<"agent" | "manager" | "admin"> = "agent"): Promise<AppNotification[]> {
+function resolveNotificationBranch(user?: { role?: string; branchId?: string; actorBranchId?: string } | null): "all" | "none" | string {
+  if (!user) return "none";
+  if (user.role === "president" || user.role === "super_admin") return "all";
+  const b = (user.actorBranchId ?? user.branchId ?? "").trim();
+  return b ? b : "none";
+}
+
+export async function listPartnerAppNotifications(role: "agent" | "manager" | "admin" | Array<"agent" | "manager" | "admin"> = "agent", user?: any): Promise<AppNotification[]> {
+  const scope = resolveNotificationBranch(user);
+  if (scope === "none") return [];
   const one = async (r: string) => (await firestore.collection("appNotifications").where("targetRole", "==", r).where("isRead", "==", false).orderBy("createdAt", "desc").limit(50).get()).docs.map((doc) => fromFirestoreDoc<AppNotification>(doc));
-  return (await Promise.all((Array.isArray(role) ? role : [role]).map(one))).flat().sort((a, b) => new Date((b as any).createdAt).getTime() - new Date((a as any).createdAt).getTime());
+  const raw = (await Promise.all((Array.isArray(role) ? role : [role]).map(one))).flat().sort((a, b) => new Date((b as any).createdAt).getTime() - new Date((a as any).createdAt).getTime());
+  // ponytail: limit(50) 뒤 지점 필터 — 다른 지점 알림이 몰리면 내 지점 알림이 덜 보인다, 필요하면 branchId 복합 색인
+  return scope === "all" ? raw : raw.filter((doc) => doc.branchId === scope);
 }
 
 export async function createPartnerAppNotification(input: { targetRole: "agent" | "manager" | "admin"; type: string; title: string; body?: string | null; actionUrl?: string | null }): Promise<void> {
   await firestore.collection("appNotifications").add(toFirestoreDoc({ targetRole: input.targetRole, type: input.type, title: input.title, body: input.body ?? null, actionUrl: input.actionUrl ?? null, isRead: false, createdAt: new Date() }));
 }
 
-export async function markPartnerAppNotificationRead(id: string | number): Promise<void> {
-  await firestore.collection("appNotifications").doc(String(id)).update({ isRead: true });
+export async function markPartnerAppNotificationRead(id: string | number, user?: any): Promise<void> {
+  const ref = firestore.collection("appNotifications").doc(String(id));
+  const snap = await ref.get();
+  if (!snap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "알림을 찾을 수 없습니다." });
+  const data = snap.data() as any;
+  const scope = resolveNotificationBranch(user);
+  if (scope !== "all" && data?.branchId !== scope) throw new TRPCError({ code: "NOT_FOUND", message: "알림을 찾을 수 없습니다." });
+  await ref.update({ isRead: true });
 }
 
 export async function getInactivePartners(days = 30, branchIds?: string[]) {
