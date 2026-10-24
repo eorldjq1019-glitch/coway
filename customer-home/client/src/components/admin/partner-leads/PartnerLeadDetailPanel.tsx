@@ -19,6 +19,7 @@ import {
 } from "./PartnerLeadDetailSections";
 import { PartnerBankAccountAdminCard } from "./PartnerBankAccountAdminCard";
 import { PartnerContractAdminCard } from "./PartnerContractAdminCard";
+import { PartnerDocsAdminCard } from "./PartnerDocsAdminCard";
 import { PARTNER_LEAD_TEXTS, PARTNER_MASKING_REASONS } from "./partnerLeadTexts";
 import "./PartnerLeadDetail.css";
 
@@ -125,6 +126,9 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
                 onReject={() => onRejectPartner(detailData.lead.id)}
                 onCopyLink={() => handleCopyLink(detailData.lead.issuedReferralCode || detailData.lead.referralCode || "")}
               />
+              {isManagerOrAbove && (
+                <PartnerDocsAdminCard partnerId={detailData.lead.id} isManagerOrAbove={isManagerOrAbove} />
+              )}
               {detailData.lead.partnerApprovalStatus === "approved" && isManagerOrAbove && (
                 <>
                   <PartnerBankAccountAdminCard

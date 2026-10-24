@@ -23,6 +23,10 @@ vi.mock("@/lib/trpc", () => ({
         }),
       },
     },
+    partnerAdmin: {
+      partnerDocsView: { useQuery: () => ({ data: [], isLoading: false, isError: false }) },
+      reviewPartnerDoc: { useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }) },
+    },
     adminOps: {
       unmaskConsultationPhone: {
         useMutation: (opts?: any) => ({

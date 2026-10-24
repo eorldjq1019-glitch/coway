@@ -48,6 +48,8 @@ vi.mock("@/lib/trpc", () => ({
       addLeadNote: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       approvePartner: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       rejectPartner: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      partnerDocsView: { useQuery: () => ({ data: [], isLoading: false, isError: false }) },
+      reviewPartnerDoc: { useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }) },
     },
     adminOps: {
       unmaskConsultationPhone: {
