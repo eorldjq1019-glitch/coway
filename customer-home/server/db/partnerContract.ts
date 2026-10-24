@@ -1,5 +1,6 @@
 import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
+import { TRPCError } from "@trpc/server";
 import { consultationDoc } from "./collections.js";
 import { createAuditLog } from "./auditLogs.js";
 import {
@@ -64,10 +65,16 @@ export async function setPartnerContractByAdmin(
   actor: ActorContext
 ): Promise<PartnerContractData> {
   if (params.url && !isHttpsUrl(params.url)) {
-    throw new Error("url must be a valid https URL");
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "계약 주소는 https:// 로 시작해야 합니다.",
+    });
   }
   if (params.documentUrl && !isHttpsUrl(params.documentUrl)) {
-    throw new Error("documentUrl must be a valid https URL");
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "서명본 주소는 https:// 로 시작해야 합니다.",
+    });
   }
 
   const docRef = consultationDoc(params.id);
@@ -77,11 +84,17 @@ export async function setPartnerContractByAdmin(
   await firestore.runTransaction(async (tx) => {
     const snap = await tx.get(docRef);
     if (!snap.exists) {
-      throw new Error("Consultation not found");
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: "존재하지 않는 회원입니다.",
+      });
     }
     const data = snap.data() ?? {};
     if (data.partnerApprovalStatus !== "approved") {
-      throw new Error("Only approved partners can have contracts updated");
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message: "승인된 회원만 계약을 등록할 수 있습니다.",
+      });
     }
 
     const current: Partial<PartnerContractData> = (data.contract as Partial<PartnerContractData>) ?? {};
@@ -91,7 +104,10 @@ export async function setPartnerContractByAdmin(
     if (nextStatus === "sent") {
       const targetUrl = params.url !== undefined ? params.url : current.url;
       if (!targetUrl || !isHttpsUrl(targetUrl)) {
-        throw new Error("Valid https url is required when status is sent");
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "서명 대기로 바꾸려면 계약 주소가 필요합니다.",
+        });
       }
     }
 

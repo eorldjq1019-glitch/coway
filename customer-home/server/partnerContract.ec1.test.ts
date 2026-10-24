@@ -70,7 +70,7 @@ describe("partnerContract server db tests", () => {
         { id: "test-1", status: "sent", url: "https://example.com/contract" },
         { actorId: "admin-1" }
       )
-    ).rejects.toThrow("Only approved partners can have contracts updated");
+    ).rejects.toThrow("승인된 회원만 계약을 등록할 수 있습니다.");
 
     expect(mockUpdate).not.toHaveBeenCalled();
     expect(mockCreateAuditLog).not.toHaveBeenCalled();
@@ -82,7 +82,7 @@ describe("partnerContract server db tests", () => {
         { id: "test-1", status: "sent", url: "http://example.com/contract" },
         { actorId: "admin-1" }
       )
-    ).rejects.toThrow("url must be a valid https URL");
+    ).rejects.toThrow("계약 주소는 https:// 로 시작해야 합니다.");
     expect(mockUpdate).not.toHaveBeenCalled();
   });
 
