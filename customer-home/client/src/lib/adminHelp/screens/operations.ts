@@ -109,7 +109,7 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "시행일은 현재 시행 중인 날짜보다 앞당길 수 없습니다(같은 날은 가능).", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminLegalDocs.tsx"],
-    sourceHash: "34f05256e5a7",
+    sourceHash: "554f086c7cbe",
     reviewedAt: "2026-10-25",
   },
   "/audit-logs": {

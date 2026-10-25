@@ -30,11 +30,11 @@ describe("PL-MOB3 모바일 레이아웃 및 약관 미리보기 기본값 검�
     expect(mediaContent).toMatch(/\.metric-grid[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   });
 
-  it("(c) AdminLegalDocs.tsx previewMode 기본값 true 확인", () => {
+  it("(c) AdminLegalDocs.tsx 편집칸 먼저 — QA legal.update 가 textarea 를 기다린다", () => {
     const tsxPath = path.resolve(__dirname, "../../pages/AdminLegalDocs.tsx");
     const content = fs.readFileSync(tsxPath, "utf-8");
 
-    expect(content).toMatch(/const\s+\[previewMode,\s*setPreviewMode\]\s*=\s*useState\(true\)/);
-    expect(content).not.toMatch(/previewMode,\s*setPreviewMode\]\s*=\s*useState\(false\)/);
+    expect(content).toMatch(/const\s+\[previewMode,\s*setPreviewMode\]\s*=\s*useState\(false\)/);
+    expect(content).not.toMatch(/previewMode,\s*setPreviewMode\]\s*=\s*useState\(true\)/);
   });
 });
