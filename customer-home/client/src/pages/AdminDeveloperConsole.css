@@ -64,3 +64,11 @@
 .admin-shell-dark .card-status-badge.live { color: var(--admin-accent-text); }
 .admin-shell-dark .card-bottom-row { border-top-color: var(--admin-card-border); }
 .admin-shell-dark .scope-tag { color: var(--admin-text-muted); }
+
+/* 모바일: 아이콘+설명 한 줄, 버튼은 아래 전체 폭 — 설명이 글자 단위로 꺾이지 않게 */
+@media (max-width: 640px) {
+  .dev-emergency-banner { flex-wrap: wrap; gap: 12px; padding: 16px; }
+  .emergency-info { flex: 1 1 0; min-width: 0; }
+  .emergency-info h3 { font-size: 15px; }
+  .emergency-toggle-btn { width: 100%; justify-content: center; }
+}

@@ -20,7 +20,7 @@ export function AdminLegalDocs() {
   const [contentMd, setContentMd] = useState(docQuery.data?.contentMd || "");
   const [effectiveDate, setEffectiveDate] = useState(docQuery.data?.effectiveDate || "");
   const [showConfirm, setShowConfirm] = useState(false);
-  const [previewMode, setPreviewMode] = useState(false);
+  const [previewMode, setPreviewMode] = useState(true);
   const historyQuery = trpc.legal.listVersions.useQuery({ docId: activeDoc });
   const updateMutation = trpc.legal.update.useMutation({
     onSuccess: () => {
