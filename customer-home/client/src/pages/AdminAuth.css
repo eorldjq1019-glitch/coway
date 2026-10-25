@@ -166,3 +166,7 @@
     font-size: 22px;
   }
 }
+
+/* RoleGate 화면이 어두운 테마 클래스를 같이 달 때 .admin-shell 의 display:flex 가 이기지 않게 */
+.admin-auth-page.admin-shell { display: grid; }
+

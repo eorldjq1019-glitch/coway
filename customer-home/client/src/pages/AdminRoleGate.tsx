@@ -17,6 +17,7 @@ import { PendingApprovalNotice } from "@/components/admin/PendingApprovalNotice"
 import { renderMfaCard, SessionExpiredNotice, useSessionExpiredSignOut } from "@/components/admin/SessionExpiredNotice";
 import { MfaSetup } from "@/components/admin/MfaSetup";
 import { MfaChallenge } from "@/components/admin/MfaChallenge";
+import { resolveAdminTheme } from "./adminTheme.logic";
 import { AdminLoginPage } from "./AdminAuth";
 
 export type MinRole = "agent" | "manager" | "president" | "super_admin";
@@ -47,6 +48,15 @@ export function RoleGate({
 
   useSessionExpiredSignOut(meQuery.data?.authState === "session_expired");
 
+  const [dark] = useState(() => {
+    try {
+      return resolveAdminTheme(window.localStorage.getItem("admin-theme")) === "dark";
+    } catch {
+      return false;
+    }
+  });
+  const authPageClass = dark ? "admin-auth-page admin-shell admin-shell-dark" : "admin-auth-page";
+
   if (meQuery.isLoading) {
     return <AdminLoadingScreen />;
   }
@@ -56,7 +66,7 @@ export function RoleGate({
       return renderMfaCard(<MfaSetup onComplete={() => meQuery.refetch()} />);
     }
     return (
-      <main className="admin-auth-page">
+      <main className={authPageClass}>
         <section className="admin-auth-card">
           <div className="admin-auth-kicker"><ShieldAlert size={16} /> AUTH ERROR</div>
           <h1>{t("admin.auth.authErrorTitle")}</h1>
@@ -129,7 +139,7 @@ export function RoleGate({
   const roleLabel = getRoleLabel(role);
 
   return (
-    <main className="admin-auth-page">
+    <main className={authPageClass}>
       <section className="admin-auth-card">
         <div className="admin-auth-kicker"><LockKeyhole size={16} /> {ADMIN_STATE_TEXT.insufficientPermissions}</div>
         <h1>{t("admin.auth.insufficientTitle")}</h1>
