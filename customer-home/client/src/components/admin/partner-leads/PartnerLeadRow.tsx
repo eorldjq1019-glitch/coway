@@ -105,24 +105,26 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
             승인 완료
           </span>
         )}
-        <select
-          value={lead.status}
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => onStatusChange(lead.id, e.target.value)}
-          disabled={disabled}
-          aria-label={`${lead.name} 신청 상태`}
-        >
-          {isCustomStatus && (
-            <option value={lead.status} disabled>
-              {getPartnerStatusLabel(lead.status)}
-            </option>
-          )}
-          {ROW_LEAD_STATUSES.map((st) => (
-            <option key={st} value={st}>
-              {getPartnerStatusLabel(st)}
-            </option>
-          ))}
-        </select>
+        {lead.partnerApprovalStatus !== "approved" && (
+          <select
+            value={lead.status}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => onStatusChange(lead.id, e.target.value)}
+            disabled={disabled}
+            aria-label={`${lead.name} 신청 상태`}
+          >
+            {isCustomStatus && (
+              <option value={lead.status} disabled>
+                {getPartnerStatusLabel(lead.status)}
+              </option>
+            )}
+            {ROW_LEAD_STATUSES.map((st) => (
+              <option key={st} value={st}>
+                {getPartnerStatusLabel(st)}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
     </article>
   );
