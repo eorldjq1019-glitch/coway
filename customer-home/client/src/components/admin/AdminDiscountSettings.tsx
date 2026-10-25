@@ -3,6 +3,7 @@ import { Check, Percent, CreditCard, Save } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { WonHint } from "@/components/admin/WonHint";
 
 export function AdminDiscountSettings() {
   const configsQuery = trpc.systemConfigs.list.useQuery();
@@ -153,6 +154,7 @@ export function AdminDiscountSettings() {
                 onChange={(e) => setAffiliateDiscountAmount(Number(e.target.value))}
                 style={{ width: "100%", padding: "6px 10px", border: "1px solid #d1d5db", borderRadius: "4px", fontSize: "13px" }}
               />
+              <WonHint value={affiliateDiscountAmount} />
             </div>
           </div>
         </div>

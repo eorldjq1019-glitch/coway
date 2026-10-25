@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { GlobalPricingRules } from "../../../../../shared/pricing";
 import { PRICING_RULES_TEXT } from "@/lib/pricingRulesText";
+import { WonHint } from "@/components/admin/WonHint";
 
 export interface AdminPricingRulesExtraProps {
   rules: GlobalPricingRules;
@@ -131,6 +132,7 @@ export function AdminPricingRulesExtra({ rules, onChange }: AdminPricingRulesExt
             className="h-8 mt-1"
             style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }}
           />
+          <WonHint value={rules.manualDiscountMax} />
         </div>
         {PREPAY_TERMS.map((term) => {
           const key = `prepay${term}` as keyof typeof PRICING_RULES_TEXT;

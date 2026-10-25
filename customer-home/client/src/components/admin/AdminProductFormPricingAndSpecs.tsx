@@ -4,6 +4,7 @@ import type { ProductFormData } from "./AdminProductFormTypes";
 import { hasPriceCells, resolveMonthlyFee, deriveRentalPlans } from "@/lib/productFormFee";
 import { useI18n } from "@/lib/i18n/useI18n";
 import { formatWon } from "@/lib/formatMoney";
+import { WonHint } from "@/components/admin/WonHint";
 
 interface Props {
   formData: ProductFormData;
@@ -73,6 +74,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   required
                   disabled={disabled}
                 />
+                <WonHint value={formData.monthlyFee} />
               </label>
               <label>
                 <span>3년 약정 요금</span>
@@ -83,6 +85,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   placeholder="선택 입력"
                   disabled={disabled}
                 />
+                <WonHint value={formData.plan3} />
               </label>
             </div>
             <div className="form-row-3">
@@ -95,6 +98,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   placeholder="선택 입력"
                   disabled={disabled}
                 />
+                <WonHint value={formData.plan5} />
               </label>
               <label>
                 <span>6년 약정 요금</span>
@@ -105,6 +109,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   placeholder="선택 입력"
                   disabled={disabled}
                 />
+                <WonHint value={formData.plan6} />
               </label>
               <label>
                 <span>7년 약정 요금</span>
@@ -115,6 +120,7 @@ export function AdminProductFormPricingAndSpecs({ formData, update, onNavigatePr
                   placeholder="선택 입력"
                   disabled={disabled}
                 />
+                <WonHint value={formData.plan7} />
               </label>
             </div>
           </>

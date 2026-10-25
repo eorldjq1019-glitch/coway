@@ -90,8 +90,8 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "다른 관리자가 먼저 저장하면 저장이 거부되니 새로고침 후 다시 저장하세요.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminPricingRules.tsx"],
-    sourceHash: "493c91fb4390",
-    reviewedAt: "2026-10-23",
+    sourceHash: "60978f027f4d",
+    reviewedAt: "2026-10-25",
   },
   "/legal": {
     route: "/legal",

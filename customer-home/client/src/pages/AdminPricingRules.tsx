@@ -17,6 +17,7 @@ import { AdminPricingHistory } from "@/components/admin/pricing/AdminPricingHist
 import { AdminPricingRulesExtra } from "@/components/admin/pricing/AdminPricingRulesExtra";
 import { AdminSpecialCodeStats } from "@/components/admin/pricing/AdminSpecialCodeStats";
 import { AdminPartnerCommissionTab } from "@/components/admin/AdminPartnerCommissionTab";
+import { WonHint } from "@/components/admin/WonHint";
 
 export function AdminPricingRules() {
   const utils = trpc.useUtils();
@@ -127,10 +128,12 @@ export function AdminPricingRules() {
                 <div>
                   <Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>자동이체 할인 (원/월)</Label>
                   <Input type="number" value={Number.isNaN(rules.autoDebitDiscount) ? "" : rules.autoDebitDiscount} onChange={(e) => setRules({ ...rules, autoDebitDiscount: e.target.value === "" ? NaN : parseInt(e.target.value, 10) })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />
+                  <WonHint value={rules.autoDebitDiscount} />
                 </div>
                 <div>
                   <Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>등록비 (원)</Label>
                   <Input type="number" value={Number.isNaN(rules.registrationFee) ? "" : rules.registrationFee} onChange={(e) => setRules({ ...rules, registrationFee: e.target.value === "" ? NaN : parseInt(e.target.value, 10) })} className="h-8 mt-1" style={{ background: "var(--admin-bg)", color: "var(--admin-text-main)" }} />
+                  <WonHint value={rules.registrationFee} />
                 </div>
                 <div>
                   <Label className="text-xs" style={{ color: "var(--admin-text-main)" }}>동시구매 결합할인율 (%)</Label>

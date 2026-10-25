@@ -7,6 +7,7 @@ import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
 import { AdminPartnerHeroCopyCard } from "@/components/admin/AdminPartnerHeroCopyCard";
 import { AdminPartnerApplyDaysCard } from "@/components/admin/AdminPartnerApplyDaysCard";
+import { WonHint } from "@/components/admin/WonHint";
 import "./AdminPartnerStyles.css";
 
 export function AdminPartnerSiteSettingsContent() {
@@ -127,7 +128,7 @@ export function AdminPartnerSiteSettingsContent() {
               <label style={{ fontSize: "0.85rem" }}>직장인 평균: <input type="text" value={heroOfficeWorkerAvg} onChange={(e) => setHeroOfficeWorkerAvg(e.target.value)} placeholder="직장인 평균" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.6rem" }}>
-              <label style={{ fontSize: "0.85rem" }}>지원금 최대액: <input type="number" value={supportMaxAmount} onChange={(e) => setSupportMaxAmount(e.target.value)} placeholder="300000" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>지원금 최대액: <input type="number" value={supportMaxAmount} onChange={(e) => setSupportMaxAmount(e.target.value)} placeholder="300000" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /><WonHint value={supportMaxAmount} /></label>
               <label style={{ fontSize: "0.85rem" }}>지원 조건: <input type="text" value={supportCondition} onChange={(e) => setSupportCondition(e.target.value)} placeholder="첫 달 3건 이상" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
               <label style={{ fontSize: "0.85rem" }}>공지 기준월: <input type="text" value={claimsAsOf} onChange={(e) => setClaimsAsOf(e.target.value)} placeholder="2026-09" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
             </div>

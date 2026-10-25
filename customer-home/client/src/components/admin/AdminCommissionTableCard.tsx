@@ -8,6 +8,7 @@ import {
   COMMISSION_TRACKS, TRACK_LABELS, DEFAULT_COMMISSION_TABLE, tiersForTrack,
   type CommissionTierRow,
 } from "@shared/commissionTiers";
+import { WonHint } from "@/components/admin/WonHint";
 import "./AdminCommissionTableCard.css";
 
 /**
@@ -77,6 +78,7 @@ export function AdminCommissionTableCard() {
                   />
                   <em>원</em>
                 </div>
+                <WonHint value={row.perUnitKrw} />
               </label>
             ))}
           </div>
