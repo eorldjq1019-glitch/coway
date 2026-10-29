@@ -76,6 +76,15 @@ describe("partnerAdmin.revealBankAccount", () => {
   const partnerId = "partner-bank-test-user-01";
 
   beforeEach(async () => {
+    await db.collection("consultationRequests").doc(partnerId).set({
+      id: partnerId,
+      branchId: "gangnam",
+      assignedToUserId: TEST_USERS.agent.id,
+      name: "계좌시험파트너",
+      phone: "01011112222",
+      partnerApprovalStatus: "approved",
+      updatedAt: new Date("2026-09-01T00:00:00Z"),
+    });
     await savePartnerBankAccount(partnerId, "국민은행", "123-456-789012", "홍길동");
     const docSnap = await db.collection("partnerBankAccounts").doc(partnerId).get();
     const pendingData = docSnap.data()?.pending;
