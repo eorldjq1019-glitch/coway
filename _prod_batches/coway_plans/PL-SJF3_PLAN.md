@@ -7,15 +7,25 @@ owns:
   - customer-home/client/src/components/admin/HqConfirmButton.tsx
   - customer-home/server/routers/sjf3.confirmHqAck.test.ts
   - customer-home/client/src/components/admin/sjf3.hqConfirmAck.test.tsx
+  - customer-home/server/hqReconcile.b3d1.test.ts
+  - customer-home/client/src/components/admin/HqSettlementUpload.pr1.test.tsx
   - _prod_batches/REPORT_PL-SJF3.md
 owns_source: 클로드 확인(main 60c23e9) — partnerSettlementRouter.ts(183줄) yearMonth 가 `z.string()` 인 곳 :22·:38·:48·:60·:76, confirmHq :136-150(대사 문서 존재만 검사 → confirmMonthRewards). 입력 스키마 confirmHqInputSchema 는 hqReconcile.ts:56-59(`yearMonth` 정규식 `^\d{4}-(0[1-9]|1[0-2])$` 이미 :29·:57 에 있음). 대사 문서 hqReconciliations/{ym} 저장 :135-144(matchedCount·onlyHqCount·onlyOursCount·unmappedCount). 확정 버튼 HqConfirmButton.tsx(65줄). 대사 화면 HqSettlementUpload.tsx 는 owns 밖(189줄, 바꾸지 마라). confirmHq 를 부르는 곳은 연동 시험 server/adminMutations.system.integration.test.ts:27-68 하나(대사 문서 미일치 0 → ack 없이 성공해야 함, admin-qa 시나리오는 matchHq 만 부른다) — 입력 새 필드는 **선택(optional)** 으로만 추가해 그 시험이 그대로 통과해야 한다(수정 금지).
 verify: cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
+prior_failure:
+  - 1차는 구현·새 시험(6/6)까지 했지만 하네스 62/63 으로 커밋하지 못했다 — 계약이 confirmHq·HqConfirmButton 을 쓰는 기존 시험 2개를 owns 에 넣지 않았다(클로드 실수): server/hqReconcile.b3d1.test.ts:175-192(미일치 있는 대사 픽스처로 ack 없이 확정 → 새 PRECONDITION_FAILED), client/src/components/admin/HqSettlementUpload.pr1.test.tsx:14-31(trpc 목에 새 query partnerSettlement.hqReconciliation.useQuery 없음 → useQuery undefined)
 open:
   - none
 ---
 
 # PL-SJF3 — 본사 대사 미일치 확인 후 확정 + yearMonth 검증
+
+## 2차 이어서 하기 (먼저 읽어라)
+작업 트리에 1차 변경(partnerSettlementRouter.ts·hqReconcile.ts·HqConfirmButton.tsx·새 시험 2개·REPORT)이 미커밋으로 있다. 되돌리지 말고 이어서 한다. 클로드가 단독 재실행으로 확인한 실패는 아래 2파일 5개뿐이다.
+1. `server/hqReconcile.b3d1.test.ts` :180·:185 의 확정 호출(미일치가 있는 대사 픽스처)에 `acknowledgeMismatch: true` 를 넣는다. :177(대사 없음 → "이 달의 본사 대사를 먼저 실행하세요.")·:192(AUDIT_FAIL) 단언은 그대로. **expect 를 지우거나 약하게 바꾸지 마라.** 그리고 같은 describe 에 시험 1개 추가: 같은 픽스처에서 ack 없이 확정 → "일치하지 않습니다" 오류, 정산 상태 그대로.
+2. `client/src/components/admin/HqSettlementUpload.pr1.test.tsx` :14-31 trpc 목의 partnerSettlement 에 `hqReconciliation: { useQuery: () => ({ data: { onlyHqCount: 0, onlyOursCount: 0 }, isLoading: false }) }` 를 더한다(미일치 0 → 체크박스 없이 기존 4개 시험 그대로 통과). 기존 단언 수정 금지.
+3. 두 파일 단독 vitest 통과 → verify 포그라운드 exit 0 → 1차 변경과 함께 커밋 하나. REPORT 에 2차 절(바꾼 줄, 두 파일 expect 개수 전·후, verify 끝 30줄) 추가.
 
 이 레인에서 실행. owns 밖 수정 금지, push 금지, 금고 접근 금지, BOM 금지, `npm install` 금지, 모든 명령 포그라운드. 한글은 파일 편집 도구로 쓴다(셸 리다이렉트 금지). 커밋 `fix(coway): PL-SJF3 본사 대사 미일치 건 확인 후 확정·정산 yearMonth 형식 검증` + REPORT.
 
