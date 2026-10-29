@@ -16,17 +16,26 @@ owns:
   - customer-home/server/partnerBankAccounts.test.ts
   - customer-home/server/adminMutations.partner.integration.test.ts
   - customer-home/scripts/admin-qa/scenarios/destructive-partnerApi.mjs
+  - customer-home/scripts/db/collections.expected.json
+  - customer-home/server/repo/tx-ledger.json
   - _prod_batches/REPORT_PL-SJF1.md
 owns_source: 클로드 확인(main 14b3a6a) — 저장 savePartnerBankAccount partnerBankAccounts.ts:24-54(`set` 전체 덮어쓰기, 169줄). 읽는 곳 전부(문서 최상위 cipherText·iv·authTag·bankName·accountHolder·last4·maskedAccount 만 읽음): getDecryptedBankAccountForExport :120-141 ← rewardSettlement.ts:65·partnerSettlements.ts:100·partnerSettlementRows.ts:107 / getDecryptedBankAccountsForExport ← routers/consultationsExport.ts:88 / consultationsExport.ts:92 직접 읽기 / getPartnerBankAccountMasked ← routers/partnerPortal.ts:175 / getPartnerBankAccountAdminView ← routers/partnerAdmin.ts:148-152 / revealPartnerBankAccount(대표 전체 번호 보기). 포털 저장 호출 routers/partnerPortal.ts:189. 관리자 카드 PartnerBankAccountAdminCard.tsx(113줄, :32-37 대표 판정·:39 bankAccountView·:47 revealBankAccount). 포털 카드 PartnerBankAccountCard.tsx(148줄). partnerAdmin.ts 194줄이라 새 프로시저는 새 라우터 파일. 감사 라벨 client/src/lib/adminAuditActionLabels.ts(:65 partner.portal_link_sent 본보기). 라우터 등록 server/routers.ts(PL-SJF5 가 같은 파일에 한 줄 추가 — 이 계약은 SJF5 합류 뒤 main 에서 시작).
 verify: cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
 prior_failure:
+  - 1차 구현(커밋 1a69a8e)은 로직·시험이 계약대로였지만 하네스 60/63 — partnerBankAccounts 에 처음으로 runTransaction 이 생겨 등록 2곳이 어긋났다: `node scripts/db/classify-collections.mjs --check` "단순 컬렉션에 정석 기능이 새로 생김: partnerBankAccounts", `node scripts/db/tx-ledger-check.mjs` 누락 사이트 3건(partnerBankApproval.ts 의 approvePendingBankAccount·confirmLegacyBankAccount·rejectPendingBankAccount #1). 계약이 이 두 등록 파일을 owns 에 넣지 않았다(클로드 실수). vitest 실패 2개는 이 두 게이트의 자기 시험이다
   - (계약 1차 초안, 코덱스 적대 검수 반려 반영) 반려에 경합 검사가 없었고, 시각만으로 요청을 구분했고, 감사 기록이 트랜잭션 밖이었고, 기존 계좌 처리 정책이 없었고, 저장 직후 새 계좌를 단언하는 기존 시험 3곳(partnerBankAccounts.test.ts:49-62·76-87·97-120, adminMutations.partner.integration.test.ts:79-87, admin-qa destructive-partnerApi.mjs:93-98)을 owns 에 안 넣고 수정을 금지해 모순이었다
 open:
   - none
 ---
 
 # PL-SJF1 — 세컨드잡 계좌 변경은 대표 승인 후 반영
+
+## 2차 이어서 하기 (먼저 읽어라)
+1차 커밋(1a69a8e)은 그대로 두고 **새 커밋 하나**로(되돌리기·amend 금지). 소스·시험은 건드리지 마라 — 등록 파일 두 개만.
+1. `scripts/db/collections.expected.json`: `"partnerBankAccounts"` 를 `simple` 배열에서 빼서 `proper` 배열에 알파벳 순서로 넣고, `properCount` +1·`simpleCount` -1(`total` 그대로). 본보기 커밋 56424ef(hqReconciliations). `scripts/db/ds-policy.json` 은 이미 partnerBankAccounts 항목이 있으니 건드리지 마라.
+2. `server/repo/tx-ledger.json` `entries` 에 3줄 추가(기존 정렬 규칙을 따르고, 모양은 `server/db/attributionResolve.ts#resolveAttributionDispute#1` 항목과 같게 `domain: "R4"`, 나머지 null). site 는 `node scripts/db/tx-ledger-check.mjs` 가 출력한 누락 사이트 문자열 그대로, `line` 은 각 함수의 runTransaction 이 있는 실제 줄 번호.
+3. `node scripts/db/classify-collections.mjs --check` 와 `node scripts/db/tx-ledger-check.mjs` 각각 exit 0 → verify 포그라운드 exit 0 → 커밋 `chore(coway): PL-SJF1b 계좌 컬렉션 정석 승격·트랜잭션 원장 3건`. REPORT 에 2차 절(두 명령 출력 원문, verify 끝 30줄).
 
 이 레인에서 실행. owns 밖 수정 금지, push 금지, 금고 접근 금지, BOM 금지, `npm install` 금지, 모든 명령 포그라운드. 한글은 파일 편집 도구로. 모든 파일 200줄 이하. **에이전트는 계좌 복호화 결과·MFA 시크릿을 출력하거나 시험 밖에서 실제 키로 복호화하지 마라.** 커밋 `feat(coway): PL-SJF1 세컨드잡 계좌 변경 대표 승인제(대기 저장·승인·반려)` + REPORT.
 
