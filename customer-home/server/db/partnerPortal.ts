@@ -14,6 +14,7 @@ import { monthKeyKst } from "../../shared/kst.js";
 import { partnerOwnerOf } from "./partnerOwner.js";
 import { hashLeadToken } from "../../shared/tokenHash.js";
 import { deduplicateMonthlySettlements } from "./partnerLifecyclePure.js";
+import { isPartnerPortalLinkLocked } from "./partnerContractGate.js";
 
 function resolvePartnerPortalSecret(): string {
   const s = ENV.partnerPortalSecret;
@@ -39,9 +40,7 @@ export function generatePartnerPortalToken(
 
 export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId?: string; code?: string; exp: number }) {
   await firestore.collection("partnerPortalTokens").doc(jti).set({ partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "", issuedAt: Timestamp.now(), expiresAt: Timestamp.fromMillis(meta.exp * 1000), revokedAt: null });
-  try {
-    await firestore.collection("consultationRequests").doc(meta.partnerId).update({ portalReissueRequestedAt: null });
-  } catch (e: any) {
+  try { await firestore.collection("consultationRequests").doc(meta.partnerId).update({ portalReissueRequestedAt: null }); } catch (e: any) {
     if (e?.code !== 5) captureServerError(e, { stage: "partnerPortal.clearReissueRequest" }); // 5 = NOT_FOUND
   }
 }
@@ -84,6 +83,7 @@ export interface PartnerPortalSummary {
   stats: { visitors: number; leads: number; contracts: number; referrals: number; commissionTotal: number; pendingCommission: number; confirmedAt?: string; commissionIsEstimate?: boolean; };
   monthlySettlements: Array<{ month: string; contracts: number; grossAmount: number; withholdingTax: number; netAmount: number; status: "scheduled" | "paid" | "review"; confirmedAt?: string | null; paidAt?: string | null; estimated?: number; hqAmount?: number; isEstimate?: boolean; }>;
   contract?: { status: "none" | "sent" | "signed" | "declined" | "expired"; url: string | null; signedAt: string | null; };
+  linkLockedByContract?: boolean;
 }
 
 export async function getPartnerPortalSummary(partnerId: string, code: string, branchId?: string): Promise<PartnerPortalSummary> {
@@ -173,11 +173,12 @@ export async function getPartnerPortalSummary(partnerId: string, code: string, b
     captureServerError(err, { stage: "partnerPortal.getSummary.contract" });
   }
 
+  const linkLockedByContract = await isPartnerPortalLinkLocked(contractInfo?.status);
   return {
     partnerId, code, branchId: branchId || cd.branchId || "main",
     stats: { visitors: leadsCount, leads: leadsCount, contracts, referrals, commissionTotal, pendingCommission, confirmedAt, commissionIsEstimate },
     monthlySettlements,
-    contract: contractInfo,
+    contract: contractInfo, linkLockedByContract,
   };
 }
 

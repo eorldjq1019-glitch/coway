@@ -4,6 +4,7 @@ export const FLAG_WIRING: Record<string, FlagWiring> = {
   emergency_killswitch: "server",
   excel_data_export: "server",
   partner_doc_upload: "server",
+  partner_link_requires_contract: "server",
   rrn_collection: "server",
   sms_send: "server",
   ai_callcenter: "menu",

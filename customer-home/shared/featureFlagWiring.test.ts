@@ -10,6 +10,7 @@ describe("featureFlagWiring", () => {
     expect(flagWiringOf("ai_callcenter")).toBe("menu");
     expect(flagWiringOf("partner_code_auto_issue")).toBe("server");
     expect(flagWiringOf("agent_confirm_sms")).toBe("server");
+    expect(flagWiringOf("partner_link_requires_contract")).toBe("server");
     expect(flagWiringOf("emergency_killswitch")).toBe("server");
     expect(flagWiringOf("unknown_key")).toBe("none");
   });

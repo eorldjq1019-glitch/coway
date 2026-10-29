@@ -31,6 +31,18 @@ export const EXTRA_FLAGS: FeatureFlag[] = [
     updatedAt: new Date(),
   },
   {
+    key: "partner_link_requires_contract",
+    name: "추천 링크는 전자계약 서명 후 사용",
+    description:
+      "켜면 전자계약에 서명하지 않은 세컨드잡 파트너의 추천 링크로 들어온 상담은 실적·보상으로 잡히지 않고, 포털에서 추천 링크 대신 서명 안내가 보입니다. 외주 전자계약 연결 뒤에 켜세요.",
+    category: "PARTNERS",
+    isEnabled: false,
+    disabledMessage: "",
+    targetScope: "ADMIN_ONLY",
+    updatedBy: "system",
+    updatedAt: new Date(),
+  },
+  {
     key: "rrn_collection",
     name: "주민등록번호 수집 (외국인등록번호 포함)",
     description:

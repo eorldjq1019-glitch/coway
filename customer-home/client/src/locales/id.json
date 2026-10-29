@@ -1180,6 +1180,7 @@
   "footer.noPaymentNotice": "Toko ini tidak memiliki sistem pembayaran langsung; semua pembayaran ditagihkan kemudian.",
   "footer.officialPartnerBadge": "Dealer Resmi",
   "partnerPortal.linkExpired": "Tautan telah kedaluwarsa. Silakan minta tautan baru dari perwakilan Anda.",
+  "partnerPortal.linkLocked": "Tautan rujukan akan terbuka setelah penandatanganan kontrak elektronik",
   "price.inquiry": "Hubungi untuk harga",
   "realscene.noProductForCategory": "Tidak ada produk rekomendasi yang terdaftar untuk kategori ini.",
   "portal.reissue.title": "Minta Penerbitan Ulang Tautan Portal",

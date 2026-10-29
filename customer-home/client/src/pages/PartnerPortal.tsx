@@ -147,7 +147,15 @@ export default function PartnerPortal() {
         <PartnerContractCard contract={summary?.contract} />
 
         {/* 4. Referral Share Link */}
-        {summary?.code && <PartnerShareLinkCard code={summary.code} />}
+        {summary?.code && (
+          summary?.linkLockedByContract ? (
+            <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm text-center">
+              <p className="text-sm font-medium text-slate-700">{t("partnerPortal.linkLocked")}</p>
+            </div>
+          ) : (
+            <PartnerShareLinkCard code={summary.code} />
+          )
+        )}
 
         {/* 5. Monthly Settlements */}
         <PartnerMonthlySettlements settlements={summary?.monthlySettlements ?? []} />

@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { encryptLeadField } from "./leadCrypto.js";
+import { isReferralLockedByContract } from "./partnerContractGate.js";
 
 export type ReferralUsage = {
   id: string;
@@ -25,10 +26,7 @@ export async function validateReferralCode(
   code: string
 ): Promise<{ valid: boolean; code?: string; ownerName?: string; branchId?: string | null }> {
   const trimmed = code.trim();
-  if (!trimmed) {
-    return { valid: false };
-  }
-
+  if (!trimmed) return { valid: false };
   const candidates = [trimmed];
   const upper = trimmed.toUpperCase();
   if (upper !== trimmed) {
@@ -47,6 +45,7 @@ export async function validateReferralCode(
     if (!snap.empty) {
       const doc = snap.docs[0];
       const data = doc.data();
+      if (await isReferralLockedByContract(data)) return { valid: false };
       const officialCode = (data?.code || doc.id) as string;
       const ownerName = (data?.ownerName ?? data?.partnerName ?? data?.name) as string | undefined;
       return {
@@ -62,6 +61,7 @@ export async function validateReferralCode(
     if (docSnap.exists) {
       const data = docSnap.data();
       if (data?.enabled === true) {
+        if (await isReferralLockedByContract(data)) return { valid: false };
         const officialCode = (data?.code || docSnap.id) as string;
         const ownerName = (data?.ownerName ?? data?.partnerName ?? data?.name) as string | undefined;
         return {

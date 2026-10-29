@@ -1180,6 +1180,7 @@
   "footer.noPaymentNotice": "Kedai ini tidak mempunyai sistem pembayaran; semua pembayaran dibilkan kemudian.",
   "footer.officialPartnerBadge": "Pengedar Rasmi",
   "partnerPortal.linkExpired": "Pautan telah tamat tempoh. Sila minta pautan baharu daripada wakil anda.",
+  "partnerPortal.linkLocked": "Pautan rujukan akan dibuka selepas menandatangani kontrak elektronik",
   "price.inquiry": "Pertanyaan harga",
   "realscene.noProductForCategory": "Tiada produk disyorkan didaftarkan untuk kategori ini.",
   "portal.reissue.title": "Minta Pengeluaran Semula Pautan Portal",

@@ -162,4 +162,22 @@ describe("M43: PartnerPortal client render tests", () => {
     expect(html).toContain("월별 정산 내역");
     expect(html).toContain("2026-10");
   });
+
+  it("PL-SJF6: linkLockedByContract is true -> 안내 문구 보이고 PartnerShareLinkCard 없음 / false 또는 없음 -> 카드 보임", () => {
+    mockSummaryData = {
+      ...mockSummaryData,
+      linkLockedByContract: true,
+    };
+    const lockedHtml = renderToString(<PartnerPortal />);
+    expect(lockedHtml).toContain("추천 링크는 전자계약 서명 후 열려요");
+    expect(lockedHtml).not.toContain("내 추천 링크");
+
+    mockSummaryData = {
+      ...mockSummaryData,
+      linkLockedByContract: false,
+    };
+    const unlockedHtml = renderToString(<PartnerPortal />);
+    expect(unlockedHtml).not.toContain("추천 링크는 전자계약 서명 후 열려요");
+    expect(unlockedHtml).toContain("내 추천 링크");
+  });
 });

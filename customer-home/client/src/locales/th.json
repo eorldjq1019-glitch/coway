@@ -1180,6 +1180,7 @@
   "footer.noPaymentNotice": "ร้านค้านี้ไม่มีระบบการชำระเงิน การชำระเงินทั้งหมดเป็นการเรียกเก็บเงินภายหลัง",
   "footer.officialPartnerBadge": "ตัวแทนจำหน่ายอย่างเป็นทางการ",
   "partnerPortal.linkExpired": "ลิงก์หมดอายุแล้ว โปรดขอลิงก์ใหม่จากตัวแทนของคุณ",
+  "partnerPortal.linkLocked": "ลิงก์แนะนำจะเปิดใช้งานหลังจากลงนามในสัญญาอิเล็กทรอนิกส์แล้ว",
   "price.inquiry": "สอบถามราคา",
   "realscene.noProductForCategory": "ไม่มีสินค้าแนะนำในหมวดหมู่นี้",
   "portal.reissue.title": "ขอออกลิงก์พอร์ทัลใหม่",

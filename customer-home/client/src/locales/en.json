@@ -1180,6 +1180,7 @@
   "footer.noPaymentNotice": "This store has no payment system; all payments are billed later.",
   "footer.officialPartnerBadge": "Official Dealer",
   "partnerPortal.linkExpired": "The link has expired. Please request a new link from your representative.",
+  "partnerPortal.linkLocked": "Referral link opens after electronic contract signing",
   "price.inquiry": "Inquire for price",
   "realscene.noProductForCategory": "No recommended products registered for this category.",
   "portal.reissue.title": "Request Portal Link Reissue",

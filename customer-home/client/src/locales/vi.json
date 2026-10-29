@@ -1180,6 +1180,7 @@
   "footer.noPaymentNotice": "Cửa hàng này không có hệ thống thanh toán trực tuyến; mọi khoản thanh toán đều trả sau.",
   "footer.officialPartnerBadge": "Đại lý chính thức",
   "partnerPortal.linkExpired": "Liên kết đã hết hạn. Vui lòng yêu cầu đại diện cấp liên kết mới.",
+  "partnerPortal.linkLocked": "Liên kết giới thiệu sẽ mở sau khi ký hợp đồng điện tử",
   "price.inquiry": "Liên hệ báo giá",
   "realscene.noProductForCategory": "Chưa có sản phẩm đề xuất nào được đăng ký cho danh mục này.",
   "portal.reissue.title": "Yêu cầu cấp lại liên kết cổng thông tin",

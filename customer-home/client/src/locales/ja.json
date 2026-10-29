@@ -1180,6 +1180,7 @@
   "footer.noPaymentNotice": "当ストアに決済システムはなく、すべてのお支払いは後払いとなります。",
   "footer.officialPartnerBadge": "公式代理店",
   "partnerPortal.linkExpired": "リンクの有効期限が切れました。担当者に新しいリンクをリクエストしてください。",
+  "partnerPortal.linkLocked": "紹介リンクは電子契約の署名後に利用可能になります",
   "price.inquiry": "価格お問い合わせ",
   "realscene.noProductForCategory": "該当カテゴリーに登録されたおすすめ製品がありません。",
   "portal.reissue.title": "ポータルリンクの再発行をリクエスト",

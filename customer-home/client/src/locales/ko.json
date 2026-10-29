@@ -1244,6 +1244,7 @@
   "footer.noPaymentNotice": "본 쇼핑몰은 결제 시스템이 없으며, 모든 결제는 후불로 처리됩니다.",
   "footer.officialPartnerBadge": "공식대리점",
   "partnerPortal.linkExpired": "링크가 만료되었습니다. 담당자에게 새 링크를 요청하세요",
+  "partnerPortal.linkLocked": "추천 링크는 전자계약 서명 후 열려요",
   "price.inquiry": "가격 문의",
   "realscene.noProductForCategory": "해당 카테고리에 등록된 추천 제품이 없습니다.",
   "portal.reissue.title": "포털 링크 재발급 요청",
