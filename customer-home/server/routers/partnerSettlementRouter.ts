@@ -13,13 +13,15 @@ import { listAttributionDisputes, resolveAttributionDispute, updatePartnerCowayS
 import { getCommissionTiers, getCommissionTable, updateCommissionTiers } from "../db/partnerSettings.js";
 import { commissionTableSchema } from "../../shared/commissionTiers.js";
 import { listHqSettlementRows } from "../db/hqSettlement.js";
-import { runHqReconciliation, matchHqInputSchema, confirmHqInputSchema } from "../db/hqReconcile.js";
+import { runHqReconciliation, matchHqInputSchema, confirmHqInputSchema, getHqReconciliation } from "../db/hqReconcile.js";
 import { type SettlementStatus } from "../../shared/settlementStatus.js";
 import { resolveBranchScope } from "../leadAccessHelpers.js";
 
+const YM = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
 export const partnerSettlementRouter = router({
   listForMonth: managerProcedure
-    .input(z.object({ yearMonth: z.string() }))
+    .input(z.object({ yearMonth: YM }))
     .query(async ({ input, ctx }) => {
       const scope = resolveBranchScope(ctx.user);
       const branchId = scope.kind === "only" ? scope.branchId : undefined;
@@ -35,7 +37,7 @@ export const partnerSettlementRouter = router({
     }),
 
   getMonthly: managerProcedure
-    .input(z.object({ yearMonth: z.string() }))
+    .input(z.object({ yearMonth: YM }))
     .query(async ({ input, ctx }) => {
       const scope = resolveBranchScope(ctx.user);
       if (scope.kind === "only") {
@@ -45,7 +47,7 @@ export const partnerSettlementRouter = router({
     }),
 
   close: presidentProcedure
-    .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
+    .input(z.object({ yearMonth: YM, idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const res = await closeMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       const auditId = `settle_close_${input.yearMonth}_all_${input.idempotencyKey ?? "closed"}`;
@@ -57,7 +59,7 @@ export const partnerSettlementRouter = router({
     }),
 
   confirm: presidentProcedure
-    .input(z.object({ yearMonth: z.string(), partnerId: z.string().optional(), idempotencyKey: z.string().optional() }))
+    .input(z.object({ yearMonth: YM, partnerId: z.string().optional(), idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const result: any = input.partnerId ? await confirmPartnerRewards(input.yearMonth, input.partnerId, ctx.user.openId, input.idempotencyKey) : await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       if (!result?.isIdempotent) {
@@ -73,7 +75,7 @@ export const partnerSettlementRouter = router({
     }),
 
   markPaid: presidentProcedure
-    .input(z.object({ yearMonth: z.string(), idempotencyKey: z.string().optional() }))
+    .input(z.object({ yearMonth: YM, idempotencyKey: z.string().optional() }))
     .mutation(async ({ ctx, input }) => {
       const r = await payAllRemaining({ yearMonth: input.yearMonth, actorId: ctx.user.openId });
       if (r.paidCount > 0) {
@@ -144,6 +146,14 @@ export const partnerSettlementRouter = router({
         });
       }
       const reconData = reconSnap.data();
+      const onlyHq = reconData?.onlyHqCount ?? 0;
+      const onlyOurs = reconData?.onlyOursCount ?? 0;
+      if (onlyHq + onlyOurs > 0 && input.acknowledgeMismatch !== true) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: `본사에만 ${onlyHq}건, 우리에만 ${onlyOurs}건이 일치하지 않습니다. 확인 후 다시 확정하세요.`,
+        });
+      }
       const result: any = await confirmMonthRewards(input.yearMonth, ctx.user.openId, input.idempotencyKey);
       const auditId = `settle_confirm_hq_${input.yearMonth}_${input.idempotencyKey}`;
       await auditOnce(auditId, {
@@ -155,9 +165,10 @@ export const partnerSettlementRouter = router({
         afterJson: {
           yearMonth: input.yearMonth,
           status: "confirmed",
-          onlyHqCount: reconData?.onlyHqCount ?? 0,
-          onlyOursCount: reconData?.onlyOursCount ?? 0,
+          onlyHqCount: onlyHq,
+          onlyOursCount: onlyOurs,
           unmappedCount: reconData?.unmappedCount ?? 0,
+          ...(onlyHq + onlyOurs > 0 ? { acknowledgedMismatch: { onlyHq, onlyOurs } } : {}),
         },
       });
       let snap = result?.snapshot;
@@ -180,4 +191,6 @@ export const partnerSettlementRouter = router({
     }),
 
   listHq: presidentProcedure.input(z.object({ yearMonth: z.string() })).query(async ({ input }) => listHqSettlementRows(input.yearMonth)),
+
+  hqReconciliation: presidentProcedure.input(z.object({ yearMonth: YM })).query(async ({ input }) => getHqReconciliation(input.yearMonth)),
 });

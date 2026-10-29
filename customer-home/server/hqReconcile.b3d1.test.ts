@@ -177,12 +177,12 @@ describe("PL-B3d1: 본사 대사 결함 정리", () => {
       await expect(presCaller.partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "k1" })).rejects.toThrow("이 달의 본사 대사를 먼저 실행하세요.");
 
       hqReconciliationsStore[ym] = { yearMonth: ym, onlyHqCount: 1, onlyOursCount: 2, unmappedCount: 0 };
-      const res = await presCaller.partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "k1" });
+      const res = await presCaller.partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "k1", acknowledgeMismatch: true });
       expect(res.success).toBe(true);
       expect((res as any).snapshot?.accountNumber).toBeUndefined();
       expect(auditLogsStore[`settle_confirm_hq_${ym}_k1`].afterJson.onlyHqCount).toBe(1);
 
-      await presCaller.partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "k1" });
+      await presCaller.partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "k1", acknowledgeMismatch: true });
       expect(Object.keys(auditLogsStore)).toHaveLength(1);
 
       const ym2 = "2026-11";
@@ -193,6 +193,16 @@ describe("PL-B3d1: 본사 대사 결함 정리", () => {
       await presCaller.partnerSettlement.confirmHq({ yearMonth: ym2, idempotencyKey: "k2" });
       expect(auditLogsStore[`settle_confirm_hq_${ym2}_k2`]).toBeDefined();
       await expect(callerAs("manager").partnerSettlement.confirmHq({ yearMonth: ym, idempotencyKey: "k3" })).rejects.toThrow("사장님");
+    });
+
+    it("confirmHq: 미일치 있는 대사 픽스처에서 ack 없이 확정 시 일치하지 않습니다 오류 및 정산 상태 유지", async () => {
+      const ymNoAck = "2026-12";
+      settlementsStore[ymNoAck] = { yearMonth: ymNoAck, status: "closed", totalPartners: 1, confirmedPartners: 1 };
+      hqReconciliationsStore[ymNoAck] = { yearMonth: ymNoAck, onlyHqCount: 1, onlyOursCount: 2, unmappedCount: 0 };
+      await expect(
+        presCaller.partnerSettlement.confirmHq({ yearMonth: ymNoAck, idempotencyKey: "kNoAck" })
+      ).rejects.toThrow("일치하지 않습니다");
+      expect(settlementsStore[ymNoAck].status).toBe("closed");
     });
   });
 });

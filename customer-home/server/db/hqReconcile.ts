@@ -56,6 +56,7 @@ export const matchHqInputSchema = z
 export const confirmHqInputSchema = z.object({
   yearMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
   idempotencyKey: z.string().trim().min(1).max(128),
+  acknowledgeMismatch: z.boolean().optional(),
 });
 
 export function getReconcileKstBoundaries(yearMonth: string) {

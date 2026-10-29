@@ -19,6 +19,9 @@ vi.mock("@/lib/trpc", () => ({
       },
     },
     partnerSettlement: {
+      hqReconciliation: {
+        useQuery: () => ({ data: { onlyHqCount: 0, onlyOursCount: 0 }, isLoading: false }),
+      },
       confirmHq: {
         useMutation: () => ({
           mutate: mutateMock,
