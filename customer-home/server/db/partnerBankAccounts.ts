@@ -2,7 +2,7 @@ import { firestore } from "../_core/firestore.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEnvelope.js";
 import { maskName } from "../../shared/pii.js";
-import { createAuditLog } from "./admin.js";
+import { createAuditLog } from "./admin.js"; import { captureServerError } from "../_core/monitoring.js";
 import crypto from "node:crypto";
 export const SUPPORTED_BANKS = [
   "국민은행", "신한은행", "우리은행", "하나은행", "농협은행",
@@ -140,6 +140,29 @@ export async function getDecryptedBankAccountForExport(
     return { bankName: d.bankName, accountNumber, accountHolder: d.accountHolder || "" };
   } catch {
     return null;
+  }
+}
+
+export async function readBankAccountForSettlement(
+  partnerId: string
+): Promise<{ state: "none" } | { state: "error" } | { state: "ok"; bankName: string; accountNumber: string; accountHolder?: string }> {
+  try {
+    const snap = await firestore.collection("partnerBankAccounts").doc(partnerId).get();
+    if (!snap.exists) return { state: "none" };
+    const d = snap.data() as PartnerBankAccountDoc;
+    if (!d.cipherText || !d.iv || !d.authTag || !d.bankName) {
+      captureServerError(new Error("Partner bank account missing required cipher fields"), { stage: "readBankAccountForSettlement.missingFields", partnerId });
+      return { state: "error" };
+    }
+    const accountNumber = decryptSensitiveData({
+      cipherText: d.cipherText,
+      iv: d.iv,
+      authTag: d.authTag,
+    });
+    return { state: "ok", bankName: d.bankName, accountNumber, accountHolder: d.accountHolder || "" };
+  } catch (err) {
+    captureServerError(err, { stage: "readBankAccountForSettlement.decrypt", partnerId });
+    return { state: "error" };
   }
 }
 

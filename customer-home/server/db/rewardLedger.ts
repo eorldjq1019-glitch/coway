@@ -8,6 +8,7 @@ import { isPartnerApplicantDoc } from "./partnerPortal.js";
 import { WON_STAGES } from "../../shared/leadOutcome.js";
 import { parsePolicyVersions, resolvePolicyMode } from "./settlementPolicy.js";
 import { validateContractItemsInput, calculateProductCategorySnapshot } from "./rewardPricing.js";
+import { assertRewardMonthOpen } from "./rewardMonthGuard.js";
 
 export const REWARD_ELIGIBLE_STAGES = WON_STAGES;
 
@@ -160,7 +161,7 @@ export async function voidReward(params: { consultationId: string; actorId: stri
   await firestore.runTransaction(async (tx) => {
     const leadSnap = await tx.get(leadRef);
     if (!leadSnap.exists) throw new TRPCError({ code: "NOT_FOUND", message: "상담 정보를 찾을 수 없습니다." });
-    const lead = leadSnap.data() || {};
+    const lead = leadSnap.data() || {}; await assertRewardMonthOpen(tx, lead.rewardPayableMonth);
     let contractSnap: any = null, contractRef: any = null;
     if (lead.rewardContractNoKey) {
       contractRef = firestore.collection("rewardContractNos").doc(lead.rewardContractNoKey);

@@ -106,6 +106,12 @@ vi.mock("./db/partnerBankAccounts.js", () => ({
     }
     return null;
   },
+  readBankAccountForSettlement: async (partnerId: string) => {
+    if (partnerId === "p1") {
+      return { state: "ok" as const, bankName: "신한은행", accountNumber: "110-123-456789", accountHolder: "홍길동" };
+    }
+    return { state: "none" as const };
+  },
 }));
 
 vi.mock("./db/partnerSettings.js", () => ({

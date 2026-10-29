@@ -5,7 +5,7 @@ import { computeWithholding } from "../../shared/withholding.js";
 import { getCommissionTable } from "./partnerSettings.js";
 import { resolvePartnerOwnerByCode } from "./partnerOwner.js";
 import { getPartnerLabel } from "./partnerExportName.js";
-import { getDecryptedBankAccountForExport } from "./partnerBankAccounts.js";
+import { readBankAccountForSettlement } from "./partnerBankAccounts.js";
 import { encryptLeadField } from "./leadCrypto.js";
 import { toRewardItem, computePartnerTotals, summarizeMonth, type RewardItem } from "./rewardCompute.js";
 import { listApprovedAdjustmentsForMonth } from "./rewardAdjustments.js";
@@ -62,7 +62,14 @@ export async function confirmPartnerRewards(
   ym: string, partnerCode: string, confirmedBy: string, idempotencyKey?: string
 ): Promise<{ snapshot: any; isIdempotent: boolean }> {
   const [ownerId, partnerLabel] = await Promise.all([resolvePartnerOwnerByCode(partnerCode), getPartnerLabel(partnerCode)]);
-  const bank = await getDecryptedBankAccountForExport(ownerId ?? partnerCode);
+  const [bank, reviewSnap] = await Promise.all([
+    readBankAccountForSettlement(ownerId ?? partnerCode),
+    ownerId ? firestore.collection("partnerReviews").doc(ownerId).get() : Promise.resolve(null),
+  ]);
+  if (bank.state === "error") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "계좌 정보를 읽지 못했습니다" });
+  if (reviewSnap?.data()?.reviewStatus === "rejected") {
+    throw new TRPCError({ code: "PRECONDITION_FAILED", message: "심사에서 탈락한 파트너는 정산을 확정할 수 없습니다" });
+  }
 
   return firestore.runTransaction(async (tx) => {
     const partnerRef = firestore.collection("partnerSettlements").doc(`${ym}_${partnerCode}`);
@@ -123,8 +130,9 @@ export async function confirmPartnerRewards(
       };
     });
     const snapshot = {
-      partnerId: partnerCode, code: partnerCode, partnerName: partnerLabel, bankName: bank?.bankName || "계좌 미등록",
-      accountNumber: bank?.accountNumber && bank.accountNumber !== "계좌 미등록" ? encryptLeadField(bank.accountNumber) : "계좌 미등록",
+      partnerId: partnerCode, code: partnerCode, partnerName: partnerLabel,
+      bankName: bank.state === "ok" ? bank.bankName : "계좌 미등록",
+      accountNumber: bank.state === "ok" && bank.accountNumber ? encryptLeadField(bank.accountNumber) : "계좌 미등록",
       contracts: pt.contracts, referrals: pt.referrals, contractUnitPrice: pt.contractUnitPrice, referralUnitPrice: pt.referralUnitPrice,
       unitPrice: pt.contractUnitPrice, grossAmount: gross, incomeTax: withh.incomeTax, localIncomeTax: withh.localTax,
       withholding: withh.total, netPayout,

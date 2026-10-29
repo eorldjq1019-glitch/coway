@@ -121,6 +121,16 @@ vi.mock("./db/partnerBankAccounts.js", () => ({
   getDecryptedBankAccountForExport: vi.fn(async (partnerId: string) => {
     return store.partnerBankAccounts?.[partnerId] ?? null;
   }),
+  readBankAccountForSettlement: vi.fn(async (partnerId: string) => {
+    const acc = store.partnerBankAccounts?.[partnerId];
+    if (!acc) return { state: "none" };
+    return {
+      state: "ok",
+      bankName: acc.bankName,
+      accountNumber: acc.accountNumber,
+      accountHolder: acc.accountHolder || "",
+    };
+  }),
 }));
 
 const sampleTable = [
