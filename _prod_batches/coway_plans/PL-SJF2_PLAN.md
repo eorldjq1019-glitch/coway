@@ -10,15 +10,23 @@ owns:
   - customer-home/server/rewardSettlement.test.ts
   - customer-home/server/rewardLedger.test.ts
   - customer-home/server/repo/tx-ledger.json
+  - customer-home/server/piiSettleRefSat.test.ts
   - _prod_batches/REPORT_PL-SJF2.md
 owns_source: 클로드 확인(main 244c459, 서브 조사 + 직접 확인) — 계좌 읽기 getDecryptedBankAccountForExport partnerBankAccounts.ts:127-144(문서 없음 :131·필드 누락 :134·복호 예외 :141-143 모두 null). 확정 confirmPartnerRewards rewardSettlement.ts(180줄) :65 계좌 읽기(트랜잭션 밖), :126-127 null 이면 "계좌 미등록" 스냅샷, :137 저장. 소유자 resolvePartnerOwnerByCode(:64). 심사 partnerReviews/{partnerId}.reviewStatus "pending|approved|rejected"(partnerOnboarding.ts:6-19·44-50, 문서 없으면 pending). 보상 반려·취소 voidReward rewardLedger.ts(199줄) :157-185(상담 문서·rewardContractNos 만 읽음, 달 상태 안 봄), 래퍼 rejectReward :193-194·cancelReward :196-197, 보상의 달 필드 lead.rewardPayableMonth(:145). 달 상태 settlements/{ym}.status "open|draft|closed|confirmed|paid", 문서 없으면 open(rewardLedger.ts:24). 확정 후 취소는 따로 rewardPayout.ts cancelConfirmedReward(바꾸지 마라). 직접 시험: server/rewardSettlement.test.ts(411줄)·server/rewardLedger.test.ts(549줄). 트랜잭션 원장 server/repo/tx-ledger.json 에 confirmPartnerRewards·voidReward 사이트가 이미 있다(새 runTransaction 을 만들지 않으면 원장 변경 불필요 — 만들면 `node scripts/db/tx-ledger-check.mjs` 가 알려 준다). admin-qa 시나리오는 확정·취소를 부르지 않는다(journey.mjs 는 request·approve 까지).
 verify: cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
+prior_failure:
+  - 1차는 구현·새 시험 (a)~(m) 전부 통과였지만 하네스 62/63 으로 커밋 못 함 — server/piiSettleRefSat.test.ts:102-110 이 ./db/partnerBankAccounts.js 를 vi.mock 하면서 getDecryptedBankAccountForExport 만 내보내 새 readBankAccountForSettlement 가 없었다("No export is defined on the mock"). 계약이 이 시험을 owns 에 넣지 않았다(클로드 누락)
 open:
   - none
 ---
 
 # PL-SJF2 — 정산 무결성 3건(계좌 읽기 실패·탈락 파트너·마감 달 취소)
+
+## 2차 이어서 하기 (먼저 읽어라)
+작업 트리에 1차 변경(partnerBankAccounts.ts·rewardSettlement.ts·rewardLedger.ts·rewardSettlement.test.ts·rewardMonthGuard.ts·sjf2.settlementIntegrity.test.ts·REPORT)이 미커밋으로 있다. 되돌리지 말고 이어서.
+1. `server/piiSettleRefSat.test.ts:102-110` 의 `vi.mock("./db/partnerBankAccounts.js", …)` 반환 객체에 `readBankAccountForSettlement` 를 **추가만** 한다 — 같은 파일의 getDecryptedBankAccountForExport 목이 돌려주는 값과 같은 계좌를 `{ state: "ok", bankName, accountNumber, accountHolder }` 로, 그 목이 null 을 돌려주는 경우는 `{ state: "none" }` 로. 다른 줄·단언 수정 금지.
+2. `npx vitest run server/piiSettleRefSat.test.ts` 6/6 → verify 포그라운드 exit 0 → 1차 변경과 함께 커밋 하나. REPORT 에 2차 절(바꾼 줄, verify 끝 30줄).
 
 이 레인에서 실행. owns 밖 수정 금지, push 금지, 금고 접근 금지, BOM 금지, `npm install` 금지, 모든 명령 포그라운드. 한글은 파일 편집 도구로. **rewardLedger.ts 는 200줄을 넘기지 마라**(지금 199). 에이전트는 실제 키로 계좌를 복호화하거나 출력하지 마라. 커밋 `fix(coway): PL-SJF2 정산 확정 무결성(계좌 읽기 실패 중단·탈락 파트너 거부·마감 달 취소 차단)` + REPORT.
 
