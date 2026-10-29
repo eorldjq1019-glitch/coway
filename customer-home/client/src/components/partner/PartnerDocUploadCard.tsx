@@ -29,7 +29,19 @@ export function PartnerDocUploadCard({ token }: { token: string }) {
     onSettled: () => { setIsUploading(false); },
   });
 
-  if (docsQuery.isError) return null;
+  if (docsQuery.isError) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+        <div className="flex items-center gap-2">
+          <FileText className="w-5 h-5 text-emerald-700 shrink-0" />
+          <h3 className="font-semibold text-slate-800 text-base">서류 제출</h3>
+        </div>
+        <p className="text-xs text-slate-500 leading-relaxed break-keep">
+          서류 제출은 아직 준비 중이에요. 필요한 서류는 담당자가 따로 안내해 드려요.
+        </p>
+      </div>
+    );
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0];

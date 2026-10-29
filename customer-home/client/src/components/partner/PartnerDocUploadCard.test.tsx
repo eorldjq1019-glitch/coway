@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
 import { PartnerDocUploadCard } from "./PartnerDocUploadCard";
 
 const mockUseQuery = vi.fn();
@@ -28,7 +28,11 @@ vi.mock("sonner", () => ({
 }));
 
 describe("PartnerDocUploadCard", () => {
-  it("서버 오류(플래그 꺼짐) 시 카드를 렌더링하지 않는다 (null)", () => {
+  beforeEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+  it("서버 오류(플래그 꺼짐) 시 카드 제목과 준비 중 안내가 보이고 업로드 기능은 없다", () => {
     mockUseQuery.mockReturnValue({
       data: undefined,
       isLoading: false,
@@ -40,8 +44,11 @@ describe("PartnerDocUploadCard", () => {
       isPending: false,
     });
 
-    const { container } = render(<PartnerDocUploadCard token="tok-1" />);
-    expect(container.firstChild).toBeNull();
+    render(<PartnerDocUploadCard token="tok-1" />);
+    expect(screen.getByText("서류 제출")).toBeDefined();
+    expect(screen.getByText(/서류 제출은 아직 준비 중이에요/)).toBeDefined();
+    expect(screen.queryByText("서류 제출하기")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
   it("정상 로드 시 안내 문구, 종류 선택, 제출 목록이 표시된다", () => {
