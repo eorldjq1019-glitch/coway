@@ -39,11 +39,10 @@ export function generatePartnerPortalToken(
 
 export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId?: string; code?: string; exp: number }) {
   await firestore.collection("partnerPortalTokens").doc(jti).set({ partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "", issuedAt: Timestamp.now(), expiresAt: Timestamp.fromMillis(meta.exp * 1000), revokedAt: null });
-  const docRef = firestore.collection("consultationRequests").doc(meta.partnerId);
-  if (typeof docRef?.set === "function") {
-    await docRef.set({ portalReissueRequestedAt: null }, { merge: true });
-  } else if (typeof docRef?.update === "function") {
-    await docRef.update({ portalReissueRequestedAt: null });
+  try {
+    await firestore.collection("consultationRequests").doc(meta.partnerId).update({ portalReissueRequestedAt: null });
+  } catch (e: any) {
+    if (e?.code !== 5) captureServerError(e, { stage: "partnerPortal.clearReissueRequest" }); // 5 = NOT_FOUND
   }
 }
 

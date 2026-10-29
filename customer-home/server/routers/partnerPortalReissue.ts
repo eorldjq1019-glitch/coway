@@ -2,12 +2,12 @@ import { z } from "zod";
 import { router, publicProcedure } from "../_core/trpc.js";
 import { assertRateLimit } from "../rateLimit.js";
 import { firestore } from "../_core/firestore.js";
-import { createAuditLog } from "../db/auditLogs.js";
 import { computePhoneHash } from "../db/leadCrypto.js";
 import { isPartnerApplicantDoc, resolvePartnerBranchId } from "../db/partnerPortal.js";
 import { createPartnerAppNotification } from "../db/partnerAnalytics.js";
 import { captureServerError } from "../_core/monitoring.js";
 
+// 공개 재발급 요청은 비인증 절차로 createAuditLog 대신 IP/phoneHash 레이트리밋 적용
 export const partnerPortalReissueRouter = router({
   request: publicProcedure
     .input(z.object({ phone: z.string().min(8).max(20) }))
@@ -26,7 +26,7 @@ export const partnerPortalReissueRouter = router({
         }
         if (!snap.empty) {
           const docs = snap.docs
-            .map((d: any) => ({ id: d.id, ...(typeof d.data === "function" ? d.data() : d) }))
+            .map((d: any) => ({ id: d.id, ...d.data() }))
             .filter((d: any) => isPartnerApplicantDoc(d) && d.partnerApprovalStatus === "approved")
             .sort((a: any, b: any) => {
               const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : new Date(a.createdAt || 0).getTime();

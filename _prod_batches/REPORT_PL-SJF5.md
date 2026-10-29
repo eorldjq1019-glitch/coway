@@ -147,3 +147,40 @@ Exit code: 0
 
 ## 5. 범위 밖 발견 사항 및 미수정 항목
 - 없음 (`owns` 범위 내 파일만 정확하게 수정/생성하였으며, 계획서의 모든 요구사항을 빠짐없이 구현 완료).
+
+---
+
+## 6. 2차 수정 (PL-SJF5b: 목 맞춤 분기 제거 및 표시 지우기 update+catch)
+
+### 1) 목 맞춤 분기 제거 검증
+`cd customer-home && git grep -n 'typeof .* === "function"' server/routers/partnerPortalReissue.ts server/db/partnerPortal.ts`
+결과: 0줄 (출력 없음, exit code 1)
+
+### 2) 추가/수정 파일 및 줄 수
+- `customer-home/server/routers/partnerPortalReissue.ts`: 63줄 (createAuditLog 불필요 import 제거, data() 직접 호출, 200줄 이하)
+- `customer-home/server/db/partnerPortal.ts`: 200줄 (recordPortalToken 시 update+try/catch(code 5 무시), 200줄 이하)
+- `customer-home/server/routers/sjf5.clearReissue.test.ts`: 107줄 (신규 테스트 파일, code 5 무시 및 update 동작 검증 3건 통과)
+- `customer-home/docs/design/dual-store/public-writes.json`: 라인 번호 동기화 (총 65행, provisional 4개)
+
+### 3) 단일 vitest (새 시험 + 10개 기존 시험) 결과
+- 실행 대상:
+  - `server/routers/sjf5.clearReissue.test.ts`
+  - `server/routers/partnerPortalReissue.test.ts`
+  - `server/idor.test.ts`
+  - `server/partner.auto-code.test.ts`
+  - `server/partner.portal.pt1.test.ts`
+  - `server/partnerDocs.doc1.test.ts`
+  - `server/partnerDocs.signed.test.ts`
+  - `server/partnerLinkStorage.test.ts`
+  - `server/partnerPortal.b3c.test.ts`
+  - `server/partnerPortal.revoke.test.ts`
+  - `server/rbac.tier.test.ts`
+  - `server/settlement.failclosed.test.ts`
+- 결과: 12 passed (12), 89 passed (89), Exit code: 0
+
+### 4) 최종 하네스 검증 결과
+```
+📊  검증 결과: 총 63개 게이트 중 63개 통과 / 0개 실패 (소요 시간: 201.43초)
+🎉  [검증 성공] 모든 검증 게이트를 100% 통과했습니다.
+```
+
