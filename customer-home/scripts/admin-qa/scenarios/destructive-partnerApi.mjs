@@ -95,7 +95,7 @@ export default [
       });
       return {
         ui: "파트너 계좌번호 저장 완료",
-        doc: { collection: "partnerBankAccounts", id: pId, field: "maskedAccount", expected: "***-9012" },
+        doc: { collection: "partnerBankAccounts", id: pId, field: "pending.maskedAccount", expected: "***-9012" },
       };
     },
   },

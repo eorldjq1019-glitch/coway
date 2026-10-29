@@ -77,6 +77,21 @@ describe("partnerAdmin.revealBankAccount", () => {
 
   beforeEach(async () => {
     await savePartnerBankAccount(partnerId, "국민은행", "123-456-789012", "홍길동");
+    const docSnap = await db.collection("partnerBankAccounts").doc(partnerId).get();
+    const pendingData = docSnap.data()?.pending;
+    expect(pendingData).toBeDefined();
+    expect(pendingData?.maskedAccount).toBe("***-9012");
+    expect(docSnap.data()?.cipherText).toBeUndefined();
+
+    // 대표 권한으로 승인 호출 뒤 새 계좌 활성화
+    const presCaller = callerAs(TEST_USERS.president.openId);
+    await presCaller.partnerBankApproval.approve({
+      partnerId,
+      expectedRequestId: pendingData.requestId,
+    });
+    const approvedSnap = await db.collection("partnerBankAccounts").doc(partnerId).get();
+    expect(approvedSnap.data()?.maskedAccount).toBe("***-9012");
+    expect(approvedSnap.data()?.cipherText).toBeDefined();
   });
 
   it("사장님 권한으로 파트너 계좌를 복호화 조회하고 감사로그가 기록된다", async () => {

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { CreditCard, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
+import { CreditCard, CheckCircle2, AlertCircle, RefreshCw, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SUPPORTED_BANKS = [
@@ -22,7 +22,7 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
 
   const saveMutation = trpc.partnerPortal.saveBankAccount.useMutation({
     onSuccess: () => {
-      toast.success("정산 계좌가 안전하게 암호화 등록되었습니다.");
+      toast.success("정산 계좌가 승인 대기로 등록되었습니다.");
       setIsEditing(false);
       setAccountHolder("");
       setAccountNumber("");
@@ -53,6 +53,7 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
   };
 
   const registered = accountQuery.data?.isRegistered;
+  const pending = (accountQuery.data as any)?.pending;
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
@@ -64,11 +65,30 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
         {accountQuery.isFetching && <RefreshCw className="w-4 h-4 animate-spin text-slate-400" />}
       </div>
 
+      {pending && (
+        <div className="mb-3 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between text-xs text-amber-900">
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+            <div>
+              <span className="font-semibold">
+                {registered ? "변경 승인 대기 중" : "등록 승인 대기 중"}
+              </span>
+              <p className="font-mono text-amber-950 mt-0.5">
+                {pending.bankName} {pending.maskedAccount}
+              </p>
+            </div>
+          </div>
+          <span className="text-[11px] text-amber-700 bg-amber-100 px-2 py-0.5 rounded">
+            대표 승인 후 적용
+          </span>
+        </div>
+      )}
+
       {registered && !isEditing ? (
         <div className="space-y-3">
           <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center justify-between">
             <div>
-              <span className="text-xs font-semibold text-emerald-800">등록된 정산 계좌</span>
+              <span className="text-xs font-semibold text-emerald-800">사용 중인 정산 계좌</span>
               <p className="text-sm font-bold text-emerald-950 mt-0.5">
                 {accountQuery.data?.bankName} {accountQuery.data?.maskedAccount}
               </p>
@@ -89,7 +109,7 @@ export function PartnerBankAccountCard({ token }: { token: string }) {
         </div>
       ) : (
         <form onSubmit={handleSave} className="space-y-3">
-          {!registered && (
+          {!registered && !pending && (
             <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2 text-xs text-amber-800">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>정산 수수료 입금을 위해 본인 명의의 계좌번호를 등록해주세요. 계좌번호는 AES-256으로 안전하게 암호화됩니다.</span>

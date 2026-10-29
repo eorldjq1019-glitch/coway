@@ -9,6 +9,9 @@ let mockUserRole = "manager";
 let mockBankData: any = { isRegistered: true, bankName: "국민은행", last4: "1234", maskedAccount: "***-1234", accountHolderMasked: "홍*동" };
 let mockRevealAccount = "12345678901234";
 const mockRevealMutateAsync = vi.fn();
+const mockApproveMutateAsync = vi.fn();
+const mockRejectMutateAsync = vi.fn();
+const mockConfirmLegacyMutateAsync = vi.fn();
 
 vi.mock("@/lib/i18n/useI18n", () => ({ useI18n: () => ({ t: (k: string, opts?: any) => opts?.defaultValue ?? k }) }));
 vi.mock("@/lib/trpc", () => ({
@@ -17,7 +20,7 @@ vi.mock("@/lib/trpc", () => ({
     admin: { me: { useQuery: () => ({ data: { role: mockUserRole, name: "관리자" }, isLoading: false }) } },
     adminOps: { unmaskConsultationPhone: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) } },
     partnerAdmin: {
-      bankAccountView: { useQuery: () => ({ data: mockBankData, isLoading: false }) },
+      bankAccountView: { useQuery: () => ({ data: mockBankData, isLoading: false, refetch: vi.fn() }) },
       revealBankAccount: {
         useMutation: () => ({
           mutateAsync: async (args: any) => {
@@ -25,6 +28,38 @@ vi.mock("@/lib/trpc", () => ({
             return { accountNumber: mockRevealAccount, bankName: "국민은행", last4: "1234" };
           },
           reset: vi.fn(),
+          isPending: false,
+        }),
+      },
+    },
+    partnerBankApproval: {
+      approve: {
+        useMutation: (opts?: any) => ({
+          mutateAsync: async (args: any) => {
+            mockApproveMutateAsync(args);
+            opts?.onSuccess?.();
+            return { success: true };
+          },
+          isPending: false,
+        }),
+      },
+      reject: {
+        useMutation: (opts?: any) => ({
+          mutateAsync: async (args: any) => {
+            mockRejectMutateAsync(args);
+            opts?.onSuccess?.();
+            return { success: true };
+          },
+          isPending: false,
+        }),
+      },
+      confirmLegacy: {
+        useMutation: (opts?: any) => ({
+          mutateAsync: async (args: any) => {
+            mockConfirmLegacyMutateAsync(args);
+            opts?.onSuccess?.();
+            return { success: true };
+          },
           isPending: false,
         }),
       },
@@ -102,5 +137,60 @@ describe("PartnerBankAccountAdminCard & Panel controls integration", () => {
 
     rerender(<PartnerLeadDetailPanel {...dummyProps} detailData={makeDetailData("rejected")} />);
     expect(screen.getByText("담당 및 진행")).toBeDefined();
+  });
+
+  it("7. pending 이 있으면 변경 요청 줄과 대표에게만 [승인]·[반려] 버튼 표시, 팀장에게는 버튼 없음", async () => {
+    mockBankData = {
+      isRegistered: true,
+      bankName: "국민은행",
+      last4: "1234",
+      maskedAccount: "***-1234",
+      accountHolderMasked: "홍*동",
+      pending: {
+        requestId: "req-pending-1",
+        bankName: "우리은행",
+        last4: "9876",
+        maskedAccount: "***-9876",
+        requestedAt: "2026-10-29T10:00:00Z",
+      },
+    };
+
+    // 팀장 권한: 변경 요청 텍스트는 보이나 승인/반려 버튼은 없음
+    mockUserRole = "manager";
+    const { rerender } = render(
+      <PartnerBankAccountAdminCard partnerId="lead-test-1" isManagerOrAbove={true} approvalStatus="approved" />
+    );
+    expect(screen.getByText(/변경 요청: 우리은행 \*\*\*-9876/)).toBeDefined();
+    expect(screen.queryByText("승인")).toBeNull();
+    expect(screen.queryByText("반려")).toBeNull();
+
+    // 대표 권한: [승인], [반려] 버튼 있음
+    mockUserRole = "president";
+    rerender(
+      <PartnerBankAccountAdminCard partnerId="lead-test-1" isManagerOrAbove={true} approvalStatus="approved" />
+    );
+    expect(screen.getByText("승인")).toBeDefined();
+    expect(screen.getByText("반려")).toBeDefined();
+
+    // 승인 클릭 시 확인 대화상자 + approve mutateAsync 호출
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    fireEvent.click(screen.getByText("승인"));
+    expect(window.confirm).toHaveBeenCalledWith("이 계좌로 지급처를 바꿉니다");
+    await waitFor(() => {
+      expect(mockApproveMutateAsync).toHaveBeenCalledWith({
+        partnerId: "lead-test-1",
+        expectedRequestId: "req-pending-1",
+      });
+    });
+
+    // 반려 클릭 시 확인 대화상자 + reject mutateAsync 호출
+    fireEvent.click(screen.getByText("반려"));
+    expect(window.confirm).toHaveBeenCalledWith("계좌 변경 요청을 반려하시겠습니까?");
+    await waitFor(() => {
+      expect(mockRejectMutateAsync).toHaveBeenCalledWith({
+        partnerId: "lead-test-1",
+        expectedRequestId: "req-pending-1",
+      });
+    });
   });
 });

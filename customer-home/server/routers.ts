@@ -61,8 +61,10 @@ import { settlementPolicyRouter } from "./routers/settlementPolicyRouter.js";
 import { settlementExportRouter } from "./routers/settlementExportRouter.js";
 import { promoLinkRouter } from "./routers/promoLinkRouter.js";
 import { roleMenuPermsRouter } from "./routers/roleMenuPermsRouter.js";
+import { partnerBankApprovalRouter } from "./routers/partnerBankApprovalRouter.js";
 
 export const appRouter = router({
+  partnerBankApproval: partnerBankApprovalRouter,
   promoLink: promoLinkRouter,
   opsDashboard: opsDashboardRouter,
   capacity: capacityRouter,
