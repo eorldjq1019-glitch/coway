@@ -14,7 +14,7 @@ export function getContractDetails() {
     title: "코웨이 더좋은 공식대리점 표준 업무 위탁 계약서",
     // 미배선 값. 실제 수수료는 관리자가 Firestore 에 설정하는 commission.byCategory 를 따른다(WalletCard 참조).
     commissionRate: 50000,
-    paymentDay: "매월 10일 (공휴일인 경우 익영업일)",
+    paymentDay: "매월 말일 (주말·공휴일인 경우 익영업일)",
     taxRate: "3.3% (소득세 3% + 지방소득세 0.3%)",
     prohibitions: [
       "고객 개인정보의 무단 보관 및 외부 제3자 유출 금지",

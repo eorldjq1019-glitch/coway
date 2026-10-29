@@ -29,7 +29,7 @@ describe("공식대리점 계약 체결 및 수수료 구조 합의 워크플로
     const details = getContractDetails();
     expect(details.commissionRate).toBe(50000);
     expect(details.taxRate).toContain("3.3%");
-    expect(details.paymentDay).toContain("10일");
+    expect(details.paymentDay).toContain("말일");
     expect(details.version).toBe(CONTRACT_VERSION);
   });
 
