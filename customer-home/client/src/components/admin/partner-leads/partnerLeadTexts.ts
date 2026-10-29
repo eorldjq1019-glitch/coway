@@ -23,6 +23,7 @@ export const PARTNER_LEAD_TEXTS = {
   emptyFiltered: "조건과 일치하는 세컨드잡 지원자가 없습니다.",
   portalLinkSent: "포털 링크 발송 완료",
   portalLinkNotSent: "⚠️ 포털 링크 미발송 (안내 문자 필요)",
+  reissueRequested: "링크 재발급 요청",
 
   // Confirm dialogs & Toasts
   confirmApprove: "세컨드잡 신청을 승인하고 추천인 코드를 발급하시겠습니까?",

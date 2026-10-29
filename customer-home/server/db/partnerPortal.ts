@@ -8,6 +8,7 @@ import { DEFAULT_COMMISSION } from "../../shared/commissionDefaults.js";
 import type { PartnerPortalInboxItem } from "../../shared/partnerPortalTypes.js";
 import { decryptLeadField } from "./leadCrypto.js";
 import { isPartnerApplication } from "../leadSourceMatch.js";
+import { consultationDoc } from "./collections.js";
 import { getMonthProjection } from "./settlementProjection.js";
 import { monthKeyKst } from "../../shared/kst.js";
 import { partnerOwnerOf } from "./partnerOwner.js";
@@ -38,6 +39,12 @@ export function generatePartnerPortalToken(
 
 export async function recordPortalToken(jti: string, meta: { partnerId: string; branchId?: string; code?: string; exp: number }) {
   await firestore.collection("partnerPortalTokens").doc(jti).set({ partnerId: meta.partnerId, branchId: meta.branchId || "main", code: meta.code || "", issuedAt: Timestamp.now(), expiresAt: Timestamp.fromMillis(meta.exp * 1000), revokedAt: null });
+  const docRef = firestore.collection("consultationRequests").doc(meta.partnerId);
+  if (typeof docRef?.set === "function") {
+    await docRef.set({ portalReissueRequestedAt: null }, { merge: true });
+  } else if (typeof docRef?.update === "function") {
+    await docRef.update({ portalReissueRequestedAt: null });
+  }
 }
 
 export async function isPortalTokenRevoked(jti: string): Promise<boolean> {
@@ -64,7 +71,6 @@ export async function verifyPartnerPortalToken(token: string): Promise<PartnerPo
 }
 
 export async function resolvePartnerBranchId(id: string, consultationOnly = false): Promise<string | null> {
-  const { consultationDoc } = await import("./collections.js");
   const cSnap = await consultationDoc(id).get();
   if (cSnap?.exists) return (cSnap.data() as any)?.branchId || "main";
   if (consultationOnly) return null;

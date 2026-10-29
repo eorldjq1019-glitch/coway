@@ -6,6 +6,7 @@ import { PartnerMonthlySettlements } from "@/components/partner/PartnerMonthlySe
 import { PartnerReviewStatusCard } from "@/components/partner/PartnerReviewStatusCard";
 import { PartnerContractCard } from "@/components/partner/PartnerContractCard";
 import { PartnerDocUploadCard } from "@/components/partner/PartnerDocUploadCard";
+import { PartnerPortalReissueForm } from "@/components/partner/PartnerPortalReissueForm";
 import { PARTNER_PORTAL_TEXTS } from "@/components/partner/partnerPortalTexts";
 import { Users, TrendingUp, Award, ShieldCheck, Clock } from "lucide-react";
 import type { PartnerPortalInboxItem } from "@shared/partnerPortalTypes";
@@ -55,6 +56,7 @@ export default function PartnerPortal() {
         <div className="bg-white p-6 rounded-xl border border-slate-200 text-center max-w-md">
           <h2 className="text-lg font-bold text-rose-700">{t("partnerPortal.expiredTitle")}</h2>
           <p className="text-sm text-slate-500 mt-2">{t("partnerPortal.expiredDesc")}</p>
+          <PartnerPortalReissueForm />
         </div>
       </div>
     );

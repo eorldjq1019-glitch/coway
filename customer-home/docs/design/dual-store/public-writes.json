@@ -1,8 +1,8 @@
 {
   "meta": {
     "specRows": 55,
-    "provisionalMax": 3,
-    "rowCount": 64,
+    "provisionalMax": 4,
+    "rowCount": 65,
     "reviewedUnresolved": [
       {
         "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -2345,7 +2345,7 @@
         "name": "docs"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 157,
+      "line": 163,
       "chain": [
         "flagGuard",
         "listFeatureFlagsWithState",
@@ -2386,7 +2386,7 @@
         "name": "getBankAccount"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 165,
+      "line": 171,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2500,7 +2500,7 @@
         "name": "saveBankAccount"
       },
       "file": "server/routers/partnerPortal.ts",
-      "line": 172,
+      "line": 178,
       "chain": [
         "verifyPartnerPortalToken",
         "isPortalTokenRevoked",
@@ -2554,6 +2554,7 @@
         "deduplicateMonthlySettlements",
         "captureServerError",
         "captureServerError",
+        "captureServerError",
         "maskErrorPii",
         "maskErrorPii",
         "computeServerErrorDocId"
@@ -2588,11 +2589,14 @@
         "isPortalTokenRevoked",
         "checkRateGuardLimit",
         "captureServerError",
-        "storagePut",
+        "privatePut",
         "normalizeKey",
         "appendHashSuffix",
-        "getR2Client",
-        "isProd",
+        "getPrivateR2Client",
+        "captureServerError",
+        "maskErrorPii",
+        "maskErrorPii",
+        "computeServerErrorDocId",
         "savePartnerDoc",
         "compute5YearRetentionExpiry"
       ],
@@ -2610,6 +2614,52 @@
       "note": "파일",
       "specRow": 15,
       "provisional": false
+    },
+    {
+      "id": "trpc:customer:partnerPortalReissue.request",
+      "app": "customer",
+      "entry": {
+        "type": "trpc",
+        "name": "request"
+      },
+      "file": "server/routers/partnerPortalReissue.ts",
+      "line": 12,
+      "chain": [
+        "computePhoneHash",
+        "getHashKeyBase",
+        "assertRateLimit",
+        "getRedisClient",
+        "isProd",
+        "isTest",
+        "captureServerError",
+        "getRedisLimiter",
+        "sweepExpiredEntries",
+        "assertRateLimit",
+        "computePhoneHash",
+        "isPartnerApplicantDoc",
+        "isPartnerApplication",
+        "resolvePartnerBranchId",
+        "consultationDoc",
+        "createPartnerAppNotification",
+        "toFirestoreDoc",
+        "captureServerError",
+        "maskErrorPii",
+        "maskErrorPii",
+        "computeServerErrorDocId"
+      ],
+      "writes": [
+        "server/_core/monitoring.ts:73:update",
+        "server/_core/monitoring.ts:80:set",
+        "server/db/partnerAnalytics.ts:167:add",
+        "server/routers/partnerPortalReissue.ts:40:set"
+      ],
+      "unresolved": [],
+      "viaBestEffort": false,
+      "class": "확인 필요",
+      "kind": null,
+      "note": null,
+      "specRow": null,
+      "provisional": true
     },
     {
       "id": "trpc:customer:portalMessages.list",

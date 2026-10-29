@@ -163,8 +163,8 @@ export async function listPartnerAppNotifications(role: "agent" | "manager" | "a
   return scope === "all" ? raw : raw.filter((doc) => doc.branchId === scope);
 }
 
-export async function createPartnerAppNotification(input: { targetRole: "agent" | "manager" | "admin"; type: string; title: string; body?: string | null; actionUrl?: string | null }): Promise<void> {
-  await firestore.collection("appNotifications").add(toFirestoreDoc({ targetRole: input.targetRole, type: input.type, title: input.title, body: input.body ?? null, actionUrl: input.actionUrl ?? null, isRead: false, createdAt: new Date() }));
+export async function createPartnerAppNotification(input: { targetRole: "agent" | "manager" | "admin"; type: string; title: string; body?: string | null; actionUrl?: string | null; branchId?: string | null }): Promise<void> {
+  await firestore.collection("appNotifications").add(toFirestoreDoc({ targetRole: input.targetRole, type: input.type, title: input.title, body: input.body ?? null, actionUrl: input.actionUrl ?? null, isRead: false, createdAt: new Date(), branchId: input.branchId ?? null }));
 }
 
 export async function markPartnerAppNotificationRead(id: string | number, user?: any): Promise<void> {

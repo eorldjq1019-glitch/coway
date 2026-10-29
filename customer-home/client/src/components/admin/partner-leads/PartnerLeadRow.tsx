@@ -31,6 +31,7 @@ export type PartnerLeadItem = LeadFilterInput & {
   noResponseCount: number;
   createdAt: Date | string;
   duplicateCount: number;
+  portalReissueRequestedAt?: string | null;
 };
 
 type PartnerLeadRowProps = {
@@ -69,6 +70,11 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
           <small className="partner-tag approved">파트너 승인</small>
         ) : lead.partnerApprovalStatus === "rejected" ? (
           <small className="partner-tag rejected">탈락(거절)</small>
+        ) : null}
+        {lead.portalReissueRequestedAt ? (
+          <small className="partner-tag" style={{ background: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d" }}>
+            {PARTNER_LEAD_TEXTS.reissueRequested}
+          </small>
         ) : null}
         {lead.duplicateCount > 1 ? (
           <small className="duplicate-lead">중복 {lead.duplicateCount}건</small>

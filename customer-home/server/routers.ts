@@ -19,6 +19,7 @@ import { featureFlagsRouter } from "./routers/featureFlagsRouter.js";
 import { llmOpsRouter } from "./routers/llmOps.js";
 import { auditLogsRouter } from "./routers/auditLogsRouter.js";
 import { partnerPortalRouter } from "./routers/partnerPortal.js";
+import { partnerPortalReissueRouter } from "./routers/partnerPortalReissue.js";
 import { leadInboxRouter } from "./routers/leadInbox.js";
 import { leadTimelineRouter } from "./routers/leadTimeline.js";
 import { adminOpsMetricsRouter } from "./routers/adminOpsMetrics.js";
@@ -91,6 +92,7 @@ export const appRouter = router({
   llmOps: llmOpsRouter,
   auditLogs: auditLogsRouter,
   partnerPortal: partnerPortalRouter,
+  partnerPortalReissue: partnerPortalReissueRouter,
   leadInbox: leadInboxRouter,
   leadTimeline: leadTimelineRouter,
   adminOpsMetrics: adminOpsMetricsRouter,

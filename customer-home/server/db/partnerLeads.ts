@@ -62,7 +62,7 @@ async function processLeadDocs(docs: FirebaseFirestore.DocumentSnapshot[]) {
       utmCampaign: (lead.utmCampaign as string | null) ?? null, nextFollowUpAt: (lead.nextFollowUpAt as Date | null) ?? null,
       noResponseCount: typeof lead.noResponseCount === "number" ? lead.noResponseCount : 0, createdAt: (lead.createdAt as Date) ?? new Date(),
       duplicateCount: phone ? (phoneCounts.get(phone) ?? 1) : 1,
-      portalLinkSentAt: lead.portalLinkSentAt ? (lead.portalLinkSentAt instanceof Date ? lead.portalLinkSentAt.toISOString() : String(lead.portalLinkSentAt)) : null,
+      portalLinkSentAt: lead.portalLinkSentAt ? (lead.portalLinkSentAt instanceof Date ? lead.portalLinkSentAt.toISOString() : String(lead.portalLinkSentAt)) : null, portalReissueRequestedAt: lead.portalReissueRequestedAt ? (lead.portalReissueRequestedAt instanceof Date ? lead.portalReissueRequestedAt.toISOString() : String(lead.portalReissueRequestedAt)) : null,
     };
   });
 }

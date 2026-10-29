@@ -27,6 +27,7 @@
   "partnerPortal.saveBankAccount",
   "partnerPortal.summary",
   "partnerPortal.uploadDoc",
+  "partnerPortalReissue.request",
   "portalMessages.list",
   "portalMessages.markRead",
   "portalMessages.send",
