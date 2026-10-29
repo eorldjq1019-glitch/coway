@@ -76,6 +76,7 @@ describe("partnerAdmin.revealBankAccount", () => {
   const partnerId = "partner-bank-test-user-01";
 
   beforeEach(async () => {
+    await db.collection("partnerBankAccounts").doc(partnerId).delete();
     await db.collection("consultationRequests").doc(partnerId).set({
       id: partnerId,
       branchId: "gangnam",
