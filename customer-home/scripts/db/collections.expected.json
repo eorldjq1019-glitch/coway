@@ -1,7 +1,7 @@
 {
   "total": 120,
-  "properCount": 73,
-  "simpleCount": 47,
+  "properCount": 74,
+  "simpleCount": 46,
   "proper": [
     "activities(하위)",
     "agentAttendances",
@@ -40,6 +40,7 @@
     "messageTemplates",
     "operationNotes",
     "operatorNotifications",
+    "partnerBankAccounts",
     "partnerLeadAliases",
     "partnerLeadGuards",
     "partnerPortalTokens",
@@ -100,7 +101,6 @@
     "operationalIncidents",
     "organizationUnits",
     "partner_documents",
-    "partnerBankAccounts",
     "partnerCampaigns",
     "partnerCareerCards",
     "partnerHeroSlides",

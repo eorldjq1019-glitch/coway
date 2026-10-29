@@ -522,6 +522,36 @@
       "raceTest": "server/pricingRules.b4b.test.ts::동시 저장 2건"
     },
     {
+      "site": "server/db/partnerBankApproval.ts#approvePendingBankAccount#1",
+      "line": 16,
+      "domain": "R4",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/partnerBankApproval.ts#confirmLegacyBankAccount#1",
+      "line": 136,
+      "domain": "R4",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/db/partnerBankApproval.ts#rejectPendingBankAccount#1",
+      "line": 82,
+      "domain": "R4",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
       "site": "server/db/partnerOnboarding.ts#submitPartnerReview#1",
       "line": 58,
       "domain": "R6",
