@@ -27,12 +27,29 @@ owns:
   - _prod_batches/REPORT_PL-SJF5.md
 owns_source: 클로드 확인(main 60c23e9) — 만료 화면 client/src/pages/PartnerPortal.tsx(190줄) :51-59(summaryQuery.isError → partnerPortal.expiredTitle/expiredDesc). 고객 포털 재발급 요청 본보기 server/routers/consultationPortal.ts:97-135(`reissueLink` publicProcedure, assertRateLimit ip·phoneHash 각 3회/시간, computePhoneHash 조회, 응답 균일). 전화번호 해시 server/db/leadCrypto.ts:48 `computePhoneHash`. 파트너 지원서 판정 server/db/partnerPortal.ts:25 `isPartnerApplicantDoc`, 지점 `resolvePartnerBranchId`(:66). 포털 토큰 기록 `recordPortalToken`(server/db/partnerPortal.ts, 194줄). 알림 `createPartnerAppNotification`(server/db/partnerAnalytics.ts:166-168, 192줄 — branchId 를 안 쓴다; RP4 로 목록은 branchId 일치만 보인다 :157-164). 관리자 목록 매퍼 server/db/partnerLeads.ts:65(portalLinkSentAt 줄, 파일 200줄 — **줄 수를 늘리지 말고 같은 줄 끝에 필드를 덧붙여라**). 목록 행 PartnerLeadRow.tsx(131줄, PartnerLeadItem 타입 :10-34). 라우터 등록 server/routers.ts(128줄, :93 partnerPortal). 공개 프로시저 목록 scripts/harness/public-procedures.json(:8 consultationPortal.reissueLink 가 본보기). 공개 쓰기 원장 docs/design/dual-store/public-writes.json 은 `node scripts/ds/scan-public-writes.mjs --write` 로만 갱신. 로케일 8개(ko·en·ja·zh·vi·th·id·ms), 기존 키 partnerPortal.expiredTitle·expiredDesc(ko.json:1510-1511).
 verify: cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
+prior_failure:
+  - 1차(커밋 697de1a, 하네스 63/63)는 계약이 금지한 목 맞춤 분기를 두 곳에 넣었다 — server/routers/partnerPortalReissue.ts:29 `typeof d.data === "function" ? d.data() : d`, server/db/partnerPortal.ts recordPortalToken 의 `typeof docRef?.set === "function" … else if (typeof docRef?.update === "function")`. 기존 시험 10개가 firestore 를 부분 목으로 쓰는 것에 맞추려 한 것이다. 또 partnerPortalReissue.ts 에 쓰지 않는 createAuditLog import 가 남았다
 open:
   - none
 ---
 
 # PL-SJF5 — 파트너 포털 링크 재발급 요청
+
+## 2차 이어서 하기 (먼저 읽어라)
+1차 커밋(697de1a)은 그대로 두고 **새 커밋 하나**로 고친다(되돌리기·amend 금지).
+1. `server/routers/partnerPortalReissue.ts:29` → `.map((d: any) => ({ id: d.id, ...d.data() }))`. 쓰지 않는 `createAuditLog` import 삭제. 새 시험의 목이 `data()` 를 주지 않아 실패하면 **시험의 목을** `data: () => ({...})` 형태로 고친다(소스에 분기 금지).
+2. `server/db/partnerPortal.ts` recordPortalToken 의 typeof 분기 6줄을 아래로 바꾼다(재발급 표시 지우기는 부가 동작 — 실패해도 토큰 발급은 성공해야 하고, 지원서 문서가 없을 때 빈 문서를 만들면 안 되므로 set 이 아니라 update):
+   ```ts
+   try {
+     await firestore.collection("consultationRequests").doc(meta.partnerId).update({ portalReissueRequestedAt: null });
+   } catch (e: any) {
+     if (e?.code !== 5) captureServerError(e, { stage: "partnerPortal.clearReissueRequest" }); // 5 = NOT_FOUND
+   }
+   ```
+   captureServerError import 가 없으면 `../_core/monitoring.js` 에서. 기존 시험 10개(idor·partner.auto-code·partner.portal.pt1·partnerDocs.doc1·partnerDocs.signed·partnerLinkStorage·partnerPortal.b3c·partnerPortal.revoke·rbac.tier·settlement.failclosed)는 **수정하지 마라** — try/catch 덕분에 그대로 통과해야 한다. 하나라도 실패하면 멈추고 실패 원문을 REPORT 에.
+3. `partnerPortalReissue.test.ts` 에 시험 1개 추가: recordPortalToken 이 지원서 문서에 update({ portalReissueRequestedAt: null }) 를 부르고, update 가 code 5 로 던져도 recordPortalToken 은 성공한다. 이 파일이 200줄을 넘으면 새 시험은 `server/routers/sjf5.clearReissue.test.ts` 새 파일로(owns 에 포함된 것으로 본다).
+4. `grep -n 'typeof .* === "function"' server/routers/partnerPortalReissue.ts server/db/partnerPortal.ts` 결과 0줄을 REPORT 에. 단일 vitest(새 시험 + 위 10개) → verify 포그라운드 exit 0 → 커밋 `fix(coway): PL-SJF5b 재발급 요청 목 맞춤 분기 제거·표시 지우기 update+catch`.
 
 이 레인에서 실행. owns 밖 수정 금지, push 금지, 금고 접근 금지, BOM 금지, `npm install` 금지, 모든 명령 포그라운드. 한글은 파일 편집 도구로(셸 리다이렉트 금지). 모든 파일 200줄 이하. 커밋 `feat(coway): PL-SJF5 파트너 포털 링크 재발급 요청(만료 화면 → 관리자 알림·목록 표시)` + REPORT.
 
