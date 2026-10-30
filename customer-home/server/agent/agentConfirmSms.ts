@@ -33,7 +33,7 @@ export async function sendAgentConfirmSms(
   const phoneHash = hashPhoneNumber(phone);
   const origin = (ENV.canonicalOrigin?.trim() || DEFAULT_SITE_URL).replace(/\/+$/, "");
   const link = `${origin}/confirm/${rawToken}`;
-  const body = `[코웨이 공식대리점] AI 도우미가 회원님 대신 렌탈 상담을 신청했습니다. 본인 요청이면 72시간 안에 눌러 주세요: ${link} 아니면 무시하세요(자동 삭제).`;
+  const body = `[장팀장렌탈] AI 도우미가 회원님 대신 렌탈 상담을 신청했습니다. 본인 요청이면 72시간 안에 눌러 주세요: ${link} 아니면 무시하세요(자동 삭제).`;
   const bodyHash = crypto.createHash("sha256").update(body).digest("hex");
 
   let status: "sent" | "failed" | "held" = "held", reason: string | undefined;

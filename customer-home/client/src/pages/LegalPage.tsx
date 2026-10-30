@@ -89,7 +89,7 @@ export function LegalPage() {
               <div className="border-b border-border pb-6 mb-8">
                 <div className="flex items-center gap-2 mb-2 text-primary text-sm font-semibold">
                   {isTerms ? <FileText className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
-                  <span>공식 고지 문서</span>
+                  <span>고지 문서</span>
                 </div>
                 <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground mb-3">
                   {doc.title}

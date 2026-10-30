@@ -47,7 +47,7 @@ describe("store.officialReviews", () => {
   });
 
   describe("applyOfficialReplacement (순수 함수)", () => {
-    it("우리 0 · 공식몰 5 → 5개 그대로 반환", () => {
+    it("우리 0 · 본사몰 5 → 5개 그대로 반환", () => {
       const reviews: StoreReview[] = [
         { id: "off-1", source: "coway.com", createdAt: "2026-01-01T00:00:00Z" } as any,
         { id: "off-2", source: "coway.com", createdAt: "2026-01-02T00:00:00Z" } as any,
@@ -59,7 +59,7 @@ describe("store.officialReviews", () => {
       expect(res.map((r) => r.id)).toEqual(["off-1", "off-2", "off-3", "off-4", "off-5"]);
     });
 
-    it("우리 2 · 공식몰 5 → 공식몰 3 (가장 오래된 2개 제외) + 우리 2", () => {
+    it("우리 2 · 본사몰 5 → 본사몰 3 (가장 오래된 2개 제외) + 우리 2", () => {
       const reviews: StoreReview[] = [
         { id: "own-1", source: "own", createdAt: "2026-01-10T00:00:00Z" } as any,
         { id: "off-1", source: "coway.com", createdAt: "2026-01-01T00:00:00Z" } as any,
@@ -74,7 +74,7 @@ describe("store.officialReviews", () => {
       expect(res.map((r) => r.id)).toEqual(["own-1", "own-2", "off-3", "off-4", "off-5"]);
     });
 
-    it("우리 7 · 공식몰 5 → 공식몰 0 (공식몰 전부 대체됨)", () => {
+    it("우리 7 · 본사몰 5 → 본사몰 0 (본사몰 전부 대체됨)", () => {
       const reviews: StoreReview[] = [
         ...Array.from({ length: 5 }, (_, i) => ({
           id: `off-${i + 1}`,
@@ -120,8 +120,8 @@ describe("store.officialReviews", () => {
       expect(res.items).toHaveLength(0);
     });
 
-    it("대체 규칙이 카테고리 필터 전에 적용됨 (다른 카테고리 우리 리뷰도 공식몰 후기를 줄임)", async () => {
-      // 정수기 공식몰 2건, 공기청정기 우리 리뷰 1건
+    it("대체 규칙이 카테고리 필터 전에 적용됨 (다른 카테고리 우리 리뷰도 본사몰 후기를 줄임)", async () => {
+      // 정수기 본사몰 2건, 공기청정기 우리 리뷰 1건
       store.storeReviews = {
         off1: {
           id: "off1",

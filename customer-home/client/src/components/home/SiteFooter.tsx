@@ -56,7 +56,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
               {email && <p>이메일: {email}</p>}
             </div>
 
-            {/* 결제 안내 상자 & 공식 파트너 배지 */}
+            {/* 결제 안내 상자 & 파트너 배지 */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
               <div className="rounded border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs text-slate-300 leading-relaxed max-w-md">
                 {t("footer.noPaymentNotice", { defaultValue: "본 쇼핑몰은 결제 시스템이 없으며, 모든 결제는 후불로 처리됩니다." })}
@@ -67,7 +67,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
                   alt="코웨이"
                   className="w-4 h-4 object-contain shrink-0"
                 />
-                <span>{t("footer.officialPartnerBadge", { defaultValue: "공식대리점" })}</span>
+                <span>{t("footer.officialPartnerBadge", { defaultValue: "장팀장렌탈" })}</span>
               </div>
             </div>
           </div>
@@ -90,7 +90,7 @@ export function SiteFooter({ configs: propConfigs }: SiteFooterProps) {
         <div className="mt-8 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
           <p>© {new Date().getFullYear()} {companyName}. {t("footer.rights", { defaultValue: "모든 권리 보유." })}</p>
           <p className="text-center sm:text-right">
-            {t("footer.desc", { defaultValue: "본 사이트는 코웨이 공식대리점의 상담 및 렌탈 신청 안내를 지원하는 서비스입니다." })}
+            {t("footer.desc", { defaultValue: "본 사이트는 장팀장렌탈의 상담 및 렌탈 신청 안내를 지원하는 서비스입니다." })}
           </p>
         </div>
       </div>

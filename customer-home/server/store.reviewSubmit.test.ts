@@ -241,7 +241,7 @@ describe("storeReviewSubmit", () => {
     expect(store.storeReviews["rev-1"].moderation).toBe("approved");
   });
 
-  it("공식몰 approve BAD_REQUEST", async () => {
+  it("본사몰 approve BAD_REQUEST", async () => {
     store.storeReviews["coway-1"] = {
       id: "coway-1",
       source: "coway.com",
@@ -253,7 +253,7 @@ describe("storeReviewSubmit", () => {
     });
   });
 
-  it("승인된 own 1건 + 공식몰 2건 → listPublicReviews 결과에 공식몰 1건만(기존 대체 규칙 확인)", async () => {
+  it("승인된 own 1건 + 본사몰 2건 → listPublicReviews 결과에 본사몰 1건만(기존 대체 규칙 확인)", async () => {
     store.storeReviews = {
       "own-1": {
         id: "own-1",
@@ -270,7 +270,7 @@ describe("storeReviewSubmit", () => {
         isSample: false,
         visible: true,
         productCategory: "정수기",
-        createdAt: "2026-10-01T00:00:00.000Z", // 오래된 공식몰 후기
+        createdAt: "2026-10-01T00:00:00.000Z", // 오래된 본사몰 후기
       },
       "coway-2": {
         id: "coway-2",
@@ -287,6 +287,6 @@ describe("storeReviewSubmit", () => {
     const ids = res.items.map((r) => r.id);
     expect(ids).toContain("own-1");
     expect(ids).toContain("coway-2");
-    expect(ids).not.toContain("coway-1"); // 오래된 공식몰 후기 1건 제외됨
+    expect(ids).not.toContain("coway-1"); // 오래된 본사몰 후기 1건 제외됨
   });
 });

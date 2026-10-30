@@ -43,7 +43,7 @@ describe("PromoLifestyle component", () => {
     expect(screen.getByText("스킨플러스 연수기")).toBeDefined();
     expect(screen.getByText("의류청정기 더블케어")).toBeDefined();
     expect(
-      screen.getByText("이미지는 코웨이 공식 제품 이미지이며 실제 설치 환경과 다를 수 있습니다.")
+      screen.getByText("이미지는 코웨이 제품 이미지이며 실제 설치 환경과 다를 수 있습니다.")
     ).toBeDefined();
   });
 });

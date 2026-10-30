@@ -149,7 +149,7 @@ export async function moderateReview(
   if (action === "approve" && isCoway) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "공식몰 후기는 승인할 수 없습니다.",
+      message: "본사몰 후기는 승인할 수 없습니다.",
     });
   }
 

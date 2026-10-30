@@ -108,6 +108,6 @@ describe("customer-home SiteFooter", () => {
     mockConfigData = [];
     const { container } = render(<SiteFooter />);
     expect(container.textContent).not.toContain("공식 파트너");
-    expect(container.textContent).toContain("공식대리점");
+    expect(container.textContent).toContain("장팀장렌탈");
   });
 });

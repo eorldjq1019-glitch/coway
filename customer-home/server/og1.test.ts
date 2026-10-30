@@ -44,14 +44,14 @@ describe('OG1 link preview image and site name replacement', () => {
     }
   });
 
-  it("index.html og:site_name is '코웨이 공식대리점'", () => {
+  it("index.html og:site_name is '장팀장렌탈'", () => {
     const html = fs.readFileSync(indexPath, 'utf-8');
 
     const siteNameMatch = html.match(
       /<meta\s+property=["']og:site_name["']\s+content=["']([^"']+)["']/,
     );
     expect(siteNameMatch).not.toBeNull();
-    expect(siteNameMatch?.[1]).toBe('코웨이 공식대리점');
+    expect(siteNameMatch?.[1]).toBe('장팀장렌탈');
   });
 
   it("index.html does not contain forbidden keyword '파트너스'", () => {

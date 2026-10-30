@@ -80,7 +80,7 @@ export const STORE_TEXT = {
   continueShopping: "계속 둘러보기",
   applyAllCart: "한 번에 상담 신청",
   calculating: "계산 중...",
-  benefitTitle: "코웨이 공식 판매처 혜택",
+  benefitTitle: "장팀장렌탈 혜택",
 
   // 탭 라벨
   tabDetail: "상세 설명",
@@ -109,8 +109,8 @@ export const STORE_TEXT = {
   videoSectionTitle: "제품 영상",
   monthlyBenefitTitle: "이달의 혜택",
   viewMoreReviews: "리뷰 전체보기",
-  officialReviewBadge: "코웨이 공식몰 구매 후기",
-  officialReviewSource: "출처: 코웨이 공식몰",
+  officialReviewBadge: "코웨이 구매 후기",
+  officialReviewSource: "출처: 코웨이",
   viewAllReviews: "후기 전체 보기",
   productReviewsTitle: "구매 후기",
   quickConsultTitle: "빠른 상담 신청",
@@ -124,7 +124,7 @@ export const STORE_TEXT = {
   benefit2Title: "제휴카드 할인",
   benefit2Desc: "전월 실적에 따른 매월 청구 할인",
   benefit3Num: "03",
-  benefit3Title: "공식 특별 사은품",
+  benefit3Title: "특별 사은품",
   benefit3Desc: "정품 사은품 및 추가 혜택 제공",
 
   // 제품 상세

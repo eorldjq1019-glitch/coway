@@ -88,7 +88,7 @@ export function renderStorePage(
   const scripts: string[] = [];
   if (data.type === "home") {
     if (!hasOrg) {
-      scripts.push(formatJsonLd({ "@context": "https://schema.org", "@type": "Organization", name: "코웨이 공식대리점", url: siteUrl }));
+      scripts.push(formatJsonLd({ "@context": "https://schema.org", "@type": "Organization", name: "장팀장렌탈", url: siteUrl }));
     }
     scripts.push(formatJsonLd({ "@context": "https://schema.org", "@type": "WebSite", name: title, url: siteUrl, description }));
     scripts.push(formatJsonLd({
@@ -168,7 +168,7 @@ export function renderStorePage(
     body = `<h1>고객 생생 후기</h1><p class="seo-desc">${escapeHtml(description)}</p><ul>${list}</ul>`;
   } else {
     const list = (data.products || []).map(p => `<li><a href="${escapeHtml(p.path)}">${escapeHtml(p.name)}</a></li>`).join("");
-    body = `<h1>코웨이 공식대리점 온라인 쇼룸</h1><p class="seo-desc">${escapeHtml(description)}</p><div class="seo-products"><ul>${list}</ul></div>`;
+    body = `<h1>장팀장렌탈 온라인 쇼룸</h1><p class="seo-desc">${escapeHtml(description)}</p><div class="seo-products"><ul>${list}</ul></div>`;
   }
 
   const catNav = `<nav class="seo-categories"><h2>카테고리</h2><ul>${data.categories.map(c => `<li><a href="${escapeHtml(c.path)}">${escapeHtml(c.name)}</a></li>`).join("")}</ul></nav>`;

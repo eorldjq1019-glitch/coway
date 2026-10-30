@@ -44,6 +44,6 @@ export const DEFAULT_HOME_BENEFITS: HomeBenefitsConfig = {
   items: [
     { title: "부담 DOWN", desc: "초기 등록비·설치비 부담 없이 시작", enabled: false },
     { title: "제휴카드 할인", desc: "전월 실적에 따른 매월 청구 할인", enabled: true },
-    { title: "공식 특별 사은품", desc: "정품 사은품 및 추가 혜택 제공", enabled: true },
+    { title: "특별 사은품", desc: "정품 사은품 및 추가 혜택 제공", enabled: true },
   ],
 };

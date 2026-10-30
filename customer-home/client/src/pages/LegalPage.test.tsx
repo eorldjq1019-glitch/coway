@@ -62,12 +62,12 @@ describe("LegalPage Component - Placeholder Guard", () => {
       title: "개인정보처리방침",
       version: 1,
       effectiveDate: "2026-09-01",
-      contentMd: "## 제1조 코웨이 공식대리점은 개인정보를 보호합니다.",
+      contentMd: "## 제1조 장팀장렌탈은 개인정보를 보호합니다.",
     };
 
     const html = renderToString(<LegalPage />);
 
-    expect(html).toContain("코웨이 공식대리점은 개인정보를 보호합니다.");
+    expect(html).toContain("장팀장렌탈은 개인정보를 보호합니다.");
     expect(html).not.toContain("약관 문서를 준비 중입니다.");
     expect(html).not.toContain('content="noindex"');
     expect(html).not.toContain("법무팀");

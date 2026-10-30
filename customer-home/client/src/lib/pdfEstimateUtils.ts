@@ -56,7 +56,7 @@ export function generateEstimateHtml(options: EstimateOptions): string {
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>코웨이 공식 맞춤 렌탈 견적서 - ${customerName}님</title>
+  <title>장팀장렌탈 맞춤 견적서 - ${customerName}님</title>
   <style>
     @page { size: A4 portrait; margin: 12mm; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; color: #1f2937; margin: 0; padding: 16px; background: #fff; }
@@ -80,7 +80,7 @@ export function generateEstimateHtml(options: EstimateOptions): string {
     </div>
     <div class="header">
       <div>
-        <h1 class="title">COWAY 렌탈 공식 견적서</h1>
+        <h1 class="title">COWAY 렌탈 견적서</h1>
         <p style="font-size: 12px; color: #6b7280; margin: 2px 0 0;">우리집 3D 스마트 홈케어 4단 투명 렌탈 플랜</p>
       </div>
       <div style="text-align: right; font-size: 11px; color: #6b7280;">
@@ -114,7 +114,7 @@ export function generateEstimateHtml(options: EstimateOptions): string {
 
     <div style="font-size:10px; color:#6b7280; line-height:1.5; border-top:1px dashed #d1d5db; padding-top:10px;">
       • 등록비·설치비 전액 면제 · 의무사용기간 만료 시 소유권 이전 또는 신제품 무상 업그레이드<br>
-      • 문의: 코웨이 공식 지점 전담 상담 센터
+      • 문의: 장팀장렌탈 전담 상담 센터
     </div>
   </div>
 </body>
@@ -154,7 +154,7 @@ export function downloadEstimateImage(options: EstimateOptions): void {
   ctx.fillRect(0, 0, w, 90);
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 22px sans-serif";
-  ctx.fillText("COWAY 렌탈 공식 견적 카드", 30, 45);
+  ctx.fillText("COWAY 렌탈 맞춤 견적 카드", 30, 45);
   ctx.fillStyle = "#e0f2fe";
   ctx.font = "13px sans-serif";
   ctx.fillText(`${customerName}님 맞춤 플랜 · ${termLabel} 약정 · 생수 1병 값: 하루 약 ${dailyCost.toLocaleString()}원`, 30, 72);

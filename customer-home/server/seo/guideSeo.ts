@@ -131,8 +131,8 @@ export function renderGuidePage(template: string, guide: Guide, siteUrl: string)
       description: guide.description,
       datePublished: guide.publishedAt,
       dateModified: guide.updatedAt,
-      author: { "@type": "Organization", name: "코웨이 공식대리점", url: base },
-      publisher: { "@type": "Organization", name: "코웨이 공식대리점", url: base },
+      author: { "@type": "Organization", name: "장팀장렌탈", url: base },
+      publisher: { "@type": "Organization", name: "장팀장렌탈", url: base },
       mainEntityOfPage: `${base}/guide/${guide.slug}`,
     },
     {

@@ -48,8 +48,8 @@ describe("SEO1 종합 무결성 검증 (server/seo1.test.ts)", () => {
     expect(fromNull.ceoName).toBe(BUSINESS_INFO_DEFAULTS.ceoName);
     expect(fromNull.address).toBe(BUSINESS_INFO_DEFAULTS.address);
 
-    const overridden = resolveBizInfo({ companyName: "새 대리점 상호" });
-    expect(overridden.companyName).toBe("새 대리점 상호");
+    const overridden = resolveBizInfo({ companyName: "새 지점 상호" });
+    expect(overridden.companyName).toBe("새 지점 상호");
     expect(overridden.bizNumber).toBe(BUSINESS_INFO_DEFAULTS.bizNumber);
 
     const legacy = resolveBizInfo({ name: "레거시 상호", phone: "010-9999-8888" });
@@ -104,7 +104,7 @@ describe("SEO1 종합 무결성 검증 (server/seo1.test.ts)", () => {
   it("5. 상품 SSR: FAQPage 없음, LeaseOut/MON 탑재, 빈 siteUrl 대체 시 coway.com 없음", () => {
     const data: StoreSeoPageData = {
       type: "product",
-      title: "아이콘 정수기2 | 코웨이 공식대리점",
+      title: "아이콘 정수기2 | 장팀장렌탈",
       description: "코웨이 정수기 상세",
       canonicalPath: "/product/icon2",
       product: {
@@ -175,8 +175,8 @@ describe("SEO1 종합 무결성 검증 (server/seo1.test.ts)", () => {
         published: true,
         publishedAt: "2026-10-19",
         updatedAt: "2026-10-19T10:00:00.000Z",
-        author: "코웨이 공식대리점",
-        reviewer: "코웨이 공식대리점",
+        author: "장팀장렌탈",
+        reviewer: "장팀장렌탈",
         sources: [],
         bodyMd: "본문",
         faq: [],

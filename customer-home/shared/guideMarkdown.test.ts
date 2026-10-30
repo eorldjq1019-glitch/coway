@@ -20,10 +20,10 @@ describe("guideMarkdownToHtml", () => {
   });
 
   it("안전한 내부 경로(/) 및 https:// 링크는 a 태그로 렌더링", () => {
-    const input = `[내부 링크](/guide/rental-vs-buy) 및 [공식 사이트](https://coway.cowaygoodlife.kr)`;
+    const input = `[내부 링크](/guide/rental-vs-buy) 및 [안내 사이트](https://coway.cowaygoodlife.kr)`;
     const html = guideMarkdownToHtml(input);
     expect(html).toContain(`<a href="/guide/rental-vs-buy">내부 링크</a>`);
-    expect(html).toContain(`<a href="https://coway.cowaygoodlife.kr">공식 사이트</a>`);
+    expect(html).toContain(`<a href="https://coway.cowaygoodlife.kr">안내 사이트</a>`);
   });
 
   it("제목(h2, h3) 및 굵게(**) 변환", () => {

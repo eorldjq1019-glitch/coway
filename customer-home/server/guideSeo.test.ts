@@ -26,10 +26,10 @@ describe("guideSeo 서버 렌더 검증", () => {
     published: true,
     publishedAt: "2026-10-19",
     updatedAt: "2026-10-19T00:00:00.000Z",
-    author: "코웨이 공식대리점",
-    reviewer: "코웨이 공식대리점",
+    author: "장팀장렌탈",
+    reviewer: "장팀장렌탈",
     sources: [
-      { label: "코웨이 공식 출처", url: "https://coway.cowaygoodlife.kr/source" },
+      { label: "코웨이 출처", url: "https://coway.cowaygoodlife.kr/source" },
     ],
     bodyMd: `## 비교 문단\n\n정수기 렌탈은 위생적인 필터 관리가 핵심입니다.\n\n### 상세 내용\n\n초기 비용 부담 없이 정기 관리를 받습니다.`,
     faq: [
@@ -51,7 +51,7 @@ describe("guideSeo 서버 렌더 검증", () => {
     expect(html).toContain("<dt>필터 교체 주기는 언제인가요?</dt>");
     expect(html).toContain("<dd>주기적으로 코디가 방문합니다.</dd>");
     expect(html).toContain("<h2>참고자료 및 출처</h2>");
-    expect(html).toContain("코웨이 공식 출처");
+    expect(html).toContain("코웨이 출처");
     expect(html).toContain("/c/water");
     expect(html).toContain("/product/icon2");
     expect(html).toContain("맞춤 렌탈 상담 신청");
@@ -73,8 +73,8 @@ describe("guideSeo 서버 렌더 검증", () => {
     const articleLd = parsed.find((p) => p["@type"] === "Article");
     expect(articleLd).toBeDefined();
     expect(articleLd?.headline).toBe(mockGuide.title);
-    expect(articleLd?.author?.name).toBe("코웨이 공식대리점");
-    expect(articleLd?.publisher?.name).toBe("코웨이 공식대리점");
+    expect(articleLd?.author?.name).toBe("장팀장렌탈");
+    expect(articleLd?.publisher?.name).toBe("장팀장렌탈");
 
     const breadcrumbLd = parsed.find((p) => p["@type"] === "BreadcrumbList");
     expect(breadcrumbLd).toBeDefined();
@@ -156,7 +156,7 @@ describe("guideSeo 서버 렌더 검증", () => {
       sources: [
         { label: "한국소비자원", url: "" },
         { label: "먹는물관리법", url: "http://insecure.example.com" },
-        { label: "코웨이 공식 출처", url: "https://coway.cowaygoodlife.kr/source" },
+        { label: "코웨이 출처", url: "https://coway.cowaygoodlife.kr/source" },
       ],
     };
     const rendered = renderGuidePage(SAMPLE_TEMPLATE, guideWithNoUrl, "https://coway.cowaygoodlife.kr");
@@ -164,7 +164,7 @@ describe("guideSeo 서버 렌더 검증", () => {
     const html = rendered ?? "";
     expect(html).toContain("<li>한국소비자원</li>");
     expect(html).toContain("<li>먹는물관리법</li>");
-    expect(html).toContain("<li><a href=\"https://coway.cowaygoodlife.kr/source\" target=\"_blank\" rel=\"noopener noreferrer\">코웨이 공식 출처</a></li>");
+    expect(html).toContain("<li><a href=\"https://coway.cowaygoodlife.kr/source\" target=\"_blank\" rel=\"noopener noreferrer\">코웨이 출처</a></li>");
     expect(html).not.toContain("href=\"\"");
     expect(html).not.toContain("insecure.example.com");
   });

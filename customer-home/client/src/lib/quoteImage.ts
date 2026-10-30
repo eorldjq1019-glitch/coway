@@ -62,7 +62,7 @@ export async function renderQuoteToPng(data: QuoteImageData): Promise<string | n
   // 헤더 텍스트
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 20px sans-serif";
-  ctx.fillText("COWAY 공식 렌탈 맞춤 견적서", 30, 45);
+  ctx.fillText("COWAY 렌탈 맞춤 견적서", 30, 45);
 
   // 특판 배지 / 로고URL
   if (data.specialLabel) {

@@ -66,7 +66,7 @@ describe("SEO1B 무결성 검증 (server/seo1b.test.ts)", () => {
     await buildI18nShells({
       rootDir: tmpDir,
       snapshot: {
-        organization: { companyName: "코웨이 대리점" },
+        organization: { companyName: "장팀장렌탈" },
         faq: [{ question: "자주 묻는 질문", answer: "답변" }],
         priceRanges: [{ category: "water", minMonthlyFee: 29900, maxMonthlyFee: 39900, registrationFee: 100000 }],
       },

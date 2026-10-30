@@ -43,7 +43,7 @@ export const securityMfaRouter = router({
         await assertRateLimit(`mfa:enroll:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
         await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
-        const issuer = "Coway 대리점 관리자";
+        const issuer = "Coway 관리자";
         const label = ctx.user.email || ctx.user.openId;
         const { secret, otpauthUrl } = generateTotpSecret(label, issuer);
         const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);

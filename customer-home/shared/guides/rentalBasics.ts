@@ -6,8 +6,8 @@ export const RENTAL_BASICS_GUIDE: Guide = {
   published: true,
   publishedAt: "2026-10-19",
   updatedAt: "2026-10-19",
-  author: "코웨이 공식대리점",
-  reviewer: "코웨이 공식대리점",
+  author: "장팀장렌탈",
+  reviewer: "장팀장렌탈",
   sources: [
     { label: "공정거래위원회, 소비자분쟁해결기준", url: "" },
     { label: "한국소비자원, 렌탈 계약 관련 소비자 정보", url: "" },

@@ -37,7 +37,7 @@ describe("renderStorePage (순수 렌더러)", () => {
   it("상세 페이지: title, description, canonical 치환 및 중복 메타 0건", () => {
     const data: StoreSeoPageData = {
       type: "product",
-      title: "아이콘 정수기2 | 코웨이 공식대리점",
+      title: "아이콘 정수기2 | 장팀장렌탈",
       description: "코웨이 아이콘 정수기2 월 렌탈료 및 스펙 안내.",
       canonicalPath: "/product/icon2",
       product: {
@@ -58,7 +58,7 @@ describe("renderStorePage (순수 렌더러)", () => {
     const html = rendered!;
 
     // title, description, canonical 치환 검증
-    expect(html).toContain("<title>아이콘 정수기2 | 코웨이 공식대리점</title>");
+    expect(html).toContain("<title>아이콘 정수기2 | 장팀장렌탈</title>");
     expect(html).toContain('<meta name="description" content="코웨이 아이콘 정수기2 월 렌탈료 및 스펙 안내.">');
     expect(html).toContain('<link rel="canonical" href="https://coway.example.com/product/icon2">');
 
@@ -88,7 +88,7 @@ describe("renderStorePage (순수 렌더러)", () => {
   it("JSON-LD: Organization 보존, WebSite 제거 후 Product 1개, BreadcrumbList 1개 생성 (FAQPage 삭제)", () => {
     const data: StoreSeoPageData = {
       type: "product",
-      title: "노블 인덕션 | 코웨이 공식대리점",
+      title: "노블 인덕션 | 장팀장렌탈",
       description: "노블 인덕션 스펙 안내",
       canonicalPath: "/product/noble-induction",
       product: {
@@ -124,7 +124,7 @@ describe("renderStorePage (순수 렌더러)", () => {
   it("가격 null 이면 offers 가 JSON-LD 에서 생략되고 안내 문구로 대체된다", () => {
     const data: StoreSeoPageData = {
       type: "product",
-      title: "가격 미정 모델 | 코웨이 공식대리점",
+      title: "가격 미정 모델 | 장팀장렌탈",
       description: "상세 안내",
       canonicalPath: "/product/p-no-price",
       product: {
@@ -182,7 +182,7 @@ describe("renderStorePage (순수 렌더러)", () => {
   it("고객에게 노출되는 문구 및 메타에 금지어(파트너스·공식파트너) 0건", () => {
     const data: StoreSeoPageData = {
       type: "product",
-      title: "코웨이 공식대리점 아이콘 정수기2",
+      title: "장팀장렌탈 아이콘 정수기2",
       description: "코웨이 정수기 렌탈 상세 정보",
       canonicalPath: "/product/icon2",
       product: {
@@ -204,7 +204,7 @@ describe("renderStorePage (순수 렌더러)", () => {
   it("PRA1: 가격 고지 정보(priceDisclosure)가 있는 상품 렌더 시 .seo-price 및 JSON-LD Offer 에 약정·관리·총액·기준일 반영", () => {
     const data: StoreSeoPageData = {
       type: "product",
-      title: "아이콘 정수기2 | 코웨이 공식대리점",
+      title: "아이콘 정수기2 | 장팀장렌탈",
       description: "코웨이 아이콘 정수기2 월 렌탈료 29,900원부터 (60개월·방문관리 기준 · 총 1,794,000원 · 2026.10.18 기준).",
       canonicalPath: "/product/icon2",
       product: {

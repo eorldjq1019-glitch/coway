@@ -52,9 +52,9 @@ describe("StoreGuide 컴포넌트 렌더 검증", () => {
     published: true,
     publishedAt: "2026-10-19",
     updatedAt: "2026-10-19T00:00:00.000Z",
-    author: "코웨이 공식대리점",
-    reviewer: "코웨이 공식대리점",
-    sources: [{ label: "공식 안내", url: "https://coway.cowaygoodlife.kr" }],
+    author: "장팀장렌탈",
+    reviewer: "장팀장렌탈",
+    sources: [{ label: "안내", url: "https://coway.cowaygoodlife.kr" }],
     bodyMd: "## 비교 핵심\n\n렌탈 이용 시 정기적인 필터 교체가 제공됩니다.",
     faq: [{ q: "필터 교체는 무료인가요?", a: "네, 무상 관리됩니다." }],
     relatedCategorySlugs: ["water"],
@@ -83,7 +83,7 @@ describe("StoreGuide 컴포넌트 렌더 검증", () => {
     expect(html).toContain("렌탈과 구매 차이점 비교 가이드");
     expect(html).toContain("비교 핵심");
     expect(html).toContain("필터 교체는 무료인가요?");
-    expect(html).toContain("공식 안내");
+    expect(html).toContain("안내");
     expect(html).not.toContain("data-testid=\"store-not-found\"");
   });
 
@@ -121,7 +121,7 @@ describe("StoreGuide 컴포넌트 렌더 검증", () => {
       ...publishedSample,
       sources: [
         { label: "한국소비자원", url: "" },
-        { label: "공식 사이트", url: "https://coway.cowaygoodlife.kr" },
+        { label: "안내 사이트", url: "https://coway.cowaygoodlife.kr" },
       ],
     };
     mockPublishedGuides = [mockPublishedGuide];

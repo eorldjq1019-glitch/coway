@@ -139,14 +139,14 @@ describe("buildFallbackCategories (PL-B8b-4)", () => {
 
 describe("locales dealer badge and marketing body (PL-B8b-6)", () => {
   const locales = [
-    { code: "ko", badge: "공식대리점", oldWord: "파트너" },
-    { code: "en", badge: "Official Dealer", oldWord: "Partner" },
-    { code: "id", badge: "Dealer Resmi", oldWord: "Mitra" },
-    { code: "ja", badge: "公式代理店", oldWord: "パートナー" },
-    { code: "ms", badge: "Pengedar Rasmi", oldWord: "Rakan Kongsi" },
-    { code: "th", badge: "ตัวแทนจำหน่ายอย่างเป็นทางการ", oldWord: "พันธมิตร" },
-    { code: "vi", badge: "Đại lý chính thức", oldWord: "Đối tác" },
-    { code: "zh", badge: "官方代理商", oldWord: "合作伙伴" },
+    { code: "ko", badge: "장팀장렌탈", oldWord: "파트너" },
+    { code: "en", badge: "Jangtimjang Rental", oldWord: "Partner" },
+    { code: "id", badge: "Jangtimjang Rental", oldWord: "Mitra" },
+    { code: "ja", badge: "Jangtimjang Rental", oldWord: "パートナー" },
+    { code: "ms", badge: "Jangtimjang Rental", oldWord: "Rakan Kongsi" },
+    { code: "th", badge: "Jangtimjang Rental", oldWord: "พันธมิตร" },
+    { code: "vi", badge: "Jangtimjang Rental", oldWord: "Đối tác" },
+    { code: "zh", badge: "Jangtimjang Rental", oldWord: "合作伙伴" },
   ];
 
   for (const { code, badge, oldWord } of locales) {

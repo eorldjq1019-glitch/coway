@@ -24,8 +24,8 @@ export interface Guide {
   published: boolean;
   publishedAt: string; // YYYY-MM-DD
   updatedAt: string;
-  author: "코웨이 공식대리점";
-  reviewer: "코웨이 공식대리점";
+  author: "장팀장렌탈";
+  reviewer: "장팀장렌탈";
   sources: GuideSource[];
   bodyMd: string;
   faq: GuideFaq[];

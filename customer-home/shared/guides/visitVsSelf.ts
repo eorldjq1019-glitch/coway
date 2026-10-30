@@ -7,8 +7,8 @@ export const VISIT_VS_SELF_GUIDE: Guide = {
   published: true,
   publishedAt: "2026-10-19",
   updatedAt: "2026-10-19",
-  author: "코웨이 공식대리점",
-  reviewer: "코웨이 공식대리점",
+  author: "장팀장렌탈",
+  reviewer: "장팀장렌탈",
   sources: [
     { label: "먹는물관리법", url: "" },
     { label: "한국소비자원", url: "" },

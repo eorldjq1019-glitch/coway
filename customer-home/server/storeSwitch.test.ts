@@ -36,7 +36,7 @@ describe("ST9 — 새 고객 사이트 교체 무결성 검증 (storeSwitch)", (
     expect(html).not.toContain("우리집 렌탈 가이드");
     expect(html).not.toMatch(/3D 공간/);
     expect(html).not.toMatch(/공간을 거닐며/);
-    expect(html).toContain("코웨이 공식대리점 온라인 쇼룸 | 렌탈 맞춤 상담");
+    expect(html).toContain("장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담");
   });
 
   it("seoMeta.ts ko 문구가 server/seo/storeSeoData.ts 홈 title/description과 일치", () => {

@@ -19,7 +19,7 @@ export function buildProductJsonLd(products: any[]): Record<string, any>[] {
         "@type": "Product",
         name: p.name,
         image: p.image || undefined,
-        description: p.description || p.specs?.join(", ") || `${p.name} 코웨이 공식 렌탈`,
+        description: p.description || p.specs?.join(", ") || `${p.name} 코웨이 렌탈`,
         category: p.category,
         sku: p.id,
         offers: {

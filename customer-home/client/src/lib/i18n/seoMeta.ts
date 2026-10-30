@@ -7,8 +7,8 @@ export interface SeoMetaItem {
 
 export const SEO_META: Record<LanguageCode, SeoMetaItem> = {
   ko: {
-    title: "코웨이 공식대리점 온라인 쇼룸 | 렌탈 맞춤 상담",
-    description: "코웨이 공식대리점 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.",
+    title: "장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담",
+    description: "장팀장렌탈 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.",
   },
   en: {
     title: "My Home Rental Guide | Choose Home Appliances in 3D Space",

@@ -2,7 +2,7 @@ import { UPLOAD_MAX_LABEL } from "../../../shared/uploadLimits.js";
 
 export const PRODUCT_FORM_TEXTS = {
   detailTabLabel: "상세 정보",
-  detailNotice: "공식 홈페이지에서 가져온 자료가 들어 있습니다. 고치면 새 사이트 상세에 바로 반영됩니다.",
+  detailNotice: "홈페이지에서 가져온 자료가 들어 있습니다. 고치면 새 사이트 상세에 바로 반영됩니다.",
   saveNotice: "순서 변경·삭제는 상단 저장 버튼을 눌러야 반영됩니다.",
   detailImagesTitle: "상세 설명 이미지",
   detailImagesCount: (count: number, max: number) => `이미지 (${count}/${max})`,

@@ -6,8 +6,8 @@ import { Sparkles, AlertTriangle, X } from "lucide-react";
 export const REFERRAL_BANNER_TEXT = {
   invalidCode: "추천인 코드가 만료되었거나 올바르지 않습니다. (일반 혜택으로 진행됩니다)",
   close: "닫기",
-  partnerSuffix: "공식 파트너님의 추천으로 방문하셨습니다",
-  bannerText: (name: string) => `${name} 공식 파트너님의 추천으로 방문하셨습니다`,
+  partnerSuffix: "파트너님의 추천으로 방문하셨습니다",
+  bannerText: (name: string) => `${name} 파트너님의 추천으로 방문하셨습니다`,
 } as const;
 
 export function ReferralBanner() {

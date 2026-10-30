@@ -71,8 +71,8 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     }));
     return {
       type: "home",
-      title: truncate("코웨이 공식대리점 온라인 쇼룸 | 렌탈 맞춤 상담", 60) || STORE_HOME_TITLE,
-      description: truncate("코웨이 공식대리점 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.", 155),
+      title: truncate("장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담", 60) || STORE_HOME_TITLE,
+      description: truncate("장팀장렌탈 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.", 155),
       canonicalPath: "/",
       products: topFive,
       categories: commonCategories,
@@ -100,7 +100,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     return {
       type: "category",
       title: storeCategoryTitle(target.name),
-      description: truncate(`코웨이 ${target.name} 추천 모델 비교 및 월 렌탈료 안내. 공식대리점 프로모션 혜택과 상담을 제공합니다.`, 155),
+      description: truncate(`코웨이 ${target.name} 추천 모델 비교 및 월 렌탈료 안내. 장팀장렌탈 프로모션 혜택과 상담을 제공합니다.`, 155),
       canonicalPath: `/c/${target.slug}`,
       category: { slug: target.slug, name: target.name, parent: parent ? { slug: parent.slug, name: parent.name } : null },
       products: catProds,
