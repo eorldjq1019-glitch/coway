@@ -15,12 +15,9 @@ import { fieldErrorsFromServer } from "@/lib/applyFieldErrors";
 import { ApplyDayLockNotice, isDayLocked, KST_WEEKDAY_SHORT } from "./ApplyDayLockNotice";
 import { OPERATING_NOTICE } from "@shared/operatingHours";
 import { timeOptions, weekdayOptions, sanitizePreferenceDraft } from "./ApplyTimeOptions";
+import { useEnabledContactMethods, type ContactMethod } from "./useEnabledContactMethods";
 
-const contactMethodOptions = [
-  { value: "전화", caption: "전화로 안내받기" }, { value: "문자 메시지", caption: "문자로 안내받기" }, { value: "카카오톡", caption: "카카오톡으로 안내받기" },
-] as const;
 const draftKey = "coway-partners-apply-preferences";
-type ContactMethod = (typeof contactMethodOptions)[number]["value"];
 type PreferenceDraft = { preferredTime?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
 
 const FORM_FIELD_NAMES: readonly (keyof ConsultationFormValues)[] = ["name", "phone", "preferredTime", "preferredContactMethod", "consent"];
@@ -55,6 +52,12 @@ export default function Apply() {
     if (!Array.isArray(list)) return [];
     return list.map((d) => KST_WEEKDAY_SHORT[d]).filter(Boolean);
   }, [configData?.applyLockedWeekdays]);
+
+  const { visibleOptions } = useEnabledContactMethods({
+    configContactMethods: configData?.applyContactMethods,
+    preferredContactMethod,
+    setPreferredContactMethod,
+  });
 
   useEffect(() => {
     if (lockedDayStrings.length > 0) {
@@ -169,7 +172,7 @@ export default function Apply() {
               </label>
             );
           })}</div></fieldset>
-          <fieldset className="contact-method-field" aria-describedby={errors.preferredContactMethod ? "preferredContactMethod-error" : undefined}><legend>선호 연락 방법</legend><p>상담 전담자가 안내를 드릴 방법을 선택해 주세요.</p><div className="contact-method-options">{contactMethodOptions.map((method) => <label key={method.value} className={`contact-method-option ${preferredContactMethod === method.value ? "selected" : ""}`}><input type="radio" name="preferredContactMethod" value={method.value} checked={preferredContactMethod === method.value} onChange={() => { setPreferredContactMethod(method.value); setErrors((current) => ({ ...current, preferredContactMethod: undefined })); }} required /><strong>{method.value}</strong><small>{method.caption}</small></label>)}</div>{fieldError("preferredContactMethod")}</fieldset>
+          <fieldset className="contact-method-field" aria-describedby={errors.preferredContactMethod ? "preferredContactMethod-error" : undefined}><legend>선호 연락 방법</legend><p>상담 전담자가 안내를 드릴 방법을 선택해 주세요.</p><div className="contact-method-options">{visibleOptions.map((method) => <label key={method.value} className={`contact-method-option ${preferredContactMethod === method.value ? "selected" : ""}`}><input type="radio" name="preferredContactMethod" value={method.value} checked={preferredContactMethod === method.value} onChange={() => { setPreferredContactMethod(method.value); setErrors((current) => ({ ...current, preferredContactMethod: undefined })); }} required /><strong>{method.value}</strong><small>{method.caption}</small></label>)}</div>{fieldError("preferredContactMethod")}</fieldset>
           {attribution.referralCode && isReferralVerified() && <div className="referral-note"><Check size={15} /> 추천 코드 <strong>{attribution.referralCode}</strong>가 적용되었어요.</div>}
           <div className="mt-5">
             <ConsentAccordion

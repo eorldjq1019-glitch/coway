@@ -89,6 +89,11 @@ export const partnerSiteSettingsInputSchema = z.object({
     .optional(),
   heroStatLine: z.string().trim().max(80, "80자 이하로 입력해 주세요.").optional(),
   applyLockedWeekdays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+  applyContactMethods: z
+    .array(z.enum(["전화", "문자 메시지", "카카오톡"]))
+    .min(1, "연락 방법은 최소 1개를 켜 두어야 합니다")
+    .max(3)
+    .optional(),
   recruitingClaims: z
     .object({
       supportMaxAmount: z.number().nullable().optional(),

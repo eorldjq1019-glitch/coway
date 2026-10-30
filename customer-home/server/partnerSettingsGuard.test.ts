@@ -31,4 +31,9 @@ describe("assertSiteSettingsInput", () => {
     expect(() => assertSiteSettingsInput({ applyLockedWeekdays: [-1] })).toThrow();
     expect(() => assertSiteSettingsInput({ applyLockedWeekdays: [0, 1, 2, 3, 4, 5, 6] })).not.toThrow();
   });
+  it("validates applyContactMethods", () => {
+    expect(() => assertSiteSettingsInput({ applyContactMethods: [] })).toThrow("연락 방법은 최소 1개를 켜 두어야 합니다");
+    expect(() => assertSiteSettingsInput({ applyContactMethods: ["팩스"] })).toThrow();
+    expect(() => assertSiteSettingsInput({ applyContactMethods: ["카카오톡", "전화"] })).not.toThrow();
+  });
 });

@@ -17,6 +17,7 @@ import { captureServerError } from "./_core/monitoring.js";
 import { resolveReferralCode } from "./db/referralLookup.js";
 import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
 import { assertApplyDayOpen } from "./applyDayLock.js";
+import { assertContactMethodEnabled, readEnabledContactMethods } from "./applyContactMethods.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -31,6 +32,7 @@ export const appRouter = router({
         kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
         recruitingClaims, businessInfo, commission, commissionTable, slides, cards, faqList,
         heroEyebrowRaw, heroHeadlineRaw, heroStatLineRaw, applyLockedWeekdaysRaw,
+        applyContactMethodsRaw,
       ] = await Promise.all([
         getSetting("kakaoChannelUrl"), getSetting("heroTopEarning"), getSetting("heroAvgEarning"),
         getSetting("heroOfficeWorkerAvg"), getRecruitingClaims(), getBusinessInfo(),
@@ -39,7 +41,7 @@ export const appRouter = router({
         readCmsOrNull(() => listPublicCareerCards(), "cmsStatus.cards"),
         readCmsOrNull(() => listContent("faq", "ko"), "cmsStatus.faq"),
         getSetting("heroEyebrow"), getSetting("heroHeadline"), getSetting("heroStatLine"),
-        getSetting("applyLockedWeekdays"),
+        getSetting("applyLockedWeekdays"), getSetting("applyContactMethods"),
       ]);
 
       const cmsStatus = {
@@ -62,6 +64,8 @@ export const appRouter = router({
         } catch (err) { captureServerError(err, { stage: "routers.public.config.applyLockedWeekdays" }); }
       }
 
+      const applyContactMethods = await readEnabledContactMethods(async () => applyContactMethodsRaw);
+
       const heroCopy = {
         eyebrow: heroEyebrowRaw?.trim() ? heroEyebrowRaw.trim() : null,
         headline: heroHeadlineRaw?.trim() ? heroHeadlineRaw.trim() : null,
@@ -71,13 +75,14 @@ export const appRouter = router({
       return {
         kakaoChannelUrl, heroTopEarning: heroTopEarning || null, heroAvgEarning: heroAvgEarning || null,
         heroOfficeWorkerAvg: heroOfficeWorkerAvg || null, recruitingClaims, businessInfo, commission,
-        commissionTable, cmsStatus, heroCopy, applyLockedWeekdays,
+        commissionTable, cmsStatus, heroCopy, applyLockedWeekdays, applyContactMethods,
       };
     }),
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
       await assertApplyDayOpen();
+      await assertContactMethodEnabled(input.preferredContactMethod, getSetting);
       if (input.website && input.website.trim().length > 0) {
         return { id: input.idempotencyKey, createdAt: new Date(), completionToken: "ok", customerToken: "ok", assignedToUserId: null };
       }

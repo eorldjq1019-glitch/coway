@@ -22,18 +22,20 @@ export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput
   const [
     kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
     claimsRaw, commissionRaw, heroEyebrow, heroHeadline, heroStatLine, applyLockedWeekdaysRaw,
+    applyContactMethodsRaw,
   ] = await Promise.all([
     partnerGetSetting("kakaoChannelUrl"), partnerGetSetting("messagingProvider"),
     partnerGetSetting("heroTopEarning"), partnerGetSetting("heroAvgEarning"),
     partnerGetSetting("heroOfficeWorkerAvg"), partnerGetSetting("recruitingClaims"),
     partnerGetSetting("commission"), partnerGetSetting("heroEyebrow"),
     partnerGetSetting("heroHeadline"), partnerGetSetting("heroStatLine"),
-    partnerGetSetting("applyLockedWeekdays"),
+    partnerGetSetting("applyLockedWeekdays"), partnerGetSetting("applyContactMethods"),
   ]);
 
   const validProviders = ["unconfigured", "solapi", "aligo", "twilio", "webhook"] as const;
   const provider = validProviders.includes(messagingProvider as any) ? (messagingProvider as (typeof validProviders)[number]) : "unconfigured";
   let commission = null, recruitingClaims: any = null, applyLockedWeekdays: number[] = [];
+  let applyContactMethods: ("전화" | "문자 메시지" | "카카오톡")[] = ["전화", "문자 메시지", "카카오톡"];
   try { if (commissionRaw) commission = JSON.parse(commissionRaw); } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.commission" }); }
   try { if (claimsRaw) recruitingClaims = JSON.parse(claimsRaw); } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.recruitingClaims" }); }
   if (applyLockedWeekdaysRaw) {
@@ -44,12 +46,25 @@ export async function getPartnerSiteSettings(): Promise<PartnerSiteSettingsInput
       }
     } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.applyLockedWeekdays" }); }
   }
+  if (applyContactMethodsRaw) {
+    try {
+      const parsed = JSON.parse(applyContactMethodsRaw);
+      const validOrder = ["전화", "문자 메시지", "카카오톡"] as const;
+      if (Array.isArray(parsed)) {
+        const filtered = validOrder.filter((m) => parsed.includes(m));
+        if (filtered.length >= 1 && filtered.length <= 3) {
+          applyContactMethods = filtered;
+        }
+      }
+    } catch (e) { captureServerError(e, { stage: "partnerSettings.getPartnerSiteSettings.applyContactMethods" }); }
+  }
 
   return {
     kakaoChannelUrl, messagingProvider: provider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
     evidenceNote: recruitingClaims?.evidenceNote ?? "", selfRentalAllowed: recruitingClaims?.selfRentalAllowed ?? true,
     commission, recruitingClaims, heroEyebrow: heroEyebrow || undefined,
     heroHeadline: heroHeadline || undefined, heroStatLine: heroStatLine || undefined, applyLockedWeekdays,
+    applyContactMethods,
   };
 }
 
@@ -79,6 +94,11 @@ export async function updatePartnerSiteSettings(input: PartnerSiteSettingsInput)
   if (input.applyLockedWeekdays !== undefined) {
     const sorted = input.applyLockedWeekdays.filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
     setSetting("applyLockedWeekdays", JSON.stringify(sorted));
+  }
+  if (input.applyContactMethods !== undefined) {
+    const validOrder = ["전화", "문자 메시지", "카카오톡"] as const;
+    const sorted = validOrder.filter((m) => input.applyContactMethods?.includes(m));
+    setSetting("applyContactMethods", JSON.stringify(sorted));
   }
   await batch.commit();
   await firestore.collection("siteSettings").doc("evidenceNote").delete().catch((e) => {

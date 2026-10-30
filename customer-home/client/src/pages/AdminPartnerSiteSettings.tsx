@@ -7,6 +7,7 @@ import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import AdminShell from "./AdminShell";
 import { AdminPartnerHeroCopyCard } from "@/components/admin/AdminPartnerHeroCopyCard";
 import { AdminPartnerApplyDaysCard } from "@/components/admin/AdminPartnerApplyDaysCard";
+import { AdminPartnerContactMethodsCard } from "@/components/admin/AdminPartnerContactMethodsCard";
 import { WonHint } from "@/components/admin/WonHint";
 import "./AdminPartnerStyles.css";
 
@@ -27,6 +28,7 @@ export function AdminPartnerSiteSettingsContent() {
   const [heroHeadline, setHeroHeadline] = useState("");
   const [heroStatLine, setHeroStatLine] = useState("");
   const [applyLockedWeekdays, setApplyLockedWeekdays] = useState<number[]>([]);
+  const [applyContactMethods, setApplyContactMethods] = useState<any[]>([]);
 
   useEffect(() => {
     if (settings.data) {
@@ -41,6 +43,9 @@ export function AdminPartnerSiteSettingsContent() {
       setHeroHeadline(d.heroHeadline ?? "");
       setHeroStatLine(d.heroStatLine ?? "");
       setApplyLockedWeekdays(Array.isArray(d.applyLockedWeekdays) ? d.applyLockedWeekdays : []);
+      if (Array.isArray(d.applyContactMethods)) {
+        setApplyContactMethods(d.applyContactMethods);
+      }
       if (d.recruitingClaims) {
         setSupportMaxAmount(d.recruitingClaims.supportMaxAmount != null ? String(d.recruitingClaims.supportMaxAmount) : "");
         setSupportCondition(d.recruitingClaims.supportCondition ?? "");
@@ -69,7 +74,7 @@ export function AdminPartnerSiteSettingsContent() {
     save.mutate({
       kakaoChannelUrl, messagingProvider, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
       selfRentalAllowed, recruitingClaims, evidenceNote,
-      heroEyebrow, heroHeadline, heroStatLine, applyLockedWeekdays,
+      heroEyebrow, heroHeadline, heroStatLine, applyLockedWeekdays, applyContactMethods,
     });
   };
 
@@ -98,6 +103,11 @@ export function AdminPartnerSiteSettingsContent() {
           <AdminPartnerApplyDaysCard
             applyLockedWeekdays={applyLockedWeekdays}
             onChangeWeekdays={setApplyLockedWeekdays}
+          />
+
+          <AdminPartnerContactMethodsCard
+            applyContactMethods={applyContactMethods}
+            onChangeContactMethods={setApplyContactMethods}
           />
 
           <section className="partner-section">

@@ -12,6 +12,7 @@ export function assertSiteSettingsInput(input: Record<string, unknown>): void {
     input.heroHeadline !== undefined && shape.heroHeadline.safeParse(input.heroHeadline),
     input.heroStatLine !== undefined && shape.heroStatLine.safeParse(input.heroStatLine),
     input.applyLockedWeekdays !== undefined && shape.applyLockedWeekdays.safeParse(input.applyLockedWeekdays),
+    input.applyContactMethods !== undefined && shape.applyContactMethods.safeParse(input.applyContactMethods),
   ];
   for (const r of checks) {
     if (r && !r.success) throw new TRPCError({ code: "BAD_REQUEST", message: r.error.issues[0]?.message ?? FALLBACK });
