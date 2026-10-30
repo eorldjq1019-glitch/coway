@@ -116,7 +116,7 @@ describe("Inquiry Payload & InquirySheet (PL-LP2)", () => {
     const nameInput = container.querySelector('input[name="name"]') as HTMLInputElement;
     const phoneInput = container.querySelector('input[name="phone"]') as HTMLInputElement;
     const timeRadio = container.querySelector('input[name="time"][value="오전 9시~12시"]') as HTMLInputElement;
-    const consentBox = container.querySelector('input[name="consent"]') as HTMLInputElement;
+    const consentBox = container.querySelector('#consent-checkbox-privacy') as HTMLInputElement;
 
     fireEvent.change(nameInput, { target: { value: "홍길동" } });
     fireEvent.change(phoneInput, { target: { value: "01012345678" } });
@@ -149,7 +149,7 @@ describe("Inquiry Payload & InquirySheet (PL-LP2)", () => {
     const nameInput = container.querySelector('input[name="name"]') as HTMLInputElement;
     const phoneInput = container.querySelector('input[name="phone"]') as HTMLInputElement;
     const timeRadio = container.querySelector('input[name="time"][value="오전 9시~12시"]') as HTMLInputElement;
-    const consentBox = container.querySelector('input[name="consent"]') as HTMLInputElement;
+    const consentBox = container.querySelector('#consent-checkbox-privacy') as HTMLInputElement;
 
     fireEvent.change(nameInput, { target: { value: "홍길동" } });
     fireEvent.change(phoneInput, { target: { value: "01012345678" } });

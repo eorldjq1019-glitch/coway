@@ -80,7 +80,8 @@ describe("InquirySheet SheetLock & FormStarted (PL-LP8B)", () => {
     fireEvent.change(screen.getByPlaceholderText("이름을 입력해 주세요"), { target: { value: "홍길동" } });
     fireEvent.change(screen.getByPlaceholderText("010-0000-0000"), { target: { value: "010-1234-5678" } });
     fireEvent.click(screen.getByLabelText("오전 9시~12시"));
-    fireEvent.click(screen.getByLabelText(/개인정보 수집·이용 동의/));
+    const privacyCheckbox = container.querySelector("#consent-checkbox-privacy") as HTMLInputElement;
+    fireEvent.click(privacyCheckbox);
 
     // 버튼 여전히 disabled
     expect(submitBtn.disabled).toBe(true);
@@ -92,7 +93,7 @@ describe("InquirySheet SheetLock & FormStarted (PL-LP8B)", () => {
     expect(mockSubmitMutate).not.toHaveBeenCalled();
   });
 
-  it("(b) 잠금이 아니면 버튼 활성", () => {
+  it("(b) 잠금이 아니고 필수 동의 체크 시 버튼 활성", () => {
     const today = kstWeekdayFromDate();
     const otherDay = (today + 1) % 7;
     mockConfigData = {
@@ -100,12 +101,16 @@ describe("InquirySheet SheetLock & FormStarted (PL-LP8B)", () => {
       applyLockedWeekdays: [otherDay],
     };
 
-    render(<InquirySheet open={true} onClose={vi.fn()} />);
+    const { container } = render(<InquirySheet open={true} onClose={vi.fn()} />);
 
     // 잠금 안내(alert)가 아님
     expect(screen.queryByTestId("apply-day-lock-notice")).toBeNull();
 
     const submitBtn = screen.getByRole("button", { name: "문의 남기기" }) as HTMLButtonElement;
+    expect(submitBtn.disabled).toBe(true);
+
+    const privacyCheckbox = container.querySelector("#consent-checkbox-privacy") as HTMLInputElement;
+    fireEvent.click(privacyCheckbox);
     expect(submitBtn.disabled).toBe(false);
   });
 

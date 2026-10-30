@@ -21,6 +21,7 @@ function isEditableElement(target: EventTarget | null): boolean {
 
 export function LandingBar({ onInquiry }: LandingBarProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const [isToTopOn, setIsToTopOn] = useState(false);
 
   useEffect(() => {
     function handleFocusIn(e: FocusEvent) {
@@ -34,6 +35,21 @@ export function LandingBar({ onInquiry }: LandingBarProps) {
     return () => {
       document.removeEventListener("focusin", handleFocusIn);
       document.removeEventListener("focusout", handleFocusOut);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const mh = document.querySelector(".mh");
+    if (!mh) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsToTopOn(!entry.isIntersecting);
+    });
+    observer.observe(mh);
+
+    return () => {
+      observer.disconnect();
     };
   }, []);
 
@@ -66,7 +82,7 @@ export function LandingBar({ onInquiry }: LandingBarProps) {
             <span className="bar__main"><LandingText k="bar.main" /></span>
           </a>
           <a
-            className="top"
+            className={`top${isToTopOn ? " is-on" : ""}`}
             id="toTop"
             href="#top"
             aria-label="맨 위로"
@@ -88,3 +104,4 @@ export function LandingBar({ onInquiry }: LandingBarProps) {
     </>
   );
 }
+export default LandingBar;

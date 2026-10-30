@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { useLocation } from "wouter";
 import { formatKoreanMobilePhone } from "@/lib/consultationForm";
-import { privacyConsentSections } from "@shared/privacyConsent";
 import { timeOptions } from "@/pages/ApplyTimeOptions";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { gaLead } from "@/lib/ga4";
 import { track as trackEvent } from "@/lib/track";
 import { ApplyDayLockNotice, isDayLocked } from "@/pages/ApplyDayLockNotice";
-import { validateInquiryForm, type InquiryErrors } from "./inquiryPayload";
-import { useInquirySubmit } from "./useInquirySubmit";
+import { buildInquiryPayload, validateInquiryForm, type InquiryErrors } from "./inquiryPayload";
 import { LandingText } from "./LandingText";
+import { useSheetDrag } from "./useSheetDrag";
+import { InquiryConsent } from "./InquiryConsent";
 
 const ALL_METHODS = [
   { value: "전화", short: "전화", label: "전화" },
@@ -23,11 +25,13 @@ export interface InquirySheetProps {
 }
 
 export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps) {
+  const [, setLocation] = useLocation();
   const { data: config } = trpc.public.config.useQuery();
   const { mutate: track } = trpc.public.track.useMutation();
   const attribution = useMemo(() => getAttribution(), []);
   const visitorId = useMemo(() => getVisitorId(), []);
-  const { submit, isPending, errorMessage } = useInquirySubmit();
+  const keyRef = useRef<string>(crypto.randomUUID());
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isLocked = isDayLocked(config?.applyLockedWeekdays);
 
@@ -41,12 +45,13 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
   const [phone, setPhone] = useState("");
   const [time, setTime] = useState("");
   const [via, setVia] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [consents, setConsents] = useState({ privacy: false, marketing: false });
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [hasTrackedFormStart, setHasTrackedFormStart] = useState(false);
 
   const sheetRef = useRef<HTMLElement>(null);
+  const grabRef = useSheetDrag(sheetRef, onClose);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const trackFormStart = () => {
@@ -91,14 +96,37 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
     setter(e.target.value);
   };
 
+  const handleConsentChange = (key: string, val: boolean) => {
+    trackFormStart();
+    setConsents((prev) => ({ ...prev, [key]: val }));
+  };
+
+  const mutation = trpc.public.submitConsultation.useMutation({
+    onSuccess: (result: any) => {
+      gaLead();
+      trackEvent("apply_submit", "landing_sheet");
+      setErrorMessage(null);
+      if ("isExisting" in result && result.isExisting) return setLocation("/apply/complete?state=existing");
+      const query = new URLSearchParams({ token: result.completionToken || "", customer: result.customerToken || "" });
+      setLocation(`/apply/complete?${query.toString()}`);
+    },
+    onError: (error: any) => {
+      setErrorMessage(error.message || "신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isLocked) return;
-    const form = { name, phone, time, via, consent, website };
+    const form = { name, phone, time, via, consent: consents.privacy, website };
     const errs = validateInquiryForm(form);
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
-    submit(form);
+    setErrorMessage(null);
+    mutation.mutate({
+      ...buildInquiryPayload(form, attribution, keyRef.current),
+      marketingConsent: Boolean(consents.marketing),
+    } as any);
   };
 
   if (!open) return null;
@@ -107,7 +135,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
     <>
       <div className="sheet-dim is-on" onClick={onClose} />
       <section className="sheet is-on" ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-        <div className="sheet__grab" aria-hidden="true"><i /></div>
+        <div className="sheet__grab" ref={grabRef} aria-hidden="true"><i /></div>
         <div className="sheet__hd">
           <div><h2 id="sheetTitle"><LandingText k="inquiry.title" /></h2><p><LandingText k="inquiry.desc" /></p></div>
           <button className="sheet__x" type="button" onClick={onClose} aria-label="문의하기 닫기">
@@ -149,31 +177,12 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
             </div>
             {errors.via && <span className="err" data-err="via">{errors.via}</span>}
           </fieldset>
-          <div className="q" style={{ marginBottom: 0 }}>
-            <label className="consent">
-              <input type="checkbox" name="consent" checked={consent} onChange={(e) => { trackFormStart(); setConsent(e.target.checked); }} />
-              <span>
-                <b>[필수] 개인정보 수집·이용 동의</b>{" "}
-                <a href="/privacy" style={{ textDecoration: "underline", color: "inherit" }}>전문 보기</a>
-                <details style={{ marginTop: "6px", fontSize: "12px", color: "var(--muted)" }}>
-                  <summary style={{ cursor: "pointer" }}>내용 보기</summary>
-                  <div style={{ marginTop: "4px", lineHeight: "1.4" }}>
-                    {privacyConsentSections.map((s) => (
-                      <p key={s.title} style={{ margin: "2px 0" }}>
-                        <b>{s.title}</b>: {s.content}
-                      </p>
-                    ))}
-                  </div>
-                </details>
-              </span>
-            </label>
-            {errors.consent && <span className="err" data-err="consent">{errors.consent}</span>}
-          </div>
+          <InquiryConsent values={consents} onChange={handleConsentChange} error={errors.consent} />
         </form>
         <div className="sheet__ft" id="inqFt">
           {errorMessage && <p className="err" style={{ textAlign: "center", marginBottom: "8px" }}>{errorMessage}</p>}
-          <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={isPending || isLocked}>
-            {isPending ? "보내는 중…" : <LandingText k="inquiry.submit.btn" />}
+          <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={mutation.isPending || isLocked || !consents.privacy}>
+            {mutation.isPending ? "보내는 중…" : <LandingText k="inquiry.submit.btn" />}
           </button>
           <small id="inqHint"><LandingText k="inquiry.hint" /></small>
         </div>

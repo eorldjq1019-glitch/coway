@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 import { CATEGORIES } from "../incomeSimulatorCategories";
@@ -9,6 +9,7 @@ import {
   calculateLandingPayout,
 } from "./landingCalc";
 import { LandingText } from "./LandingText";
+import { useDragScroll } from "./useDragScroll";
 
 export interface LandingCalcProps {
   onInquiry?: () => void;
@@ -29,7 +30,7 @@ export function LandingCalc({ onInquiry }: LandingCalcProps) {
   } : null), [commission]);
 
   const [quantities, setQuantities] = useState<Record<string, number>>({ 정수기: 1 });
-  const aplRef = useRef<HTMLDivElement>(null);
+  const aplRef = useDragScroll();
 
   const hasRates = Boolean(
     rates && (rates.perUnitKrw != null || (rates.byCategory && Object.keys(rates.byCategory).length > 0))
@@ -51,6 +52,10 @@ export function LandingCalc({ onInquiry }: LandingCalcProps) {
       else delete copy[cat];
       return copy;
     });
+    if (delta > 0) {
+      const btn = aplRef.current?.querySelector<HTMLButtonElement>(`[data-add="${cat}"]`);
+      btn?.focus?.({ preventScroll: true });
+    }
   };
 
   const handleCta = () => {

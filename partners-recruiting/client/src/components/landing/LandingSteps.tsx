@@ -1,7 +1,98 @@
-import React from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { LandingText } from "./LandingText";
 
+const STEP_COUNT = 4;
+
 export function LandingSteps() {
+  const [cur, setCur] = useState(0);
+  const railRef = useRef<HTMLOListElement>(null);
+  const holdRef = useRef(false);
+  const inViewRef = useRef(false);
+  const curRef = useRef(0);
+  curRef.current = cur;
+
+  const show = (i: number) => {
+    const nextCur = (i + STEP_COUNT) % STEP_COUNT;
+    setCur(nextCur);
+    const rail = railRef.current;
+    if (!rail) return;
+    const items = rail.querySelectorAll<HTMLElement>(".ph");
+    if (!items.length) return;
+    const reduce = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const targetItem = items[nextCur];
+    if (targetItem) {
+      if (typeof rail.scrollTo === "function") {
+        rail.scrollTo({
+          left: targetItem.offsetLeft - rail.offsetLeft,
+          behavior: reduce ? "auto" : "smooth",
+        });
+      } else {
+        rail.scrollLeft = targetItem.offsetLeft - rail.offsetLeft;
+      }
+    }
+  };
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    const reduce = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let timer: any = 0;
+    const tick = () => {
+      clearTimeout(timer);
+      if (reduce) return;
+      timer = setTimeout(() => {
+        if (!holdRef.current && inViewRef.current && !document.hidden) {
+          show(curRef.current + 1);
+        }
+        tick();
+      }, 3000);
+    };
+
+    const handleScroll = () => {
+      const items = Array.from(rail.querySelectorAll<HTMLElement>(".ph"));
+      if (!items.length) return;
+      const best = items.reduce((bestIdx, it, k) => {
+        const diffK = Math.abs(it.offsetLeft - rail.offsetLeft - rail.scrollLeft);
+        const diffBest = Math.abs(items[bestIdx].offsetLeft - rail.offsetLeft - rail.scrollLeft);
+        return diffK < diffBest ? k : bestIdx;
+      }, 0);
+      setCur(best);
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(([entry]) => {
+        inViewRef.current = entry ? entry.isIntersecting : false;
+      }, { threshold: 0.5 });
+      observer.observe(rail);
+      inViewRef.current = true; // default inView until observer notifies
+    } else {
+      inViewRef.current = true;
+    }
+
+    const onHold = () => { holdRef.current = true; };
+    const onRelease = () => { holdRef.current = false; tick(); };
+
+    const holdEvents = ["pointerenter", "touchstart", "focusin"];
+    const releaseEvents = ["pointerleave", "touchend", "focusout"];
+
+    holdEvents.forEach((ev) => rail.addEventListener(ev, onHold, { passive: true }));
+    releaseEvents.forEach((ev) => rail.addEventListener(ev, onRelease, { passive: true }));
+    rail.addEventListener("scroll", handleScroll, { passive: true });
+
+    tick();
+
+    return () => {
+      clearTimeout(timer);
+      observer?.disconnect();
+      holdEvents.forEach((ev) => rail.removeEventListener(ev, onHold));
+      releaseEvents.forEach((ev) => rail.removeEventListener(ev, onRelease));
+      rail.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   return (
     <section className="ch" id="steps" aria-labelledby="stepTitle">
       <div className="ch__side">
@@ -12,7 +103,7 @@ export function LandingSteps() {
         <p className="ch__d"><LandingText k="steps.desc" /></p>
       </div>
       <div className="ch__body">
-        <ol className="phones" id="phones">
+        <ol className="phones" id="phones" ref={railRef}>
           <li className="ph">
             <div className="ph__dev" aria-hidden="true">
               <div className="ph__scr">
@@ -87,9 +178,20 @@ export function LandingSteps() {
             </div>
           </li>
         </ol>
-        <div className="dots" id="phoneDots" role="group" aria-label="단계 넘기기"></div>
+        <div className="dots" id="phoneDots" role="group" aria-label="단계 넘기기">
+          {Array.from({ length: STEP_COUNT }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`${i + 1}단계 보기`}
+              aria-current={cur === i ? "true" : undefined}
+              onClick={() => show(i)}
+            />
+          ))}
+        </div>
         <p className="note"><LandingText k="steps.note" /></p>
       </div>
     </section>
   );
 }
+export default LandingSteps;
