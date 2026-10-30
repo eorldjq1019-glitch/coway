@@ -20,11 +20,11 @@
 }
 .admin-manual-lead-header {
   padding: 16px 20px;
-  border-bottom: 1px solid #ebdcd0;
+  border-bottom: 1px solid var(--admin-card-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #faf8f5;
+  background: var(--admin-card);
 }
 .admin-manual-lead-body {
   padding: 20px;
@@ -60,11 +60,11 @@
 }
 .admin-manual-lead-footer {
   padding: 14px 20px;
-  border-top: 1px solid #ebdcd0;
+  border-top: 1px solid var(--admin-card-border);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  background: #faf8f5;
+  background: var(--admin-card);
 }
 
 .admin-manual-lead-modal { color: var(--admin-text-main); }

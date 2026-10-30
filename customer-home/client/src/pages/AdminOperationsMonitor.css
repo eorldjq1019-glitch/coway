@@ -33,7 +33,7 @@
 .admin-tag-usage-list { display: grid; gap: 12px; }
 .admin-tag-usage-list > div { display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: center; font-size: 11px; }
 .admin-tag-usage-list i { grid-column: 1 / -1; height: 6px; background: var(--admin-bg); }
-.admin-tag-usage-list em { display: block; height: 100%; background: var(--admin-accent-text); }
+.admin-tag-usage-list em { display: block; height: 100%; background: var(--admin-accent-text); color: var(--admin-on-accent); }
 .admin-bulk-tag-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
 .admin-bulk-tag-toolbar select { height: 34px; min-width: 170px; border: 1px solid var(--admin-card-border); background: var(--admin-card); padding: 0 8px; color: var(--admin-text-main); }
 .admin-bulk-tag-toolbar span { color: var(--admin-text-muted); font-size: 11px; }

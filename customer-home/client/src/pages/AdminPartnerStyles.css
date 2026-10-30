@@ -57,11 +57,11 @@
 .metric-card strong { font-size: 1.4rem; font-weight: 700; color: var(--admin-text-main, #1a1a1a); }
 .experience-state {
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  padding: 2rem; background: var(--admin-card, #faf8f5); border-radius: 8px; border: 1px dashed var(--admin-card-border, #d8d0c7);
-  gap: 0.5rem; color: var(--admin-text-main, #1c2a22);
+  padding: 2rem; background: var(--admin-card); border-radius: 8px; border: 1px dashed var(--admin-card-border);
+  gap: 0.5rem; color: var(--admin-text-main);
 }
-.experience-state strong { font-size: 0.95rem; color: var(--admin-text-main, #333); }
-.experience-state p { font-size: 0.85rem; color: var(--admin-text-muted, #777); margin: 0; }
+.experience-state strong { font-size: 0.95rem; color: var(--admin-text-main); }
+.experience-state p { font-size: 0.85rem; color: var(--admin-text-muted); margin: 0; }
 
 .admin-shell.admin-shell-dark .partner-screen,
 .admin-shell-dark .partner-screen { color: var(--admin-text-main, #f0fdf4); }
