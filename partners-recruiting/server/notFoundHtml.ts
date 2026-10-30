@@ -5,7 +5,7 @@ const PARTNERS_404_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>페이지를 찾을 수 없습니다 | 코웨이 더좋은 공식대리점</title>
+  <title>페이지를 찾을 수 없습니다 | 장팀장렌탈</title>
   <meta name="robots" content="noindex">
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }

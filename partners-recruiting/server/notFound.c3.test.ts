@@ -37,7 +37,7 @@ describe("PL-C3 partners-recruiting notFound.c3.test.ts", () => {
     expect(contentType).toContain("text/html");
 
     const text = await res.text();
-    expect(text).toContain("<title>페이지를 찾을 수 없습니다 | 코웨이 더좋은 공식대리점</title>");
+    expect(text).toContain("<title>페이지를 찾을 수 없습니다 | 장팀장렌탈</title>");
     expect(text).toContain('href="/"');
     expect(text).toContain('href="/apply"');
     // CSP 영향 방지: 인라인/외부 스크립트 금지

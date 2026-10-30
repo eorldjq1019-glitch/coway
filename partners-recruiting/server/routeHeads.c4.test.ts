@@ -46,7 +46,7 @@ describe("PL-C4: ROUTE_HEADS and SEO integrity", () => {
       expect(route.title.trim().length, `title for ${route.path} must not be empty`).toBeGreaterThan(0);
       expect(route.description.trim().length, `description for ${route.path} must not be empty`).toBeGreaterThan(0);
       if (route.path !== "/") {
-        expect(route.title).toContain("코웨이 더좋은 공식대리점");
+        expect(route.title).toContain("장팀장렌탈");
       }
     }
   });
