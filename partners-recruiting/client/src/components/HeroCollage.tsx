@@ -1,11 +1,10 @@
 import React, { useMemo, useEffect } from "react";
 import { Link } from "wouter";
 import { useReducedMotion } from "framer-motion";
-import { trpc } from "@/lib/trpc";
 import { pickHeroProductImages, type HeroProductCardItem } from "@/lib/randomProductImage";
 import { buildHeroCards } from "./HeroScrollSequence";
-import { resolveHeroCopy, splitHeadline } from "./heroCopy";
-
+import { splitHeadline } from "./heroCopy";
+import { useHeroCopy } from "./useHeroCopy";
 import { HeroExplainer } from "./HeroExplainer";
 
 export interface HeroCollageProps {
@@ -55,24 +54,30 @@ function HeroCardInner({ item }: { item: HeroProductCardItem }) {
 }
 
 function HeroHeadlineBlock({
-  eyebrow, headline, statLine, ctaHref, onCtaClick, ctaText, className = "",
+  eyebrow, headline, statLine, ctaHref, onCtaClick, ctaText, ready = true, className = "",
 }: {
   eyebrow: string; headline: string; statLine: string;
-  ctaHref: string; onCtaClick?: () => void; ctaText: string; className?: string;
+  ctaHref: string; onCtaClick?: () => void; ctaText: string; ready?: boolean; className?: string;
 }) {
   const { leadLines, lastLineRest, lastWord } = splitHeadline(headline);
   return (
     <div className={`relative z-10 max-w-[680px] mx-auto text-center flex flex-col items-center gap-4 ${className}`} data-testid="hero-static-headline-block">
-      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-muted text-foreground text-xs font-bold tracking-wide border border-border">
-        {eyebrow}
-      </span>
-      <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-[1.35] tracking-[-0.01em] sm:leading-[1.2] sm:tracking-tight">
-        {leadLines.map((l, i) => <React.Fragment key={i}>{l}<br /></React.Fragment>)}
-        {lastLineRest ? `${lastLineRest} ` : ""}{lastWord ? <span className="rainbow-word">{lastWord}</span> : null}
-      </h1>
-      <p className="text-base sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">
-        {statLine}
-      </p>
+      <div
+        style={!ready ? { visibility: "hidden" } : undefined}
+        aria-busy={!ready ? "true" : undefined}
+        className="flex flex-col items-center gap-4 w-full"
+      >
+        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-muted text-foreground text-xs font-bold tracking-wide border border-border">
+          {eyebrow}
+        </span>
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-[1.35] tracking-[-0.01em] sm:leading-[1.2] sm:tracking-tight">
+          {leadLines.map((l, i) => <React.Fragment key={i}>{l}<br /></React.Fragment>)}
+          {lastLineRest ? `${lastLineRest} ` : ""}{lastWord ? <span className="rainbow-word">{lastWord}</span> : null}
+        </h1>
+        <p className="text-base sm:text-lg text-muted-foreground max-w-[500px] font-normal leading-relaxed">
+          {statLine}
+        </p>
+      </div>
       <HeroExplainer />
       <div className="flex flex-col sm:flex-row items-center gap-3 mt-2">
         <Link
@@ -93,9 +98,6 @@ export function HeroCollage({
   statLine: propStatLine, ctaText = "내가 신청하고 수수료 받아가자", ctaHref = "/apply", prefersReducedMotion,
 }: HeroCollageProps) {
   const motionReduced = useReducedMotion(), shouldReduceMotion = prefersReducedMotion ?? motionReduced;
-  const { data: slidesData } = trpc.public.heroSlides.useQuery();
-  const configQuery = trpc.public.config?.useQuery ? trpc.public.config.useQuery() : { data: null };
-  const configData = configQuery.data;
   const heroItems = useMemo(() => pickHeroProductImages(4), []);
   const desktopCards = useMemo(() => buildHeroCards(heroItems), [heroItems]);
 
@@ -103,10 +105,9 @@ export function HeroCollage({
     if (onItemsPicked) onItemsPicked(desktopCards);
   }, [desktopCards, onItemsPicked]);
 
-  const slide = slidesData?.[0];
-  const { eyebrow, headline, statLine } = useMemo(() => resolveHeroCopy({
-    prop: { eyebrow: propEyebrow, headline: propHeadline, statLine: propStatLine }, config: configData, slide,
-  }), [propEyebrow, propHeadline, propStatLine, configData, slide]);
+  const { eyebrow, headline, statLine, ready } = useHeroCopy({
+    prop: { eyebrow: propEyebrow, headline: propHeadline, statLine: propStatLine },
+  });
 
   const cardRotations = [-6, 5, -4, 6, -5, 5];
 
@@ -114,7 +115,7 @@ export function HeroCollage({
     return (
       <section className="relative overflow-hidden overflow-x-clip py-10 sm:py-16 px-4 flex flex-col items-center justify-center min-h-[640px]">
         <HeroHeadlineBlock
-          eyebrow={eyebrow} headline={headline} statLine={statLine}
+          eyebrow={eyebrow} headline={headline} statLine={statLine} ready={ready}
           ctaHref={ctaHref} onCtaClick={onCtaClick} ctaText={ctaText} className="mb-8"
         />
         <div className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-4 max-w-[540px] mx-auto w-full select-none" data-testid="hero-static-cards-grid">
@@ -156,7 +157,7 @@ export function HeroCollage({
         })}
       </div>
       <HeroHeadlineBlock
-        eyebrow={eyebrow} headline={headline} statLine={statLine}
+        eyebrow={eyebrow} headline={headline} statLine={statLine} ready={ready}
         ctaHref={ctaHref} onCtaClick={onCtaClick} ctaText={ctaText}
       />
     </section>
