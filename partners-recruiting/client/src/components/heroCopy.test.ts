@@ -36,6 +36,21 @@ describe("resolveHeroCopy", () => {
     });
     expect(res.headline).toBe("Prop 헤드라인");
   });
+
+  it("defaults 가 주어지면 기본값을 대체", () => {
+    const res = resolveHeroCopy({
+      config: { heroCopy: null },
+      slide: null,
+      defaults: {
+        eyebrow: "대체 윗줄",
+        headline: "대체 큰 제목",
+        statLine: "대체 아랫줄",
+      },
+    });
+    expect(res.eyebrow).toBe("대체 윗줄");
+    expect(res.headline).toBe("대체 큰 제목");
+    expect(res.statLine).toBe("대체 아랫줄");
+  });
 });
 
 describe("splitHeadline", () => {

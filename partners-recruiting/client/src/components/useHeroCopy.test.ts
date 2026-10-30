@@ -132,4 +132,26 @@ describe("useHeroCopy", () => {
     expect(result.current.ready).toBe(true);
     expect(result.current.eyebrow).toBe("새로운 설정 윗줄");
   });
+
+  it("(i) defaults 지정 시 기본값 대체 및 캐시 키 분리 (:lp)", () => {
+    mockConfigQuery = () => ({
+      isLoading: false,
+      data: { heroCopy: { eyebrow: "LP 윗줄", headline: "LP 큰 제목", statLine: "LP 아랫줄" } },
+    });
+    mockSlidesQuery = () => ({ isLoading: false, data: [] });
+    const { result } = renderHook(() =>
+      useHeroCopy({
+        defaults: {
+          eyebrow: "기본 LP 윗줄",
+          headline: "기본 LP 큰 제목",
+          statLine: "기본 LP 아랫줄",
+        },
+      })
+    );
+    expect(result.current.ready).toBe(true);
+    expect(result.current.eyebrow).toBe("LP 윗줄");
+    const lpSaved = JSON.parse(window.localStorage.getItem(`${STORAGE_KEY}:lp`) || "{}");
+    expect(lpSaved).toEqual({ eyebrow: "LP 윗줄", headline: "LP 큰 제목", statLine: "LP 아랫줄" });
+    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
 });

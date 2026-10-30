@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, cleanup, fireEvent } from "@testing-library/react";
+import { render, cleanup } from "@testing-library/react";
 import Home from "./Home";
 
 vi.mock("@/lib/trpc", () => ({
@@ -8,24 +8,14 @@ vi.mock("@/lib/trpc", () => ({
     public: {
       heroSlides: {
         useQuery: () => ({
-          data: [
-            {
-              eyebrow: "코웨이 공식 세컨드잡 모집",
-              headline: "상담만 연결해도 쌓이는 수수료",
-              statLine: "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 세컨드잡 회원",
-            },
-          ],
+          data: [],
           isError: false,
           error: null,
         }),
       },
       config: {
         useQuery: () => ({
-          data: {
-            commission: null,
-            businessInfo: null,
-            kakaoChannelUrl: null,
-          },
+          data: null,
           isError: false,
           error: null,
         }),
@@ -66,6 +56,8 @@ vi.mock("framer-motion", async (importOriginal) => {
     useScroll: () => ({
       scrollYProgress: mockProgress,
     }),
+    useTransform: () => mockProgress,
+    useReducedMotion: () => false,
   };
 });
 
@@ -74,43 +66,20 @@ vi.mock("@/lib/attribution", () => ({
   getVisitorId: () => "test-visitor-id",
 }));
 
-describe("Home FAQ Section Interactive Tests", () => {
+describe("Home Shell Landing v2 FAQ (PL-LP1)", () => {
   afterEach(() => {
     cleanup();
   });
 
-  it("button[aria-controls^='faq-answer-'] 첫 번째를 클릭하면 aria-expanded='true'가 되고 다시 클릭하면 'false'가 된다", () => {
+  it("LandingHeader에 #faq 앵커 링크가 존재한다", () => {
     const { container } = render(<Home />);
-    const firstFaqButton = container.querySelector<HTMLButtonElement>("button[aria-controls^='faq-answer-']");
-    expect(firstFaqButton).not.toBeNull();
-    expect(firstFaqButton?.getAttribute("aria-expanded")).toBe("false");
-
-    fireEvent.click(firstFaqButton!);
-    expect(firstFaqButton?.getAttribute("aria-expanded")).toBe("true");
-
-    fireEvent.click(firstFaqButton!);
-    expect(firstFaqButton?.getAttribute("aria-expanded")).toBe("false");
+    const faqLinks = container.querySelectorAll("a[href='#faq']");
+    expect(faqLinks.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("검색 입력에 'zzzzzzzz'를 입력하면 '검색 결과가 없어요.'가 보이고, '검색어 지우기' 버튼을 누르면 입력이 비고 질문 버튼이 다시 보인다", () => {
+  it("LandingHeader에 데스크톱 및 모바일 네비게이션이 렌더링된다", () => {
     const { container } = render(<Home />);
-    const searchInput = container.querySelector<HTMLInputElement>("input[aria-label='자주 묻는 질문 검색']");
-    expect(searchInput).not.toBeNull();
-
-    fireEvent.change(searchInput!, { target: { value: "zzzzzzzz" } });
-
-    expect(container.textContent).toContain("검색 결과가 없어요.");
-    const questionsAfterSearch = container.querySelectorAll("button[aria-controls^='faq-answer-']");
-    expect(questionsAfterSearch.length).toBe(0);
-
-    const clearButton = container.querySelector<HTMLButtonElement>("button[aria-label='검색어 지우기']");
-    expect(clearButton).not.toBeNull();
-
-    fireEvent.click(clearButton!);
-    expect(searchInput?.value).toBe("");
-
-    expect(container.textContent).not.toContain("검색 결과가 없어요.");
-    const questionsRestored = container.querySelectorAll("button[aria-controls^='faq-answer-']");
-    expect(questionsRestored.length).toBeGreaterThan(0);
+    expect(container.querySelector("nav.tabs")).not.toBeNull();
+    expect(container.querySelector("nav.mtabs")).not.toBeNull();
   });
 });

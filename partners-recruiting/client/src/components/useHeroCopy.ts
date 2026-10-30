@@ -10,15 +10,20 @@ export interface UseHeroCopyInput {
     headline?: string;
     statLine?: string;
   };
+  defaults?: Partial<ResolvedHeroCopy>;
 }
 
 export interface UseHeroCopyResult extends ResolvedHeroCopy {
   ready: boolean;
 }
 
-function readStoredHeroCopy(): ResolvedHeroCopy | null {
+function getStorageKey(defaults?: Partial<ResolvedHeroCopy>): string {
+  return defaults ? `${STORAGE_KEY}:lp` : STORAGE_KEY;
+}
+
+function readStoredHeroCopy(storageKey: string): ResolvedHeroCopy | null {
   try {
-    const raw = typeof window !== "undefined" ? window.localStorage?.getItem(STORAGE_KEY) : null;
+    const raw = typeof window !== "undefined" ? window.localStorage?.getItem(storageKey) : null;
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.eyebrow === "string" && typeof parsed.headline === "string" && typeof parsed.statLine === "string") {
@@ -28,10 +33,10 @@ function readStoredHeroCopy(): ResolvedHeroCopy | null {
   return null;
 }
 
-function writeStoredHeroCopy(copy: ResolvedHeroCopy) {
+function writeStoredHeroCopy(storageKey: string, copy: ResolvedHeroCopy) {
   try {
     if (typeof window !== "undefined") {
-      window.localStorage?.setItem(STORAGE_KEY, JSON.stringify(copy));
+      window.localStorage?.setItem(storageKey, JSON.stringify(copy));
     }
   } catch {}
 }
@@ -45,8 +50,9 @@ export function useHeroCopy(input?: UseHeroCopyInput): UseHeroCopyResult {
   const isFetching = configLoading || slidesLoading;
   const isError = Boolean((configQuery as any).isError || (slidesQuery as any).isError);
 
+  const storageKey = getStorageKey(input?.defaults);
   const [timedOut, setTimedOut] = useState(false);
-  const [cachedCopy] = useState<ResolvedHeroCopy | null>(() => readStoredHeroCopy());
+  const [cachedCopy] = useState<ResolvedHeroCopy | null>(() => readStoredHeroCopy(storageKey));
 
   useEffect(() => {
     if (!isFetching) return;
@@ -62,16 +68,17 @@ export function useHeroCopy(input?: UseHeroCopyInput): UseHeroCopyResult {
       prop: input?.prop,
       config: configQuery.data,
       slide,
+      defaults: input?.defaults,
     });
-  }, [input?.prop, configQuery.data, slide]);
+  }, [input?.prop, configQuery.data, slide, input?.defaults]);
 
   const hasReceived = !isFetching;
 
   useEffect(() => {
     if (hasReceived && !isError) {
-      writeStoredHeroCopy(freshCopy);
+      writeStoredHeroCopy(storageKey, freshCopy);
     }
-  }, [hasReceived, isError, freshCopy]);
+  }, [hasReceived, isError, freshCopy, storageKey]);
 
   const hasProp = Boolean(input?.prop?.eyebrow || input?.prop?.headline || input?.prop?.statLine);
   const ready = hasProp || !isFetching || isError || timedOut || Boolean(cachedCopy);

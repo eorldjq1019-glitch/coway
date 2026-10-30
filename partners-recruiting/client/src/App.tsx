@@ -34,6 +34,7 @@ function RouteLoading() {
 function Router() {
   const [location] = useLocation();
   const isApply = location.startsWith("/apply");
+  const isHome = location === "/";
 
   useEffect(() => {
     gaPageView(location);
@@ -42,7 +43,7 @@ function Router() {
   return (
     <>
       <a className="skip-link" href="#app-main">본문으로 바로가기</a>
-      {!isApply && <SiteHeader />}
+      {!isApply && !isHome && <SiteHeader />}
       <div id="app-main" tabIndex={-1}>
         <Switch>
           <Route path="/" component={Home} />
@@ -59,7 +60,7 @@ function Router() {
           <Route component={NotFound} />
         </Switch>
       </div>
-      {!isApply && <ConsultBar />}
+      {!isApply && !isHome && <ConsultBar />}
     </>
   );
 }

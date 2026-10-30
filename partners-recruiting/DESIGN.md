@@ -1,13 +1,61 @@
 # Portrait-Korean 디자인 시스템 (Design Tokens & Specification)
 
-> 원본: Portrait Style Reference (사장님 제공 2026-09-04). 대체 폰트·한글 자간 조정은 PE2 플랜 6~7항.
-> 적용 대상: 코웨이 지점 파트너스 리크루팅 사이트 (`partners-recruiting`)
-> 기본 뷰포트: 375px 모바일 우선 반응형, 데스크톱 최대 1200px 컨테이너 캔버스.
-> **2026-10-01 갱신**: 화면 실측(운영 계산 스타일)과 `tokens.portrait.css` 기준으로 카드 반경·그림자 값을 맞췄다. 이전 서술(카드 24px 단일, `rgba(8,48,76, …)` 그림자)은 실제 화면과 달랐다.
+## 0. 랜딩 v2 (2026-10-30, 홈 `/` 적용)
+
+세컨드잡 홈(`/`)의 새로운 랜딩 디자인 셸 규격. 원본 소스(`landing_v2_src.zip`)의 `:root` 토큰 체계와 컴포넌트 규격을 기반으로 한다.
+
+### 0.1 Tokens (원본 :13 `:root` 토큰 표)
+| 토큰명 | 값 / 설명 | 용도 |
+|---|---|---|
+| `--primary-main` | `#4154FF` | 주요 CTA·선택·포커스 전용 |
+| `--primary-press` | `#2432AD` | 호버 및 클릭(눌림) 상태 |
+| `--primary-weak` | `#F5F6FF` | 연한 브랜드 배경 |
+| `--primary-weak1` | `#DFE2FF` | 보조 연한 배경 1 |
+| `--primary-weak2` | `#B2BAFF` | 보조 연한 배경 2 |
+| `--accent-main` | `#E5000F` | 가격·혜택 긴박감 강조 전용 |
+| `--accent-weak` | `#FEF5F5` | 연한 액센트 배경 |
+| `--platinum` | `#008161` | '무료' 류 안심 텍스트 |
+| `--neutral-main` | `#1B1C1F` | 주요 텍스트 잉크 |
+| `--neutral-sub` | `#6E6F73` | 부가 설명 문구 |
+| `--neutral-medium`| `#8B8D92` | 중간 대비 문구 / 테두리 |
+| `--neutral-weak4` | `#B6B7BB` | 보조 구분선 4 |
+| `--neutral-weak3` | `#DADBDF` | 보조 구분선 3 |
+| `--neutral-weak2` | `#E9EAEF` | 보조 구분선 2 |
+| `--neutral-weak1` | `#F2F3F7` | 카드/박스 배경 1 |
+| `--neutral-weak` | `#F7F8FB` | 섹션/컨테이너 배경 |
+| `--white` / `--black` | `#FFFFFF` / `#000000` | 순백 / 순흑 |
+| `--scrim` | `rgb(0 0 0 / .5)` | 모달/시트 딤 배경 |
+| `--o-black-60` | `rgb(0 0 0 / .6)` | 60% 블랙 오버레이 |
+| `--o-black-10` | `rgb(0 0 0 / .1)` | 10% 블랙 오버레이 |
+| `--o-black-5` | `rgb(0 0 0 / .05)` | 5% 블랙 오버레이 |
+| `--shadow-2` | `0 0 8px rgb(0 0 0 / .1)` | 기본 플로팅 그림자 |
+| `--shadow-3` | `0 0 6px rgb(0 0 0 / .2)` | 고대비 그림자 |
+| `--r6` ~ `--r28` | `6px`, `12px`, `16px`, `20px`, `24px`, `28px`, `9999px` | 라운드 반경 |
+| `--brand-border` | `linear-gradient(90deg, #4AB0F9 0%, #6181EA 33%, #3549FF 66%, #8249D8 100%)` | 그라디언트 테두리 |
+| `--ease-nol` | `cubic-bezier(.33, 1, .68, 1)` | 이징 곡선 |
+| `--frame` / `--gutter` | `1320px` / `16px` (데스크톱 `>=1024px`은 `40px`) | 프레임 및 거터 |
+| `--col` | `820px` | 에디토리얼 칼럼 폭 (`.ed`) |
+
+### 0.2 Typography (글꼴)
+- 자체 호스팅된 `Pretendard Variable` (`client/public/fonts/PretendardVariable.woff2`) 사용.
+- 외부 CDN 글꼴 및 `@import` 로드 금지.
+
+### 0.3 Core Components (핵심 컴포넌트)
+- **`.btn--primary` / `.btn--line`**: 솔리드 브랜드 블루 CTA 및 라인 아웃라인 버튼.
+- **`.ch`**: 에디토리얼 2열 섹션 (좌측 타이틀 + 형광펜 `.mark` 밑줄, 우측 카드 스택).
+- **`.bar`**: 하단 고정 플로팅 바 (전체 클릭 영역, safe-area 자동 여백, 상단 맨 위로 버튼 `.top` 연동).
+- **`.sheet`**: 바텀시트 레이아웃 (`.sheet-dim` 딤 배경, 상단 드래그 핸들, 헤더, 스크롤 바디, 고정 푸터).
+
+### 0.4 Scoping & Safety Rules (범위 및 제약 규칙)
+- 모든 랜딩 v2 스타일은 반드시 `.lp` 선택자 하위로 스코프 고정 (`styles/landing.css`).
+- `.lp { color-scheme: light; }` 로 라이트 모드 고정.
+- 스크롤 잠금의 유일한 전역 규칙: `html.lp-lock, html.lp-lock body { overflow: hidden; }`.
+- 금지 사항: 외부 CDN 글꼴, 인라인 `<script>`, dangerouslySetInnerHTML, `gsap` 및 `lenis` 외부 의존성 추가 금지 (패럴랙스는 Framer Motion 기반으로 자체 구현).
 
 ---
 
 ## 1. Tokens (디자인 토큰)
+> status: 대체됨 → 0절(홈) — 홈 외 경로(/apply·/privacy·/terms 등)는 계속 이 절을 따른다
 
 ### 1.1 Ink & Colors (색상 체계)
 - **Portrait Ink (단일 잉크)**: `#08304c` — 텍스트, 헤딩, 주요 아웃라인, 아이콘 전반에 사용하는 단일 잉크 톤.
@@ -56,6 +104,7 @@
 ---
 
 ## 2. Components (핵심 컴포넌트 규격)
+> status: 대체됨 → 0절(홈) — 홈 외 경로(/apply·/privacy·/terms 등)는 계속 이 절을 따른다
 
 1. **SiteHeader (플로팅 필 내비)**:
    - 상단 12px 여백을 둔 56px 높이의 순백색 플로팅 필, 28px 라운드, `--shadow-md`.
@@ -83,6 +132,7 @@
 ---
 
 ## 3. Do & Don't (설계 및 구현 원칙)
+> status: 대체됨 → 0절(홈) — 홈 외 경로(/apply·/privacy·/terms 등)는 계속 이 절을 따른다
 
 ### ✅ Do
 - **Do** 375px 모바일 뷰포트를 절대 기준으로 삼아, 가로 스크롤이나 텍스트 줄바꿈 깨짐이 없도록 설계합니다.
@@ -101,6 +151,7 @@
 ---
 
 ## 4. Surfaces (표면 및 질감)
+> status: 대체됨 → 0절(홈) — 홈 외 경로(/apply·/privacy·/terms 등)는 계속 이 절을 따른다
 - **Primary Canvas**: 순백색 `#ffffff`.
 - **Card Surface**: `#ffffff` 배경 + `oklab(0 0 0 / 0.06)` 1px 헤어라인.
 - **Interactive Washes**:
@@ -112,6 +163,7 @@
 ---
 
 ## 5. Elevation (그림자 및 깊이감)
+> status: 대체됨 → 0절(홈) — 홈 외 경로(/apply·/privacy·/terms 등)는 계속 이 절을 따른다
 - **--shadow-subtle**: `oklab(0 0 0 / 0.08) 0px 0px 0px 1px, rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px` (일반 카드, 인풋, 폼, 스킵링크)
 - **--shadow-md**: `rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px` (플로팅 내비, 플로팅 바, 모달/다이얼로그)
 - **--shadow-subtle-2**: `oklab(0 0 0 / 0.04) 0px 0px 0px 1px, rgba(0, 0, 0, 0.03) 0px 16px 16px -8px, rgba(0, 0, 0, 0.03) 0px 10px 10px -5px, rgba(0, 0, 0, 0.03) 0px 5px 5px -2.5px, rgba(0, 0, 0, 0.03) 0px 3px 3px -1.5px, rgba(0, 0, 0, 0.03) 0px 2px 2px -1px, rgba(0, 0, 0, 0.03) 0px 1px 1px -0.5px` (저대비 1px 링 + 다층 그림자)
@@ -123,6 +175,7 @@
 ---
 
 ## 6. Layout (레이아웃 및 리듬)
+> status: 대체됨 → 0절(홈) — 홈 외 경로(/apply·/privacy·/terms 등)는 계속 이 절을 따른다
 - **모바일 기준**: 375px (iPhone safe-area 패딩 포함).
 - **데스크톱 컨테이너**: 최대 `1200px` 중앙 정렬 (`.page`).
 - **섹션 간 여백**: 모바일 `56px`, 데스크톱 `80px`.
@@ -131,6 +184,7 @@
 ---
 
 ## 7. Agent Prompt Guide (에이전트 구현 가이드)
+> status: 대체됨 → 0절(홈) — 홈 외 경로(/apply·/privacy·/terms 등)는 계속 이 절을 따른다
 
 향후 AI 에이전트가 `partners-recruiting` 프로젝트의 화면이나 컴포넌트를 추가/수정할 때는 다음 수칙을 반드시 따릅니다:
 

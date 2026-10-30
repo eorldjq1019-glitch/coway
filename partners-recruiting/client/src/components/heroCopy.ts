@@ -20,6 +20,7 @@ export interface HeroCopyInput {
     headline?: string | null;
     statLine?: string | null;
   } | null;
+  defaults?: Partial<ResolvedHeroCopy>;
 }
 
 export interface ResolvedHeroCopy {
@@ -35,24 +36,28 @@ export interface SplitHeadlineResult {
   lastWord: string;
 }
 
-export function resolveHeroCopy({ prop, config, slide }: HeroCopyInput): ResolvedHeroCopy {
+export function resolveHeroCopy({ prop, config, slide, defaults }: HeroCopyInput): ResolvedHeroCopy {
+  const defaultEyebrow = defaults?.eyebrow ?? DEFAULT_HERO_EYEBROW;
+  const defaultHeadline = defaults?.headline ?? DEFAULT_HERO_HEADLINE;
+  const defaultStatLine = defaults?.statLine ?? DEFAULT_HERO_STAT_LINE;
+
   const eyebrow =
     (prop?.eyebrow && prop.eyebrow.trim()) ||
     (config?.heroCopy?.eyebrow && config.heroCopy.eyebrow.trim()) ||
     (slide?.eyebrow && slide.eyebrow.trim()) ||
-    DEFAULT_HERO_EYEBROW;
+    defaultEyebrow;
 
   const headline =
     (prop?.headline && prop.headline.trim()) ||
     (config?.heroCopy?.headline && config.heroCopy.headline.trim()) ||
     (slide?.headline && slide.headline.trim()) ||
-    DEFAULT_HERO_HEADLINE;
+    defaultHeadline;
 
   const statLine =
     (prop?.statLine && prop.statLine.trim()) ||
     (config?.heroCopy?.statLine && config.heroCopy.statLine.trim()) ||
     (slide?.statLine && slide.statLine.trim()) ||
-    DEFAULT_HERO_STAT_LINE;
+    defaultStatLine;
 
   return { eyebrow, headline, statLine };
 }
