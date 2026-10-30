@@ -36,10 +36,10 @@ vi.mock("@/lib/attribution", () => ({
 
 describe("PL-HK3 Acceptance Tests", () => {
   it("1. heroCopy has updated default copies", () => {
-    expect(DEFAULT_HERO_EYEBROW).toBe("코웨이 공식 세컨드잡");
-    expect(DEFAULT_HERO_HEADLINE).toBe("0원으로 시작하는\n코웨이 소개 부업");
+    expect(DEFAULT_HERO_EYEBROW).toBe("가전렌탈 세컨드잡");
+    expect(DEFAULT_HERO_HEADLINE).toBe("약정 끝난 정수기,\n소개만 해도 수수료.");
     expect(DEFAULT_HERO_STAT_LINE).toBe(
-      "지인에게 코웨이 렌탈을 소개하고, 계약될 때마다 수수료를 받아요"
+      "내가 소개한 고객이 렌탈 계약을 하면 그 건의 수수료를 받아요.\n제품 설명과 계약 접수는 담당자와 전용 앱이 도와드려요."
     );
   });
 

@@ -54,13 +54,13 @@ describe("resolveHeroCopy", () => {
 });
 
 describe("splitHeadline", () => {
-  it("'상담만 연결해도\\n쌓이는 수수료' -> 줄 2개·마지막 단어 '수수료'", () => {
-    const res = splitHeadline("상담만 연결해도\n쌓이는 수수료");
+  it("'약정 끝난 정수기,\\n소개만 해도 수수료.' -> 줄 2개·마지막 단어 '수수료.'", () => {
+    const res = splitHeadline("약정 끝난 정수기,\n소개만 해도 수수료.");
     expect(res.lines).toHaveLength(2);
-    expect(res.lines).toEqual(["상담만 연결해도", "쌓이는 수수료"]);
-    expect(res.leadLines).toEqual(["상담만 연결해도"]);
-    expect(res.lastLineRest).toBe("쌓이는");
-    expect(res.lastWord).toBe("수수료");
+    expect(res.lines).toEqual(["약정 끝난 정수기,", "소개만 해도 수수료."]);
+    expect(res.leadLines).toEqual(["약정 끝난 정수기,"]);
+    expect(res.lastLineRest).toBe("소개만 해도");
+    expect(res.lastWord).toBe("수수료.");
   });
 
   it("한 단어 헤드라인", () => {
@@ -73,10 +73,10 @@ describe("splitHeadline", () => {
   });
 
   it("앞뒤 공백이 포함된 경우 올바르게 trim 처리", () => {
-    const res = splitHeadline("  상담만 연결해도  \n  쌓이는 수수료  ");
+    const res = splitHeadline("  약정 끝난 정수기,  \n  소개만 해도 수수료.  ");
     expect(res.lines).toHaveLength(2);
-    expect(res.lines).toEqual(["상담만 연결해도", "쌓이는 수수료"]);
-    expect(res.lastWord).toBe("수수료");
+    expect(res.lines).toEqual(["약정 끝난 정수기,", "소개만 해도 수수료."]);
+    expect(res.lastWord).toBe("수수료.");
   });
 
   it("빈 문자열인 경우 안전하게 빈 결과 반환", () => {

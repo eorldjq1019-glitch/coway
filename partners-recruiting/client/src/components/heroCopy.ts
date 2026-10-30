@@ -1,6 +1,7 @@
-export const DEFAULT_HERO_EYEBROW = "코웨이 공식 세컨드잡";
-export const DEFAULT_HERO_HEADLINE = "0원으로 시작하는\n코웨이 소개 부업";
-export const DEFAULT_HERO_STAT_LINE = "지인에게 코웨이 렌탈을 소개하고, 계약될 때마다 수수료를 받아요";
+export const DEFAULT_HERO_EYEBROW = "가전렌탈 세컨드잡";
+export const DEFAULT_HERO_HEADLINE = "약정 끝난 정수기,\n소개만 해도 수수료.";
+export const DEFAULT_HERO_STAT_LINE =
+  "내가 소개한 고객이 렌탈 계약을 하면 그 건의 수수료를 받아요.\n제품 설명과 계약 접수는 담당자와 전용 앱이 도와드려요.";
 
 export interface HeroCopyInput {
   prop?: {

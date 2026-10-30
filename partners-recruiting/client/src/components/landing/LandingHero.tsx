@@ -1,6 +1,11 @@
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { useHeroCopy } from "@/components/useHeroCopy";
+import {
+  DEFAULT_HERO_EYEBROW,
+  DEFAULT_HERO_HEADLINE,
+  DEFAULT_HERO_STAT_LINE,
+} from "@/components/heroCopy";
 import { trpc } from "@/lib/trpc";
 import { gaCtaClick } from "@/lib/ga4";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
@@ -15,9 +20,9 @@ export function LandingHero({ onInquiry }: LandingHeroProps) {
 
   const { ready, eyebrow, headline, statLine } = useHeroCopy({
     defaults: {
-      eyebrow: "가전렌탈 세컨드잡",
-      headline: "약정 끝난 정수기,\n소개만 해도 수수료.",
-      statLine: "",
+      eyebrow: DEFAULT_HERO_EYEBROW,
+      headline: DEFAULT_HERO_HEADLINE,
+      statLine: DEFAULT_HERO_STAT_LINE,
     },
   });
 
@@ -118,8 +123,11 @@ export function LandingHero({ onInquiry }: LandingHeroProps) {
         </div>
       </section>
       <div className="mh__after">
-        <p className="mh__lead">내가 소개한 고객이 렌탈 계약을 하면 그 건의 수수료를 받아요.<br />제품 설명과 계약 접수는 담당자와 전용 앱이 도와드려요.</p>
-        {statLine && <p className="mh__stat">{statLine}</p>}
+        {statLine && (
+          <p className="mh__lead" style={{ whiteSpace: "pre-line" }}>
+            {statLine}
+          </p>
+        )}
         <div className="mh__cta">
           <button className="btn btn--primary" type="button" data-sheet data-ev="cta_hero" onClick={handleInquiryClick}>1분 무료 상담 문의</button>
           <a className="btn btn--line" href="#calc" data-ev="cta_hero_calc" onClick={handleCalcClick}>예상 수입 계산</a>

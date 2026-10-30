@@ -11,9 +11,10 @@ vi.mock("@/lib/trpc", () => ({
         useQuery: () => ({
           data: [
             {
-              eyebrow: "코웨이 공식 세컨드잡 모집",
-              headline: "상담만 연결해도 쌓이는 수수료",
-              statLine: "초기 비용 0원, 자유로운 일정으로 시작하는 프리랜서 세컨드잡 회원",
+              eyebrow: "가전렌탈 세컨드잡",
+              headline: "약정 끝난 정수기,\n소개만 해도 수수료.",
+              statLine:
+                "내가 소개한 고객이 렌탈 계약을 하면 그 건의 수수료를 받아요.\n제품 설명과 계약 접수는 담당자와 전용 앱이 도와드려요.",
             },
           ],
         }),
@@ -34,7 +35,7 @@ describe("HeroCollage (Portrait Hero Collage)", () => {
     const { container } = render(<HeroCollage />);
     const rainbowWords = container.querySelectorAll(".rainbow-word");
     expect(rainbowWords.length).toBe(1);
-    expect(rainbowWords[0]?.textContent).toBe("수수료");
+    expect(rainbowWords[0]?.textContent).toBe("수수료.");
   });
 
   it("히어로 CTA 링크가 /apply이고 rainbow-outline 스타일을 갖는다", () => {

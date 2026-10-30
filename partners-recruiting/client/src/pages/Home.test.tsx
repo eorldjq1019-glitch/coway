@@ -5,11 +5,19 @@ import Home from "./Home";
 
 let mockIsError = false;
 let mockConfigData: any = {
-  commission: null,
+  commission: {
+    perUnitKrw: 30000,
+    byCategory: { 정수기: 30000 },
+    asOf: "2026-09",
+  },
   businessInfo: null,
   kakaoChannelUrl: null,
   heroCopy: null,
 };
+
+let mockContentData: any = [
+  { id: "1", type: "testimonial", author: "홍길동", text: "좋아요" },
+];
 
 const mockTrackMutate = vi.fn();
 
@@ -39,9 +47,10 @@ vi.mock("@/lib/trpc", () => ({
       },
       content: {
         useQuery: () => ({
-          data: [],
-          isError: false,
-          error: null,
+          data: mockIsError ? undefined : mockContentData,
+          isError: mockIsError,
+          error: mockIsError ? new Error("reject content") : null,
+          isLoading: false,
         }),
       },
       track: {
@@ -49,8 +58,23 @@ vi.mock("@/lib/trpc", () => ({
           mutate: mockTrackMutate,
         }),
       },
+      submitConsultation: {
+        useMutation: () => ({
+          mutate: vi.fn(),
+          isPending: false,
+        }),
+      },
     },
   },
+}));
+
+vi.mock("wouter", () => ({
+  Link: ({ href, children, ...rest }: any) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+  useLocation: () => ["/", vi.fn()],
 }));
 
 vi.mock("@/components/PageTransition", () => ({
@@ -80,7 +104,19 @@ describe("Home Page (Landing v2 Shell)", () => {
   afterEach(() => {
     cleanup();
     mockIsError = false;
-    mockConfigData = { heroCopy: null };
+    mockConfigData = {
+      commission: {
+        perUnitKrw: 30000,
+        byCategory: { 정수기: 30000 },
+        asOf: "2026-09",
+      },
+      businessInfo: null,
+      kakaoChannelUrl: null,
+      heroCopy: null,
+    };
+    mockContentData = [
+      { id: "1", type: "testimonial", author: "홍길동", text: "좋아요" },
+    ];
     mockTrackMutate.mockClear();
   });
 
@@ -96,11 +132,15 @@ describe("Home Page (Landing v2 Shell)", () => {
     expect(container.querySelector("[data-parallax-layers]")).not.toBeNull();
   });
 
-  it("정적 섹션(what, steps, vs, compare, fine)이 순서대로 렌더링된다", () => {
+  it("정적/동적 섹션(what, steps, vs, calc, compare, reviews, faq, apply, fine)이 렌더링된다", () => {
     const { container } = render(<Home />);
     expect(container.querySelector("#what")).not.toBeNull();
     expect(container.querySelector("#steps")).not.toBeNull();
+    expect(container.querySelector("#calc")).not.toBeNull();
     expect(container.querySelector("#compare")).not.toBeNull();
+    expect(container.querySelector("#reviews")).not.toBeNull();
+    expect(container.querySelector("#faq")).not.toBeNull();
+    expect(container.querySelector("#apply")).not.toBeNull();
     expect(container.querySelector(".fine")).not.toBeNull();
   });
 

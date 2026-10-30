@@ -61,6 +61,12 @@ vi.mock("@/lib/trpc", () => ({
           mutate: mockTrackMutate,
         }),
       },
+      submitConsultation: {
+        useMutation: () => ({
+          mutate: vi.fn(),
+          isPending: false,
+        }),
+      },
     },
   },
 }));
