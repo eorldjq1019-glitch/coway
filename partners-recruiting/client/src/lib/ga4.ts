@@ -3,6 +3,8 @@
  * 200줄 단일 책임 원칙 준수
  */
 
+import { metaPageView, metaLead } from "./metaPixel";
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -93,6 +95,7 @@ export function gaPageView(pathname?: string): void {
     page_location,
     page_path: cleanPath,
   });
+  metaPageView();
 }
 
 /**
@@ -101,6 +104,7 @@ export function gaPageView(pathname?: string): void {
  */
 export function gaLead(): void {
   gaEvent("generate_lead");
+  metaLead();
 }
 
 /**

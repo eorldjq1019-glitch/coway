@@ -100,6 +100,24 @@ describe("partners-recruiting vercel.json configuration integrity", () => {
     expect(connectSrc).toContain("https://www.googletagmanager.com");
   });
 
+  it("CSP script-src 및 connect-src 에 Meta Pixel 출처가 허용되어 있어야 한다 (PL-MP1)", () => {
+    const config = readVercelConfig();
+    const headers = config.headers?.[0]?.headers || [];
+    const csp = headers.find((h: any) => h.key === "Content-Security-Policy")?.value || "";
+
+    const scriptSrcMatch = csp.match(/script-src\s+([^;]+)/);
+    expect(scriptSrcMatch).toBeTruthy();
+    const scriptSrc = scriptSrcMatch ? scriptSrcMatch[1] : "";
+    expect(scriptSrc).toContain("https://connect.facebook.net");
+
+    const connectSrcMatch = csp.match(/connect-src\s+([^;]+)/);
+    expect(connectSrcMatch).toBeTruthy();
+    const connectSrc = connectSrcMatch ? connectSrcMatch[1] : "";
+
+    expect(connectSrc).toContain("https://www.facebook.com");
+    expect(connectSrc).toContain("https://connect.facebook.net");
+  });
+
   it("PL-C4: vercel.json에 noindex 경로별 X-Robots-Tag 헤더가 올바르게 설정되어 있어야 한다", () => {
     const config = readVercelConfig();
     const headersList: Array<{ source: string; headers: Array<{ key: string; value: string }> }> = config.headers || [];
