@@ -3,6 +3,9 @@ import { formatKoreanMobilePhone } from "@/lib/consultationForm";
 import { privacyConsentSections } from "@shared/privacyConsent";
 import { timeOptions } from "@/pages/ApplyTimeOptions";
 import { trpc } from "@/lib/trpc";
+import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { track as trackEvent } from "@/lib/track";
+import { ApplyDayLockNotice, isDayLocked } from "@/pages/ApplyDayLockNotice";
 import { validateInquiryForm, type InquiryErrors } from "./inquiryPayload";
 import { useInquirySubmit } from "./useInquirySubmit";
 
@@ -20,7 +23,12 @@ export interface InquirySheetProps {
 
 export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps) {
   const { data: config } = trpc.public.config.useQuery();
+  const { mutate: track } = trpc.public.track.useMutation();
+  const attribution = useMemo(() => getAttribution(), []);
+  const visitorId = useMemo(() => getVisitorId(), []);
   const { submit, isPending, errorMessage } = useInquirySubmit();
+
+  const isLocked = isDayLocked(config?.applyLockedWeekdays);
 
   const enabledMethods = useMemo(() => {
     const list = config?.applyContactMethods as readonly string[] | undefined;
@@ -35,9 +43,17 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<InquiryErrors>({});
+  const [hasTrackedFormStart, setHasTrackedFormStart] = useState(false);
 
   const sheetRef = useRef<HTMLElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+
+  const trackFormStart = () => {
+    if (hasTrackedFormStart) return;
+    setHasTrackedFormStart(true);
+    track({ eventType: "form_started", path: "landing_sheet", visitorId, ...attribution });
+    trackEvent("apply_start", "landing_sheet");
+  };
 
   useEffect(() => {
     if (enabledMethods.length === 1) setVia(enabledMethods[0].value);
@@ -69,8 +85,14 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
     };
   }, [open, onClose]);
 
+  const handleInputChange = (setter: React.Dispatch<React.SetStateAction<string>>) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    trackFormStart();
+    setter(e.target.value);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLocked) return;
     const form = { name, phone, time, via, consent, website };
     const errs = validateInquiryForm(form);
     setErrors(errs);
@@ -88,17 +110,18 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
         <div className="sheet__hd">
           <div><h2 id="sheetTitle">문의하기</h2><p>남겨 주시면 희망 시간에 담당자가 연락드려요. 문의만으로 가입·결제되지 않아요.</p></div>
           <button className="sheet__x" type="button" onClick={onClose} aria-label="문의하기 닫기">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="#1B1C1F" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="#1B1C1F" strokeWidth="2" strokeLinecap="round"/></svg>
           </button>
         </div>
+        <ApplyDayLockNotice lockedWeekdays={config?.applyLockedWeekdays} />
         <form className="sheet__body" id="inqForm" onSubmit={handleSubmit} noValidate>
           <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
           <div className="q">
-            <label><span className="l">이름</span><input ref={nameInputRef} className="input" name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="이름을 입력해 주세요" maxLength={20} /></label>
+            <label><span className="l">이름</span><input ref={nameInputRef} className="input" name="name" value={name} onChange={handleInputChange(setName)} placeholder="이름을 입력해 주세요" maxLength={20} /></label>
             {errors.name && <span className="err" data-err="name">{errors.name}</span>}
           </div>
           <div className="q">
-            <label><span className="l">연락처</span><input className="input" name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(formatKoreanMobilePhone(e.target.value))} placeholder="010-0000-0000" maxLength={13} /></label>
+            <label><span className="l">연락처</span><input className="input" name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => { trackFormStart(); setPhone(formatKoreanMobilePhone(e.target.value)); }} placeholder="010-0000-0000" maxLength={13} /></label>
             {errors.phone && <span className="err" data-err="phone">{errors.phone}</span>}
           </div>
           <fieldset className="q">
@@ -106,7 +129,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
             <div className="chips">
               {timeOptions.map((opt) => (
                 <label key={opt.label}>
-                  <input type="radio" name="time" value={opt.label} checked={time === opt.label} onChange={() => setTime(opt.label)} />
+                  <input type="radio" name="time" value={opt.label} checked={time === opt.label} onChange={() => { trackFormStart(); setTime(opt.label); }} />
                   <span>{opt.label}</span>
                 </label>
               ))}
@@ -118,7 +141,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
             <div className="chips">
               {enabledMethods.map((m) => (
                 <label key={m.value}>
-                  <input type="radio" name="via" value={m.value} checked={via === m.value} onChange={() => setVia(m.value)} />
+                  <input type="radio" name="via" value={m.value} checked={via === m.value} onChange={() => { trackFormStart(); setVia(m.value); }} />
                   <span>{m.value}</span>
                 </label>
               ))}
@@ -127,7 +150,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
           </fieldset>
           <div className="q" style={{ marginBottom: 0 }}>
             <label className="consent">
-              <input type="checkbox" name="consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <input type="checkbox" name="consent" checked={consent} onChange={(e) => { trackFormStart(); setConsent(e.target.checked); }} />
               <span>
                 <b>[필수] 개인정보 수집·이용 동의</b>{" "}
                 <a href="/privacy" style={{ textDecoration: "underline", color: "inherit" }}>전문 보기</a>
@@ -148,7 +171,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
         </form>
         <div className="sheet__ft" id="inqFt">
           {errorMessage && <p className="err" style={{ textAlign: "center", marginBottom: "8px" }}>{errorMessage}</p>}
-          <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={isPending}>
+          <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={isPending || isLocked}>
             {isPending ? "보내는 중…" : "문의 남기기"}
           </button>
           <small id="inqHint">희망 시간에 담당자가 연락드려요</small>
