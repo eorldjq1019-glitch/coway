@@ -10,7 +10,7 @@ owns:
   - customer-home/client/src/components/admin/NotificationBell.tsx
   - customer-home/client/src/components/admin/fx1.notificationContrast.test.tsx
   - _prod_batches/REPORT_PL-FX1.md
-owns_source: 클로드 확인 — QA facts(partners 키 pc·m375 다크 /privacy 4건·/terms 57건, 예 "장팀장렌탈" rgb(245,245,245) on rgb(255,255,255) 1.09, "제1조 (목적)" rgb(27,28,31) on rgb(10,10,10) 1.16; 관리자 pc·m375 라이트 [알림창] 8건씩, rgb(110,111,115) on rgb(228,231,255) 4.11). LegalPage.tsx:21 래퍼 className "lp min-h-screen flex flex-col bg-background text-foreground", :22 헤더 "bg-card/80 backdrop-blur border-border". landing.css:3 .lp color-scheme light(배경·글자색 지정 없음). NotificationBell.tsx:163 안 읽은 알림 background var(--admin-accent-glow), :180·184 보조 글자 var(--admin-text-muted).
+owns_source: 클로드 확인 — QA facts(partners 키 pc·m375 다크 /privacy 4건·/terms 57건, 예 "장팀장렌탈" rgb(245,245,245) on rgb(255,255,255) 1.09, "제1조 (목적)" rgb(27,28,31) on rgb(10,10,10) 1.16, 관리자 pc·m375 라이트 [알림창] 8건씩, rgb(110,111,115) on rgb(228,231,255) 4.11). LegalPage.tsx:21 래퍼 className "lp min-h-screen flex flex-col bg-background text-foreground", :22 헤더 "bg-card/80 backdrop-blur border-border". landing.css:3 .lp color-scheme light(배경·글자색 지정 없음). NotificationBell.tsx:163 안 읽은 알림 background var(--admin-accent-glow), :180·184 보조 글자 var(--admin-text-muted).
 verify: cd partners-recruiting && npm run check && npm run harness && npm test && npm run build && cd ../customer-home && HARNESS_SKIP_FACTS=1 npm run harness
 attempt: 1
 open:
