@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Sliders, Check, Loader2 } from "lucide-react";
+import { Sliders, Check, Loader2, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
 import AdminShell from "./AdminShell";
 import { AdminIntakeSchemaEditor } from "@/components/admin/AdminIntakeSchemaEditor";
 import { AdminSalesCopyEditor } from "@/components/admin/AdminSalesCopyEditor";
-import { AdminHomeBenefitsCard } from "@/components/admin/AdminHomeBenefitsCard";
+import { adminPath } from "@/lib/adminPath";
+import { STORE_SITE_TEXT } from "@/lib/storeSiteAdminTexts";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n/useI18n";
@@ -128,7 +130,20 @@ export function AdminSystem() {
 
         {isPresident && <AdminIntakeSchemaEditor />}
         {isPresident && <AdminSalesCopyEditor isPresident={isPresident} />}
-        <AdminHomeBenefitsCard isPresident={isPresident} />
+        <div className="rounded-xl border border-[var(--admin-card-border)] bg-[var(--admin-card)] p-5 space-y-2">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-bold text-[var(--admin-text-main)]">{STORE_SITE_TEXT.benefitsNoticeTitle}</h3>
+            <Link
+              href={adminPath("/store-site/home-editor")}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--admin-accent-text)] hover:underline"
+            >
+              {STORE_SITE_TEXT.benefitsNoticeLink} <ArrowRight size={14} />
+            </Link>
+          </div>
+          <p className="text-xs text-[var(--admin-text-muted)]">
+            {STORE_SITE_TEXT.benefitsNoticeDesc}
+          </p>
+        </div>
       </div>
     </AdminShell>
   );

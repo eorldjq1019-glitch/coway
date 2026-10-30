@@ -66,10 +66,10 @@ describe("AdminProductFormBasic Component", () => {
     expect(screen.getByDisplayValue("아이콘 정수기 2")).toBeDefined();
   });
 
-  it("2. SHOW_LEGACY_PRODUCT_FIELDS 가 false 면 'AI 공간 합성 스튜디오 열기' 버튼이 없다", () => {
+  it("2. SHOW_LEGACY_PRODUCT_FIELDS 가 false 면 'AI 이미지 편집 열기' 버튼이 없다", () => {
     const updateFn = vi.fn();
     render(<AdminProductFormBasic formData={baseFormData} isEditing={true} update={updateFn} />);
-    expect(screen.queryByText(/AI 공간 합성 스튜디오 열기/)).toBeNull();
+    expect(screen.queryByText(/AI 이미지 편집 열기/)).toBeNull();
     expect(screen.queryByText("대표 배지")).toBeNull();
     expect(screen.queryByText(/추천 주거 형태 타겟팅/)).toBeNull();
     expect(screen.queryByText("제품 크기 (mm)")).toBeNull();

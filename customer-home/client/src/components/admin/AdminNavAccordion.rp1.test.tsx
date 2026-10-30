@@ -41,7 +41,7 @@ describe("AdminNavAccordion.rp1", () => {
     fireEvent.click(screen.getByText("운영 설정"));
     expect(screen.getByText("감사 로그")).toBeDefined();
     expect(screen.queryByText("약관 관리")).toBeNull();
-    expect(screen.queryByText("전체 현황")).toBeNull();
+    expect(screen.queryByText("전체 지점 현황")).toBeNull();
   });
 
   it("manager 에게 products 꺼짐 → 제품 관리 안 보임", () => {

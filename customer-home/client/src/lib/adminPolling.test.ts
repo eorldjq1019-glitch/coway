@@ -87,7 +87,7 @@ describe("adminPolling 공통 폴링 헬퍼", () => {
     expect(ADMIN_POLL_INTERVALS.PORTAL_REISSUE).toBe(120000);    // 2분
   });
 
-  it("운영 대시보드 화면(AdminOpsDashboard.tsx)에 폴링 refetchInterval 설정이 없음을 검증한다", () => {
+  it("상담 성과 분석 화면(AdminOpsDashboard.tsx)에 폴링 refetchInterval 설정이 없음을 검증한다", () => {
     const filePath = path.resolve(__dirname, "../pages/AdminOpsDashboard.tsx");
     const content = fs.readFileSync(filePath, "utf8");
 

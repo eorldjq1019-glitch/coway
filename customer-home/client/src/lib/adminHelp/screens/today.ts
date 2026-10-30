@@ -19,8 +19,8 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 평균 첫 응답 기록이 없으면 — 로 표기됩니다." },
     ],
     sourceFiles: ["client/src/pages/AdminDashboard.tsx"],
-    sourceHash: "59acfd5fb57d",
-    reviewedAt: "2026-10-25",
+    sourceHash: "a1e03539b1a5",
+    reviewedAt: "2026-10-31",
   },
   "/inbox": {
     route: "/inbox",

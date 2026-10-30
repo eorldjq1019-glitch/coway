@@ -4,7 +4,7 @@ export const STORE_SITE_TEXT = {
   tabCategories: "메뉴 카테고리",
   tabBanners: "배너·혜택",
   tabReviews: "리뷰",
-  homeEditorBtn: "홈 화면 편집",
+  homeEditorBtn: "고객 사이트 홈 편집",
 
   // 카테고리 탭
   categoryNotice: "저장하면 고객 사이트 메뉴에 바로 반영됩니다. 검색엔진용 페이지는 최대 10분 뒤 바뀝니다.",
@@ -116,6 +116,9 @@ export const STORE_SITE_TEXT = {
   homeVideoPreview: "영상 미리보기",
   homeVideoInvalidFormat: "유효한 유튜브 주소를 입력해주세요.",
   homeVideoResetSuccess: "기본 영상 주소로 초기화되었습니다.",
+  benefitsNoticeTitle: "이달의 혜택 카드 설정",
+  benefitsNoticeDesc: "이달의 혜택 카드는 고객 사이트 홈 편집에서 바꿔요.",
+  benefitsNoticeLink: "고객 사이트 홈 편집 바로가기",
 };
 
 export const STORE_SITE_ADMIN_TEXTS = STORE_SITE_TEXT;

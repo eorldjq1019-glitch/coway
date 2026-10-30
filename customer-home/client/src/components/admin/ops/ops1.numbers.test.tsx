@@ -6,7 +6,7 @@ import { render, screen } from "@testing-library/react";
 import { OpsDailyChart } from "./OpsDailyChart";
 import { OpsChannelTable } from "./OpsChannelTable";
 
-describe("PL-OPS1: 운영 대시보드 화면 표기 검증", () => {
+describe("PL-OPS1: 상담 성과 분석 화면 표기 검증", () => {
   it("(a) OpsDailyChart 에 daily 두 날 visitors 20·21 을 주면 화면에 '41' 이 없고 방문자 범례 글자는 있다", () => {
     const daily = [
       { date: "2026-10-15", visitors: 20, leads: 5, won: 2 },

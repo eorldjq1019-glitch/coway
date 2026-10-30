@@ -517,7 +517,7 @@ describe("ux-sweep pure logic", () => {
       const mockPage = {
         evaluate: async () => ({
           hasShell: true,
-          bodyText: "지점 현황",
+          bodyText: "오늘 지점 현황",
         }),
       };
       const mockLogin = async () => { loginCalls++; };

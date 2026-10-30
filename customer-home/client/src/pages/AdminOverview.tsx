@@ -81,7 +81,7 @@ export default function AdminOverview() {
   }, [overviewQuery.data?.daily]);
 
   return (
-    <AdminShell eyebrow="OPERATIONS" title="전체 현황">
+    <AdminShell eyebrow="OPERATIONS" title="전체 지점 현황">
       <div className="space-y-6">
         {overviewQuery.data?.truncated === true && (
           <p className="text-xs text-[var(--admin-text-muted)]">{t("opsDashboard.overviewTruncatedNotice")}</p>
@@ -136,7 +136,7 @@ export default function AdminOverview() {
                 href={adminPath("/insights")}
                 className="text-xs text-[var(--admin-accent-text)] hover:underline flex items-center gap-1"
               >
-                운영 대시보드 <ChevronRight size={14} />
+                상담 성과 분석 <ChevronRight size={14} />
               </Link>
             </div>
             <GroupedBarChart data={dailyChartData} height={200} />

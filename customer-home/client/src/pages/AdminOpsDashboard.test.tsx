@@ -243,12 +243,12 @@ describe("AdminOpsDashboard 통합 테스트", () => {
     expect(content).toMatch(/path=\{adminPath\("\/insights"\)\}>\s*<AdminProtected\s+menuId="insights"><AdminOpsDashboard\s*\/><\/AdminProtected><\/Route>/);
   });
 
-  it("⑧ 메뉴에 '성과 리포트'·'방문자 행동 분석' 없고 '운영 대시보드' 있음", () => {
+  it("⑧ 메뉴에 '성과 리포트'·'방문자 행동 분석' 없고 '상담 성과 분석' 있음", () => {
     const todayGroup = NAV_GROUPS.find((g) => g.id === "today");
     expect(todayGroup).toBeDefined();
 
     const labels = todayGroup!.items.map((i) => i.label);
-    expect(labels).toContain("운영 대시보드");
+    expect(labels).toContain("상담 성과 분석");
     const allLabels = NAV_GROUPS.flatMap((g) => g.items).map((i) => i.label);
     expect(allLabels).not.toContain("성과 리포트");
     expect(allLabels).not.toContain("방문자 행동 분석");

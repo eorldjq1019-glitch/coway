@@ -108,7 +108,7 @@ describe("UX3 — 관리자 다이얼로그 및 고대비 스타일 검증", () 
 
   it("AdminStorefrontLink 비활성 시 opacity-50 없이 렌더링됨", () => {
     const { container } = render(
-      <AdminStorefrontLink href="/" disabled label="스토어 홈" />
+      <AdminStorefrontLink href="/" disabled label="고객 사이트 홈" />
     );
     const disabledEl = container.querySelector("span");
     expect(disabledEl).toBeTruthy();

@@ -3,7 +3,7 @@ export const GROWTH_TEXTS = {
   headerTitle: "고객 혜택·추천 설정",
   headerDesc: "고객 사이트 제품 화면에 뜨는 묶음 혜택과 '함께 쓰면 좋은 제품' 추천을 관리합니다.",
   topNoticePrefix: "전환 퍼널 및 성과 분석 지표는 ",
-  topNoticeLink: "운영 대시보드에서",
+  topNoticeLink: "상담 성과 분석에서",
   topNoticeSuffix: " 확인할 수 있습니다.",
   tabPromotion: "묶음 프로모션",
   tabCompatibility: "결합 추천 룰",

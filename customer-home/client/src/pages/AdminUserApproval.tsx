@@ -71,8 +71,8 @@ export default function AdminUserApproval() {
   const leaveUsers = sortByNameKo(activeStaff.filter((u) => ["onLeave", "scheduled"].includes(leaveStatus(u.assignPauseFrom, u.assignPausedUntil, today))), (u) => u.name);
   const activeAdmins = sortByNameKo(activeStaff.filter((u) => ["none", "ended"].includes(leaveStatus(u.assignPauseFrom, u.assignPausedUntil, today))), (u) => u.name);
 
-  if (meQuery.isLoading) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div></AdminShell>;
-  if (!isAuthorized) return <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터"><div className="admin-no-access-card"><ShieldAlert size={32} color="var(--admin-danger)" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div></AdminShell>;
+  if (meQuery.isLoading) return <AdminShell eyebrow="ADMINISTRATION" title="직원 승인·권한"><div className="admin-empty-state">권한 정보를 확인하고 있습니다...</div></AdminShell>;
+  if (!isAuthorized) return <AdminShell eyebrow="ADMINISTRATION" title="직원 승인·권한"><div className="admin-no-access-card"><ShieldAlert size={32} color="var(--admin-danger)" /><h2>대표(사장님)/개발자 전용 화면입니다</h2><p>관리자 계정 승인 및 역할 관리는 대표/개발자 권한이 필요합니다.</p></div></AdminShell>;
 
   const handleConfirmAction = (action: "reject" | "revoke" | "resign", u: PublicUser) => {
     const name = u.name || u.email || "해당 직원";
@@ -120,7 +120,7 @@ export default function AdminUserApproval() {
   );
 
   return (
-    <AdminShell eyebrow="ADMINISTRATION" title="관리자 승인 센터">
+    <AdminShell eyebrow="ADMINISTRATION" title="직원 승인·권한">
       <div className="admin-approval-page">
         <header className="admin-approval-hero">
           <div><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>운영자 직급·계정 파기·OTP 복구를 통합 관리합니다.</p></div>

@@ -93,7 +93,7 @@ function DashboardContent() {
   ];
 
   return (
-    <AdminShell eyebrow="CONTROL TOWER" title="지점 현황">
+    <AdminShell eyebrow="CONTROL TOWER" title="오늘 지점 현황">
       <AdminManualLeadModal open={manualModalOpen} onClose={() => setManualModalOpen(false)} />
       {activeNewLead && (
         <div style={{ marginBottom: "12px" }}>
@@ -103,7 +103,7 @@ function DashboardContent() {
       <div className="admin-dashboard-shell">
         <header className="admin-dashboard-header">
           <div>
-            <h1>지점 현황</h1>
+            <h1>오늘 지점 현황</h1>
             <p>골든타임 이탈 방지, 실시간 상담 파이프라인, 당월 렌탈 매출을 한곳에서 확인합니다.</p>
           </div>
           <div className="admin-dashboard-actions">

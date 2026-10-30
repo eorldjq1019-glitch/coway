@@ -39,7 +39,7 @@ export const MARKETING_HELP: Record<string, ScreenHelp> = {
     route: "/growth",
     summary: "제품 상세에 노출할 프로모션 혜택 안내와 결합 추천 규칙을 만들고 수정·삭제·켜기/끄기로 운영하는 곳입니다.",
     tasks: [
-      { text: "상단 안내의 링크를 통해 전환 지표 및 퍼널 분석을 운영 대시보드에서 확인합니다.", minRole: "manager" },
+      { text: "상단 안내의 링크를 통해 전환 지표 및 퍼널 분석을 상담 성과 분석에서 확인합니다.", minRole: "manager" },
       { text: "묶음 프로모션 탭에서 혜택 문구, 대상 제품, 최소 수량을 설정하고 등록·수정·삭제합니다.", minRole: "manager" },
       { text: "결합 추천 룰 탭에서 2개 이상 제품을 골라 함께 추천할 규칙을 설정하고 수정·삭제합니다.", minRole: "manager" },
     ],

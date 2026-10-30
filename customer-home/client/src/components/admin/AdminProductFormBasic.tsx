@@ -162,7 +162,7 @@ export function AdminProductFormBasic({ formData, isEditing, update }: Props) {
                 fontSize: "11px", fontWeight: 800, cursor: "pointer",
               }}
             >
-              <Wand2 size={13} /> AI 공간 합성 스튜디오 열기
+              <Wand2 size={13} /> AI 이미지 편집 열기
             </button>
           )}
         </div>

@@ -81,7 +81,7 @@ describe("HomeEditor Components", () => {
     expect(onSelect).toHaveBeenCalledTimes(1);
   });
 
-  it("링크 시험 켜면 핸들러 1회 호출됨", () => {
+  it("링크 미리 눌러보기 켜면 핸들러 1회 호출됨", () => {
     const onSelect = vi.fn();
     const onInnerClick = vi.fn();
 

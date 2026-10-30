@@ -129,7 +129,7 @@ describe("growthPanels.test.tsx — 빈 목록, 수정 대화상자, 삭제 권�
     cleanup();
   });
 
-  describe("1. AdminGrowthStudio: 퍼널 카드 없음 & 운영 대시보드 링크", () => {
+  describe("1. AdminGrowthStudio: 퍼널 카드 없음 & 상담 성과 분석 링크", () => {
     it("퍼널 4칸과 '실시간 전환 퍼널'이 제거되고 대시보드 링크가 존재한다", () => {
       const { container } = render(<AdminGrowthStudio />);
       expect(screen.queryByText("실시간 전환 퍼널")).toBeNull();

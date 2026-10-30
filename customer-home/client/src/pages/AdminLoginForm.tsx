@@ -27,7 +27,7 @@ export function AdminLoginForm() {
         signInPromise,
         new Promise<never>((_, reject) => window.setTimeout(() => reject(new Error("AUTH_TIMEOUT")), 12000)),
       ]);
-      setStatus("로그인 성공. 운영 대시보드로 이동합니다...");
+      setStatus("로그인 성공. 오늘 지점 현황으로 이동합니다...");
       window.setTimeout(() => setLocation(ADMIN_BASE), 150);
     } catch (reason) {
       console.error("[AdminLogin] Firebase sign-in failed", reason);

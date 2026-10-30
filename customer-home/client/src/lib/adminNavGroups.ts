@@ -39,10 +39,10 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "today", title: "업무", icon: LayoutDashboard, minRole: "agent",
     items: [
-      { section: "상담", href: ADMIN_BASE, label: "지점 현황", icon: LayoutDashboard, minRole: "agent", menuId: "dashboard", live: true },
+      { section: "상담", href: ADMIN_BASE, label: "오늘 지점 현황", icon: LayoutDashboard, minRole: "agent", menuId: "dashboard", live: true },
       { section: "상담", href: adminPath("/inbox"), label: "내 상담 목록", icon: Inbox, minRole: "agent", menuId: "inbox", live: true },
       { section: "상담", href: adminPath("/customers"), label: "상담 관리", icon: UserRound, minRole: "agent", menuId: "customers" },
-      { section: "실적", href: adminPath("/insights"), label: "운영 대시보드", icon: BarChart3, minRole: "manager", menuId: "insights" },
+      { section: "실적", href: adminPath("/insights"), label: "상담 성과 분석", icon: BarChart3, minRole: "manager", menuId: "insights" },
     ],
   },
   {
@@ -64,7 +64,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "operations", title: "운영 설정", icon: Settings, minRole: "president",
     items: [
-      { section: "현황", href: adminPath("/overview"), label: "전체 현황", icon: LayoutDashboard, minRole: "president", menuId: "overview" },
+      { section: "현황", href: adminPath("/overview"), label: "전체 지점 현황", icon: LayoutDashboard, minRole: "president", menuId: "overview" },
       { section: "조직·권한", href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president", menuId: "branches" },
       { section: "조직·권한", href: adminPath("/approvals"), label: "직원 승인·권한·2단계 인증", icon: ShieldCheck, minRole: "president", menuId: "approvals" },
       { section: "조직·권한", href: adminPath("/role-permissions"), label: "직급별 메뉴 권한", icon: ShieldCheck, minRole: "president" },
@@ -89,10 +89,10 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 export const STOREFRONT_LINK_TEXTS = {
-  defaultLabel: "스토어 보기",
-  catalogHomeLabel: "스토어 홈",
-  productViewLabel: "스토어 보기",
-  categoryViewLabel: "스토어 보기",
+  defaultLabel: "고객 사이트 보기",
+  catalogHomeLabel: "고객 사이트 홈",
+  productViewLabel: "고객 사이트 보기",
+  categoryViewLabel: "고객 사이트 보기",
   disabledTooltip: "비공개",
 } as const;
 

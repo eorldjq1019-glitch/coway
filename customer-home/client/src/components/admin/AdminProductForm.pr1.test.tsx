@@ -126,6 +126,6 @@ describe("PL-PR1: productFormPayload 6년 요금 및 기존 필드 보존", () =
     expect(screen.queryByText(/대표 배지/)).toBeNull();
     expect(screen.queryByText(/추천 주거 형태 타겟팅/)).toBeNull();
     expect(screen.queryByText(/제품 크기 \(mm\)/)).toBeNull();
-    expect(screen.queryByRole("button", { name: /AI 공간 합성 스튜디오 열기/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /AI 이미지 편집 열기/ })).toBeNull();
   });
 });

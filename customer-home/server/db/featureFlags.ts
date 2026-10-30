@@ -34,7 +34,7 @@ export const DEFAULT_FLAGS: FeatureFlag[] = [
   {
     key: "ai_callcenter",
     name: "AI 콜센터 데모 메뉴",
-    description: "관리자 메뉴에 'AI 콜센터(데모)'를 보이거나 숨깁니다. 실제 전화망과는 연결돼 있지 않은 연습용 화면입니다.",
+    description: "개발자 콘솔의 AI 콜센터(데모) 링크를 보이거나 숨김",
     category: "AI_CTI",
     isEnabled: true,
     disabledMessage: "AI 음성 상담 기능이 일시 점검 중입니다.",

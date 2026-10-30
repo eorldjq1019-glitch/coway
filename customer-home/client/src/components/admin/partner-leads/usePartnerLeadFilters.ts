@@ -54,11 +54,13 @@ export function usePartnerLeadFilters<
   const [dateRange, setDateRange] = useState<LeadRange>(() => {
     if (options?.initialRange) return options.initialRange;
     const todayYmd = ymdKst(new Date());
-    return { kind: "month", year: Number(todayYmd.slice(0, 4)), month: Number(todayYmd.slice(5, 7)) };
+    return { kind: "month", year: Number(todayYmd.slice(0, 4)), month: "ALL" };
   });
 
   const resetFilters = () => {
     setAssigneeFilter("all"); setPriorityFilter("all"); setResultTypeFilter("all"); setSourceFilter("all"); setQuery("");
+    const todayYmd = ymdKst(new Date());
+    setDateRange({ kind: "month", year: Number(todayYmd.slice(0, 4)), month: "ALL" });
   };
 
   const isFiltered = assigneeFilter !== "all" || priorityFilter !== "all" || resultTypeFilter !== "all" || sourceFilter !== "all" || Boolean(query.trim());
