@@ -21,9 +21,9 @@ const contactMethodOptions = [
 ] as const;
 const draftKey = "coway-partners-apply-preferences";
 type ContactMethod = (typeof contactMethodOptions)[number]["value"];
-type PreferenceDraft = { preferredTime?: string; preferredTimeSlot?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
+type PreferenceDraft = { preferredTime?: string; preferredContactMethod?: ContactMethod; preferredDays?: string[] };
 
-const FORM_FIELD_NAMES: readonly (keyof ConsultationFormValues)[] = ["name", "phone", "preferredTime", "preferredTimeSlot", "preferredContactMethod", "consent"];
+const FORM_FIELD_NAMES: readonly (keyof ConsultationFormValues)[] = ["name", "phone", "preferredTime", "preferredContactMethod", "consent"];
 
 const consentItems: ConsentItem[] = [
   { key: "privacy", required: true, label: "개인정보 수집 및 이용 동의", body: privacyConsentSections.map((s, i) => `${i + 1}. ${s.title}: ${s.content}`).join("\n") },
@@ -40,7 +40,6 @@ export default function Apply() {
   const [savedPreferences] = useState<PreferenceDraft>(getPreferenceDraft);
   const [name, setName] = useState(""), [phone, setPhone] = useState("");
   const [preferredTime, setPreferredTime] = useState(savedPreferences.preferredTime || "");
-  const [preferredTimeSlot, setPreferredTimeSlot] = useState(savedPreferences.preferredTimeSlot || "");
   const [preferredContactMethod, setPreferredContactMethod] = useState<ContactMethod | "">(savedPreferences.preferredContactMethod || "");
   const [preferredDays, setPreferredDays] = useState<string[]>(savedPreferences.preferredDays || []);
   const [consentValues, setConsentValues] = useState<Record<string, boolean>>({ privacy: false, marketing: false });
@@ -65,7 +64,7 @@ export default function Apply() {
       });
     }
   }, [lockedDayStrings]);
-  const values = { name, phone, preferredTime, preferredTimeSlot, preferredContactMethod, consent: consentValues.privacy };
+  const values = { name, phone, preferredTime, preferredContactMethod, consent: consentValues.privacy };
   const progress = getConsultationProgress(values);
   const submit = trpc.public.submitConsultation.useMutation({
     onSuccess: (result) => {
@@ -86,11 +85,11 @@ export default function Apply() {
 
   useEffect(() => {
     try {
-      const draft = JSON.stringify({ preferredTime, preferredTimeSlot, preferredContactMethod, preferredDays });
+      const draft = JSON.stringify({ preferredTime, preferredContactMethod, preferredDays });
       window?.localStorage?.setItem?.(draftKey, draft);
       window?.sessionStorage?.setItem?.(draftKey, draft);
     } catch {}
-  }, [preferredTime, preferredTimeSlot, preferredContactMethod, preferredDays]);
+  }, [preferredTime, preferredContactMethod, preferredDays]);
 
   const validateField = (field: keyof typeof values) => {
     const nextErrors = validateConsultationForm(values);
@@ -100,7 +99,7 @@ export default function Apply() {
   const focusFirstError = (validationErrors: ConsultationFormErrors) => {
     const firstField = FORM_FIELD_NAMES.find((f) => Boolean(validationErrors[f]));
     if (!firstField) return;
-    const targetMap: Record<string, string> = { name: "apply-name-input", phone: "apply-phone-input", preferredTime: "apply-time-select", preferredTimeSlot: "apply-timeslot-select" };
+    const targetMap: Record<string, string> = { name: "apply-name-input", phone: "apply-phone-input", preferredTime: "apply-time-select" };
     const el = targetMap[firstField] ? document.getElementById(targetMap[firstField]) : firstField === "preferredContactMethod" ? document.querySelector<HTMLElement>(".contact-method-options input") : document.querySelector<HTMLElement>(".consent-accordion input");
     if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus(); }
   };
@@ -115,7 +114,7 @@ export default function Apply() {
       return;
     }
     submit.mutate({
-      name: name.trim(), phone, preferredTime, preferredTimeSlot,
+      name: name.trim(), phone, preferredTime,
       preferredContactMethod: preferredContactMethod as ContactMethod,
       preferredDays: preferredDays.join(", ") || undefined, consent: true,
       consentVersion: PRIVACY_CONSENT_VERSION, marketingConsent: Boolean(consentValues.marketing),
@@ -155,8 +154,7 @@ export default function Apply() {
           <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} />
           <label><span>이름</span><input id="apply-name-input" value={name} onChange={(event) => setName(event.target.value)} onBlur={() => validateField("name")} placeholder="이름을 입력해 주세요" minLength={2} maxLength={40} autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} required />{fieldError("name")}</label>
           <label><span>연락처</span><input id="apply-phone-input" value={phone} onChange={(event) => setPhone(formatKoreanMobilePhone(event.target.value))} onBlur={() => validateField("phone")} placeholder="010-0000-0000" inputMode="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? "phone-error" : undefined} required />{fieldError("phone")}</label>
-          <label><span>상담 희망 시간</span><select id="apply-time-select" value={preferredTime} onChange={(event) => { setPreferredTime(event.target.value); setPreferredTimeSlot(""); setErrors((current) => ({ ...current, preferredTime: undefined, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTime")} aria-invalid={Boolean(errors.preferredTime)} aria-describedby={errors.preferredTime ? "preferredTime-error" : undefined} required><option value="" disabled>상담 가능 시간을 선택해 주세요</option>{timeOptions.map((time) => <option key={time.label} value={time.label}>{time.label}</option>)}</select>{fieldError("preferredTime")}</label>
-          <label><span>세부 상담 시간대</span><select id="apply-timeslot-select" value={preferredTimeSlot} onChange={(event) => { setPreferredTimeSlot(event.target.value); setErrors((current) => ({ ...current, preferredTimeSlot: undefined })); }} onBlur={() => validateField("preferredTimeSlot")} disabled={!preferredTime} aria-invalid={Boolean(errors.preferredTimeSlot)} aria-describedby={errors.preferredTimeSlot ? "preferredTimeSlot-error" : undefined} required><option value="" disabled>{preferredTime ? "희망 시간대를 선택해 주세요" : "상담 희망 시간을 먼저 선택해 주세요"}</option>{timeOptions.find((time) => time.label === preferredTime)?.slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}</select>{fieldError("preferredTimeSlot")}</label>
+          <label><span>상담 희망 시간</span><select id="apply-time-select" value={preferredTime} onChange={(event) => { setPreferredTime(event.target.value); setErrors((current) => ({ ...current, preferredTime: undefined })); }} onBlur={() => validateField("preferredTime")} aria-invalid={Boolean(errors.preferredTime)} aria-describedby={errors.preferredTime ? "preferredTime-error" : undefined} required><option value="" disabled>상담 가능 시간을 선택해 주세요</option>{timeOptions.map((time) => <option key={time.label} value={time.label}>{time.label}</option>)}</select>{fieldError("preferredTime")}</label>
           <fieldset className="weekday-field"><legend>상담 가능 요일 <small>(선택)</small></legend><p>가능한 요일을 선택하면 상담 일정 조율에 참고합니다.</p><div>{weekdayOptions.map((day) => {
             const isDayDisabled = lockedDayStrings.includes(day);
             return (

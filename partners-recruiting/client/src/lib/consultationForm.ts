@@ -2,7 +2,6 @@ export type ConsultationFormValues = {
   name: string;
   phone: string;
   preferredTime: string;
-  preferredTimeSlot: string;
   preferredContactMethod: string;
   consent: boolean;
 };
@@ -22,7 +21,6 @@ export function validateConsultationForm(values: ConsultationFormValues): Consul
   const phoneDigits = values.phone.replace(/\D/g, "");
   if (!/^01[016789]\d{7,8}$/.test(phoneDigits)) errors.phone = "연락 가능한 휴대전화 번호를 확인해 주세요.";
   if (!values.preferredTime) errors.preferredTime = "상담 희망 시간을 선택해 주세요.";
-  if (!values.preferredTimeSlot) errors.preferredTimeSlot = "세부 상담 시간대를 선택해 주세요.";
   if (!values.preferredContactMethod) errors.preferredContactMethod = "선호 연락 방법을 선택해 주세요.";
   if (!values.consent) errors.consent = "개인정보 수집 및 이용 동의가 필요합니다.";
   return errors;
@@ -34,20 +32,18 @@ export function getConsultationProgress(values: ConsultationFormValues) {
     const completed = [
       values.name.trim().length >= 2,
       /^01[016789]\d{7,8}$/.test(values.phone.replace(/\D/g, "")),
-      Boolean(values.preferredTimeSlot),
       Boolean(values.preferredContactMethod),
       values.consent,
     ].filter(Boolean).length;
-    return { completed, total: 5, percent: Math.round((completed / 5) * 100) };
+    return { completed, total: 4, percent: Math.round((completed / 4) * 100) };
   }
 
   const completed = [
     values.name.trim().length >= 2,
     /^01[016789]\d{7,8}$/.test(values.phone.replace(/\D/g, "")),
     Boolean(values.preferredTime),
-    Boolean(values.preferredTimeSlot),
     Boolean(values.preferredContactMethod),
     values.consent,
   ].filter(Boolean).length;
-  return { completed, total: 6, percent: Math.round((completed / 6) * 100) };
+  return { completed, total: 5, percent: Math.round((completed / 5) * 100) };
 }

@@ -23,9 +23,9 @@ describe("partner operation input schemas", () => {
     expect(result.success).toBe(false);
   });
 
-  it("rejects consultation requests without a detailed time slot or contact method", () => {
-    expect(consultationInputSchema.safeParse({ name: "홍길동", phone: "010-1234-5678", preferredTime: "오전 9시~12시", preferredContactMethod: "전화", consent: true }).success).toBe(false);
-    expect(consultationInputSchema.safeParse({ name: "홍길동", phone: "010-1234-5678", preferredTime: "오전 9시~12시", preferredTimeSlot: "오전 10시~11시", preferredContactMethod: "이메일", consent: true }).success).toBe(false);
+  it("세부 시간대 없이도 파싱 성공하며, 선호 연락 방법이 없거나 올바르지 않으면 거부한다", () => {
+    expect(consultationInputSchema.safeParse({ name: "홍길동", phone: "010-1234-5678", preferredTime: "오전 9시~12시", preferredContactMethod: "전화", consent: true, idempotencyKey: "123e4567-e89b-12d3-a456-426614174000" }).success).toBe(true);
+    expect(consultationInputSchema.safeParse({ name: "홍길동", phone: "010-1234-5678", preferredTime: "오전 9시~12시", preferredTimeSlot: "오전 10시~11시", preferredContactMethod: "이메일", consent: true, idempotencyKey: "123e4567-e89b-12d3-a456-426614174000" }).success).toBe(false);
   });
 
   it("normalizes valid referral codes and rejects invalid characters", () => {

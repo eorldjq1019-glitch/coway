@@ -9,7 +9,7 @@ export const consultationInputSchema = z.object({
   name: z.string().trim().min(2, "이름은 2자 이상 입력해 주세요.").max(40),
   phone: z.string().trim().regex(/^[0-9+\-()\s]{9,20}$/, "연락처 형식을 확인해 주세요."),
   preferredTime: z.string().trim().min(1, "상담 희망 시간을 선택해 주세요.").max(80),
-  preferredTimeSlot: z.string().trim().min(1, "세부 상담 시간대를 선택해 주세요.").max(40),
+  preferredTimeSlot: z.string().trim().max(40).optional(),
   preferredContactMethod: z.enum(contactMethods, { error: "선호 연락 방법을 선택해 주세요." }),
   preferredDays: z.string().trim().max(160).optional(),
   referralCode: z.string().trim().max(32).optional(),

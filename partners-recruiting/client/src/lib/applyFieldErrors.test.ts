@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fieldErrorsFromServer } from "./applyFieldErrors";
 
 describe("fieldErrorsFromServer", () => {
-  const knownFields = ["name", "phone", "preferredTime", "preferredTimeSlot", "preferredContactMethod", "consent"] as const;
+  const knownFields = ["name", "phone", "preferredTime", "preferredContactMethod", "consent"] as const;
 
   it("undefined -> {}", () => {
     expect(fieldErrorsFromServer(undefined, knownFields)).toEqual({});

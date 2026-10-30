@@ -91,7 +91,6 @@ describe("Apply Page (HOTFIX19-B & 18-B-1 & PL-W1A-2)", () => {
 
     const selects = screen.getAllByRole("combobox");
     fireEvent.change(selects[0], { target: { value: "오전 9시~12시" } });
-    fireEvent.change(selects[1], { target: { value: "오전 9시~10시" } });
 
     const phoneRadio = screen.getByDisplayValue("전화");
     fireEvent.click(phoneRadio);

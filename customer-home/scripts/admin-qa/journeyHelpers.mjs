@@ -131,13 +131,8 @@ export async function fillAndSubmitApply(page, name, phone) {
     await nameInput.fill(name);
     await p.locator("#apply-phone-input").fill(phone);
 
-    // 희망 시간 선택 후 세부 시간대 활성화 대기 후 선택
+    // 희망 시간 선택
     await p.locator("#apply-time-select").selectOption({ index: 1 });
-    await p.waitForFunction(() => {
-      const el = document.getElementById("apply-timeslot-select");
-      return el && !el.disabled;
-    }, null, { timeout: 5000 });
-    await p.locator("#apply-timeslot-select").selectOption({ index: 1 });
 
     // 선호 연락 방법 첫 번째 radio .check({ force: true })
     const firstRadio = p.locator("input[type=radio][name=preferredContactMethod]").first();
