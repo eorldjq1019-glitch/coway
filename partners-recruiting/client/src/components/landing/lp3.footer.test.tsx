@@ -121,11 +121,11 @@ describe("LandingFooter", () => {
   it("(d) customer site link depends on VITE_CUSTOMER_SITE_URL", () => {
     vi.stubEnv("VITE_CUSTOMER_SITE_URL", "");
     const { rerender } = render(<LandingFooter />);
-    expect(screen.queryByRole("link", { name: /공식대리점 안내/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /고객 쇼룸 안내/ })).toBeNull();
 
     vi.stubEnv("VITE_CUSTOMER_SITE_URL", "https://customer.coway.kr");
     rerender(<LandingFooter />);
-    const link = screen.getByRole("link", { name: /공식대리점 안내/ });
+    const link = screen.getByRole("link", { name: /고객 쇼룸 안내/ });
     expect(link).toBeTruthy();
     expect(link.getAttribute("href")).toBe("https://customer.coway.kr");
     expect(link.getAttribute("target")).toBe("_blank");

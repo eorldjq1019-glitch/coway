@@ -18,9 +18,9 @@ export type MessageJob = {
 };
 
 export const defaultTemplates = [
-  { templateKey: "thank_you", name: "접수 감사 안내", channel: "sms" as const, body: "[코웨이 더좋은 공식대리점] {{name}}님, 상담 신청이 접수되었습니다. 희망하신 {{time}}에 안내드리겠습니다." },
-  { templateKey: "reminder", name: "상담 전 리마인드", channel: "sms" as const, body: "[코웨이 더좋은 공식대리점] {{name}}님, 곧 상담 안내를 드릴 예정입니다. 편안한 시간에 연락을 확인해 주세요." },
-  { templateKey: "no_response", name: "부재중 후속 안내", channel: "sms" as const, body: "[코웨이 더좋은 공식대리점] {{name}}님께 상담 안내를 드렸습니다. 편하실 때 답장 또는 재신청해 주세요." },
+  { templateKey: "thank_you", name: "접수 감사 안내", channel: "sms" as const, body: "[장팀장렌탈] {{name}}님, 상담 신청이 접수되었습니다. 희망하신 {{time}}에 안내드리겠습니다." },
+  { templateKey: "reminder", name: "상담 전 리마인드", channel: "sms" as const, body: "[장팀장렌탈] {{name}}님, 곧 상담 안내를 드릴 예정입니다. 편안한 시간에 연락을 확인해 주세요." },
+  { templateKey: "no_response", name: "부재중 후속 안내", channel: "sms" as const, body: "[장팀장렌탈] {{name}}님께 상담 안내를 드렸습니다. 편하실 때 답장 또는 재신청해 주세요." },
 ];
 
 function toFirestoreDoc<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {

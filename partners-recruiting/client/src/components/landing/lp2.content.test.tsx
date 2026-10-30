@@ -119,7 +119,7 @@ describe("Landing Content Components (PL-LP2)", () => {
         expect.objectContaining({ eventType: "kakao_click" })
       );
 
-      // 공식 신청서 링크 href는 /apply
+      // 상담 신청서 링크 href는 /apply
       const applyLink = container.querySelector("#applyGo") as HTMLAnchorElement;
       expect(applyLink.getAttribute("href")).toBe("/apply");
     });

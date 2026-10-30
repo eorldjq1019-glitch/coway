@@ -34,7 +34,7 @@ export function buildFooterColumns({
 
   const cleanCustomerUrl = (customerSiteUrl || "").trim().replace(/\/$/, "");
   const officialLinks = [
-    cleanCustomerUrl ? { label: "공식대리점 안내", href: cleanCustomerUrl } : null,
+    cleanCustomerUrl ? { label: "고객 쇼룸 안내", href: cleanCustomerUrl } : null,
     { label: "개인정보처리방침", href: "/privacy" },
     { label: "이용약관", href: "/terms" },
   ].filter(Boolean) as { label: string; href: string }[];
@@ -61,7 +61,7 @@ export function buildFooterColumns({
 
   return [
     { title: "둘러보기", links: exploreLinks },
-    { title: "공식 안내", links: officialLinks },
+    { title: "안내", links: officialLinks },
     { title: "사업자 정보", links: bizLinks },
   ];
 }

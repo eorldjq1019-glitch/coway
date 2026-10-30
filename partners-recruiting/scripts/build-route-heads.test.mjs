@@ -28,7 +28,7 @@ describe("PL-C4: build-route-heads script", () => {
       "@type": "Organization",
       "name": "장팀장렌탈",
       "url": "https://partners.coway.com",
-      "description": "내 시간에 맞춰 시작하는 코웨이 더좋은 공식대리점 활동 안내와 상담 신청"
+      "description": "내 시간에 맞춰 시작하는 장팀장렌탈 세컨드잡 활동 안내와 상담 신청"
     }
     </script>
     <!-- FAQ_JSONLD_PLACEHOLDER -->

@@ -1,6 +1,6 @@
 import { getAttribution, isReferralVerified } from "./attribution";
 
-export const SHARE_DISCLAIMER = "※ 본 링크를 통한 공식대리점 가입 시 추천인에게 수수료가 발생할 수 있습니다.";
+export const SHARE_DISCLAIMER = "※ 본 링크를 통한 세컨드잡 가입 시 추천인에게 수수료가 발생할 수 있습니다.";
 
 export interface ShareOptions {
   title?: string;

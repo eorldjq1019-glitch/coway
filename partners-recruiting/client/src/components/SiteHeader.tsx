@@ -78,7 +78,7 @@ export function SiteHeader() {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            공식대리점이란
+            세컨드잡이란
           </Link>
           <Link
             href="/strength"

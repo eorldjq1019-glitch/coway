@@ -6,8 +6,8 @@ import {
   privacyConsentSections as clientPrivacyConsentSections,
 } from "../client/src/lib/privacyConsent.js";
 
-// 이동 전 client/src/lib/privacyConsent.ts 기준 SHA-256 해시값
-const EXPECTED_CONSENT_TEXT_HASH = "4aa5f7fd5968652a3c969193db66ad61a1ed93b0c9e66b43af88a5e52784cc74";
+// 이동 전 client/src/lib/privacyConsent.ts 기준 SHA-256 해시값 (PL-BR1 장팀장렌탈 개정)
+const EXPECTED_CONSENT_TEXT_HASH = "d0d7bfe97e4a0479bd59a477580331d95795c0def1e4a2586665eff7cdf28ae3";
 
 describe("shared/privacyConsent", () => {
   it("문구 이동 전후 sha256(JSON.stringify(privacyConsentSections)) 해시가 정확히 일치한다", () => {

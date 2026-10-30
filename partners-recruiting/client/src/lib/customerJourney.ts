@@ -20,5 +20,5 @@ export function getCustomerJourney(status: CustomerLeadStatus) {
 }
 
 export function getAssigneeGuide(assigneeName: string | null | undefined) {
-  return assigneeName ? `${assigneeName} 담당자가 신청 내용을 확인하고 안내를 준비합니다.` : "코웨이 더좋은 공식대리점 운영팀이 신청 내용을 확인하고 담당자를 배정합니다.";
+  return assigneeName ? `${assigneeName} 담당자가 신청 내용을 확인하고 안내를 준비합니다.` : "장팀장렌탈 운영팀이 신청 내용을 확인하고 담당자를 배정합니다.";
 }
