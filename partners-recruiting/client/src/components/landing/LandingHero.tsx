@@ -100,7 +100,7 @@ export function LandingHero({ onInquiry }: LandingHeroProps) {
               {firstLine}
               {remainingLines ? (<><br /><span className="gold">{remainingLines}</span></>) : null}
             </h1>
-            <span className="px__big" aria-hidden="true">RENTAL<br />KING</span>
+            <span className="px__big" aria-hidden="true" data-text="RENTAL KING" />
           </motion.div>
           <motion.div className="px__front" data-parallax-layer="4" style={{ y: shouldReduceMotion ? 0 : yLayer4 }}>
             <picture className="px__person">

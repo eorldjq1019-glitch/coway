@@ -14,7 +14,7 @@ html.lp-lock, html.lp-lock body { overflow: hidden; }
   --platinum: #008161;              /* '무료' 류 안심 글자 */
   --neutral-main: #1B1C1F;
   --neutral-sub: #6E6F73;
-  --neutral-medium: #8B8D92;
+  --neutral-medium: #6E6F73;
   --neutral-weak4: #B6B7BB;
   --neutral-weak3: #DADBDF;
   --neutral-weak2: #E9EAEF;
@@ -544,7 +544,7 @@ html.lp-lock, html.lp-lock body { overflow: hidden; }
 /* 1 · 무대 배경과 조명 */
 .lp .px__sky { background: radial-gradient(90% 70% at 50% 100%, #2432AD 0%, #141A4D 45%, #0D0F1A 100%); }
 .lp .px__spot { position: absolute; left: 50%; top: -10%; width: 70%; height: 110%; transform: translateX(-50%); background: radial-gradient(50% 60% at 50% 40%, rgb(255 255 255 / .16), transparent 70%); filter: blur(4px); }
-.lp .px__spot--2 { width: 120%; top: 30%; background: radial-gradient(40% 40% at 50% 60%, rgb(65 84 255 / .55), transparent 70%); }
+.lp .px__spot--2 { width: 100%; top: 30%; background: radial-gradient(40% 40% at 50% 60%, rgb(65 84 255 / .55), transparent 70%); }
 .lp .px__rays { position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 110%, rgb(255 255 255 / .05) 0deg 4deg, transparent 4deg 14deg); mask: radial-gradient(70% 90% at 50% 100%, #000 30%, transparent 75%); -webkit-mask: radial-gradient(70% 90% at 50% 100%, #000 30%, transparent 75%); }
 /* 2 · 가전·반짝이 */
 .lp .px__i { position: absolute; display: block; opacity: .95; }
@@ -564,6 +564,7 @@ html.lp-lock, html.lp-lock body { overflow: hidden; }
 .lp .px__title h1 { position: relative; z-index: 2; margin: 14px 0 0; font-size: clamp(30px, 7.4vw, 60px); line-height: 1.2; font-weight: 900; letter-spacing: -.02em; text-shadow: 0 2px 18px rgb(0 0 0 / .35); }
 .lp .px__title .gold { color: var(--star); }
 .lp .px__big { position: absolute; left: 50%; top: 36%; transform: translateX(-50%); z-index: 0; font-size: clamp(88px, 21vw, 260px); line-height: .86; font-weight: 900; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / .22); white-space: nowrap; }
+.lp .px__big::before { content: "RENTAL\A KING"; white-space: pre; }
 /* 4 · 인물·배지·이름표 */
 .lp .px__front { z-index: 2; pointer-events: none; }
 .lp .px__person { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 64%; display: block; }
