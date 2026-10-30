@@ -12,6 +12,12 @@ export const PARTNER_LEAD_TEXTS = {
   tabApproved: "승인 완료",
   tabRejected: "보류·탈락",
 
+  // Inflow Filter
+  sourceAll: "전체",
+  sourceMeta: "Meta 광고",
+  metaInflowCountPrefix: "Meta 유입 ",
+  metaInflowCountSuffix: "명",
+
   // Search & Sort
   searchPlaceholder: "이름, 연락처, 담당자, 추천 코드로 검색",
   searchClear: "검색 초기화",

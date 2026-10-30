@@ -37,6 +37,14 @@ export function getAttribution(): Attribution {
     utmCampaign: pickUtm(params.get("utm_campaign")),
   };
 
+  const fbclid = params.get("fbclid")?.trim();
+  if (!incomingUtm.utmSource && fbclid) {
+    incomingUtm.utmSource = "meta";
+    if (!incomingUtm.utmMedium) {
+      incomingUtm.utmMedium = "paid_social";
+    }
+  }
+
   // 저장된 값 읽기 (예외 전부 삼킴)
   let stored: StoredAttribution = {};
   let raw: string | null = null;

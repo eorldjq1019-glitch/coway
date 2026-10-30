@@ -51,6 +51,14 @@ export type LeadFilterInput = {
 
 export type PartnerStage = "new" | "approved" | "rejected";
 
+const META_SOURCES = new Set(["meta", "facebook", "fb", "instagram", "ig"]);
+
+export function isMetaLead(lead: { utmSource?: string | null }): boolean {
+  if (!lead.utmSource) return false;
+  const normalized = lead.utmSource.trim().toLowerCase();
+  return META_SOURCES.has(normalized);
+}
+
 export function partnerStageOf(lead: {
   status?: string | null;
   partnerApprovalStatus?: string | null;

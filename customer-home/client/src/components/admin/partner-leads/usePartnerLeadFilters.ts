@@ -5,21 +5,26 @@ import {
   type LeadFilterInput,
   type PartnerStage,
   partnerStageOf,
+  isMetaLead,
   sortByAppliedDesc,
   sortByAppliedAsc,
 } from "./leadFilterUtils";
 import { leadAssigneeOf } from "./leadAssignee";
 
 export type PartnerPipelineTabKey = "all" | PartnerStage;
+export type PartnerSourceFilter = "all" | "meta";
+
 export interface PartnerStageCounts {
   all: number;
   new: number;
   approved: number;
   rejected: number;
+  meta?: number;
 }
 
 export interface UsePartnerLeadFiltersOptions {
   initialStage?: PartnerPipelineTabKey;
+  initialSource?: PartnerSourceFilter;
   initialQuery?: string;
   initialRange?: LeadRange;
   initialSort?: "latest" | "oldest";
@@ -35,9 +40,11 @@ export function usePartnerLeadFilters<
     priority?: string;
     assigneeId?: string | null;
     assignedToUserId?: string | null;
+    utmSource?: string | null;
   }
 >(leads: T[], options?: UsePartnerLeadFiltersOptions) {
   const [stageFilter, setStageFilter] = useState<PartnerPipelineTabKey>(options?.initialStage ?? "all");
+  const [sourceFilter, setSourceFilter] = useState<PartnerSourceFilter>(options?.initialSource ?? "all");
   const [query, setQuery] = useState(options?.initialQuery ?? "");
   const [sortOrder, setSortOrder] = useState<"latest" | "oldest">(options?.initialSort ?? "latest");
   const [assigneeFilter, setAssigneeFilter] = useState<string>(options?.initialAssignee ?? "all");
@@ -51,10 +58,10 @@ export function usePartnerLeadFilters<
   });
 
   const resetFilters = () => {
-    setAssigneeFilter("all"); setPriorityFilter("all"); setResultTypeFilter("all"); setQuery("");
+    setAssigneeFilter("all"); setPriorityFilter("all"); setResultTypeFilter("all"); setSourceFilter("all"); setQuery("");
   };
 
-  const isFiltered = assigneeFilter !== "all" || priorityFilter !== "all" || resultTypeFilter !== "all" || Boolean(query.trim());
+  const isFiltered = assigneeFilter !== "all" || priorityFilter !== "all" || resultTypeFilter !== "all" || sourceFilter !== "all" || Boolean(query.trim());
 
   const leadCountByMonth = useMemo(() => {
     const targetYear = dateRange.kind === "month" ? dateRange.year : Number(ymdKst(new Date()).slice(0, 4));
@@ -80,20 +87,22 @@ export function usePartnerLeadFilters<
   }, [dateFilteredLeads, assigneeFilter, priorityFilter, resultTypeFilter]);
 
   const counts = useMemo<PartnerStageCounts>(() => {
-    let newCount = 0, approvedCount = 0, rejectedCount = 0;
+    let newCount = 0, approvedCount = 0, rejectedCount = 0, metaCount = 0;
     for (const lead of filterPassLeads) {
       const stage = partnerStageOf(lead);
       if (stage === "new") newCount++;
       else if (stage === "approved") approvedCount++;
       else if (stage === "rejected") rejectedCount++;
+      if (isMetaLead(lead)) metaCount++;
     }
-    return { all: filterPassLeads.length, new: newCount, approved: approvedCount, rejected: rejectedCount };
+    return { all: filterPassLeads.length, new: newCount, approved: approvedCount, rejected: rejectedCount, meta: metaCount };
   }, [filterPassLeads]);
 
   const filteredLeads = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const result = filterPassLeads.filter((lead) => {
       if (stageFilter !== "all" && partnerStageOf(lead) !== stageFilter) return false;
+      if (sourceFilter === "meta" && !isMetaLead(lead)) return false;
       if (normalizedQuery) {
         const s = [lead.name, lead.phone, lead.assigneeName, lead.referralCode, lead.issuedReferralCode].filter(Boolean).join(" ").toLowerCase();
         if (!s.includes(normalizedQuery)) return false;
@@ -101,10 +110,10 @@ export function usePartnerLeadFilters<
       return true;
     });
     return sortOrder === "oldest" ? sortByAppliedAsc(result) : sortByAppliedDesc(result);
-  }, [filterPassLeads, stageFilter, query, sortOrder]);
+  }, [filterPassLeads, stageFilter, sourceFilter, query, sortOrder]);
 
   return {
-    stageFilter, setStageFilter, query, setQuery, sortOrder, setSortOrder,
+    stageFilter, setStageFilter, sourceFilter, setSourceFilter, query, setQuery, sortOrder, setSortOrder,
     assigneeFilter, setAssigneeFilter, priorityFilter, setPriorityFilter, resultTypeFilter, setResultTypeFilter,
     resetFilters, isFiltered, dateRange, setDateRange, leadCountByMonth, counts, filteredLeads,
   };
