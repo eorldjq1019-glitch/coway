@@ -99,7 +99,7 @@ function PartnerLeadsContent() {
         sortOrder={filters.sortOrder}
         onSortOrderChange={filters.setSortOrder}
         onReset={filters.resetFilters}
-        isFiltered={filters.isFiltered}
+        isFiltered={filters.isFiltered} sourceFilter={filters.sourceFilter} onSourceFilterChange={filters.setSourceFilter} metaCount={filters.counts.meta ?? 0}
       />
 
       <div className="partner-split-layout">
