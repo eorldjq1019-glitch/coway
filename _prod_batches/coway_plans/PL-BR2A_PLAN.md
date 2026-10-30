@@ -25,6 +25,7 @@ owns:
   - customer-home/client/src/components/admin/AdminPartnerOw1.test.tsx
   - customer-home/client/src/pages/AdminPartnerSiteSettings.tsx
   - customer-home/client/src/lib/adminHelp/screens/partners.ts
+  - customer-home/scripts/harness/ds/shared-copy-parity.gate.mjs
   - _prod_batches/REPORT_PL-BR2A.md
 owns_source: 클로드 확인 — `git grep -ln "LegalPage\|assertApplyDayOpen\|ApplyDayLockNotice\|isDayLocked\|신청을 받지 않\|kakaoChannelUrl"`(partners client/src·server) 와 `git grep -ln "ApplyDaysCard\|신청 잠금 요일\|접수 버튼이 잠"`(customer-home) 결과 중 이 계약에 해당하는 파일. ① 지금 LegalPage.tsx(72줄)는 데이터를 읽지 않는 요약 카드 + 외부 "전문 확인하기" 링크이고, App.tsx:46·63 이 /privacy·/terms 에 옛 SiteHeader(메뉴 "공식대리점이란·특장점")·ConsultBar("궁금한 점이 있으신가요?")를 붙인다. 본문 원천은 같은 Firestore(coway-2026)의 `legal_docs/{privacy_policy|terms_of_service}` 문서 {title, contentMd, version, effectiveDate} — 관리자 앱 customer-home/server/db/legalDocs.ts:51-70 getLegalDoc 이 읽는 방식(앱 간 import 금지 → partners 서버에 읽기 전용 함수를 새로 만든다). 운영 처리방침 본문 첫 줄이 "코웨이 더좋은 공식대리점(이하 "회사")…" 이다(데이터 — 이 계약에서 바꾸지 않는다, 클로드가 사장님께 따로 보고). 마크다운 렌더 의존성 없음(package.json) — 새 의존성 금지, 간단 렌더러를 직접. ② LandingApply.tsx:48·95 와 ApplyComplete.tsx 가 kakaoChannelUrl 만 보고 버튼을 띄운다(연락 방법 config.applyContactMethods 와 무관). 관리자 칸 AdminPartnerSiteSettings.tsx "카카오 채널 URL"(스키마는 아무 URL 허용 — 개인 오픈채팅 주소 가능). ③ 서버 routers.ts:88 `await assertApplyDayOpen()` 이 잠금 요일 신청을 거부, Apply.tsx:49·190 과 InquirySheet(PL-LP8B) 가 버튼 잠금, ApplyDayLockNotice.tsx 문구 "…신청을 받지 않아요", 관리자 AdminPartnerApplyDaysCard.tsx:33-34 "신청 화면에 안내가 뜨고 접수 버튼이 잠깁니다", 도움말 partners.ts:69.
 verify: cd partners-recruiting && npm run check && npm run harness && npm test && npm run build && cd ../customer-home && HARNESS_SKIP_FACTS=1 npm run harness
@@ -52,6 +53,9 @@ open:
 - `ApplyDayLockNotice.tsx`: 문구 → `{요일}요일은 상담 연락이 쉬어요. 신청은 언제든 가능하고, 가능한 날 연락드려요.`(오늘이 쉬는 날일 때만 보이던 조건은 유지하되 **버튼 잠금용 판정으로 쓰지 않는다**).
 - `Apply.tsx`·`InquirySheet.tsx`: `isLocked` 로 버튼을 막거나 제출을 막는 코드 삭제(안내만 표시). 관련 시험(Apply.dayLock·lp8b.sheetLock·hk4)은 "안내는 보이고 버튼은 활성·제출 mutate 1회"로 **기대값 교체**(단언 삭제 금지 — 바뀐 동작을 단언).
 - 관리자 `AdminPartnerApplyDaysCard.tsx`: 제목 → `상담 쉬는 요일`, 설명 → `고른 요일에는 상담 연락을 하지 않아요. 신청은 매일 받고, 신청 화면에 "그 요일은 상담 연락이 쉬어요" 안내가 보여요.` 관련 시험(AdminPartnerOw1.test)은 기대 문자열 교체. 도움말 partners.ts 의 신청 잠금 요일 줄도 같은 뜻으로 + 해시가 걸린 원천이면 `node scripts/admin-help-hash.mjs` 갱신·`node scripts/check-admin-help.mjs` exit 0.
+
+## §4 (묶음) 글자 목록 사본 동일성 게이트 등록
+`customer-home/scripts/harness/ds/shared-copy-parity.gate.mjs` 의 PAIRS 배열에 `"landingTextFields.json"` 한 줄 추가(PL-LT2 가 빠뜨렸다). customer-home/shared·partners-recruiting/shared 두 파일이 바이트 동일해야 하네스가 통과한다 — 다르면 고치지 말고 REPORT 에 적어라.
 
 ## 시험·마무리
 - 새 `br2a.legalKakaoDays.test.tsx`: LegalPage 가 legalDoc 목의 contentMd(`## 제1조\n- 항목`)를 h3·li 로 렌더, `<script>` 문자열은 글자로만; App 에서 /privacy 에 SiteHeader·ConsultBar 없음; 카카오 — URL 있음+카카오톡 켬 → 버튼, URL 있음+카카오톡 끔 → 없음, URL 없음 → 없음; 잠금 요일 오늘 → 안내 보임·제출 버튼 활성.
