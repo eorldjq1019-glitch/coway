@@ -29,7 +29,7 @@ const chipStyle = (active: boolean): React.CSSProperties => ({
   borderRadius: "6px",
   border: "1px solid var(--admin-card-border)",
   background: active ? "var(--admin-accent)" : "var(--admin-bg)",
-  color: active ? "#fff" : "var(--admin-text-main)",
+  color: active ? "var(--admin-on-accent)" : "var(--admin-text-main)",
   cursor: "pointer",
   fontSize: "12px",
   fontWeight: 500,

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent, renderHook, act } from "@testing-library/react";
+import { render, screen, fireEvent, renderHook, act, cleanup } from "@testing-library/react";
 import { isMetaLead } from "./leadFilterUtils";
 import { usePartnerLeadFilters } from "./usePartnerLeadFilters";
 import { PartnerLeadFilterChips } from "./PartnerLeadFilterChips";
@@ -101,5 +101,34 @@ describe("PL-MF1 PartnerLeadFilterChips UI", () => {
         metaCount={5}
       />
     );
+  });
+
+  it("선택된 칩의 style.color는 var(--admin-on-accent)이고 #fff 또는 white가 아니다", () => {
+    cleanup();
+    const { getByRole } = render(
+      <PartnerLeadFilterChips
+        staffList={[]}
+        assigneeFilter="all"
+        onAssigneeChange={() => {}}
+        priorityFilter="all"
+        onPriorityChange={() => {}}
+        resultTypeFilter="all"
+        onResultTypeChange={() => {}}
+        query=""
+        onQueryChange={() => {}}
+        sortOrder="latest"
+        onSortOrderChange={() => {}}
+        onReset={() => {}}
+        isFiltered={false}
+        sourceFilter="meta"
+        onSourceFilterChange={() => {}}
+        metaCount={5}
+      />
+    );
+
+    const activeChip = getByRole("button", { name: /Meta 광고/ });
+    expect(activeChip.style.color).toBe("var(--admin-on-accent)");
+    expect(activeChip.style.color).not.toBe("#fff");
+    expect(activeChip.style.color).not.toBe("white");
   });
 });
