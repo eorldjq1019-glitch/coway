@@ -13,12 +13,21 @@ owns:
   - _prod_batches/REPORT_PL-MF1.md
 owns_source: 클로드 확인(main 8593955) — 세컨드잡 UTM 수집 partners-recruiting/client/src/lib/attribution.ts(141줄) :27-38 getAttribution 의 incomingUtm(utm_source·utm_medium·utm_campaign, pickUtm), :110-111 저장값과 병합(들어온 값 우선), :137 결과. 관리자 목록은 클라이언트 필터: usePartnerLeadFilters.ts(111줄) :31- 훅, :82-91 counts(불러온 목록 기준 단계별 건수), :93- filteredLeads. 필터 칩 PartnerLeadFilterChips.tsx(191줄), 판정 함수 모음 leadFilterUtils.ts(104줄), 페이지 AdminPartnerLeads.tsx(198줄 — 늘리지 마라, 칩에 넘기는 props 한 줄 안에서만), 문구 partnerLeadTexts.ts. 목록 항목에 utmSource 가 실린다(PartnerLeadRow.tsx:27 타입 `utmSource?: string | null`, server/db/partnerLeads.ts 매퍼 — 매퍼에 없으면 멈추고 보고). 건수는 기존 단계 건수와 같은 "불러온 목록 기준"(더 보기로 더 불러오면 늘어남).
 verify: cd partners-recruiting && npm run check && npm run harness && npm test && npm run build && cd ../customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
+prior_failure:
+  - 1차는 attribution(fbclid)·isMetaLead·필터 상태(sourceFilter·counts.meta)·칩(sourceFilter·onSourceFilterChange·metaCount props)을 만들었지만 커밋 전에 하네스를 백그라운드로 띄우고 "백그라운드 작업 2개 대기"로 1시간 멈춰 시간 초과로 끝났다. 또 페이지 AdminPartnerLeads.tsx 가 칩에 sourceFilter·onSourceFilterChange·metaCount 를 넘기지 않아 칩이 동작하지 않는다(클로드 검수)
 open:
   - none
 ---
 
 # PL-MF1 — Meta 광고 유입 기록·필터·건수
+
+## 2차 이어서 하기 (먼저 읽어라)
+작업 트리에 1차 변경(attribution.ts·leadFilterUtils.ts·usePartnerLeadFilters.ts·PartnerLeadFilterChips.tsx·partnerLeadTexts.ts·새 시험 2개)이 미커밋으로 있다. 되돌리지 말고 이어서.
+1. `customer-home/client/src/pages/AdminPartnerLeads.tsx` 의 `<PartnerLeadFilterChips` props 에 `sourceFilter={filters.sourceFilter} onSourceFilterChange={filters.setSourceFilter} metaCount={filters.counts.meta ?? 0}` 를 더한다 — 기존 props 줄 끝에 이어 붙여 **파일 줄 수 198 을 넘기지 마라**. 그 외 줄 그대로.
+2. `mf1.metaFilter.test.tsx` 에 페이지 연결 시험이 없으면 하나 추가: AdminPartnerLeads 를 렌더(같은 폴더 기존 페이지 시험의 목 방식)해 Meta 지원자 1명·아닌 지원자 1명일 때 "Meta 유입 1명" 이 보이고 "Meta 광고" 칩 클릭 뒤 목록에 Meta 지원자만 남는다. 목 방식이 없어 어렵다면 칩 단위 시험 유지 + REPORT 에 사유.
+3. 모든 명령은 **포그라운드로 끝까지**(npm run harness 를 백그라운드로 띄우지 마라 — 1차가 이것 때문에 1시간 멈췄다). 빌드가 다시 만든 partners-recruiting/shared/productImageManifest.json 은 커밋하지 마라(checkout 으로 되돌림).
+4. verify exit 0 → 1차 변경과 함께 커밋 하나. REPORT 에 2차 절.
 
 이 레인에서 실행. owns 밖 수정 금지, push 금지, 금고 접근 금지, BOM 금지, `npm install` 금지, 모든 명령 포그라운드. 한글은 파일 편집 도구로. 모든 파일 200줄 이하. 커밋 `feat(coway): PL-MF1 Meta 광고 유입 기록(fbclid)·지원자 유입 필터·건수` + REPORT.
 
