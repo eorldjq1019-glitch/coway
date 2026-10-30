@@ -86,7 +86,7 @@ describe("applyDayLock unit", () => {
 });
 
 describe("applyDayLock router integration", () => {
-  it("거부 시 createConsultation 0회", async () => {
+  it("잠금 요일에도 상담 신청 접수 성공 (createConsultation 1회 호출)", async () => {
     mockGetSetting.mockImplementation((key: string) => {
       if (key === "applyLockedWeekdays") {
         const today = kstWeekday(new Date());
@@ -94,16 +94,25 @@ describe("applyDayLock router integration", () => {
       }
       return Promise.resolve("");
     });
+    mockCreateConsultation.mockResolvedValueOnce({
+      id: "consult-1",
+      createdAt: new Date(),
+      isExisting: false,
+    });
 
     const caller = appRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
-    await expect(
-      caller.public.submitConsultation({
-        name: "홍길동", phone: "010-1234-5678", preferredTime: "오전 9시~12시",
-        preferredTimeSlot: "오전 9시~10시", preferredContactMethod: "전화",
-        consent: true, consentVersion: "", idempotencyKey: "123e4567-e89b-12d3-a456-426614174000",
-      })
-    ).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+    const res = await caller.public.submitConsultation({
+      name: "홍길동",
+      phone: "010-1234-5678",
+      preferredTime: "오전 9시~12시",
+      preferredTimeSlot: "오전 9시~10시",
+      preferredContactMethod: "전화",
+      consent: true,
+      consentVersion: "",
+      idempotencyKey: "123e4567-e89b-12d3-a456-426614174000",
+    });
 
-    expect(mockCreateConsultation).not.toHaveBeenCalled();
+    expect(res).toBeDefined();
+    expect(mockCreateConsultation).toHaveBeenCalledTimes(1);
   });
 });

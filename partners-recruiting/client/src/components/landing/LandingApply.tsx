@@ -45,7 +45,12 @@ export function LandingApply({ onInquiry }: LandingApplyProps) {
     track({ eventType: "kakao_click", path: "/#apply", visitorId, ...attribution });
   };
 
+  const isKakaoMethodEnabled = useMemo(() => {
+    return enabledMethods.some((m) => m.key === "kakao");
+  }, [enabledMethods]);
+
   const kakaoUrl = config?.kakaoChannelUrl;
+  const showKakaoBtn = Boolean(kakaoUrl && isKakaoMethodEnabled);
 
   return (
     <section className="ch" id="apply" aria-labelledby="applyTitle">
@@ -92,7 +97,7 @@ export function LandingApply({ onInquiry }: LandingApplyProps) {
             <Link className="btn btn--line btn--block" id="applyGo" href="/apply" data-ev="apply_official">
               <LandingText k="apply.official.btn" />
             </Link>
-            {kakaoUrl && (
+            {showKakaoBtn && (
               <a
                 className="btn btn--weak btn--block"
                 id="kakaoGo"

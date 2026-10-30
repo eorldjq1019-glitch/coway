@@ -26,6 +26,12 @@ export default function ApplyComplete() {
   const MethodIcon = guide.method === "전화" ? PhoneCall : guide.method === "문자 메시지" ? MessageSquareText : MessageCircle;
   const invalid = Boolean(token) && !completion.isLoading && !completion.isError && !completion.data;
 
+  const isKakaoEnabled = (() => {
+    const methods = config.data?.applyContactMethods as readonly string[] | undefined;
+    if (!Array.isArray(methods) || methods.length === 0) return true;
+    return methods.includes("카카오톡");
+  })();
+
   const content = isExisting ? (
     <>
       <h1>이미 접수된 신청입니다.</h1>
@@ -59,7 +65,7 @@ export default function ApplyComplete() {
       </div>
       <p className="completion-note">{guide.note}</p>
       <p className="completion-note completion-operating-notice">{OPERATING_NOTICE}</p>
-      {guide.method === "카카오톡" && config.data?.kakaoChannelUrl ? (
+      {guide.method === "카카오톡" && config.data?.kakaoChannelUrl && isKakaoEnabled ? (
         <a className="kakao-complete" href={config.data.kakaoChannelUrl} target="_blank" rel="noreferrer">
           <MessageCircle size={18} /> 카카오톡 채널 열기
         </a>

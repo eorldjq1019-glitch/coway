@@ -16,9 +16,9 @@ import { createLeadNewNotification } from "./db/leadNotification.js";
 import { captureServerError } from "./_core/monitoring.js";
 import { resolveReferralCode } from "./db/referralLookup.js";
 import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
-import { assertApplyDayOpen } from "./applyDayLock.js";
 import { assertContactMethodEnabled, readEnabledContactMethods } from "./applyContactMethods.js";
 import { sanitizeLandingTexts } from "../shared/landingTexts.js";
+import { readLegalDoc } from "./legalDocRead.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -85,7 +85,6 @@ export const appRouter = router({
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {
       const ip = (ctx.req?.ip || "unknown").split(",")[0].trim();
       await assertRateLimit(`consultation:${ip}`, { maxRequests: 5, windowMs: 15 * 60 * 1000 });
-      await assertApplyDayOpen();
       await assertContactMethodEnabled(input.preferredContactMethod, getSetting);
       if (input.website && input.website.trim().length > 0) {
         return { id: input.idempotencyKey, createdAt: new Date(), completionToken: "ok", customerToken: "ok", assignedToUserId: null };
@@ -179,6 +178,11 @@ export const appRouter = router({
         await assertRateLimit(`refcheck:${ip}`, { maxRequests: 30, windowMs: 60 * 1000 });
         const r = await resolveReferralCode(input.code);
         return { status: r.code ? "valid" : r.invalid ? "invalid" : "unknown" } as const;
+      }),
+    legalDoc: publicProcedure
+      .input(z.object({ docId: z.enum(["privacy_policy", "terms_of_service"]) }))
+      .query(async ({ input }) => {
+        return readLegalDoc(input.docId);
       }),
   }),
 });

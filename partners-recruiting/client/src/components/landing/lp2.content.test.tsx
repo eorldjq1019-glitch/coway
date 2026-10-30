@@ -95,16 +95,16 @@ describe("Landing Content Components (PL-LP2)", () => {
     it("respects enabled contact methods and handles onInquiry with selected method", () => {
       const onInquiry = vi.fn();
       mockConfigData = {
-        applyContactMethods: ["전화", "문자"],
+        applyContactMethods: ["전화", "문자", "카카오톡"],
         kakaoChannelUrl: "https://pf.kakao.com/_xxxx",
       };
 
       const { container } = render(<LandingApply onInquiry={onInquiry} />);
 
-      // 카카오 라디오는 없지만 전화/문자는 있음
+      // 전화/문자/카카오 라디오 있음
       expect(container.querySelector('input[type="radio"][value="phone"]')).not.toBeNull();
       expect(container.querySelector('input[type="radio"][value="sms"]')).not.toBeNull();
-      expect(container.querySelector('input[type="radio"][value="kakao"]')).toBeNull();
+      expect(container.querySelector('input[type="radio"][value="kakao"]')).not.toBeNull();
 
       // 문의 남기기 버튼 클릭 시 onInquiry("전화") 호출
       const inquiryBtn = container.querySelector(".stripe") as HTMLButtonElement;
@@ -125,7 +125,16 @@ describe("Landing Content Components (PL-LP2)", () => {
     });
 
     it("hides kakao button if kakaoChannelUrl is not provided", () => {
-      mockConfigData = { kakaoChannelUrl: null };
+      mockConfigData = { kakaoChannelUrl: null, applyContactMethods: ["전화", "문자", "카카오톡"] };
+      const { container } = render(<LandingApply onInquiry={vi.fn()} />);
+      expect(container.querySelector("#kakaoGo")).toBeNull();
+    });
+
+    it("hides kakao button if applyContactMethods excludes kakao", () => {
+      mockConfigData = {
+        kakaoChannelUrl: "https://pf.kakao.com/_sample",
+        applyContactMethods: ["전화", "문자"],
+      };
       const { container } = render(<LandingApply onInquiry={vi.fn()} />);
       expect(container.querySelector("#kakaoGo")).toBeNull();
     });

@@ -46,7 +46,6 @@ export default function Apply() {
   const { mutate: track } = trpc.public.track.useMutation();
   const configQuery = trpc.public.config?.useQuery ? trpc.public.config.useQuery() : { data: null };
   const configData = configQuery.data;
-  const isLocked = isDayLocked(configData?.applyLockedWeekdays);
   const lockedDayStrings = useMemo(() => {
     const list = configData?.applyLockedWeekdays;
     if (!Array.isArray(list)) return [];
@@ -187,7 +186,7 @@ export default function Apply() {
             />
             {fieldError("consent")}
           </div>
-          <button className="apply-submit rainbow-outline" type="submit" disabled={submit.isPending || !consentValues.privacy || isLocked}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
+          <button className="apply-submit rainbow-outline" type="submit" disabled={submit.isPending || !consentValues.privacy}>{submit.isPending ? "신청 정보를 전송하고 있어요" : "상담 신청하기"}</button>
         </form>
         <button type="button" className="apply-back" onClick={() => setLocation("/")}>소개 페이지로 돌아가기</button>
         <SiteFooter />

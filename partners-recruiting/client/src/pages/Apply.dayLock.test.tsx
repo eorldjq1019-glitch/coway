@@ -52,7 +52,7 @@ describe("Apply.dayLock — 요일별 신청 잠금 안내 및 버튼 제어", (
     cleanup();
   });
 
-  it("잠긴 날 -> 안내 보임·버튼 disabled", () => {
+  it("잠긴 날 -> 안내 보임·버튼 활성", () => {
     const today = kstWeekdayFromDate();
     mockConfigUseQuery.mockReturnValue({
       data: { applyLockedWeekdays: [today] },
@@ -61,17 +61,18 @@ describe("Apply.dayLock — 요일별 신청 잠금 안내 및 버튼 제어", (
 
     const { container } = render(<Apply />);
 
-    // 안내 박스 노출 확인
+    // 안내 박스 노출 확인 (쉬는 요일 안내)
     const notice = screen.getByTestId("apply-day-lock-notice");
     expect(notice).toBeDefined();
-    expect(notice.textContent).toContain("신청을 받지 않습니다");
+    expect(notice.textContent).toContain("상담 연락이 쉬어요");
 
-    // 개인정보 동의 체크를 하더라도 버튼은 disabled 유지되어야 함
-    const privacyCheckbox = container.querySelector("#consent-checkbox-privacy") as HTMLInputElement;
-    fireEvent.click(privacyCheckbox);
-
+    // 개인정보 동의 전: disabled, 체크 후: 활성화 (신청은 365일 접수 가능)
     const submitBtn = screen.getByRole("button", { name: "상담 신청하기" }) as HTMLButtonElement;
     expect(submitBtn.disabled).toBe(true);
+
+    const privacyCheckbox = container.querySelector("#consent-checkbox-privacy") as HTMLInputElement;
+    fireEvent.click(privacyCheckbox);
+    expect(submitBtn.disabled).toBe(false);
   });
 
   it("아닌 날 -> 안내 없음·버튼 활성", () => {

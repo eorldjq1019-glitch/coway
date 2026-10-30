@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Apply from "./Apply";
 
@@ -79,7 +79,7 @@ describe("PL-HK4 — 신청 잠금 요일을 늘 보이게, 고를 수 없게 (h
     // 1. 회색 안내 표시 및 문구 확인
     const infoNotice = screen.getByTestId("apply-day-lock-info");
     expect(infoNotice).toBeDefined();
-    expect(infoNotice.textContent).toBe("화·목요일에는 신청을 받지 않아요. 다른 요일에 신청해 주세요.");
+    expect(infoNotice.textContent).toBe("화·목요일은 상담 연락이 쉬어요. 신청은 언제든 가능하고, 가능한 날 연락드려요.");
 
     // 빨간 경고는 없어야 함
     expect(screen.queryByTestId("apply-day-lock-notice")).toBeNull();
@@ -94,7 +94,7 @@ describe("PL-HK4 — 신청 잠금 요일을 늘 보이게, 고를 수 없게 (h
     expect(monCheckbox.disabled).toBe(false);
   });
 
-  it("오늘이 목요일(4) -> 빨간 경고·제출 버튼 disabled", () => {
+  it("오늘이 목요일(4) -> 빨간 경고 표시되고 개인정보 동의 시 제출 버튼 활성화", () => {
     // 2026-10-22는 목요일 (KST 기준)
     // 2026-10-22T12:00:00+09:00 = 2026-10-22T03:00:00Z
     vi.setSystemTime(new Date("2026-10-22T03:00:00Z"));
@@ -104,19 +104,24 @@ describe("PL-HK4 — 신청 잠금 요일을 늘 보이게, 고를 수 없게 (h
       isLoading: false,
     });
 
-    render(<Apply />);
+    const { container } = render(<Apply />);
 
     // 빨간 경고 노출 확인
     const notice = screen.getByTestId("apply-day-lock-notice");
     expect(notice).toBeDefined();
-    expect(notice.textContent).toContain("신청을 받지 않습니다");
+    expect(notice.textContent).toContain("상담 연락이 쉬어요");
 
     // 회색 안내는 표시되지 않아야 함
     expect(screen.queryByTestId("apply-day-lock-info")).toBeNull();
 
-    // 제출 버튼 disabled
+    // 동의 전 제출 버튼 disabled
     const submitBtn = screen.getByRole("button", { name: "상담 신청하기" }) as HTMLButtonElement;
     expect(submitBtn.disabled).toBe(true);
+
+    // 동의 후 제출 버튼 활성화 (신청은 365일 접수)
+    const privacyCheckbox = container.querySelector("#consent-checkbox-privacy") as HTMLInputElement;
+    fireEvent.click(privacyCheckbox);
+    expect(submitBtn.disabled).toBe(false);
   });
 
   it("저장해 둔 초안(preferredDays)에 잠금 요일이 들어 있으면 처음 렌더 때 빼고 시작", () => {

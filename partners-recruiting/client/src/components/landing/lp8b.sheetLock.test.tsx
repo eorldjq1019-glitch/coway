@@ -58,7 +58,7 @@ describe("InquirySheet SheetLock & FormStarted (PL-LP8B)", () => {
 
   afterEach(cleanup);
 
-  it("(a) config.applyLockedWeekdays 에 오늘 요일이 들어 있으면 시트에 잠금 안내 문구가 보이고 제출 버튼이 disabled, 제출해도 mutate 0회", () => {
+  it("(a) config.applyLockedWeekdays 에 오늘 요일이 들어 있으면 시트에 쉬는 요일 안내 문구가 보이고 동의 시 제출 버튼 활성 및 제출 mutate 1회", () => {
     const today = kstWeekdayFromDate();
     mockConfigData = {
       applyContactMethods: ["전화"],
@@ -70,9 +70,9 @@ describe("InquirySheet SheetLock & FormStarted (PL-LP8B)", () => {
     // 잠금 안내 문구가 표시되는지 확인
     const lockNotice = screen.getByTestId("apply-day-lock-notice");
     expect(lockNotice).not.toBeNull();
-    expect(lockNotice.textContent).toContain("신청을 받지 않습니다");
+    expect(lockNotice.textContent).toContain("상담 연락이 쉬어요");
 
-    // 제출 버튼 disabled 확인
+    // 동의 전에는 제출 버튼 disabled
     const submitBtn = screen.getByRole("button", { name: "문의 남기기" }) as HTMLButtonElement;
     expect(submitBtn.disabled).toBe(true);
 
@@ -83,14 +83,14 @@ describe("InquirySheet SheetLock & FormStarted (PL-LP8B)", () => {
     const privacyCheckbox = container.querySelector("#consent-checkbox-privacy") as HTMLInputElement;
     fireEvent.click(privacyCheckbox);
 
-    // 버튼 여전히 disabled
-    expect(submitBtn.disabled).toBe(true);
+    // 동의 후 버튼 활성화
+    expect(submitBtn.disabled).toBe(false);
 
-    // 강제 submit 시도
+    // submit 제출 시 mutate 1회 호출
     const form = container.querySelector("#inqForm") as HTMLFormElement;
     expect(form).not.toBeNull();
     fireEvent.submit(form);
-    expect(mockSubmitMutate).not.toHaveBeenCalled();
+    expect(mockSubmitMutate).toHaveBeenCalledTimes(1);
   });
 
   it("(b) 잠금이 아니고 필수 동의 체크 시 버튼 활성", () => {

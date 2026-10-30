@@ -29,9 +29,9 @@ export function AdminPartnerApplyDaysCard({
 
   return (
     <section className="partner-section">
-      <h2>신청 잠금 요일</h2>
+      <h2>상담 쉬는 요일</h2>
       <p style={{ fontSize: "0.82rem", color: "var(--admin-text-muted, #5f5f5f)", marginTop: "0.25rem", marginBottom: "0.75rem" }}>
-        체크한 요일에는 세컨드잡 신청을 받지 않습니다(한국 시간 기준). 신청 화면에 안내가 뜨고 접수 버튼이 잠깁니다.
+        고른 요일에는 상담 연락을 하지 않아요. 신청은 매일 받고, 신청 화면에 “그 요일은 상담 연락이 쉬어요” 안내가 보여요.
       </p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.8rem", alignItems: "center" }}>
         {WEEKDAYS.map(({ label, dayValue }) => {

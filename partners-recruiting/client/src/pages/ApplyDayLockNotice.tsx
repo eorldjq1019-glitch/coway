@@ -50,8 +50,7 @@ export function ApplyDayLockNotice({ lockedWeekdays, now = new Date() }: ApplyDa
 
   if (isDayLocked(lockedWeekdays, now)) {
     const today = kstWeekdayFromDate(now);
-    const todayName = KST_WEEKDAY_NAMES[today] ?? "";
-    const lockedListText = formatLockedDaysText(lockedWeekdays);
+    const todayShort = KST_WEEKDAY_SHORT[today] ?? "";
 
     return (
       <div
@@ -59,7 +58,7 @@ export function ApplyDayLockNotice({ lockedWeekdays, now = new Date() }: ApplyDa
         data-testid="apply-day-lock-notice"
         className="p-3 mb-4 rounded-xl text-sm font-medium border text-red-600 bg-red-500/10 border-red-500/30"
       >
-        오늘({todayName})은 신청을 받지 않습니다. 잠금 요일: {lockedListText}. 다른 요일에 다시 신청해 주세요.
+        {todayShort}요일은 상담 연락이 쉬어요. 신청은 언제든 가능하고, 가능한 날 연락드려요.
       </div>
     );
   }
@@ -70,7 +69,7 @@ export function ApplyDayLockNotice({ lockedWeekdays, now = new Date() }: ApplyDa
       data-testid="apply-day-lock-info"
       className="p-3 mb-4 rounded-xl text-sm border border-border text-muted-foreground"
     >
-      {lockedListText}요일에는 신청을 받지 않아요. 다른 요일에 신청해 주세요.
+      {lockedListText}요일은 상담 연락이 쉬어요. 신청은 언제든 가능하고, 가능한 날 연락드려요.
     </div>
   );
 }

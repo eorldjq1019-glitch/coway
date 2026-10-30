@@ -1,72 +1,80 @@
 import React from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, ExternalLink, FileText, ShieldCheck } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import { SiteFooter } from "@/components/SiteFooter";
-import { privacyConsentSections } from "@/lib/privacyConsent";
+import { LandingFooter } from "@/components/landing/LandingFooter";
+import { LegalMarkdown } from "./legalMarkdown";
+import "@/styles/landing.css";
+import "@/styles/landing-footer.css";
 
 export default function LegalPage() {
   const [location] = useLocation();
   const isTerms = location.includes("/terms");
-  const { data: config } = trpc.public.config.useQuery();
-  const CUSTOMER_SITE_FALLBACK = "https://coway.cowaygoodlife.kr";
-  const customerSiteUrl = ((config as any)?.customerSiteUrl || import.meta.env.VITE_CUSTOMER_SITE_URL || "").replace(/\/$/, "");
-  const base = customerSiteUrl || CUSTOMER_SITE_FALLBACK;
+  const docId = isTerms ? "terms_of_service" : "privacy_policy";
+  const defaultTitle = isTerms ? "이용약관" : "개인정보처리방침";
 
-  const title = isTerms ? "이용약관" : "개인정보처리방침";
-  const externalDocUrl = `${base}${isTerms ? "/terms" : "/privacy"}`;
+  const { data: doc, isLoading, isError } = trpc.public.legalDoc.useQuery(
+    { docId },
+    { retry: 1 },
+  );
 
   return (
-    <main className="legal-page min-h-screen bg-background text-foreground py-8 px-4">
-      <div className="max-w-[680px] mx-auto">
-        <div className="mb-6">
-          <a href="/" className="apply-home inline-flex items-center gap-1.5 text-xs font-semibold text-foreground hover:opacity-75 transition-opacity no-underline">
-            <ArrowLeft size={15} /> 홈으로 돌아가기
+    <div className="lp min-h-screen flex flex-col bg-background text-foreground">
+      <header className="lp-header w-full border-b border-border bg-card/80 backdrop-blur sticky top-0 z-30">
+        <div className="max-w-[1080px] mx-auto px-4 h-16 flex items-center justify-between">
+          <a href="/" className="inline-flex items-center gap-2 no-underline">
+            <img
+              src="/landing/logo.png"
+              alt="장팀장렌탈"
+              className="h-7 w-auto object-contain"
+              onError={(e) => {
+                (e.currentTarget as HTMLElement).style.display = "none";
+              }}
+            />
+            <span className="font-extrabold text-base tracking-tight text-foreground">
+              장팀장렌탈
+            </span>
+          </a>
+          <a
+            href="/apply"
+            className="btn btn--primary text-xs sm:text-sm px-4 py-2 rounded-full font-bold no-underline"
+          >
+            상담 신청
           </a>
         </div>
+      </header>
 
-        <section className="rounded-xl border border-border bg-card p-6 sm:p-10 shadow-[var(--shadow-subtle)]">
-          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground mb-2">
-            {isTerms ? <FileText size={16} /> : <ShieldCheck size={16} />}
-            <span>코웨이 세컨드잡 고지 문서</span>
-          </div>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-3">
-            {title}
+      <main className="flex-1 w-full max-w-[800px] mx-auto px-4 py-8 sm:py-12">
+        <div className="mb-6">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">
+            {doc?.title || defaultTitle}
           </h1>
+          {doc && (
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              시행일 {doc.effectiveDate || "-"} · 버전 {doc.version || 1}
+            </p>
+          )}
+        </div>
 
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed mb-6">
-            {isTerms
-              ? "장팀장렌탈 및 고객 서비스 이용약관 전문은 코웨이 본사 시스템을 통해 투명하게 공개 및 관리됩니다."
-              : "장팀장렌탈은 개인정보보호법 및 관계 법령을 준수하며, 상담 및 활동 접수 시 수집된 정보는 안전하게 보관·관리됩니다."}
-          </p>
-
-          {!isTerms && (
-            <div className="flex flex-col gap-4 border-t border-border pt-6 mb-6 text-left">
-              <h2 className="text-sm font-bold text-foreground mb-1">세컨드잡 상담 신청 개인정보 처리 기준</h2>
-              {privacyConsentSections.map((sec) => (
-                <div key={sec.title} className="p-3.5 rounded-xl bg-muted border border-border">
-                  <strong className="block text-xs font-bold text-foreground mb-1">{sec.title}</strong>
-                  <p className="text-xs text-muted-foreground leading-relaxed m-0">{sec.content}</p>
-                </div>
-              ))}
+        <section className="bg-card rounded-2xl border border-border p-6 sm:p-10 shadow-[var(--shadow-subtle)] overflow-hidden break-words">
+          {isLoading && (
+            <div className="py-12 text-center text-sm text-muted-foreground">
+              불러오는 중입니다
             </div>
           )}
 
-          <div className="border-t border-[oklab(0_0_0/0.06)] pt-6 text-center">
-            <a
-              href={externalDocUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rainbow-outline inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-foreground no-underline hover:opacity-90 shadow-[var(--shadow-subtle)]"
-            >
-              {title} 전문 확인하기 <ExternalLink size={15} />
-            </a>
-          </div>
-        </section>
-      </div>
+          {!isLoading && (isError || !doc) && (
+            <div className="py-12 text-center text-sm text-muted-foreground">
+              문서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+            </div>
+          )}
 
-      <SiteFooter className="mt-16" />
-    </main>
+          {!isLoading && doc && (
+            <LegalMarkdown content={doc.contentMd || ""} />
+          )}
+        </section>
+      </main>
+
+      <LandingFooter />
+    </div>
   );
 }

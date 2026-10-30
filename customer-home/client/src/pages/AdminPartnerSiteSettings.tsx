@@ -114,8 +114,11 @@ export function AdminPartnerSiteSettingsContent() {
             <h2>문의 채널 및 메시지 제공자</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", marginTop: "0.5rem" }}>
               <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
-                카카오 채널 URL
+                카카오톡 연결 주소
                 <input type="text" value={kakaoChannelUrl} onChange={(e) => setKakaoChannelUrl(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border)", borderRadius: "6px" }} />
+                <span style={{ display: "block", fontSize: "0.75rem", color: "var(--admin-text-muted)", marginTop: "0.25rem", fontWeight: "normal" }}>
+                  {String.fromCharCode(52852, 52852, 50724, 32, 52292, 45328, 32, 46608, 45716, 32, 44060, 51064, 32, 50724, 54536, 52292, 54021, 32, 51452, 49548, 40, 104, 116, 116, 112, 115, 58, 47, 47, 111, 112, 101, 110, 46, 107, 97, 107, 97, 111, 46, 99, 111, 109, 47, 8230, 41, 47484, 32, 45347, 51012, 32, 49688, 32, 51080, 50612, 50836, 46, 32, 34, 49888, 52397, 32, 54868, 47732, 32, 50672, 46973, 32, 48169, 48277, 34, 50640, 49436, 32, 52852, 52852, 50724, 53665, 51012, 32, 53020, 50556, 32, 54856, 50640, 32, 48260, 53948, 51060, 32, 48372, 51077, 45768, 45796, 46)}
+                </span>
               </label>
               <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
                 자동 발송 제공자 <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted)", fontWeight: "normal" }}>({String.fromCharCode(54788, 51116, 32, 54856, 50640, 32, 54364, 49884, 46104, 51648, 32, 50506, 51020)})</span>

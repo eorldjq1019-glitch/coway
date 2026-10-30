@@ -33,8 +33,6 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
   const keyRef = useRef<string>(crypto.randomUUID());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const isLocked = isDayLocked(config?.applyLockedWeekdays);
-
   const enabledMethods = useMemo(() => {
     const list = config?.applyContactMethods as readonly string[] | undefined;
     if (!Array.isArray(list) || list.length === 0) return ALL_METHODS;
@@ -117,7 +115,6 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLocked) return;
     const form = { name, phone, time, via, consent: consents.privacy, website };
     const errs = validateInquiryForm(form);
     setErrors(errs);
@@ -181,7 +178,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
         </form>
         <div className="sheet__ft" id="inqFt">
           {errorMessage && <p className="err" style={{ textAlign: "center", marginBottom: "8px" }}>{errorMessage}</p>}
-          <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={mutation.isPending || isLocked || !consents.privacy}>
+          <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={mutation.isPending || !consents.privacy}>
             {mutation.isPending ? "보내는 중…" : <LandingText k="inquiry.submit.btn" />}
           </button>
           <small id="inqHint"><LandingText k="inquiry.hint" /></small>
