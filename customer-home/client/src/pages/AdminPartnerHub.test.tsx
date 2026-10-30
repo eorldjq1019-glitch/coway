@@ -153,7 +153,7 @@ describe("AdminPartnerHub Shell Mount Test", () => {
     mockRole = "manager";
     const managerHtml = renderToString(<AdminPartnerHub />);
     expect(managerHtml).toContain("운영 분석");
-    expect(managerHtml).toContain("콘텐츠 스튜디오");
+    expect(managerHtml).toContain("공개 콘텐츠");
     expect(managerHtml).toContain("추천 캠페인");
     expect(managerHtml).toContain("발송 준비 목록");
     expect(managerHtml).not.toContain("세컨드잡 홈 화면");

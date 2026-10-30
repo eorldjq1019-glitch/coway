@@ -37,7 +37,7 @@ export default function AdminCustomers() {
   }, []);
 
   return (
-    <AdminShell eyebrow="CUSTOMER RELATIONSHIP" title="상담 관리 & 시스템 연동">
+    <AdminShell eyebrow="CUSTOMER RELATIONSHIP" title="상담 관리">
       <main className="admin-customers-page">
         <header className="admin-customers-hero">
           <div>
@@ -46,8 +46,8 @@ export default function AdminCustomers() {
                 <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", padding: "2px 8px", background: "var(--admin-bg)", border: "1px solid var(--admin-card-border)", borderRadius: "6px", fontSize: "11px", fontWeight: 700, color: "var(--admin-accent-text)" }}>🏛️ {me.data.branchName}</span>
               ) : null}
             </div>
-            <h1>상담 전환 및 시스템 운영 관리</h1>
-            <p>상담 리드 칸반/테이블 목록, 결합할인·제휴카드 CMS, 개발자 전용 API 연동을 관리합니다.</p>
+            <h1>상담 관리</h1>
+            <p>상담 진행 현황·고객 목록·방문 설치 일정을 관리합니다.</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <button

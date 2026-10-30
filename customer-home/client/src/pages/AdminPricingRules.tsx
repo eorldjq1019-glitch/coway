@@ -98,7 +98,7 @@ export function AdminPricingRules() {
         </div>
 
         <div className="flex flex-wrap gap-2 border-b pb-2">
-          <Button size="sm" variant={activeTab === "rules" ? "default" : "outline"} onClick={() => setActiveTab("rules")} className="text-xs h-8">전역 정책 & 특판코드</Button>
+          <Button size="sm" variant={activeTab === "rules" ? "default" : "outline"} onClick={() => setActiveTab("rules")} className="text-xs h-8">공통 할인 정책·특판 코드</Button>
           <Button size="sm" variant={activeTab === "bulk" ? "default" : "outline"} onClick={() => setActiveTab("bulk")} className="text-xs h-8">가격표 엑셀 일괄</Button>
           <Button size="sm" variant={activeTab === "history" ? "default" : "outline"} onClick={() => setActiveTab("history")} className="text-xs h-8">가격 이력 조회</Button>
           <Button size="sm" variant={activeTab === "stats" ? "default" : "outline"} onClick={() => setActiveTab("stats")} className="text-xs h-8">특판 성과 분석</Button>

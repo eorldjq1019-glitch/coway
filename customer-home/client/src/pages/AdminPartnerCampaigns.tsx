@@ -138,7 +138,7 @@ function CampaignsScreen() {
 
           {analytics.data?.funnels === null ? (
             <p style={{ color: "var(--admin-text-muted)", fontSize: "0.85rem", padding: "1rem 0", textAlign: "center" }}>
-              파트너 사이트 방문 수는 회사 전체 수치라 대표만 볼 수 있습니다
+              세컨드잡 사이트 방문 수는 회사 전체 수치라 대표만 볼 수 있습니다
             </p>
           ) : (
             <CampaignFunnelSection funnels={funnels} />

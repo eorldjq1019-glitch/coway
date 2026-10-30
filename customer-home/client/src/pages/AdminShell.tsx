@@ -101,9 +101,6 @@ export default function AdminShell({
         />
 
         <div className="admin-shell-sidebar-footer">
-          <div className="admin-health-dot">
-            <span /> 시스템 정상
-          </div>
           <div style={{ display: "flex", gap: "6px" }}>
             <button type="button" onClick={() => setSessionsOpen(true)} title="내 세션 관리">
               <ShieldCheck size={14} /> 내 세션

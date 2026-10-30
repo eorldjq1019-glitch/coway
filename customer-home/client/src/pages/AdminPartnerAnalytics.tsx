@@ -60,7 +60,7 @@ function AnalyticsContent() {
         <>
           {data?.visits === null && (
             <p style={{ color: "var(--admin-text-muted)", fontSize: "0.85rem", marginBottom: "1rem" }}>
-              파트너 사이트 방문 수는 회사 전체 수치라 대표만 볼 수 있습니다
+              세컨드잡 사이트 방문 수는 회사 전체 수치라 대표만 볼 수 있습니다
             </p>
           )}
           <div className="metric-grid">

@@ -57,7 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
     id: "partners", title: "세컨드잡", icon: Megaphone, minRole: "agent",
     items: [
       { section: "지원자", href: adminPath("/partner-leads"), label: "세컨드잡 지원자", icon: UserCheck, minRole: "agent", menuId: "partnerLeads" },
-      { section: "실적·정산", href: adminPath("/partner-referrals"), label: "추천인 실적 & 정산", icon: Award, minRole: "manager", menuId: "partnerReferrals" },
+      { section: "실적·정산", href: adminPath("/partner-referrals"), label: "추천인 실적·정산", icon: Award, minRole: "manager", menuId: "partnerReferrals" },
       { section: "운영", href: adminPath("/partner-hub"), label: "세컨드잡 운영", icon: Sliders, minRole: "manager", menuId: "partnerHub", keywords: "운영 분석 콘텐츠 홈 화면 추천 캠페인 발송 준비 목록 사이트 설정" },
     ],
   },
@@ -66,7 +66,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { section: "현황", href: adminPath("/overview"), label: "전체 현황", icon: LayoutDashboard, minRole: "president", menuId: "overview" },
       { section: "조직·권한", href: adminPath("/branches"), label: "지점·조직 관리", icon: Network, minRole: "president", menuId: "branches" },
-      { section: "조직·권한", href: adminPath("/approvals"), label: "직원 승인·권한·OTP", icon: ShieldCheck, minRole: "president", menuId: "approvals" },
+      { section: "조직·권한", href: adminPath("/approvals"), label: "직원 승인·권한·2단계 인증", icon: ShieldCheck, minRole: "president", menuId: "approvals" },
       { section: "조직·권한", href: adminPath("/role-permissions"), label: "직급별 메뉴 권한", icon: ShieldCheck, minRole: "president" },
       { section: "가격·문구", href: adminPath("/system"), label: "고객 문구·운영 기준", icon: Settings, minRole: "president", menuId: "system", live: true },
       { section: "가격·문구", href: adminPath("/pricing-rules"), label: "가격 규칙", icon: BadgePercent, minRole: "president", menuId: "pricingRules" },

@@ -140,7 +140,7 @@ function PerformanceContent() {
 
 export default function AdminReferralPerformance() {
   return (
-    <AdminShell eyebrow="PARTNERS" title="추천인 실적 & 정산 현황">
+    <AdminShell eyebrow="PARTNERS" title="추천인 실적·정산 현황">
       <PerformanceContent />
     </AdminShell>
   );

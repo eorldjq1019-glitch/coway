@@ -83,7 +83,7 @@ export function AdminPartnerSiteSettingsContent() {
       <div className="partner-heading">
         <div>
           <h1>세컨드잡 사이트 설정</h1>
-          <span>공개 세컨드잡 페이지의 채널, 히어로 수익 수치 및 수수료 정책을 설정합니다.</span>
+          <span>세컨드잡 사이트의 첫 화면 문구·연락 방법·카카오 채널·신청 요일을 설정합니다.</span>
         </div>
         <Settings2 size={26} style={{ color: "var(--admin-accent-text)" }} />
       </div>
@@ -133,7 +133,7 @@ export function AdminPartnerSiteSettingsContent() {
           <section className="partner-section">
             <h2>히어로 수익 수치 및 단정 문구 근거</h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.5rem" }}>
-              <label style={{ fontSize: "0.85rem" }}>최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
+              <label style={{ fontSize: "0.85rem" }}>최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="예: 월 320만원" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
               <label style={{ fontSize: "0.85rem" }}>월 평균: <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} placeholder="월평균 수익" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
               <label style={{ fontSize: "0.85rem" }}>직장인 평균: <input type="text" value={heroOfficeWorkerAvg} onChange={(e) => setHeroOfficeWorkerAvg(e.target.value)} placeholder="직장인 평균" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
             </div>

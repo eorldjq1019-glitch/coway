@@ -57,7 +57,7 @@ describe("screensContent", () => {
 
     const findTask = (prefix: string) => hub.tasks.find((t) => t.text.startsWith(prefix));
     expect(findTask("운영 분석")?.minRole).toBe("agent");
-    expect(findTask("콘텐츠 스튜디오")?.minRole).toBe("agent");
+    expect(findTask("공개 콘텐츠")?.minRole).toBe("agent");
     expect(findTask("추천 캠페인")?.minRole).toBe("agent");
     expect(findTask("발송 준비 목록")?.minRole).toBe("manager");
 

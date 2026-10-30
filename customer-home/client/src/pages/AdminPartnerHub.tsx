@@ -15,7 +15,7 @@ import "./AdminPartnerStyles.css";
 
 const TABS = [
   { id: "analytics", label: "운영 분석", icon: BarChart3, minRole: "agent" },
-  { id: "content", label: "콘텐츠 스튜디오", icon: BookOpen, minRole: "agent" },
+  { id: "content", label: "공개 콘텐츠", icon: BookOpen, minRole: "agent" },
   { id: "frontend", label: "세컨드잡 홈 화면", icon: LayoutTemplate, minRole: "president" },
   { id: "campaigns", label: "추천 캠페인", icon: Megaphone, minRole: "agent" },
   { id: "messages", label: "발송 준비 목록", icon: MessageSquare, minRole: "manager" },
@@ -48,11 +48,11 @@ function PartnerHubContent() {
     : visibleTabs[0]?.id;
 
   return (
-    <AdminShell eyebrow="PARTNERS" title="세컨드잡 운영 허브">
+    <AdminShell eyebrow="PARTNERS" title="세컨드잡 운영">
       <div className="partner-screen" style={{ padding: "0 0 24px" }}>
         <header className="partner-heading" style={{ marginBottom: "16px" }}>
           <div>
-            <h1>세컨드잡 리크루팅 & 운영 설정 허브</h1>
+            <h1>세컨드잡 운영</h1>
             <span>유입 분석부터 랜딩페이지 콘텐츠, 캠페인, 알림 메시지 설정을 한 화면에서 전환 관리합니다.</span>
           </div>
           <Settings2 size={26} color="var(--admin-accent-text)" />

@@ -151,7 +151,7 @@ export function AdminPartnerHeroSection() {
         </div>
         <div className="content-admin-list">
           {slides.isLoading ? (
-            <ExperienceState kind="loading" title="슬라이드를 불러오는 중..." description="Firestore 데이터를 확인하고 있습니다." className="admin-state-inline" />
+            <ExperienceState kind="loading" title="슬라이드를 불러오는 중..." description="불러오는 중입니다." className="admin-state-inline" />
           ) : slides.isError ? (
             <ExperienceState kind="error" title="불러오기 실패" description="네트워크 상태를 확인해주세요." actionLabel="재시도" onAction={() => slides.refetch()} className="admin-state-inline" />
           ) : slides.data && slides.data.length > 0 ? (

@@ -31,7 +31,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     ]);
   });
 
-  it("'추천인 실적 & 정산' 항목의 minRole === 'manager' 이고 menuId === 'partnerReferrals'", () => {
+  it("'추천인 실적·정산' 항목의 minRole === 'manager' 이고 menuId === 'partnerReferrals'", () => {
     const partnersGroup = NAV_GROUPS.find((g) => g.id === "partners");
     const referralItem = partnersGroup?.items.find((i) => i.href.includes("/partner-referrals"));
     expect(referralItem).toBeDefined();
