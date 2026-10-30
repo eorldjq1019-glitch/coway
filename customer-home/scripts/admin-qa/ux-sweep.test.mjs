@@ -238,7 +238,7 @@ describe("ux-sweep pure logic", () => {
   });
 
   describe("FX-UXG6 — 탭·팝업 대상 및 Esc 닫기 검증", () => {
-    it("TAB_TARGETS 에 12화면 경로가 모두 있고 각 2개 이상", async () => {
+    it("TAB_TARGETS 에 11화면 경로가 모두 있고 각 2개 이상", async () => {
       const { TAB_TARGETS } = await import("./uxTabTargets.mjs");
       const expectedPaths = [
         "/admin/store-site",
@@ -249,23 +249,22 @@ describe("ux-sweep pure logic", () => {
         "/admin/partner-leads",
         "/admin/partner-hub",
         "/admin/partner-content",
-        "/admin/partner-frontend",
         "/admin/pricing-rules",
         "/admin/legal",
         "/admin/system",
       ];
-      expect(Object.keys(TAB_TARGETS)).toHaveLength(12);
+      expect(Object.keys(TAB_TARGETS)).toHaveLength(11);
       for (const p of expectedPaths) {
         expect(TAB_TARGETS[p]).toBeDefined();
         expect(TAB_TARGETS[p].length).toBeGreaterThanOrEqual(2);
       }
     });
 
-    it("DIALOG_TARGETS 3개 정의 확인", async () => {
+    it("DIALOG_TARGETS 4개 정의 확인", async () => {
       const { DIALOG_TARGETS } = await import("./uxTabTargets.mjs");
-      expect(DIALOG_TARGETS).toHaveLength(3);
+      expect(DIALOG_TARGETS).toHaveLength(4);
       const keys = DIALOG_TARGETS.map((d) => d.key);
-      expect(keys).toEqual(["알림창", "내세션", "새제품"]);
+      expect(keys).toEqual(["알림창", "내세션", "새제품", "예전홈자료"]);
     });
 
     it("ux-sweep.mjs 에 pageerror 와 page.on(\"dialog\" 가 있음", () => {

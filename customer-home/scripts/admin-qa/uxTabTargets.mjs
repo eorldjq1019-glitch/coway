@@ -7,7 +7,6 @@ export const TAB_TARGETS = {
   "/admin/partner-leads": ["전체", "지원 중", "승인 완료", "보류·탈락"],
   "/admin/partner-hub": ["운영 분석", "공개 콘텐츠", "홈 화면 문구", "추천 캠페인", "사이트 설정"],
   "/admin/partner-content": ["교육", "자료", "공지", "일정", "지역", "제품", "비교", "FAQ", "후기"],
-  "/admin/partner-frontend": ["히어로 슬라이드", "커리어 카드"],
   "/admin/pricing-rules": ["공통 할인 정책·특판 코드", "가격표 엑셀 일괄", "가격 이력 조회", "특판 성과 분석", "세컨드잡 제품 단가"],
   "/admin/legal": ["개인정보처리방침", "서비스 이용약관"],
   "/admin/system": ["가격", "약정", "가족 상의", "관리"],
@@ -17,4 +16,5 @@ export const DIALOG_TARGETS = [
   { path: "*", open: "button[aria-label='운영 알림 열기']", key: "알림창" },
   { path: "*", open: "button[title='내 세션 관리']", key: "내세션" },
   { path: "/admin/products", open: "button:has-text('새 제품 등록')", key: "새제품", inline: true, tabs: ["기본 정보", "색상", "상세 정보", "가격표", "프로모션"] },
+  { path: "/admin/partner-frontend", open: "summary:has-text('예전 홈 자료')", key: "예전홈자료", inline: true, tabs: ["히어로 슬라이드", "커리어 카드"] },
 ];
