@@ -43,6 +43,20 @@ title: 세컨드잡 홈 랜딩 v2 교체 설계 (2026-10-30)
 - 기존 홈에서 쓰던 관리자 "세컨드잡 프론트 → 경력 카드(partnerCareerCards)·히어로 슬라이드 이미지"는 새 디자인에 들어갈 자리가 없어 홈에서 안 보인다(데이터·관리자 화면은 그대로 둔다). 살릴 자리를 원하면 다음 배치로.
 - 수입 계산기 단가: 원본은 제품별 평균 단가(25~30만 원)를 박아 두었지만 관리자 단가 설정을 따른다.
 
+## 5. 홈 화면 문구 편집 (2026-10-31 추가 — 사장님 "가져온 프론트에 맞춰 글자만 바꿀 수 있게")
+
+| # | 결정 | 이유 | 제약 |
+|---|---|---|---|
+| T1 | 디자인·구조·이미지는 고정, **글자만** 관리자에서 바꾼다. 비우면 원본 문구 | 사장님 지시. 코빌웹 "전시, 글자 변경 정도" 와 같은 원칙 | 섹션 추가·삭제·순서 변경·이미지 교체 없음 |
+| T2 | 글자 목록(카탈로그) 정본 = `partners-recruiting/shared/landingTextFields.json` — 항목 `{key, section, label, default, max, multiline?, highlightClass?}`. 관리자 쪽은 같은 내용의 사본 `customer-home/shared/landingTextFields.json` + 두 파일 바이트 동일 시험 | 두 앱이 같은 키·기본값·길이 제한을 봐야 한다(한쪽만 고치면 조용히 어긋남). 앱 간 import 금지 규칙 → 사본 + 동일성 게이트 | 키 이름 변경 = 저장값 유실 → 키는 한 번 정하면 바꾸지 않는다 |
+| T3 | 저장 = siteSettings 키 `landingTexts` 하나, 값은 `{키: 글자}` JSON(바꾼 칸만, 빈 칸은 저장하지 않음). 저장은 **전용 프로시저 `updateLandingTexts`(대표 이상)** — 바뀐 키만 `{키: 글자 | null}` 로 보내고 서버가 트랜잭션 안에서 최신값과 키 단위로 합친다(null = 삭제) | 기존 `updateSettings` 는 보내지 않은 칸(카카오 URL·수익 문구 등)까지 빈 값으로 덮어써서 쓸 수 없다(partnerSettings.ts:84-89 — 코덱스 검수). 두 관리자 동시 저장 시 덮어쓰기 방지 | 서버 가드가 카탈로그 밖 키·길이 초과·문자열 아닌 값 거부(입력이 z.record 라 가드가 유일한 서버 검증) |
+| T4 | 세컨드잡 서버 `public.config` 가 `landingTexts` 를 카탈로그 키만 걸러(문자열·trim·max 이하) 내려 준다. 클라이언트는 `useLandingTexts()` 로 기본값 위에 덮어쓴다. localStorage 캐시(`partners_landing_texts_v1`)로 첫 화면 깜빡임 방지(useHeroCopy 와 같은 방식) | 저장값이 깨져도 홈은 기본 문구로 뜬다 | HTML 금지 — 글자는 텍스트로만 렌더. `\n` 은 줄바꿈, `**강조**` 는 그 자리 원본 강조 클래스(highlightClass)로만 감싼다. `dangerouslySetInnerHTML` 금지 |
+| T5 | 첫 화면 윗줄·제목·설명은 기존 `heroEyebrow/heroHeadline/heroStatLine` 그대로(카탈로그에 넣지 않는다) | 이미 운영 중인 키, 바꾸면 저장값 이전 필요 | — |
+| T6 | 관리자 "세컨드잡 홈 화면" 탭 → "홈 화면 문구": 섹션별 접힘 목록, 칸마다 라벨·현재 값·"비우면 기본 문구: …"·글자 수. 옛 히어로 슬라이드·커리어 카드 편집은 지우지 않고 맨 아래 "예전 홈 자료(지금 홈에 표시되지 않음)" 접힘 안으로 | 만든 모듈은 지우지 않는다(사장님 09-25) | 대표 이상만 저장 |
+| T7 | 데이터 섹션의 내용(단가·후기·FAQ 항목·연락 방법·사업자 정보)은 카탈로그 밖 — 지금처럼 각 관리 화면. 카탈로그는 그 섹션들의 제목·안내 글자만 | 같은 값을 두 곳에서 관리하지 않는다 | — |
+
+작업: **LT1**(세컨드잡 — 카탈로그 추출·useLandingTexts·config) → **LT2**(관리자 — 편집 화면·가드·저장·사본·동일성 시험, LP8A 합류 뒤).
+
 ## 4. 작업 분할 (병렬 레인)
 - **LP1 셸**: landing.css, Home.tsx(정적 섹션 + 히어로 + 하단 바), LandingHeader, App.tsx 숨김 조건, useHeroCopy 기본값 인자, 이미지, DESIGN.md, 옛 홈 구조 시험 교체.
 - **LP2 데이터**: LandingCalc·LandingReviews·LandingFaq·LandingApply·InquirySheet(+순수 함수 inquiryPayload.ts, useInquirySubmit.ts) — Home 에 붙이지 않고 단독 시험.
