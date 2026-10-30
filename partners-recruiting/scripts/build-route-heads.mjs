@@ -54,11 +54,11 @@ export function transformHtml(html, route, siteUrl) {
   );
 
   // og:image absolute url and dimensions
-  const ogImageTag = `<meta property="og:image" content="${siteUrl}/og-partners.png" />\n    <meta property="og:image:width" content="960" />\n    <meta property="og:image:height" content="504" />`;
+  const ogImageTag = `<meta property="og:image" content="${siteUrl}/og-jtj.jpg" />\n    <meta property="og:image:width" content="960" />\n    <meta property="og:image:height" content="504" />`;
   result = result.replace(/<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i, ogImageTag);
 
   // twitter:image addition after twitter:card
-  const twitterImageTag = `<meta name="twitter:image" content="${siteUrl}/og-partners.png" />`;
+  const twitterImageTag = `<meta name="twitter:image" content="${siteUrl}/og-jtj.jpg" />`;
   if (!result.includes('name="twitter:image"')) {
     result = result.replace(
       /(<meta\s+name="twitter:card"[^>]*>)/i,
@@ -70,7 +70,7 @@ export function transformHtml(html, route, siteUrl) {
   const seoTags = [
     `<link rel="canonical" href="${canonicalUrl}" />`,
     `<meta property="og:url" content="${canonicalUrl}" />`,
-    `<meta property="og:site_name" content="코웨이 더좋은 공식대리점" />`,
+    `<meta property="og:site_name" content="장팀장렌탈" />`,
   ];
   if (route.noindex) {
     seoTags.push('<meta name="robots" content="noindex">');

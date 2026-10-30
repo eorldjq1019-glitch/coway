@@ -63,7 +63,7 @@ describe("PL-C4: ROUTE_HEADS and SEO integrity", () => {
 <meta name="description" content="Default Desc" />
 <meta property="og:title" content="Default Title" />
 <meta property="og:description" content="Default Desc" />
-<meta property="og:image" content="/og-partners.png" />
+<meta property="og:image" content="/og-jtj.jpg" />
 <!-- FAQ_JSONLD_PLACEHOLDER -->
 <script type="application/ld+json" id="faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage"}</script>
 </head><body><div id="root"></div></body></html>`;

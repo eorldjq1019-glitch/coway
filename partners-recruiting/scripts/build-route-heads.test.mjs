@@ -19,14 +19,14 @@ describe("PL-C4: build-route-heads script", () => {
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:title" content="원래 오픈그래프 제목" />
     <meta property="og:description" content="원래 오픈그래프 설명" />
-    <meta property="og:image" content="/og-partners.png" />
+    <meta property="og:image" content="/og-jtj.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <title>원래 문서 제목</title>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "코웨이 더좋은 공식대리점",
+      "name": "장팀장렌탈",
       "url": "https://partners.coway.com",
       "description": "내 시간에 맞춰 시작하는 코웨이 더좋은 공식대리점 활동 안내와 상담 신청"
     }
@@ -70,11 +70,11 @@ describe("PL-C4: build-route-heads script", () => {
     expect(rootHtml).toContain("<title>장팀장렌탈 | 가전렌탈 세컨드잡</title>");
     expect(rootHtml).toContain('<link rel="canonical" href="https://good.cowaygoodlife.kr/" />');
     expect(rootHtml).toContain('<meta property="og:url" content="https://good.cowaygoodlife.kr/" />');
-    expect(rootHtml).toContain('<meta property="og:site_name" content="코웨이 더좋은 공식대리점" />');
-    expect(rootHtml).toContain('<meta property="og:image" content="https://good.cowaygoodlife.kr/og-partners.png" />');
+    expect(rootHtml).toContain('<meta property="og:site_name" content="장팀장렌탈" />');
+    expect(rootHtml).toContain('<meta property="og:image" content="https://good.cowaygoodlife.kr/og-jtj.jpg" />');
     expect(rootHtml).toContain('<meta property="og:image:width" content="960" />');
     expect(rootHtml).toContain('<meta property="og:image:height" content="504" />');
-    expect(rootHtml).toContain('<meta name="twitter:image" content="https://good.cowaygoodlife.kr/og-partners.png" />');
+    expect(rootHtml).toContain('<meta name="twitter:image" content="https://good.cowaygoodlife.kr/og-jtj.jpg" />');
     expect(rootHtml).not.toContain('<meta name="robots" content="noindex"');
   });
 

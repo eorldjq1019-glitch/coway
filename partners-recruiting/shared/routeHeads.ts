@@ -11,7 +11,7 @@ export const ROUTE_HEADS: RouteHead[] = [
   {
     path: "/",
     title: "장팀장렌탈 | 가전렌탈 세컨드잡",
-    description: "코웨이 더좋은 공식대리점 활동 안내, 상담 신청, 고객 확인과 운영 도구를 제공하는 독립 운영 페이지입니다.",
+    description: "약정 끝난 정수기, 소개만 해도 수수료. 가입비·교육비 0원, 출퇴근·의무 실적 없는 장팀장렌탈 가전렌탈 세컨드잡 활동 안내와 상담 신청.",
   },
   {
     path: "/strength",
