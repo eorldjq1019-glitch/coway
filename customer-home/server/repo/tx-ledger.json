@@ -1110,6 +1110,16 @@
       "reads": null,
       "guarantee": null,
       "raceTest": null
+    },
+    {
+      "site": "server/db/landingTexts.ts#mergeLandingTexts#1",
+      "line": 58,
+      "domain": "manual",
+      "newFn": null,
+      "invariant": "siteSettings/landingTexts 키 단위 병합 트랜잭션",
+      "reads": "siteSettings/landingTexts",
+      "guarantee": "동시 수정 시 키 단위 원자적 병합 및 삭제",
+      "raceTest": "server/db/landingTexts.test.ts::동시 수정 또는 병합 검증"
     }
   ]
 }

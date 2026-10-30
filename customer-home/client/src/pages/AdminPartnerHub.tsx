@@ -16,7 +16,7 @@ import "./AdminPartnerStyles.css";
 const TABS = [
   { id: "analytics", label: "운영 분석", icon: BarChart3, minRole: "agent" },
   { id: "content", label: "공개 콘텐츠", icon: BookOpen, minRole: "agent" },
-  { id: "frontend", label: "세컨드잡 홈 화면", icon: LayoutTemplate, minRole: "president" },
+  { id: "frontend", label: "홈 화면 문구", icon: LayoutTemplate, minRole: "president" },
   { id: "campaigns", label: "추천 캠페인", icon: Megaphone, minRole: "agent" },
   { id: "messages", label: "발송 준비 목록", icon: MessageSquare, minRole: "manager" },
   { id: "settings", label: "사이트 설정", icon: Sliders, minRole: "president" },

@@ -1,4 +1,4 @@
-import fieldsData from "./landingTextFields.json";
+import fieldsData from "./landingTextFields.json" with { type: "json" };
 
 export interface LandingTextField {
   key: string;

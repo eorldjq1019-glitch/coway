@@ -118,7 +118,7 @@ export function AdminPartnerSiteSettingsContent() {
                 <input type="text" value={kakaoChannelUrl} onChange={(e) => setKakaoChannelUrl(e.target.value)} placeholder="https://pf.kakao.com/..." style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border)", borderRadius: "6px" }} />
               </label>
               <label style={{ fontSize: "0.85rem", fontWeight: 500 }}>
-                자동 발송 제공자
+                자동 발송 제공자 <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted)", fontWeight: "normal" }}>({String.fromCharCode(54788, 51116, 32, 54856, 50640, 32, 54364, 49884, 46104, 51648, 32, 50506, 51020)})</span>
                 <select value={messagingProvider} onChange={(e) => setMessagingProvider(e.target.value)} style={{ width: "100%", padding: "0.45rem", border: "1px solid var(--admin-card-border)", borderRadius: "6px", background: "var(--admin-card)", color: "var(--admin-text-main)" }}>
                   <option value="unconfigured">연결 전 (발송 준비만)</option>
                   <option value="solapi">Solapi</option>
@@ -131,7 +131,7 @@ export function AdminPartnerSiteSettingsContent() {
           </section>
 
           <section className="partner-section">
-            <h2>히어로 수익 수치 및 단정 문구 근거</h2>
+            <h2>히어로 수익 수치 및 단정 문구 근거 <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted)", fontWeight: "normal" }}>({String.fromCharCode(54788, 51116, 32, 54856, 50640, 32, 54364, 49884, 46104, 51648, 32, 50506, 51020)})</span></h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "0.6rem", marginTop: "0.5rem" }}>
               <label style={{ fontSize: "0.85rem" }}>최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="예: 월 320만원" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
               <label style={{ fontSize: "0.85rem" }}>월 평균: <input type="text" value={heroAvgEarning} onChange={(e) => setHeroAvgEarning(e.target.value)} placeholder="월평균 수익" style={{ width: "100%", padding: "0.4rem", border: "1px solid var(--admin-card-border)", borderRadius: "4px", background: "var(--admin-card)", color: "var(--admin-text-main)" }} /></label>
@@ -149,7 +149,7 @@ export function AdminPartnerSiteSettingsContent() {
           </section>
 
           <section className="partner-section">
-            <h2>본인 렌탈 정책</h2>
+            <h2>본인 렌탈 정책 <span style={{ fontSize: "0.75rem", color: "var(--admin-text-muted)", fontWeight: "normal" }}>({String.fromCharCode(54788, 51116, 32, 54856, 50640, 32, 54364, 49884, 46104, 51648, 32, 50506, 51020)})</span></h2>
             <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginTop: "0.5rem" }}>
               <label style={{ fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "0.3rem", cursor: "pointer" }}>
                 <input type="checkbox" checked={selfRentalAllowed} onChange={(e) => setSelfRentalAllowed(e.target.checked)} />

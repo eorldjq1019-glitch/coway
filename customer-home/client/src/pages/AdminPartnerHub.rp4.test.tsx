@@ -116,7 +116,7 @@ describe("AdminPartnerHub.rp4 (PL-RP4 1. 메뉴 켠 상담원 탭 노출 검증)
     expect(html).toContain("추천 캠페인");
 
     expect(html).not.toContain("발송 준비 목록");
-    expect(html).not.toContain("세컨드잡 홈 화면");
+    expect(html).not.toContain("홈 화면 문구");
     expect(html).not.toContain("사이트 설정");
   });
 
@@ -129,7 +129,7 @@ describe("AdminPartnerHub.rp4 (PL-RP4 1. 메뉴 켠 상담원 탭 노출 검증)
     expect(html).toContain("추천 캠페인");
     expect(html).toContain("발송 준비 목록");
 
-    expect(html).not.toContain("세컨드잡 홈 화면");
+    expect(html).not.toContain("홈 화면 문구");
     expect(html).not.toContain("사이트 설정");
   });
 });

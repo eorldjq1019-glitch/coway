@@ -97,6 +97,8 @@ vi.mock("@/lib/trpc", () => ({
       updateMessageJob: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       settings: { useQuery: () => ({ data: null, isLoading: false, isError: false, refetch: vi.fn() }) },
       updateSettings: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      landingTexts: { useQuery: () => ({ data: {}, isLoading: false, isError: false, refetch: vi.fn() }) },
+      updateLandingTexts: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
   },
 }));
@@ -156,13 +158,13 @@ describe("AdminPartnerHub Shell Mount Test", () => {
     expect(managerHtml).toContain("공개 콘텐츠");
     expect(managerHtml).toContain("추천 캠페인");
     expect(managerHtml).toContain("발송 준비 목록");
-    expect(managerHtml).not.toContain("세컨드잡 홈 화면");
+    expect(managerHtml).not.toContain("홈 화면 문구");
     expect(managerHtml).not.toContain("사이트 설정");
 
     mockRole = "president";
     const presidentHtml = renderToString(<AdminPartnerHub />);
     expect(presidentHtml).toContain("운영 분석");
-    expect(presidentHtml).toContain("세컨드잡 홈 화면");
+    expect(presidentHtml).toContain("홈 화면 문구");
     expect(presidentHtml).toContain("사이트 설정");
   });
 

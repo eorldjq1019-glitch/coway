@@ -60,7 +60,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     tasks: [
       { text: "운영 분석 — 최근 30일 세컨드잡 사이트 방문·신청 지표와 우수·무활동 파트너 현황을 확인합니다.", minRole: "agent" },
       { text: "공개 콘텐츠 — 교육·공지·FAQ·후기 등 세컨드잡 사이트 공개 콘텐츠를 등록하고 수정합니다.", minRole: "agent" },
-      { text: "세컨드잡 홈 화면 — 파트너 첫 화면 히어로 슬라이드와 커리어 성공 카드를 관리합니다.", minRole: "president" },
+      { text: "홈 화면 문구 — 세컨드잡 홈의 섹션별 글자를 바꿉니다. 비우면 원본 문구가 나옵니다. 디자인·사진·순서는 바뀌지 않습니다.", minRole: "president" },
       { text: "추천 캠페인 — 모집 캠페인 생성, 링크/QR 발급, 성과 분석(승인 전환) 및 지원자 CSV를 받습니다.", minRole: "agent" },
       { text: "프로모션 링크에 이름을 붙여 저장하고 링크별 신청 수를 봅니다(지점 안에서만)", minRole: "agent" },
       { text: "발송 준비 목록 — 알림 템플릿 문안 관리 및 대기 항목의 준비·재시도 상태를 정돈합니다(문자 기능 활성화 시 노출).", minRole: "manager" },
@@ -79,7 +79,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       "client/src/components/admin/PromoLinkList.tsx",
       "client/src/pages/AdminPartnerHub.tsx",
     ],
-    sourceHash: "b40a52c31509",
+    sourceHash: "5e3f96074322",
     reviewedAt: "2026-10-31",
   },
 };

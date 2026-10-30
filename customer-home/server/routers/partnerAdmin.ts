@@ -6,6 +6,7 @@ import { branchScopedProcedure, firebaseAdminProcedure, firebaseAgentProcedure, 
 import { captureServerError } from "../_core/monitoring.js";
 import { addOperationsNote, approveConsultationAsPartner, createAuditLog, createLeadSurvey, createReferralCode, deleteCareerCard, deleteHeroSlide, ensureMessageTemplates, getCampaign, getOperationsLead, getPartnerAdvancedAnalytics, getPartnerAnalytics, getPartnerSiteSettings, listCampaigns, listCareerCards, listContent, listHeroSlides, listMessageQueue, listOperationsLeads, listPartnerAppNotifications, listReferralCodes, listReferralUsages, listStaffUsers, listUsers, markPartnerAppNotificationRead, rejectConsultationAsPartner, setCampaignEnabled, setReferralCodeEnabled, updateMessageJobStatus, updateOperationsLead, updatePartnerSiteSettings, upsertCampaign, upsertCareerCard, upsertContent, upsertHeroSlide, upsertMessageTemplate } from "../db.js";
 import { partnerGetSetting, partnerUpsertSetting, savePartnerCommission } from "../db/partnerSettings.js";
+import { getLandingTexts, mergeLandingTexts } from "../db/landingTexts.js";
 import { campaignInputSchema, contentInputSchema, contentTypeSchema } from "../db/partnerContentSchemas.js";
 import { leadUpdateSchema, referralCodeInputSchema } from "../db/partnerTypes.js";
 import { analyticsDaysInputSchema, commissionSchema, messageTemplateInputSchema, partnerSiteSettingsInputSchema, updateMessageJobInputSchema } from "../partnerSchemas.js";
@@ -102,6 +103,8 @@ export const partnerAdminRouter = router({
     if (rawQuest) { try { questRewards = JSON.parse(rawQuest); } catch (err) { console.warn("[questRewards parse error]", err); } }
     return { ...base, questRewards };
   }),
+  landingTexts: presidentProcedure.query(() => getLandingTexts()),
+  updateLandingTexts: presidentProcedure.input(z.object({ patch: z.record(z.string(), z.string().nullable()) })).mutation(({ input }) => mergeLandingTexts(input.patch)),
   updateSettings: presidentProcedure.input(z.record(z.string(), z.any())).mutation(async ({ input, ctx }) => {
     assertSiteSettingsInput(input); if (input.questRewards) await partnerUpsertSetting("questRewards", JSON.stringify(input.questRewards));
     await updatePartnerSiteSettings(input as any);
