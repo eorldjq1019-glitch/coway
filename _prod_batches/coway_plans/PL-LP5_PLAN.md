@@ -7,18 +7,20 @@ owns:
   - partners-recruiting/scripts/build-route-heads.test.mjs
   - partners-recruiting/server/notFound.c3.test.ts
   - partners-recruiting/server/notFoundHtml.ts
+  - partners-recruiting/server/routeHeads.c4.test.ts
   - _prod_batches/REPORT_PL-LP5.md
-owns_source: 클로드 확인(main c30e474). 제목 원천 shared/routeHeads.ts ROUTE_HEADS(:13 "/" "코웨이 더좋은 공식대리점 | 세컨드잡 활동 신청", :18·23·28·33·38·43·49·55·61 각 경로 "… | 코웨이 더좋은 공식대리점"), 빌드 때 scripts/build-route-heads.mjs 가 라우트별 HTML <title> 을 바꾼다. client/index.html:10 og:title·:18 <title> 이 같은 홈 제목. 이 문자열을 단언하는 시험: scripts/build-route-heads.test.mjs:70·:91, server/notFound.c3.test.ts:40(grep "| 코웨이 더좋은 공식대리점" 결과 전부). server/routeHeads.c4.test.ts 는 경로 집합만 비교(제목 미단언). 브랜드 금지어 게이트 check-brand 는 "파트너스" 만 막는다.
+owns_source: 클로드 확인(main c30e474). 제목 원천 shared/routeHeads.ts ROUTE_HEADS(:13 "/" "코웨이 더좋은 공식대리점 | 세컨드잡 활동 신청", :18·23·28·33·38·43·49·55·61 각 경로 "… | 코웨이 더좋은 공식대리점"), 빌드 때 scripts/build-route-heads.mjs 가 라우트별 HTML <title> 을 바꾼다. client/index.html:10 og:title·:18 <title> 이 같은 홈 제목. 이 문자열을 단언하는 시험: scripts/build-route-heads.test.mjs:70·:91, server/notFound.c3.test.ts:40(grep "| 코웨이 더좋은 공식대리점" 결과 전부). server/routeHeads.c4.test.ts:49 는 "/" 외 경로 제목에 브랜드 문자열 포함을 단언한다. 브랜드 금지어 게이트 check-brand 는 "파트너스" 만 막는다.
 verify: cd partners-recruiting && npm run check && npm run harness && npm test && npm run build
-attempt: 2
+attempt: 3
 prior_failure:
+  - 2차는 5개 파일을 고쳤지만 커밋 없이 끝났고, 클로드 verify 에서 server/routeHeads.c4.test.ts:49 `expect(route.title).toContain("코웨이 더좋은 공식대리점")`(하위 경로 제목에 브랜드 포함 단언) 1건이 실패했다 — 클로드가 "c4 는 제목 미단언"이라고 잘못 적었다
   - 1차는 routeHeads·index.html·build-route-heads 시험을 고쳤지만 404 화면 제목 원천 server/notFoundHtml.ts 가 owns 밖이라 notFound.c3.test 를 못 고치고 멈췄다(클로드가 owns 를 git grep 전체가 아닌 일부 폴더로만 열거)
 open:
   - none
 ---
 
-## 2차 이어서 하기 (먼저 읽어라)
-작업 트리에 1차 변경(routeHeads.ts·index.html·build-route-heads.test.mjs)이 미커밋으로 있다. 되돌리지 말고 아래 2-1·3·4 를 이어서 한 뒤 1차 변경과 함께 커밋 하나. REPORT 에 2차 절.
+## 3차 이어서 하기 (먼저 읽어라)
+작업 트리에 1·2차 변경(routeHeads.ts·index.html·build-route-heads.test.mjs·notFound.c3.test.ts·notFoundHtml.ts)이 미커밋으로 있다 — 내용은 클로드가 확인했다, 되돌리지 마라. 할 일은 하나: `server/routeHeads.c4.test.ts:49` 의 기대 문자열 `"코웨이 더좋은 공식대리점"` → `"장팀장렌탈"`(그 줄만, 단언 삭제 금지). 그다음 verify 포그라운드 끝까지 exit 0 → **owns 파일 6개를 경로로 지정해 add 하고 커밋**(커밋을 빠뜨리지 마라 — 2차가 커밋 없이 끝났다). REPORT 에 3차 절.
 
 # PL-LP5 — 탭 제목 브랜드 "장팀장렌탈"
 
