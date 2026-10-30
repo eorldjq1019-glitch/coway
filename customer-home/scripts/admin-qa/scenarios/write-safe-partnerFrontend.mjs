@@ -32,6 +32,9 @@ export default [
     page: "/admin/partner-frontend",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/partner-frontend`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      const legacySummary = page.locator("summary:has-text('예전 홈 자료')").first();
+      await legacySummary.waitFor({ state: "visible", timeout: 10000 });
+      await legacySummary.click();
       const imgInp = page.locator("input[placeholder*='https:// 또는 파일 업로드']").first();
       await imgInp.waitFor({ state: "visible", timeout: 10000 });
       await imgInp.fill("https://example.com/slide.jpg");
@@ -65,6 +68,9 @@ export default [
     page: "/admin/partner-frontend",
     run: async ({ page, base }) => {
       await page.goto(`${base}/admin/partner-frontend`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      const legacySummary = page.locator("summary:has-text('예전 홈 자료')").first();
+      await legacySummary.waitFor({ state: "visible", timeout: 10000 });
+      await legacySummary.click();
       const article = page.locator("article", { hasText: "QA 슬라이드" }).first();
       await article.waitFor({ state: "visible", timeout: 15000 });
       const delBtn = article.locator("button").last();
@@ -88,6 +94,9 @@ export default [
     page: "/admin/partner-frontend",
     run: async ({ page, adminDb, base }) => {
       await page.goto(`${base}/admin/partner-frontend`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      const legacySummary = page.locator("summary:has-text('예전 홈 자료')").first();
+      await legacySummary.waitFor({ state: "visible", timeout: 10000 });
+      await legacySummary.click();
       const tabBtn = page.locator("button:has-text('커리어 카드')").first();
       await tabBtn.waitFor({ state: "visible", timeout: 10000 });
       await tabBtn.click();
@@ -119,6 +128,9 @@ export default [
     page: "/admin/partner-frontend",
     run: async ({ page, base }) => {
       await page.goto(`${base}/admin/partner-frontend`, { waitUntil: "domcontentloaded", timeout: 20000 });
+      const legacySummary = page.locator("summary:has-text('예전 홈 자료')").first();
+      await legacySummary.waitFor({ state: "visible", timeout: 10000 });
+      await legacySummary.click();
       const tabBtn = page.locator("button:has-text('커리어 카드')").first();
       await tabBtn.waitFor({ state: "visible", timeout: 10000 });
       await tabBtn.click();

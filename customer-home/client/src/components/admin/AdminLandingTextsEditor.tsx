@@ -32,6 +32,8 @@ export function AdminLandingTextsEditor() {
   const [initialValues, setInitialValues] = useState<Record<string, string>>({});
   const [statusMessage, setStatusMessage] = useState<{ text: string; isError?: boolean } | null>(null);
 
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     if (textsQuery.data) {
       setFormValues(textsQuery.data);
@@ -48,6 +50,17 @@ export function AdminLandingTextsEditor() {
     }
     return Array.from(map.entries());
   }, []);
+
+  const isSectionOpen = (sectionName: string, idx: number) => {
+    return openSections[sectionName] ?? (idx === 0);
+  };
+
+  const handleToggle = (sectionName: string, currentOpen: boolean) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [sectionName]: !currentOpen,
+    }));
+  };
 
   const handleChange = (key: string, val: string) => {
     setFormValues((prev) => ({ ...prev, [key]: val }));
@@ -113,55 +126,72 @@ export function AdminLandingTextsEditor() {
       </div>
 
       <div className="space-y-4">
-        {sections.map(([sectionName, items], idx) => (
-          <details
-            key={sectionName}
-            open={idx === 0}
-            className="rounded-xl border border-[var(--admin-border)] bg-[var(--admin-card-bg)] p-4 transition"
-          >
-            <summary className="cursor-pointer text-sm font-bold text-[var(--admin-text-main)] select-none">
-              {sectionName} ({items.length}{TXT_COUNT_UNIT})
-            </summary>
-            <div className="mt-4 grid gap-4">
-              {items.map((item) => {
-                const currentVal = formValues[item.key] ?? "";
-                const defaultClean = item.default.replace(/\n/g, " ");
-                return (
-                  <div key={item.key} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-medium text-[var(--admin-text-main)]">
-                      <span>{item.label}</span>
-                      <span className="text-[11px] text-[var(--admin-text-muted)]">
-                        {currentVal.length} / {item.max}
-                      </span>
-                    </div>
-                    {item.multiline ? (
-                      <textarea
-                        value={currentVal}
-                        maxLength={item.max}
-                        placeholder={item.default}
-                        rows={3}
-                        onChange={(e) => handleChange(item.key, e.target.value)}
-                        className="w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-card)] p-2.5 text-xs text-[var(--admin-text-main)] focus:outline-none focus:ring-1 focus:ring-[var(--admin-accent)]"
-                      />
-                    ) : (
-                      <input
-                        type="text"
-                        value={currentVal}
-                        maxLength={item.max}
-                        placeholder={item.default}
-                        onChange={(e) => handleChange(item.key, e.target.value)}
-                        className="w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-card)] px-3 py-2 text-xs text-[var(--admin-text-main)] focus:outline-none focus:ring-1 focus:ring-[var(--admin-accent)]"
-                      />
-                    )}
-                    <div className="text-[11px] text-[var(--admin-text-muted)]">
-                      {TXT_DEFAULT_PREFIX}{defaultClean}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </details>
-        ))}
+        {sections.map(([sectionName, items], idx) => {
+          const isOpen = isSectionOpen(sectionName, idx);
+          return (
+            <details
+              key={sectionName}
+              open={isOpen}
+              onToggle={(e) => {
+                const nextOpen = (e.currentTarget as HTMLDetailsElement).open;
+                if (nextOpen !== isOpen) {
+                  setOpenSections((prev) => ({ ...prev, [sectionName]: nextOpen }));
+                }
+              }}
+              className="rounded-xl border border-[var(--admin-border)] bg-[var(--admin-card-bg)] p-4 transition"
+            >
+              <summary
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleToggle(sectionName, isOpen);
+                }}
+                className="cursor-pointer text-sm font-bold text-[var(--admin-text-main)] select-none"
+              >
+                {sectionName} ({items.length}{TXT_COUNT_UNIT})
+              </summary>
+              {isOpen && (
+                <div className="mt-4 grid gap-4">
+                  {items.map((item) => {
+                    const currentVal = formValues[item.key] ?? "";
+                    const defaultClean = item.default.replace(/\n/g, " ");
+                    return (
+                      <div key={item.key} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs font-medium text-[var(--admin-text-main)]">
+                          <span>{item.label}</span>
+                          <span className="text-[11px] text-[var(--admin-text-muted)]">
+                            {currentVal.length} / {item.max}
+                          </span>
+                        </div>
+                        {item.multiline ? (
+                          <textarea
+                            value={currentVal}
+                            maxLength={item.max}
+                            placeholder={item.default}
+                            rows={3}
+                            onChange={(e) => handleChange(item.key, e.target.value)}
+                            className="w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-card)] p-2.5 text-xs text-[var(--admin-text-main)] focus:outline-none focus:ring-1 focus:ring-[var(--admin-accent)]"
+                          />
+                        ) : (
+                          <input
+                            type="text"
+                            value={currentVal}
+                            maxLength={item.max}
+                            placeholder={item.default}
+                            onChange={(e) => handleChange(item.key, e.target.value)}
+                            className="w-full rounded-lg border border-[var(--admin-border)] bg-[var(--admin-card)] px-3 py-2 text-xs text-[var(--admin-text-main)] focus:outline-none focus:ring-1 focus:ring-[var(--admin-accent)]"
+                          />
+                        )}
+                        <div className="text-[11px] text-[var(--admin-text-muted)]">
+                          {TXT_DEFAULT_PREFIX}{defaultClean}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </details>
+          );
+        })}
       </div>
     </div>
   );

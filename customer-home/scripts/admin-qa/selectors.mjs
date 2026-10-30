@@ -110,6 +110,7 @@ export const SEL = {
   },
   "/admin/partner-frontend": {
     heading: ".admin-breadcrumb strong",
+    legacyToggle: "details summary:has-text('예전 홈 자료')",
     slideHeadlineInput: "input[placeholder*='슬라이드 메인 헤드라인']",
     slideSaveBtn: "button:has-text('슬라이드 등록')",
     slideDeleteBtn: "button:has(svg.lucide-trash-2), button[style*='danger'], article button:has(svg)",
