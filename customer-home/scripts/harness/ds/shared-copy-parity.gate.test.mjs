@@ -27,13 +27,14 @@ function setupMockPairDirs() {
 }
 
 describe("shared-copy-parity.gate (단위)", () => {
-  it("총 5개 쌍 목록이 게이트에 정의되어 있다", () => {
+  it("총 6개 쌍 목록이 게이트에 정의되어 있다", () => {
     expect(PAIRS).toEqual([
       "consultationCore.ts",
       "tokenHash.ts",
       "phoneHash.ts",
       "stripUndefined.ts",
       "phoneNormalize.ts",
+      "landingTextFields.json",
     ]);
   });
 

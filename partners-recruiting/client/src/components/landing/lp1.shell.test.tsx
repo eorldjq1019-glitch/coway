@@ -180,7 +180,7 @@ describe("Landing v2 Shell (PL-LP1)", () => {
     );
   });
 
-  it("App 렌더 시 / 에서는 SiteHeader/ConsultBar 가 없고, /privacy 에서는 있다", async () => {
+  it("App 렌더 시 / 와 /privacy 모두 옛 SiteHeader·ConsultBar 가 없다(처리방침은 장팀장렌탈 화면)", async () => {
     mockLocation = "/";
     const { container: homeContainer } = render(<App />);
     expect(homeContainer.querySelector(".site-header-nav")).toBeNull();
@@ -191,7 +191,7 @@ describe("Landing v2 Shell (PL-LP1)", () => {
     const { container: privacyContainer, findByRole } = render(<App />);
     // Wait for lazy-loaded route to resolve
     await findByRole("link", { name: "본문으로 바로가기" });
-    expect(privacyContainer.querySelector(".site-header-nav")).not.toBeNull();
-    expect(privacyContainer.querySelector("[aria-label='상담 신청 빠른 실행']")).not.toBeNull();
+    expect(privacyContainer.querySelector(".site-header-nav")).toBeNull();
+    expect(privacyContainer.querySelector("[aria-label='상담 신청 빠른 실행']")).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ export const PAIRS = [
   "phoneHash.ts",
   "stripUndefined.ts",
   "phoneNormalize.ts",
+  "landingTextFields.json",
 ];
 
 export async function run(baseDir) {
