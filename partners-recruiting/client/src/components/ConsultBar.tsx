@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "wouter";
 
-interface ConsultBarProps {
-  heroTargetId?: string;
-}
-
 function isEditableElement(target: EventTarget | null): boolean {
   if (!target || !(target instanceof HTMLElement)) return false;
   const tag = target.tagName.toLowerCase();
@@ -19,27 +15,8 @@ function isEditableElement(target: EventTarget | null): boolean {
   return false;
 }
 
-export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
-  const [heroOutOfView, setHeroOutOfView] = useState(false);
+export function ConsultBar() {
   const [isEditing, setIsEditing] = useState(false);
-
-  useEffect(() => {
-    const target = document.getElementById(heroTargetId);
-    if (!target) {
-      setHeroOutOfView(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setHeroOutOfView(!entry.isIntersecting);
-      },
-      { threshold: 0.1 }
-    );
-
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [heroTargetId]);
 
   useEffect(() => {
     function handleFocusIn(e: FocusEvent) {
@@ -62,7 +39,7 @@ export function ConsultBar({ heroTargetId = "hero-cta" }: ConsultBarProps) {
     };
   }, []);
 
-  const visible = heroOutOfView && !isEditing;
+  const visible = !isEditing;
 
   if (!visible) return null;
 
