@@ -128,7 +128,7 @@ export async function buildOgImage() {
   </defs>
   <rect width="100%" height="100%" fill="#FFFFFF" />
   ${discsSvg}
-  <text x="72" y="144" class="title">코웨이 공식대리점</text>
+  <text x="72" y="144" class="title">장팀장렌탈</text>
   <text x="72" y="216" class="title">온라인 쇼룸</text>
   <text x="72" y="294" class="sub">정수기 · 공기청정기 · 비데 · 매트리스 렌탈 상담</text>
   <text x="72" y="558" class="foot">후불 결제 · 결제 시스템 없음</text>

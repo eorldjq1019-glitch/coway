@@ -123,7 +123,7 @@ export async function buildI18nShells(options = {}) {
     const koDict = loadLocaleDict("ko");
     const promoTitle = koDict["promo.docTitle"] || "";
     const heroRaw = koDict["promo.hero.title"] || "";
-    const promoDesc = heroRaw ? `${heroRaw.replace(/\n/g, " ")} — 코웨이 공식대리점 상담 신청` : "";
+    const promoDesc = heroRaw ? `${heroRaw.replace(/\n/g, " ")} — 장팀장렌탈 상담 신청` : "";
     const cleanSite = (siteUrl || "https://coway.cowaygoodlife.kr").replace(/\/+$/, "");
     const promoUrl = `${cleanSite}/promo`;
 
