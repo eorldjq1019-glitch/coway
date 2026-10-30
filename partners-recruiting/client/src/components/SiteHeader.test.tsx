@@ -19,14 +19,13 @@ describe("SiteHeader (Brand Redesign)", () => {
     window.scrollY = 0;
   });
 
-  it("로고 img src·alt 및 srcSet이 정상 설정된다", () => {
+  it("로고 img src·alt가 정상 설정된다", () => {
     render(<SiteHeader />);
-    const logoImg = screen.getByAltText("코웨이") as HTMLImageElement;
+    const logoImg = screen.getByAltText("장팀장렌탈") as HTMLImageElement;
     expect(logoImg).toBeDefined();
-    expect(logoImg.getAttribute("src")).toContain("coway-logo-circle-64.webp");
-    expect(logoImg.getAttribute("srcset") || logoImg.getAttribute("srcSet")).toContain("coway-logo-circle-32.webp");
-    expect(logoImg.getAttribute("width")).toBe("32");
-    expect(logoImg.getAttribute("height")).toBe("32");
+    expect(logoImg.getAttribute("src")).toBe("/landing/logo.png");
+    expect(logoImg.getAttribute("width")).toBe("120");
+    expect(logoImg.getAttribute("height")).toBe("24");
   });
 
   it("스크롤 40px 이상 시 scrolled 클래스가 토글된다", () => {
@@ -89,7 +88,7 @@ describe("SiteHeader (Brand Redesign)", () => {
     window.scrollTo = scrollToMock;
 
     render(<SiteHeader />);
-    const brandLink = screen.getByLabelText("코웨이 더좋은 공식대리점 홈으로 이동");
+    const brandLink = screen.getByLabelText("장팀장렌탈 홈으로 이동");
     fireEvent.click(brandLink);
 
     expect(scrollToMock).toHaveBeenCalledTimes(1);
@@ -104,7 +103,7 @@ describe("SiteHeader (Brand Redesign)", () => {
     window.scrollTo = scrollToMock;
 
     render(<SiteHeader />);
-    const brandLink = screen.getByLabelText("코웨이 더좋은 공식대리점 홈으로 이동");
+    const brandLink = screen.getByLabelText("장팀장렌탈 홈으로 이동");
     fireEvent.click(brandLink);
 
     expect(scrollToMock).toHaveBeenCalledTimes(0);
@@ -142,7 +141,7 @@ describe("SiteHeader (Brand Redesign)", () => {
     }));
 
     render(<SiteHeader />);
-    const brandLink = screen.getByLabelText("코웨이 더좋은 공식대리점 홈으로 이동");
+    const brandLink = screen.getByLabelText("장팀장렌탈 홈으로 이동");
     fireEvent.click(brandLink);
 
     expect(scrollToMock).toHaveBeenCalledTimes(1);

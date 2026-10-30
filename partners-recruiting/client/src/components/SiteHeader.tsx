@@ -47,33 +47,18 @@ export function SiteHeader() {
           href="/"
           onClick={handleHomeClick}
           className="flex items-center gap-1.5 sm:gap-2 text-foreground hover:opacity-85 no-underline flex-shrink-0 cursor-pointer min-w-0"
-          aria-label="코웨이 더좋은 공식대리점 홈으로 이동"
+          aria-label="장팀장렌탈 홈으로 이동"
         >
           <img
-            src="/brand/coway-logo-circle-64.webp"
-            srcSet="/brand/coway-logo-circle-32.webp 1x, /brand/coway-logo-circle-64.webp 2x, /brand/coway-logo-circle-128.webp 4x"
-            width={32}
-            height={32}
-            alt="코웨이"
-            loading="eager"
-            decoding="async"
-            className="w-8 h-8 rounded-full flex-shrink-0"
+            src="/landing/logo.png"
+            alt="장팀장렌탈"
+            width={120}
+            height={24}
+            className="h-6 w-auto"
           />
-          <span
-            className="hidden sm:block w-[1px] h-4 bg-border flex-shrink-0"
-            aria-hidden="true"
-          />
-          <div className="flex flex-col justify-center min-w-0">
-            <div className="inline-flex items-center gap-1 leading-tight">
-              <span className="text-[12px] sm:text-[15px] font-bold text-foreground tracking-tight whitespace-nowrap">
-                <span>코웨이</span>
-                <span className="hidden sm:inline"> 더좋은 공식대리점</span>
-              </span>
-            </div>
-            <span className="text-[10.5px] font-medium text-muted-foreground leading-none hidden sm:block whitespace-nowrap mt-0.5">
-              공식대리점 세컨드잡
-            </span>
-          </div>
+          <span className="text-[10.5px] font-medium text-muted-foreground leading-none hidden sm:block whitespace-nowrap mt-0.5">
+            가전렌탈 세컨드잡
+          </span>
         </Link>
 
         {/* Center: Route Tabs */}

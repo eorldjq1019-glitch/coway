@@ -138,7 +138,7 @@ export default function Apply() {
     <div className="apply-page">
       <header className="apply-header">
         <button type="button" onClick={() => setLocation("/")} aria-label="소개 페이지로 돌아가기"><ChevronLeft size={20} /></button>
-        <span className="coway-logo"><img src="/brand/coway-logo-circle-64.webp" alt="코웨이" className="coway-logo-mark" width={24} height={24} /><small>공식대리점</small></span>
+        <span className="coway-logo"><img src="/landing/logo.png" alt="장팀장렌탈" className="coway-logo-mark" width={100} height={20} style={{ width: "auto", height: 20 }} /></span>
         <TextSizeControl />
       </header>
       <main className="apply-main">

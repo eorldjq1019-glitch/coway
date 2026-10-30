@@ -23,8 +23,8 @@ export function buildSharePayload(options?: ShareOptions) {
     targetUrl = parsed.toString();
   } catch {}
 
-  const baseTitle = options?.title || "코웨이 더좋은 공식대리점";
-  const rawText = options?.text || "코웨이 더좋은 공식대리점과 함께 나만의 시간으로 부수입을 만들어보세요.";
+  const baseTitle = options?.title || "장팀장렌탈 | 가전렌탈 세컨드잡";
+  const rawText = options?.text || "약정 끝난 정수기, 소개만 해도 수수료. 가입비·교육비 0원으로 시작하는 가전렌탈 세컨드잡.";
   const fullText = `${rawText}\n${SHARE_DISCLAIMER}`;
 
   return {
