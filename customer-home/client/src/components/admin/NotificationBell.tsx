@@ -160,7 +160,8 @@ export function NotificationBell() {
                   style={{
                     padding: "10px 14px",
                     borderBottom: "1px solid var(--admin-card-border)",
-                    background: item.isRead ? "transparent" : "var(--admin-accent-glow)",
+                    background: item.isRead ? "transparent" : "var(--admin-info-soft)",
+                    borderLeft: item.isRead ? "none" : "3px solid var(--admin-accent)",
                     cursor: "pointer",
                   }}
                 >

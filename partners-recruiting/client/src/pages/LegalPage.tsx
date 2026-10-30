@@ -18,8 +18,8 @@ export default function LegalPage() {
   );
 
   return (
-    <div className="lp min-h-screen flex flex-col bg-background text-foreground">
-      <header className="lp-header w-full border-b border-border bg-card/80 backdrop-blur sticky top-0 z-30">
+    <div className="lp lp-legal min-h-screen flex flex-col">
+      <header className="lp-header w-full border-b sticky top-0 z-30">
         <div className="max-w-[1080px] mx-auto px-4 h-16 flex items-center justify-between">
           <a href="/" className="inline-flex items-center gap-2 no-underline">
             <img
@@ -30,7 +30,7 @@ export default function LegalPage() {
                 (e.currentTarget as HTMLElement).style.display = "none";
               }}
             />
-            <span className="font-extrabold text-base tracking-tight text-foreground">
+            <span className="font-extrabold text-base tracking-tight">
               장팀장렌탈
             </span>
           </a>
@@ -45,25 +45,25 @@ export default function LegalPage() {
 
       <main className="flex-1 w-full max-w-[800px] mx-auto px-4 py-8 sm:py-12">
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold mb-2">
             {doc?.title || defaultTitle}
           </h1>
           {doc && (
-            <p className="text-xs sm:text-sm text-muted-foreground">
+            <p className="text-xs sm:text-sm lp-legal-sub">
               시행일 {doc.effectiveDate || "-"} · 버전 {doc.version || 1}
             </p>
           )}
         </div>
 
-        <section className="bg-card rounded-2xl border border-border p-6 sm:p-10 shadow-[var(--shadow-subtle)] overflow-hidden break-words">
+        <section className="lp-legal-card rounded-2xl border p-6 sm:p-10 shadow-[var(--shadow-subtle)] overflow-hidden break-words">
           {isLoading && (
-            <div className="py-12 text-center text-sm text-muted-foreground">
+            <div className="py-12 text-center text-sm lp-legal-sub">
               불러오는 중입니다
             </div>
           )}
 
           {!isLoading && (isError || !doc) && (
-            <div className="py-12 text-center text-sm text-muted-foreground">
+            <div className="py-12 text-center text-sm lp-legal-sub">
               문서를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
             </div>
           )}

@@ -108,7 +108,7 @@ export function LegalMarkdown({ content }: { content: string }): React.ReactElem
 
     flushLists();
     elements.push(
-      <p key={`p-${elements.length}`} className="text-xs sm:text-sm text-foreground/80 leading-relaxed my-2">
+      <p key={`p-${elements.length}`} className="text-xs sm:text-sm legal-md-p leading-relaxed my-2">
         {renderInline(line)}
       </p>,
     );
