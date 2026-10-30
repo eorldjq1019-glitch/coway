@@ -1,0 +1,160 @@
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { formatKoreanMobilePhone } from "@/lib/consultationForm";
+import { privacyConsentSections } from "@shared/privacyConsent";
+import { timeOptions } from "@/pages/ApplyTimeOptions";
+import { trpc } from "@/lib/trpc";
+import { validateInquiryForm, type InquiryErrors } from "./inquiryPayload";
+import { useInquirySubmit } from "./useInquirySubmit";
+
+const ALL_METHODS = [
+  { value: "전화", short: "전화", label: "전화" },
+  { value: "문자", short: "문자", label: "문자 메시지" },
+  { value: "카카오톡", short: "카톡", label: "카카오톡" },
+] as const;
+
+export interface InquirySheetProps {
+  open: boolean;
+  onClose: () => void;
+  initialMethod?: string;
+}
+
+export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps) {
+  const { data: config } = trpc.public.config.useQuery();
+  const { submit, isPending, errorMessage } = useInquirySubmit();
+
+  const enabledMethods = useMemo(() => {
+    const list = config?.applyContactMethods as readonly string[] | undefined;
+    if (!Array.isArray(list) || list.length === 0) return ALL_METHODS;
+    return ALL_METHODS.filter((m) => list.includes(m.value) || list.includes(m.label));
+  }, [config?.applyContactMethods]);
+
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [time, setTime] = useState("");
+  const [via, setVia] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [website, setWebsite] = useState("");
+  const [errors, setErrors] = useState<InquiryErrors>({});
+
+  const sheetRef = useRef<HTMLElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (enabledMethods.length === 1) setVia(enabledMethods[0].value);
+    else if (initialMethod && enabledMethods.some((m) => m.value === initialMethod)) setVia(initialMethod);
+    else if (enabledMethods.length > 0 && !enabledMethods.some((m) => m.value === via)) setVia(enabledMethods[0].value);
+  }, [enabledMethods, initialMethod]);
+
+  useEffect(() => {
+    if (!open) return;
+    document.documentElement.classList.add("lp-lock");
+    nameInputRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab" && sheetRef.current) {
+        const focusables = sheetRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusables.length) return;
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.documentElement.classList.remove("lp-lock");
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open, onClose]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const form = { name, phone, time, via, consent, website };
+    const errs = validateInquiryForm(form);
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    submit(form);
+  };
+
+  if (!open) return null;
+
+  return (
+    <>
+      <div className="sheet-dim is-on" onClick={onClose} />
+      <section className="sheet is-on" ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div className="sheet__grab" aria-hidden="true"><i /></div>
+        <div className="sheet__hd">
+          <div><h2 id="sheetTitle">문의하기</h2><p>남겨 주시면 희망 시간에 담당자가 연락드려요. 문의만으로 가입·결제되지 않아요.</p></div>
+          <button className="sheet__x" type="button" onClick={onClose} aria-label="문의하기 닫기">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="#1B1C1F" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <form className="sheet__body" id="inqForm" onSubmit={handleSubmit} noValidate>
+          <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
+          <div className="q">
+            <label><span className="l">이름</span><input ref={nameInputRef} className="input" name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="이름을 입력해 주세요" maxLength={20} /></label>
+            {errors.name && <span className="err" data-err="name">{errors.name}</span>}
+          </div>
+          <div className="q">
+            <label><span className="l">연락처</span><input className="input" name="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(formatKoreanMobilePhone(e.target.value))} placeholder="010-0000-0000" maxLength={13} /></label>
+            {errors.phone && <span className="err" data-err="phone">{errors.phone}</span>}
+          </div>
+          <fieldset className="q">
+            <legend>희망 상담 시간</legend>
+            <div className="chips">
+              {timeOptions.map((opt) => (
+                <label key={opt.label}>
+                  <input type="radio" name="time" value={opt.label} checked={time === opt.label} onChange={() => setTime(opt.label)} />
+                  <span>{opt.label}</span>
+                </label>
+              ))}
+            </div>
+            {errors.time && <span className="err" data-err="time">{errors.time}</span>}
+          </fieldset>
+          <fieldset className="q">
+            <legend>연락 방법</legend>
+            <div className="chips">
+              {enabledMethods.map((m) => (
+                <label key={m.value}>
+                  <input type="radio" name="via" value={m.value} checked={via === m.value} onChange={() => setVia(m.value)} />
+                  <span>{m.value}</span>
+                </label>
+              ))}
+            </div>
+            {errors.via && <span className="err" data-err="via">{errors.via}</span>}
+          </fieldset>
+          <div className="q" style={{ marginBottom: 0 }}>
+            <label className="consent">
+              <input type="checkbox" name="consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>
+                <b>[필수] 개인정보 수집·이용 동의</b>{" "}
+                <a href="/privacy" style={{ textDecoration: "underline", color: "inherit" }}>전문 보기</a>
+                <details style={{ marginTop: "6px", fontSize: "12px", color: "var(--muted)" }}>
+                  <summary style={{ cursor: "pointer" }}>내용 보기</summary>
+                  <div style={{ marginTop: "4px", lineHeight: "1.4" }}>
+                    {privacyConsentSections.map((s) => (
+                      <p key={s.title} style={{ margin: "2px 0" }}>
+                        <b>{s.title}</b>: {s.content}
+                      </p>
+                    ))}
+                  </div>
+                </details>
+              </span>
+            </label>
+            {errors.consent && <span className="err" data-err="consent">{errors.consent}</span>}
+          </div>
+        </form>
+        <div className="sheet__ft" id="inqFt">
+          {errorMessage && <p className="err" style={{ textAlign: "center", marginBottom: "8px" }}>{errorMessage}</p>}
+          <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={isPending}>
+            {isPending ? "보내는 중…" : "문의 남기기"}
+          </button>
+          <small id="inqHint">희망 시간에 담당자가 연락드려요</small>
+        </div>
+      </section>
+    </>
+  );
+}
+export default InquirySheet;
