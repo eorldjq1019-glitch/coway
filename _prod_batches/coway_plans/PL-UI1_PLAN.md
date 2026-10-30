@@ -47,15 +47,16 @@ owns:
   - _prod_batches/REPORT_PL-UI1.md
 owns_source: 클로드 확인(서브 조사 10-31 + ls client/src/pages/*.css client/src/components/admin/*.css client/src/components/admin/*/*.css, 데모 콜센터 제외 — 실제로 있는 파일만 바꾸고 없는 파일은 REPORT 에 적고 넘어가라). 토큰: adminTokens.css:3-23 :root 라이트(accent #111 등), AdminShell.css:43-85 .admin-shell.admin-shell-dark 다크, :2-41 shadcn 변수 연결, :92-99 사이드바 #111 하드코딩. 관리자 화면 대부분이 var(--admin-*) 를 쓴다(admin-card-border 369·text-muted 368·text-main 338·card 185·accent-text 91·accent 81회) → 토큰 값 교체가 전 화면에 퍼진다. 하드코딩 색 상위: AdminShell.css 65·adminDarkControls.css 46·AdminProductCatalog.css 41·AdminPartnerStyles.css 35·AdminUserApproval.css 33·AdminProductCardGrid.css 27·AdminManualLeadModal.css 25·AdminNavAccordion.css 24·AdminPartnerCampaigns.css 20·AdminDashboard.css 19. 대화상자 adminDarkControls.css:11-17·57-63 불투명 고정 + :23-24 backdrop-filter:none !important. 대비 게이트 scripts/admin-qa/contrast-audit.browser.js: 부모로 올라가며 backgroundColor 알파 합성, **backdrop-filter·background-image 는 무시** → 글라스 층 밑색 알파 0.85 이상 + body 단색 배경 필수. CSS 원문 시험: adminTokens.test.ts(EXPECTED_TOKENS 이름이 :root 에 문자열로, 셸 CSS 의 .admin-shell.admin-shell-dark … --admin-bg: 형태), adminTokenAliases.test.ts, gate1.darkForbidden.test.tsx(AdminAuth.css 의 .admin-auth-page.admin-shell·display: grid), lib/colorLiteralGuard.test.ts, cssClassGuard.test.ts, minFontGuard.test.ts(11px 미만 금지), PartnerPipelineTabs.style.test.tsx:44-47(.partner-pipeline-tab {·.partner-pipeline-tab.is-active 문자열). 참고 구현(읽기만): A:/안티그래비티/코빌원/MY-DB/src/app/globals.css:275-300 .liquid-glass(blur·inset 하이라이트·::before 1.4px 그라데이션 테두리 mask-composite exclude).
 verify: cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 2
+attempt: 3
 prior_failure:
+  - 2차는 adminDarkControls.css 하나만 고친 뒤 하네스·시험을 백그라운드로 띄우고 "백그라운드 작업 2개 대기"로 멈췄다 — 하네스는 아예 돌리지 마라(클로드가 돌린다)
   - 1차는 순서 계획만 출력하고 파일을 하나도 바꾸지 않은 채 종료했다(조용한 무작업 종료). 계획 출력 뒤 바로 1번(시험 작성)부터 실제 파일 편집을 시작하라
 open:
   - none
 ---
 
-## 2차 이어서 하기 (먼저 읽어라)
-1차는 아무 파일도 바꾸지 않았다. 할 일 1번부터 시작하되, 순서 계획을 길게 출력하지 말고 바로 파일을 편집하라. 한 번에 다 못 하면 토큰·셸·글라스(adminTokens.css·adminGlass.css·AdminShell.css·adminDarkControls.css·AdminButtons.css·AdminPartnerStyles.css·AdminNavAccordion.css)까지를 먼저 끝내고 verify 통과 후 커밋하라 — 나머지 화면 CSS 하드코딩 교체는 REPORT 에 남은 목록으로 적어도 된다.
+## 3차 — 범위 축소·하네스 금지 (먼저 읽어라)
+**이번 차수 범위는 토큰·글라스·셸 7개 파일뿐**: adminTokens.css, adminGlass.css(새), AdminShell.css, adminDarkControls.css, AdminButtons.css, AdminPartnerStyles.css, AdminNavAccordion.css + 시험 adminTokens.test.ts·ui1.glassTheme.test.ts. 나머지 화면 CSS 의 하드코딩 색 교체는 하지 마라(다음 차수). **npm run harness·전체 npm test 를 돌리지 마라** — 단독으로 `npx vitest run client/src/pages/ui1.glassTheme.test.ts client/src/pages/adminTokens.test.ts client/src/pages/adminTokenAliases.test.ts client/src/lib/colorLiteralGuard.test.ts client/src/lib/cssClassGuard.test.ts client/src/lib/minFontGuard.test.ts --testTimeout=20000` 만 **포그라운드로** 돌려 통과시키고(경로가 다르면 git ls-files 로 찾아라), owns 파일만 경로 지정 add → 커밋 → REPORT. 전체 verify 는 클로드가 돌린다. 새 레인(main 기준)이라 2차 변경은 없다 — 처음부터.
 
 # PL-UI1 — 관리자 전면 개편(랜딩 v2 토큰 + Apple Liquid Glass, CSS 전용)
 
