@@ -1,0 +1,113 @@
+/* [COWAY ADMIN GLASS] Apple Liquid Glass 계층 스타일
+ * 적용 대상: 사이드바(.admin-shell-sidebar), 상단 바(.admin-shell-topbar), 대화상자(.admin-dialog 및 sheet)
+ * 주의: 카드, 표, 입력칸, 목록 행에는 적용 금지 (읽는 면은 불투명 유지)
+ * 밑색 알파: 라이트 >= 0.86, 다크 >= 0.86, 사이드바 >= 0.92
+ */
+
+/* 1. 사이드바 (데스크톱 & 모바일) */
+.admin-shell-sidebar {
+  background: rgba(13, 15, 26, 0.92) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.08), var(--admin-shadow-2);
+}
+
+/* 2. 상단 바 */
+.admin-shell-topbar {
+  background: rgba(255, 255, 255, 0.86) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--admin-card-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55), var(--admin-shadow-1);
+}
+
+.admin-shell.admin-shell-dark .admin-shell-topbar,
+html.admin-dark .admin-shell-topbar {
+  background: rgba(22, 26, 43, 0.86) !important;
+  border-bottom: 1px solid var(--admin-card-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.12), var(--admin-shadow-2);
+}
+
+/* 3. 대화상자 및 시트 */
+.admin-dialog,
+[data-slot="dialog-content"],
+[data-slot="sheet-content"] {
+  background: rgba(255, 255, 255, 0.88) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--admin-card-border) !important;
+  border-radius: var(--admin-radius-lg, 16px) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--admin-shadow-2) !important;
+}
+
+html.admin-dark .admin-dialog,
+.admin-shell.admin-shell-dark .admin-dialog,
+html.admin-dark [data-slot="dialog-content"],
+.admin-shell.admin-shell-dark [data-slot="dialog-content"],
+html.admin-dark [data-slot="sheet-content"],
+.admin-shell.admin-shell-dark [data-slot="sheet-content"] {
+  background: rgba(22, 26, 43, 0.90) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--admin-shadow-2) !important;
+}
+
+/* 4. 폴백 지원: backdrop-filter 미지원 브라우저 */
+@supports not (backdrop-filter: blur(1px)) {
+  .admin-shell-sidebar {
+    background: #0d0f1a !important;
+  }
+  .admin-shell-topbar {
+    background: var(--admin-card, #ffffff) !important;
+  }
+  .admin-shell.admin-shell-dark .admin-shell-topbar,
+  html.admin-dark .admin-shell-topbar {
+    background: var(--admin-card, #161a2b) !important;
+  }
+  .admin-dialog,
+  [data-slot="dialog-content"],
+  [data-slot="sheet-content"] {
+    background: var(--admin-card, #ffffff) !important;
+  }
+  html.admin-dark .admin-dialog,
+  .admin-shell.admin-shell-dark .admin-dialog,
+  html.admin-dark [data-slot="dialog-content"],
+  .admin-shell.admin-shell-dark [data-slot="dialog-content"],
+  html.admin-dark [data-slot="sheet-content"],
+  .admin-shell.admin-shell-dark [data-slot="sheet-content"] {
+    background: var(--admin-card, #161a2b) !important;
+  }
+}
+
+/* 5. 투명도 감소 접근성 선호 (prefers-reduced-transparency) */
+@media (prefers-reduced-transparency: reduce) {
+  .admin-shell-sidebar {
+    background: #0d0f1a !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .admin-shell-topbar {
+    background: var(--admin-card, #ffffff) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .admin-shell.admin-shell-dark .admin-shell-topbar,
+  html.admin-dark .admin-shell-topbar {
+    background: var(--admin-card, #161a2b) !important;
+  }
+  .admin-dialog,
+  [data-slot="dialog-content"],
+  [data-slot="sheet-content"] {
+    background: var(--admin-card, #ffffff) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html.admin-dark .admin-dialog,
+  .admin-shell.admin-shell-dark .admin-dialog,
+  html.admin-dark [data-slot="dialog-content"],
+  .admin-shell.admin-shell-dark [data-slot="dialog-content"],
+  html.admin-dark [data-slot="sheet-content"],
+  .admin-shell.admin-shell-dark [data-slot="sheet-content"] {
+    background: var(--admin-card, #161a2b) !important;
+  }
+}

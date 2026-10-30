@@ -1,13 +1,13 @@
 /* [COWAY ADMIN SHELL] 프리미엄 듀얼 테마 (Light 기본, Dark 전환) */
 .admin-shell {
-  min-height: 100vh; display: flex; background: var(--admin-bg, #f6f6f6);
-  color: var(--admin-text-main, #111111);
-  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif);
+  min-height: 100vh; display: flex; background: var(--admin-bg, #F7F8FB);
+  color: var(--admin-text-main, #1B1C1F);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   overflow-x: clip;
   word-break: keep-all;
   overflow-wrap: anywhere;
   --admin-on-amber: #1c1917;
-  --admin-info-text: #1e40af;
+  --admin-info-text: #2432AD;
   --background: var(--admin-card);
   --foreground: var(--admin-text-main);
   --card: var(--admin-card);
@@ -41,19 +41,19 @@
 }
 /* 어두운 화면의 기본값(블랙). 초록기 없는 중성 검정 — 표·로그를 오래 볼 때 눈이 덜 피로하다. */
 .admin-shell.admin-shell-dark {
-  --admin-bg: #0b0b0b; --admin-card: #171717; --admin-card-border: rgba(255, 255, 255, 0.12);
-  --admin-accent: #f5f5f5; --admin-accent-glow: rgba(245, 245, 245, 0.12);
-  --admin-text-main: #f0f0f0; --admin-text-muted: #a6a6a6;
-  --admin-sidebar-text-muted: #a6a6a6;
-  --admin-accent-text: #f5f5f5;
-  --admin-on-accent: #0b0b0b;
+  --admin-bg: #0D0F1A; --admin-card: #161A2B; --admin-card-border: rgba(255, 255, 255, 0.10);
+  --admin-accent: #8C98FF; --admin-accent-glow: rgba(140, 152, 255, 0.14);
+  --admin-text-main: #F2F3F7; --admin-text-muted: #B6B7BB;
+  --admin-sidebar-text-muted: rgba(255, 255, 255, 0.72);
+  --admin-accent-text: #B2BAFF;
+  --admin-on-accent: #0D0F1A;
   /* 어두운 배경에서는 옅은 쪽이 글씨색이 된다. */
-  --admin-danger: #f87171; --admin-danger-text: #fca5a5; --admin-danger-soft: rgba(248,113,113,0.12); --admin-danger-border: rgba(248,113,113,0.35);
+  --admin-danger: #FF6B73; --admin-danger-text: #FF9AA0; --admin-danger-soft: rgba(255, 107, 115, 0.12); --admin-danger-border: rgba(255, 107, 115, 0.35);
   --admin-warning: #fbbf24; --admin-warning-text: #fcd34d; --admin-warning-soft: rgba(251,191,36,0.12); --admin-warning-border: rgba(251,191,36,0.35);
-  --admin-success: #f5f5f5; --admin-success-text: #e5e5e5; --admin-success-soft: rgba(255,255,255,0.08); --admin-success-border: rgba(255,255,255,0.25);
+  --admin-success: #3FC6A0; --admin-success-text: #7FE0C4; --admin-success-soft: rgba(63, 198, 160, 0.12); --admin-success-border: rgba(63, 198, 160, 0.35);
   --admin-on-amber: #1c1917;
-  --admin-info-text: #93c5fd;
-  --admin-info-soft-base: rgba(147,197,253,0.12); --admin-info-border-base: rgba(147,197,253,0.35);
+  --admin-info-text: #8C98FF;
+  --admin-info-soft-base: rgba(140, 152, 255, 0.12); --admin-info-border-base: rgba(140, 152, 255, 0.35);
   --background: var(--admin-card);
   --foreground: var(--admin-text-main);
   --card: var(--admin-card);
@@ -91,7 +91,7 @@
 }
 .admin-shell-sidebar {
   width: 248px; flex: 0 0 248px; display: flex; flex-direction: column;
-  background: #111111; border-right: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(13, 15, 26, 0.92); border-right: 1px solid rgba(255, 255, 255, 0.10);
   color: #f5f5f5; padding: 20px 14px; box-sizing: border-box;
   /* 본문을 내려도 메뉴가 따라오도록 화면에 고정하고, 메뉴가 길면 사이드바 안에서만 스크롤한다. */
   position: sticky; top: 0; align-self: flex-start;
@@ -132,14 +132,14 @@
   color: var(--admin-text-main, #111111); display: flex; flex-direction: column;
 }
 .admin-shell-topbar {
-  height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 28px;
-  border-bottom: 1px solid var(--admin-card-border, #e5e5e5);
-  background: var(--admin-card, #ffffff);
-  position: sticky; top: 0; z-index: 20; color: var(--admin-text-main, #111111);
+  height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 28px;
+  border-bottom: 1px solid var(--admin-card-border, #E9EAEF);
+  background: rgba(255, 255, 255, 0.86);
+  position: sticky; top: 0; z-index: 20; color: var(--admin-text-main, #1B1C1F);
 }
 .admin-shell.admin-shell-dark .admin-shell-topbar {
-  border-bottom: 1px solid var(--admin-card-border, rgba(255, 255, 255, 0.12));
-  background: #171717; color: var(--admin-text-main, #f0f0f0);
+  border-bottom: 1px solid var(--admin-card-border, rgba(255, 255, 255, 0.10));
+  background: rgba(22, 26, 43, 0.86); color: var(--admin-text-main, #F2F3F7);
 }
 .admin-theme-toggle {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px;

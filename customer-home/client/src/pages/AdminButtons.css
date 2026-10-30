@@ -13,18 +13,30 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 32px;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: var(--admin-radius, 8px);
+  gap: 6px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--admin-radius, 12px);
   border: 1px solid transparent;
   font: inherit;
   font-size: var(--admin-fs-sm, 12px);
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+@media (max-width: 640px) {
+  .admin-btn {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+.admin-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--admin-accent-glow);
 }
 
 .admin-btn:disabled {
@@ -56,6 +68,14 @@
   filter: brightness(0.93);
 }
 
+.admin-btn-approve:active:not(:disabled),
+.btn-approve:active:not(:disabled),
+.btn-approve-primary:active:not(:disabled),
+.btn-partner-approve:active:not(:disabled) {
+  background: #2432AD;
+  border-color: #2432AD;
+}
+
 /* 거절·삭제·권한 회수처럼 되돌리기 어려운 동작 */
 .admin-btn-danger,
 .btn-reject,
@@ -77,8 +97,9 @@
 .admin-btn-outline,
 .btn-action-outline {
   background: var(--admin-card, #ffffff);
-  border-color: var(--admin-card-border, #e3e6e2);
-  color: var(--admin-text-main, #1c2a22);
+  border-color: var(--admin-card-border, #E9EAEF);
+  box-shadow: inset 0 0 0 1px var(--admin-card-border);
+  color: var(--admin-text-main, #1B1C1F);
 }
 .admin-btn-outline:hover:not(:disabled),
 .btn-action-outline:hover:not(:disabled) {
@@ -96,7 +117,7 @@
   justify-content: center;
   gap: 5px;
   padding: 10px 14px;
-  border-radius: var(--admin-radius, 8px);
+  border-radius: var(--admin-radius, 12px);
   border-width: 1px;
   border-style: solid;
   font: inherit;
