@@ -67,10 +67,15 @@ owns:
   - _prod_batches/REPORT_PL-CS1.md
 owns_source: 클로드 확인 — git grep -lE "공식 또는 대리점" -- client/src client/index.html shared server(customer-home, md 제외) 중 관리자(경로·파일명에 admin/Admin/adminHelp) 제외 33개 + 같은 조건의 시험 21개 + 다른 로케일 7개(ko 외 en·id·ja·ms·th·vi·zh — 같은 키의 번역). 운영 고객 사이트 제목 코웨이 공식대리점 온라인 쇼룸  또는  렌탈 맞춤 상담(index.html·seoMeta·storeSeo*). ko.json 은 관리자 문구 키도 함께 들어 있다 — 관리자 키(admin·roleMenuPerms 등)는 건드리지 마라. 법인명 shared/businessInfoDefaults.ts "주식회사 코웨이더좋은대리점" 은 법적 표기(사장님이 개인사업자 정보 줄 때 바꾼다). 운영 처리방침·약관 **본문**은 DB(legal_docs)라 이 계약 밖 — 코드 기본값(server/db/legalDefaults.*.ts)만.
 verify: cd customer-home && HARNESS_SKIP_FACTS=1 npm run harness
-attempt: 1
+attempt: 2
+prior_failure:
+  - 1차는 50개 파일 글자를 바꿨지만 커밋·REPORT 없이 종료했다(대상 파일에 공식·대리점 6줄 남음)
 open:
   - none
 ---
+
+## 2차 이어서 하기 (먼저 읽어라)
+작업 트리에 1차 변경(50개 파일)이 미커밋으로 있다. 되돌리지 말고 이어서: 남은 공식·대리점 줄을 마저 바꾸고, 새 시험 cs1.noOfficialWords.test.ts 와 기존 시험을 단독으로 돌린 뒤 verify 포그라운드 끝까지 exit 0 → owns 파일만 경로 지정 add → 커밋 → REPORT.
 
 # PL-CS1 — 고객 사이트 "공식·대리점" 제거(브랜드 장팀장렌탈)
 
