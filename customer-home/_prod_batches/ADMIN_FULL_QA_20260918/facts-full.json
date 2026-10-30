@@ -2,9 +2,9 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "2f1798fa-c97f-4dd6-b906-dc71741da343",
-    "startedAt": "2026-10-30T15:12:32.830Z",
-    "commit": "0f1398b4cbfb5035894bd7e51c1c22addd324fcf",
+    "nonce": "20b795c5-b9a2-4876-a8d9-4a61704cb7a9",
+    "startedAt": "2026-10-30T20:39:17.215Z",
+    "commit": "f3619f45be08ae4240ce47647afabc685c5807a3",
     "mode": "emulator"
   },
   "routes": {
@@ -17,8 +17,8 @@
       "pass": true
     },
     "/admin": {
-      "heading": "지점 현황",
-      "expectHeading": "지점 현황",
+      "heading": "오늘 지점 현황",
+      "expectHeading": "오늘 지점 현황",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/admin.png",
@@ -90,8 +90,8 @@
       "pass": true
     },
     "/admin/customers": {
-      "heading": "상담 전환 및 시스템 운영 관리",
-      "expectHeading": "상담 전환 및 시스템 운영 관리",
+      "heading": "상담 관리",
+      "expectHeading": "상담 관리",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/customers.png",
@@ -139,16 +139,16 @@
       "pass": true
     },
     "/admin/partner-hub": {
-      "heading": "세컨드잡 운영 허브",
-      "expectHeading": "세컨드잡 운영 허브",
+      "heading": "세컨드잡 운영",
+      "expectHeading": "세컨드잡 운영",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-hub.png",
       "pass": true
     },
     "/admin/partner-content": {
-      "heading": "세컨드잡 콘텐츠 스튜디오",
-      "expectHeading": "세컨드잡 콘텐츠 스튜디오",
+      "heading": "세컨드잡 공개 콘텐츠",
+      "expectHeading": "세컨드잡 공개 콘텐츠",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-content.png",
@@ -195,8 +195,8 @@
       "pass": true
     },
     "/admin/insights": {
-      "heading": "운영 대시보드",
-      "expectHeading": "운영 대시보드",
+      "heading": "상담 성과 분석",
+      "expectHeading": "상담 성과 분석",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/insights.png",
@@ -227,8 +227,8 @@
       "pass": true
     },
     "/admin/overview": {
-      "heading": "전체 현황",
-      "expectHeading": "전체 현황",
+      "heading": "전체 지점 현황",
+      "expectHeading": "전체 지점 현황",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/overview.png",
@@ -437,7 +437,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:92264198e984b6a130b7b13b:0dbf3cb43c35895983d4d3ca6c362155:98f3fb66983953b235211858c949d0a5",
+        "actual": "enc:v1:9215783f23e9fca0ff55860a:b58263443bb5756a4ae3638142310755:f5072340e808e0221d8bb9fcb7933aad",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -733,8 +733,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "CWA2AAQV",
-        "expected": "CWA2AAQV"
+        "actual": "CWUBTRNV",
+        "expected": "CWUBTRNV"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -812,12 +812,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1793373075,
-          "_nanoseconds": 634000000
+          "_seconds": 1793392683,
+          "_nanoseconds": 522000000
         },
         "expected": {
-          "_seconds": 1793373075,
-          "_nanoseconds": 634000000
+          "_seconds": 1793392683,
+          "_nanoseconds": 522000000
         }
       },
       "consoleErrors": [],
@@ -1723,8 +1723,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1793373150259",
-        "expected": "qa_cfg_1793373150259"
+        "actual": "qa_cfg_1793392754653",
+        "expected": "qa_cfg_1793392754653"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -1995,7 +1995,7 @@
     "skipped": 0
   },
   "ux": {
-    "total": 332,
+    "total": 336,
     "contrast": 0,
     "clip": 0,
     "overlap": 0,
@@ -2052,8 +2052,8 @@
       "pc:light:/partner-referrals",
       "pc:light:/partner-hub",
       "pc:light:/partner-hub#운영 분석",
-      "pc:light:/partner-hub#콘텐츠 스튜디오",
-      "pc:light:/partner-hub#세컨드잡 홈 화면",
+      "pc:light:/partner-hub#공개 콘텐츠",
+      "pc:light:/partner-hub#홈 화면 문구",
       "pc:light:/partner-hub#추천 캠페인",
       "pc:light:/partner-hub#사이트 설정",
       "pc:light:/partner-content",
@@ -2067,15 +2067,16 @@
       "pc:light:/partner-content#FAQ",
       "pc:light:/partner-content#후기",
       "pc:light:/partner-frontend",
-      "pc:light:/partner-frontend#히어로 슬라이드",
-      "pc:light:/partner-frontend#커리어 카드",
+      "pc:light:[예전홈자료]",
+      "pc:light:[예전홈자료#히어로 슬라이드]",
+      "pc:light:[예전홈자료#커리어 카드]",
       "pc:light:/partner-campaigns",
       "pc:light:/partner-messages",
       "pc:light:/partner-analytics",
       "pc:light:/partner-settings",
       "pc:light:/insights",
       "pc:light:/pricing-rules",
-      "pc:light:/pricing-rules#전역 정책 & 특판코드",
+      "pc:light:/pricing-rules#공통 할인 정책·특판 코드",
       "pc:light:/pricing-rules#가격표 엑셀 일괄",
       "pc:light:/pricing-rules#가격 이력 조회",
       "pc:light:/pricing-rules#특판 성과 분석",
@@ -2135,8 +2136,8 @@
       "pc:dark:/partner-referrals",
       "pc:dark:/partner-hub",
       "pc:dark:/partner-hub#운영 분석",
-      "pc:dark:/partner-hub#콘텐츠 스튜디오",
-      "pc:dark:/partner-hub#세컨드잡 홈 화면",
+      "pc:dark:/partner-hub#공개 콘텐츠",
+      "pc:dark:/partner-hub#홈 화면 문구",
       "pc:dark:/partner-hub#추천 캠페인",
       "pc:dark:/partner-hub#사이트 설정",
       "pc:dark:/partner-content",
@@ -2150,15 +2151,16 @@
       "pc:dark:/partner-content#FAQ",
       "pc:dark:/partner-content#후기",
       "pc:dark:/partner-frontend",
-      "pc:dark:/partner-frontend#히어로 슬라이드",
-      "pc:dark:/partner-frontend#커리어 카드",
+      "pc:dark:[예전홈자료]",
+      "pc:dark:[예전홈자료#히어로 슬라이드]",
+      "pc:dark:[예전홈자료#커리어 카드]",
       "pc:dark:/partner-campaigns",
       "pc:dark:/partner-messages",
       "pc:dark:/partner-analytics",
       "pc:dark:/partner-settings",
       "pc:dark:/insights",
       "pc:dark:/pricing-rules",
-      "pc:dark:/pricing-rules#전역 정책 & 특판코드",
+      "pc:dark:/pricing-rules#공통 할인 정책·특판 코드",
       "pc:dark:/pricing-rules#가격표 엑셀 일괄",
       "pc:dark:/pricing-rules#가격 이력 조회",
       "pc:dark:/pricing-rules#특판 성과 분석",
@@ -2218,8 +2220,8 @@
       "m375:light:/partner-referrals",
       "m375:light:/partner-hub",
       "m375:light:/partner-hub#운영 분석",
-      "m375:light:/partner-hub#콘텐츠 스튜디오",
-      "m375:light:/partner-hub#세컨드잡 홈 화면",
+      "m375:light:/partner-hub#공개 콘텐츠",
+      "m375:light:/partner-hub#홈 화면 문구",
       "m375:light:/partner-hub#추천 캠페인",
       "m375:light:/partner-hub#사이트 설정",
       "m375:light:/partner-content",
@@ -2233,15 +2235,16 @@
       "m375:light:/partner-content#FAQ",
       "m375:light:/partner-content#후기",
       "m375:light:/partner-frontend",
-      "m375:light:/partner-frontend#히어로 슬라이드",
-      "m375:light:/partner-frontend#커리어 카드",
+      "m375:light:[예전홈자료]",
+      "m375:light:[예전홈자료#히어로 슬라이드]",
+      "m375:light:[예전홈자료#커리어 카드]",
       "m375:light:/partner-campaigns",
       "m375:light:/partner-messages",
       "m375:light:/partner-analytics",
       "m375:light:/partner-settings",
       "m375:light:/insights",
       "m375:light:/pricing-rules",
-      "m375:light:/pricing-rules#전역 정책 & 특판코드",
+      "m375:light:/pricing-rules#공통 할인 정책·특판 코드",
       "m375:light:/pricing-rules#가격표 엑셀 일괄",
       "m375:light:/pricing-rules#가격 이력 조회",
       "m375:light:/pricing-rules#특판 성과 분석",
@@ -2301,8 +2304,8 @@
       "m375:dark:/partner-referrals",
       "m375:dark:/partner-hub",
       "m375:dark:/partner-hub#운영 분석",
-      "m375:dark:/partner-hub#콘텐츠 스튜디오",
-      "m375:dark:/partner-hub#세컨드잡 홈 화면",
+      "m375:dark:/partner-hub#공개 콘텐츠",
+      "m375:dark:/partner-hub#홈 화면 문구",
       "m375:dark:/partner-hub#추천 캠페인",
       "m375:dark:/partner-hub#사이트 설정",
       "m375:dark:/partner-content",
@@ -2316,15 +2319,16 @@
       "m375:dark:/partner-content#FAQ",
       "m375:dark:/partner-content#후기",
       "m375:dark:/partner-frontend",
-      "m375:dark:/partner-frontend#히어로 슬라이드",
-      "m375:dark:/partner-frontend#커리어 카드",
+      "m375:dark:[예전홈자료]",
+      "m375:dark:[예전홈자료#히어로 슬라이드]",
+      "m375:dark:[예전홈자료#커리어 카드]",
       "m375:dark:/partner-campaigns",
       "m375:dark:/partner-messages",
       "m375:dark:/partner-analytics",
       "m375:dark:/partner-settings",
       "m375:dark:/insights",
       "m375:dark:/pricing-rules",
-      "m375:dark:/pricing-rules#전역 정책 & 특판코드",
+      "m375:dark:/pricing-rules#공통 할인 정책·특판 코드",
       "m375:dark:/pricing-rules#가격표 엑셀 일괄",
       "m375:dark:/pricing-rules#가격 이력 조회",
       "m375:dark:/pricing-rules#특판 성과 분석",
@@ -2341,13 +2345,12 @@
     ],
     "reads": {
       "/admin": {
-        "total": 339,
+        "total": 337,
         "byCollection": {
           "users": 28,
-          "systemConfigs": 2,
           "agentAttendances": 17,
-          "consultationRequests": 78,
           "operatorNotifications": 6,
+          "consultationRequests": 78,
           "productPositions": 27,
           "productRentalPlans": 36,
           "products": 143,
@@ -2421,8 +2424,8 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "consultationRequests": 5,
+          "operatorNotifications": 6,
           "organizationUnits": 2
         }
       },
@@ -2431,8 +2434,8 @@
         "byCollection": {
           "users": 20,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "consultationRequests": 27,
+          "operatorNotifications": 6,
           "productRentalPlans": 36,
           "productPositions": 27,
           "products": 143,
@@ -2440,20 +2443,20 @@
         }
       },
       "/admin/marketing-consents": {
-        "total": 48,
+        "total": 46,
         "byCollection": {
           "users": 5,
           "consultationRequests": 31,
-          "systemConfigs": 2,
           "agentAttendances": 2,
           "operatorNotifications": 6,
           "organizationUnits": 2
         }
       },
       "/admin/callcenter": {
-        "total": 1,
+        "total": 3,
         "byCollection": {
-          "users": 1
+          "users": 1,
+          "systemConfigs": 2
         }
       },
       "/admin/growth": {
@@ -2461,11 +2464,11 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
-          "promotionRules": 1,
           "productCompatibilityRules": 1,
-          "productRentalPlans": 36,
+          "promotionRules": 1,
+          "operatorNotifications": 6,
           "productPositions": 27,
+          "productRentalPlans": 36,
           "products": 143,
           "organizationUnits": 2
         }
@@ -2477,8 +2480,8 @@
           "agentAttendances": 2,
           "operatorNotifications": 6,
           "consultationRequests": 26,
-          "compliance_flags": 1,
-          "organizationUnits": 2
+          "organizationUnits": 2,
+          "compliance_flags": 1
         }
       },
       "/admin/partner-referrals": {
@@ -2490,11 +2493,11 @@
           "referralUsages": 0,
           "referralCodes": 28,
           "siteSettings": 8,
+          "settlements": 6,
           "consultationRequests": 0,
           "attributionDisputes": 1,
           "organizationUnits": 2,
           "rewardAdjustments": 0,
-          "settlements": 6,
           "partnerSettlements": 0
         }
       },
@@ -2502,12 +2505,12 @@
         "total": 48,
         "byCollection": {
           "users": 4,
-          "agentAttendances": 2,
           "siteSettings": 2,
+          "agentAttendances": 2,
+          "appNotifications": 1,
           "referralUsages": 0,
           "operatorNotifications": 6,
           "trackingEvents": 0,
-          "appNotifications": 1,
           "consultationRequests": 23,
           "referralCodes": 8,
           "organizationUnits": 2
@@ -2518,17 +2521,17 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "contentItems": 0,
           "operatorNotifications": 6,
+          "contentItems": 0,
           "organizationUnits": 2
         }
       },
       "/admin/partner-frontend": {
-        "total": 13,
+        "total": 15,
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "partnerHeroSlides": 0,
+          "siteSettings": 2,
           "operatorNotifications": 6,
           "organizationUnits": 2
         }
@@ -2538,10 +2541,10 @@
         "byCollection": {
           "users": 4,
           "agentAttendances": 2,
-          "trackingEvents": 0,
-          "campaigns": 2,
-          "consultationRequests": 50,
           "operatorNotifications": 6,
+          "campaigns": 2,
+          "trackingEvents": 0,
+          "consultationRequests": 50,
           "promoLinks": 0,
           "organizationUnits": 2,
           "referralCodes": 8
@@ -2560,16 +2563,16 @@
         "total": 59,
         "byCollection": {
           "users": 3,
-          "siteSettings": 2,
           "agentAttendances": 2,
-          "referralUsages": 0,
+          "siteSettings": 2,
           "appNotifications": 1,
-          "trackingEvents": 0,
           "operatorNotifications": 6,
-          "consultationRequests": 23,
           "settlements": 2,
-          "partnerSettlements": 0,
+          "referralUsages": 0,
           "rewardAdjustments": 0,
+          "partnerSettlements": 0,
+          "trackingEvents": 0,
+          "consultationRequests": 23,
           "referralCodes": 18,
           "organizationUnits": 2
         }
@@ -2599,21 +2602,23 @@
         "total": 18,
         "byCollection": {
           "users": 3,
-          "systemConfigs": 4,
+          "systemConfigs": 2,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "special_codes": 1,
-          "organizationUnits": 2
+          "operatorNotifications": 6,
+          "organizationUnits": 2,
+          "system_feature_flags": 2
         }
       },
       "/admin/legal": {
-        "total": 16,
+        "total": 18,
         "byCollection": {
           "users": 3,
-          "agentAttendances": 2,
+          "systemConfigs": 2,
           "legal_docs": 2,
-          "history": 1,
+          "agentAttendances": 2,
           "operatorNotifications": 6,
+          "history": 1,
           "organizationUnits": 2
         }
       },
@@ -2622,10 +2627,10 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "systemConfigurations": 1,
           "operatorNotifications": 6,
           "systemConfigs": 2,
-          "organizationUnits": 2
+          "organizationUnits": 2,
+          "systemConfigurations": 1
         }
       },
       "/admin/overview": {
