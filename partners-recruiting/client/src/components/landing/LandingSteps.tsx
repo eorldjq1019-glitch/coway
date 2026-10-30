@@ -1,4 +1,5 @@
 import React from "react";
+import { LandingText } from "./LandingText";
 
 export function LandingSteps() {
   return (
@@ -6,10 +7,9 @@ export function LandingSteps() {
       <div className="ch__side">
         <div className="ch__ico" aria-hidden="true">📲</div>
         <h2 className="ch__t" id="stepTitle">
-          문의 한 번이면<br />
-          <span className="mark">담당자가 끝까지</span>
+          <LandingText k="steps.title" />
         </h2>
-        <p className="ch__d">문의부터 첫 입금까지 4단계</p>
+        <p className="ch__d"><LandingText k="steps.desc" /></p>
       </div>
       <div className="ch__body">
         <ol className="phones" id="phones">
@@ -32,8 +32,8 @@ export function LandingSteps() {
             </div>
             <div>
               <span className="ph__n">STEP 01</span>
-              <h3>무료 상담 문의</h3>
-              <p>원하는 시간과 연락 방법을 고르면 담당 매니저가 배정돼요.</p>
+              <h3><LandingText k="steps.1.title" /></h3>
+              <p><LandingText k="steps.1.desc" /></p>
             </div>
           </li>
           <li className="ph">
@@ -48,8 +48,8 @@ export function LandingSteps() {
             </div>
             <div>
               <span className="ph__n">STEP 02</span>
-              <h3>지점 담당자 안내</h3>
-              <p>하는 일과 수수료를 먼저 듣고, 계약과 시작 자료를 안내받아요.</p>
+              <h3><LandingText k="steps.2.title" /></h3>
+              <p><LandingText k="steps.2.desc" /></p>
             </div>
           </li>
           <li className="ph">
@@ -65,8 +65,8 @@ export function LandingSteps() {
             </div>
             <div>
               <span className="ph__n">STEP 03</span>
-              <h3>전용 앱으로 접수</h3>
-              <p>지인이 렌탈을 원하면 앱으로 바로 접수해요. 사용법은 담당자가 알려 드려요.</p>
+              <h3><LandingText k="steps.3.title" /></h3>
+              <p><LandingText k="steps.3.desc" /></p>
             </div>
           </li>
           <li className="ph">
@@ -82,13 +82,13 @@ export function LandingSteps() {
             </div>
             <div>
               <span className="ph__n">STEP 04</span>
-              <h3>다음 달 말일 입금</h3>
-              <p>계약이 확정된 다음 달 말일, 3.3%를 뗀 금액이 등록 계좌로 들어와요.</p>
+              <h3><LandingText k="steps.4.title" /></h3>
+              <p><LandingText k="steps.4.desc" /></p>
             </div>
           </li>
         </ol>
         <div className="dots" id="phoneDots" role="group" aria-label="단계 넘기기"></div>
-        <p className="note">앱 화면은 이해를 돕기 위한 예시이며 실제 화면과 다를 수 있습니다.</p>
+        <p className="note"><LandingText k="steps.note" /></p>
       </div>
     </section>
   );

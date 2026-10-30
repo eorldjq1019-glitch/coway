@@ -1,6 +1,7 @@
 import React from "react";
 import { trpc } from "@/lib/trpc";
 import { useFaqFilter, type FaqSource } from "@/hooks/useFaqFilter";
+import { LandingText } from "./LandingText";
 
 export function LandingFaq() {
   const { data: faqData } = trpc.public.content.useQuery({ type: "faq" });
@@ -10,8 +11,8 @@ export function LandingFaq() {
     <section className="ch" id="faq" aria-labelledby="faqTitle">
       <div className="ch__side">
         <div className="ch__ico" aria-hidden="true">💬</div>
-        <h2 className="ch__t" id="faqTitle">자주 묻는<br /><span className="mark">질문</span></h2>
-        <p className="ch__d">공식대리점 안내 답변을 그대로 옮겼어요</p>
+        <h2 className="ch__t" id="faqTitle"><LandingText k="faq.title" /></h2>
+        <p className="ch__d"><LandingText k="faq.desc" /></p>
       </div>
       <div className="ch__body">
         <div className="faq-chips" role="group" aria-label="질문 분류">

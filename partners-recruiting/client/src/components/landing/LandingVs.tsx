@@ -1,4 +1,5 @@
 import React from "react";
+import { LandingText } from "./LandingText";
 
 export interface LandingVsProps {
   onInquiry?: () => void;
@@ -19,30 +20,29 @@ export function LandingVs({ onInquiry }: LandingVsProps) {
       <div className="ch__side">
         <div className="ch__ico" aria-hidden="true">💡</div>
         <h2 className="ch__t" id="vsTitle">
-          같은 정수기인데,<br />
-          <span className="mark">왜 소개로 살까요</span>
+          <LandingText k="vs.title" />
         </h2>
-        <p className="ch__d">이게 소개가 되는 이유</p>
+        <p className="ch__d"><LandingText k="vs.desc" /></p>
       </div>
       <div className="ch__body">
         <div className="vs">
           <div className="mc mc--soft">
-            <h3>처음 연락 온 곳에서 바로 가입</h3>
-            <b className="big">안내받은 혜택만</b>
+            <h3><LandingText k="vs.direct.title" /></h3>
+            <b className="big"><LandingText k="vs.direct.lead" /></b>
           </div>
           <div className="mc mc--blue">
-            <h3>소개받고 비교한 뒤 가입</h3>
-            <b className="big">받을 수 있는 혜택 전부 확인</b>
+            <h3><LandingText k="vs.referral.title" /></h3>
+            <b className="big"><LandingText k="vs.referral.lead" /></b>
             <ul>
-              <li>모델별 혜택 비교</li>
-              <li>약정·관리 방식 맞추기</li>
-              <li>카드 제휴 할인 확인</li>
+              <li><LandingText k="vs.referral.item1" /></li>
+              <li><LandingText k="vs.referral.item2" /></li>
+              <li><LandingText k="vs.referral.item3" /></li>
             </ul>
           </div>
         </div>
-        <p className="note">*혜택은 제품·시기·조건마다 달라 상담에서 확인합니다</p>
+        <p className="note"><LandingText k="vs.note" /></p>
         <button className="stripe" type="button" data-sheet data-ev="cta_vs" onClick={handleInquiryClick}>
-          약정 끝나 가는 지인이 있다면<small>문의하기 ›</small>
+          <LandingText k="vs.cta" /><small>문의하기 ›</small>
         </button>
       </div>
     </section>

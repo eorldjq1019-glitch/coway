@@ -2,6 +2,7 @@ import React, { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { LandingText } from "./LandingText";
 
 const METHOD_CONFIG = [
   { key: "phone", label: "전화", korean: "전화" },
@@ -50,16 +51,16 @@ export function LandingApply({ onInquiry }: LandingApplyProps) {
     <section className="ch" id="apply" aria-labelledby="applyTitle">
       <div className="ch__side">
         <div className="ch__ico" aria-hidden="true">✉️</div>
-        <h2 className="ch__t" id="applyTitle">가볍게,<br /><span className="mark">상담부터</span></h2>
-        <p className="ch__d">신청한다고 가입·결제되지 않아요</p>
+        <h2 className="ch__t" id="applyTitle"><LandingText k="apply.title" /></h2>
+        <p className="ch__d"><LandingText k="apply.desc" /></p>
       </div>
       <div className="ch__body">
         <button className="stripe" type="button" data-sheet data-ev="cta_apply_sheet" onClick={handleInquiryClick}>
-          간편 문의 남기기<small>1분 ›</small>
+          <LandingText k="apply.sheet.btn" /><small>1분 ›</small>
         </button>
         <div className="mc">
           <fieldset className="method">
-            <legend>공식 신청서로 바로 가기 — 안내받을 방법</legend>
+            <legend><LandingText k="apply.legend" /></legend>
             {enabledMethods.map((m) => (
               <label key={m.key}>
                 <input
@@ -89,7 +90,7 @@ export function LandingApply({ onInquiry }: LandingApplyProps) {
           </fieldset>
           <div className="apply__btns">
             <Link className="btn btn--line btn--block" id="applyGo" href="/apply" data-ev="apply_official">
-              공식 상담 신청서 열기
+              <LandingText k="apply.official.btn" />
             </Link>
             {kakaoUrl && (
               <a
@@ -101,12 +102,12 @@ export function LandingApply({ onInquiry }: LandingApplyProps) {
                 data-ev="apply_kakao"
                 onClick={handleKakaoClick}
               >
-                카카오 채널로 먼저 물어보기
+                <LandingText k="apply.kakao.btn" />
               </a>
             )}
           </div>
           <p className="apply__legal">
-            이 링크로 공식대리점에 가입하면 추천인(이 페이지 운영자)에게 수수료가 발생할 수 있습니다.
+            <LandingText k="apply.legal" />
           </p>
         </div>
       </div>

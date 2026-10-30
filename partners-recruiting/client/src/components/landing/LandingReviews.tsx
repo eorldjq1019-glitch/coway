@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
+import { LandingText } from "./LandingText";
 
 export function LandingReviews() {
   const { data: testimonials, isLoading } = trpc.public.content.useQuery({ type: "testimonial" });
@@ -53,8 +54,8 @@ export function LandingReviews() {
     <section className="rv" id="reviews" aria-labelledby="rvTitle">
       <div className="rv__head">
         <div>
-          <h2 className="ch__t" id="rvTitle">먼저 시작한 분들의<br /><span className="mark">활동 후기</span></h2>
-          <p className="ch__d">공식대리점 활동자들이 직접 남긴 후기예요</p>
+          <h2 className="ch__t" id="rvTitle"><LandingText k="reviews.title" /></h2>
+          <p className="ch__d"><LandingText k="reviews.desc" /></p>
         </div>
         <div className="rv__ctl">
           <button type="button" className="rv__btn" id="rvPrev" onClick={() => handleScroll(-1)} aria-label="이전 후기">‹</button>

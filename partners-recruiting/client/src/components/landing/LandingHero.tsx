@@ -9,6 +9,7 @@ import {
 import { trpc } from "@/lib/trpc";
 import { gaCtaClick } from "@/lib/ga4";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
+import { LandingText } from "./LandingText";
 
 export interface LandingHeroProps {
   onInquiry?: () => void;
@@ -108,15 +109,15 @@ export function LandingHero({ onInquiry }: LandingHeroProps) {
               <img src="/landing/hero-person.webp" alt="정장 차림에 선글라스를 쓰고 팔짱을 낀 장팀장" width="739" height="1500" fetchPriority="high" />
             </picture>
             <div className="px__badges" aria-label="핵심 조건">
-              <span className="kb kb--1"><b>₩0</b>가입비·교육비</span>
-              <span className="kb kb--2"><b>NO</b>출퇴근·의무 실적</span>
-              <span className="kb kb--3"><b>3.3%</b>사업소득 처리</span>
+              <span className="kb kb--1"><b>₩0</b><LandingText k="hero.badge1" /></span>
+              <span className="kb kb--2"><b>NO</b><LandingText k="hero.badge2" /></span>
+              <span className="kb kb--3"><b>3.3%</b><LandingText k="hero.badge3" /></span>
             </div>
             <p className="px__tag">
               <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
                 <path d="M1 12 L2.5 3 L6.5 7 L9 1.5 L11.5 7 L15.5 3 L17 12 Z" fill="#FDBA39" stroke="#1B1C1F" strokeWidth="1.2" strokeLinejoin="round" />
               </svg>
-              <b>장팀장</b> 렌탈 상담 팀장
+              <b>장팀장</b> <LandingText k="hero.tag.role" />
             </p>
           </motion.div>
           <div className="px__fade" aria-hidden="true"></div>
@@ -129,10 +130,10 @@ export function LandingHero({ onInquiry }: LandingHeroProps) {
           </p>
         )}
         <div className="mh__cta">
-          <button className="btn btn--primary" type="button" data-sheet data-ev="cta_hero" onClick={handleInquiryClick}>1분 무료 상담 문의</button>
-          <a className="btn btn--line" href="#calc" data-ev="cta_hero_calc" onClick={handleCalcClick}>예상 수입 계산</a>
+          <button className="btn btn--primary" type="button" data-sheet data-ev="cta_hero" onClick={handleInquiryClick}><LandingText k="hero.cta.inquiry" /></button>
+          <a className="btn btn--line" href="#calc" data-ev="cta_hero_calc" onClick={handleCalcClick}><LandingText k="hero.cta.calc" /></a>
         </div>
-        <p className="mh__note">공식대리점 공식 안내(기준: 2026-09) 내용을 옮겼습니다.</p>
+        <p className="mh__note"><LandingText k="hero.note" /></p>
       </div>
     </>
   );

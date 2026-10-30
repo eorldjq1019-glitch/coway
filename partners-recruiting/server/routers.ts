@@ -18,6 +18,7 @@ import { resolveReferralCode } from "./db/referralLookup.js";
 import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
 import { assertApplyDayOpen } from "./applyDayLock.js";
 import { assertContactMethodEnabled, readEnabledContactMethods } from "./applyContactMethods.js";
+import { sanitizeLandingTexts } from "../shared/landingTexts.js";
 
 export const appRouter = router({
   system: systemRouter,
@@ -32,7 +33,7 @@ export const appRouter = router({
         kakaoChannelUrl, heroTopEarning, heroAvgEarning, heroOfficeWorkerAvg,
         recruitingClaims, businessInfo, commission, commissionTable, slides, cards, faqList,
         heroEyebrowRaw, heroHeadlineRaw, heroStatLineRaw, applyLockedWeekdaysRaw,
-        applyContactMethodsRaw,
+        applyContactMethodsRaw, landingTextsRaw,
       ] = await Promise.all([
         getSetting("kakaoChannelUrl"), getSetting("heroTopEarning"), getSetting("heroAvgEarning"),
         getSetting("heroOfficeWorkerAvg"), getRecruitingClaims(), getBusinessInfo(),
@@ -42,6 +43,7 @@ export const appRouter = router({
         readCmsOrNull(() => listContent("faq", "ko"), "cmsStatus.faq"),
         getSetting("heroEyebrow"), getSetting("heroHeadline"), getSetting("heroStatLine"),
         getSetting("applyLockedWeekdays"), getSetting("applyContactMethods"),
+        readCmsOrNull(() => getSetting("landingTexts"), "landingTexts"),
       ]);
 
       const cmsStatus = {
@@ -72,10 +74,12 @@ export const appRouter = router({
         statLine: heroStatLineRaw?.trim() ? heroStatLineRaw.trim() : null,
       };
 
+      const landingTexts = sanitizeLandingTexts(landingTextsRaw);
+
       return {
         kakaoChannelUrl, heroTopEarning: heroTopEarning || null, heroAvgEarning: heroAvgEarning || null,
         heroOfficeWorkerAvg: heroOfficeWorkerAvg || null, recruitingClaims, businessInfo, commission,
-        commissionTable, cmsStatus, heroCopy, applyLockedWeekdays, applyContactMethods,
+        commissionTable, cmsStatus, heroCopy, applyLockedWeekdays, applyContactMethods, landingTexts,
       };
     }),
     submitConsultation: publicProcedure.input(consultationInputSchema).mutation(async ({ input, ctx }) => {

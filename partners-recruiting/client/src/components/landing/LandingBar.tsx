@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { LandingText } from "./LandingText";
 
 export interface LandingBarProps {
   onInquiry?: () => void;
@@ -61,8 +62,8 @@ export function LandingBar({ onInquiry }: LandingBarProps) {
             data-ev="cta_bar"
             onClick={handleClick}
           >
-            <span className="bar__sub">가입비 0원 · 상담 무료 · 문의만으로 가입되지 않아요</span>
-            <span className="bar__main">신청 문의하기</span>
+            <span className="bar__sub"><LandingText k="bar.sub" /></span>
+            <span className="bar__main"><LandingText k="bar.main" /></span>
           </a>
           <a
             className="top"

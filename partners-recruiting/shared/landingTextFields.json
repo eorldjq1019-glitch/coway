@@ -1,0 +1,641 @@
+[
+  {
+    "key": "hero.badge1",
+    "section": "히어로",
+    "label": "뱃지 1 안내",
+    "default": "가입비·교육비",
+    "max": 30
+  },
+  {
+    "key": "hero.badge2",
+    "section": "히어로",
+    "label": "뱃지 2 안내",
+    "default": "출퇴근·의무 실적",
+    "max": 40
+  },
+  {
+    "key": "hero.badge3",
+    "section": "히어로",
+    "label": "뱃지 3 안내",
+    "default": "사업소득 처리",
+    "max": 30
+  },
+  {
+    "key": "hero.tag.role",
+    "section": "히어로",
+    "label": "담당자 직함 태그",
+    "default": "렌탈 상담 팀장",
+    "max": 30
+  },
+  {
+    "key": "hero.cta.inquiry",
+    "section": "히어로",
+    "label": "상담 문의 버튼",
+    "default": "1분 무료 상담 문의",
+    "max": 40
+  },
+  {
+    "key": "hero.cta.calc",
+    "section": "히어로",
+    "label": "수입 계산 버튼",
+    "default": "예상 수입 계산",
+    "max": 30
+  },
+  {
+    "key": "hero.note",
+    "section": "히어로",
+    "label": "하단 기준 안내",
+    "default": "공식대리점 공식 안내(기준: 2026-09) 내용을 옮겼습니다.",
+    "max": 70
+  },
+
+  {
+    "key": "what.title",
+    "section": "하는 일",
+    "label": "섹션 제목",
+    "default": "영업 말고,\n**소개만** 해요",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "what.desc",
+    "section": "하는 일",
+    "label": "섹션 부제",
+    "default": "렌탈 소개 부업이란?",
+    "max": 30
+  },
+  {
+    "key": "what.card1.title",
+    "section": "하는 일",
+    "label": "카드 1 제목",
+    "default": "가입비·교육비 0원",
+    "max": 30
+  },
+  {
+    "key": "what.card1.desc",
+    "section": "하는 일",
+    "label": "카드 1 설명",
+    "default": "제품을 사야 하거나 실적을 채워야 하는 의무도 없어요.",
+    "max": 70
+  },
+  {
+    "key": "what.card1.src",
+    "section": "하는 일",
+    "label": "카드 1 출처",
+    "default": "출처: 공식대리점 안내 FAQ",
+    "max": 40
+  },
+  {
+    "key": "what.card2.title",
+    "section": "하는 일",
+    "label": "카드 2 제목",
+    "default": "출퇴근 없이 스마트폰으로",
+    "max": 40
+  },
+  {
+    "key": "what.card2.desc",
+    "section": "하는 일",
+    "label": "카드 2 설명",
+    "default": "고객이 렌탈을 원하면 전용 앱으로 바로 접수해요.",
+    "max": 60
+  },
+  {
+    "key": "what.card2.src",
+    "section": "하는 일",
+    "label": "카드 2 출처",
+    "default": "출처: 공식대리점 안내 FAQ",
+    "max": 40
+  },
+  {
+    "key": "what.card3.title",
+    "section": "하는 일",
+    "label": "카드 3 제목",
+    "default": "모집 수당 없음",
+    "max": 30
+  },
+  {
+    "key": "what.card3.desc",
+    "section": "하는 일",
+    "label": "카드 3 설명",
+    "default": "내가 소개한 고객의 렌탈 계약에만 수수료가 생겨요.",
+    "max": 60
+  },
+  {
+    "key": "what.card3.src",
+    "section": "하는 일",
+    "label": "카드 3 출처",
+    "default": "출처: 공식대리점 안내 FAQ",
+    "max": 40
+  },
+  {
+    "key": "what.table.eligibility.label",
+    "section": "하는 일",
+    "label": "요약표 지원 자격 라벨",
+    "default": "지원 자격",
+    "max": 20
+  },
+  {
+    "key": "what.table.eligibility.val",
+    "section": "하는 일",
+    "label": "요약표 지원 자격 내용",
+    "default": "만 19세 이상 내국인 (승인은 상담 후)",
+    "max": 50
+  },
+  {
+    "key": "what.table.payout.label",
+    "section": "하는 일",
+    "label": "요약표 수수료 지급 라벨",
+    "default": "수수료 지급",
+    "max": 20
+  },
+  {
+    "key": "what.table.payout.val",
+    "section": "하는 일",
+    "label": "요약표 수수료 지급 내용",
+    "default": "계약 확정 다음 달 말일",
+    "max": 30
+  },
+  {
+    "key": "what.table.tax.label",
+    "section": "하는 일",
+    "label": "요약표 세금 라벨",
+    "default": "세금",
+    "max": 20
+  },
+  {
+    "key": "what.table.tax.val",
+    "section": "하는 일",
+    "label": "요약표 세금 내용",
+    "default": "사업소득 3.3% 원천징수",
+    "max": 30
+  },
+  {
+    "key": "what.table.cost.label",
+    "section": "하는 일",
+    "label": "요약표 시작 비용 라벨",
+    "default": "시작 비용",
+    "max": 20
+  },
+
+  {
+    "key": "products.title",
+    "section": "소개 제품",
+    "label": "섹션 제목",
+    "default": "주변에 필요한 집,\n**하나쯤** 있죠",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "products.desc",
+    "section": "소개 제품",
+    "label": "섹션 부제",
+    "default": "소개할 수 있는 코웨이 제품 15가지",
+    "max": 40
+  },
+  {
+    "key": "products.tip",
+    "section": "소개 제품",
+    "label": "인기 제품 팁",
+    "default": "많이 찾는",
+    "max": 20
+  },
+  {
+    "key": "products.note",
+    "section": "소개 제품",
+    "label": "하단 안내",
+    "default": "공식대리점 안내 페이지의 수입 시뮬레이터 목록 기준 · 제품별 수수료는 상담 때 안내",
+    "max": 100
+  },
+
+  {
+    "key": "steps.title",
+    "section": "진행 단계",
+    "label": "섹션 제목",
+    "default": "문의 한 번이면\n**담당자가 끝까지**",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "steps.desc",
+    "section": "진행 단계",
+    "label": "섹션 부제",
+    "default": "문의부터 첫 입금까지 4단계",
+    "max": 30
+  },
+  {
+    "key": "steps.1.title",
+    "section": "진행 단계",
+    "label": "1단계 제목",
+    "default": "무료 상담 문의",
+    "max": 30
+  },
+  {
+    "key": "steps.1.desc",
+    "section": "진행 단계",
+    "label": "1단계 설명",
+    "default": "원하는 시간과 연락 방법을 고르면 담당 매니저가 배정돼요.",
+    "max": 70
+  },
+  {
+    "key": "steps.2.title",
+    "section": "진행 단계",
+    "label": "2단계 제목",
+    "default": "지점 담당자 안내",
+    "max": 30
+  },
+  {
+    "key": "steps.2.desc",
+    "section": "진행 단계",
+    "label": "2단계 설명",
+    "default": "하는 일과 수수료를 먼저 듣고, 계약과 시작 자료를 안내받아요.",
+    "max": 70
+  },
+  {
+    "key": "steps.3.title",
+    "section": "진행 단계",
+    "label": "3단계 제목",
+    "default": "전용 앱으로 접수",
+    "max": 30
+  },
+  {
+    "key": "steps.3.desc",
+    "section": "진행 단계",
+    "label": "3단계 설명",
+    "default": "지인이 렌탈을 원하면 앱으로 바로 접수해요. 사용법은 담당자가 알려 드려요.",
+    "max": 90
+  },
+  {
+    "key": "steps.4.title",
+    "section": "진행 단계",
+    "label": "4단계 제목",
+    "default": "다음 달 말일 입금",
+    "max": 30
+  },
+  {
+    "key": "steps.4.desc",
+    "section": "진행 단계",
+    "label": "4단계 설명",
+    "default": "계약이 확정된 다음 달 말일, 3.3%를 뗀 금액이 등록 계좌로 들어와요.",
+    "max": 90
+  },
+  {
+    "key": "steps.note",
+    "section": "진행 단계",
+    "label": "하단 안내",
+    "default": "앱 화면은 이해를 돕기 위한 예시이며 실제 화면과 다를 수 있습니다.",
+    "max": 80
+  },
+
+  {
+    "key": "vs.title",
+    "section": "비교 안내",
+    "label": "섹션 제목",
+    "default": "같은 정수기인데,\n**왜 소개로 살까요**",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "vs.desc",
+    "section": "비교 안내",
+    "label": "섹션 부제",
+    "default": "이게 소개가 되는 이유",
+    "max": 30
+  },
+  {
+    "key": "vs.direct.title",
+    "section": "비교 안내",
+    "label": "일반 가입 제목",
+    "default": "처음 연락 온 곳에서 바로 가입",
+    "max": 40
+  },
+  {
+    "key": "vs.direct.lead",
+    "section": "비교 안내",
+    "label": "일반 가입 핵심",
+    "default": "안내받은 혜택만",
+    "max": 30
+  },
+  {
+    "key": "vs.referral.title",
+    "section": "비교 안내",
+    "label": "소개 가입 제목",
+    "default": "소개받고 비교한 뒤 가입",
+    "max": 40
+  },
+  {
+    "key": "vs.referral.lead",
+    "section": "비교 안내",
+    "label": "소개 가입 핵심",
+    "default": "받을 수 있는 혜택 전부 확인",
+    "max": 40
+  },
+  {
+    "key": "vs.referral.item1",
+    "section": "비교 안내",
+    "label": "소개 혜택 항목 1",
+    "default": "모델별 혜택 비교",
+    "max": 30
+  },
+  {
+    "key": "vs.referral.item2",
+    "section": "비교 안내",
+    "label": "소개 혜택 항목 2",
+    "default": "약정·관리 방식 맞추기",
+    "max": 30
+  },
+  {
+    "key": "vs.referral.item3",
+    "section": "비교 안내",
+    "label": "소개 혜택 항목 3",
+    "default": "카드 제휴 할인 확인",
+    "max": 30
+  },
+  {
+    "key": "vs.note",
+    "section": "비교 안내",
+    "label": "하단 안내",
+    "default": "*혜택은 제품·시기·조건마다 달라 상담에서 확인합니다",
+    "max": 60
+  },
+  {
+    "key": "vs.cta",
+    "section": "비교 안내",
+    "label": "문의 배너 버튼",
+    "default": "약정 끝나 가는 지인이 있다면",
+    "max": 40
+  },
+
+  {
+    "key": "compare.title",
+    "section": "부업 비교표",
+    "label": "섹션 제목",
+    "default": "다른 부업 모집과\n**무엇이 다른가요**",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "compare.desc",
+    "section": "부업 비교표",
+    "label": "섹션 부제",
+    "default": "시작 전 꼭 확인할 네 가지",
+    "max": 30
+  },
+  {
+    "key": "compare.note",
+    "section": "부업 비교표",
+    "label": "하단 안내",
+    "default": "2026-10-30 웹 조사(모집 페이지 문구·언론 보도)에서 반복해 보인 경향이며 특정 회사를 가리키지 않습니다.",
+    "max": 140
+  },
+
+  {
+    "key": "fine.title",
+    "section": "유의사항",
+    "label": "섹션 제목",
+    "default": "유의사항",
+    "max": 20
+  },
+  {
+    "key": "fine.item1",
+    "section": "유의사항",
+    "label": "유의사항 항목 1",
+    "default": "이 페이지는 코웨이 더좋은 공식대리점 활동자가 운영하는 안내 페이지이며, 코웨이 본사가 운영하는 페이지가 아닙니다.",
+    "max": 130
+  },
+  {
+    "key": "fine.item2",
+    "section": "유의사항",
+    "label": "유의사항 항목 2",
+    "default": "활동 승인 여부는 담당자 상담 후 결정되며, 만 19세 이상 내국인이 지원할 수 있습니다.",
+    "max": 110
+  },
+  {
+    "key": "fine.item3",
+    "section": "유의사항",
+    "label": "유의사항 항목 3",
+    "default": "수수료는 제품·약정기간·관리 방식에 따라 다르며, 계약 확정 다음 달 말일에 사업소득세 3.3%를 뗀 금액이 입금됩니다.",
+    "max": 140
+  },
+  {
+    "key": "fine.item4",
+    "section": "유의사항",
+    "label": "유의사항 항목 4",
+    "default": "수입 계산 결과는 입력한 값으로 계산한 참고용이며 보장되지 않습니다.",
+    "max": 80
+  },
+  {
+    "key": "fine.item5",
+    "section": "유의사항",
+    "label": "유의사항 항목 5",
+    "default": "연간 소득 규모에 따라 종합소득세 신고나 건강보험료(소득월액 보험료) 산정에 반영될 수 있습니다.",
+    "max": 120
+  },
+  {
+    "key": "fine.item6",
+    "section": "유의사항",
+    "label": "유의사항 항목 6",
+    "default": "단계 안내의 앱 화면은 이해를 돕기 위한 예시이며 실제 화면과 다를 수 있습니다.",
+    "max": 90
+  },
+
+  {
+    "key": "bar.sub",
+    "section": "하단 바",
+    "label": "하단 바 보조 문구",
+    "default": "가입비 0원 · 상담 무료 · 문의만으로 가입되지 않아요",
+    "max": 60
+  },
+  {
+    "key": "bar.main",
+    "section": "하단 바",
+    "label": "하단 바 메인 문구",
+    "default": "신청 문의하기",
+    "max": 30
+  },
+
+  {
+    "key": "calc.title",
+    "section": "수입 계산기",
+    "label": "섹션 제목",
+    "default": "내 예상 수입\n**직접 계산**해 보기",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "calc.desc",
+    "section": "수입 계산기",
+    "label": "섹션 부제",
+    "default": "소개할 가전을 골라 담으면 평균 단가로 계산해요",
+    "max": 60
+  },
+  {
+    "key": "calc.sum.label",
+    "section": "수입 계산기",
+    "label": "합계 제목",
+    "default": "이번 달 예상 수입",
+    "max": 30
+  },
+  {
+    "key": "calc.sum.sublabel",
+    "section": "수입 계산기",
+    "label": "합계 기준 안내",
+    "default": "실수령액 기준 (3.3% 사업소득세 반영)",
+    "max": 50
+  },
+  {
+    "key": "calc.pick.title",
+    "section": "수입 계산기",
+    "label": "가전 선택 제목",
+    "default": "가전 골라 담기",
+    "max": 30
+  },
+  {
+    "key": "calc.empty.hint",
+    "section": "수입 계산기",
+    "label": "선택 없음 안내",
+    "default": "위에서 가전을 눌러 담아 보세요",
+    "max": 40
+  },
+  {
+    "key": "calc.cta",
+    "section": "수입 계산기",
+    "label": "상담 배너 문구",
+    "default": "내 제품별 수수료 상담받기",
+    "max": 30
+  },
+
+  {
+    "key": "reviews.title",
+    "section": "활동 후기",
+    "label": "섹션 제목",
+    "default": "먼저 시작한 분들의\n**활동 후기**",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "reviews.desc",
+    "section": "활동 후기",
+    "label": "섹션 부제",
+    "default": "공식대리점 활동자들이 직접 남긴 후기예요",
+    "max": 50
+  },
+
+  {
+    "key": "faq.title",
+    "section": "자주 묻는 질문",
+    "label": "섹션 제목",
+    "default": "자주 묻는\n**질문**",
+    "max": 30,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "faq.desc",
+    "section": "자주 묻는 질문",
+    "label": "섹션 부제",
+    "default": "공식대리점 안내 답변을 그대로 옮겼어요",
+    "max": 50
+  },
+
+  {
+    "key": "apply.title",
+    "section": "신청 안내",
+    "label": "섹션 제목",
+    "default": "가볍게,\n**상담부터**",
+    "max": 30,
+    "multiline": true,
+    "highlightClass": "mark"
+  },
+  {
+    "key": "apply.desc",
+    "section": "신청 안내",
+    "label": "섹션 부제",
+    "default": "신청한다고 가입·결제되지 않아요",
+    "max": 40
+  },
+  {
+    "key": "apply.sheet.btn",
+    "section": "신청 안내",
+    "label": "간편 문의 버튼",
+    "default": "간편 문의 남기기",
+    "max": 30
+  },
+  {
+    "key": "apply.legend",
+    "section": "신청 안내",
+    "label": "안내 방법 제목",
+    "default": "공식 신청서로 바로 가기 — 안내받을 방법",
+    "max": 50
+  },
+  {
+    "key": "apply.official.btn",
+    "section": "신청 안내",
+    "label": "공식 신청서 버튼",
+    "default": "공식 상담 신청서 열기",
+    "max": 30
+  },
+  {
+    "key": "apply.kakao.btn",
+    "section": "신청 안내",
+    "label": "카카오 채널 버튼",
+    "default": "카카오 채널로 먼저 물어보기",
+    "max": 40
+  },
+  {
+    "key": "apply.legal",
+    "section": "신청 안내",
+    "label": "하단 제휴 안내",
+    "default": "이 링크로 공식대리점에 가입하면 추천인(이 페이지 운영자)에게 수수료가 발생할 수 있습니다.",
+    "max": 120
+  },
+
+  {
+    "key": "inquiry.title",
+    "section": "문의 시트",
+    "label": "시트 제목",
+    "default": "문의하기",
+    "max": 20
+  },
+  {
+    "key": "inquiry.desc",
+    "section": "문의 시트",
+    "label": "시트 부제",
+    "default": "남겨 주시면 희망 시간에 담당자가 연락드려요. 문의만으로 가입·결제되지 않아요.",
+    "max": 100
+  },
+  {
+    "key": "inquiry.time.legend",
+    "section": "문의 시트",
+    "label": "희망 시간 제목",
+    "default": "희망 상담 시간",
+    "max": 20
+  },
+  {
+    "key": "inquiry.via.legend",
+    "section": "문의 시트",
+    "label": "연락 방법 제목",
+    "default": "연락 방법",
+    "max": 20
+  },
+  {
+    "key": "inquiry.submit.btn",
+    "section": "문의 시트",
+    "label": "제출 버튼",
+    "default": "문의 남기기",
+    "max": 20
+  },
+  {
+    "key": "inquiry.hint",
+    "section": "문의 시트",
+    "label": "하단 안내",
+    "default": "희망 시간에 담당자가 연락드려요",
+    "max": 40
+  }
+]

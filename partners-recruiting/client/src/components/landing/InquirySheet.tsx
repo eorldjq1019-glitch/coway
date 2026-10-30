@@ -8,6 +8,7 @@ import { track as trackEvent } from "@/lib/track";
 import { ApplyDayLockNotice, isDayLocked } from "@/pages/ApplyDayLockNotice";
 import { validateInquiryForm, type InquiryErrors } from "./inquiryPayload";
 import { useInquirySubmit } from "./useInquirySubmit";
+import { LandingText } from "./LandingText";
 
 const ALL_METHODS = [
   { value: "전화", short: "전화", label: "전화" },
@@ -108,7 +109,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
       <section className="sheet is-on" ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
         <div className="sheet__grab" aria-hidden="true"><i /></div>
         <div className="sheet__hd">
-          <div><h2 id="sheetTitle">문의하기</h2><p>남겨 주시면 희망 시간에 담당자가 연락드려요. 문의만으로 가입·결제되지 않아요.</p></div>
+          <div><h2 id="sheetTitle"><LandingText k="inquiry.title" /></h2><p><LandingText k="inquiry.desc" /></p></div>
           <button className="sheet__x" type="button" onClick={onClose} aria-label="문의하기 닫기">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="#1B1C1F" strokeWidth="2" strokeLinecap="round"/></svg>
           </button>
@@ -125,7 +126,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
             {errors.phone && <span className="err" data-err="phone">{errors.phone}</span>}
           </div>
           <fieldset className="q">
-            <legend>희망 상담 시간</legend>
+            <legend><LandingText k="inquiry.time.legend" /></legend>
             <div className="chips">
               {timeOptions.map((opt) => (
                 <label key={opt.label}>
@@ -137,7 +138,7 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
             {errors.time && <span className="err" data-err="time">{errors.time}</span>}
           </fieldset>
           <fieldset className="q">
-            <legend>연락 방법</legend>
+            <legend><LandingText k="inquiry.via.legend" /></legend>
             <div className="chips">
               {enabledMethods.map((m) => (
                 <label key={m.value}>
@@ -172,9 +173,9 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
         <div className="sheet__ft" id="inqFt">
           {errorMessage && <p className="err" style={{ textAlign: "center", marginBottom: "8px" }}>{errorMessage}</p>}
           <button className="btn btn--primary" type="submit" form="inqForm" id="inqSend" disabled={isPending || isLocked}>
-            {isPending ? "보내는 중…" : "문의 남기기"}
+            {isPending ? "보내는 중…" : <LandingText k="inquiry.submit.btn" />}
           </button>
-          <small id="inqHint">희망 시간에 담당자가 연락드려요</small>
+          <small id="inqHint"><LandingText k="inquiry.hint" /></small>
         </div>
       </section>
     </>

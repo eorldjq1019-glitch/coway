@@ -1,4 +1,5 @@
 import React from "react";
+import { LandingText } from "./LandingText";
 
 export function LandingCompare() {
   return (
@@ -6,10 +7,9 @@ export function LandingCompare() {
       <div className="ch__side">
         <div className="ch__ico" aria-hidden="true">⚖️</div>
         <h2 className="ch__t" id="cmpTitle">
-          다른 부업 모집과<br />
-          <span className="mark">무엇이 다른가요</span>
+          <LandingText k="compare.title" />
         </h2>
-        <p className="ch__d">시작 전 꼭 확인할 네 가지</p>
+        <p className="ch__d"><LandingText k="compare.desc" /></p>
       </div>
       <div className="ch__body">
         <div className="cmp-wrap">
@@ -51,7 +51,7 @@ export function LandingCompare() {
           </table>
         </div>
         <p className="note">
-          2026-10-30 웹 조사(모집 페이지 문구·언론 보도)에서 반복해 보인 경향이며 특정 회사를 가리키지 않습니다.
+          <LandingText k="compare.note" />
         </p>
       </div>
     </section>
