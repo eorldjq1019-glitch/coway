@@ -44,6 +44,9 @@ export function ConsentAccordion({
 
   const handleMasterToggle = () => {
     const nextState = !allChecked;
+    if (nextState) {
+      setListOpen(true);
+    }
     items.forEach((item) => {
       onChange(item.key, nextState);
     });

@@ -12,7 +12,7 @@ type CompletionGuide = {
 const guides: Record<SupportedContactMethod, Omit<CompletionGuide, "method">> = {
   "전화": {
     title: "전화 상담으로 접수되었어요.",
-    summary: "담당자가 선택하신 시간대에 전화로 세컨드잡 활동과 상담 절차를 안내드릴게요.",
+    summary: "담당자가 선택하신 시간대에 전화로 렌탈 부업 활동과 상담 절차를 안내드릴게요.",
     nextStep: "통화가 편한 장소와 시간을 확인해 주세요.",
     note: "부재중일 경우 안내 문자를 남겨드릴 수 있어요.",
   },

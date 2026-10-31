@@ -98,14 +98,18 @@ describe("ConsentAccordion", () => {
     expect(header?.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("마스터 체크박스 클릭 시 목록 펼침은 토글되지 않는다 (stopPropagation)", () => {
-    const { container } = render(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} />);
+  it("마스터 체크박스로 전체 동의 시 목록이 펼쳐지고(PL-JT1), 전체 해제 시에는 접히지 않는다", () => {
+    const { container, rerender } = render(<ConsentAccordion items={mockItems} values={{ privacy: false, marketing: false, night: false }} onChange={vi.fn()} />);
     const header = container.querySelector('[aria-controls="consent-items-list"]');
     const masterCheckbox = screen.getByLabelText("약관 전체 동의");
     expect(header?.getAttribute("aria-expanded")).toBe("false");
 
     fireEvent.click(masterCheckbox);
-    expect(header?.getAttribute("aria-expanded")).toBe("false");
+    expect(header?.getAttribute("aria-expanded")).toBe("true");
+
+    rerender(<ConsentAccordion items={mockItems} values={{ privacy: true, marketing: true, night: true }} onChange={vi.fn()} />);
+    fireEvent.click(masterCheckbox);
+    expect(header?.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("헤더 우측에 필수/선택 개수 요약이 표시된다", () => {

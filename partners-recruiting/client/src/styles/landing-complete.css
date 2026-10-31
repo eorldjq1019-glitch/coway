@@ -1,0 +1,92 @@
+/* PL-JT1: 장팀장렌탈 접수 완료 화면 (.lp-complete) */
+.lp.lp-complete {
+  background: var(--white);
+  color: var(--neutral-main);
+}
+
+.lp.lp-complete .lp-complete-card {
+  width: min(100%, 400px);
+  margin: 40px auto;
+  padding: 28px 22px 20px;
+  border-radius: var(--r24);
+  background: var(--white);
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.lp.lp-complete .lp-complete-card .dm__ico {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--primary-weak);
+  color: var(--primary-main);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.lp.lp-complete .lp-complete-card .dm__ico.is-warn {
+  background: var(--warning-weak);
+  color: var(--warning-main);
+}
+
+.lp.lp-complete .lp-complete-card h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 800;
+  color: var(--neutral-main);
+  word-break: keep-all;
+}
+
+.lp.lp-complete .lp-complete-card p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--neutral-sub);
+  word-break: keep-all;
+}
+
+.lp.lp-complete .lp-complete-card dl {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-radius: var(--r12);
+  background: var(--neutral-weak);
+  text-align: left;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.lp.lp-complete .lp-complete-card dt {
+  color: var(--neutral-sub);
+  margin: 0;
+}
+
+.lp.lp-complete .lp-complete-card dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--neutral-main);
+}
+
+.lp.lp-complete .lp-complete-card .complete-sub-text {
+  margin-top: 14px;
+  font-size: 12.5px;
+  line-height: 19px;
+  color: var(--neutral-sub);
+  word-break: keep-all;
+}
+
+.lp.lp-complete .lp-complete-card .lp-complete-btns {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.lp.lp-complete .lp-complete-card .lp-complete-btns .btn {
+  width: 100%;
+}
