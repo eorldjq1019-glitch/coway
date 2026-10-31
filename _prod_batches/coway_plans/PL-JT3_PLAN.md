@@ -6,7 +6,7 @@ owns:
   - customer-home/package-lock.json
   - partners-recruiting/package-lock.json
   - _prod_batches/REPORT_PL-JT3.md
-owns_source: 클로드 확인 — 두 앱 npm audit --omit=dev 출력 follow-redirects 1.16.0 - 1.16.1 Severity high, npm ls follow-redirects 경로 axios@1.20.0 > follow-redirects@1.16.1, partners-recruiting/package-lock.json:7990-7993 node_modules/follow-redirects version 1.16.1. npm view follow-redirects versions 최신 1.16.2(2026-10-25). axios 범위 ^1.12.0(두 package.json:62-63).
+owns_source: 클로드 확인 — 두 앱 npm audit --omit=dev 출력 follow-redirects 1.16.0 - 1.16.1 Severity high, npm ls follow-redirects 경로 axios@1.20.0 아래 follow-redirects@1.16.1, partners-recruiting/package-lock.json:7990-7993 node_modules/follow-redirects version 1.16.1. npm view follow-redirects versions 최신 1.16.2(2026-10-25). axios 범위 ^1.12.0(두 package.json:62-63).
 verify: cd partners-recruiting && npm audit --omit=dev --audit-level=high --package-lock-only && cd ../customer-home && npm audit --omit=dev --audit-level=high --package-lock-only
 attempt: 1
 open:
