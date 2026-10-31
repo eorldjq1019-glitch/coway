@@ -33,6 +33,7 @@
 .lead-row strong { display: block; color: var(--admin-text-main); font-size: 13px; }
 .lead-row a { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: var(--admin-accent-text); text-decoration: none; font-size: 12px; }
 .lead-preferred-time { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; word-break: keep-all; }
+.lead-created-at { display: block; margin-top: 2px; font-size: 11px; color: var(--admin-text-muted); white-space: nowrap; }
 .lead-preferred-time > * { min-width: 0; }
 .lead-preferred-time-main { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .lead-preferred-time-main svg { flex-shrink: 0; }

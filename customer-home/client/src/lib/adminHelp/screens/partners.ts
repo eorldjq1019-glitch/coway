@@ -22,8 +22,8 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       { text: "자주 묻는 것: 심사 기록 남기기는 의견용이며 승인은 정식 파트너 승인으로 합니다." },
     ],
     sourceFiles: ["client/src/pages/AdminPartnerLeads.tsx"],
-    sourceHash: "91e9474a1a7c",
-    reviewedAt: "2026-10-30",
+    sourceHash: "b70aba8d04e6",
+    reviewedAt: "2026-10-31",
   },
   "/partner-referrals": {
     route: "/partner-referrals",
@@ -79,7 +79,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       "client/src/components/admin/PromoLinkList.tsx",
       "client/src/pages/AdminPartnerHub.tsx",
     ],
-    sourceHash: "5e3f96074322",
+    sourceHash: "46928a00f6dd",
     reviewedAt: "2026-10-31",
   },
 };

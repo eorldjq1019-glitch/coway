@@ -69,7 +69,7 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
         </a>
         {lead.createdAt && fmtKst(lead.createdAt) !== "-" ? (
           <small className="lead-created-at">
-            접수 {fmtKst(lead.createdAt, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
+            {PARTNER_LEAD_TEXTS.createdAtPrefix} {fmtKst(lead.createdAt, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
           </small>
         ) : null}
         {lead.partnerApprovalStatus === "approved" ? (

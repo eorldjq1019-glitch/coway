@@ -57,6 +57,7 @@ export const PARTNER_LEAD_TEXTS = {
   contactMethod: "희망 연락 방법",
   preferredTime: "희망 시간",
   unspecifiedTime: "세부 시간 미지정",
+  createdAtPrefix: "접수",
   none: "-",
 
   // Support / Application Info
