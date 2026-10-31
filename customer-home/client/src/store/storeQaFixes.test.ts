@@ -35,14 +35,6 @@ describe("storeQaFixes test (ST9C QA Fixes Verification)", () => {
     expect(tokensCode).toContain("--admin-warning: #b45309;");
   });
 
-  it("PartnerOnboardingQuestWidget.tsx에 #9ca3af 0회", () => {
-    const widgetCode = fs.readFileSync(
-      path.resolve(__dirname, "../components/admin/PartnerOnboardingQuestWidget.tsx"),
-      "utf8"
-    );
-    expect(widgetCode).not.toContain("#9ca3af");
-  });
-
   it("write-safe-storeSite.mjs의 배너 등록에 visible: false, store.reviews에 trpcCall 0회", () => {
     const scenarioCode = fs.readFileSync(
       path.resolve(rootDir, "scripts/admin-qa/scenarios/write-safe-storeSite.mjs"),

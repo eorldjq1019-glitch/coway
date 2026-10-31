@@ -5,13 +5,11 @@ import path from "node:path";
 import { describe, it, expect, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { SMS_TEMPLATES } from "../../../server/db/crmDispatcher";
-import { LegacyShowroomFold } from "../components/admin/LegacyShowroomFold";
 
 afterEach(cleanup);
 
 const FORBIDDEN = ["3D 쇼룸", "3D쇼룸", "마커 탐색", "SCENE COMPOSER"] as const;
 const ALLOWED_LEGACY_SHOWROOM_FILES = new Set([
-  "LegacyShowroomFold.tsx",
   "legacyShowroomTexts.ts",
 ]);
 
@@ -23,7 +21,6 @@ const OWNS_ADMIN_FILES = [
   "client/src/components/admin/AdminProductVariantsTab.tsx",
   "client/src/components/admin/AdminProductList.tsx",
   "client/src/components/admin/studio/AdminImageStudioModal.tsx",
-  "client/src/components/admin/LegacyShowroomFold.tsx",
   "client/src/lib/legacyShowroomTexts.ts",
   "client/src/lib/adminHelp/screens/dev.ts",
   "client/src/lib/adminHelp/screens/operations.ts",
@@ -68,26 +65,6 @@ describe("SHR1: 3D 쇼룸 잔재 문구 검증", () => {
     expect(withoutUrl).not.toContain(":");
   });
 
-  it("LegacyShowroomFold 기본 접힘(children 미노출) 및 클릭 시 토글", () => {
-    render(
-      React.createElement(
-        LegacyShowroomFold,
-        { title: "옛 3D 쇼룸 접기" },
-        React.createElement("div", { "data-testid": "fold-child" }, "접힌 콘텐츠 내용")
-      )
-    );
-
-    expect(screen.queryByTestId("fold-child")).toBeNull();
-
-    const trigger = screen.getByRole("button", { name: /옛 3D 쇼룸 접기/ });
-    fireEvent.click(trigger);
-
-    expect(screen.getByTestId("fold-child")).toBeDefined();
-    expect(screen.getByText("접힌 콘텐츠 내용")).toBeDefined();
-
-    fireEvent.click(trigger);
-    expect(screen.queryByTestId("fold-child")).toBeNull();
-  });
   it("CustomerApp: component={Home} 0건 및 /r/:token 라우트 Redirect 검증", () => {
     const appPath = path.resolve(__dirname, "../CustomerApp.tsx");
     const content = fs.readFileSync(appPath, "utf-8");

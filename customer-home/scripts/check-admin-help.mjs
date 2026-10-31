@@ -34,8 +34,6 @@ export function scanTsxHelpIds(dirPath) {
         walk(full);
       } else if (ent.isFile() && ent.name.endsWith(".tsx")) {
         const text = fs.readFileSync(full, "utf-8");
-        // Exclude definition component HelpHint.tsx itself from collecting its own prop declaration
-        if (ent.name === "HelpHint.tsx") continue;
         const matches = text.matchAll(/\bhelpId=["']([^"']+)["']/g);
         for (const m of matches) {
           helpIds.add(m[1]);

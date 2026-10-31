@@ -14,14 +14,13 @@ const targetFiles = [
   path.resolve(__dirname, "../components/admin/store-site/CategoryForm.tsx"),
   path.resolve(__dirname, "../components/admin/store-site/CategoryManagerTab.tsx"),
   path.resolve(__dirname, "../components/admin/store-site/CategoryProductPicker.tsx"),
-  path.resolve(__dirname, "../components/admin/store-site/CategoryTree.tsx"),
   path.resolve(__dirname, "../components/admin/store-site/ReviewManagerTab.tsx"),
   path.resolve(__dirname, "../pages/AdminStoreSite.tsx"),
 ];
 
 describe("storeSiteTokens", () => {
-  it("has exactly 10 target files that all exist", () => {
-    expect(targetFiles).toHaveLength(10);
+  it("has exactly 9 target files that all exist", () => {
+    expect(targetFiles).toHaveLength(9);
     for (const f of targetFiles) {
       expect(fs.existsSync(f), `File missing: ${f}`).toBe(true);
     }

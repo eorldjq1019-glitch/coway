@@ -48,7 +48,6 @@
   "client/src/components/admin/AdminScenePlacementPanel.tsx:panel-slider-inputs",
   "client/src/components/admin/AdminScenePlacementPanel.tsx:panel-slider-label",
   "client/src/components/admin/AdminScenePlacementPanel.tsx:panel-slider-row",
-  "client/src/components/admin/LegacyShowroomFold.tsx:legacy-showroom-fold",
   "client/src/components/home/1an/CartBenefitCalculator.tsx:discount-row",
   "client/src/components/home/1an/CartBenefitCalculator.tsx:standard-row",
   "client/src/components/home/1an/CartProductList.tsx:cart-empty-sparkle",

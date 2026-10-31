@@ -3,7 +3,6 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import { CompetitorBattleCardModal } from "./CompetitorBattleCardModal";
-import { PartnerOnboardingQuestWidget } from "./PartnerOnboardingQuestWidget";
 import { FunnelBars } from "./charts/FunnelBars";
 import { AdminStorefrontLink } from "./AdminStorefrontLink";
 import { AdminPlaceholderLinkBadge } from "./AdminPlaceholderLinkBadge";
@@ -79,18 +78,6 @@ describe("UX3 — 관리자 다이얼로그 및 고대비 스타일 검증", () 
     expect(dialog?.classList.contains("admin-dialog")).toBe(true);
     expect(screen.queryByText(/PIPA COMPLIANCE GUARD/i)).toBeNull();
     expect(screen.getByText(/개인정보 보호 확인/i)).toBeTruthy();
-  });
-
-  it("PartnerOnboardingQuestWidget 모달이 admin-dialog 클래스를 사용하고 consult-dialog를 사용하지 않음", () => {
-    render(<PartnerOnboardingQuestWidget />);
-    const settingsButton = screen.getByRole("button", { name: /보상 설정/i });
-    fireEvent.click(settingsButton);
-    const dialogs = document.querySelectorAll(".admin-dialog");
-    expect(dialogs.length).toBeGreaterThan(0);
-    dialogs.forEach((dialog) => {
-      expect(dialog.classList.contains("consult-dialog")).toBe(false);
-      expect(dialog.classList.contains("admin-dialog")).toBe(true);
-    });
   });
 
   it("FunnelBars 단계 이름 style.color가 var(--admin-text-main) 변수를 사용함", () => {

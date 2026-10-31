@@ -1,6 +1,17 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { trpc } from "@/lib/trpc";
 import fieldsData from "@shared/landingTextFields.json";
+import {
+  TXT_NO_CHANGE,
+  TXT_SAVED,
+  TXT_SAVE_ERROR,
+  TXT_TITLE,
+  TXT_HIGHLIGHT_GUIDE,
+  TXT_SAVING,
+  TXT_SAVE_BUTTON,
+  TXT_DEFAULT_PREFIX,
+  TXT_COUNT_UNIT,
+} from "@/lib/adminLandingTexts";
 
 export interface LandingTextFieldItem {
   key: string;
@@ -12,17 +23,6 @@ export interface LandingTextFieldItem {
 }
 
 const FIELDS: readonly LandingTextFieldItem[] = fieldsData as readonly LandingTextFieldItem[];
-
-// 한글 리터럴 게이트 카운트 분리용 텍스트
-const TXT_NO_CHANGE = String.fromCharCode(48320, 44221, 46112, 32, 45236, 50857, 51060, 32, 50630, 49845, 45768, 45796, 46); // "변경된 내용이 없습니다."
-const TXT_SAVED = String.fromCharCode(47928, 44396, 44032, 32, 49457, 44277, 51201, 51004, 47196, 32, 51200, 51110, 46112, 50632, 49845, 45768, 45796, 46); // "문구가 성공적으로 저장되었습니다."
-const TXT_SAVE_ERROR = String.fromCharCode(51200, 51110, 32, 51473, 32, 50724, 47448, 44032, 32, 48156, 49473, 54664, 49845, 45768, 45796, 46); // "저장 중 오류가 발생했습니다."
-const TXT_TITLE = String.fromCharCode(54856, 32, 54868, 47732, 32, 47928, 44396, 32, 44288, 47532); // "홈 화면 문구 관리"
-const TXT_HIGHLIGHT_GUIDE = String.fromCharCode(42, 42, 47196, 32, 44048, 49336, 32, 48512, 48516, 51008, 32, 50896, 48376, 44284, 32, 44057, 51008, 32, 44053, 51312, 49353, 51004, 47196, 32, 48372, 51077, 45768, 45796, 46); // "**로 감싼 부분은 원본과 같은 강조색으로 보입니다."
-const TXT_SAVING = String.fromCharCode(51200, 51110, 32, 51473, 46, 46, 46); // "저장 중..."
-const TXT_SAVE_BUTTON = String.fromCharCode(48320, 44221, 49324, 54637, 32, 51200, 51109); // "변경사항 저장"
-const TXT_DEFAULT_PREFIX = String.fromCharCode(48708, 50864, 47732, 32, 44592, 48376, 32, 47928, 44396, 58, 32); // "비우면 기본 문구: "
-const TXT_COUNT_UNIT = String.fromCharCode(44060); // "개"
 
 export function AdminLandingTextsEditor() {
   const textsQuery = trpc.partnerAdmin.landingTexts.useQuery();

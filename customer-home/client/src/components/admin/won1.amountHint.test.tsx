@@ -46,7 +46,6 @@ describe("WonHint & Amount Hint Integration", () => {
 
     checkFile("src/pages/AdminPricingRules.tsx", 2);
     checkFile("src/components/admin/pricing/AdminPricingRulesExtra.tsx", 1);
-    checkFile("src/components/admin/AdminDiscountSettings.tsx", 1);
     checkFile("src/pages/AdminPartnerSiteSettings.tsx", 1);
     checkFile("src/components/admin/AdminProductFormPricingAndSpecs.tsx", 5);
     checkFile("src/components/admin/AdminCommissionTableCard.tsx", 1);

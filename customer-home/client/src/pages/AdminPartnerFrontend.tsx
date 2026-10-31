@@ -3,6 +3,7 @@ import AdminShell from "./AdminShell";
 import { AdminLandingTextsEditor } from "@/components/admin/AdminLandingTextsEditor";
 import { AdminPartnerHeroSection } from "@/components/admin/AdminPartnerHeroSection";
 import { AdminPartnerCareerSection } from "@/components/admin/AdminPartnerCareerSection";
+import { TXT_LEGACY_HOME_DATA_SUMMARY } from "@/lib/adminLandingTexts";
 import "./AdminPartnerContent.css";
 
 type TabType = "hero" | "career";
@@ -35,7 +36,7 @@ function FrontendContentScreen() {
             color: "var(--admin-text-muted)",
           }}
         >
-          {String.fromCharCode(50696, 51204, 32, 54856, 32, 51088, 47308, 40, 51648, 44552, 32, 54856, 50640, 32, 54364, 49884, 46104, 51648, 32, 50506, 51020, 41)}
+          {TXT_LEGACY_HOME_DATA_SUMMARY}
         </summary>
         {isLegacyOpen && (
           <div style={{ marginTop: "1rem" }}>

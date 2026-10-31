@@ -95,12 +95,3 @@ export const STOREFRONT_LINK_TEXTS = {
   categoryViewLabel: "고객 사이트 보기",
   disabledTooltip: "비공개",
 } as const;
-
-export const LEGACY_SCENE_TEXTS = {
-  sectionTitle: "옛 3D 쇼룸 설정(고객 스토어엔 영향 없음)",
-  sceneLabel: "장면 (Scene)",
-  noneOption: "선택 안 함 (고객 스토어 전용)",
-  coordinatesTitle: "마커 좌표 (백분율 %)",
-  presetKitchen: "주방 전경",
-  presetLiving: "거실 전경",
-} as const;

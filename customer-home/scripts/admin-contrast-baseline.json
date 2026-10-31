@@ -77,7 +77,6 @@
     "client/src/pages/AdminSystem.tsx::dark::#ffffff-on-#f5f5f5",
     "client/src/components/admin/AdminApiKeyPanel.tsx::dark::#ffffff-on-#f0f0f0",
     "client/src/components/admin/AdminApiKeyPanel.tsx::dark::#ffffff-on-#f5f5f5",
-    "client/src/components/admin/AdminDiscountSettings.tsx::dark::#ffffff-on-#f5f5f5",
     "client/src/components/admin/AdminIntakeSchemaEditor.tsx::dark::#ffffff-on-#f5f5f5",
     "client/src/components/admin/AdminKanbanCRM.tsx::dark::#ffffff-on-#f87171",
     "client/src/components/admin/AdminKanbanCRM.tsx::dark::#ffffff-on-#fbbf24",
@@ -87,7 +86,6 @@
     "client/src/components/admin/CompetitorBattleCardModal.tsx::dark::#ffffff-on-#f5f5f5",
     "client/src/components/admin/NotificationBell.tsx::dark::#ffffff-on-#f87171",
     "client/src/components/admin/OnboardingChecklist.tsx::dark::#ffffff-on-#34d399",
-    "client/src/components/admin/PartnerOnboardingQuestWidget.tsx::dark::#ffffff-on-#fcd34d",
     "client/src/components/admin/PendingApprovalNotice.tsx::dark::#ffffff-on-#34d399",
     "client/src/components/admin/ProductReorderModal.tsx::dark::#ffffff-on-#f5f5f5",
     "client/src/components/admin/ScaleThresholdsCard.tsx::dark::#ffffff-on-#f5f5f5"
