@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MessageSquarePlus, X } from "lucide-react";
+import { MessageSquarePlus, X, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
@@ -20,6 +20,7 @@ import {
 import { PartnerBankAccountAdminCard } from "./PartnerBankAccountAdminCard";
 import { PartnerContractAdminCard } from "./PartnerContractAdminCard";
 import { PartnerDocsAdminCard } from "./PartnerDocsAdminCard";
+import { LeadJunkDeleteDialog } from "../LeadJunkDeleteDialog";
 import { PARTNER_LEAD_TEXTS, PARTNER_MASKING_REASONS } from "./partnerLeadTexts";
 import "./PartnerLeadDetail.css";
 
@@ -59,6 +60,10 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
   const [unmaskedPhone, setUnmaskedPhone] = useState<string | null>(null);
   const [isUnmasked, setIsUnmasked] = useState(false);
   const [isMaskingModalOpen, setIsMaskingModalOpen] = useState(false);
+  const [isDevDeleteOpen, setIsDevDeleteOpen] = useState(false);
+
+  const meQuery = trpc.admin.me.useQuery(undefined, { retry: false });
+  const isSuperAdmin = meQuery.data?.role === "super_admin";
 
   useEffect(() => {
     setIsUnmasked(false);
@@ -102,9 +107,22 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
               </div>
             )}
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label={PARTNER_LEAD_TEXTS.close}>
-            <X size={18} />
-          </Button>
+          <div className="flex items-center gap-1">
+            {isSuperAdmin && (
+              <Button
+                variant="ghost"
+                size="sm"
+                data-testid="partner-lead-dev-delete"
+                aria-label={PARTNER_LEAD_TEXTS.devDeleteAria}
+                onClick={() => setIsDevDeleteOpen(true)}
+              >
+                <Trash2 size={16} /> {PARTNER_LEAD_TEXTS.devDelete}
+              </Button>
+            )}
+            <Button variant="ghost" size="sm" onClick={onClose} aria-label={PARTNER_LEAD_TEXTS.close}>
+              <X size={18} />
+            </Button>
+          </div>
         </header>
 
         <div className="admin-drawer-body">
@@ -163,6 +181,13 @@ export const PartnerLeadDetailPanel: React.FC<PartnerLeadDetailPanelProps> = (pr
           <MaskingReasonModal
             open={isMaskingModalOpen} onOpenChange={setIsMaskingModalOpen} customerName={detailData.lead.name}
             reasons={PARTNER_MASKING_REASONS} onConfirm={(reason) => unmaskMut.mutate({ consultationId: selectedId, reason })}
+          />
+        )}
+
+        {isSuperAdmin && (
+          <LeadJunkDeleteDialog
+            open={isDevDeleteOpen} onOpenChange={setIsDevDeleteOpen} selectedIds={[selectedId]}
+            onDeleted={() => { setIsDevDeleteOpen(false); onRefetch?.(); onClose?.(); }}
           />
         )}
       </aside>

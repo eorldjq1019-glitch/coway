@@ -43,6 +43,8 @@ export const PARTNER_LEAD_TEXTS = {
   // Drawer Header & Status
   titleSuffix: "장팀장렌탈 지원자 상세",
   close: "닫기",
+  devDelete: "삭제",
+  devDeleteAria: "테스트·스팸·중복 접수 삭제(개발자 전용)",
   phone: "연락처",
   viewPhone: "번호 보기",
   callPhone: "전화 걸기",
