@@ -1,5 +1,5 @@
 /**
- * 세컨드잡 파트너 탈퇴 처리 문구 정의.
+ * 장팀장렌탈 파트너 탈퇴 처리 문구 정의.
  * TSX 파일 내 한글 리터럴 방지를 위해 모든 UI 텍스트를 집중 관리한다.
  */
 export const PARTNER_WITHDRAW_TEXTS = {
@@ -8,7 +8,7 @@ export const PARTNER_WITHDRAW_TEXTS = {
   withdrawButton: "탈퇴 처리",
   badgePrefix: "탈퇴",
   formatBadge: (dateStr: string) => (dateStr ? `탈퇴 · ${dateStr}` : "탈퇴"),
-  dialogTitle: "세컨드잡 파트너 탈퇴 처리",
+  dialogTitle: "장팀장렌탈 파트너 탈퇴 처리",
   dialogNotice:
     "이 코드 링크로 오는 새 상담은 본사 실적으로 들어가요. 지금까지의 실적·정산 기록은 그대로 남아요. 파트너 실적 화면 접속도 막혀요. 되돌리려면 개발자에게 요청하세요.",
   reasonLabel: "탈퇴 사유 (필수 2자 이상)",

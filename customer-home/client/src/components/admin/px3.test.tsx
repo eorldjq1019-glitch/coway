@@ -97,7 +97,7 @@ describe("PL-PX3 Admin Common UI Fixes", () => {
 
       const activeItems = container.querySelectorAll(".admin-nav-item.is-active");
       expect(activeItems.length).toBeGreaterThan(0);
-      expect(activeItems[0].textContent).toContain("세컨드잡 운영");
+      expect(activeItems[0].textContent).toContain("장팀장렌탈 운영");
     });
   });
 

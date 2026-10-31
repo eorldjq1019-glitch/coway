@@ -87,7 +87,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   promo: "행사 페이지",
   store: "제품 페이지",
   agent: "AI 대리 접수",
-  partner_application: "세컨드잡 지원",
+  partner_application: "장팀장렌탈 지원",
   home_tour: "홈페이지",
   web: "홈페이지",
   direct: "직접 접수",

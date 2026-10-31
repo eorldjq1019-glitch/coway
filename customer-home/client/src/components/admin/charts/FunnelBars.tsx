@@ -24,7 +24,7 @@ const STAGE_LABELS: Record<string, string> = {
   consult_submit: "상담 신청 완료",
   section_view: "핵심 섹션 열람",
   apply_start: "지원서 작성 시작",
-  apply_submit: "세컨드잡 지원 완료",
+  apply_submit: "장팀장렌탈 지원 완료",
 };
 
 export function FunnelBars({ data }: FunnelBarsProps) {

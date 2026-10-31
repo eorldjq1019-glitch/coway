@@ -1,5 +1,6 @@
 import React from "react";
 import { CalendarClock, PhoneCall } from "lucide-react";
+import { fmtKst } from "@/lib/adminDate";
 import { priorities, getStatusLabel, getPartnerStatusLabel, type LeadFilterInput } from "./leadFilterUtils";
 import { PARTNER_LEAD_TEXTS, PARTNER_RESULT_LABELS } from "./partnerLeadTexts";
 import { resolveAssigneeDisplayName, type StaffLike } from "./leadAssignee";
@@ -66,6 +67,11 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
         <a href={`tel:${lead.phone.replace(/[^0-9+]/g, "")}`} onClick={(e) => e.stopPropagation()}>
           <PhoneCall size={13} /> {lead.phone}
         </a>
+        {lead.createdAt && fmtKst(lead.createdAt) !== "-" ? (
+          <small className="lead-created-at">
+            접수 {fmtKst(lead.createdAt, { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })}
+          </small>
+        ) : null}
         {lead.partnerApprovalStatus === "approved" ? (
           <small className="partner-tag approved">파트너 승인</small>
         ) : lead.partnerApprovalStatus === "rejected" ? (

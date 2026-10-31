@@ -1,5 +1,5 @@
 export const REWARD_TEXT = {
-  title: "세컨드잡 보상",
+  title: "장팀장렌탈 보상",
   contractNo: "계약번호",
   contractDate: "계약일",
   payableMonth: "정산 달",

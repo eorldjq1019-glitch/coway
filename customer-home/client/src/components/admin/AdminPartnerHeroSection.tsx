@@ -85,7 +85,7 @@ export function AdminPartnerHeroSection() {
           <Plus size={17} />
           <div>
             <h2>{editingId ? "슬라이드 수정" : "새 슬라이드 추가"}</h2>
-            <p>메인 세컨드잡 히어로 스와이퍼 슬라이드 설정</p>
+            <p>메인 장팀장렌탈 히어로 스와이퍼 슬라이드 설정</p>
           </div>
           {editingId ? (
             <button type="button" onClick={resetForm} className="admin-btn-secondary" style={{ marginLeft: "auto" }}>

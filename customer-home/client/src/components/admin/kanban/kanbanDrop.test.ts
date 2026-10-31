@@ -78,7 +78,7 @@ describe("kanbanDrop dropTarget", () => {
     expect(getLeadSourceLabel({ utm_source: "ig" })).toBe("기타");
 
     // 문자열 및 기타 검증 유지
-    expect(getLeadSourceLabel("partner_application")).toBe("세컨드잡 지원");
+    expect(getLeadSourceLabel("partner_application")).toBe("장팀장렌탈 지원");
     expect(getLeadSourceLabel("agent")).toBe("AI 대리 접수");
     expect(getLeadSourceLabel("home_tour")).toBe("홈페이지");
     expect(getLeadSourceLabel(null)).toBe("기타");

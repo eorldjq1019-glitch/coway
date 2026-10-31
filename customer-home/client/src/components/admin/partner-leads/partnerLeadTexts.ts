@@ -1,9 +1,9 @@
 export const PARTNER_LEAD_TEXTS = {
   // Page Heading & Toolbar
-  title: "세컨드잡 지원자 관리",
-  subtitle: "지점 세컨드잡 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.",
+  title: "장팀장렌탈 지원자 관리",
+  subtitle: "지점 장팀장렌탈 지원서를 검토하고 추천인 코드를 발급하여 활동을 승인합니다.",
   refreshBtn: "새로고침",
-  pipelineTablistAria: "세컨드잡 진행 단계 파이프라인",
+  pipelineTablistAria: "장팀장렌탈 진행 단계 파이프라인",
 
   // Pipeline & Filter Tabs
   tabAll: "전체",
@@ -26,22 +26,22 @@ export const PARTNER_LEAD_TEXTS = {
   sortOldest: "오래된순",
 
   // Empty State & Portal Link Status
-  emptyFiltered: "조건과 일치하는 세컨드잡 지원자가 없습니다.",
+  emptyFiltered: "조건과 일치하는 장팀장렌탈 지원자가 없습니다.",
   portalLinkSent: "포털 링크 발송 완료",
   portalLinkNotSent: "⚠️ 포털 링크 미발송 (안내 문자 필요)",
   reissueRequested: "링크 재발급 요청",
 
   // Confirm dialogs & Toasts
-  confirmApprove: "세컨드잡 신청을 승인하고 추천인 코드를 발급하시겠습니까?",
-  confirmReject: "세컨드잡 신청을 정말 거절하시겠습니까?",
+  confirmApprove: "장팀장렌탈 신청을 승인하고 추천인 코드를 발급하시겠습니까?",
+  confirmReject: "장팀장렌탈 신청을 정말 거절하시겠습니까?",
   toastApprovedPrefix: "추천인 코드 [",
   toastApprovedSuffix: "] 발급 완료",
-  toastRejected: "세컨드잡 신청을 거절했습니다.",
+  toastRejected: "장팀장렌탈 신청을 거절했습니다.",
   toastMemoSaved: "메모가 저장되었습니다.",
   statusAriaLabelSuffix: " 신청 상태",
 
   // Drawer Header & Status
-  titleSuffix: "세컨드잡 지원자 상세",
+  titleSuffix: "장팀장렌탈 지원자 상세",
   close: "닫기",
   phone: "연락처",
   viewPhone: "번호 보기",
@@ -70,7 +70,7 @@ export const PARTNER_LEAD_TEXTS = {
   unassigned: "미배정",
 
   // Approval Section
-  approvalTitle: "세컨드잡 활동 승인",
+  approvalTitle: "장팀장렌탈 활동 승인",
   approvedStatus: "승인 완료",
   approvedCodePrefix: "발급 추천코드: ",
   rejectedStatus: "탈락(거절)",
@@ -100,14 +100,14 @@ export const PARTNER_LEAD_TEXTS = {
 
   // Dialog & State
   emptyTitle: "지원자를 선택하세요",
-  emptyDesc: "목록에서 지원자를 클릭하면 지원 내용 확인과 세컨드잡 승인을 진행할 수 있습니다.",
+  emptyDesc: "목록에서 지원자를 클릭하면 지원 내용 확인과 장팀장렌탈 승인을 진행할 수 있습니다.",
   loadErrorTitle: "정보를 불러오지 못했습니다",
   loadErrorDesc: "네트워크 또는 서버 상태를 확인 후 다시 시도해 주세요.",
   retry: "다시 시도",
 } as const;
 
 export const PARTNER_MASKING_REASONS = [
-  { code: "partner_intro_call", label: "📞 세컨드잡 지원 안내 통화" },
+  { code: "partner_intro_call", label: "📞 장팀장렌탈 지원 안내 통화" },
   { code: "partner_schedule", label: "🗓️ 면접·상담 일정 조율" },
   { code: "partner_approval_notice", label: "✅ 승인·추천 코드 안내" },
   { code: "partner_settlement_notice", label: "💰 정산·세무 안내" },

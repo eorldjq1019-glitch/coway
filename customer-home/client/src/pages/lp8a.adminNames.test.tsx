@@ -9,10 +9,10 @@ describe("PL-LP8A Admin names & labels verification", () => {
 
   it("AdminPartnerHub has updated titles and tab names", () => {
     const content = readSrc("AdminPartnerHub.tsx");
-    expect(content).not.toContain("세컨드잡 운영 허브");
-    expect(content).not.toContain("세컨드잡 리크루팅 & 운영 설정 허브");
+    expect(content).not.toContain("장팀장렌탈 운영 허브");
+    expect(content).not.toContain("장팀장렌탈 리크루팅 & 운영 설정 허브");
     expect(content).not.toContain("콘텐츠 스튜디오");
-    expect(content).toContain("세컨드잡 운영");
+    expect(content).toContain("장팀장렌탈 운영");
     expect(content).toContain("공개 콘텐츠");
   });
 
@@ -24,8 +24,8 @@ describe("PL-LP8A Admin names & labels verification", () => {
 
   it("AdminPartnerSiteSettings has updated description and placeholder", () => {
     const content = readSrc("AdminPartnerSiteSettings.tsx");
-    expect(content).not.toContain("공개 세컨드잡 페이지의 채널, 히어로 수익 수치 및 수수료 정책");
-    expect(content).toContain("세컨드잡 사이트의 첫 화면 문구·연락 방법·카카오 채널·신청 요일을 설정합니다.");
+    expect(content).not.toContain("공개 장팀장렌탈 페이지의 채널, 히어로 수익 수치 및 수수료 정책");
+    expect(content).toContain("장팀장렌탈 사이트의 첫 화면 문구·연락 방법·카카오 채널·신청 요일을 설정합니다.");
     expect(content).not.toContain('최고 수익: <input type="text" value={heroTopEarning} onChange={(e) => setHeroTopEarning(e.target.value)} placeholder="https://pf.kakao.com/...');
     expect(content).toContain('placeholder="예: 월 320만원"');
   });
@@ -33,17 +33,17 @@ describe("PL-LP8A Admin names & labels verification", () => {
   it("FunnelBars has updated completion label", () => {
     const content = readSrc("../components/admin/charts/FunnelBars.tsx");
     expect(content).not.toContain("파트너스 지원 완료");
-    expect(content).toContain("세컨드잡 지원 완료");
+    expect(content).toContain("장팀장렌탈 지원 완료");
   });
 
   it("AdminPartnerAnalytics and Campaigns have updated site label", () => {
     const analytics = readSrc("AdminPartnerAnalytics.tsx");
     expect(analytics).not.toContain("파트너 사이트");
-    expect(analytics).toContain("세컨드잡 사이트");
+    expect(analytics).toContain("장팀장렌탈 사이트");
 
     const campaigns = readSrc("AdminPartnerCampaigns.tsx");
     expect(campaigns).not.toContain("파트너 사이트");
-    expect(campaigns).toContain("세컨드잡 사이트");
+    expect(campaigns).toContain("장팀장렌탈 사이트");
   });
 
   it("AdminCustomers has updated title and subtitle", () => {

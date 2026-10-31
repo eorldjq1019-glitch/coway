@@ -82,7 +82,7 @@ describe("Admin Navigation Hierarchy and Routes (M42a)", () => {
     }
 
     // 허브 탭 렌더링(/admin/partner-hub), 단일 로그인 예외 및 서브에셋/리다이렉트 예외
-    // 세컨드잡 6개 화면은 운영 허브 탭으로 진입(FX-R3)
+    // 장팀장렌탈 6개 화면은 운영 허브 탭으로 진입(FX-R3)
     const allowedExceptions = new Set([
       adminPath("/login"),
       adminPath("/staff-approvals"),

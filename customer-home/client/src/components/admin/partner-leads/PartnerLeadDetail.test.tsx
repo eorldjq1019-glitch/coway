@@ -68,7 +68,7 @@ describe("PartnerLeadDetail Drawer & Actions (SJ5)", () => {
     cleanup();
   });
 
-  it("1. 서랍 열림: role='dialog' 및 세컨드잡 활동 승인 문구 표시, enc:v1 없음", () => {
+  it("1. 서랍 열림: role='dialog' 및 장팀장렌탈 활동 승인 문구 표시, enc:v1 없음", () => {
     const { container } = render(
       <PartnerLeadDetailPanel
         selectedId="lead-partner-101"
@@ -93,7 +93,7 @@ describe("PartnerLeadDetail Drawer & Actions (SJ5)", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog).toBeDefined();
     expect(container.querySelector(".admin-drawer-panel")).toBeDefined();
-    expect(screen.getByText("세컨드잡 활동 승인")).toBeDefined();
+    expect(screen.getByText("장팀장렌탈 활동 승인")).toBeDefined();
     expect(container.innerHTML).not.toContain("enc:v1");
   });
 
@@ -123,7 +123,7 @@ describe("PartnerLeadDetail Drawer & Actions (SJ5)", () => {
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 
-  it("3. [번호 보기] 클릭 시 세컨드잡 전용 사유 4개 표시 (고객용 '렌탈 상담 통화' 없음)", () => {
+  it("3. [번호 보기] 클릭 시 장팀장렌탈 전용 사유 4개 표시 (고객용 '렌탈 상담 통화' 없음)", () => {
     render(
       <PartnerLeadDetailPanel
         selectedId="lead-partner-101"
@@ -146,7 +146,7 @@ describe("PartnerLeadDetail Drawer & Actions (SJ5)", () => {
     const viewPhoneBtn = screen.getByText("번호 보기");
     fireEvent.click(viewPhoneBtn);
 
-    expect(screen.getByText(/세컨드잡 지원 안내 통화/)).toBeDefined();
+    expect(screen.getByText(/장팀장렌탈 지원 안내 통화/)).toBeDefined();
     expect(screen.getByText(/면접·상담 일정 조율/)).toBeDefined();
     expect(screen.getByText(/승인·추천 코드 안내/)).toBeDefined();
     expect(screen.getByText(/정산·세무 안내/)).toBeDefined();
@@ -178,7 +178,7 @@ describe("PartnerLeadDetail Drawer & Actions (SJ5)", () => {
     const viewPhoneBtn = screen.getByText("번호 보기");
     fireEvent.click(viewPhoneBtn);
 
-    const reasonItem = screen.getByText(/세컨드잡 지원 안내 통화/);
+    const reasonItem = screen.getByText(/장팀장렌탈 지원 안내 통화/);
     fireEvent.click(reasonItem);
 
     expect(mockUnmaskMutate).toHaveBeenCalledTimes(1);

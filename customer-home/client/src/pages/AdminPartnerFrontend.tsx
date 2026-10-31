@@ -70,7 +70,7 @@ export function AdminPartnerFrontendContent() {
 
 export function AdminPartnerFrontendPage() {
   return (
-    <AdminShell eyebrow="PARTNERS FRONTEND" title="세컨드잡 프론트엔드 콘텐츠 관리자">
+    <AdminShell eyebrow="PARTNERS FRONTEND" title="장팀장렌탈 프론트엔드 콘텐츠 관리자">
       <AdminPartnerFrontendContent />
     </AdminShell>
   );

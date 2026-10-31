@@ -98,7 +98,7 @@ export const CONFIRM_TEXT = {
   stageChanged: "진행 단계를 바꿨습니다.",
   stageWon: {
     title: "계약 완료로 바꿀까요?",
-    description: "계약 완료 건수·전환율과 세컨드잡 정산(추천 건) 집계에 바로 들어갑니다.",
+    description: "계약 완료 건수·전환율과 장팀장렌탈 정산(추천 건) 집계에 바로 들어갑니다.",
     confirmLabel: "계약 완료로 변경",
   },
   stageLost: {

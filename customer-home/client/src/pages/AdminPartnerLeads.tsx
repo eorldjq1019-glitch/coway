@@ -194,5 +194,5 @@ function PartnerLeadsContent() {
 }
 
 export default function AdminPartnerLeads() {
-  return <AdminShell eyebrow="PARTNERS" title="세컨드잡 지원자"><PartnerLeadsContent /></AdminShell>;
+  return <AdminShell eyebrow="PARTNERS" title="장팀장렌탈 지원자"><PartnerLeadsContent /></AdminShell>;
 }

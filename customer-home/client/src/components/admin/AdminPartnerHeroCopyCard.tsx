@@ -9,7 +9,7 @@ interface AdminPartnerHeroCopyCardProps {
   onChangeStatLine: (value: string) => void;
 }
 
-const DEFAULT_EYEBROW = "가전렌탈 세컨드잡";
+const DEFAULT_EYEBROW = "가전렌탈 장팀장렌탈";
 const DEFAULT_HEADLINE = "약정 끝난 정수기,\n소개만 해도 수수료.";
 const DEFAULT_STAT_LINE =
   "내가 소개한 고객이 렌탈 계약을 하면 그 건의 수수료를 받아요.\n제품 설명과 계약 접수는 담당자와 전용 앱이 도와드려요.";

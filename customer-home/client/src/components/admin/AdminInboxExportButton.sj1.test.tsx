@@ -51,8 +51,8 @@ describe("AdminInboxExportButton.sj1 tests (파트너 내보내기 UI 분기)", 
 
     fireEvent.click(btn);
 
-    expect(getByText("세컨드잡 지원자 내보내기")).toBeDefined();
-    expect(getByText("세컨드잡 지원자 목록을 내려받습니다. 주민등록번호는 제외되고, 내려받은 이력이 감사 로그에 남습니다.")).toBeDefined();
+    expect(getByText("장팀장렌탈 지원자 내보내기")).toBeDefined();
+    expect(getByText("장팀장렌탈 지원자 목록을 내려받습니다. 주민등록번호는 제외되고, 내려받은 이력이 감사 로그에 남습니다.")).toBeDefined();
     expect(queryByText(/전자상거래법 5년 보존/)).toBeNull();
 
     expect(getByText("지원 상태")).toBeDefined();
@@ -71,7 +71,7 @@ describe("AdminInboxExportButton.sj1 tests (파트너 내보내기 UI 분기)", 
 
     expect(getByText("상담 기록 CSV 내보내기")).toBeDefined();
     expect(getByText("전자상거래법 5년 보존 규정에 따른 상담 기록을 다운로드합니다. 주민등록번호는 제외됩니다.")).toBeDefined();
-    expect(queryByText("세컨드잡 지원자 내보내기")).toBeNull();
+    expect(queryByText("장팀장렌탈 지원자 내보내기")).toBeNull();
     expect(getByText("상담 상태")).toBeDefined();
     expect(getByText("연락처 마스킹 해제 (실제 번호 포함)")).toBeDefined();
   });

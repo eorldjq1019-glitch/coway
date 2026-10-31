@@ -30,14 +30,14 @@ describe("AdminPartnerCommissionTab 빈칸 저장 차단", () => {
 
   it("기본 단가·제품군 모두 빈칸이면 저장 호출 0회", () => {
     render(<AdminPartnerCommissionTab />);
-    fireEvent.click(screen.getByText("세컨드잡 단가 저장"));
+    fireEvent.click(screen.getByText("장팀장렌탈 단가 저장"));
     expect(mockSaveMutate).toHaveBeenCalledTimes(0);
   });
 
   it("기본 단가 180000 입력 후 저장하면 1회 호출", () => {
     render(<AdminPartnerCommissionTab />);
     fireEvent.change(screen.getByPlaceholderText("180000"), { target: { value: "180000" } });
-    fireEvent.click(screen.getByText("세컨드잡 단가 저장"));
+    fireEvent.click(screen.getByText("장팀장렌탈 단가 저장"));
     expect(mockSaveMutate).toHaveBeenCalledTimes(1);
   });
 });

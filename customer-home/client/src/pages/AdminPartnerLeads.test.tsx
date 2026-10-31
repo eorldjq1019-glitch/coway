@@ -234,8 +234,8 @@ describe("AdminPartnerLeads & PartnerLeadDetailPanel M6 Permission Tests", () =>
   it("4. AdminPartnerLeads 페이지 정상 마운트 검증", () => {
     mockUserRole = "branch_manager";
     const html = renderToString(<AdminPartnerLeads />);
-    expect(html).toContain("지점 세컨드잡 지원서");
-    expect(html).toContain("세컨드잡 지원자 관리");
+    expect(html).toContain("지점 장팀장렌탈 지원서");
+    expect(html).toContain("장팀장렌탈 지원자 관리");
   });
 
   it("5. 상세 패널에 enc:v1 없음·상태 '지원 중'·역할 '대표' 한글 표시", () => {

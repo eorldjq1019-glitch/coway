@@ -16,7 +16,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     }
   });
 
-  it("상담원(agent)에게 보이는 항목이 [오늘 지점 현황, 내 상담 목록, 상담 관리, 세컨드잡 지원자] 순서여야 한다", () => {
+  it("상담원(agent)에게 보이는 항목이 [오늘 지점 현황, 내 상담 목록, 상담 관리, 장팀장렌탈 지원자] 순서여야 한다", () => {
     const agentRank = ROLE_RANK["agent"] ?? 1;
     const agentVisibleItems = NAV_GROUPS
       .filter((g) => agentRank >= (ROLE_RANK[g.minRole] ?? 1))
@@ -27,7 +27,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
       "오늘 지점 현황",
       "내 상담 목록",
       "상담 관리",
-      "세컨드잡 지원자",
+      "장팀장렌탈 지원자",
     ]);
   });
 
@@ -39,7 +39,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     expect(referralItem?.menuId).toBe("partnerReferrals");
   });
 
-  it("세컨드잡 그룹 항목이 3개여야 한다", () => {
+  it("장팀장렌탈 그룹 항목이 3개여야 한다", () => {
     const partnersGroup = NAV_GROUPS.find((g) => g.id === "partners");
     expect(partnersGroup).toBeDefined();
     expect(partnersGroup?.items.length).toBe(3);
@@ -51,7 +51,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     expect(allHrefs.length).toBe(uniqueHrefs.size);
   });
 
-  it("'캠페인' 검색 시 세컨드잡 운영 항목이 검색되어야 한다 (matchesNavSearch 순수 함수)", () => {
+  it("'캠페인' 검색 시 장팀장렌탈 운영 항목이 검색되어야 한다 (matchesNavSearch 순수 함수)", () => {
     const partnersGroup = NAV_GROUPS.find((g) => g.id === "partners");
     const partnerHubItem = partnersGroup?.items.find((i) => i.href.includes("/partner-hub"));
     expect(partnerHubItem).toBeDefined();

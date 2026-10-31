@@ -91,7 +91,7 @@ export const PartnerReviewPanel: React.FC<PartnerReviewPanelProps> = ({
             onChange={(e) => setTrainingCompleted(e.target.checked)}
             className="rounded border-[var(--admin-card-border)] bg-[var(--admin-card)] text-[var(--admin-accent-text)] focus:ring-0"
           />
-          <span>코웨이 세컨드잡 온라인 윤리 및 영업 가이드 교육 이수</span>
+          <span>코웨이 장팀장렌탈 온라인 윤리 및 영업 가이드 교육 이수</span>
         </label>
       </div>
 

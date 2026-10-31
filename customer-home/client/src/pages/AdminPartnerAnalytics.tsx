@@ -34,7 +34,7 @@ function AnalyticsContent() {
     <div className="partner-screen">
       <div className="partner-heading">
         <div>
-          <h1>세컨드잡 운영 분석</h1>
+          <h1>장팀장렌탈 운영 분석</h1>
           <span>실제 유입과 지원 신청 데이터를 실시간으로 확인합니다.</span>
         </div>
         <div className="partner-chip">
@@ -60,7 +60,7 @@ function AnalyticsContent() {
         <>
           {data?.visits === null && (
             <p style={{ color: "var(--admin-text-muted)", fontSize: "0.85rem", marginBottom: "1rem" }}>
-              세컨드잡 사이트 방문 수는 회사 전체 수치라 대표만 볼 수 있습니다
+              장팀장렌탈 사이트 방문 수는 회사 전체 수치라 대표만 볼 수 있습니다
             </p>
           )}
           <div className="metric-grid">
@@ -126,7 +126,7 @@ function AnalyticsContent() {
                 <h2 style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
                   <BellRing size={16} /> 운영 알림
                 </h2>
-                <p>확인 필요한 주요 리드 및 세컨드잡 활동 알림입니다.</p>
+                <p>확인 필요한 주요 리드 및 장팀장렌탈 활동 알림입니다.</p>
               </div>
             </div>
             {notifications.data && notifications.data.length > 0 ? (
@@ -180,7 +180,7 @@ export function AdminPartnerAnalyticsContent() {
 
 export function AdminPartnerAnalyticsPage() {
   return (
-    <AdminShell eyebrow="PARTNERS" title="세컨드잡 운영 분석">
+    <AdminShell eyebrow="PARTNERS" title="장팀장렌탈 운영 분석">
       <AdminPartnerAnalyticsContent />
     </AdminShell>
   );
