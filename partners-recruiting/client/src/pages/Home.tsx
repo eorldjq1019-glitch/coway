@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { LandingWhat } from "@/components/landing/LandingWhat";
@@ -13,6 +13,7 @@ import { LandingFine } from "@/components/landing/LandingFine";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingBar } from "@/components/landing/LandingBar";
 import { InquirySheet } from "@/components/landing/InquirySheet";
+import { InquiryDoneModal, type InquiryDoneModalSummary } from "@/components/landing/InquiryDoneModal";
 import { trpc } from "@/lib/trpc";
 import { track as trackEvent } from "@/lib/track";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
@@ -26,6 +27,19 @@ export default function Home() {
   const { data: testimonials } = trpc.public.content.useQuery({ type: "testimonial" });
 
   const [sheet, setSheet] = useState<{ open: boolean; method?: string }>({ open: false });
+  const [done, setDone] = useState<null | {
+    state: "sent" | "existing";
+    summary: InquiryDoneModalSummary;
+  }>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current != null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     track({ eventType: "page_view", path: "/", visitorId, ...attribution });
@@ -88,6 +102,16 @@ export default function Home() {
         open={sheet.open}
         onClose={handleCloseSheet}
         initialMethod={sheet.method}
+        onDone={(r) => {
+          if (timerRef.current != null) window.clearTimeout(timerRef.current);
+          timerRef.current = window.setTimeout(() => setDone(r), 340);
+        }}
+      />
+      <InquiryDoneModal
+        open={!!done}
+        state={done?.state ?? "sent"}
+        summary={done?.summary ?? { name: "", phone: "", time: "", via: "" }}
+        onClose={() => setDone(null)}
       />
     </div>
   );

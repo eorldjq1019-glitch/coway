@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
-import { useLocation } from "wouter";
 import { formatKoreanMobilePhone } from "@/lib/consultationForm";
 import { timeOptions } from "@/pages/ApplyTimeOptions";
 import { trpc } from "@/lib/trpc";
@@ -22,10 +21,13 @@ export interface InquirySheetProps {
   open: boolean;
   onClose: () => void;
   initialMethod?: string;
+  onDone?: (r: {
+    state: "sent" | "existing";
+    summary: { name: string; phone: string; time: string; via: string };
+  }) => void;
 }
 
-export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps) {
-  const [, setLocation] = useLocation();
+export function InquirySheet({ open, onClose, initialMethod, onDone }: InquirySheetProps) {
   const { data: config } = trpc.public.config.useQuery();
   const { mutate: track } = trpc.public.track.useMutation();
   const attribution = useMemo(() => getAttribution(), []);
@@ -104,9 +106,16 @@ export function InquirySheet({ open, onClose, initialMethod }: InquirySheetProps
       gaLead();
       trackEvent("apply_submit", "landing_sheet");
       setErrorMessage(null);
-      if ("isExisting" in result && result.isExisting) return setLocation("/apply/complete?state=existing");
-      const query = new URLSearchParams({ token: result.completionToken || "", customer: result.customerToken || "" });
-      setLocation(`/apply/complete?${query.toString()}`);
+      const isExisting = Boolean("isExisting" in result && result.isExisting);
+      const state = isExisting ? "existing" : "sent";
+      const summary = { name, phone, time, via };
+      if (state === "sent") {
+        setName(""); setPhone(""); setTime("");
+        setConsents({ privacy: false, marketing: false });
+        setWebsite(""); setErrors({});
+      }
+      onClose();
+      onDone?.({ state, summary });
     },
     onError: (error: any) => {
       setErrorMessage(error.message || "신청을 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.");

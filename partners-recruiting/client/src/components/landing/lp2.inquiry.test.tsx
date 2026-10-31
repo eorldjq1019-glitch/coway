@@ -110,8 +110,10 @@ describe("Inquiry Payload & InquirySheet (PL-LP2)", () => {
     expect(container.textContent).toMatch(/이름을 두 글자 이상|이름/);
   });
 
-  it("InquirySheet: submits valid form with single idempotencyKey, succeeds with gaLead and redirect", async () => {
-    const { container } = render(<InquirySheet open={true} onClose={vi.fn()} />);
+  it("InquirySheet: submits valid form with single idempotencyKey, succeeds with gaLead and onDone callback", async () => {
+    const handleDone = vi.fn();
+    const handleClose = vi.fn();
+    const { container } = render(<InquirySheet open={true} onClose={handleClose} onDone={handleDone} />);
 
     const nameInput = container.querySelector('input[name="name"]') as HTMLInputElement;
     const phoneInput = container.querySelector('input[name="phone"]') as HTMLInputElement;
@@ -137,11 +139,28 @@ describe("Inquiry Payload & InquirySheet (PL-LP2)", () => {
     // 성공 콜백 테스트
     lastMutationOptions.onSuccess({ completionToken: "tok1", customerToken: "cust1" });
     expect(mockGaLead).toHaveBeenCalledTimes(1);
-    expect(mockSetLocation).toHaveBeenCalledWith("/apply/complete?token=tok1&customer=cust1");
+    expect(handleClose).toHaveBeenCalledTimes(1);
+    expect(handleDone).toHaveBeenCalledWith({
+      state: "sent",
+      summary: {
+        name: "홍길동",
+        phone: "010-1234-5678",
+        time: "오전 9시~12시",
+        via: "전화",
+      },
+    });
 
     // isExisting 분기
     lastMutationOptions.onSuccess({ isExisting: true });
-    expect(mockSetLocation).toHaveBeenCalledWith("/apply/complete?state=existing");
+    expect(handleDone).toHaveBeenCalledWith({
+      state: "existing",
+      summary: {
+        name: "홍길동",
+        phone: "010-1234-5678",
+        time: "오전 9시~12시",
+        via: "전화",
+      },
+    });
   });
 
   it("InquirySheet: retains idempotencyKey when closed and reopened", () => {
