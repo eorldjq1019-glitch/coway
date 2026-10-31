@@ -18,8 +18,8 @@ export function loadCredentials(): { sa: Record<string, unknown>; projectId: str
   } catch {
     try {
       sa = JSON.parse(Buffer.from(raw, "base64").toString("utf8")) as Record<string, unknown>;
-    } catch (e) {
-      console.error(`자격증명 없음: 서비스계정 파싱 실패 - ${e instanceof Error ? e.message : String(e)}`);
+    } catch {
+      console.error("자격증명 없음: FIREBASE_SERVICE_ACCOUNT_JSON 을 JSON 으로 읽지 못했습니다(값은 출력하지 않습니다).");
       process.exit(2);
     }
   }
