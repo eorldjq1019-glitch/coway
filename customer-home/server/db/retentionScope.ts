@@ -1,53 +1,18 @@
 import { FieldPath, FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { purgeMessageJobsForLead } from "./messageJobRetention.js";
-import { LEAD_DOC_DELETE_FIELDS, LEAD_DOC_DELETE_NESTED } from "./retentionScopeFields.js";
+import { LEAD_DOC_DELETE_FIELDS, LEAD_DOC_DELETE_NESTED, forEachPage, batchUpdateDocs, batchDeleteDocs } from "./retentionScopeFields.js";
+import { purgePartnerData } from "./retentionPartnerScope.js";
 
 export interface RelatedPurgeCounts {
   consultationDoc: number; intakePackets: number; sensitiveEnvelopes: number;
   satisfactionSurveys: number; appointments: number; referralUsages: number;
   consultationActivities: number; subActivities: number; subMessages: number;
   subEstimates: number; consultationNotes: number; consultationEvents: number;
-  leadGuards: number; partnerLeadGuards: number; partnerLeadAliases: number; messageJobs: number; operatorNotifications: number;
-  legalHold: boolean; errors: string[];
-}
-
-async function forEachPage(queryBuilder: () => any, fn: (docs: any[]) => Promise<void>, onDoc?: (doc: any) => void): Promise<void> {
-  let lastDoc: any = null;
-  while (true) {
-    let q = queryBuilder().orderBy(FieldPath.documentId()).limit(300);
-    if (lastDoc) q = q.startAfter(lastDoc);
-    const snap = await q.get();
-    if (!snap || !snap.docs || snap.docs.length === 0) break;
-    if (onDoc) { for (const doc of snap.docs) onDoc(doc); }
-    await fn(snap.docs);
-    lastDoc = snap.docs[snap.docs.length - 1];
-    if (snap.docs.length < 300) break;
-  }
-}
-
-async function batchUpdateDocs(docs: any[], updateObj: any, counter: (n: number) => void) {
-  let batch = firestore.batch();
-  let count = 0;
-  for (const doc of docs) {
-    batch.update(doc.ref, typeof updateObj === "function" ? updateObj(doc) : updateObj);
-    count++;
-    counter(1);
-    if (count >= 400) { await batch.commit(); batch = firestore.batch(); count = 0; }
-  }
-  if (count > 0) await batch.commit();
-}
-
-async function batchDeleteDocs(docs: any[], counter: (n: number) => void) {
-  let batch = firestore.batch();
-  let count = 0;
-  for (const doc of docs) {
-    batch.delete(doc.ref);
-    count++;
-    counter(1);
-    if (count >= 400) { await batch.commit(); batch = firestore.batch(); count = 0; }
-  }
-  if (count > 0) await batch.commit();
+  statusHistory: number; partnerBankAccounts: number; partnerDocuments: number;
+  referralCodes: number; partnerPortalTokens: number;
+  leadGuards: number; partnerLeadGuards: number; partnerLeadAliases: number;
+  messageJobs: number; operatorNotifications: number; legalHold: boolean; errors: string[];
 }
 
 export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }): Promise<RelatedPurgeCounts> {
@@ -55,7 +20,9 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     consultationDoc: 0, intakePackets: 0, sensitiveEnvelopes: 0, satisfactionSurveys: 0,
     appointments: 0, referralUsages: 0, consultationActivities: 0, subActivities: 0,
     subMessages: 0, subEstimates: 0, consultationNotes: 0, consultationEvents: 0,
-    leadGuards: 0, partnerLeadGuards: 0, partnerLeadAliases: 0, messageJobs: 0, operatorNotifications: 0, legalHold: opts.legalHold, errors: [],
+    statusHistory: 0, partnerBankAccounts: 0, partnerDocuments: 0, referralCodes: 0,
+    partnerPortalTokens: 0, leadGuards: 0, partnerLeadGuards: 0, partnerLeadAliases: 0,
+    messageJobs: 0, operatorNotifications: 0, legalHold: opts.legalHold, errors: [],
   };
 
   // a. Consultation doc
@@ -63,10 +30,14 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     const docRef = firestore.collection("consultationRequests").doc(cId);
     const snap = await docRef.get();
     if (snap.exists) {
+      const data = snap.data() || {};
       const uData: Record<string, any> = { name: "***", email: null, region: null, retentionLegalHold: opts.legalHold };
       for (const f of LEAD_DOC_DELETE_FIELDS) uData[f] = FieldValue.delete();
       delete uData.region;
       uData.region = null;
+      if (Array.isArray(data.statusHistory)) {
+        uData.statusHistory = data.statusHistory.map((item: any) => ({ ...item, note: null }));
+      }
       await docRef.update(uData);
       const fpArgs: any[] = [];
       for (const fp of LEAD_DOC_DELETE_NESTED) fpArgs.push(fp, FieldValue.delete());
@@ -74,9 +45,7 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
       counts.consultationDoc = 1;
     }
   } catch (err: any) {
-    if (err?.code !== 5) {
-      counts.errors.push("consultationDoc");
-    }
+    if (err?.code !== 5) counts.errors.push("consultationDoc");
   }
 
   // b. intakePackets & sensitiveEnvelopes
@@ -113,8 +82,15 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
   // f. consultationActivities
   try {
     const actorIpFp = new FieldPath("metadataJson", "actorIp");
+    const reasonDetailFp = new FieldPath("metadataJson", "reasonDetail");
     await forEachPage(() => firestore.collection("consultationActivities").where("consultationId", "==", cId),
-      async docs => { for (const d of docs) { await (d.ref.update as any)(actorIpFp, FieldValue.delete()); counts.consultationActivities++; } });
+      async docs => {
+        for (const d of docs) {
+          await (d.ref.update as any)({ body: "***" });
+          await (d.ref.update as any)(actorIpFp, FieldValue.delete(), reasonDetailFp, FieldValue.delete());
+          counts.consultationActivities++;
+        }
+      });
   } catch { counts.errors.push("consultationActivities"); }
 
   // g. activities, messages, estimates
@@ -135,7 +111,7 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     } catch { counts.errors.push("subEstimates"); }
   }
 
-  // h. consultationNotes & consultationEvents
+  // h. consultationNotes & consultationEvents & subcollection statusHistory
   try {
     await forEachPage(() => firestore.collection("consultationNotes").where("consultationId", "==", cId),
       docs => batchUpdateDocs(docs, { body: FieldValue.delete() }, n => counts.consultationNotes += n));
@@ -145,6 +121,11 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     await forEachPage(() => firestore.collection("consultationEvents").where("consultationId", "==", cId),
       docs => batchUpdateDocs(docs, { detail: FieldValue.delete() }, n => counts.consultationEvents += n));
   } catch { counts.errors.push("consultationEvents"); }
+
+  try {
+    await forEachPage(() => firestore.collection("consultationRequests").doc(cId).collection("statusHistory"),
+      docs => batchUpdateDocs(docs, { note: FieldValue.delete() }, n => counts.statusHistory += n));
+  } catch { counts.errors.push("statusHistory"); }
 
   // i. leadGuards
   try {
@@ -186,6 +167,9 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
     );
   } catch { counts.errors.push("operatorNotifications"); }
 
+  // l. partner data purge
+  await purgePartnerData(cId, counts);
+
   try {
     const failed = await (await import("./leadVaultPurge.js")).purgeLeadBackupCopies(cId);
     for (const name of failed) counts.errors.push("backup:" + name);
@@ -193,4 +177,3 @@ export async function purgeLeadRelated(cId: string, opts: { legalHold: boolean }
 
   return counts;
 }
-
