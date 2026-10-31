@@ -337,4 +337,60 @@ describe("PL-JT4 jt4.doneModal.test", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(screen.getByText("서버 일시 오류입니다.")).toBeDefined();
   });
+
+  it("time '시간 조율 희망' 및 via '전화' / '카카오톡' 일 때 맞춤 설명 문구 검증", () => {
+    const { rerender } = render(
+      <InquiryDoneModal
+        open={true}
+        state="sent"
+        summary={{ name: "조율희망", phone: "010-1234-5678", time: "시간 조율 희망", via: "전화" }}
+        onClose={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByText("담당자가 전화로 연락해 편한 시간을 맞춰 드릴게요. 신청만으로 가입·결제되지 않아요.")
+    ).toBeDefined();
+
+    rerender(
+      <InquiryDoneModal
+        open={true}
+        state="sent"
+        summary={{ name: "조율희망", phone: "010-1234-5678", time: "시간 조율 희망", via: "카카오톡" }}
+        onClose={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByText("담당자가 카카오톡으로 연락해 편한 시간을 맞춰 드릴게요. 신청만으로 가입·결제되지 않아요.")
+    ).toBeDefined();
+  });
+
+  it("모달 열린 채 부모가 새 onClose 로 다시 렌더돼도 html.lp-lock 유지 및 remove 미호출", () => {
+    const removeSpy = vi.spyOn(document.documentElement.classList, "remove");
+    const { rerender } = render(
+      <InquiryDoneModal
+        open={true}
+        state="sent"
+        summary={{ name: "테스트", phone: "010-1111-2222", time: "오전 9시~12시", via: "전화" }}
+        onClose={() => {}}
+      />
+    );
+
+    expect(document.documentElement.classList.contains("lp-lock")).toBe(true);
+    expect(removeSpy).not.toHaveBeenCalled();
+
+    // 부모가 매 렌더 새 onClose 함수를 넘겨서 rerender 발생
+    rerender(
+      <InquiryDoneModal
+        open={true}
+        state="sent"
+        summary={{ name: "테스트", phone: "010-1111-2222", time: "오전 9시~12시", via: "전화" }}
+        onClose={() => {}}
+      />
+    );
+
+    expect(document.documentElement.classList.contains("lp-lock")).toBe(true);
+    expect(removeSpy).not.toHaveBeenCalled();
+
+    removeSpy.mockRestore();
+  });
 });

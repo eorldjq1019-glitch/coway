@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { LandingWhat } from "@/components/landing/LandingWhat";
@@ -31,6 +31,7 @@ export default function Home() {
     state: "sent" | "existing";
     summary: InquiryDoneModalSummary;
   }>(null);
+  const handleCloseDone = useCallback(() => setDone(null), []);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -111,7 +112,7 @@ export default function Home() {
         open={!!done}
         state={done?.state ?? "sent"}
         summary={done?.summary ?? { name: "", phone: "", time: "", via: "" }}
-        onClose={() => setDone(null)}
+        onClose={handleCloseDone}
       />
     </div>
   );

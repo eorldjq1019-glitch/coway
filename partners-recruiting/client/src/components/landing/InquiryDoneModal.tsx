@@ -28,6 +28,8 @@ function getParticle(word: string): string {
 export function InquiryDoneModal({ open, state, summary, onClose }: InquiryDoneModalProps) {
   const confirmBtnRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -36,7 +38,7 @@ export function InquiryDoneModal({ open, state, summary, onClose }: InquiryDoneM
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
       } else if (e.key === "Tab") {
         e.preventDefault();
         confirmBtnRef.current?.focus();
@@ -48,16 +50,21 @@ export function InquiryDoneModal({ open, state, summary, onClose }: InquiryDoneM
       document.documentElement.classList.remove("lp-lock");
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
   const isExisting = state === "existing";
   const title = isExisting ? "이미 접수된 신청이에요" : "신청을 완료했습니다";
   const particle = getParticle(summary.via);
-  const description = isExisting
-    ? "담당자가 확인 후 연락드릴게요."
-    : `${summary.time}에 ${summary.via}${particle} 담당자가 연락드릴게요. 신청만으로 가입·결제되지 않아요.`;
+  let description: string;
+  if (isExisting) {
+    description = "담당자가 확인 후 연락드릴게요.";
+  } else if (summary.time === "시간 조율 희망") {
+    description = `담당자가 ${summary.via}${particle} 연락해 편한 시간을 맞춰 드릴게요. 신청만으로 가입·결제되지 않아요.`;
+  } else {
+    description = `${summary.time}에 ${summary.via}${particle} 담당자가 연락드릴게요. 신청만으로 가입·결제되지 않아요.`;
+  }
 
   return (
     <>
