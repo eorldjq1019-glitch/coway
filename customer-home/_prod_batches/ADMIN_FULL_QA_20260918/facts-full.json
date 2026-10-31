@@ -2,9 +2,9 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "20b795c5-b9a2-4876-a8d9-4a61704cb7a9",
-    "startedAt": "2026-10-30T20:39:17.215Z",
-    "commit": "f3619f45be08ae4240ce47647afabc685c5807a3",
+    "nonce": "3c9f27bb-6800-49f5-8c54-a719aebef744",
+    "startedAt": "2026-10-31T02:43:31.637Z",
+    "commit": "9731f94fb71379bd7750acfed2d4c27a7c40e672",
     "mode": "emulator"
   },
   "routes": {
@@ -123,8 +123,8 @@
       "pass": true
     },
     "/admin/partner-leads": {
-      "heading": "세컨드잡 지원자",
-      "expectHeading": "세컨드잡 지원자",
+      "heading": "장팀장렌탈 지원자",
+      "expectHeading": "장팀장렌탈 지원자",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-leads.png",
@@ -139,24 +139,24 @@
       "pass": true
     },
     "/admin/partner-hub": {
-      "heading": "세컨드잡 운영",
-      "expectHeading": "세컨드잡 운영",
+      "heading": "장팀장렌탈 운영",
+      "expectHeading": "장팀장렌탈 운영",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-hub.png",
       "pass": true
     },
     "/admin/partner-content": {
-      "heading": "세컨드잡 공개 콘텐츠",
-      "expectHeading": "세컨드잡 공개 콘텐츠",
+      "heading": "장팀장렌탈 공개 콘텐츠",
+      "expectHeading": "장팀장렌탈 공개 콘텐츠",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-content.png",
       "pass": true
     },
     "/admin/partner-frontend": {
-      "heading": "세컨드잡 프론트엔드 콘텐츠 관리자",
-      "expectHeading": "세컨드잡 프론트엔드 콘텐츠 관리자",
+      "heading": "장팀장렌탈 프론트엔드 콘텐츠 관리자",
+      "expectHeading": "장팀장렌탈 프론트엔드 콘텐츠 관리자",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-frontend.png",
@@ -179,16 +179,16 @@
       "pass": true
     },
     "/admin/partner-analytics": {
-      "heading": "세컨드잡 운영 분석",
-      "expectHeading": "세컨드잡 운영 분석",
+      "heading": "장팀장렌탈 운영 분석",
+      "expectHeading": "장팀장렌탈 운영 분석",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-analytics.png",
       "pass": true
     },
     "/admin/partner-settings": {
-      "heading": "세컨드잡 사이트 설정",
-      "expectHeading": "세컨드잡 사이트 설정",
+      "heading": "장팀장렌탈 사이트 설정",
+      "expectHeading": "장팀장렌탈 사이트 설정",
       "pageErrors": [],
       "consoleErrors": [],
       "screenshot": "_prod_batches/ADMIN_FULL_QA_20260918/shots/partner-settings.png",
@@ -437,7 +437,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:9215783f23e9fca0ff55860a:b58263443bb5756a4ae3638142310755:f5072340e808e0221d8bb9fcb7933aad",
+        "actual": "enc:v1:6e93f6250b5845b3d812bca7:98927f96eb40b28ee2677803b82fc932:3926adae077f8470ee2bca434b791e46",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -733,8 +733,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "CWUBTRNV",
-        "expected": "CWUBTRNV"
+        "actual": "CWXESMVE",
+        "expected": "CWXESMVE"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -812,12 +812,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1793392683,
-          "_nanoseconds": 522000000
+          "_seconds": 1793414542,
+          "_nanoseconds": 576000000
         },
         "expected": {
-          "_seconds": 1793392683,
-          "_nanoseconds": 522000000
+          "_seconds": 1793414542,
+          "_nanoseconds": 576000000
         }
       },
       "consoleErrors": [],
@@ -1723,8 +1723,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1793392754653",
-        "expected": "qa_cfg_1793392754653"
+        "actual": "qa_cfg_1793414608746",
+        "expected": "qa_cfg_1793414608746"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -2080,7 +2080,7 @@
       "pc:light:/pricing-rules#가격표 엑셀 일괄",
       "pc:light:/pricing-rules#가격 이력 조회",
       "pc:light:/pricing-rules#특판 성과 분석",
-      "pc:light:/pricing-rules#세컨드잡 제품 단가",
+      "pc:light:/pricing-rules#장팀장렌탈 제품 단가",
       "pc:light:/legal",
       "pc:light:/legal#개인정보처리방침",
       "pc:light:/legal#서비스 이용약관",
@@ -2164,7 +2164,7 @@
       "pc:dark:/pricing-rules#가격표 엑셀 일괄",
       "pc:dark:/pricing-rules#가격 이력 조회",
       "pc:dark:/pricing-rules#특판 성과 분석",
-      "pc:dark:/pricing-rules#세컨드잡 제품 단가",
+      "pc:dark:/pricing-rules#장팀장렌탈 제품 단가",
       "pc:dark:/legal",
       "pc:dark:/legal#개인정보처리방침",
       "pc:dark:/legal#서비스 이용약관",
@@ -2248,7 +2248,7 @@
       "m375:light:/pricing-rules#가격표 엑셀 일괄",
       "m375:light:/pricing-rules#가격 이력 조회",
       "m375:light:/pricing-rules#특판 성과 분석",
-      "m375:light:/pricing-rules#세컨드잡 제품 단가",
+      "m375:light:/pricing-rules#장팀장렌탈 제품 단가",
       "m375:light:/legal",
       "m375:light:/legal#개인정보처리방침",
       "m375:light:/legal#서비스 이용약관",
@@ -2332,7 +2332,7 @@
       "m375:dark:/pricing-rules#가격표 엑셀 일괄",
       "m375:dark:/pricing-rules#가격 이력 조회",
       "m375:dark:/pricing-rules#특판 성과 분석",
-      "m375:dark:/pricing-rules#세컨드잡 제품 단가",
+      "m375:dark:/pricing-rules#장팀장렌탈 제품 단가",
       "m375:dark:/legal",
       "m375:dark:/legal#개인정보처리방침",
       "m375:dark:/legal#서비스 이용약관",
@@ -2345,30 +2345,30 @@
     ],
     "reads": {
       "/admin": {
-        "total": 337,
+        "total": 338,
         "byCollection": {
           "users": 28,
-          "agentAttendances": 17,
+          "agentAttendances": 18,
           "operatorNotifications": 6,
           "consultationRequests": 78,
           "productPositions": 27,
           "productRentalPlans": 36,
           "products": 143,
-          "organizationUnits": 2,
-          "operationNotes": 0
+          "operationNotes": 0,
+          "organizationUnits": 2
         }
       },
       "/admin/products": {
-        "total": 222,
+        "total": 224,
         "byCollection": {
           "users": 4,
+          "systemConfigs": 4,
           "agentAttendances": 2,
-          "storeCategories": 0,
           "operatorNotifications": 6,
-          "productRentalPlans": 36,
+          "storeCategories": 0,
           "productPositions": 27,
+          "productRentalPlans": 36,
           "products": 143,
-          "systemConfigs": 2,
           "organizationUnits": 2
         }
       },
@@ -2424,8 +2424,8 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "consultationRequests": 5,
           "operatorNotifications": 6,
+          "consultationRequests": 5,
           "organizationUnits": 2
         }
       },
@@ -2434,10 +2434,10 @@
         "byCollection": {
           "users": 20,
           "agentAttendances": 2,
-          "consultationRequests": 27,
           "operatorNotifications": 6,
-          "productRentalPlans": 36,
+          "consultationRequests": 27,
           "productPositions": 27,
+          "productRentalPlans": 36,
           "products": 143,
           "organizationUnits": 2
         }
@@ -2465,10 +2465,10 @@
           "users": 3,
           "agentAttendances": 2,
           "productCompatibilityRules": 1,
-          "promotionRules": 1,
           "operatorNotifications": 6,
-          "productPositions": 27,
+          "promotionRules": 1,
           "productRentalPlans": 36,
+          "productPositions": 27,
           "products": 143,
           "organizationUnits": 2
         }
@@ -2478,8 +2478,8 @@
         "byCollection": {
           "users": 17,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
           "consultationRequests": 26,
+          "operatorNotifications": 6,
           "organizationUnits": 2,
           "compliance_flags": 1
         }
@@ -2508,8 +2508,8 @@
           "siteSettings": 2,
           "agentAttendances": 2,
           "appNotifications": 1,
-          "referralUsages": 0,
           "operatorNotifications": 6,
+          "referralUsages": 0,
           "trackingEvents": 0,
           "consultationRequests": 23,
           "referralCodes": 8,
@@ -2530,8 +2530,8 @@
         "total": 15,
         "byCollection": {
           "users": 3,
-          "agentAttendances": 2,
           "siteSettings": 2,
+          "agentAttendances": 2,
           "operatorNotifications": 6,
           "organizationUnits": 2
         }
@@ -2541,9 +2541,9 @@
         "byCollection": {
           "users": 4,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
-          "campaigns": 2,
           "trackingEvents": 0,
+          "campaigns": 2,
+          "operatorNotifications": 6,
           "consultationRequests": 50,
           "promoLinks": 0,
           "organizationUnits": 2,
@@ -2563,16 +2563,16 @@
         "total": 59,
         "byCollection": {
           "users": 3,
-          "agentAttendances": 2,
           "siteSettings": 2,
+          "agentAttendances": 2,
           "appNotifications": 1,
           "operatorNotifications": 6,
-          "settlements": 2,
-          "referralUsages": 0,
-          "rewardAdjustments": 0,
-          "partnerSettlements": 0,
           "trackingEvents": 0,
+          "referralUsages": 0,
           "consultationRequests": 23,
+          "settlements": 2,
+          "partnerSettlements": 0,
+          "rewardAdjustments": 0,
           "referralCodes": 18,
           "organizationUnits": 2
         }
@@ -2581,8 +2581,8 @@
         "total": 39,
         "byCollection": {
           "users": 3,
-          "siteSettings": 26,
           "agentAttendances": 2,
+          "siteSettings": 26,
           "operatorNotifications": 6,
           "organizationUnits": 2
         }
@@ -2606,8 +2606,8 @@
           "agentAttendances": 2,
           "special_codes": 1,
           "operatorNotifications": 6,
-          "organizationUnits": 2,
-          "system_feature_flags": 2
+          "system_feature_flags": 2,
+          "organizationUnits": 2
         }
       },
       "/admin/legal": {
@@ -2615,8 +2615,8 @@
         "byCollection": {
           "users": 3,
           "systemConfigs": 2,
-          "legal_docs": 2,
           "agentAttendances": 2,
+          "legal_docs": 2,
           "operatorNotifications": 6,
           "history": 1,
           "organizationUnits": 2
@@ -2634,10 +2634,10 @@
         }
       },
       "/admin/overview": {
-        "total": 64,
+        "total": 65,
         "byCollection": {
           "users": 3,
-          "agentAttendances": 3,
+          "agentAttendances": 4,
           "operatorNotifications": 6,
           "consultationRequests": 50,
           "organizationUnits": 2
