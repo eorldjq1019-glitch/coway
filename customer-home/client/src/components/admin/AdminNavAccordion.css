@@ -22,7 +22,7 @@
   padding: 0 10px 0 32px;
   font-family: 'Pretendard', -apple-system, sans-serif;
   font-size: 11px;
-  color: var(--admin-on-accent);
+  color: #ffffff;
   outline: none;
   transition: all 0.15s ease;
   box-sizing: border-box;
@@ -71,7 +71,7 @@
 
 .admin-nav-group-header:hover {
   background: rgba(255, 255, 255, 0.08);
-  color: var(--admin-on-accent);
+  color: #ffffff;
 }
 
 .admin-nav-group-header.has-active {
@@ -133,12 +133,12 @@
 
 .admin-nav-item:hover {
   background: rgba(255, 255, 255, 0.1) !important;
-  color: var(--admin-on-accent) !important;
+  color: #ffffff !important;
 }
 
 .admin-nav-item.is-active {
   background: rgba(255, 255, 255, 0.12) !important;
-  color: var(--admin-on-accent) !important;
+  color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.25) !important;
   font-weight: 700 !important;
 }
@@ -150,7 +150,7 @@
 }
 
 .admin-nav-item.is-active .nav-item-icon {
-  color: var(--admin-on-accent);
+  color: #ffffff;
   opacity: 1;
 }
 

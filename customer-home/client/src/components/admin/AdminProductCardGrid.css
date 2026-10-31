@@ -121,14 +121,14 @@
   color-scheme: light;
   background: #ffffff;
   color: #111111;
-  --background: var(--admin-card);
+  --background: #ffffff;
   --foreground: #111111;
-  --card: var(--admin-card);
+  --card: #ffffff;
   --card-foreground: #111111;
-  --popover: var(--admin-card);
+  --popover: #ffffff;
   --popover-foreground: #111111;
   --primary: #111111;
-  --primary-foreground: var(--admin-on-accent);
+  --primary-foreground: #ffffff;
   --secondary: #f4f4f4;
   --secondary-foreground: #111111;
   --muted: #f4f4f4;
@@ -136,7 +136,7 @@
   --accent: #f0f0f0;
   --accent-foreground: #111111;
   --destructive: #dc2626;
-  --destructive-foreground: var(--admin-on-accent);
+  --destructive-foreground: #ffffff;
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #111111;

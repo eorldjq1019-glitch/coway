@@ -9,7 +9,7 @@
   padding: 16px;
 }
 .admin-manual-lead-modal {
-  background: var(--admin-card);
+  background: #fff;
   border-radius: 12px;
   width: 100%;
   max-width: 520px;
