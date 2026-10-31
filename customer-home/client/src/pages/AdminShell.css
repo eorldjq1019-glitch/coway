@@ -126,7 +126,7 @@
   color: #a6a6a6; font-size: 11px; cursor: pointer; padding: 6px 8px; border-radius: 6px;
   transition: all 0.15s ease;
 }
-.admin-shell-sidebar-footer button:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+.admin-shell-sidebar-footer button:hover { background: rgba(255, 255, 255, 0.1); color: var(--admin-on-accent); }
 .admin-shell-main {
   min-width: 0; flex: 1; background: var(--admin-bg, #f6f6f6);
   color: var(--admin-text-main, #111111); display: flex; flex-direction: column;
