@@ -16,6 +16,8 @@ export async function purgePartnerData(cId: string, counts: {
     const sSnap = await firestore.collection("partnerSettlements").where("partnerId", "==", cId).limit(1).get();
     hasSettlements = !sSnap.empty && sSnap.docs.length > 0;
   } catch {
+    // 조회 실패는 보관 쪽으로 (원천징수 5년 보관 대상 계좌 오삭제 방지)
+    hasSettlements = true;
     counts.errors.push("partnerSettlements");
   }
 
