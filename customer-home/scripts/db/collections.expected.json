@@ -1,7 +1,7 @@
 {
   "total": 120,
-  "properCount": 74,
-  "simpleCount": 46,
+  "properCount": 75,
+  "simpleCount": 45,
   "proper": [
     "activities(하위)",
     "agentAttendances",
@@ -70,6 +70,7 @@
     "sharedRentalPlans",
     "siteSettings",
     "special_codes",
+    "statusHistory(하위)",
     "storeBanners",
     "storeCategories",
     "storeReviews",
@@ -120,7 +121,6 @@
     "sessions(하위)",
     "settlement_disputes",
     "specialCodes",
-    "statusHistory(하위)",
     "system_feature_flags",
     "system_meta",
     "systemConfigurations",
