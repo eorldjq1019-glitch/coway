@@ -119,9 +119,9 @@ describe("Landing Content Components (PL-LP2)", () => {
         expect.objectContaining({ eventType: "kakao_click" })
       );
 
-      // 상담 신청서 링크 href는 /apply
-      const applyLink = container.querySelector("#applyGo") as HTMLAnchorElement;
-      expect(applyLink.getAttribute("href")).toBe("/apply");
+      // 랜딩에는 상담 신청서(/apply)로 가는 링크가 없다 — 문의는 모달로만 (PL-KK2)
+      expect(container.querySelector("#applyGo")).toBeNull();
+      expect(container.querySelector('a[href="/apply"]')).toBeNull();
     });
 
     it("hides kakao button if kakaoChannelUrl is not provided", () => {
