@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from "react";
-import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
 import { LandingText } from "./LandingText";
@@ -93,11 +92,9 @@ export function LandingApply({ onInquiry }: LandingApplyProps) {
               </label>
             ))}
           </fieldset>
+          {showKakaoBtn && (
           <div className="apply__btns">
-            <Link className="btn btn--line btn--block" id="applyGo" href="/apply" data-ev="apply_official">
-              <LandingText k="apply.official.btn" />
-            </Link>
-            {showKakaoBtn && (
+            {(
               <a
                 className="btn btn--weak btn--block"
                 id="kakaoGo"
@@ -111,6 +108,7 @@ export function LandingApply({ onInquiry }: LandingApplyProps) {
               </a>
             )}
           </div>
+          )}
           <p className="apply__legal">
             <LandingText k="apply.legal" />
           </p>
