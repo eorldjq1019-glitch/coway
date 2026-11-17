@@ -1191,7 +1191,7 @@
         "server/db/agentIntake.ts:139:runTransaction",
         "server/db/agentIntake.ts:30:add",
         "server/db/agentIntake.ts:73:runTransaction",
-        "server/db/consultationPostCreate.ts:56:update",
+        "server/db/consultationPostCreate.ts:58:update",
         "server/db/rateGuard.ts:112:set",
         "server/db/rateGuard.ts:97:runTransaction"
       ],
@@ -1254,7 +1254,7 @@
         "server/db/agentIntake.ts:139:runTransaction",
         "server/db/agentIntake.ts:30:add",
         "server/db/agentIntake.ts:73:runTransaction",
-        "server/db/consultationPostCreate.ts:56:update",
+        "server/db/consultationPostCreate.ts:58:update",
         "server/db/rateGuard.ts:112:set",
         "server/db/rateGuard.ts:97:runTransaction"
       ],
@@ -1369,7 +1369,7 @@
         "server/db/autoAssign.ts:109:create",
         "server/db/autoAssign.ts:110:create",
         "server/db/autoAssign.ts:69:runTransaction",
-        "server/db/consultationPostCreate.ts:56:update",
+        "server/db/consultationPostCreate.ts:58:update",
         "server/db/crm.ts:124:add",
         "server/db/notifications.ts:32:set",
         "server/db/rateGuard.ts:112:set",
@@ -1430,7 +1430,7 @@
         "name": "POST /api/auth/password-login"
       },
       "file": "server/_core/passwordLoginRoute.ts",
-      "line": 46,
+      "line": 59,
       "chain": [
         "getProcessEnv",
         "assertRateLimit",
@@ -1453,6 +1453,9 @@
         "maskErrorPii",
         "maskErrorPii",
         "computeServerErrorDocId",
+        "adminAppCheckHeader",
+        "getProcessEnv",
+        "captureServerError",
         "refundAttempt",
         "isTest",
         "applyRefund",
@@ -2170,7 +2173,7 @@
         "server/db/autoAssign.ts:109:create",
         "server/db/autoAssign.ts:110:create",
         "server/db/autoAssign.ts:69:runTransaction",
-        "server/db/consultationPostCreate.ts:56:update",
+        "server/db/consultationPostCreate.ts:58:update",
         "server/db/crm.ts:124:add",
         "server/db/degradedLeads.ts:117:set",
         "server/db/referrals.ts:83:add"
@@ -3078,6 +3081,7 @@
         "encryptLeadField",
         "encryptLeadField",
         "resolvePartnerReapply",
+        "resolveSoleOrgUnitId",
         "getYmdKst",
         "pickAssigneeIds",
         "getRoundRobinAssignee",
@@ -3093,9 +3097,9 @@
         "toPublicSubmitResult"
       ],
       "writes": [
-        "server/db/core.ts:140:add",
         "server/db/core.ts:142:add",
-        "server/db/core.ts:181:add",
+        "server/db/core.ts:144:add",
+        "server/db/core.ts:183:add",
         "server/db/leadNotification.ts:22:create",
         "server/db/leadReapply.ts:107:set",
         "server/db/leadReapply.ts:44:runTransaction",
@@ -3157,7 +3161,7 @@
         "toFirestoreDoc"
       ],
       "writes": [
-        "server/db/core.ts:181:add"
+        "server/db/core.ts:183:add"
       ],
       "unresolved": [],
       "viaBestEffort": false,
