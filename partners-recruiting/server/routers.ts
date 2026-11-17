@@ -15,6 +15,7 @@ import { getRecruitingClaims, getBusinessInfo, getCommissionConfig, getCommissio
 import { createLeadNewNotification } from "./db/leadNotification.js";
 import { captureServerError } from "./_core/monitoring.js";
 import { resolveReferralCode } from "./db/referralLookup.js";
+import { resolveSoleOrgUnitId } from "./db/soleOrgUnit.js";
 import { toPublicSubmitResult, toPublicCampaign, clampPublicContent } from "./publicMappers.js";
 import { assertContactMethodEnabled, readEnabledContactMethods } from "./applyContactMethods.js";
 import { sanitizeLandingTexts } from "../shared/landingTexts.js";
@@ -94,7 +95,7 @@ export const appRouter = router({
       const created = await createConsultation({
         ...consultation,
         referralCode: ref.code,
-        branchId: ref.branchId,
+        branchId: ref.branchId ?? (await resolveSoleOrgUnitId()),
         referralCodeRaw: ref.raw,
         referralCodeInvalid: ref.invalid,
       });

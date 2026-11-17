@@ -6,6 +6,7 @@ import { autoAssignLead } from "./autoAssign.js";
 import { decryptLeadField, maskDisplayName } from "./leadCrypto.js";
 import { getEffectiveLegalDoc } from "./legalDocs.js";
 import { recordSyncFailure } from "./syncFailures.js";
+import { resolveSoleOrgUnitId } from "./soleOrgUnit.js";
 
 export async function handleFailure(stage: string, consultationId: string, err: unknown) {
   captureServerError(err, { stage, consultationId });
@@ -53,6 +54,7 @@ export async function runPostCreateEffects(
       const allUsers = await listUsers();
       resolvedBranchId = ((Array.isArray(allUsers) ? allUsers : []).find((u) => u.openId === assignResult.assigneeId) as any)?.branchId || null;
     }
+    resolvedBranchId = resolvedBranchId || input.branchId || (await resolveSoleOrgUnitId());
     await firestore.collection("consultationRequests").doc(id).update({
       branchId: resolvedBranchId,
       branchUnassigned: resolvedBranchId ? false : true,
