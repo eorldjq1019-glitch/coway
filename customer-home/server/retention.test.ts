@@ -4,7 +4,12 @@ import { serializeAuditLine } from "./db/auditLogArchive.js";
 
 const mockBatchSet = vi.fn(), mockBatchDelete = vi.fn(), mockBatchCommit = vi.fn().mockResolvedValue(undefined), mockAdd = vi.fn().mockResolvedValue({ id: "run-123", update: vi.fn().mockResolvedValue(undefined) }), mockGet = vi.fn(), mockStoragePut = vi.fn(), mockStorageGetObject = vi.fn();
 let mockAuditLogDocs: any[] = [];
-vi.mock("./storage.js", () => ({ storagePut: (...args: any[]) => mockStoragePut(...args), storageGetObject: (...args: any[]) => mockStorageGetObject(...args) }));
+vi.mock("./storagePrivate.js", () => ({
+  privatePut: (...args: any[]) => mockStoragePut(...args),
+  privateGetObject: (...args: any[]) => mockStorageGetObject(...args),
+  privateSignedUrl: vi.fn(),
+  privateDelete: vi.fn(),
+}));
 
 const retentionLeaseMap = new Map<string, any>();
 

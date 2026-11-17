@@ -27,7 +27,7 @@ vi.mock("@aws-sdk/s3-request-presigner", () => ({
   getSignedUrl: (...args: any[]) => mockGetSignedUrl(...args),
 }));
 
-import { privatePut, privateSignedUrl, privateDelete } from "./storagePrivate.js";
+import { privatePut, privateSignedUrl, privateDelete, privateGetObject } from "./storagePrivate.js";
 
 describe("customer-home/server/storagePrivate", () => {
   const origEnv = { ...process.env };
@@ -112,5 +112,58 @@ describe("customer-home/server/storagePrivate", () => {
         Key: "partner-docs/p1/id_card.png",
       })
     );
+  });
+
+  it("4. auditLogs/ 키는 privatePut 이 받아들이고 비공개 버킷에 쓴다", async () => {
+    process.env.R2_ACCOUNT_ID = "test-account";
+    process.env.R2_PRIVATE_BUCKET_NAME = "coway-private-test";
+    process.env.R2_PRIVATE_ACCESS_KEY_ID = "test-key-id";
+    process.env.R2_PRIVATE_SECRET_ACCESS_KEY = "test-secret-key";
+
+    mockSend.mockResolvedValueOnce({});
+    const res = await privatePut("auditLogs/2026-11/a-b.ndjson", Buffer.from("x"), "application/x-ndjson", { exactKey: true });
+    expect(res.key).toBe("auditLogs/2026-11/a-b.ndjson");
+    expect(mockSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        _type: "PutObjectCommand",
+        Bucket: "coway-private-test",
+        Key: "auditLogs/2026-11/a-b.ndjson",
+      })
+    );
+  });
+
+  it("5. privateGetObject 는 Body 를 stream 으로 돌려준다", async () => {
+    process.env.R2_ACCOUNT_ID = "test-account";
+    process.env.R2_PRIVATE_BUCKET_NAME = "coway-private-test";
+    process.env.R2_PRIVATE_ACCESS_KEY_ID = "test-key-id";
+    process.env.R2_PRIVATE_SECRET_ACCESS_KEY = "test-secret-key";
+
+    mockSend.mockResolvedValueOnce({ Body: "B", ContentType: "t", ContentLength: 1 });
+    const res = await privateGetObject("auditLogs/2026-11/a-b.ndjson");
+    expect(res).toEqual({ stream: "B", contentType: "t", contentLength: 1 });
+  });
+
+  it("6. privateGetObject 는 NoSuchKey 면 null, 그 밖의 오류는 던진다", async () => {
+    process.env.R2_ACCOUNT_ID = "test-account";
+    process.env.R2_PRIVATE_BUCKET_NAME = "coway-private-test";
+    process.env.R2_PRIVATE_ACCESS_KEY_ID = "test-key-id";
+    process.env.R2_PRIVATE_SECRET_ACCESS_KEY = "test-secret-key";
+
+    mockSend.mockRejectedValueOnce(Object.assign(new Error("x"), { name: "NoSuchKey" }));
+    const resNull = await privateGetObject("auditLogs/2026-11/a-b.ndjson");
+    expect(resNull).toBeNull();
+
+    mockSend.mockRejectedValueOnce(new Error("boom"));
+    await expect(privateGetObject("auditLogs/2026-11/a-b.ndjson")).rejects.toThrow("boom");
+  });
+
+  it("7. privateGetObject 도 허용 밖 접두사를 거부한다", async () => {
+    process.env.R2_ACCOUNT_ID = "test-account";
+    process.env.R2_PRIVATE_BUCKET_NAME = "coway-private-test";
+    process.env.R2_PRIVATE_ACCESS_KEY_ID = "test-key-id";
+    process.env.R2_PRIVATE_SECRET_ACCESS_KEY = "test-secret-key";
+
+    await expect(privateGetObject("other-folder/x")).rejects.toThrow("INVALID_STORAGE_KEY_PREFIX");
+    expect(mockSend).toHaveBeenCalledTimes(0);
   });
 });

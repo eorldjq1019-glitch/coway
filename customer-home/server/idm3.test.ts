@@ -57,6 +57,17 @@ vi.mock("./storage.js", () => ({
     return lastUploadedPayload ? { stream: lastUploadedPayload } : null;
   }),
 }));
+vi.mock("./storagePrivate.js", () => ({
+  privatePut: vi.fn(async (key: string, data: any, _type?: string, _opts?: any) => {
+    lastUploadedPayload = Buffer.isBuffer(data) ? data : Buffer.from(data);
+    return { key };
+  }),
+  privateGetObject: vi.fn(async (_key: string) => {
+    return lastUploadedPayload ? { stream: lastUploadedPayload } : null;
+  }),
+  privateSignedUrl: vi.fn(),
+  privateDelete: vi.fn(),
+}));
 
 function makeDocRef(colName: string, id: string) {
   const cacheKey = `${colName}/${id}`;
@@ -390,7 +401,7 @@ describe("IDM3: 종합 검증 시험 (idm3.test.ts) — 10개 핵심 항목", ()
     expect(data?.purgeIncomplete).toBeUndefined();
   });
 
-  // ⑧ auditLogArchive: storagePut exactKey:true 접미사 생략, retention_runs 문서 ID 해시 16자
+  // ⑧ auditLogArchive: privatePut exactKey:true 접미사 생략, retention_runs 문서 ID 해시 16자
   it("⑧ auditLogArchive exactKey 및 retention_runs 16자 결정적 ID", async () => {
     const log1 = { id: "log-001", action: "export.read", createdAt: new Date("2024-08-01T00:00:00Z") };
     const log2 = { id: "log-002", action: "export.read", createdAt: new Date("2024-08-02T00:00:00Z") };

@@ -1,7 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { firestore } from "../_core/firestore.js";
 import { monthKeyKst } from "../../shared/kst.js";
-import { storagePut, storageGetObject } from "../storage.js";
+import { privatePut, privateGetObject } from "../storagePrivate.js";
 import { acquireCronLease, releaseCronLease } from "./cronLease.js";
 import { sha256Hex, sha256HexBuf, buildAuditArchiveRelKey, auditArchiveRunDocId } from "./auditArchiveKey.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -97,11 +97,11 @@ export async function archiveAuditLogsOlderThan(
         const firstId = groupDocs[0].id;
         const lastId = groupDocs[groupDocs.length - 1].id;
         const relKey = buildAuditArchiveRelKey(monthKey, firstId, lastId);
-        const putRes = await storagePut(relKey, payloadBuf, "application/x-ndjson", { exactKey: true });
+        const putRes = await privatePut(relKey, payloadBuf, "application/x-ndjson", { exactKey: true });
         roundUploadedKeys.push(putRes.key);
         roundUploadedHashes.push(sha256Hex(payloadBuf));
 
-        const getRes = await storageGetObject(putRes.key);
+        const getRes = await privateGetObject(putRes.key);
         if (!getRes?.stream) { roundValid = false; break; }
         const readBuf = await streamToBuffer(getRes.stream);
         if (sha256HexBuf(readBuf) !== sha256HexBuf(payloadBuf)) { roundValid = false; break; }

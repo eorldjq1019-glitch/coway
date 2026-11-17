@@ -11,9 +11,11 @@ const mockStoragePut = vi.fn();
 const mockStorageGetObject = vi.fn();
 let mockDocs: any[] = [];
 
-vi.mock("./storage.js", () => ({
-  storagePut: (...args: any[]) => mockStoragePut(...args),
-  storageGetObject: (...args: any[]) => mockStorageGetObject(...args),
+vi.mock("./storagePrivate.js", () => ({
+  privatePut: (...args: any[]) => mockStoragePut(...args),
+  privateGetObject: (...args: any[]) => mockStorageGetObject(...args),
+  privateSignedUrl: vi.fn(),
+  privateDelete: vi.fn(),
 }));
 
 const mockDocSet = vi.fn().mockResolvedValue(undefined);

@@ -8,7 +8,7 @@ import { ENV, getProcessEnv, isTest } from "./_core/env.js";
  * 200-Line Single Responsibility Principle Compliant.
  */
 
-const ALLOWED_PREFIX = "partner-docs/";
+const ALLOWED_PREFIXES = ["partner-docs/", "auditLogs/"] as const;
 
 function getPrivateR2Client(): { client: S3Client; bucket: string } {
   const env = getProcessEnv();
@@ -32,8 +32,8 @@ function getPrivateR2Client(): { client: S3Client; bucket: string } {
 
 function normalizeKey(relKey: string): string {
   const norm = relKey.replace(/^\/+/, "");
-  if (!norm.startsWith(ALLOWED_PREFIX)) {
-    throw new Error(`INVALID_STORAGE_KEY_PREFIX: Private keys must start with ${ALLOWED_PREFIX}`);
+  if (!ALLOWED_PREFIXES.some((p) => norm.startsWith(p))) {
+    throw new Error("INVALID_STORAGE_KEY_PREFIX: Private keys must start with partner-docs/ or auditLogs/");
   }
   return norm;
 }
@@ -71,4 +71,16 @@ export async function privateDelete(relKey: string): Promise<boolean> {
   const r2 = getPrivateR2Client();
   await r2.client.send(new DeleteObjectCommand({ Bucket: r2.bucket, Key: key }));
   return true;
+}
+
+export async function privateGetObject(relKey: string): Promise<{ stream: any; contentType?: string; contentLength?: number } | null> {
+  const key = normalizeKey(relKey);
+  const r2 = getPrivateR2Client();
+  try {
+    const res = await r2.client.send(new GetObjectCommand({ Bucket: r2.bucket, Key: key }));
+    return { stream: res.Body, contentType: res.ContentType, contentLength: res.ContentLength };
+  } catch (err: any) {
+    if (err?.name === "NoSuchKey" || err?.$metadata?.httpStatusCode === 404) return null;
+    throw err;
+  }
 }

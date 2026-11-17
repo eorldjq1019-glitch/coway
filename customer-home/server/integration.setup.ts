@@ -17,10 +17,18 @@ vi.mock("./firebaseToken.js", async (importOriginal) => {
   };
 });
 
+const privateStore = new Map<string, Buffer>();
+
 vi.mock("./storagePrivate.js", () => ({
-  privatePut: vi.fn(async (key: string) => ({ key })),
+  privatePut: vi.fn(async (key: string, data?: any) => {
+    if (data !== undefined) {
+      privateStore.set(key, Buffer.isBuffer(data) ? data : Buffer.from(data));
+    }
+    return { key };
+  }),
   privateSignedUrl: vi.fn(async (key: string) => `https://signed.example.test/${key}`),
   privateDelete: vi.fn(async () => true),
+  privateGetObject: vi.fn(async (key: string) => (privateStore.has(key) ? { stream: privateStore.get(key) } : null)),
 }));
 
 const APP_NAME = "qa-integ";
