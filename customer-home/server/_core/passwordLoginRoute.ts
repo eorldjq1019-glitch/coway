@@ -1,6 +1,7 @@
 import express, { type Express, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { z } from "zod";
+import { getAppCheck } from "firebase-admin/app-check";
 import { assertRateLimit } from "../rateLimit.js";
 import { captureServerError } from "./monitoring.js";
 import { getProcessEnv } from "./env.js";
@@ -39,6 +40,18 @@ async function handleLockEntry(id: string, subject: string, r: Reservation): Pro
     } catch {
       // 없는 계정이면 묶음 건너뜀
     }
+  }
+}
+
+async function adminAppCheckHeader(): Promise<Record<string, string>> {
+  const appId = getProcessEnv().VITE_FIREBASE_APP_ID;
+  if (!appId) return {};
+  try {
+    const { token } = await getAppCheck().createToken(appId);
+    return { "X-Firebase-AppCheck": token };
+  } catch (err) {
+    captureServerError(err, { stage: "auth.passwordLogin.appCheck" });
+    return {};
   }
 }
 
@@ -81,6 +94,8 @@ export function registerPasswordLoginRoute(app: Express): void {
         return res.status(502).json({ error: "AUTH_UPSTREAM", message: "로그인 서버에 잠시 문제가 생겼어요. 잠시 후 다시 시도해 주세요." });
       }
 
+      const appCheckHeaders = await adminAppCheckHeader();
+
       let resp: globalThis.Response;
       let json: any;
       try {
@@ -88,7 +103,7 @@ export function registerPasswordLoginRoute(app: Express): void {
           `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${apiKey}`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", ...appCheckHeaders },
             body: JSON.stringify({ email: subject, password, returnSecureToken: false }),
             signal: AbortSignal.timeout(10_000),
           }

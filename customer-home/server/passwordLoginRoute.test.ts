@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll, afterAll, afterEach } from "vitest";
 import express from "express";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -18,6 +18,8 @@ const {
   mockRevokeRefreshTokens,
   mockCreateAuditLog,
   mockBumpSessionVersion,
+  mockCreateToken,
+  mockCaptureServerError,
 } = vi.hoisted(() => ({
   mockCreateCustomToken: vi.fn(async (uid: string) => `mock-token-${uid}`),
   mockGetUserByEmail: vi.fn(async (email: string) => ({ uid: "uid-x", email })),
@@ -25,6 +27,8 @@ const {
   mockRevokeRefreshTokens: vi.fn(async () => ({})),
   mockCreateAuditLog: vi.fn(async () => ({})),
   mockBumpSessionVersion: vi.fn(async () => ({})),
+  mockCreateToken: vi.fn(),
+  mockCaptureServerError: vi.fn(),
 }));
 
 vi.mock("firebase-admin/auth", () => ({
@@ -34,6 +38,14 @@ vi.mock("firebase-admin/auth", () => ({
     updateUser: mockUpdateUser,
     revokeRefreshTokens: mockRevokeRefreshTokens,
   })),
+}));
+
+vi.mock("firebase-admin/app-check", () => ({
+  getAppCheck: () => ({ createToken: mockCreateToken }),
+}));
+
+vi.mock("./_core/monitoring.js", () => ({
+  captureServerError: mockCaptureServerError,
 }));
 
 vi.mock("./db.js", () => ({
@@ -57,6 +69,7 @@ describe("POST /api/auth/password-login (server/passwordLoginRoute.test.ts)", ()
   let identityResponseStatus = 200;
   let identityShouldThrow = false;
   let identityFetchCount = 0;
+  let lastIdentityFetchOptions: any = null;
 
   beforeAll(async () => {
     process.env.VITE_FIREBASE_API_KEY = "test-key";
@@ -75,6 +88,10 @@ describe("POST /api/auth/password-login (server/passwordLoginRoute.test.ts)", ()
     vi.unstubAllGlobals();
   });
 
+  afterEach(() => {
+    delete process.env.VITE_FIREBASE_APP_ID;
+  });
+
   beforeEach(() => {
     resetAuthLocksForTests();
     process.env.VITE_FIREBASE_API_KEY = "test-key";
@@ -82,17 +99,21 @@ describe("POST /api/auth/password-login (server/passwordLoginRoute.test.ts)", ()
     identityResponseStatus = 200;
     identityShouldThrow = false;
     identityFetchCount = 0;
+    lastIdentityFetchOptions = null;
     mockCreateCustomToken.mockClear();
     mockGetUserByEmail.mockClear();
     mockUpdateUser.mockClear();
     mockRevokeRefreshTokens.mockClear();
     mockCreateAuditLog.mockClear();
     mockBumpSessionVersion.mockClear();
+    mockCreateToken.mockClear();
+    mockCaptureServerError.mockClear();
 
     vi.stubGlobal("fetch", vi.fn(async (url: any, options: any) => {
       const urlStr = String(url);
       if (urlStr.includes("identitytoolkit.googleapis.com")) {
         identityFetchCount++;
+        lastIdentityFetchOptions = options;
         if (identityShouldThrow) {
           throw new Error("identitytoolkit network failure");
         }
@@ -334,4 +355,58 @@ describe("POST /api/auth/password-login (server/passwordLoginRoute.test.ts)", ()
     expect(body.error).toBe("AUTH_UPSTREAM");
     expect(identityFetchCount).toBe(0);
   }, 5000);
+
+  it("11. process.env.VITE_FIREBASE_APP_ID = '1:111:web:abc', mockCreateToken 성공 → mockCreateToken 1회, fetch headers 에 AppCheck 및 Content-Type", async () => {
+    process.env.VITE_FIREBASE_APP_ID = "1:111:web:abc";
+    mockCreateToken.mockResolvedValueOnce({ token: "ac-token", ttlMillis: 3600000 });
+    identityResponseStatus = 200;
+    identityResponseBody = { localId: "uid-ok" };
+
+    const res = await fetch(`${baseUrl}/api/auth/password-login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "appcheck-ok@coway.test", password: "correct-pw" }),
+    });
+    expect(res.status).toBe(200);
+    expect(mockCreateToken).toHaveBeenCalledTimes(1);
+    expect(mockCreateToken).toHaveBeenCalledWith("1:111:web:abc");
+    expect(lastIdentityFetchOptions?.headers).toBeDefined();
+    expect(lastIdentityFetchOptions.headers["X-Firebase-AppCheck"]).toBe("ac-token");
+    expect(lastIdentityFetchOptions.headers["Content-Type"]).toBe("application/json");
+  });
+
+  it("12. 같은 appId, mockCreateToken 실패(down) → fetch 여전히 1회, X-Firebase-AppCheck 없고, captureServerError 호출, 응답 200", async () => {
+    process.env.VITE_FIREBASE_APP_ID = "1:111:web:abc";
+    mockCreateToken.mockRejectedValueOnce(new Error("appcheck down"));
+    identityResponseStatus = 200;
+    identityResponseBody = { localId: "uid-ok" };
+
+    const res = await fetch(`${baseUrl}/api/auth/password-login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "appcheck-err@coway.test", password: "correct-pw" }),
+    });
+    expect(res.status).toBe(200);
+    expect(identityFetchCount).toBe(1);
+    expect(lastIdentityFetchOptions.headers["X-Firebase-AppCheck"]).toBeUndefined();
+    expect(mockCaptureServerError).toHaveBeenCalledWith(
+      expect.any(Error),
+      { stage: "auth.passwordLogin.appCheck" }
+    );
+  });
+
+  it("13. VITE_FIREBASE_APP_ID 없음 → mockCreateToken 0회, fetch headers 에 X-Firebase-AppCheck 없음", async () => {
+    delete process.env.VITE_FIREBASE_APP_ID;
+    identityResponseStatus = 200;
+    identityResponseBody = { localId: "uid-ok" };
+
+    const res = await fetch(`${baseUrl}/api/auth/password-login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "no-appid@coway.test", password: "correct-pw" }),
+    });
+    expect(res.status).toBe(200);
+    expect(mockCreateToken).toHaveBeenCalledTimes(0);
+    expect(lastIdentityFetchOptions.headers["X-Firebase-AppCheck"]).toBeUndefined();
+  });
 });

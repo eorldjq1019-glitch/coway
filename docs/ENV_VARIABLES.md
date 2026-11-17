@@ -88,6 +88,7 @@
 | `VITE_CUSTOMER_SITE_URL` | partners | 선택 | 고객용 사이트 URL (파트너 레거시 링크 301 리다이렉트용) | "http://localhost:5173" 사용 | partners-recruiting/server/index.ts:19 |
 | `VITE_FIREBASE_API_KEY` | customer | 선택 | Firebase 웹 클라이언트 API 키 (관리자 로그인에 필요) | 공개 홈 정상 렌더, 관리자 로그인 시 오류 | customer-home/client/src/lib/firebase.ts:6 |
 | `VITE_FIREBASE_APP_ID` | customer | 선택 | Firebase 웹 클라이언트 App ID | 기본 클라이언트 식별자 미연동 | customer-home/client/src/lib/firebase.ts:11 |
+| `VITE_APPCHECK_DEBUG_TOKEN` | customer | 선택 | 로컬 개발용 App Check 디버그 토큰(Firebase 콘솔에 등록한 값) | 로컬 개발에서 App Check 미적용 | customer-home/client/src/lib/firebase.ts:17 |
 | `VITE_FIREBASE_AUTH_DOMAIN` | customer | 선택 | Firebase Auth 인증 도메인 | 기본 도메인 연동 | customer-home/client/src/lib/firebase.ts:7 |
 | `VITE_FIREBASE_MEASUREMENT_ID` | customer | 선택 | Google Analytics GA4 측정 ID | GA4 분석 수집 비활성 | customer-home/client/src/lib/firebase.ts:12 |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | customer | 선택 | Firebase Cloud Messaging 발신자 ID | 푸시 알림 비활성 | customer-home/client/src/lib/firebase.ts:10 |

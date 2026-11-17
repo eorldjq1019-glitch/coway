@@ -27,10 +27,30 @@ describe("M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts)", () => {
     expect(CSP_HEADER_VALUE).toContain("https://fonts.gstatic.com");
   });
 
-  it("shared/csp.ts 내 frame-src가 https://www.youtube-nocookie.com 하나만 포함되어야 한다", () => {
-    expect((CSP_DIRECTIVES as any).frameSrc).toEqual(["https://www.youtube-nocookie.com"]);
+  it("shared/csp.ts 내 frame-src가 youtube-nocookie 와 reCAPTCHA 두 출처만 포함해야 한다", () => {
+    expect((CSP_DIRECTIVES as any).frameSrc).toEqual([
+      "https://www.youtube-nocookie.com",
+      "https://www.google.com/recaptcha/",
+      "https://recaptcha.google.com/recaptcha/",
+    ]);
     expect(CSP_HEADER_VALUE).toContain("frame-src https://www.youtube-nocookie.com");
     expect(CSP_HEADER_VALUE).not.toMatch(/frame-src[^;]*https:\/\/www\.youtube\.com/);
+  });
+
+  it("shared/csp.ts 내 connectSrc에 reCAPTCHA 출처가 포함되고 CSP_HEADER_VALUE에 올바른 frame-src가 포함되어야 한다", () => {
+    expect(CSP_DIRECTIVES.connectSrc).toContain("https://www.google.com/recaptcha/");
+    expect(CSP_HEADER_VALUE).toContain(
+      "frame-src https://www.youtube-nocookie.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/"
+    );
+  });
+
+  it("shared/csp.ts 내 scriptSrc가 reCAPTCHA 출처를 포함하고 CSP_HEADER_VALUE의 script-src에 'unsafe-inline'이 포함되지 않아야 한다", () => {
+    expect(CSP_DIRECTIVES.scriptSrc).toEqual([
+      "'self'",
+      "https://www.google.com/recaptcha/",
+      "https://www.gstatic.com/recaptcha/",
+    ]);
+    expect(CSP_HEADER_VALUE).not.toMatch(/script-src[^;]*'unsafe-inline'/);
   });
 
   it("vercel.json 내 CSP 헤더 값이 shared/csp.ts 의 CSP_HEADER_VALUE 와 100% 일치해야 한다 (정책 드리프트 방지)", () => {

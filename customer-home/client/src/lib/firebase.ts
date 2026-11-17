@@ -1,6 +1,7 @@
 import { getAnalytics, isSupported as analyticsSupported } from "firebase/analytics";
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
+import { initAdminAppCheck } from "./appCheck";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -13,6 +14,7 @@ const firebaseConfig = {
 };
 
 export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+initAdminAppCheck(firebaseApp, { MODE: import.meta.env.MODE, DEV: import.meta.env.DEV, VITE_APPCHECK_DEBUG_TOKEN: import.meta.env.VITE_APPCHECK_DEBUG_TOKEN });
 
 let auth: Auth | null = null;
 try {
