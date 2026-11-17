@@ -15,6 +15,7 @@ import { registerAgentIntakeRoutes } from "./agentIntakeRoutes.js";
 import { registerSiteVerificationRoutes } from "./siteVerificationRoutes.js";
 import { registerStoreSeoRoutes } from "./storeSeoRoutes.js";
 import { registerClientErrorRoute } from "./clientErrorRoute.js";
+import { registerPasswordLoginRoute } from "./passwordLoginRoute.js";
 import { captureServerError } from "./monitoring.js";
 import { buildHealthHandler } from "./health.js";
 import { handleTrackRequest } from "./track.js";
@@ -104,6 +105,7 @@ export function createApp(opts?: { env?: NodeJS.ProcessEnv }): { app: Express; c
   );
   // Client Error Collector (16kb limit, rate limited)
   registerClientErrorRoute(app);
+  registerPasswordLoginRoute(app);
 
   // Configure body parser with strict 1mb limit
   app.use(["/api/trpc/adminAssets.upload", "/api/trpc/partnerAdmin.uploadImage"], express.json({ limit: "5mb" }));

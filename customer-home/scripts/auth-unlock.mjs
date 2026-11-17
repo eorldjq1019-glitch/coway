@@ -81,7 +81,12 @@ async function main() {
   try {
     const authUser = await auth.getUserByEmail(email);
     if (authUser.disabled) {
-      await auth.updateUser(authUser.uid, { disabled: false });
+      const role = !usersSnap.empty ? usersSnap.docs[0].data()?.role : null;
+      if (!usersSnap.empty && (role === "resigned" || role === "revoked")) {
+        console.log("[auth-unlock] 퇴사·권한회수 계정이라 재활성화하지 않습니다.");
+      } else {
+        await auth.updateUser(authUser.uid, { disabled: false });
+      }
     }
   } catch {
     // User might not exist in Firebase Auth or already active

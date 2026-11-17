@@ -5,6 +5,7 @@ import type { TrpcContext } from "../_core/context.js";
 import type { User } from "../db.js";
 import * as dbMod from "../db.js";
 import * as firebaseToken from "../firebaseToken.js";
+import * as adminMod from "./admin.js";
 import { reserveAttempt, resetAuthLocksForTests, lockDocId, getLockDocForTests } from "../authLock.js";
 
 vi.mock("../firebaseToken.js", async (importOriginal) => {
@@ -33,11 +34,16 @@ describe("authLocks router (server/routers/authLocks.test.ts)", () => {
     id: "u-agent", openId: "open-agent", email: "agent@coway.test",
     role: "agent", branchId: "gangnam", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
   };
+  const resignedUser: User = {
+    id: "u-resigned", openId: "open-resigned", email: "resigned@coway.test",
+    role: "resigned", branchId: "gangnam", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date(),
+  };
 
   const users: Record<string, User> = {
     "open-pres": presidentUser,
     "open-mgr": managerUser,
     "open-agent": agentUser,
+    "open-resigned": resignedUser,
   };
 
   function callerAs(user: User) {
@@ -117,5 +123,42 @@ describe("authLocks router (server/routers/authLocks.test.ts)", () => {
       expect(err).toBeInstanceOf(TRPCError);
       expect(err.code).toBe("BAD_REQUEST");
     }
+  });
+
+  it("pw 잠금 해제 시 prev.openId 사용자가 agent 면 updateUser(openId, { disabled: false }) 1회", async () => {
+    const subject = "agent-user";
+    for (let i = 0; i < 5; i++) {
+      await reserveAttempt("pw", subject, { openId: "open-agent", email: "agent@coway.test" }, 1_000_000);
+    }
+    const targetId = lockDocId("pw", subject);
+    expect(getLockDocForTests(targetId)?.stage).toBe(1);
+
+    vi.spyOn(dbMod, "createAuditLog").mockResolvedValue({} as any);
+    const mockUpdateUser = vi.fn().mockResolvedValue({});
+    vi.spyOn(adminMod, "getAuthClient").mockResolvedValue({ updateUser: mockUpdateUser } as any);
+
+    const caller = callerAs(presidentUser);
+    const res = await caller.authLocks.unlock({ id: targetId });
+    expect(res).toEqual({ success: true });
+    expect(mockUpdateUser).toHaveBeenCalledTimes(1);
+    expect(mockUpdateUser).toHaveBeenCalledWith("open-agent", { disabled: false });
+  });
+
+  it("pw 잠금 해제 시 prev.openId 사용자가 resigned 면 updateUser 0회", async () => {
+    const subject = "resigned-user";
+    for (let i = 0; i < 5; i++) {
+      await reserveAttempt("pw", subject, { openId: "open-resigned", email: "resigned@coway.test" }, 1_000_000);
+    }
+    const targetId = lockDocId("pw", subject);
+    expect(getLockDocForTests(targetId)?.stage).toBe(1);
+
+    vi.spyOn(dbMod, "createAuditLog").mockResolvedValue({} as any);
+    const mockUpdateUser = vi.fn().mockResolvedValue({});
+    vi.spyOn(adminMod, "getAuthClient").mockResolvedValue({ updateUser: mockUpdateUser } as any);
+
+    const caller = callerAs(presidentUser);
+    const res = await caller.authLocks.unlock({ id: targetId });
+    expect(res).toEqual({ success: true });
+    expect(mockUpdateUser).toHaveBeenCalledTimes(0);
   });
 });

@@ -9,6 +9,7 @@ import { UNAUTHED_ERR_MSG } from "../../shared/const.js";
 import { getUserByOpenId, upsertUser, createAuditLog, type User } from "../db.js";
 import { isOwnerClaims } from "./roles.js";
 import { captureServerError } from "./monitoring.js";
+import { getActivePwLockStart } from "../authLock.js";
 
 export async function resolveFirebaseUser(req: any): Promise<User | null> {
   const token = getBearerToken(req);
@@ -116,6 +117,11 @@ export async function resolveFirebaseUserFromToken(token: string): Promise<User>
 
   const authTimeSec = typeof claims?.auth_time === "number" ? claims.auth_time : null;
   if (authTimeSec == null) {
+    throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
+  }
+
+  const pwLockStart = await getActivePwLockStart((claims?.email as string | undefined) ?? (user as any).email ?? null);
+  if (pwLockStart != null && authTimeSec * 1000 >= pwLockStart) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: UNAUTHED_ERR_MSG });
   }
 

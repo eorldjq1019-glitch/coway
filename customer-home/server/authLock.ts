@@ -144,5 +144,42 @@ export async function withOtpLock<T>(openId: string, fn: () => Promise<T>, hooks
   }
 }
 
-export const resetAuthLocksForTests = () => memoryLocks.clear();
+export const resetAuthLocksForTests = () => { memoryLocks.clear(); pwLockCache.clear(); };
 export const getLockDocForTests = (id: string) => memoryLocks.get(id) ?? null;
+
+const pwLockCache = new Map<string, { at: number; start: number | null }>();
+export const PW_LOCK_CACHE_MS = 60_000;
+export const pwSubject = (email: string): string => email.trim().toLowerCase();
+
+export async function getActivePwLockStart(email: string | null | undefined, now: number = Date.now()): Promise<number | null> {
+  if (!email || !email.trim()) return null;
+  const id = lockDocId("pw", pwSubject(email));
+  const checkLocked = (d: LockDoc | null | undefined): number | null => {
+    if (!d) return null;
+    if (d.stage === 4 || (d.lockedUntil != null && d.lockedUntil > now)) return d.lastFailAt ?? null;
+    return null;
+  };
+  if (isTest()) return checkLocked(memoryLocks.get(id));
+  const cached = pwLockCache.get(id);
+  if (cached && now - cached.at < PW_LOCK_CACHE_MS) return cached.start;
+  try {
+    const snap = await firestore.collection("authLocks").doc(id).get();
+    const doc = snap.exists ? (snap.data() as LockDoc) : null;
+    const start = checkLocked(doc);
+    pwLockCache.set(id, { at: now, start });
+    return start;
+  } catch {
+    return null;
+  }
+}
+
+export async function setLockOpenId(id: string, openId: string): Promise<void> {
+  if (isTest()) {
+    const doc = memoryLocks.get(id);
+    if (doc) doc.openId = openId;
+    return;
+  }
+  await firestore.collection("authLocks").doc(id).set({ openId }, { merge: true });
+}
+
+export const forgetPwLockCache = (id: string) => { pwLockCache.delete(id); };
