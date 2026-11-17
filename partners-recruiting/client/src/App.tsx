@@ -13,6 +13,7 @@ import MaintenanceScreen from "./components/MaintenanceScreen";
 
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Home = lazy(() => import("@/pages/Home"));
+const V2Home = lazy(() => import("@/pages/V2Home"));
 const Strength = lazy(() => import("@/pages/Strength"));
 const Apply = lazy(() => import("@/pages/Apply"));
 const ApplyComplete = lazy(() => import("@/pages/ApplyComplete"));
@@ -34,7 +35,7 @@ function RouteLoading() {
 function Router() {
   const [location] = useLocation();
   const isApply = location.startsWith("/apply");
-  const isHome = location === "/";
+  const isHome = location === "/" || location === "/v2";
   const isLegal = location === "/privacy" || location === "/terms";
 
   useEffect(() => {
@@ -48,6 +49,7 @@ function Router() {
       <div id="app-main" tabIndex={-1}>
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/v2" component={V2Home} />
           <Route path="/strength" component={Strength} />
           <Route path="/tools" component={PartnerTools} />
           <Route path="/customer" component={CustomerPortal} />
