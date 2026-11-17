@@ -1120,6 +1120,36 @@
       "reads": "siteSettings/landingTexts",
       "guarantee": "동시 수정 시 키 단위 원자적 병합 및 삭제",
       "raceTest": "server/db/landingTexts.test.ts::동시 수정 또는 병합 검증"
+    },
+    {
+      "site": "server/authLock.ts#reserveAttempt#1",
+      "line": 63,
+      "domain": "R6",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/authLock.ts#refundAttempt#1",
+      "line": 86,
+      "domain": "R6",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
+    },
+    {
+      "site": "server/authLock.ts#unlock#1",
+      "line": 119,
+      "domain": "R6",
+      "newFn": null,
+      "invariant": null,
+      "reads": null,
+      "guarantee": null,
+      "raceTest": null
     }
   ]
 }

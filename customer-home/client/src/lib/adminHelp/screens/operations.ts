@@ -64,14 +64,16 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "휴가는 달력에서 시작일과 종료일을 고르며, 그 기간에만 자동 배정에서 빠집니다." },
       { text: "OTP 초기화 사유(5자 이상)를 입력해 기존 인증 기기를 해제하고 재등록하도록 합니다.", minRole: "president" },
       { text: "상담 이력이 없는 계정은 완전 삭제하고 이력이 있으면 익명화 후 퇴사 처리합니다(대표·본인 계정은 삭제 불가).", minRole: "president" },
+      { text: "로그인 잠금 목록에서 2차 인증(OTP)을 5회씩 틀려 잠긴 계정을 확인하고 잠금을 해제합니다.", minRole: "president" },
     ],
     cautions: [
       { text: "삭제·익명화는 복구할 수 없으며 익명화된 직원은 복구 승인이 불가능합니다. 대표·본인 계정은 삭제할 수 없습니다.", minRole: "president" },
       { text: "본인 및 동급 이상 관리자, 타 지점 직원의 직급은 변경할 수 없습니다.", minRole: "president" },
+      { text: "잠금은 5분→10분→30분 순으로 길어지고, 4단계는 대표가 해제하기 전까지 로그인할 수 없습니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminUserApproval.tsx"],
-    sourceHash: "54cb22dd5bd7",
-    reviewedAt: "2026-10-31",
+    sourceHash: "ebb2d446fdd0",
+    reviewedAt: "2026-11-17",
   },
   "/pricing-rules": {
     route: "/pricing-rules",

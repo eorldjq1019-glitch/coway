@@ -9,4 +9,6 @@ export const AUDIT_ACTION_MAP_EXTRA: Record<string, string> = {
   "user.create_system_account": "시스템 계정 생성",
   "home_layout.publish": "홈 화면 게시",
   "home_layout.rollback": "홈 화면 되돌리기",
+  auth_lock: "로그인 잠금",
+  auth_unlock: "로그인 잠금 해제",
 };

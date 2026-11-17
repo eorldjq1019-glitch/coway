@@ -105,7 +105,7 @@ export async function listLocks(): Promise<Array<LockDoc & { id: string }>> {
     memoryLocks.forEach((doc, id) => { if (doc.stage >= 1) list.push({ ...doc, id }); });
     return list.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 200);
   }
-  const snap = await firestore.collection("authLocks").where("stage", ">=", 1).get();
+  const snap = await firestore.collection("authLocks").where("stage", ">=", 1).limit(200).get();
   const list = snap.docs.map((d) => ({ ...(d.data() as LockDoc), id: d.id }));
   return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 200);
 }
