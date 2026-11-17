@@ -43,7 +43,7 @@ open:
 3. `landingKakaoFloat.css` — `.lp .kk` 와 `.lp .top` 위치 덮어쓰기. 바 높이는 CSS 변수 `--bar-h`(기본 `calc(64px + env(safe-area-inset-bottom))`, 1024px↑ `calc(72px + env(safe-area-inset-bottom))`)로 받는다. 이 파일을 LandingKakaoFloat.tsx 에서 import.
 4. `LandingBar.tsx` — `!isEditing` 블록 안, 맨 위로 버튼 다음에 `<LandingKakaoFloat />`. 그리고 `.bar` 높이를 재서 `document.documentElement.style.setProperty("--bar-h", ...)` 하는 effect 하나(ResizeObserver 가 없으면 건너뜀). 바가 글자 줄바꿈·safe-area 로 커져도 카톡 버튼이 가리지 않게 하는 것이 목적이다.
 5. 문구 키 추가 — 두 JSON 에 **똑같이**, `bar.main` 항목 바로 다음:
-   `{ "key": "bar.kakao", "section": "하단 바", "label": "하단 카톡 버튼 문구", "default": "카톡 상담", "max": 12 }`
+   `{ "key": "bar.kakao", "section": "하단 바", "label": "하단 카톡 버튼 문구", "default": "카톡 상담", "max": 20 }   ← 카탈로그 시험이 max ≥ 20 을 요구`
 6. br2b.behaviors.test.tsx 가 LandingBar 렌더 결과의 링크 개수 등을 단언해 깨지면 기대값만 새 버튼을 포함하게 고쳐라(단언 삭제·완화 금지).
 7. verify 명령 통과 → owns 파일만 경로 지정 add → 커밋 → REPORT(시험 출력, 360·390·1280 폭에서 카톡 버튼 중심점 `document.elementFromPoint` 가 버튼 자신인지 확인한 결과 표).
 
