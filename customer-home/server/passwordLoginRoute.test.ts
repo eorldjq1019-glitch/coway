@@ -9,6 +9,7 @@ import {
   lockDocId,
   pwSubject,
 } from "./authLock.js";
+import { assertRateLimit } from "./rateLimit.js";
 
 const {
   mockCreateCustomToken,
@@ -320,4 +321,17 @@ describe("POST /api/auth/password-login (server/passwordLoginRoute.test.ts)", ()
     const text = await res.text();
     expect(text).not.toContain(secretPw);
   });
+
+  it("10. assertRateLimit reject(redis down) → 502 AUTH_UPSTREAM, identitytoolkit fetch 0회", async () => {
+    vi.mocked(assertRateLimit).mockRejectedValueOnce(new Error("redis down"));
+    const res = await fetch(`${baseUrl}/api/auth/password-login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "rate-down@coway.test", password: "pw" }),
+    });
+    expect(res.status).toBe(502);
+    const body = await res.json();
+    expect(body.error).toBe("AUTH_UPSTREAM");
+    expect(identityFetchCount).toBe(0);
+  }, 5000);
 });

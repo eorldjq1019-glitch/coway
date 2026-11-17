@@ -2,7 +2,7 @@
   "meta": {
     "specRows": 55,
     "provisionalMax": 4,
-    "rowCount": 65,
+    "rowCount": 66,
     "reviewedUnresolved": [
       {
         "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -13,6 +13,11 @@
         "id": "express:customer:POST /api/__qa/reads/reset@server/_core/qaReadCounter.ts#1",
         "call": "dynamic-import",
         "reason": "qaReadCounter.ts:165 qaCacheReset.js 인메모리 캐시 초기화 함수 동적 import. Firestore 쓰기 없음"
+      },
+      {
+        "id": "express:customer:POST /api/auth/password-login@server/_core/passwordLoginRoute.ts#1",
+        "call": "dynamic-import",
+        "reason": "passwordLoginRoute.ts:31·107 firebase-admin/auth 지연 로딩 동적 import. 토큰 발급 및 계정 비활성화 외 숨은 쓰기 없음"
       },
       {
         "id": "trpc:customer:consultationPortal.requestCancel",
@@ -1418,6 +1423,85 @@
       "provisional": false
     },
     {
+      "id": "express:customer:POST /api/auth/password-login@server/_core/passwordLoginRoute.ts#1",
+      "app": "customer",
+      "entry": {
+        "type": "express",
+        "name": "POST /api/auth/password-login"
+      },
+      "file": "server/_core/passwordLoginRoute.ts",
+      "line": 46,
+      "chain": [
+        "getProcessEnv",
+        "assertRateLimit",
+        "getRedisClient",
+        "isProd",
+        "isTest",
+        "captureServerError",
+        "getRedisLimiter",
+        "sweepExpiredEntries",
+        "pwSubject",
+        "lockDocId",
+        "reserveAttempt",
+        "lockDocId",
+        "isTest",
+        "initDoc",
+        "checkAndAdvance",
+        "initDoc",
+        "checkAndAdvance",
+        "captureServerError",
+        "maskErrorPii",
+        "maskErrorPii",
+        "computeServerErrorDocId",
+        "refundAttempt",
+        "isTest",
+        "applyRefund",
+        "applyRefund",
+        "captureServerError",
+        "recordSuccess",
+        "lockDocId",
+        "isTest",
+        "forgetPwLockCache",
+        "refundAttempt",
+        "captureServerError",
+        "handleLockEntry",
+        "createAuditLog",
+        "captureServerError",
+        "captureServerError",
+        "captureServerError",
+        "bumpSessionVersion",
+        "captureServerError",
+        "setLockOpenId",
+        "captureServerError",
+        "refundAttempt",
+        "refundAttempt",
+        "refundAttempt",
+        "captureServerError",
+        "captureServerError"
+      ],
+      "writes": [
+        "server/_core/monitoring.ts:73:update",
+        "server/_core/monitoring.ts:80:set",
+        "server/authLock.ts:182:set",
+        "server/authLock.ts:63:runTransaction",
+        "server/authLock.ts:68:set",
+        "server/authLock.ts:86:runTransaction",
+        "server/authLock.ts:92:set",
+        "server/authLock.ts:99:delete",
+        "server/db/admin.users.ts:60:update",
+        "server/db/auditLogs.ts:24:add"
+      ],
+      "unresolved": [
+        "dynamic-import"
+      ],
+      "viaBestEffort": false,
+      "class": "해당 없음(관리자)",
+      "kind": null,
+      "note": "관리자 비밀번호 로그인(잠금 엔진 경유), 주 장애 중 502",
+      "specRow": null,
+      "provisional": false
+    },
+    {
       "id": "express:customer:POST /api/client-error@server/_core/clientErrorRoute.ts#1",
       "app": "customer",
       "entry": {
@@ -1470,7 +1554,7 @@
         "name": "POST /api/csp-report"
       },
       "file": "server/_core/app.ts",
-      "line": 82,
+      "line": 83,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -1503,7 +1587,7 @@
         "name": "POST /api/track"
       },
       "file": "server/_core/app.ts",
-      "line": 157,
+      "line": 159,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2554,6 +2638,7 @@
         "deduplicateMonthlySettlements",
         "captureServerError",
         "captureServerError",
+        "isPartnerPortalLinkLocked",
         "captureServerError",
         "maskErrorPii",
         "maskErrorPii",
@@ -2945,7 +3030,7 @@
         "name": "onboardingToggle"
       },
       "file": "server/routers.ts",
-      "line": 117,
+      "line": 125,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -2977,17 +3062,15 @@
         "name": "submitConsultation"
       },
       "file": "server/routers.ts",
-      "line": 77,
+      "line": 85,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
         "getRedisLimiter",
         "isProd",
         "sweepExpiredEntries",
-        "assertApplyDayOpen",
-        "getSetting",
-        "captureServerError",
-        "kstWeekday",
+        "assertContactMethodEnabled",
+        "readEnabledContactMethods",
         "resolveReferralCode",
         "createConsultation",
         "decryptLeadField",
@@ -3037,7 +3120,7 @@
         "name": "submitSurvey"
       },
       "file": "server/routers.ts",
-      "line": 139,
+      "line": 147,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
@@ -3063,7 +3146,7 @@
         "name": "track"
       },
       "file": "server/routers.ts",
-      "line": 144,
+      "line": 152,
       "chain": [
         "assertRateLimit",
         "getRedisClient",
