@@ -84,4 +84,10 @@ describe("sole organization unit flow", () => {
     await call("523e4567-e89b-12d3-a456-426614174006");
     expect(store[CONSULTATIONS]["523e4567-e89b-12d3-a456-426614174006"].branchId).toBeNull();
   });
+
+  it("N5 본사와 지점이 있으면 본사 id 로 저장", async () => {
+    store.organizationUnits = { H: { active: 1, unitType: "headquarters" }, B: { active: 1, unitType: "branch" } };
+    await call("523e4567-e89b-12d3-a456-426614174007");
+    expect(store[CONSULTATIONS]["523e4567-e89b-12d3-a456-426614174007"].branchId).toBe("H");
+  });
 });

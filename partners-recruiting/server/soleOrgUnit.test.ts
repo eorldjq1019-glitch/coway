@@ -51,4 +51,21 @@ describe("partners-recruiting: resolveSoleOrgUnitId", () => {
     expect(await resolveSoleOrgUnitId()).toBeNull();
     expect(mockCaptureServerError).toHaveBeenCalledWith(mockGetError, { stage: "org.resolveSoleOrgUnitId" });
   });
+
+  it("P5: 본사 하나와 지점 하나면 본사 id", async () => {
+    mockDocs = [
+      { id: "H", data: () => ({ active: 1, unitType: "headquarters" }) },
+      { id: "B", data: () => ({ active: 1, unitType: "branch" }) },
+    ];
+    expect(await resolveSoleOrgUnitId()).toBe("H");
+  });
+
+  it("P6: 비활성 본사는 본사로 보지 않는다", async () => {
+    mockDocs = [
+      { id: "H", data: () => ({ active: 0, unitType: "headquarters" }) },
+      { id: "B1", data: () => ({ active: 1, unitType: "branch" }) },
+      { id: "B2", data: () => ({ active: 1, unitType: "branch" }) },
+    ];
+    expect(await resolveSoleOrgUnitId()).toBeNull();
+  });
 });

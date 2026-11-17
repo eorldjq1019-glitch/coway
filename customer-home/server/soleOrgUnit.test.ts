@@ -119,4 +119,33 @@ describe("customer-home: soleOrgUnit & runPostCreateEffects", () => {
       expect.objectContaining({ branchId: null, branchUnassigned: true })
     );
   });
+
+  it("S9: 본사 하나와 지점 하나면 본사 id", async () => {
+    mockUnits = [
+      { id: "H", unitType: "headquarters", active: 1 },
+      { id: "B", unitType: "branch", active: 1 },
+    ];
+    expect(await resolveSoleOrgUnitId()).toBe("H");
+  });
+
+  it("S10: 비활성 본사는 본사로 보지 않는다", async () => {
+    mockUnits = [
+      { id: "H", unitType: "headquarters", active: 0 },
+      { id: "B1", unitType: "branch", active: 1 },
+      { id: "B2", unitType: "branch", active: 1 },
+    ];
+    expect(await resolveSoleOrgUnitId()).toBeNull();
+  });
+
+  it("S11: runPostCreateEffects 가 본사와 지점이 있을 때 본사 id 를 넣는다", async () => {
+    mockAssignResult = { assigned: false };
+    mockUnits = [
+      { id: "H", unitType: "headquarters", active: 1 },
+      { id: "B", unitType: "branch", active: 1 },
+    ];
+    await runPostCreateEffects("c-5", { name: "고객" });
+    expect(mockUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ branchId: "H", branchUnassigned: false })
+    );
+  });
 });
