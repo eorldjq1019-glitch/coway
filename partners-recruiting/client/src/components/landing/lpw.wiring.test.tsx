@@ -75,15 +75,16 @@ afterEach(() => {
 });
 
 describe("PL-LPW Home wiring test", () => {
-  it("섹션 순서 #what → #steps → #calc → #compare → #reviews → #faq → #apply 이고 푸터 개인정보처리방침 href /privacy", () => {
+  it("섹션 순서 #what → #steps → #calc → #compare → #reviews → #faq 이고(상담 구역 없음, PL-KK3) 푸터 개인정보처리방침 href /privacy", () => {
     const { container } = render(<Home />);
 
     const sections = Array.from(
       container.querySelectorAll("section[id], div[id]")
     ).map((el) => `#${el.id}`);
 
-    // 원본 순서: what -> steps -> calc -> compare -> reviews -> faq -> apply
-    const orderExpected = ["#what", "#steps", "#calc", "#compare", "#reviews", "#faq", "#apply"];
+    // 순서: what -> steps -> calc -> compare -> reviews -> faq (상담 구역은 PL-KK3 에서 제거, 문의는 모달로만)
+    const orderExpected = ["#what", "#steps", "#calc", "#compare", "#reviews", "#faq"];
+    expect(sections.includes("#apply")).toBe(false);
     const indices = orderExpected.map((id) => sections.indexOf(id));
 
     for (let i = 0; i < indices.length - 1; i++) {
@@ -114,7 +115,7 @@ describe("PL-LPW Home wiring test", () => {
     expect(reviewLinks.length).toBe(0);
   });
 
-  it("히어로/하단바/계산기/신청섹션 각각 누르면 시트(role=dialog 문의하기) 열림 + 신청섹션 카카오톡 선택 연동", () => {
+  it("히어로·헤더 문의하기·모바일 상담 신청 탭을 누르면 시트(role=dialog 문의하기) 열림 (PL-KK3)", () => {
     render(<Home />);
 
     // 1. 히어로 "1분 무료 상담 문의" 클릭 시 시트 열림
@@ -127,18 +128,12 @@ describe("PL-LPW Home wiring test", () => {
     fireEvent.click(closeBtn);
     expect(screen.queryByRole("dialog", { name: /문의하기/ })).toBeNull();
 
-    // 2. 신청 섹션에서 "카카오톡" 고른 뒤 열면 시트 연락 방법이 카카오톡으로 선택돼 있음
-    const kakaoRadio = screen.getByLabelText("카카오톡");
-    fireEvent.click(kakaoRadio);
-
-    const applyInquiryBtn = screen.getByRole("button", { name: /간편 문의 남기기/ });
-    fireEvent.click(applyInquiryBtn);
-
-    const sheet = screen.getByRole("dialog", { name: /문의하기/ });
-    expect(sheet).toBeTruthy();
-    // 시트 내부에서 카카오톡 라디오가 체크 상태인지 확인
-    const kakaoRadioInSheet = sheet.querySelector<HTMLInputElement>('input[name="via"][value="카카오톡"]');
-    expect(kakaoRadioInSheet).toBeTruthy();
-    expect(kakaoRadioInSheet?.checked).toBe(true);
+    // 2. 상담 구역은 없다(PL-KK3) — 헤더 "문의하기"와 모바일 "상담 신청" 탭도 시트를 연다
+    expect(screen.queryByRole("button", { name: /간편 문의 남기기/ })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "문의하기" }));
+    expect(screen.getByRole("dialog", { name: /문의하기/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /닫기/ }));
+    fireEvent.click(screen.getByRole("link", { name: "상담 신청" }));
+    expect(screen.getByRole("dialog", { name: /문의하기/ })).toBeTruthy();
   });
 });

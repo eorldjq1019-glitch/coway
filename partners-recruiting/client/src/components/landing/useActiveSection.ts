@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const TARGET_IDS = ["what", "calc", "compare", "reviews", "faq", "apply"] as const;
+const TARGET_IDS = ["what", "calc", "compare", "reviews", "faq"] as const;
 
 export function useActiveSection() {
   const [activeId, setActiveId] = useState<string>("what");
