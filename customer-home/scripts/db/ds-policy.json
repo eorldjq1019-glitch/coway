@@ -79,6 +79,14 @@
     "tsType": "timestamp",
     "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
   },
+  "authLocks": {
+    "grade": "B",
+    "copy": "exclude",
+    "excludeFields": [],
+    "tsField": null,
+    "tsType": null,
+    "note": "로그인·OTP 단계별 잠금 상태(서버 전용)"
+  },
   "authSecrets": {
     "grade": "B",
     "copy": "exclude",

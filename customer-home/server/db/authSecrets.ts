@@ -4,7 +4,7 @@ import { encryptSensitiveData, decryptSensitiveData } from "../_core/sensitiveEn
 import * as envMod from "../_core/env.js";
 const isTest = () => { try { return typeof (envMod as any).isTest === "function" ? (envMod as any).isTest() : Boolean((envMod as any).ENV?.isTestEnv); } catch { return false; } };
 import { checkDelta, verifyAndConsumeBackupCode } from "../_core/mfa.js";
-import { TRPCError } from "@trpc/server";
+import { TRPCError } from "@trpc/server"; import { MFA_CODE_MISMATCH } from "../authLock.js";
 
 export interface MfaSlot {
   secretEnc: { cipherText: string; iv: string; authTag: string; last4?: string };
@@ -113,7 +113,7 @@ export async function verifyAndConsumeMfaTokenAtomicCore(
   if (r.activeInvalid) throw new TRPCError({ code: "BAD_REQUEST", message: "2단계 인증 정보를 확인할 수 없습니다. 관리자에게 초기화를 요청하세요." });
   if (!r.active) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA가 활성화되어 있지 않습니다." });
   const res = applyVerifyLogic(cleanToken, r.active, options);
-  if (!res.ok) throw new TRPCError({ code: "BAD_REQUEST", message: res.errorMsg });
+  if (!res.ok) throw new TRPCError({ code: "BAD_REQUEST", message: res.errorMsg, cause: new Error(MFA_CODE_MISMATCH) });
   const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc;
   const updatedActive: MfaSlot = { ...r.active, ...(res.usedBackup ? { backupCodeHashes: res.remainingHashedCodes ?? [] } : { lastTotpCounter: res.lastTotpCounter }) };
   tx.set(firestore.collection("authSecrets").doc(openId), { active: updatedActive, pending: r.pending ?? null, updatedAt: now });
@@ -146,7 +146,7 @@ export async function startReenrollmentAtomic(openId: string, currentToken: stri
     if (r.active) {
       if (!currentToken || !currentToken.trim()) throw new TRPCError({ code: "BAD_REQUEST", message: "이미 MFA가 활성화되어 있습니다. 재등록을 위해 현재 인증번호 또는 백업 코드를 입력하세요." });
       const res = applyVerifyLogic(currentToken.trim(), r.active);
-      if (!res.ok) throw new TRPCError({ code: "BAD_REQUEST", message: "현재 인증번호 또는 백업 코드가 일치하지 않습니다." });
+      if (!res.ok) throw new TRPCError({ code: "BAD_REQUEST", message: "현재 인증번호 또는 백업 코드가 일치하지 않습니다.", cause: new Error(MFA_CODE_MISMATCH) });
       const updatedActive: MfaSlot = { ...r.active, ...(res.usedBackup ? { backupCodeHashes: res.remainingHashedCodes ?? [] } : { lastTotpCounter: res.lastTotpCounter }) };
       tx.set(firestore.collection("authSecrets").doc(openId), { active: updatedActive, pending: newSlot, updatedAt: now });
       if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: true, mfaBackupRemaining: updatedActive.backupCodeHashes.length, updatedAt: now });
@@ -167,7 +167,7 @@ export async function regenerateBackupCodesAtomic(openId: string, token: string,
     if (r.activeInvalid) throw new TRPCError({ code: "BAD_REQUEST", message: "2단계 인증 정보를 확인할 수 없습니다. 관리자에게 초기화를 요청하세요." });
     if (!r.active) throw new TRPCError({ code: "BAD_REQUEST", message: "MFA가 활성화되어 있지 않습니다." });
     const res = applyVerifyLogic(cleanToken, r.active, { mode: "totp_only", invalidErrorMessage: "현재 인증번호가 일치하지 않습니다." });
-    if (!res.ok) throw new TRPCError({ code: "BAD_REQUEST", message: res.errorMsg });
+    if (!res.ok) throw new TRPCError({ code: "BAD_REQUEST", message: res.errorMsg, cause: new Error(MFA_CODE_MISMATCH) });
     const now = Timestamp.fromDate(new Date()), uDoc = r.userDoc, act = { ...r.active, backupCodeHashes: newHashes, lastTotpCounter: res.lastTotpCounter };
     tx.set(firestore.collection("authSecrets").doc(openId), { active: act, pending: r.pending ?? null, updatedAt: now });
     if (uDoc?.ref) tx.update(uDoc.ref, { mfa: FieldValue.delete(), mfaEnabled: true, mfaBackupRemaining: act.backupCodeHashes?.length ?? 0, updatedAt: now });

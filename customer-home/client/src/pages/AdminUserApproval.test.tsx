@@ -19,7 +19,10 @@ let mockIsLoading = false;
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
-    useUtils: () => ({ admin: { listUsers: { invalidate: vi.fn() }, me: { invalidate: vi.fn() } } }),
+    useUtils: () => ({
+      admin: { listUsers: { invalidate: vi.fn() }, me: { invalidate: vi.fn() } },
+      authLocks: { list: { invalidate: vi.fn() } },
+    }),
     admin: {
       me: { useQuery: () => ({ data: mockMe, isLoading: false }) },
       listUsers: { useQuery: () => ({ data: currentUsersList, isLoading: mockIsLoading }) },
@@ -27,6 +30,10 @@ vi.mock("@/lib/trpc", () => ({
       updateUserName: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       forceLogout: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       setUserBranch: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+    },
+    authLocks: {
+      list: { useQuery: () => ({ data: [], isLoading: false }) },
+      unlock: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
     adminOps: { organizationUnits: { useQuery: () => ({ data: [], isLoading: false }) } },
   },

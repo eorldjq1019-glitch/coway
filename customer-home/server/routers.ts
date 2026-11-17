@@ -40,6 +40,7 @@ import { legalRouter } from "./routers/legal.js";
 import { growthRulesRouter } from "./routers/growthRules.js";
 import { sceneAnchorsRouter } from "./routers/sceneAnchors.js";
 import { securityMfaRouter } from "./routers/securityMfa.js";
+import { authLocksRouter } from "./routers/authLocks.js";
 import { agentIntakeRouter } from "./routers/agentIntake.js";
 import { consultationsExportRouter } from "./routers/consultationsExport.js";
 import { hqReportExportRouter } from "./routers/hqReportExport.js";
@@ -74,6 +75,7 @@ export const appRouter = router({
   consultationsExport: consultationsExportRouter,
   agentIntake: agentIntakeRouter,
   securityMfa: securityMfaRouter,
+  authLocks: authLocksRouter,
   system: systemRouter,
   products: productsRouter,
   auth: authRouter,

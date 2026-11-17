@@ -21,6 +21,7 @@ import { sortByDateDesc, sortByNameKo } from "@/lib/listSort";
 import { leaveStatus } from "../../../shared/leavePeriod.js";
 import { ymdKst } from "../../../shared/kst.js";
 import type { PublicUser } from "@/../../server/db/admin.users";
+import { AuthLocksPanel } from "@/components/admin/AuthLocksPanel";
 import "./AdminUserApproval.css";
 
 export default function AdminUserApproval() {
@@ -126,6 +127,7 @@ export default function AdminUserApproval() {
           <div><h1>지점 관리자 승인 & 역할 관리 센터</h1><p>운영자 직급·계정 파기·OTP 복구를 통합 관리합니다.</p></div>
           <ShieldCheck size={32} color="var(--admin-accent-text)" />
         </header>
+        <AuthLocksPanel />
 
         <MfaRecoveryPanel variant="banner" users={users} />
 

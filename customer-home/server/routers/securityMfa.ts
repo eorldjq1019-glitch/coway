@@ -13,6 +13,7 @@ import { COOKIE_NAME } from "../../shared/const.js";
 import { canResetMfa, ROLE_RANK, normalizeRole } from "../_core/roles.js";
 import { getUserByOpenId, bumpSessionVersion } from "../db/admin.users.js";
 import { MFA_REQUIRED_ROLES } from "../../shared/roles.js";
+import { withOtpLock } from "../authLock.js";
 
 // Audit logs for MFA mutations are recorded via logMfaAudit -> createAuditLog in db/userMfa.ts
 
@@ -28,6 +29,19 @@ export function resetUserLookupForTests() { userLookupFn = getUserByOpenId; }
 export function getClientIp(req: any): string {
   const fwd = req?.headers?.["x-forwarded-for"];
   return (typeof fwd === "string" ? fwd.split(",")[0]?.trim() : null) || req?.ip || req?.socket?.remoteAddress || "127.0.0.1";
+}
+
+function makeOtpLockHooks(openId: string, email?: string | null) {
+  return {
+    onLocked: async (stage: number) => {
+      await mfaAuditLogger({
+        actorId: openId, actorEmail: email ?? null,
+        action: "auth_lock", entityType: "user", entityId: openId,
+        afterJson: { kind: "otp", stage },
+      });
+      if (stage === 4) await bumpSessionVersion(openId);
+    },
+  };
 }
 
 export const securityMfaRouter = router({
@@ -57,7 +71,14 @@ export const securityMfaRouter = router({
           createdAt: now,
         };
 
-        const { reenroll } = await startReenrollmentAtomic(ctx.user.openId, input?.currentToken, slot);
+        const hasCurrentToken = Boolean(input?.currentToken && input.currentToken.trim());
+        const { reenroll } = hasCurrentToken
+          ? await withOtpLock(
+              ctx.user.openId,
+              () => startReenrollmentAtomic(ctx.user.openId, input?.currentToken, slot),
+              makeOtpLockHooks(ctx.user.openId, ctx.user.email)
+            )
+          : await startReenrollmentAtomic(ctx.user.openId, input?.currentToken, slot);
         if (reenroll) {
           await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_reenroll", entityType: "user", entityId: ctx.user.openId });
         }
@@ -94,7 +115,11 @@ export const securityMfaRouter = router({
         await assertRateLimit(`mfa:challenge:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
         await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
 
-        const { usedBackup, remainingCodesCount } = await verifyAndConsumeMfaTokenAtomic(ctx.user.openId, input.token);
+        const { usedBackup, remainingCodesCount } = await withOtpLock(
+          ctx.user.openId,
+          () => verifyAndConsumeMfaTokenAtomic(ctx.user.openId, input.token),
+          makeOtpLockHooks(ctx.user.openId, ctx.user.email)
+        );
         if (usedBackup) {
           await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_used", entityType: "user", entityId: ctx.user.openId, afterJson: { remainingCount: remainingCodesCount } });
         }
@@ -119,7 +144,11 @@ export const securityMfaRouter = router({
       await assertRateLimit(`mfa:regen:${ctx.user.openId}`, { maxRequests: 5, windowMs: 5 * 60 * 1000 });
       await assertRateLimit(`mfa:ip:${ip}`, { maxRequests: 20, windowMs: 5 * 60 * 1000 });
       const { backupCodes, hashedBackupCodes } = generateBackupCodes(8);
-      await regenerateBackupCodesAtomic(ctx.user.openId, token, hashedBackupCodes);
+      await withOtpLock(
+        ctx.user.openId,
+        () => regenerateBackupCodesAtomic(ctx.user.openId, token, hashedBackupCodes),
+        makeOtpLockHooks(ctx.user.openId, ctx.user.email)
+      );
       await mfaAuditLogger({ actorId: ctx.user.openId, actorEmail: ctx.user.email ?? null, action: "mfa_backup_regenerated", entityType: "user", entityId: ctx.user.openId, afterJson: { count: 8 } });
       return { success: true, backupCodes };
     }),
