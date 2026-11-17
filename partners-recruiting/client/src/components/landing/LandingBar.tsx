@@ -90,7 +90,7 @@ export function LandingBar({ onInquiry }: LandingBarProps) {
           <a
             className="bar"
             id="bar"
-            href="#apply"
+            href="#inquiry"
             data-sheet
             data-ev="cta_bar"
             onClick={handleClick}

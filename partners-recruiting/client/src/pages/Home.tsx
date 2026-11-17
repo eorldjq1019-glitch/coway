@@ -8,7 +8,6 @@ import { LandingCalc } from "@/components/landing/LandingCalc.tsx";
 import { LandingCompare } from "@/components/landing/LandingCompare";
 import { LandingReviews } from "@/components/landing/LandingReviews";
 import { LandingFaq } from "@/components/landing/LandingFaq";
-import { LandingApply } from "@/components/landing/LandingApply";
 import { LandingFine } from "@/components/landing/LandingFine";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingBar } from "@/components/landing/LandingBar";
@@ -82,18 +81,17 @@ export default function Home() {
 
   return (
     <div className="lp">
-      <LandingHeader hide={hideHeader} />
+      <LandingHeader hide={hideHeader} onInquiry={() => handleInquiry()} />
       <main id="main">
         <div className="ed">
           <LandingHero onInquiry={() => handleInquiry()} />
           <LandingWhat />
           <LandingSteps />
-          <LandingVs />
+          <LandingVs onInquiry={() => handleInquiry()} />
           <LandingCalc onInquiry={() => handleInquiry()} />
           <LandingCompare />
           <LandingReviews />
           <LandingFaq />
-          <LandingApply onInquiry={(method) => handleInquiry(method)} />
           <LandingFine />
         </div>
       </main>

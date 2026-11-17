@@ -132,7 +132,7 @@ describe("Home Page (Landing v2 Shell)", () => {
     expect(container.querySelector("[data-parallax-layers]")).not.toBeNull();
   });
 
-  it("정적/동적 섹션(what, steps, vs, calc, compare, reviews, faq, apply, fine)이 렌더링된다", () => {
+  it("정적/동적 섹션(what, steps, vs, calc, compare, reviews, faq, fine)이 렌더링되고 상담 구역(#apply)은 없다 (PL-KK3)", () => {
     const { container } = render(<Home />);
     expect(container.querySelector("#what")).not.toBeNull();
     expect(container.querySelector("#steps")).not.toBeNull();
@@ -140,7 +140,8 @@ describe("Home Page (Landing v2 Shell)", () => {
     expect(container.querySelector("#compare")).not.toBeNull();
     expect(container.querySelector("#reviews")).not.toBeNull();
     expect(container.querySelector("#faq")).not.toBeNull();
-    expect(container.querySelector("#apply")).not.toBeNull();
+    expect(container.querySelector("#apply")).toBeNull();
+    expect(container.querySelector('a[href="/apply"]')).toBeNull();
     expect(container.querySelector(".fine")).not.toBeNull();
   });
 

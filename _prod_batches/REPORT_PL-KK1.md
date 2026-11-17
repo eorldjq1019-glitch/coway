@@ -24,3 +24,10 @@
 
 ## 운영 메모
 - 버튼은 관리자 설정 `kakaoChannelUrl` 이 채워져 있어야 보인다.
+
+## PL-KK3 — 랜딩 상담 구역(#apply) 통째 제거 (2026-11-17 사용자 지시 "이 영역 제거해")
+- Home 에서 `LandingApply` 렌더 제거(파일은 남김 — 다른 시험이 직접 렌더). 문의는 모달(InquirySheet)로만.
+- 헤더 "문의하기"·모바일 "상담 신청" 탭: `#apply` 스크롤 → `onInquiry` 로 모달 열기. LandingVs 에도 `onInquiry` 연결(없으면 사라진 #apply 로 스크롤하던 버튼).
+- 하단 바 href `#apply` → `#inquiry`(클릭은 원래대로 모달). 스크롤 감지 대상에서 apply 제거.
+- 시험: Home.test·lpw.wiring 단언을 "#apply 없음·/apply 링크 없음·헤더/탭이 모달 연다"로 갱신.
+- 검증: tsc 0 · `vitest run client/src/ shared/` 84 파일 / 404 건 통과 · 시안 390폭: #apply 없음, /apply 링크 0, "상담 신청" 탭 → 모달 열림.
