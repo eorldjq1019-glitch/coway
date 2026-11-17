@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { LandingText } from "./LandingText";
+import { LandingKakaoFloat } from "./LandingKakaoFloat";
 
 export interface LandingBarProps {
   onInquiry?: () => void;
@@ -53,6 +54,22 @@ export function LandingBar({ onInquiry }: LandingBarProps) {
     };
   }, []);
 
+  // 하단 바 실제 높이 → --bar-h (글자 줄바꿈·safe-area 로 바가 커져도 카톡·맨 위로 버튼이 가리지 않게, PL-KK1)
+  useEffect(() => {
+    if (isEditing || typeof ResizeObserver === "undefined") return;
+    const bar = document.getElementById("bar");
+    if (!bar) return;
+    const root = document.documentElement;
+    const setH = () => root.style.setProperty("--bar-h", `${bar.offsetHeight}px`);
+    setH();
+    const ro = new ResizeObserver(setH);
+    ro.observe(bar);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--bar-h");
+    };
+  }, [isEditing]);
+
   const handleClick = (e: React.MouseEvent) => {
     if (onInquiry) {
       e.preventDefault();
@@ -99,6 +116,7 @@ export function LandingBar({ onInquiry }: LandingBarProps) {
               />
             </svg>
           </a>
+          <LandingKakaoFloat />
         </>
       )}
     </>

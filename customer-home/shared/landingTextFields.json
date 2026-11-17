@@ -457,6 +457,13 @@
     "default": "신청 문의하기",
     "max": 30
   },
+  {
+    "key": "bar.kakao",
+    "section": "하단 바",
+    "label": "하단 카톡 버튼 문구",
+    "default": "카톡 상담",
+    "max": 20
+  },
 
   {
     "key": "calc.title",
