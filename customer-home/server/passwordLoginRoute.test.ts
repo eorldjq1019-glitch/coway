@@ -409,4 +409,20 @@ describe("POST /api/auth/password-login (server/passwordLoginRoute.test.ts)", ()
     expect(mockCreateToken).toHaveBeenCalledTimes(0);
     expect(lastIdentityFetchOptions.headers["X-Firebase-AppCheck"]).toBeUndefined();
   });
+
+  it("app-check 불러오기·토큰 발급이 실패해도 로그인은 헤더 없이 진행", async () => {
+    process.env.VITE_FIREBASE_APP_ID = "1:111:web:abc";
+    mockCreateToken.mockRejectedValueOnce(new Error("app-check failed"));
+    identityResponseStatus = 200;
+    identityResponseBody = { localId: "uid-ok" };
+
+    const res = await fetch(`${baseUrl}/api/auth/password-login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "appcheck-fallback@coway.test", password: "correct-pw" }),
+    });
+    expect(res.status).toBe(200);
+    expect(lastIdentityFetchOptions?.headers).toBeDefined();
+    expect(lastIdentityFetchOptions.headers["X-Firebase-AppCheck"]).toBeUndefined();
+  });
 });

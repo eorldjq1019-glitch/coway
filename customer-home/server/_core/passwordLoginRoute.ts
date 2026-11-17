@@ -1,7 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { getAppCheck } from "firebase-admin/app-check";
 import { assertRateLimit } from "../rateLimit.js";
 import { captureServerError } from "./monitoring.js";
 import { getProcessEnv } from "./env.js";
@@ -47,6 +46,7 @@ async function adminAppCheckHeader(): Promise<Record<string, string>> {
   const appId = getProcessEnv().VITE_FIREBASE_APP_ID;
   if (!appId) return {};
   try {
+    const { getAppCheck } = await import("firebase-admin/app-check");
     const { token } = await getAppCheck().createToken(appId);
     return { "X-Firebase-AppCheck": token };
   } catch (err) {
