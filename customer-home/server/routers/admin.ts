@@ -7,7 +7,7 @@ import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 import { purgeLeadImmediately } from "../db/retention.js";
 import { decidePurgeMode } from "../../shared/userPurge.js";
 import { unitDisplayName } from "../../shared/branchTypes.js";
-import { getOrganizationUnitFresh } from "../db/business.org.js";
+import { getOrganizationUnitFresh, listOrganizationUnits } from "../db/business.org.js";
 import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
 import { handleSameAccountDedupe } from "../db/admin.userDocs.js";
@@ -58,7 +58,7 @@ export const adminRouter = router({
     menuGrants: await menuGrantsForRole(ctx.user?.role ?? "pending"),
     ...(ctx.user?.branchId ? {
       branchId: ctx.user.branchId,
-      branchName: await getOrganizationUnitFresh(ctx.user.branchId).then((u) => (u ? unitDisplayName(u) : null)).catch((err) => { captureServerError(err, { stage: "admin.me.branchName" }); return null; }),
+      branchName: await listOrganizationUnits().then((units) => { const u = units.find((x) => x.id === ctx.user!.branchId); return u ? unitDisplayName(u) : null; }).catch((err) => { captureServerError(err, { stage: "admin.me.branchName" }); return null; }),
     } : {}),
   })),
   registerProfile: firebaseAuthedProcedure.input(z.object({ name: z.string().min(2), phone: z.string().min(9), requestedRole: z.enum(["agent", "manager"]).optional() })).mutation(async ({ input, ctx }) => {

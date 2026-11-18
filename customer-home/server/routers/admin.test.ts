@@ -192,19 +192,28 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
   });
 
   it("ME1: admin.me 는 지점 문서의 이름을 branchName 으로 돌려준다", async () => {
+    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([{ id: "gangnam", name: "강남지점", unitType: "branch", code: "GN", parentId: null, active: 1, createdAt: new Date() }]);
     const res = await callerAs(managerUser).admin.me();
     expect(res.branchName).toBe("강남지점");
   });
 
   it("ME2: 본사 조직이면 (본사) 를 붙인다", async () => {
-    vi.spyOn(orgDb, "getOrganizationUnitFresh").mockResolvedValue({ id: "gangnam", name: "장팀장렌탈", unitType: "headquarters", code: "HQ", parentId: null, active: 1, createdAt: new Date() });
+    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([{ id: "gangnam", name: "장팀장렌탈", unitType: "headquarters", code: "HQ", parentId: null, active: 1, createdAt: new Date() }]);
     expect((await callerAs(managerUser).admin.me()).branchName).toBe("장팀장렌탈 (본사)");
   });
 
   it("ME3: 지점 조회가 실패해도 me 는 성공하고 branchName 은 null", async () => {
-    vi.spyOn(orgDb, "getOrganizationUnitFresh").mockRejectedValue(new Error("boom"));
+    vi.spyOn(orgDb, "listOrganizationUnits").mockRejectedValue(new Error("boom"));
     const res = await callerAs(managerUser).admin.me();
     expect(res.role).toBe("manager");
     expect(res.branchName).toBeNull();
+  });
+
+  it("ME4: 목록에 없는 지점이면 branchName 은 null 이고 지점 문서를 따로 읽지 않는다", async () => {
+    vi.spyOn(orgDb, "listOrganizationUnits").mockResolvedValue([]);
+    const fresh = vi.spyOn(orgDb, "getOrganizationUnitFresh");
+    const res = await callerAs(managerUser).admin.me();
+    expect(res.branchName).toBeNull();
+    expect(fresh).not.toHaveBeenCalled();
   });
 });
