@@ -90,3 +90,17 @@ jobs:
             sleep 5
           done
 
+      - name: Production Health Check
+        if: always() && github.event_name == 'schedule' && github.event.schedule == '*/10 * * * *'
+        run: |
+          fail=0
+          for url in https://coway.cowaygoodlife.kr/api/health https://good.cowaygoodlife.kr/api/health; do
+            if curl --fail --max-time 15 -sS -o /dev/null "$url" || { sleep 20; curl --fail --max-time 15 -sS -o /dev/null "$url"; }; then
+              echo "OK $url"
+            else
+              echo "::error::health check failed: $url"
+              fail=1
+            fi
+          done
+          exit $fail
+
