@@ -25,7 +25,7 @@ export const ADMIN_NAV_ITEMS = [
   { href: "/store-site", minRole: "manager" },
   { href: "/products", minRole: "manager" },
   { href: "/partner-leads", minRole: "agent" },
-  { href: "/partner-referrals", minRole: "agent" },
+  { href: "/partner-referrals", minRole: "manager" },
   { href: "/partner-hub", minRole: "manager" },
   { href: "/system", minRole: "president" },
   { href: "/branches", minRole: "president" },
