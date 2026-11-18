@@ -35,6 +35,7 @@ export function getAttribution(): Attribution {
     utmSource: pickUtm(params.get("utm_source")),
     utmMedium: pickUtm(params.get("utm_medium")),
     utmCampaign: pickUtm(params.get("utm_campaign")),
+    utmContent: pickUtm(params.get("utm_content")),
   };
 
   const fbclid = params.get("fbclid")?.trim();
@@ -65,6 +66,7 @@ export function getAttribution(): Attribution {
         const utmS = pickUtm(obj.utmSource);
         const utmM = pickUtm(obj.utmMedium);
         const utmC = pickUtm(obj.utmCampaign);
+        const utmCt = pickUtm(obj.utmContent);
         const saved =
           typeof obj.savedAt === "number" && Number.isFinite(obj.savedAt)
             ? obj.savedAt
@@ -75,6 +77,7 @@ export function getAttribution(): Attribution {
           ...(utmS ? { utmSource: utmS } : {}),
           ...(utmM ? { utmMedium: utmM } : {}),
           ...(utmC ? { utmCampaign: utmC } : {}),
+          ...(utmCt ? { utmContent: utmCt } : {}),
           ...(saved !== undefined ? { savedAt: saved } : {}),
         };
       }
@@ -115,10 +118,11 @@ export function getAttribution(): Attribution {
   const finalRef = stored.referralCode ?? stored.pendingRef;
 
   // UTM last-touch 병합: URL에 있는 건 새 값, 없는 건 저장값 유지
-  const finalUtm: Pick<StoredAttribution, "utmSource" | "utmMedium" | "utmCampaign"> = {
+  const finalUtm: Pick<StoredAttribution, "utmSource" | "utmMedium" | "utmCampaign" | "utmContent"> = {
     utmSource: incomingUtm.utmSource ?? stored.utmSource,
     utmMedium: incomingUtm.utmMedium ?? stored.utmMedium,
     utmCampaign: incomingUtm.utmCampaign ?? stored.utmCampaign,
+    utmContent: incomingUtm.utmContent ?? stored.utmContent,
   };
 
   const hasAnything = Boolean(finalRef) || Object.values(finalUtm).some(Boolean);
@@ -145,5 +149,6 @@ export function getAttribution(): Attribution {
   if (finalUtm.utmSource) result.utmSource = finalUtm.utmSource;
   if (finalUtm.utmMedium) result.utmMedium = finalUtm.utmMedium;
   if (finalUtm.utmCampaign) result.utmCampaign = finalUtm.utmCampaign;
+  if (finalUtm.utmContent) result.utmContent = finalUtm.utmContent;
   return result;
 }

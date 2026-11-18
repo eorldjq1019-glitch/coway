@@ -21,6 +21,7 @@ describe("leadSourceMatch tests", () => {
       utmSource: null,
       utmMedium: null,
       utmCampaign: null,
+      utmContent: null,
       noResponseCount: 0,
       nextFollowUpAt: null,
       duplicateCount: 1,

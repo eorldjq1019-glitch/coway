@@ -14,7 +14,7 @@ type LeadData = {
   email?: string | null; preferredContactMethod?: string | null;
   preferredTime?: string | null; preferredTimeSlot?: string | null;
   region?: string | null; utmSource?: string | null;
-  utmMedium?: string | null; utmCampaign?: string | null;
+  utmMedium?: string | null; utmCampaign?: string | null; utmContent?: string | null;
   referralCode?: string | null; duplicateCount?: number;
 };
 
@@ -70,7 +70,7 @@ export const PartnerLeadContactSection: React.FC<{
 };
 
 export const PartnerLeadInfoSection: React.FC<{ lead: LeadData }> = ({ lead }) => {
-  const utmText = [lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(" / ") || PARTNER_LEAD_TEXTS.noUtm;
+  const utmText = [lead.utmSource, lead.utmMedium, lead.utmCampaign, lead.utmContent].filter(Boolean).join(" / ") || PARTNER_LEAD_TEXTS.noUtm;
   return (
     <section className="admin-drawer-section">
       <h4>{PARTNER_LEAD_TEXTS.applyInfoTitle}</h4>

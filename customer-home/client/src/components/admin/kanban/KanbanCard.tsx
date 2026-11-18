@@ -51,7 +51,7 @@ export function KanbanCard({
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          <strong style={{ fontSize: "13px", color: isDelayed ? "#f87171" : "var(--admin-text-main)" }}>
+          <strong style={{ fontSize: "13px", color: isDelayed ? "var(--admin-danger-text)" : "var(--admin-text-main)" }}>
             {item.name}
           </strong>
           {Boolean((item as any).quoteOutdated) && (

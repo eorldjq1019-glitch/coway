@@ -59,6 +59,7 @@ export function partnerLeadFields(data: Record<string, any>): Record<string, any
     utmSource: (data?.utmSource as string | null) ?? null,
     utmMedium: (data?.utmMedium as string | null) ?? null,
     utmCampaign: (data?.utmCampaign as string | null) ?? null,
+    utmContent: (data?.utmContent as string | null) ?? null,
     noResponseCount: typeof data?.noResponseCount === "number" ? data.noResponseCount : 0,
     nextFollowUpAt,
     duplicateCount: 1, // ponytail: 목록 단위 중복 계산 없음, 필요하면 partnerLeads.processLeadDocs 방식으로

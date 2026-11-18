@@ -3,6 +3,7 @@ export type Attribution = {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  utmContent?: string;
 };
 
 export type StoredAttribution = Attribution & {

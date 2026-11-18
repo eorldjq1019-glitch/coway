@@ -128,6 +128,7 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
       utmSource: "partner_campaign",
       utmMedium: "cpc",
       utmCampaign: "recruiting_2026",
+      utmContent: "video_a",
       consent: true,
       marketingConsent: true,
       nightConsent: true,
@@ -173,6 +174,7 @@ describe("partners-recruiting submitConsultation -> customer-home listPartnerLea
     expect(lead.utmSource).toBe("partner_campaign");
     expect(lead.utmMedium).toBe("cpc");
     expect(lead.utmCampaign).toBe("recruiting_2026");
+    expect(lead.utmContent).toBe("video_a");
     expect(store["trackingEvents"].find((e) => e.data.eventType === "form_submitted")?.data.referralCode).toBe("CWREF01");
   });
 
