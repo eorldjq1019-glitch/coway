@@ -7,35 +7,35 @@ export interface SeoMetaItem {
 
 export const SEO_META: Record<LanguageCode, SeoMetaItem> = {
   ko: {
-    title: "장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담",
-    description: "장팀장렌탈 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.",
+    title: "장팀장렌탈 | 정수기·공기청정기 렌탈 상담",
+    description: "장팀장렌탈 정수기, 공기청정기, 비데, 매트리스 렌탈 상담. 최저 렌탈료와 다양한 혜택을 확인해보세요.",
   },
   en: {
     title: "My Home Rental Guide | Choose Home Appliances in 3D Space",
-    description: "Experience Coway home appliances in 3D space and check package rental discounts.",
+    description: "Experience home appliances in 3D space and check package rental discounts.",
   },
   ms: {
     title: "Panduan Sewaan Rumah Saya | Pilih Barangan Rumah dalam Ruang 3D",
-    description: "Alami barangan rumah Coway dalam ruang 3D dan semak diskaun pakej sewaan.",
+    description: "Alami barangan rumah dalam ruang 3D dan semak diskaun pakej sewaan.",
   },
   th: {
     title: "คู่มือเช่าเครื่องใช้ไฟฟ้าในบ้าน | เลือกเครื่องใช้ไฟฟ้าในรูปแบบ 3D",
-    description: "สัมผัสประสบการณ์เครื่องใช้ไฟฟ้า Coway ในรูปแบบ 3D พร้อมรับส่วนลดแพ็กเกจเช่าสุดคุ้ม",
+    description: "สัมผัสประสบการณ์เครื่องใช้ไฟฟ้าในรูปแบบ 3D พร้อมรับส่วนลดแพ็กเกจเช่าสุดคุ้ม",
   },
   id: {
     title: "Panduan Sewa Rumah Saya | Pilih Peralatan Rumah dalam Ruang 3D",
-    description: "Jelajahi peralatan rumah Coway dalam ruang 3D dan dapatkan diskon paket sewa.",
+    description: "Jelajahi peralatan rumah dalam ruang 3D dan dapatkan diskon paket sewa.",
   },
   vi: {
     title: "Hướng Dẫn Thuê Thiết Bị Gia Đình | Trải Nghiệm Không Gian 3D",
-    description: "Khám phá các thiết bị gia dụng Coway trong không gian 3D và nhận ưu đãi giảm giá gói thuê.",
+    description: "Khám phá các thiết bị gia dụng trong không gian 3D và nhận ưu đãi giảm giá gói thuê.",
   },
   zh: {
     title: "我的家居租赁指南 | 在3D空间体验选购家电",
-    description: "在3D空间预先体验Coway精选家电，查看组合租赁优惠。",
+    description: "在3D空间预先体验精选家电，查看组合租赁优惠。",
   },
   ja: {
     title: "マイホームレンタルガイド | 3D空間で選ぶ家電",
-    description: "3D空間でCowayの家電を体験し、セットレンタル割引特典をご確認ください。",
+    description: "3D空間で家電を体験し、セットレンタル割引特典をご確認ください。",
   },
 };

@@ -129,7 +129,7 @@ export default function AdminShell({
 
           <div className="admin-shell-topbar-actions">
             <AgentStatusBar />
-            <AdminBranchSelector userRole={userRole} />
+            <AdminBranchSelector userRole={userRole} userBranchName={meQuery.data?.branchName ?? null} />
             <NotificationBell />
             <button
               aria-label={theme === "light" ? "블랙 테마로 전환" : "화이트 테마로 전환"}

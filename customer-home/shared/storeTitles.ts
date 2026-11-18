@@ -3,7 +3,7 @@ export function truncateTitle(s: string, max = 60): string {
   return clean.length <= max ? clean : clean.slice(0, max - 1) + "…";
 }
 
-export const STORE_HOME_TITLE = truncateTitle("장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담");
+export const STORE_HOME_TITLE = truncateTitle("장팀장렌탈 | 정수기·공기청정기 렌탈 상담");
 
 export function storeCategoryTitle(name: string): string {
   return truncateTitle(`${name} 렌탈 제품 안내 | 장팀장렌탈`);
@@ -25,7 +25,7 @@ export function storeSearchTitle(q?: string | null): string {
   return truncateTitle(raw);
 }
 
-export const STORE_NOT_FOUND_TITLE = truncateTitle("페이지를 찾을 수 없습니다 | 코웨이");
+export const STORE_NOT_FOUND_TITLE = truncateTitle("페이지를 찾을 수 없습니다 | 장팀장렌탈");
 
 export const STORE_GUIDE_LIST_TITLE = truncateTitle("렌탈 안내 | 장팀장렌탈");
 

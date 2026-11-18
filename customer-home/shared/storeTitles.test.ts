@@ -12,13 +12,13 @@ import {
 
 describe("shared/storeTitles", () => {
   it("각 함수 및 상수가 올바른 문자열을 반환함", () => {
-    expect(STORE_HOME_TITLE).toBe("장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담");
+    expect(STORE_HOME_TITLE).toBe("장팀장렌탈 | 정수기·공기청정기 렌탈 상담");
     expect(storeCategoryTitle("정수기")).toBe("정수기 렌탈 제품 안내 | 장팀장렌탈");
     expect(storeProductTitle("아이콘 정수기2", "CHP-7211N")).toBe("아이콘 정수기2 (CHP-7211N) | 장팀장렌탈");
     expect(STORE_BENEFITS_TITLE).toBe("이달의 혜택 및 사은품 안내 | 장팀장렌탈");
     expect(STORE_REVIEWS_TITLE).toBe("고객 생생 후기 | 장팀장렌탈");
     expect(storeSearchTitle("비데")).toBe("‘비데’ 검색 결과 | 장팀장렌탈");
-    expect(STORE_NOT_FOUND_TITLE).toBe("페이지를 찾을 수 없습니다 | 코웨이");
+    expect(STORE_NOT_FOUND_TITLE).toBe("페이지를 찾을 수 없습니다 | 장팀장렌탈");
   });
 
   it("model 없음 또는 빈 문자열인 경우 괄호 없이 제품명만 표기됨", () => {

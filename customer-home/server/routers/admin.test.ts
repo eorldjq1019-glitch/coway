@@ -190,4 +190,21 @@ describe("A2: admin router RBAC permissions (admin.test.ts)", () => {
       delete process.env.MFA_ENFORCE;
     }
   });
+
+  it("ME1: admin.me 는 지점 문서의 이름을 branchName 으로 돌려준다", async () => {
+    const res = await callerAs(managerUser).admin.me();
+    expect(res.branchName).toBe("강남지점");
+  });
+
+  it("ME2: 본사 조직이면 (본사) 를 붙인다", async () => {
+    vi.spyOn(orgDb, "getOrganizationUnitFresh").mockResolvedValue({ id: "gangnam", name: "장팀장렌탈", unitType: "headquarters", code: "HQ", parentId: null, active: 1, createdAt: new Date() });
+    expect((await callerAs(managerUser).admin.me()).branchName).toBe("장팀장렌탈 (본사)");
+  });
+
+  it("ME3: 지점 조회가 실패해도 me 는 성공하고 branchName 은 null", async () => {
+    vi.spyOn(orgDb, "getOrganizationUnitFresh").mockRejectedValue(new Error("boom"));
+    const res = await callerAs(managerUser).admin.me();
+    expect(res.role).toBe("manager");
+    expect(res.branchName).toBeNull();
+  });
 });

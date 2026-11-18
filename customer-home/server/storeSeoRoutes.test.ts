@@ -80,7 +80,7 @@ describe("storeSeoRoutes (Express 라우트 통합 검증)", () => {
     expect(res.headers.get("cache-control")).toBe("public, s-maxage=60");
     const text = await res.text();
     expect(text).toContain('<meta name="robots" content="noindex">');
-    expect(text).toContain("<title>페이지를 찾을 수 없습니다 | 코웨이</title>");
+    expect(text).toContain("<title>페이지를 찾을 수 없습니다 | 장팀장렌탈</title>");
     expect(text).toContain("<!--store-root:start-->");
   });
 

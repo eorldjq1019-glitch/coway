@@ -71,8 +71,8 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     }));
     return {
       type: "home",
-      title: truncate("장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담", 60) || STORE_HOME_TITLE,
-      description: truncate("장팀장렌탈 정수기, 공기청정기, 비데, 매트리스 온라인 쇼룸. 최저 렌탈료와 다양한 혜택을 확인해보세요.", 155),
+      title: truncate("장팀장렌탈 | 정수기·공기청정기 렌탈 상담", 60) || STORE_HOME_TITLE,
+      description: truncate("장팀장렌탈 정수기, 공기청정기, 비데, 매트리스 렌탈 상담. 최저 렌탈료와 다양한 혜택을 확인해보세요.", 155),
       canonicalPath: "/",
       products: topFive,
       categories: commonCategories,
@@ -100,7 +100,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     return {
       type: "category",
       title: storeCategoryTitle(target.name),
-      description: truncate(`코웨이 ${target.name} 추천 모델 비교 및 월 렌탈료 안내. 장팀장렌탈 프로모션 혜택과 상담을 제공합니다.`, 155),
+      description: truncate(`${target.name} 추천 모델 비교 및 월 렌탈료 안내. 장팀장렌탈 프로모션 혜택과 상담을 제공합니다.`, 155),
       canonicalPath: `/c/${target.slug}`,
       category: { slug: target.slug, name: target.name, parent: parent ? { slug: parent.slug, name: parent.name } : null },
       products: catProds,
@@ -129,7 +129,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     return {
       type: "product",
       title: storeProductTitle(detail.name, detail.model),
-      description: truncate(`코웨이 ${detail.name} ${priceText}. 상세 스펙, 관리 방식, 약정 혜택을 확인해보세요.`, 155),
+      description: truncate(`${detail.name} ${priceText}. 상세 스펙, 관리 방식, 약정 혜택을 확인해보세요.`, 155),
       canonicalPath: `/product/${detail.id}`,
       ogImage: detail.image || detail.detailImages?.[0],
       product: {
@@ -161,7 +161,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     return {
       type: "benefits",
       title: STORE_BENEFITS_TITLE,
-      description: truncate("코웨이 렌탈 신규 신청 고객을 위한 특별 프로모션 및 사은품 증정 혜택을 확인하세요.", 155),
+      description: truncate("렌탈 신규 신청 고객을 위한 특별 프로모션 및 사은품 증정 혜택을 확인하세요.", 155),
       canonicalPath: normalized,
       banners: items,
       categories: commonCategories,
@@ -179,7 +179,7 @@ export async function getStoreSeoData(pathname: string, params: Record<string, s
     return {
       type: "reviews",
       title: STORE_REVIEWS_TITLE,
-      description: truncate("코웨이 정수기, 공기청정기, 비데를 직접 설치하고 사용 중인 고객들의 생생한 후기입니다.", 155),
+      description: truncate("정수기, 공기청정기, 비데를 직접 설치하고 사용 중인 고객들의 생생한 후기입니다.", 155),
       canonicalPath: "/reviews",
       reviews,
       categories: commonCategories,

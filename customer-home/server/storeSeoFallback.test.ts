@@ -17,7 +17,7 @@ describe("renderFallbackPage - 실제 client/index.html", () => {
     const out = renderFallbackPage(originalHtml, { notFound: false });
     expect(out).not.toMatch(/<link\s+[^>]*rel=["']canonical["'][^>]*>/i);
     expect(out).not.toMatch(/<meta\s+[^>]*property=["']og:url["'][^>]*>/i);
-    expect(out).toContain("<title>장팀장렌탈 온라인 쇼룸 | 코웨이 렌탈 맞춤 상담</title>");
+    expect(out).toContain("<title>장팀장렌탈 | 정수기·공기청정기 렌탈 상담</title>");
     const diff = originalHtml.length - out.length;
     expect(diff).toBeGreaterThan(0);
     expect(diff).toBeLessThan(250);
@@ -25,7 +25,7 @@ describe("renderFallbackPage - 실제 client/index.html", () => {
 
   it("notFound true: noindex 1개, 제목 교체, canonical 0개", () => {
     const out = renderFallbackPage(originalHtml, { notFound: true });
-    expect(out).toContain("<title>페이지를 찾을 수 없습니다 | 코웨이</title>");
+    expect(out).toContain("<title>페이지를 찾을 수 없습니다 | 장팀장렌탈</title>");
     expect(out).toContain('<meta name="robots" content="noindex">');
     const robotsMatches = out.match(/<meta\s+[^>]*name=["']robots["'][^>]*>/gi);
     expect(robotsMatches?.length).toBe(1);

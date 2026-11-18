@@ -168,7 +168,7 @@ export function renderStorePage(
     body = `<h1>고객 생생 후기</h1><p class="seo-desc">${escapeHtml(description)}</p><ul>${list}</ul>`;
   } else {
     const list = (data.products || []).map(p => `<li><a href="${escapeHtml(p.path)}">${escapeHtml(p.name)}</a></li>`).join("");
-    body = `<h1>장팀장렌탈 온라인 쇼룸</h1><p class="seo-desc">${escapeHtml(description)}</p><div class="seo-products"><ul>${list}</ul></div>`;
+    body = `<h1>장팀장렌탈</h1><p class="seo-desc">${escapeHtml(description)}</p><div class="seo-products"><ul>${list}</ul></div>`;
   }
 
   const catNav = `<nav class="seo-categories"><h2>카테고리</h2><ul>${data.categories.map(c => `<li><a href="${escapeHtml(c.path)}">${escapeHtml(c.name)}</a></li>`).join("")}</ul></nav>`;
@@ -183,7 +183,7 @@ export function renderFallbackPage(template: string, opts: { notFound: boolean }
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>\s*/gi, "")
     .replace(/<meta\s+[^>]*property=["']og:url["'][^>]*>\s*/gi, "");
   if (!opts.notFound || !/<\/head>/i.test(html)) return html;
-  const notFoundTitle = "<title>페이지를 찾을 수 없습니다 | 코웨이</title>";
+  const notFoundTitle = "<title>페이지를 찾을 수 없습니다 | 장팀장렌탈</title>";
   html = /<title\b[^>]*>[\s\S]*?<\/title>/i.test(html)
     ? html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, notFoundTitle)
     : html.replace(/<\/head>/i, `  ${notFoundTitle}\n</head>`);

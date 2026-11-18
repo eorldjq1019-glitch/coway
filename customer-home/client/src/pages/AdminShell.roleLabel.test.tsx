@@ -16,7 +16,7 @@ import React from "react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 
-let mockMeData: { role?: string; onboardingDone?: boolean } | undefined = undefined;
+let mockMeData: { role?: string; onboardingDone?: boolean; branchName?: string | null } | undefined = undefined;
 let mockIsLoading = true;
 const navPropsSpy = vi.fn();
 
@@ -52,7 +52,7 @@ vi.mock("@/components/admin/AdminNavAccordion", () => ({
 }));
 
 vi.mock("@/components/admin/AdminBranchSelector", () => ({
-  AdminBranchSelector: (props: any) => <div data-testid="branch-selector" data-user-role={props.userRole} />,
+  AdminBranchSelector: (props: any) => <div data-testid="branch-selector" data-user-role={props.userRole} data-branch-name={props.userBranchName ?? ""} />,
 }));
 
 vi.mock("@/components/admin/AgentStatusBar", () => ({
@@ -143,5 +143,18 @@ describe("AdminShell roleLabel & userRole (SHL1)", () => {
     expect(document.body.textContent).toContain("우리집 운영센터 (상담원)");
     const nav = document.querySelector('[data-testid="admin-nav-accordion"]');
     expect(nav?.getAttribute("data-user-role")).toBe("agent");
+  });
+
+  it("BN1: me 의 branchName 을 지점 배지에 넘긴다", () => {
+    mockMeData = { role: "manager", branchName: "강남지점" };
+    mockIsLoading = false;
+
+    render(
+      <AdminShell title="매니저 화면">
+        <div>본문</div>
+      </AdminShell>
+    );
+
+    expect(document.querySelector('[data-testid="branch-selector"]')?.getAttribute("data-branch-name")).toBe("강남지점");
   });
 });

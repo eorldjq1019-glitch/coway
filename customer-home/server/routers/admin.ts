@@ -6,6 +6,7 @@ import { bumpSessionVersion, createAuditLog, getUserByOpenId, listAssignees, lis
 import { listSessionsOfUser, revokeSessionDoc } from "../db/sessions.js";
 import { purgeLeadImmediately } from "../db/retention.js";
 import { decidePurgeMode } from "../../shared/userPurge.js";
+import { unitDisplayName } from "../../shared/branchTypes.js";
 import { getOrganizationUnitFresh } from "../db/business.org.js";
 import { assertMergeAllowed } from "../_core/adminMergeGuard.js";
 import { captureServerError } from "../_core/monitoring.js";
@@ -13,8 +14,7 @@ import { handleSameAccountDedupe } from "../db/admin.userDocs.js";
 import { menuGrantsForRole } from "../db/roleMenuPerms.js";
 
 export async function getAuthClient() {
-  const { getAuth } = await import("firebase-admin/auth");
-  return getAuth();
+  return (await import("firebase-admin/auth")).getAuth();
 }
 
 async function disableAuthUser(uid: string, actorId: string, actorEmail: string | null) {
@@ -56,7 +56,10 @@ export const adminRouter = router({
     openId: ctx.user?.openId ?? "", email: ctx.user?.email ?? null,
     role: ctx.user?.role ?? "pending", name: ctx.user?.name ?? null, phone: ctx.user?.phone ?? null,
     menuGrants: await menuGrantsForRole(ctx.user?.role ?? "pending"),
-    ...(ctx.user?.branchId ? { branchId: ctx.user.branchId, branchName: "코웨이 Live Showroom" } : {}),
+    ...(ctx.user?.branchId ? {
+      branchId: ctx.user.branchId,
+      branchName: await getOrganizationUnitFresh(ctx.user.branchId).then((u) => (u ? unitDisplayName(u) : null)).catch((err) => { captureServerError(err, { stage: "admin.me.branchName" }); return null; }),
+    } : {}),
   })),
   registerProfile: firebaseAuthedProcedure.input(z.object({ name: z.string().min(2), phone: z.string().min(9), requestedRole: z.enum(["agent", "manager"]).optional() })).mutation(async ({ input, ctx }) => {
     if (!ctx.user?.openId) throw new TRPCError({ code: "UNAUTHORIZED", message: "인증 정보가 없습니다." });
@@ -187,13 +190,11 @@ export const adminRouter = router({
   }),
   resendApproval: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
     if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
-    const { requestApprovalOnce } = await import("../db/approvalRequest.js");
-    return requestApprovalOnce(ctx.user);
+    return (await import("../db/approvalRequest.js")).requestApprovalOnce(ctx.user);
   }),
   setOnboardingDone: firebaseAuthedProcedure.mutation(async ({ ctx }) => {
     if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
-    const { firestore } = await import("../_core/firestore.js");
-    await firestore.collection("users").doc(ctx.user.openId).update({ onboardingDone: true });
+    await (await import("../_core/firestore.js")).firestore.collection("users").doc(ctx.user.openId).update({ onboardingDone: true });
     return { success: true };
   }),
 });
