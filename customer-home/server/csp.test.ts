@@ -49,6 +49,7 @@ describe("M34f: CSP 강화 준비 및 무결성 검증 (csp.test.ts)", () => {
       "'self'",
       "https://www.google.com/recaptcha/",
       "https://www.gstatic.com/recaptcha/",
+      "https://www.googletagmanager.com",
     ]);
     expect(CSP_HEADER_VALUE).not.toMatch(/script-src[^;]*'unsafe-inline'/);
   });
