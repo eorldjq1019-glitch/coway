@@ -101,25 +101,27 @@ export function DeveloperFeaturesControl() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
-        <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-[color-mix(in_srgb,var(--admin-accent)_15%,transparent)] p-2 text-[var(--admin-accent-text)]">
-            <MessageSquare size={18} />
+      {flags.find((f) => f.key === "ai_callcenter")?.isEnabled !== false && (
+        <div className="flex items-center justify-between rounded-xl border border-[var(--admin-card-border)] bg-[color-mix(in_srgb,var(--admin-card)_60%,transparent)] p-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-[color-mix(in_srgb,var(--admin-accent)_15%,transparent)] p-2 text-[var(--admin-accent-text)]">
+              <MessageSquare size={18} />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-[var(--admin-text-main)]">AI 콜센터 시뮬레이터 (데모)</h4>
+              <p className="text-xs text-[var(--admin-text-muted)]">가상 고객 음성 응대 및 상담 시나리오 시뮬레이터를 독립 실행합니다.</p>
+            </div>
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-[var(--admin-text-main)]">AI 콜센터 시뮬레이터 (데모)</h4>
-            <p className="text-xs text-[var(--admin-text-muted)]">가상 고객 음성 응대 및 상담 시나리오 시뮬레이터를 독립 실행합니다.</p>
-          </div>
+          <Link href={adminPath("/callcenter")} className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-card-border)] hover:bg-[var(--admin-hover-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--admin-text-main)] transition-colors">
+            체험하기 <ArrowRight size={14} />
+          </Link>
         </div>
-        <Link href={adminPath("/callcenter")} className="flex items-center gap-1.5 rounded-lg bg-[var(--admin-card-border)] hover:bg-[var(--admin-hover-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--admin-text-main)] transition-colors">
-          체험하기 <ArrowRight size={14} />
-        </Link>
-      </div>
+      )}
 
       <div className="dev-grid-header">
         <div>
           <h2>핵심 기능 모듈 제어 ({flags.length}개)</h2>
-          <p>스위치를 토글하면 최대 5분 내 반영됩니다. (서버 캐시 30초, 화면 폴링 5분)</p>
+          <p>스위치를 바꾸면 서버는 30초 안에 반영됩니다. 열려 있는 화면은 새로고침하거나 탭으로 돌아올 때 바뀝니다(그대로 두면 최대 5분).</p>
         </div>
         <button className="dev-refresh-btn" onClick={() => listQuery.refetch()}>
           <RefreshCw size={14} className={listQuery.isFetching ? "spin" : ""} /> 새로고침

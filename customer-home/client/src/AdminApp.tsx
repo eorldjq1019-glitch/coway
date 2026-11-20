@@ -11,6 +11,7 @@ import { trpc } from "@/lib/trpc";
 import MaintenanceScreen from "./components/MaintenanceScreen";
 import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import { AdminLoadingScreen } from "./components/admin/AdminLoadingScreen";
+import { isNavVisible } from "@shared/adminNavFlags";
 
 const AdminStoreSite = lazy(() => import("./pages/AdminStoreSite"));
 const AdminHomeEditor = lazy(() => import("./pages/AdminHomeEditor"));
@@ -42,6 +43,7 @@ const AdminOverview = lazy(() => import("./pages/AdminOverview"));
 const AdminRoleMenuPerms = lazy(() => import("@/pages/AdminRoleMenuPerms"));
 const AdminLoginPage = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminLoginPage })));
 const AdminProtected = lazy(() => import("./pages/AdminAuth").then((m) => ({ default: m.AdminProtected })));
+const AdminFeatureOffNotice = lazy(() => import("./components/admin/AdminFeatureOffNotice").then((m) => ({ default: m.AdminFeatureOffNotice })));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function PageLoading() {
@@ -101,11 +103,13 @@ export function Router() {
 }
 
 export function AdminAppContent() {
-  const { isEmergency } = useFeatureFlags();
+  const { isEmergency, flags } = useFeatureFlags();
   const [location] = useLocation();
   const meQuery = trpc.auth.me.useQuery(undefined, { enabled: Boolean(isEmergency), retry: 1 });
   const isSuperAdmin = meQuery.data?.role === "super_admin";
   const isLoginPage = location === adminPath("/login");
+  const subPath = location.startsWith(ADMIN_BASE) ? location.slice(ADMIN_BASE.length) || "/" : location;
+  const featureOff = !isNavVisible(subPath, Object.fromEntries(flags.map((f) => [f.key, f.isEnabled])));
 
   if (isEmergency && !isSuperAdmin && !isLoginPage) {
     return <MaintenanceScreen role={meQuery.data?.role} isAdmin={true} />;
@@ -127,7 +131,7 @@ export function AdminAppContent() {
           </a>
         </div>
       )}
-      <Router />
+      {featureOff ? <Suspense fallback={<AdminLoadingScreen />}><AdminFeatureOffNotice /></Suspense> : <Router />}
     </>
   );
 }

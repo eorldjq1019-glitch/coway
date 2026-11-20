@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ConfirmActionDialog } from "./ConfirmActionDialog";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import { printCsvAsPdf } from "@/lib/printCsvAsPdf";
+import { useFlag } from "@/contexts/FlagContext";
 
 export interface AdminInboxExportButtonProps { source?: "partner"; }
 const inputCls = "w-full rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-card)] px-2.5 py-1.5 text-[var(--admin-text-main)] focus:border-[var(--admin-accent)] focus:outline-none";
@@ -143,5 +144,6 @@ const AdminInboxExportButtonInner: React.FC<AdminInboxExportButtonProps> = ({ so
 };
 
 export const AdminInboxExportButton: React.FC<AdminInboxExportButtonProps> = (props) => {
-  return typeof window === "undefined" ? null : <AdminInboxExportButtonInner {...props} />;
+  const exportOn = useFlag("excel_data_export");
+  return typeof window === "undefined" || !exportOn ? null : <AdminInboxExportButtonInner {...props} />;
 };
