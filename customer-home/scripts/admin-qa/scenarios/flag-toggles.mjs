@@ -82,14 +82,14 @@ async function withFlag({ page, adminDb, base }, key, checkOff, checkOn, checkRo
 }
 
 // FLAGQA1C: 메뉴 그룹은 처음에 접혀 있어 링크가 그려지지 않는다. 그룹 제목이 없으면 0(꺼짐), 있으면 펼친 뒤 링크를 센다.
+// FLAGQA1E: 사이드바 항목은 a 가 아니라 button.admin-nav_item 이라 그룹 안 버튼 수를 센다.
 async function partnerNavCount(page) {
   const header = page.locator('nav[aria-label="사이드바 메뉴"] .admin-nav-group-header').filter({ hasText: /^장팀장렌탈$/ });
   if ((await header.count()) === 0) return 0;
   await header.first().click();
   await page.waitForTimeout(300);
-  let n = 0;
-  for (const p of PARTNER_NAV) n += await page.locator(`a[href="${ADMIN_BASE}${p}"]`).count();
-  return n;
+  const group = page.locator('nav[aria-label="사이드바 메뉴"] .admin-nav-group').filter({ has: header });
+  return await group.locator(".admin-nav-item").count();
 }
 
 export default [
