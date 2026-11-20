@@ -1,0 +1,174 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { trpcCallNode } from "../trpc-client.mjs";
+import { setEmulatorUserRole, getEmulatorUserRole } from "../ux-sweep-roles.mjs";
+import { readEnvValue } from "../journeyHelpers.mjs";
+import { ADMIN_BASE } from "../adminBase.mjs";
+
+// FLAGQA1: 개발자 화면 스위치를 실제로 끄고 켜며 메뉴·주소·API 가 함께 막히고 돌아오는지 본다. 끝나면 스위치와 점검 계정 직급을 원래대로 되돌린다.
+const APP_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const envText = fs.existsSync(path.join(APP_DIR, ".env")) ? fs.readFileSync(path.join(APP_DIR, ".env"), "utf8") : "";
+const qaUid = process.env.GO_LIVE_CHECK_UID || readEnvValue("GO_LIVE_CHECK_UID", envText) || "fAC9aM6kIbaqdgUIDtFOPI8rdDh1";
+
+const OFF_TEXT = "지금은 꺼져 있는 기능입니다";
+const PARTNER_GATE_MSG = "꺼진 기능입니다(파트너 모집)";
+const PARTNER_PATHS = ["/partner-leads", "/partner-referrals", "/partner-hub", "/partner-content", "/partner-frontend", "/partner-campaigns", "/partner-messages", "/partner-analytics", "/partner-settings"];
+const PARTNER_NAV = ["/partner-leads", "/partner-referrals", "/partner-hub"];
+const SETTLE_MS = 2500;
+
+function fail(msg) { throw new Error(`FLAGQA1 ${msg}`); }
+const url = (base, p) => `${base}${ADMIN_BASE}${p === "/" ? "" : p}`;
+
+async function gotoAdmin(page, base, p) {
+  await page.goto(url(base, p), { waitUntil: "domcontentloaded", timeout: 20000 });
+  await page.waitForTimeout(SETTLE_MS);
+}
+
+async function bodyHas(page, text) {
+  return (await page.locator("body").innerText()).includes(text);
+}
+
+async function expectBlocked(page, base, ep, input, msgPart) {
+  try {
+    await trpcCallNode(page, ep, input, base);
+  } catch (e) {
+    if (e.status !== 403) fail(`${ep} 꺼짐인데 403 이 아님: ${e.status} ${e.message}`);
+    if (msgPart && !String(e.message).includes(msgPart)) fail(`${ep} 403 문구가 다름: ${e.message}`);
+    return;
+  }
+  fail(`${ep} 꺼짐인데 통과됨`);
+}
+
+async function expectNotBlocked(page, base, ep, input, msgPart) {
+  try {
+    await trpcCallNode(page, ep, input, base);
+  } catch (e) {
+    if (e.status === 403 && (!msgPart || String(e.message).includes(msgPart))) fail(`${ep} 켜짐/공용인데 막힘: ${e.message}`);
+  }
+}
+
+async function withFlag({ page, adminDb, base }, key, checkOff, checkOn) {
+  const origRole = await getEmulatorUserRole(adminDb, qaUid);
+  if (!origRole) fail(`점검 계정(${qaUid})의 원래 직급을 찾을 수 없습니다.`);
+  const ref = adminDb.collection("system_feature_flags").doc(key);
+  const snap = await ref.get();
+  const orig = snap.exists ? snap.data() : null;
+  await setEmulatorUserRole(adminDb, qaUid, "super_admin");
+  try {
+    await gotoAdmin(page, base, "/");
+    await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: false }, base);
+    const off = await checkOff();
+    await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: true }, base);
+    const on = await checkOn();
+    return { ui: { pass: true, off, on } };
+  } finally {
+    try {
+      await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: orig?.isEnabled ?? true }, base);
+    } catch {
+      if (orig) await ref.set(orig);
+      else await ref.delete();
+    }
+    await setEmulatorUserRole(adminDb, qaUid, origRole);
+  }
+}
+
+async function partnerNavCount(page) {
+  let n = 0;
+  for (const p of PARTNER_NAV) n += await page.locator(`a[href="${ADMIN_BASE}${p}"]`).count();
+  return n;
+}
+
+export default [
+  {
+    id: "flags.partnerRecruiting.offOn",
+    mode: "ui",
+    page: `${ADMIN_BASE}`,
+    run: (ctx) => withFlag(ctx, "partner_recruiting",
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/");
+        const nav = await partnerNavCount(page);
+        if (nav !== 0) fail(`파트너 메뉴가 꺼짐인데 ${nav}개 보임`);
+        for (const p of PARTNER_PATHS) {
+          await gotoAdmin(page, base, p);
+          if (!(await bodyHas(page, OFF_TEXT))) fail(`${p} 꺼짐인데 안내 화면이 안 나옴`);
+        }
+        await expectBlocked(page, base, "partnerAdmin.leads", undefined, PARTNER_GATE_MSG);
+        await expectBlocked(page, base, "partnerSettlement.tiers", undefined, PARTNER_GATE_MSG);
+        await expectBlocked(page, base, "promoLink.list", undefined, PARTNER_GATE_MSG);
+        await expectNotBlocked(page, base, "partnerAdmin.settings", undefined, PARTNER_GATE_MSG);
+        await expectNotBlocked(page, base, "partnerAdmin.searchPartners", { query: "qa" }, PARTNER_GATE_MSG);
+        return { nav, paths: PARTNER_PATHS.length, api: "막힘 3·공용 통과 2" };
+      },
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/");
+        const nav = await partnerNavCount(page);
+        if (nav !== PARTNER_NAV.length) fail(`파트너 메뉴가 켜짐인데 ${nav}개만 보임`);
+        for (const p of PARTNER_PATHS) {
+          await gotoAdmin(page, base, p);
+          if (await bodyHas(page, OFF_TEXT)) fail(`${p} 켜짐인데 안내 화면이 나옴`);
+        }
+        await expectNotBlocked(page, base, "partnerAdmin.leads", undefined, PARTNER_GATE_MSG);
+        return { nav, paths: PARTNER_PATHS.length };
+      }),
+  },
+  {
+    id: "flags.aiCallcenter.offOn",
+    mode: "ui",
+    page: `${ADMIN_BASE}/developer/features`,
+    run: (ctx) => withFlag(ctx, "ai_callcenter",
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/developer/features");
+        if (await bodyHas(page, "AI 콜센터 시뮬레이터")) fail("꺼짐인데 개발자 화면에 AI 콜센터 카드가 보임");
+        await gotoAdmin(page, base, "/callcenter");
+        if (!(await bodyHas(page, OFF_TEXT))) fail("/callcenter 꺼짐인데 안내 화면이 안 나옴");
+        return { card: 0 };
+      },
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/developer/features");
+        if (!(await bodyHas(page, "AI 콜센터 시뮬레이터"))) fail("켜짐인데 개발자 화면에 AI 콜센터 카드가 없음");
+        await gotoAdmin(page, base, "/callcenter");
+        if (await bodyHas(page, OFF_TEXT)) fail("/callcenter 켜짐인데 안내 화면이 나옴");
+        return { card: 1 };
+      }),
+  },
+  {
+    id: "flags.excelExport.offOn",
+    mode: "ui",
+    page: `${ADMIN_BASE}/inbox`,
+    run: (ctx) => withFlag(ctx, "excel_data_export",
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/inbox");
+        const n = await page.locator('[data-testid="admin-inbox-export-btn"]').count();
+        if (n !== 0) fail(`엑셀 스위치 꺼짐인데 내보내기 버튼 ${n}개 보임`);
+        return { button: n };
+      },
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/inbox");
+        await page.locator('[data-testid="admin-inbox-export-btn"]').first().waitFor({ state: "attached", timeout: 15000 });
+        return { button: await page.locator('[data-testid="admin-inbox-export-btn"]').count() };
+      }),
+  },
+  {
+    id: "flags.partnerDocUpload.offOn",
+    mode: "api",
+    page: `${ADMIN_BASE}/partner-leads`,
+    run: (ctx) => withFlag(ctx, "partner_doc_upload",
+      async () => {
+        const { page, base } = ctx;
+        await expectBlocked(page, base, "partnerAdmin.partnerDocsView", {}, null);
+        return { api: "partnerDocsView 403" };
+      },
+      async () => {
+        const { page, base } = ctx;
+        await expectNotBlocked(page, base, "partnerAdmin.partnerDocsView", {}, null);
+        return { api: "partnerDocsView 403 아님" };
+      }),
+  },
+];
