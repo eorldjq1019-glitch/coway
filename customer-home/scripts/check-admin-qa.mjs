@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultBaseDir = path.resolve(__dirname, "..");
 const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 const EXPECTED_REL = "_prod_batches/ADMIN_FULL_QA_20260918/expected.json";
-const RENEW_CMD = "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
+export const RENEW_CMD = "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external,flag-toggles --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 
 export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = null, baseDir = defaultBaseDir) {
   const errors = [];
@@ -26,7 +26,7 @@ export function judgeGate(facts, now = Date.now(), expected = null, fileMtime = 
 
   const expPath = path.resolve(defaultBaseDir, EXPECTED_REL);
   const exp = expected || (fs.existsSync(expPath) ? JSON.parse(fs.readFileSync(expPath, "utf8")) : null);
-  const judgeRes = judge(facts, exp, ["write-safe", "destructive", "external"]);
+  const judgeRes = judge(facts, exp, ["write-safe", "destructive", "external", "flag-toggles"]);
   if (!judgeRes.pass) errors.push(...judgeRes.errors);
 
   const expRoutesTotal = exp?.routesTotal ?? 30;
@@ -136,7 +136,7 @@ export async function checkAdminQaGate(baseDir = defaultBaseDir, { full = false 
     const seedPath = path.resolve(baseDir, "scripts/admin-qa/seed/export");
     const laneProc = spawnSync("node", [
       laneScript, "--emulator", "127.0.0.1:8080", "--seed", seedPath,
-      "--scenarios", "routes-all,write-safe,destructive,external", "--integration", "--ux", "--out", factsPath,
+      "--scenarios", "routes-all,write-safe,destructive,external,flag-toggles", "--integration", "--ux", "--out", factsPath,
     ], { cwd: baseDir, env: process.env, stdio: "inherit", shell: process.platform === "win32" });
     if (laneProc.status !== 0) console.error(`[check-admin-qa] lane.mjs 종료 코드: ${laneProc.status}`);
   }
@@ -178,7 +178,7 @@ export function createValidMockFacts(expected) {
   ]);
   const allowedSkips = new Set(expected?.allowedSkips || []);
   const scenarios = {};
-  for (const g of ["write-safe", "destructive", "external"]) {
+  for (const g of ["write-safe", "destructive", "external", "flag-toggles"]) {
     for (const id of expected?.groups?.[g] || []) {
       const isSkip = allowedSkips.has(id);
       scenarios[id] = {

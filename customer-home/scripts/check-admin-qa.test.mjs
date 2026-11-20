@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { judgeGate } from "./check-admin-qa.mjs";
+import { judgeGate, RENEW_CMD } from "./check-admin-qa.mjs";
 import { TAB_TARGETS, DIALOG_TARGETS } from "./admin-qa/uxTabTargets.mjs";
 import { currentHead } from "./qa-commit.mjs";
 
@@ -21,7 +21,7 @@ function buildValidMockFacts(exp) {
   ]);
   const allowedSkips = new Set(exp?.allowedSkips || []);
   const scenarios = {};
-  for (const g of ["write-safe", "destructive", "external"]) {
+  for (const g of ["write-safe", "destructive", "external", "flag-toggles"]) {
     for (const id of exp?.groups?.[g] || []) {
       const isSkip = allowedSkips.has(id);
       scenarios[id] = {
@@ -289,6 +289,10 @@ describe("check-admin-qa gate", () => {
       expect(res.pass).toBe(false);
       expect(res.errors.some((e) => e.includes("탭·팝업 측정 누락 1건"))).toBe(true);
     });
+  });
+
+  it("QAGATE1: 갱신 명령이 flag-toggles 그룹까지 돌린다", () => {
+    expect(RENEW_CMD).toContain("--scenarios routes-all,write-safe,destructive,external,flag-toggles");
   });
 });
 
