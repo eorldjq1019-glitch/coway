@@ -50,7 +50,7 @@ async function expectNotBlocked(page, base, ep, input, msgPart) {
   }
 }
 
-async function withFlag({ page, adminDb, base }, key, checkOff, checkOn) {
+async function withFlag({ page, adminDb, base }, key, checkOff, checkOn, checkRole = "super_admin") {
   const origRole = await getEmulatorUserRole(adminDb, qaUid);
   if (!origRole) fail(`점검 계정(${qaUid})의 원래 직급을 찾을 수 없습니다.`);
   const ref = adminDb.collection("system_feature_flags").doc(key);
@@ -61,11 +61,14 @@ async function withFlag({ page, adminDb, base }, key, checkOff, checkOn) {
   try {
     await gotoAdmin(page, base, "/");
     await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: false }, base);
+    await setEmulatorUserRole(adminDb, qaUid, checkRole);
     const off = await checkOff();
     await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: true }, base);
     const on = await checkOn();
+    await setEmulatorUserRole(adminDb, qaUid, "super_admin");
     return { ui: { pass: true, off, on } };
   } finally {
+    await setEmulatorUserRole(adminDb, qaUid, "super_admin");
     try {
       await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: orig?.isEnabled ?? true }, base);
     } catch {
@@ -121,7 +124,7 @@ export default [
         }
         await expectNotBlocked(page, base, "partnerAdmin.leads", undefined, PARTNER_GATE_MSG);
         return { nav, paths: PARTNER_PATHS.length };
-      }),
+      }, "president"),
   },
   {
     id: "flags.aiCallcenter.offOn",
