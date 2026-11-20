@@ -101,7 +101,7 @@ export const OpsRangeBar: React.FC<OpsRangeBarProps> = ({
           <div className="flex items-center gap-1 rounded-lg border border-[var(--admin-card-border)] bg-[var(--admin-bg)] px-2 py-1">
             <input
               type="date"
-              aria-label="from"
+              aria-label="시작일"
               value={from}
               onChange={handleFromChange}
               className="bg-transparent text-xs text-[var(--admin-text-main)] outline-none"
@@ -109,7 +109,7 @@ export const OpsRangeBar: React.FC<OpsRangeBarProps> = ({
             <span className="text-[var(--admin-text-muted)]">~</span>
             <input
               type="date"
-              aria-label="to"
+              aria-label="종료일"
               value={to}
               onChange={handleToChange}
               className="bg-transparent text-xs text-[var(--admin-text-main)] outline-none"

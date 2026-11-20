@@ -60,7 +60,7 @@ export function AdminImageStudioModal({
   }, [isOpen, selectedBg, cutoutUrl, productImage, posX, posY, scale, shadowBlur, shadowOpacity, brightness]);
 
   const handleAiRemoveBackground = async () => {
-    if (!productId?.trim()) { toast.error("Please save product first"); return; }
+    if (!productId?.trim()) { toast.error("상품을 먼저 저장해 주세요."); return; }
     setIsAiRemoving(true); setAiError(null);
     const thisReq = ++requestIdRef.current;
     try {
@@ -112,7 +112,7 @@ export function AdminImageStudioModal({
               <button
                 type="button" className="ai-magic-btn" onClick={handleAiRemoveBackground}
                 disabled={isAiRemoving || !productId?.trim()}
-                title={!productId?.trim() ? "Save product first" : undefined}
+                title={!productId?.trim() ? "상품을 먼저 저장해야 쓸 수 있습니다." : undefined}
               >
                 <Sparkles size={14} className={isAiRemoving ? "animate-spin" : ""} />
                 {isAiRemoving ? "AI 외곽선 분리 중..." : cutoutUrl ? "✅ AI 누끼 적용됨" : "1초 AI 자동 누끼 분리"}

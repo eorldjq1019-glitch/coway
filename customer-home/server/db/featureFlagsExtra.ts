@@ -1,8 +1,4 @@
 import type { FeatureFlag } from "./featureFlags.js";
-import { FLAG_WIRING } from "../../shared/featureFlagWiring.js";
-
-FLAG_WIRING.partner_code_auto_issue = "server";
-FLAG_WIRING.agent_confirm_sms = "server";
 
 export const EXTRA_FLAGS: FeatureFlag[] = [
   {

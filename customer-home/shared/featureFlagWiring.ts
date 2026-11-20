@@ -8,9 +8,11 @@ export const FLAG_WIRING: Record<string, FlagWiring> = {
   rrn_collection: "server",
   sms_send: "server",
   ai_callcenter: "menu",
-  partner_recruiting: "menu",
+  partner_recruiting: "server",
   online_quote: "client",
   consultation_lock: "server",
+  partner_code_auto_issue: "server",
+  agent_confirm_sms: "server",
 };
 
 export const FLAG_WIRING_LABEL: Record<FlagWiring, string> = {

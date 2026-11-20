@@ -168,7 +168,7 @@ export function AdminBranchManager() {
                     <div className="branch-edit-box">
                       <div className="branch-edit-row">
                         <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="조직명" />
-                        <input value={editCode} onChange={(e) => setEditCode(e.target.value.toUpperCase())} placeholder="CODE" maxLength={24} style={{ width: "95px" }} />
+                        <input value={editCode} onChange={(e) => setEditCode(e.target.value.toUpperCase())} placeholder="코드" maxLength={24} style={{ width: "95px" }} />
                         <select value={editParentId} onChange={(e) => setEditParentId(e.target.value)}>
                           <option value="">(최상위 / 없음)</option>
                           {branches.filter((p) => isValidParent(branches, b.id, p.id)).map((p) => (
