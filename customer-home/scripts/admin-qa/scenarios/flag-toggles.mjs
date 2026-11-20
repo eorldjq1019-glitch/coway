@@ -63,9 +63,10 @@ async function withFlag({ page, adminDb, base }, key, checkOff, checkOn, checkRo
     await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: false }, base);
     await setEmulatorUserRole(adminDb, qaUid, checkRole);
     const off = await checkOff();
-    await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: true }, base);
-    const on = await checkOn();
     await setEmulatorUserRole(adminDb, qaUid, "super_admin");
+    await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: true }, base);
+    await setEmulatorUserRole(adminDb, qaUid, checkRole);
+    const on = await checkOn();
     return { ui: { pass: true, off, on } };
   } finally {
     await setEmulatorUserRole(adminDb, qaUid, "super_admin");
