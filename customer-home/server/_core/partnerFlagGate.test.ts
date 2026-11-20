@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const state = { flags: [] as { key: string; isEnabled: boolean; disabledMessage?: string }[], state: "fresh" as "fresh" | "stale" | "failed" };
-const listSpy = vi.fn(async () => ({ flags: state.flags, state: state.state }));
+const { state, listSpy } = vi.hoisted(() => {
+  const state = { flags: [] as { key: string; isEnabled: boolean; disabledMessage?: string }[], state: "fresh" as "fresh" | "stale" | "failed" };
+  return { state, listSpy: vi.fn(async () => ({ flags: state.flags, state: state.state })) };
+});
 vi.mock("../db/featureFlags.js", async (orig) => ({ ...(await orig<Record<string, unknown>>()), listFeatureFlagsWithState: listSpy }));
 
 import { appRouter } from "../routers.js";
