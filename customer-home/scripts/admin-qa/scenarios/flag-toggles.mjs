@@ -16,6 +16,8 @@ const PARTNER_GATE_MSG = "꺼진 기능입니다(파트너 모집)";
 const PARTNER_PATHS = ["/partner-leads", "/partner-referrals", "/partner-hub", "/partner-content", "/partner-frontend", "/partner-campaigns", "/partner-messages", "/partner-analytics", "/partner-settings"];
 const PARTNER_NAV = ["/partner-leads", "/partner-referrals", "/partner-hub"];
 const SETTLE_MS = 2500;
+// FLAGQA1B: publicFlags 응답은 stale-while-revalidate=20 이라 끈 직후 브라우저가 옛 값을 재사용한다. 라우트를 걸면 플레이라이트가 HTTP 캐시를 끈다.
+const FLAGS_ROUTE = /featureFlags\.publicFlags/;
 
 function fail(msg) { throw new Error(`FLAGQA1 ${msg}`); }
 const url = (base, p) => `${base}${ADMIN_BASE}${p === "/" ? "" : p}`;
@@ -31,7 +33,7 @@ async function bodyHas(page, text) {
 
 async function expectBlocked(page, base, ep, input, msgPart) {
   try {
-    await trpcCallNode(page, ep, input, base);
+    await trpcCallNode(page, ep, input, base, { query: true });
   } catch (e) {
     if (e.status !== 403) fail(`${ep} 꺼짐인데 403 이 아님: ${e.status} ${e.message}`);
     if (msgPart && !String(e.message).includes(msgPart)) fail(`${ep} 403 문구가 다름: ${e.message}`);
@@ -42,7 +44,7 @@ async function expectBlocked(page, base, ep, input, msgPart) {
 
 async function expectNotBlocked(page, base, ep, input, msgPart) {
   try {
-    await trpcCallNode(page, ep, input, base);
+    await trpcCallNode(page, ep, input, base, { query: true });
   } catch (e) {
     if (e.status === 403 && (!msgPart || String(e.message).includes(msgPart))) fail(`${ep} 켜짐/공용인데 막힘: ${e.message}`);
   }
@@ -55,6 +57,7 @@ async function withFlag({ page, adminDb, base }, key, checkOff, checkOn) {
   const snap = await ref.get();
   const orig = snap.exists ? snap.data() : null;
   await setEmulatorUserRole(adminDb, qaUid, "super_admin");
+  await page.route(FLAGS_ROUTE, (route) => route.continue());
   try {
     await gotoAdmin(page, base, "/");
     await trpcCallNode(page, "featureFlags.toggle", { key, isEnabled: false }, base);
@@ -70,6 +73,7 @@ async function withFlag({ page, adminDb, base }, key, checkOff, checkOn) {
       else await ref.delete();
     }
     await setEmulatorUserRole(adminDb, qaUid, origRole);
+    await page.unroute(FLAGS_ROUTE).catch(() => {});
   }
 }
 

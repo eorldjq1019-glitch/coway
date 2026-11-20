@@ -139,17 +139,20 @@ export async function trpcCall(page, ep, body) {
   };
 }
 
-export async function trpcCallNode(page, ep, body, base) {
+// FLAGQA1B: tRPC query 절차는 GET 만 받는다(POST 면 405). opts.query 면 GET 에 input 을 주소로 싣는다.
+export async function trpcCallNode(page, ep, body, base, opts = {}) {
   const t = await ensureValidToken(page);
   const payload = body !== undefined ? superjson.serialize(body) : undefined;
   const baseUrl = base || (page ? new URL(page.url()).origin : "http://localhost:3002");
-  const r = await fetch(`${baseUrl}/api/trpc/${ep}`, {
-    method: "POST",
+  const isQuery = opts.query === true;
+  const qs = isQuery && payload !== undefined ? `?input=${encodeURIComponent(JSON.stringify(payload))}` : "";
+  const r = await fetch(`${baseUrl}/api/trpc/${ep}${qs}`, {
+    method: isQuery ? "GET" : "POST",
     headers: {
       "Content-Type": "application/json",
       ...(t ? { Authorization: `Bearer ${t}` } : {}),
     },
-    body: payload !== undefined ? JSON.stringify(payload) : undefined,
+    body: !isQuery && payload !== undefined ? JSON.stringify(payload) : undefined,
   });
   let json;
   try {
