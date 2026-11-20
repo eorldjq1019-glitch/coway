@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { canAccessMenu, FIELD_STAFF_MENU_ROLES, type MenuId } from "../../shared/roleMenuPerms.js";
 import { MENU_EXPAND_PROCEDURES, MENU_RESTRICT_PROCEDURES } from "../../shared/menuProcedureMap.js";
 import { getRoleMenuGrants } from "../db/roleMenuPerms.js";
+import { enforcePartnerFlag } from "./partnerFlagGate.js";
 
 export const MENU_OFF_ERR_MSG = "직급별 메뉴 권한에서 꺼진 메뉴의 기능입니다. 대표에게 요청하세요.";
 export const MENU_DEGRADED_ERR_MSG = "메뉴 권한표를 불러오지 못해 잠시 막았습니다. 잠시 후 다시 시도하세요.";
@@ -19,6 +20,7 @@ function deny(message: string): never {
 
 // PL-RP2: 빌더(agent·manager·branchManager·president)의 직급 목록 판정을 대신한다.
 export async function enforceRole(path: string, role: string | undefined, allowed: readonly string[], message: string): Promise<void> {
+  await enforcePartnerFlag(path);
   const r = role ?? "";
   const inBuilder = allowed.includes(r);
   const expand = menusOf(MENU_EXPAND_PROCEDURES, path);

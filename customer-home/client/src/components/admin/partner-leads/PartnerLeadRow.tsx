@@ -28,6 +28,7 @@ export type PartnerLeadItem = LeadFilterInput & {
   utmSource?: string | null;
   utmMedium?: string | null;
   utmCampaign?: string | null;
+  utmContent?: string | null;
   nextFollowUpAt?: Date | string | null;
   noResponseCount: number;
   createdAt: Date | string;
@@ -108,7 +109,7 @@ export const PartnerLeadRow: React.FC<PartnerLeadRowProps> = ({
       <div>
         <span className="code-pill">{lead.referralCode || PARTNER_LEAD_TEXTS.directInflow}</span>
         <small style={{ fontSize: "12px", color: "var(--admin-text-main)" }}>
-          {[lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(" / ") || PARTNER_LEAD_TEXTS.noUtm}
+          {[lead.utmSource, lead.utmMedium, lead.utmCampaign, lead.utmContent].filter(Boolean).join(" / ") || PARTNER_LEAD_TEXTS.noUtm}
         </small>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>

@@ -33,7 +33,7 @@ export type DetailData = {
     email?: string | null; preferredContactMethod?: string | null;
     preferredTime?: string | null; preferredTimeSlot?: string | null;
     region?: string | null; utmSource?: string | null;
-    utmMedium?: string | null; utmCampaign?: string | null;
+    utmMedium?: string | null; utmCampaign?: string | null; utmContent?: string | null;
     referralCode?: string | null; duplicateCount?: number;
     createdAt?: Date | string; portalLinkSentAt?: Date | string | null;
   };

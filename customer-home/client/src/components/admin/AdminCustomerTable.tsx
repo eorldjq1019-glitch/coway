@@ -148,7 +148,7 @@ export function AdminCustomerTable({
             <table style={{ width: "100%", minWidth: "640px", borderCollapse: "collapse", fontSize: "13px", textAlign: "left" }}>
               <thead>
                 <tr style={{ backgroundColor: "var(--admin-bg)", borderBottom: "1px solid var(--admin-card-border)", color: "var(--admin-text-muted)", fontSize: "12px" }}>
-                  <th style={{ padding: "10px 14px", width: "40px" }}><input type="checkbox" aria-label="Select all" checked={isAllSelected} onChange={(e) => handleToggleAll(e.target.checked)} /></th>
+                  <th style={{ padding: "10px 14px", width: "40px" }}><input type="checkbox" aria-label="전체 선택" checked={isAllSelected} onChange={(e) => handleToggleAll(e.target.checked)} /></th>
                   <th style={{ padding: "10px 14px", fontWeight: 600 }}>고객명</th>
                   <th style={{ padding: "10px 14px", fontWeight: 600 }}>연락처 (PIPA)</th>
                   <th style={{ padding: "10px 14px", fontWeight: 600 }}>진행 단계</th>

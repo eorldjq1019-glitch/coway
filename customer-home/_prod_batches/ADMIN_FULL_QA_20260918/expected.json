@@ -158,6 +158,12 @@
    "products.reorder",
    "system.notifyOwner",
    "applyOfficial integration tests on firestore emulator"
+  ],
+  "flag-toggles": [
+   "flags.partnerRecruiting.offOn",
+   "flags.aiCallcenter.offOn",
+   "flags.excelExport.offOn",
+   "flags.partnerDocUpload.offOn"
   ]
  },
  "excluded": {

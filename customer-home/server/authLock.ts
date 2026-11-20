@@ -99,14 +99,21 @@ export async function recordSuccess(kind: LockKind, subject: string): Promise<vo
   await firestore.collection("authLocks").doc(id).delete();
 }
 
-export async function listLocks(): Promise<Array<LockDoc & { id: string }>> {
+// AUTHLOCKUI1: 관리자 목록용. 4단계·지금 잠김·24시간 안 실패 기록만 돌려준다(24시간 무실패 기록은 다음 시도 때 checkAndAdvance 가 0단계로 되돌리므로 목록에서 뺀다). 잠그는 판정은 바꾸지 않는다
+function isListable(d: LockDoc, now: number): boolean {
+  if (d.stage >= 4) return true;
+  if (d.lockedUntil != null && d.lockedUntil > now) return true;
+  return d.lastFailAt != null && now - d.lastFailAt <= LOCK_IDLE_RESET_MS;
+}
+
+export async function listLocks(now: number = Date.now()): Promise<Array<LockDoc & { id: string }>> {
   if (isTest()) {
     const list: Array<LockDoc & { id: string }> = [];
-    memoryLocks.forEach((doc, id) => { if (doc.stage >= 1) list.push({ ...doc, id }); });
+    memoryLocks.forEach((doc, id) => { if (doc.stage >= 1 && isListable(doc, now)) list.push({ ...doc, id }); });
     return list.sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 200);
   }
   const snap = await firestore.collection("authLocks").where("stage", ">=", 1).limit(200).get();
-  const list = snap.docs.map((d) => ({ ...(d.data() as LockDoc), id: d.id }));
+  const list = snap.docs.map((d) => ({ ...(d.data() as LockDoc), id: d.id })).filter((d) => isListable(d, now));
   return list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 200);
 }
 

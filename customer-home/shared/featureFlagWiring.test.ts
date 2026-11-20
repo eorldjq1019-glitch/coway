@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FLAG_WIRING_LABEL, flagWiringOf } from "./featureFlagWiring";
 import "../server/db/featureFlagsExtra.js";
 
@@ -16,5 +16,13 @@ describe("featureFlagWiring", () => {
   });
   it("라벨 3종", () => {
     for (const k of ["server", "menu", "client", "none"] as const) expect(FLAG_WIRING_LABEL[k].length).toBeGreaterThan(0);
+  });
+  it("ADMTXT1: 서버 파일을 import 하지 않아도 두 키가 server 로 나온다(화면 표시 기준)", async () => {
+    vi.resetModules();
+    const fresh = await import("./featureFlagWiring");
+    expect(fresh.flagWiringOf("partner_code_auto_issue")).toBe("server");
+    expect(fresh.flagWiringOf("agent_confirm_sms")).toBe("server");
+    expect(fresh.flagWiringOf("partner_recruiting")).toBe("server");
+    expect(fresh.flagWiringOf("ai_callcenter")).toBe("menu");
   });
 });

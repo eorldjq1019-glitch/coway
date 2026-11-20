@@ -7,11 +7,13 @@ import { getPartnerDocs, updatePartnerDocStatus } from "../db/partnerDocs.js";
 import { signPartnerDocs } from "../db/partnerDocSign.js";
 import { createAuditLog } from "../db.js";
 import { firestore } from "../_core/firestore.js";
+import { flagGuard } from "../_core/flagGuard.js";
 
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
 export const partnerDocsAdminProcedures = {
   partnerDocsView: branchScopedProcedure
+    .use(flagGuard("partner_doc_upload"))
     .input(z.object({ partnerId: z.string().min(1) }))
     .query(async ({ input, ctx }) => {
       if (!MANAGER_PLUS.includes(ctx.user?.role ?? "")) {
@@ -39,6 +41,7 @@ export const partnerDocsAdminProcedures = {
     }),
 
   reviewPartnerDoc: branchScopedProcedure
+    .use(flagGuard("partner_doc_upload"))
     .input(
       z.object({
         partnerId: z.string().min(1),

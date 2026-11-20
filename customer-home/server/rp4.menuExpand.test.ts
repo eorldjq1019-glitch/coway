@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+vi.mock("./db/featureFlags.js", async (orig) => { const m = await orig<typeof import("./db/featureFlags.js")>(); return { ...m, listFeatureFlagsWithState: async () => ({ flags: m.DEFAULT_FLAGS, state: "fresh" as const }) }; });
 import { defaultGrants, normalizeGrants, type MenuId } from "../shared/roleMenuPerms.js";
 import { enforceRole } from "./_core/menuGate.js";
 import { appRouter } from "./routers.js";

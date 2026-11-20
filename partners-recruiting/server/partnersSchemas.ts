@@ -16,6 +16,7 @@ export const consultationInputSchema = z.object({
   utmSource: z.string().trim().max(120).optional(),
   utmMedium: z.string().trim().max(120).optional(),
   utmCampaign: z.string().trim().max(120).optional(),
+  utmContent: z.string().trim().max(120).optional(),
   consent: z.literal(true, { error: "개인정보 수집 및 이용에 동의해 주세요." }),
   consentVersion: z
     .string()

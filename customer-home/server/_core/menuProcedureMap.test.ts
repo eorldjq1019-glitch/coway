@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+vi.mock("../db/featureFlags.js", async (orig) => { const m = await orig<typeof import("../db/featureFlags.js")>(); return { ...m, listFeatureFlagsWithState: async () => ({ flags: m.DEFAULT_FLAGS, state: "fresh" as const }) }; });
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

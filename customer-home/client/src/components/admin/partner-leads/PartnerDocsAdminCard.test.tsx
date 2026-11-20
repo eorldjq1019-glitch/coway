@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { PartnerDocsAdminCard } from "./PartnerDocsAdminCard";
 import { trpc } from "@/lib/trpc";
+import { FlagContext } from "@/contexts/FlagContext";
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
@@ -110,5 +111,16 @@ describe("PartnerDocsAdminCard", () => {
       status: "rejected",
       rejectionReason: "주민번호 뒷자리가 보입니다.",
     });
+  });
+
+  it("FLAGGATE1F: 서류 스위치가 꺼지면 카드를 숨기고 서류 조회를 부르지 않는다", () => {
+    (trpc.partnerAdmin.partnerDocsView.useQuery as any).mockReturnValue({ data: [], isLoading: false });
+    const { container } = render(
+      <FlagContext.Provider value={(k: string) => k !== "partner_doc_upload"}>
+        <PartnerDocsAdminCard partnerId="p1" isManagerOrAbove={true} />
+      </FlagContext.Provider>
+    );
+    expect(container.firstChild).toBeNull();
+    expect((trpc.partnerAdmin.partnerDocsView.useQuery as any).mock.calls[0][1].enabled).toBe(false);
   });
 });

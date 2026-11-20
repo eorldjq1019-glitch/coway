@@ -20,7 +20,7 @@ export type User = { id: string; openId: string; name?: string | null; email?: s
 export type InsertUser = { id?: string; openId: string; name?: string | null; email?: string | null; loginMethod?: string | null; role?: UserRole; createdAt?: Date; updatedAt?: Date; lastSignedIn?: Date; };
 
 export type Consultation = {
-  id: string; name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡"; completionToken?: string | null; customerToken?: string | null; status: "new" | "contacted" | "qualified" | "closed" | "archived"; priority: "low" | "normal" | "high" | "urgent"; partnerApprovalStatus?: "pending" | "approved" | "rejected"; issuedReferralCode?: string | null; source?: string; leadStage?: string; resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null; lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; consentAgreedAt: Date; createdAt: Date; marketingConsentAt?: Date | null; nightConsentAt?: Date | null; consentVersion?: string | null; consentTextHash?: string | null; idempotencyKey?: string | null;
+  id: string; name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡"; completionToken?: string | null; customerToken?: string | null; status: "new" | "contacted" | "qualified" | "closed" | "archived"; priority: "low" | "normal" | "high" | "urgent"; partnerApprovalStatus?: "pending" | "approved" | "rejected"; issuedReferralCode?: string | null; source?: string; leadStage?: string; resultType?: string | null; preferredDays?: string | null; assignedToUserId?: string | null; lastContactedAt?: Date | null; nextFollowUpAt?: Date | null; noResponseCount: number; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; utmContent?: string | null; consentAgreedAt: Date; createdAt: Date; marketingConsentAt?: Date | null; nightConsentAt?: Date | null; consentVersion?: string | null; consentTextHash?: string | null; idempotencyKey?: string | null;
 };
 
 export * from "./referrals.js";
@@ -95,7 +95,7 @@ export async function getConsultationByIdempotencyKey(key: string): Promise<Cons
 
 export async function createConsultation(input: {
   name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡";
-  preferredDays?: string | null; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null;
+  preferredDays?: string | null; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; utmContent?: string | null;
   idempotencyKey: string; marketingConsent?: boolean; nightConsent?: boolean; website?: string | null;
   consentVersion?: string | null; branchId?: string | null; referralCodeRaw?: string | null; referralCodeInvalid?: boolean;
 }) {

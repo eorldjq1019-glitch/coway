@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import {
   calculateProductPlacement,
+  prepareImageUpload,
   renderStudioComposition,
   type StudioTransformParams,
 } from "./studioCompose";
@@ -125,5 +126,15 @@ describe("studioCompose - cutout response validation", () => {
     const isSuccess = Boolean(res.processed && res.processed.url);
     expect(isSuccess).toBe(true);
     expect(res.processed.url).toBe("https://storage.test/processed-no-bg.png");
+  });
+  it("ADMTXT1: 원본을 못 불러오면 한국어 오류", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+    await expect(prepareImageUpload("x.png")).rejects.toThrow("원본 이미지를 불러오지 못했습니다.");
+    vi.unstubAllGlobals();
+  });
+  it("ADMTXT1: 허용하지 않는 형식이면 한국어 오류", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => ({ type: "image/gif" }) }));
+    await expect(prepareImageUpload("x.gif")).rejects.toThrow("JPG, PNG, WEBP 파일만 올릴 수 있습니다.");
+    vi.unstubAllGlobals();
   });
 });

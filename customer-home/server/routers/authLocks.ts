@@ -24,6 +24,7 @@ export const authLocksRouter = router({
           kind: lock.kind,
           stage: lock.stage,
           lockedUntil: lock.lockedUntil,
+          active: lock.stage >= 4 || (lock.lockedUntil != null && lock.lockedUntil > Date.now()),
           updatedAt: lock.updatedAt,
           name,
           email,

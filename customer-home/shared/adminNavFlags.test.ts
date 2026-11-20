@@ -28,7 +28,7 @@ describe("adminNavFlags - Feature Flag Navigation Filter", () => {
   it("정산 및 파트너스 플래그 매핑 무결성 검증", () => {
     expect(NAV_FLAG_MAP["/callcenter"]).toBe("ai_callcenter");
     expect(NAV_FLAG_MAP["/partner-leads"]).toBe("partner_recruiting");
-    expect(NAV_FLAG_MAP["/partner-referrals"]).toBeUndefined();
+    expect(NAV_FLAG_MAP["/partner-referrals"]).toBe("partner_recruiting");
     expect(NAV_FLAG_MAP["/partner-hub"]).toBe("partner_recruiting");
     expect(isNavVisible("/partner-referrals", {})).toBe(true);
 
@@ -37,5 +37,17 @@ describe("adminNavFlags - Feature Flag Navigation Filter", () => {
 
   it("/ops-… 전체 주소를 그대로 넘기면 매핑에 안 걸림", () => {
     expect(isNavVisible("/ops-f4zbc3ay/callcenter", { ai_callcenter: false })).toBe(true);
+  });
+
+  it("FLAGGATE1: partner_recruiting 꺼짐 → 파트너 주소 9개 모두 숨김, 다른 주소는 그대로", () => {
+    const off = { partner_recruiting: false };
+    for (const p of ["/partner-leads", "/partner-referrals", "/partner-hub", "/partner-content", "/partner-frontend", "/partner-campaigns", "/partner-messages", "/partner-analytics", "/partner-settings"]) {
+      expect(isNavVisible(p, off)).toBe(false);
+    }
+    for (const p of ["/", "/inbox", "/customers", "/pricing-rules", "/callcenter"]) expect(isNavVisible(p, off)).toBe(true);
+  });
+  it("FLAGGATE1: ai_callcenter 꺼짐 → /callcenter 만 숨김", () => {
+    expect(isNavVisible("/callcenter", { ai_callcenter: false })).toBe(false);
+    expect(isNavVisible("/partner-leads", { ai_callcenter: false })).toBe(true);
   });
 });

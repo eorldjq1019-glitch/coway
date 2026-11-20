@@ -4,6 +4,7 @@ import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { FileText, CheckCircle2, XCircle, ExternalLink, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useFlag } from "@/contexts/FlagContext";
 
 const DOC_TYPES = [
   { value: "id_card", label: "신분증" },
@@ -27,9 +28,11 @@ export function PartnerDocsAdminCard({
   const [rejectingDocId, setRejectingDocId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
 
+  const docsOn = useFlag("partner_doc_upload"); // FLAGGATE1F: 서버가 꺼짐이면 조회를 403 으로 막으므로 화면도 숨기고 부르지 않는다
+
   const docsQuery = trpc.partnerAdmin.partnerDocsView.useQuery(
     { partnerId },
-    { enabled: Boolean(partnerId && isManagerOrAbove), retry: false }
+    { enabled: Boolean(partnerId && isManagerOrAbove && docsOn), retry: false }
   );
 
   const reviewMutation = trpc.partnerAdmin.reviewPartnerDoc.useMutation({
@@ -42,7 +45,7 @@ export function PartnerDocsAdminCard({
     onError: (err) => { toast.error(err.message || "심사 처리에 실패했습니다."); },
   });
 
-  if (!isManagerOrAbove) return null;
+  if (!isManagerOrAbove || !docsOn) return null;
 
   const docs = docsQuery.data ?? [];
 

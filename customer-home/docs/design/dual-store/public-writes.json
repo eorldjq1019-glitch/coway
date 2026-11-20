@@ -1485,7 +1485,7 @@
       "writes": [
         "server/_core/monitoring.ts:73:update",
         "server/_core/monitoring.ts:80:set",
-        "server/authLock.ts:182:set",
+        "server/authLock.ts:189:set",
         "server/authLock.ts:63:runTransaction",
         "server/authLock.ts:68:set",
         "server/authLock.ts:86:runTransaction",

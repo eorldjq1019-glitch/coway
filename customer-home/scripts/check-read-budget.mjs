@@ -10,11 +10,12 @@ export const DEFAULT_FACTS_REL = "_prod_batches/ADMIN_FULL_QA_20260918/facts-ful
 export const DEFAULT_BUDGET_REL = "_prod_batches/ADMIN_FULL_QA_20260918/reads-budget.json";
 export const BUDGET_TOLERANCE = 0.15;
 export const RENEW_CMD =
-  "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
+  "node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external,flag-toggles --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json";
 
 // 서버 30초 메모리 캐시라 화면 귀속이 레인 속도에 따라 바뀜 (featureFlags.ts)
 export const TIME_CACHED_COLLECTIONS = ["system_feature_flags"];
-export const TIME_CACHED_TOTAL_CAP = 12;
+// QAGATE1: 파트너 스위치 서버 차단(FLAGGATE1)이 캐시 만료 뒤 첫 화면에서 스위치 문서 5건을 읽는다(실측 15 = 3회×5). 운영에선 공개 스위치 조회가 어차피 30초마다 캐시를 채워 실제 읽기는 늘지 않는다
+export const TIME_CACHED_TOTAL_CAP = 20;
 
 export function getEffectiveReadCount(data) {
   if (typeof data === "number") return data;

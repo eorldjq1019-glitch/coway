@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { judgeReadBudget, initBudget, updateBaseline } from "./check-read-budget.mjs";
+import { judgeReadBudget, initBudget, updateBaseline, TIME_CACHED_TOTAL_CAP } from "./check-read-budget.mjs";
 import { currentHead } from "./qa-commit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -114,15 +114,25 @@ describe("check-read-budget", () => {
     expect(res.errors).toEqual([]);
   });
 
-  it("checks lane-wide total cap for time-cached collections (12 pass, 13 fail)", () => {
+  it("checks lane-wide total cap for time-cached collections (12 pass, cap+1 fail)", () => {
     const makeFacts = (count) => ({
       lane: { commit: headCommit },
       ux: { reads: { "/admin": { total: count, byCollection: { system_feature_flags: count } } } },
     });
     expect(judgeReadBudget(makeFacts(12), { "/admin": 100 }, baseDir).pass).toBe(true);
-    const failRes = judgeReadBudget(makeFacts(13), { "/admin": 100 }, baseDir);
+    const failRes = judgeReadBudget(makeFacts(TIME_CACHED_TOTAL_CAP + 1), { "/admin": 100 }, baseDir);
     expect(failRes.pass).toBe(false);
     expect(failRes.errors.some((e) => e.includes("시간 캐시 컬렉션 합계"))).toBe(true);
+  });
+
+  it("QAGATE1: 시간 캐시 상한은 20 이고 20 은 통과, 21 은 실패", () => {
+    expect(TIME_CACHED_TOTAL_CAP).toBe(20);
+    const makeFacts = (count) => ({
+      lane: { commit: headCommit },
+      ux: { reads: { "/admin": { total: count, byCollection: { system_feature_flags: count } } } },
+    });
+    expect(judgeReadBudget(makeFacts(20), { "/admin": 100 }, baseDir).pass).toBe(true);
+    expect(judgeReadBudget(makeFacts(21), { "/admin": 100 }, baseDir).pass).toBe(false);
   });
 
   it("handles legacy numeric data format without deduction", () => {

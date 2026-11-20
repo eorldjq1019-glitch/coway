@@ -14,7 +14,7 @@ export interface CreateConsultationCoreInput {
   preferredTime?: string | null; preferredTimeSlot?: string | null; preferredContactMethod?: "전화" | "문자 메시지" | "카카오톡" | string;
   preferredChannel?: "phone" | "sms" | "kakao" | "email"; preferredDays?: string | null; contactPreference?: ContactPreference;
   confirmationToken?: string; source?: string | null; sourceToken?: string | null; referralCode?: string | null;
-  utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; status?: string; leadStage?: string;
+  utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; utmContent?: string | null; status?: string; leadStage?: string;
   partnerApprovalStatus?: "pending" | "approved" | "rejected"; priority?: "low" | "normal" | "high" | "urgent";
   planJson?: any; quoteSnapshot?: any; specialCode?: string; marketingConsent?: boolean; website?: string | null;
   agent?: any; origin?: string; assignedToUserId?: string | null; timezone?: string; branchId?: string | null;
@@ -91,7 +91,7 @@ export async function createConsultationCore(
     source: input.source || (input.sourceToken ? "partner_application" : "home_tour"),
     partnerApprovalStatus: input.partnerApprovalStatus ?? (input.source === "partner_application" ? "pending" : null),
     referralCode: input.referralCode ?? null, referralCodeRaw: input.referralCodeRaw ?? null, referralCodeInvalid: input.referralCodeInvalid ?? false, issuedReferralCode: null,
-    utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null,
+    utmSource: input.utmSource ?? null, utmMedium: input.utmMedium ?? null, utmCampaign: input.utmCampaign ?? null, utmContent: input.utmContent ?? null,
     assignedToUserId: input.assignedToUserId ?? null, resultType: null, lastContactedAt: null, nextFollowUpAt: null,
     noResponseCount: 0, consentAgreedAt: now, consentAt: now,
     consentVersion: input.consentVersion ?? null, consentTextHash: input.consentTextHash ?? null,

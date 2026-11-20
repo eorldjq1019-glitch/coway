@@ -55,7 +55,11 @@ export function AuthLocksPanel() {
             const kindText = KIND_LABELS[item.kind] || item.kind;
             const targetText = item.name || item.email || item.emailMasked || "-";
             const stageText = STAGE_LABELS[item.stage] || `${item.stage}단계`;
-            const unlockTimeText = item.lockedUntil ? fmtKst(item.lockedUntil) : "관리자 해제 필요";
+            const statusText = item.stage >= 4
+              ? "풀리는 시각: 관리자 해제 필요"
+              : item.active && item.lockedUntil
+                ? `풀리는 시각: ${fmtKst(item.lockedUntil)}`
+                : "이미 풀림 · 24시간 안에 다시 5번 틀리면 다음 단계로 잠김";
 
             return (
               <div key={item.id} style={{ border: "1px solid var(--admin-card-border)", borderRadius: "8px", padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", backgroundColor: "var(--admin-bg)" }}>
@@ -66,7 +70,7 @@ export function AuthLocksPanel() {
                     <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--admin-accent-text)", padding: "2px 6px", backgroundColor: "var(--admin-card)", borderRadius: "4px" }}>{stageText}</span>
                   </div>
                   <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginTop: "4px" }}>
-                    풀리는 시각: {unlockTimeText}
+                    {statusText}
                   </div>
                 </div>
                 <Button

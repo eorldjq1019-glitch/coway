@@ -5,6 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { AdminNavAccordion } from "./AdminNavAccordion";
 import { FlagContext } from "@/contexts/FlagContext";
+import { adminPath } from "@/lib/adminPath";
 
 describe("AdminNavAccordion.rp1", () => {
   afterEach(() => {
@@ -133,5 +134,29 @@ describe("AdminNavAccordion.rp1", () => {
       expect(screen.queryByText("직급별 메뉴 권한")).toBeNull();
       u();
     }
+  });
+
+  it("NAVOPEN1: 지금 보는 화면이 든 그룹도 머리를 누르면 닫히고 다시 누르면 열린다", () => {
+    renderWithFlag(
+      <AdminNavAccordion currentPath={adminPath("/products")} userRole="super_admin" onNavigate={vi.fn()} />
+    );
+    expect(screen.getByText("제품 관리")).toBeDefined();
+    fireEvent.click(screen.getByText("고객 사이트"));
+    expect(screen.queryByText("제품 관리")).toBeNull();
+    fireEvent.click(screen.getByText("고객 사이트"));
+    expect(screen.getByText("제품 관리")).toBeDefined();
+  });
+
+  it("NAVOPEN1: 다른 그룹 화면으로 옮기면 그 그룹이 펼쳐진다", () => {
+    const { rerender } = renderWithFlag(
+      <AdminNavAccordion currentPath="/admin" userRole="super_admin" onNavigate={vi.fn()} />
+    );
+    expect(screen.queryByText("제품 관리")).toBeNull();
+    rerender(
+      <FlagContext.Provider value={() => true}>
+        <AdminNavAccordion currentPath={adminPath("/products")} userRole="super_admin" onNavigate={vi.fn()} />
+      </FlagContext.Provider>
+    );
+    expect(screen.getByText("제품 관리")).toBeDefined();
   });
 });

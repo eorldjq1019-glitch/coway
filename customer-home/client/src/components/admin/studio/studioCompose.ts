@@ -140,10 +140,10 @@ export function blobToBase64(blob: Blob): Promise<string> {
 
 export async function prepareImageUpload(imgSrc: string) {
   const resp = await fetch(imgSrc);
-  if (!resp.ok) throw new Error("Failed to load source image");
+  if (!resp.ok) throw new Error("원본 이미지를 불러오지 못했습니다.");
   const blob = await resp.blob();
   if (!["image/jpeg", "image/png", "image/webp"].includes(blob.type)) {
-    throw new Error("Only JPG, PNG, WEBP formats are supported.");
+    throw new Error("JPG, PNG, WEBP 파일만 올릴 수 있습니다.");
   }
   if (blob.size > UPLOAD_MAX_BYTES) throw new Error(`Image size must be ${UPLOAD_MAX_LABEL} or less.`);
   const base64 = await blobToBase64(blob);

@@ -34,7 +34,7 @@ export const DEFAULT_FLAGS: FeatureFlag[] = [
   {
     key: "ai_callcenter",
     name: "AI 콜센터 데모 메뉴",
-    description: "개발자 콘솔의 AI 콜센터(데모) 링크를 보이거나 숨김",
+    description: "개발자 콘솔의 AI 콜센터(데모) 카드와 /callcenter 주소를 보이거나 막음",
     category: "AI_CTI",
     isEnabled: true,
     disabledMessage: "AI 음성 상담 기능이 일시 점검 중입니다.",
@@ -45,7 +45,7 @@ export const DEFAULT_FLAGS: FeatureFlag[] = [
   {
     key: "partner_recruiting",
     name: "세컨드잡 관리 메뉴",
-    description: "관리자 메뉴의 세컨드잡 신청자·세컨드잡 허브를 보이거나 숨깁니다. 고객의 세컨드잡 신청·추천 링크는 막지 않습니다.",
+    description: "관리자의 세컨드잡(파트너) 메뉴·화면·관리 기능 전체를 끄고 켭니다. 고객의 세컨드잡 신청·추천 링크와 파트너 본인 화면은 막지 않습니다.",
     category: "PARTNERS",
     isEnabled: true,
     disabledMessage: "신규 파트너스 모집이 일시 마감되었습니다. 다음 차수에 지원해 주세요.",

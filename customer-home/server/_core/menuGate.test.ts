@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+vi.mock("../db/featureFlags.js", async (orig) => { const m = await orig<typeof import("../db/featureFlags.js")>(); return { ...m, listFeatureFlagsWithState: async () => ({ flags: m.DEFAULT_FLAGS, state: "fresh" as const }) }; });
 import { canAccessMenu, type MenuId, normalizeGrants, defaultGrants } from "../../shared/roleMenuPerms.js";
 import { MENU_EXPAND_PROCEDURES, MENU_RESTRICT_PROCEDURES } from "../../shared/menuProcedureMap.js";
 import { enforceRole, MENU_OFF_ERR_MSG, MENU_DEGRADED_ERR_MSG } from "./menuGate.js";

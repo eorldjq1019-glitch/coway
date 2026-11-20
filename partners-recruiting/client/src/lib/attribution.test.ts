@@ -110,6 +110,22 @@ describe("attribution", () => {
     expect(result.utmMedium).toBe("m");
   });
 
+  it("(f) utm_content 를 읽어 반환하고 저장한다", () => {
+    setLocationSearch("?utm_source=meta&utm_campaign=spring&utm_content=video_a");
+    const result = getAttribution();
+    expect(result.utmContent).toBe("video_a");
+    expect(JSON.parse(storageMap.get(ATTRIBUTION_KEY)!).utmContent).toBe("video_a");
+    setLocationSearch("");
+    const result2 = getAttribution();
+    expect(result2.utmContent).toBe("video_a");
+  });
+
+  it("(g) 120자 넘는 utm_content 는 버린다", () => {
+    setLocationSearch("?utm_content=" + "a".repeat(121));
+    const result = getAttribution();
+    expect(result.utmContent).toBeUndefined();
+  });
+
   // (f) savedAt 없는 옛 저장값 폐기
   it("(f) savedAt이 없는 옛 저장값은 폐기되고 빈 URL이면 undefined 반환", () => {
     storageMap.set(ATTRIBUTION_KEY, JSON.stringify({ referralCode: "OLD" }));

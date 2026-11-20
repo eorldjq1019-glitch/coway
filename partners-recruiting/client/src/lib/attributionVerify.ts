@@ -85,7 +85,7 @@ export async function verifyPendingReferral(
     } else if (status === "invalid") {
       delete currentStored.pendingRef;
       const hasOther = Boolean(
-        currentStored.utmSource || currentStored.utmMedium || currentStored.utmCampaign
+        currentStored.utmSource || currentStored.utmMedium || currentStored.utmCampaign || currentStored.utmContent
       );
       if (hasOther) {
         localStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(currentStored));

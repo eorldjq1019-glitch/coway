@@ -9,7 +9,7 @@
 전 그룹(라우트 31 + write-safe + destructive + external + integration)을 에뮬레이터 레인에서 실주행하고 facts를 갱신합니다:
 
 ```bash
-node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
+node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external,flag-toggles --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
 ```
 
 > **주의**: 레인 실행 시 `routes-all`이 반드시 포함되어야 합니다 (`judge` 판정기가 routes 31건을 상시 요구함).
@@ -120,7 +120,7 @@ node scripts/admin-qa/firestore-dump.mjs --dump --out scripts/admin-qa/seed/dump
 ### ② 실행 명령
 ```bash
 # 전체 레인과 함께 실주행
-node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
+node scripts/admin-qa/lane.mjs --emulator 127.0.0.1:8080 --seed scripts/admin-qa/seed/export --scenarios routes-all,write-safe,destructive,external,flag-toggles --integration --ux --out _prod_batches/ADMIN_FULL_QA_20260918/facts-full.json
 ```
 
 ### ③ 통과 기준

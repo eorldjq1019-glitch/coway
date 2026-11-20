@@ -15,6 +15,7 @@ import { isMfaRequiredRole } from "../../shared/roles.js";
 import { resolveBranchScope } from "../../shared/branchScope.js";
 import { listOrganizationUnits } from "../db/business.org.js";
 import { enforceRole } from "./menuGate.js";
+import { enforcePartnerFlag } from "./partnerFlagGate.js";
 
 const t = initTRPC.context<TrpcContext>().create({
   transformer: superjson,
@@ -153,8 +154,9 @@ export const developerProcedure = firebaseAuthedProcedure.use(
 );
 
 export const superAdminProcedure = firebaseAuthedProcedure.use(
-  t.middleware(async ({ ctx, next }) => {
+  t.middleware(async ({ ctx, next, path }) => {
     if (ctx.user?.role !== "super_admin") throw new TRPCError({ code: "FORBIDDEN", message: "최고관리자 권한이 필요합니다." });
+    await enforcePartnerFlag(path);
     return next();
   }),
 );

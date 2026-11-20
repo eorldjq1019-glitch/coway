@@ -1,4 +1,4 @@
-import React, { useState, useContext, useMemo } from "react";
+import React, { useState, useContext, useMemo, useEffect } from "react";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { normalizeRole } from "@shared/roles";
@@ -70,6 +70,12 @@ export function AdminNavAccordion({
     return init;
   });
 
+  // NAVOPEN1: 화면을 옮길 때만 그 화면이 든 그룹을 펼친다. 그 뒤 열고 닫기는 사용자가 누르는 대로 따른다
+  useEffect(() => {
+    const active = NAV_GROUPS.find((g) => g.items.some((i) => i.href === effectivePath));
+    if (active) setOpenGroups((prev) => (prev[active.id] ? prev : { ...prev, [active.id]: true }));
+  }, [effectivePath]);
+
   const toggleGroup = (id: string) => {
     setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
   };
@@ -128,7 +134,7 @@ export function AdminNavAccordion({
       <nav className="admin-nav-accordion" aria-label="사이드바 메뉴">
         {filteredGroups.map((group) => {
           const hasActive = group.visibleItems.some((i) => i.href === effectivePath);
-          const isOpen = isSearching ? true : Boolean(openGroups[group.id] || hasActive);
+          const isOpen = isSearching ? true : Boolean(openGroups[group.id]);
 
           return (
             <div className="admin-nav-group" key={group.id}>
@@ -136,6 +142,7 @@ export function AdminNavAccordion({
                 type="button"
                 className={cn("admin-nav-group-header", hasActive && "has-active")}
                 onClick={() => toggleGroup(group.id)}
+                aria-expanded={isOpen}
               >
                 <div className="admin-nav-group-title">
                   <group.icon size={14} />

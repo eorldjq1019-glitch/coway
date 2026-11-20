@@ -59,7 +59,7 @@ async function processLeadDocs(docs: FirebaseFirestore.DocumentSnapshot[]) {
       issuedReferralCode: (lead.issuedReferralCode as string | null) ?? null, referralCode: (lead.referralCode as string | null) ?? null,
       source: (lead.source as string | null) ?? null, leadStage: (lead.leadStage as string | null) ?? null,
       utmSource: (lead.utmSource as string | null) ?? null, utmMedium: (lead.utmMedium as string | null) ?? null,
-      utmCampaign: (lead.utmCampaign as string | null) ?? null, nextFollowUpAt: (lead.nextFollowUpAt as Date | null) ?? null,
+      utmCampaign: (lead.utmCampaign as string | null) ?? null, utmContent: (lead.utmContent as string | null) ?? null, nextFollowUpAt: (lead.nextFollowUpAt as Date | null) ?? null,
       noResponseCount: typeof lead.noResponseCount === "number" ? lead.noResponseCount : 0, createdAt: (lead.createdAt as Date) ?? new Date(),
       duplicateCount: phone ? (phoneCounts.get(phone) ?? 1) : 1,
       portalLinkSentAt: lead.portalLinkSentAt ? (lead.portalLinkSentAt instanceof Date ? lead.portalLinkSentAt.toISOString() : String(lead.portalLinkSentAt)) : null, portalReissueRequestedAt: lead.portalReissueRequestedAt ? (lead.portalReissueRequestedAt instanceof Date ? lead.portalReissueRequestedAt.toISOString() : String(lead.portalReissueRequestedAt)) : null,

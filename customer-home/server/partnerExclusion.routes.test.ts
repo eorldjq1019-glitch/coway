@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { computePhoneHash } from "./db/leadCrypto.js";
 import { computeMetricsFromDocs } from "./db/metrics.js";
 
@@ -98,6 +98,10 @@ describe("PSEP1a: partnerExclusion routes integration tests", () => {
     };
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const agentCtx = { user: { openId: "mgr-1", role: "manager", branchId: "gangnam" } } as any;
 
   it("① leadInbox.list(source 없음) 고객 2건만", async () => {
@@ -150,6 +154,8 @@ describe("PSEP1a: partnerExclusion routes integration tests", () => {
   });
 
   it("⑥ reissueLink 파트너 문서 → 거부이고 토큰 쓰기 0회", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-20T00:00:00Z"));
     const portalCaller = consultationPortalRouter.createCaller({ req: { ip: "127.0.0.1" } } as any);
     await expect(portalCaller.reissueLink({ phone: "010-5555-6666" })).rejects.toThrow(
       "세컨드잡 지원서는 고객 상담 링크를 만들 수 없습니다"
