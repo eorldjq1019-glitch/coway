@@ -161,4 +161,16 @@ describe("authLocks router (server/routers/authLocks.test.ts)", () => {
     expect(res).toEqual({ success: true });
     expect(mockUpdateUser).toHaveBeenCalledTimes(0);
   });
+
+  it("AUTHLOCKUI1: 목록은 24시간 넘게 실패가 없는 기록을 빼고, active 로 지금 잠김 여부를 준다", async () => {
+    const now = Date.now();
+    for (let i = 0; i < 5; i++) await reserveAttempt("pw", "old-subject", { email: "old@coway.test" }, now - 2 * 24 * 60 * 60_000);
+    for (let i = 0; i < 5; i++) await reserveAttempt("pw", "recent-subject", { email: "recent@coway.test" }, now - 20 * 60_000);
+    for (let i = 0; i < 5; i++) await reserveAttempt("pw", "active-subject", { email: "active@coway.test" }, now);
+    const res = await callerAs(presidentUser).authLocks.list();
+    const ids = res.map((r) => r.id);
+    expect(ids).not.toContain(lockDocId("pw", "old-subject"));
+    expect(res.find((r) => r.id === lockDocId("pw", "recent-subject"))?.active).toBe(false);
+    expect(res.find((r) => r.id === lockDocId("pw", "active-subject"))?.active).toBe(true);
+  });
 });
