@@ -43,10 +43,15 @@ export const PARTNER_FLAG_EXEMPT: readonly string[] = [
 
 export const PARTNER_FLAG_OFF_MSG = "개발자 화면에서 꺼진 기능입니다(파트너 모집). 켜려면 개발자에게 요청하세요.";
 
+export const PARTNER_FLAG_TIMEOUT_MS = 1000;
+
 export async function enforcePartnerFlag(path: string): Promise<void> {
   if (!PARTNER_FLAG_PROCEDURES.has(path)) return;
-  const { flags, state } = await listFeatureFlagsWithState();
-  if (state === "failed") return; // ponytail: Fail-Open, 관리 화면이 스위치 조회 장애로 멈추지 않게. 끄는 게 보안 목적이 되면 FAIL_CLOSED 로.
-  const flag = flags.find((f) => f.key === "partner_recruiting");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), PARTNER_FLAG_TIMEOUT_MS); });
+  const result = await Promise.race([listFeatureFlagsWithState(), timeout]).finally(() => { if (timer) clearTimeout(timer); });
+  // ponytail: 조회 실패·1초 초과는 Fail-Open(maintenanceGate.ts 와 같은 상한). 끄는 게 보안 목적이 되면 FAIL_CLOSED 로.
+  if (!result || result.state === "failed") return;
+  const flag = result.flags.find((f) => f.key === "partner_recruiting");
   if (flag && !flag.isEnabled) throw new TRPCError({ code: "FORBIDDEN", message: PARTNER_FLAG_OFF_MSG });
 }

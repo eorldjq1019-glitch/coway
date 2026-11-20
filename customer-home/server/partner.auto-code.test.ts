@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+vi.mock("./db/featureFlags.js", async (orig) => { const m = await orig<typeof import("./db/featureFlags.js")>(); return { ...m, listFeatureFlagsWithState: async () => ({ flags: m.DEFAULT_FLAGS, state: "fresh" as const }) }; });
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
 import type { User } from "./db";

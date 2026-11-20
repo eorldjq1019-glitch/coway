@@ -7,7 +7,7 @@ const { state, listSpy } = vi.hoisted(() => {
 vi.mock("../db/featureFlags.js", async (orig) => ({ ...(await orig<Record<string, unknown>>()), listFeatureFlagsWithState: listSpy }));
 
 import { appRouter } from "../routers.js";
-import { PARTNER_FLAG_PROCEDURES, PARTNER_FLAG_EXEMPT, PARTNER_FLAG_ROUTERS, enforcePartnerFlag } from "./partnerFlagGate.js";
+import { PARTNER_FLAG_PROCEDURES, PARTNER_FLAG_EXEMPT, PARTNER_FLAG_ROUTERS, enforcePartnerFlag, PARTNER_FLAG_TIMEOUT_MS } from "./partnerFlagGate.js";
 
 beforeEach(() => { listSpy.mockClear(); state.flags = []; state.state = "fresh"; });
 
@@ -49,5 +49,17 @@ describe("FLAGGATE1 partnerFlagGate", () => {
   it("7. 꺼짐 문구는 disabledMessage 가 아니라 관리자용 고정 문구", async () => {
     state.flags = [{ key: "partner_recruiting", isEnabled: false, disabledMessage: "신규 파트너스 모집이 일시 마감되었습니다." }];
     await expect(enforcePartnerFlag("partnerAdmin.leads")).rejects.toMatchObject({ message: "개발자 화면에서 꺼진 기능입니다(파트너 모집). 켜려면 개발자에게 요청하세요." });
+  });
+  it("8. 스위치 조회가 1초 안에 안 오면 통과(Fail-Open, maintenanceGate 와 같은 상한)", async () => {
+    vi.useFakeTimers();
+    try {
+      state.flags = [{ key: "partner_recruiting", isEnabled: false }];
+      listSpy.mockImplementationOnce(() => new Promise(() => {}));
+      const p = enforcePartnerFlag("partnerAdmin.leads");
+      await vi.advanceTimersByTimeAsync(PARTNER_FLAG_TIMEOUT_MS);
+      await expect(p).resolves.toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
