@@ -51,8 +51,8 @@ export const OPERATIONS_HELP: Record<string, ScreenHelp> = {
       { text: "조직 목록 및 상위 조직 선택에서 본사 단위는 이름 옆에 (본사)가 붙어 표시됩니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminBranchManager.tsx"],
-    sourceHash: "5a3958b33b1b",
-    reviewedAt: "2026-10-23",
+    sourceHash: "cd6179d2140e",
+    reviewedAt: "2026-11-20",
   },
   "/approvals": {
     route: "/approvals",
