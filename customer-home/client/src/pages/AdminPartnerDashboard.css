@@ -16,9 +16,9 @@
   padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid var(--admin-border, #e2e8f0);
-  background: var(--admin-surface, #ffffff);
+  background: var(--admin-card);
   font-size: 13px;
-  color: var(--admin-text, #0f172a);
+  color: var(--admin-text-main);
 }
 
 .pdash-kpis {
@@ -36,7 +36,7 @@
 
 .pdash-card {
   min-width: 0;
-  background: var(--admin-surface, #ffffff);
+  background: var(--admin-card);
   border: 1px solid var(--admin-border, #e2e8f0);
   border-radius: 12px;
   padding: 16px;
@@ -53,7 +53,7 @@
 .pdash-card-title {
   font-size: 15px;
   font-weight: 700;
-  color: var(--admin-text, #0f172a);
+  color: var(--admin-text-main);
 }
 
 .pdash-card-meta {
@@ -83,7 +83,7 @@
   padding: 10px 12px;
   border-radius: 8px;
   border: 1px solid var(--admin-border, #e2e8f0);
-  background: var(--admin-surface, #ffffff);
+  background: var(--admin-card);
   text-align: left;
   cursor: pointer;
 }
@@ -103,7 +103,7 @@
 .pdash-wait-name {
   font-size: 14px;
   font-weight: 600;
-  color: var(--admin-text, #0f172a);
+  color: var(--admin-text-main);
 }
 
 .pdash-badge {
@@ -111,12 +111,12 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: var(--admin-surface-alt, #f1f5f9);
-  color: var(--admin-text, #0f172a);
+  background: var(--admin-bg);
+  color: var(--admin-text-main);
 }
 
 .pdash-badge-danger {
-  background: var(--admin-danger-bg, #fee2e2);
+  background: var(--admin-danger-soft);
   color: var(--admin-danger, #b91c1c);
 }
 
@@ -143,7 +143,7 @@
 .pdash-bar-track {
   height: 8px;
   border-radius: 999px;
-  background: var(--admin-surface-alt, #f1f5f9);
+  background: var(--admin-bg);
   overflow: hidden;
 }
 

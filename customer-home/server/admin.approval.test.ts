@@ -132,6 +132,7 @@ describe("Admin Access Control & Approval Workflow", () => {
           partnerLeads: false,
           partnerReferrals: false,
           partnerHub: false,
+          partnerDashboard: false,
           overview: false,
           branches: false,
           approvals: false,

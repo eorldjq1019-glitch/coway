@@ -15,6 +15,7 @@ export function preloadAdminPages(): void {
     import("../pages/AdminUserApproval").catch(() => {});
     import("../pages/AdminBranchManager").catch(() => {});
     import("../pages/AdminPartnerLeads").catch(() => {});
+    import("../pages/AdminPartnerDashboard").catch(() => {});
     import("../pages/AdminReferralPerformance").catch(() => {});
     import("../pages/AdminPartnerHub").catch(() => {});
     import("../pages/AdminPartnerContent").catch(() => {});

@@ -131,6 +131,7 @@ describe("auth.me Whitelist and Auth Path Security (FIX3-A)", () => {
         partnerLeads: true,
         partnerReferrals: true,
         partnerHub: true,
+        partnerDashboard: true,
         overview: false,
         branches: false,
         approvals: false,
