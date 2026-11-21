@@ -1,8 +1,8 @@
 {
   "lane": {
-    "commit": "a119f834e39beb312f873c9b36bd3eb888733df5",
+    "commit": "62cca67412d3c02ba0bbf081fd2f3d960566d69f",
     "mode": "live-readonly",
-    "startedAt": "2026-11-21T14:20:04.757Z",
+    "startedAt": "2026-11-21T21:10:33.765Z",
     "base": "http://localhost:3002",
     "firebaseProject": "coway-2026",
     "roles": [
@@ -12,9 +12,9 @@
       "manager",
       "branch_manager"
     ],
-    "routeCount": 23
+    "routeCount": 24
   },
-  "plannedVisits": 64,
+  "plannedVisits": 69,
   "visits": [
     {
       "role": "president",
@@ -80,6 +80,16 @@
       "role": "president",
       "theme": "light",
       "route": "/products",
+      "ready": true,
+      "shell": true,
+      "loginScreen": false,
+      "roleLabel": "사장님",
+      "darkApplied": false
+    },
+    {
+      "role": "president",
+      "theme": "light",
+      "route": "/partner-dashboard",
       "ready": true,
       "shell": true,
       "loginScreen": false,
@@ -250,6 +260,16 @@
       "role": "president",
       "theme": "dark",
       "route": "/products",
+      "ready": true,
+      "shell": true,
+      "loginScreen": false,
+      "roleLabel": "사장님",
+      "darkApplied": true
+    },
+    {
+      "role": "president",
+      "theme": "dark",
+      "route": "/partner-dashboard",
       "ready": true,
       "shell": true,
       "loginScreen": false,
@@ -449,6 +469,16 @@
     {
       "role": "agent",
       "theme": "light",
+      "route": "/partner-dashboard",
+      "ready": true,
+      "shell": true,
+      "loginScreen": false,
+      "roleLabel": "상담원",
+      "darkApplied": false
+    },
+    {
+      "role": "agent",
+      "theme": "light",
       "route": "/partner-leads",
       "ready": true,
       "shell": true,
@@ -529,6 +559,16 @@
     {
       "role": "manager",
       "theme": "light",
+      "route": "/partner-dashboard",
+      "ready": true,
+      "shell": true,
+      "loginScreen": false,
+      "roleLabel": "팀장",
+      "darkApplied": false
+    },
+    {
+      "role": "manager",
+      "theme": "light",
       "route": "/partner-leads",
       "ready": true,
       "shell": true,
@@ -629,6 +669,16 @@
     {
       "role": "branch_manager",
       "theme": "light",
+      "route": "/partner-dashboard",
+      "ready": true,
+      "shell": true,
+      "loginScreen": false,
+      "roleLabel": "지점장",
+      "darkApplied": false
+    },
+    {
+      "role": "branch_manager",
+      "theme": "light",
       "route": "/partner-leads",
       "ready": true,
       "shell": true,
@@ -666,6 +716,7 @@
     "president_light__growth.png",
     "president_light__store-site.png",
     "president_light__products.png",
+    "president_light__partner-dashboard.png",
     "president_light__partner-leads.png",
     "president_light__partner-referrals.png",
     "president_light__partner-hub.png",
@@ -683,6 +734,7 @@
     "president_dark__growth.png",
     "president_dark__store-site.png",
     "president_dark__products.png",
+    "president_dark__partner-dashboard.png",
     "president_dark__partner-leads.png",
     "president_dark__partner-referrals.png",
     "president_dark__partner-hub.png",
@@ -702,6 +754,7 @@
     "agent_light_home.png",
     "agent_light__inbox.png",
     "agent_light__customers.png",
+    "agent_light__partner-dashboard.png",
     "agent_light__partner-leads.png",
     "manager_light_home.png",
     "manager_light__inbox.png",
@@ -710,6 +763,7 @@
     "manager_light__growth.png",
     "manager_light__store-site.png",
     "manager_light__products.png",
+    "manager_light__partner-dashboard.png",
     "manager_light__partner-leads.png",
     "manager_light__partner-referrals.png",
     "manager_light__partner-hub.png",
@@ -720,6 +774,7 @@
     "branch_manager_light__growth.png",
     "branch_manager_light__store-site.png",
     "branch_manager_light__products.png",
+    "branch_manager_light__partner-dashboard.png",
     "branch_manager_light__partner-leads.png",
     "branch_manager_light__partner-referrals.png",
     "branch_manager_light__partner-hub.png"
@@ -732,6 +787,7 @@
     "/growth",
     "/store-site",
     "/products",
+    "/partner-dashboard",
     "/partner-leads",
     "/partner-referrals",
     "/partner-hub",
