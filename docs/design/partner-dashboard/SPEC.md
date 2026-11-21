@@ -5,7 +5,7 @@
 ## 0. 공통
 - 화면 `client/src/pages/AdminPartnerDashboard.tsx`(새, 200줄 이하), 주소 `adminPath("/partner-dashboard")`.
 - 데이터는 서버 프로시저 1개 `partnerAdmin.dashboardSummary`(조회 전용, 쓰기·감사 로그 없음). 화면은 이것 하나만 부른다.
-- 권한(사장님 11-22 "일단 전부 다 볼 수 있게, 권한 칸에 한 줄 추가해서 제어"): `branchScopedProcedure`(agent 이상). 직급별 메뉴 권한 표에 새 메뉴 `partnerDashboard`("장팀장렌탈 현황", 기본 agent — 현장 3직급 모두 켜짐)를 추가하고, `shared/menuProcedureMap.ts` 의 `MENU_RESTRICT_PROCEDURES` 에 `"partnerAdmin.dashboardSummary": ["partnerDashboard"]` 를 넣어 표에서 끄면 서버도 거부한다. 이미 저장된 권한 문서에는 이 줄이 없으므로 `normalizeGrants` 는 **나중에 추가된 메뉴 목록(`LATE_ADDED_MENUS = ["partnerDashboard"]`)에 한해** 줄이 없을 때 기본값을 쓴다(입력이 객체가 아니면 지금처럼 전부 false, 기존 18개 메뉴의 "누락 칸은 되살리지 않는다" 규칙은 그대로 — shared/roleMenuPerms.test.ts:98). 지점 범위(`ctx.branchScope.kind === "only"`)면 그 지점 지원자만 센다. 방문 수 등 사이트 전체 분석은 `kind === "all"` 일 때만 채우고 아니면 `null`(partnerAnalytics.ts 와 같은 규칙).
+- 권한(사장님 11-22 "일단 전부 다 볼 수 있게, 권한 칸에 한 줄 추가해서 제어"): `branchScopedProcedure`(agent 이상). 직급별 메뉴 권한 표에 새 메뉴 `partnerDashboard`("장팀장렌탈 현황", 기본 agent — 현장 3직급 모두 켜짐)를 추가하고, `shared/menuProcedureMap.ts` 의 `MENU_RESTRICT_PROCEDURES` 에 `"partnerAdmin.dashboardSummary": ["partnerDashboard"]` 를 넣어 표에서 끄면 서버도 거부한다. 이미 저장된 권한 문서에는 이 줄이 없으므로, 저장 문서를 읽는 곳(server/db/roleMenuPerms.ts:58·88)에서만 `fillLateMenuDefaults(raw)`(shared/roleMenuPerms.ts 새 함수)로 **나중에 추가된 메뉴(`LATE_ADDED_MENUS = ["partnerDashboard"]`)의 키가 아예 없을 때만** 기본 줄을 채운 뒤 `normalizeGrants` 에 넘긴다. `normalizeGrants` 자체는 바꾸지 않는다(입력이 객체가 아니면 전부 false, "누락 칸은 되살리지 않는다" 규칙 그대로 — shared/roleMenuPerms.test.ts:98). 조회 실패 시 fail-closed(`normalizeGrants(null)`)도 그대로. 지점 범위(`ctx.branchScope.kind === "only"`)면 그 지점 지원자만 센다. 방문 수 등 사이트 전체 분석은 `kind === "all"` 일 때만 채우고 아니면 `null`(partnerAnalytics.ts 와 같은 규칙).
 - 기능 스위치: `partner_recruiting` 꺼짐이면 막힌다 — 서버 `PARTNER_FLAG_PROCEDURES` 에 `"partnerAdmin.dashboardSummary"`, 화면 `shared/adminNavFlags.ts` 에 `"/partner-dashboard": "partner_recruiting"`.
 - 서버 캐시 60초(범위 키별). 화면은 `refetchInterval` 60초 + 새로고침 버튼.
 - 날짜 경계는 KST(UTC+9). 오늘 = KST 자정부터, 이번 주 = KST 월요일 자정부터, 이번 달 = KST 1일 자정부터.
@@ -47,11 +47,11 @@
 |---|---|---|
 | 공개 콘텐츠 마지막 수정 | `contentItems` 중 `locale==="ko"` updatedAt 최댓값 | `contentUpdatedAt`(ISO\|null) |
 | 진행 중 모집 캠페인 | `campaigns` 중 `enabled===true` 수 + `partnerCampaigns` 중 `isActive===true` 수 | `activeCampaigns` |
-| 준법 경고 | `compliance_flags` 중 `status==="flagged"`(지점 범위면 branchId 일치) 수, `.limit(200)` | `complianceOpen` |
+| 준법 경고 | `compliance_flags` 중 `status in ["flagged","held"]`(해제 `cleared` 아닌 것 — 새 경고는 "held" 로 생긴다, server/db/partnerCompliance.ts:85) 수, `.limit(200)`. 이 컬렉션에는 branchId 가 없으므로 지점 범위면 `null` | `complianceOpen`(number\|null) |
 - 지점 범위면 콘텐츠·캠페인은 전체 값을 그대로 보인다(지점 구분 없는 데이터).
 
 ## 7. 조회 한도·성능
-- 지원자 조회는 `.limit()` 필수(하네스 비한도 쿼리 게이트). 전체 범위: `consultationRequests.where("partnerApprovalStatus","in",["pending","approved","rejected"]).limit(3000)`. 지점 범위: `branchId in`(10개씩 나눔, partnerLeads.ts:77-80 방식) + 같은 조건을 메모리에서 거름, 묶음마다 `.limit(3000)`.
+- 지원자 조회는 `.limit()` 필수(하네스 비한도 쿼리 게이트). 전체 범위: `consultationRequests.where("partnerApprovalStatus","in",["pending","approved","rejected"]).limit(3000)`. 지점 범위: `where("branchId","in",묶음)`(10개씩 나눔, server/db/partnerLeads.ts:77-80 방식, orderBy 없음) + `partnerApprovalStatus` 조건은 메모리에서 거름, 묶음마다 `.limit(3000)`, 합계가 3000 을 넘거나 어느 묶음이 3000 에 닿으면 truncated.
 - 집합 차이(설계 검수 [높] 반영): `isPartnerApplication` 은 `source` 가 partner 이거나 `issuedReferralCode` 만 있어도 참이다. 이 대시보드는 `partnerApprovalStatus` 가 있는 지원자만 센다. 지금 지원 경로(shared/consultationCore.ts:91-92)는 모든 지원서에 `partnerApprovalStatus:"pending"` 을 넣으므로 빠지는 것은 상태값이 생기기 전의 옛 문서뿐이고, 그 문서는 승인 대기·활동 중 어느 쪽에도 들 수 없다. 화면 "최근 3000건" 안내 옆에 쓰지 않는다(사용자에게 의미 없음). 조회 뒤 메모리에서 `isPartnerApplication(data) && !data.isPurged` 로 한 번 더 거른다.
 - 3000건에 닿으면 응답 `truncated: true`, 화면 상단에 "최근 3000건까지만 셌어요" 한 줄.
 - 새 복합 색인을 만들지 않는다(단일 필드 조건만 쓴다). `partner_documents`·`compliance_flags`·`referralCodes`·`contentItems` 조회도 각각 `.limit(1000)` 이하.
