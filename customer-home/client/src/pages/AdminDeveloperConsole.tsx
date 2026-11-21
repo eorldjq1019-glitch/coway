@@ -121,7 +121,7 @@ export function DeveloperFeaturesControl() {
       <div className="dev-grid-header">
         <div>
           <h2>핵심 기능 모듈 제어 ({flags.length}개)</h2>
-          <p>스위치를 바꾸면 서버는 30초 안에 반영됩니다. 열려 있는 화면은 새로고침하거나 탭으로 돌아올 때 바뀝니다(그대로 두면 최대 5분).</p>
+          <p>스위치를 바꾸면 서버는 30초 안에 반영됩니다. 열려 있는 화면은 새로고침하거나 탭으로 돌아올 때 바뀝니다(늦어도 1분 반).</p>
         </div>
         <button className="dev-refresh-btn" onClick={() => listQuery.refetch()}>
           <RefreshCw size={14} className={listQuery.isFetching ? "spin" : ""} /> 새로고침

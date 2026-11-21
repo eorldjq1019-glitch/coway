@@ -46,7 +46,7 @@ export const DEVELOPER_SECTION_META: Record<DeveloperSection, DeveloperSectionMe
   features: {
     id: "features",
     title: "기능 스위치",
-    description: "런타임 기능 플래그 제어, 비디오 패널 및 AI 콜센터 데모 링크",
+    description: "런타임 기능 플래그 제어 및 AI 콜센터 데모 링크",
     href: adminPath("/developer/features"),
   },
   monitoring: {
