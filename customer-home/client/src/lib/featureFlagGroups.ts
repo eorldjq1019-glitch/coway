@@ -27,3 +27,27 @@ export function groupFlagsByCategory<T extends { category?: string | null }>(fla
     flags: byCategory.get(category) ?? [],
   }));
 }
+
+export interface GroupToggleConfirm {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  keys: string[];
+}
+
+// 묶음 전체 스위치 확인 문구(FLAGBULK1). 바뀔 항목이 없으면 null.
+export function groupToggleConfirm<T extends { key: string; name: string; isEnabled: boolean }>(
+  label: string,
+  flags: readonly T[],
+  nextOn: boolean,
+): GroupToggleConfirm | null {
+  const targets = flags.filter((f) => f.isEnabled !== nextOn);
+  if (targets.length === 0) return null;
+  const verb = nextOn ? "켜" : "꺼";
+  return {
+    title: `${label} 스위치를 모두 ${nextOn ? "켤" : "끌"}까요?`,
+    description: `${verb}질 항목 ${targets.length}개: ${targets.map((f) => f.name).join(", ")}. 바로 모든 사용자에게 적용됩니다.`,
+    confirmLabel: nextOn ? "모두 켜기" : "모두 끄기",
+    keys: targets.map((f) => f.key),
+  };
+}

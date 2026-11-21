@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Lock, Unlock } from "lucide-react";
 import {
   formatFlagCategory,
@@ -23,12 +24,14 @@ export interface DevFeatureCardFlag {
   isEnabled: boolean;
 }
 
-export function DevFeatureCard({ flag, isEffectiveOn, disabled, onToggle }: {
+export function DevFeatureCard({ flag, isEffectiveOn, disabled, onToggle, compact = false }: {
   flag: DevFeatureCardFlag;
   isEffectiveOn: boolean;
   disabled: boolean;
   onToggle: () => void;
+  compact?: boolean;
 }) {
+  const [detailOpen, setDetailOpen] = useState(false);
   return (
     <div className={`dev-feature-card ${isEffectiveOn ? "is-on" : "is-off"}`}>
       <div className="card-top-row">
@@ -43,7 +46,13 @@ export function DevFeatureCard({ flag, isEffectiveOn, disabled, onToggle }: {
         </span>
       </div>
       <div className="card-content">
-        <h4>{flag.name}</h4><p>{flag.description}</p>
+        <h4>{flag.name}</h4>
+        {(!compact || detailOpen) && <p>{flag.description}</p>}
+        {compact && (
+          <button type="button" className="dev-card-detail-btn" aria-expanded={detailOpen} onClick={() => setDetailOpen((v) => !v)}>
+            {detailOpen ? "설명 닫기" : "설명 보기"}
+          </button>
+        )}
       </div>
       <div className="card-bottom-row">
         <span className="scope-tag">{formatFlagScope(flag.targetScope)}</span>

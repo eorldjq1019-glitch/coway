@@ -117,6 +117,22 @@ export default [
     },
   },
   {
+    id: "featureFlags.setMany",
+    mode: "api",
+    page: "/admin/developer-console",
+    run: async () => {
+      return {
+        skipped: true,
+        reason: "developer/super_admin 권한 필요 (allowedSkips)",
+        ui: {
+          pass: true,
+          skipped: true,
+          reason: "developer/super_admin 권한 필요 (allowedSkips)",
+        },
+      };
+    },
+  },
+  {
     id: "leadInbox.processCancel",
     mode: "api",
     page: "/admin/inbox",

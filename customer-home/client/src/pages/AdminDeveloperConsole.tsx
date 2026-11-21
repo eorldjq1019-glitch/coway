@@ -4,12 +4,12 @@ import { Link, Redirect } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { ConfirmActionDialog } from "@/components/admin/ConfirmActionDialog";
-import { DevFeatureCard } from "@/components/admin/DevFeatureCard";
+import { DevFlagGroupSection } from "@/components/admin/DevFlagGroupSection";
 import { CONFIRM_TEXT } from "@/lib/confirmTexts";
 import { adminPath } from "@/lib/adminPath";
-import { groupFlagsByCategory } from "@/lib/featureFlagGroups";
+import { groupFlagsByCategory, groupToggleConfirm, type GroupToggleConfirm } from "@/lib/featureFlagGroups";
+import { readCollapsedGroups, writeCollapsedGroups, readCompact, writeCompact } from "@/lib/devFlagViewPrefs";
 import "./AdminDeveloperConsole.css";
-import { isEmergencyExempt } from "../../../shared/featureFlagWiring";
 
 export function DeveloperKillswitchCard() {
   const utils = trpc.useUtils();
@@ -67,6 +67,28 @@ export function DeveloperFeaturesControl() {
   const utils = trpc.useUtils();
   const listQuery = trpc.featureFlags.listAll.useQuery();
   const [pendingToggle, setPendingToggle] = useState<{ key: string; currentVal: boolean } | null>(null);
+  const [pendingGroup, setPendingGroup] = useState<(GroupToggleConfirm & { nextOn: boolean }) | null>(null);
+  const [collapsed, setCollapsed] = useState<string[]>(() => readCollapsedGroups());
+  const [compact, setCompact] = useState<boolean>(() => readCompact());
+  const setManyMutation = trpc.featureFlags.setMany.useMutation({
+    onSuccess: (data) => {
+      utils.featureFlags.invalidate();
+      toast.success(`스위치 ${data.changed.length}개를 바꿨습니다.`);
+    },
+    onError: (err) => {
+      utils.featureFlags.invalidate();
+      toast.error(err.message || "묶음 변경 실패");
+    },
+  });
+  const toggleCollapse = (category: string) => {
+    const next = collapsed.includes(category) ? collapsed.filter((c) => c !== category) : [...collapsed, category];
+    setCollapsed(next);
+    writeCollapsedGroups(next);
+  };
+  const toggleCompact = () => {
+    setCompact(!compact);
+    writeCompact(!compact);
+  };
 
   const toggleMutation = trpc.featureFlags.toggle.useMutation({
     onSuccess: (data) => {
@@ -112,28 +134,29 @@ export function DeveloperFeaturesControl() {
           <h2>핵심 기능 모듈 제어 ({flags.length}개)</h2>
           <p>스위치를 바꾸면 서버는 30초 안에 반영됩니다. 열려 있는 화면은 새로고침하거나 탭으로 돌아올 때 바뀝니다(늦어도 1분 반).</p>
         </div>
-        <button className="dev-refresh-btn" onClick={() => listQuery.refetch()}>
-          <RefreshCw size={14} className={listQuery.isFetching ? "spin" : ""} /> 새로고침
-        </button>
+        <div className="dev-grid-actions">
+          <button type="button" className="dev-refresh-btn" aria-pressed={compact} onClick={toggleCompact}>{compact ? "설명 펼치기" : "설명 접기"}</button>
+          <button className="dev-refresh-btn" onClick={() => listQuery.refetch()}>
+            <RefreshCw size={14} className={listQuery.isFetching ? "spin" : ""} /> 새로고침
+          </button>
+        </div>
       </div>
 
       {groupFlagsByCategory(flags.filter((f) => f.key !== "emergency_killswitch")).map((group) => (
-        <section key={group.category} className="dev-flag-group">
-          <h3 className="dev-flag-group-title">
-            {group.label} <span className="dev-flag-group-count">{group.flags.length}개</span>
-          </h3>
-          <div className="dev-features-grid">
-            {group.flags.map((flag) => (
-              <DevFeatureCard
-                key={flag.key}
-                flag={flag}
-                isEffectiveOn={isEmergencyActive && !isEmergencyExempt(flag.key) ? false : flag.isEnabled}
-                disabled={toggleMutation.isPending || isEmergencyActive}
-                onToggle={() => setPendingToggle({ key: flag.key, currentVal: flag.isEnabled })}
-              />
-            ))}
-          </div>
-        </section>
+        <DevFlagGroupSection
+          key={group.category}
+          group={group}
+          collapsed={collapsed.includes(group.category)}
+          compact={compact}
+          isEmergencyActive={isEmergencyActive}
+          pending={toggleMutation.isPending || setManyMutation.isPending}
+          onToggleCollapse={() => toggleCollapse(group.category)}
+          onToggleFlag={(flag) => setPendingToggle({ key: flag.key, currentVal: flag.isEnabled })}
+          onToggleGroup={(nextOn) => {
+            const confirm = groupToggleConfirm(group.label, group.flags, nextOn);
+            if (confirm) setPendingGroup({ ...confirm, nextOn });
+          }}
+        />
       ))}
 
       {pendingToggle && (
@@ -147,6 +170,23 @@ export function DeveloperFeaturesControl() {
           danger={dialogProps.danger}
           pending={toggleMutation.isPending}
           onConfirm={handleConfirmToggle}
+        />
+      )}
+
+      {pendingGroup && (
+        <ConfirmActionDialog
+          open={Boolean(pendingGroup)}
+          onOpenChange={(open) => { if (!open) setPendingGroup(null); }}
+          title={pendingGroup.title}
+          description={pendingGroup.description}
+          confirmLabel={pendingGroup.confirmLabel}
+          cancelLabel={CONFIRM_TEXT.cancel}
+          danger={pendingGroup.nextOn}
+          pending={setManyMutation.isPending}
+          onConfirm={() => {
+            setManyMutation.mutate({ keys: pendingGroup.keys, isEnabled: pendingGroup.nextOn });
+            setPendingGroup(null);
+          }}
         />
       )}
     </div>

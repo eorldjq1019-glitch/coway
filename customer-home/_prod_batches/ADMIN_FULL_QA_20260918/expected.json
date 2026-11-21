@@ -88,6 +88,7 @@
    "consultationLocks.forceUnlockConsultation",
    "consultationPortal.requestDeletion",
    "featureFlags.toggle",
+   "featureFlags.setMany",
    "intake.storeSensitive",
    "intake.revealSensitive",
    "intake.logSensitiveCopy",
