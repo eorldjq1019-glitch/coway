@@ -1,0 +1,71 @@
+# 기능명세 — 장팀장렌탈 현황 대시보드 (PDASH1)
+
+근거 조사: 2026-11-22 저장소 8f1f5e9 읽기 조사. 지원자 = `consultationRequests` 중 `isPartnerApplication(data)`(server/leadSourceMatch.ts:22-31) 참이고 `isPurged` 아님.
+
+## 0. 공통
+- 화면 `client/src/pages/AdminPartnerDashboard.tsx`(새, 200줄 이하), 주소 `adminPath("/partner-dashboard")`.
+- 데이터는 서버 프로시저 1개 `partnerAdmin.dashboardSummary`(조회 전용, 쓰기·감사 로그 없음). 화면은 이것 하나만 부른다.
+- 권한: `branchScopedProcedure` + 본문에서 `MANAGER_PLUS` 아니면 `TRPCError FORBIDDEN`(partnerDocsAdmin.ts:19 와 같은 방식). 지점 범위(`ctx.branchScope.kind === "only"`)면 그 지점 지원자만 센다. 방문 수 등 사이트 전체 분석은 `kind === "all"` 일 때만 채우고 아니면 `null`(partnerAnalytics.ts 와 같은 규칙).
+- 기능 스위치: `partner_recruiting` 꺼짐이면 막힌다 — 서버 `PARTNER_FLAG_PROCEDURES` 에 `"partnerAdmin.dashboardSummary"`, 화면 `shared/adminNavFlags.ts` 에 `"/partner-dashboard": "partner_recruiting"`.
+- 서버 캐시 60초(범위 키별). 화면은 `refetchInterval` 60초 + 새로고침 버튼.
+- 날짜 경계는 KST(UTC+9). 오늘 = KST 자정부터, 이번 주 = KST 월요일 자정부터, 이번 달 = KST 1일 자정부터.
+- 개인정보: 응답에 전화·이메일 없음. 이름은 서버에서 `maskName`(shared/pii.ts:40)으로 가려 보낸다.
+
+## 1. 숫자 카드
+| 카드 | 계산 | 출력 필드 |
+|---|---|---|
+| 오늘 새 지원 | 지원자 중 createdAt ≥ 오늘 KST 0시 | `todayNew`, 보조 `weekNew`(이번 주) |
+| 아직 연락 안 함 | `partnerApprovalStatus==="pending"` 이고 `status==="new"` 이고 `firstContactAt` 없음 이고 `lastContactedAt` 없음 | `notContacted`, 보조 `oldestWaitingAt`(그중 createdAt 최솟값, ISO 또는 null) |
+| 서류·승인 대기 | 서류: `partner_documents` 중 `status==="submitted"` 건수(지점 범위면 partnerId 가 그 지점 지원자 id 인 것만). 승인: `partnerApprovalStatus==="pending"` 건수 | `docsPending`, `approvalPending` |
+| 활동 중 지원자 | `partnerApprovalStatus==="approved"` 이고 `status!=="archived"` | `activeApplicants`, 보조 `approvedThisMonth` = `referralCodes` 중 `ownerConsultationId` 가 있고 createdAt ≥ 이번 달 KST 1일(승인 때 추천 코드가 발급되므로 발급 시각을 승인 시각으로 쓴다) |
+
+## 2. 처리 대기 지원자 목록
+- 대상: `partnerApprovalStatus==="pending"` 지원자, createdAt 오래된 순 5명.
+- 항목 출력 `waiting[]`: `{ id, maskedName, step, createdAt(ISO), nextFollowUpAt(ISO|null) }`.
+- `step`: `status==="new"` 이고 연락 기록 없음 → `"not_contacted"`(연락 전), `status==="new"`·`"contacted"` 이고 연락 기록 있음 → `"contacted"`(연락함), `status==="qualified"` → `"guiding"`(안내 진행). 그 밖 → `"other"`.
+- 화면: 이름 · 단계 배지 · "기다린 시간"(지금 − createdAt, 1시간 미만 "방금", 24시간 미만 "N시간", 그 이상 "N일"). `nextFollowUpAt` 이 있으면 단계 배지 옆에 "다음 연락 MM/DD HH:mm"(KST).
+- 누르면 `adminPath("/partner-leads") + "?id=" + id` 로 이동. 지원자 화면(`AdminPartnerLeads.tsx:27`)은 첫 렌더에서 주소의 `id` 를 읽어 `selectedId` 초기값으로 쓴다(있을 때만).
+- 0명: "처리 대기 지원자가 없어요."
+
+## 3. 최근 30일 지원 흐름
+- 방문·신청 시작·접수: `loadAnalyticsSummary({ app: "partners", fromTs: 지금−30일, toTs: 지금 })`(server/db/analyticsSummary.ts:132)의 `uniqueVisitors`, `funnel` 의 `apply_start`·`apply_submit` count. 지점 범위면 셋 다 `null`.
+- 승인: 지원자 중 createdAt ≥ 지금−30일 이고 approved 인 수(지점 범위에도 채운다).
+- 출력 `funnel30`: `{ visitors: number|null, applyStarts: number|null, applySubmits: number|null, approved: number }`.
+- 화면: 4줄 막대(가장 큰 값 = 100%). null 은 "전체 권한에서만 보여요" 한 줄로 대체. 아래 한 줄 = 단계 사이 이탈이 가장 큰 구간 "A → B 에서 N% 빠짐"(계산 가능한 구간만).
+
+## 4. 어디서 왔나
+- 대상: 지원자 중 createdAt ≥ 지금−30일.
+- 분류(앞에서부터 처음 맞는 것): `utmSource` 를 소문자로 → naver 포함 "네이버", kakao 포함 "카카오", instagram·ig 포함 "인스타그램", google 포함 "구글", youtube 포함 "유튜브", 그 밖 값이 있으면 그 값 그대로; `utmSource` 없고 `referralCode` 있으면 "장팀장 소개 링크"; 둘 다 없으면 "직접·알 수 없음".
+- 출력 `sources30`: `{ label, count }[]` 많은 순 상위 5, 나머지는 "기타" 하나로 합침. 합계 `sourcesTotal`.
+
+## 5. 요일별 접수
+- 출력 `weekday`: `{ thisWeek: number[7], lastWeek: number[7] }` (월~일, KST, 지원자 createdAt 기준).
+- 화면: 요일마다 막대 두 개(지난주 회색, 이번 주 강조). 오늘 이후 요일의 이번 주 막대는 0.
+
+## 6. 사이트 점검
+| 줄 | 계산 | 출력 |
+|---|---|---|
+| 공개 콘텐츠 마지막 수정 | `contentItems` 중 `locale==="ko"` updatedAt 최댓값 | `contentUpdatedAt`(ISO\|null) |
+| 진행 중 모집 캠페인 | `campaigns` 중 `enabled===true` 수 + `partnerCampaigns` 중 `isActive===true` 수 | `activeCampaigns` |
+| 준법 경고 | `compliance_flags` 중 `status==="flagged"`(지점 범위면 branchId 일치) 수, `.limit(200)` | `complianceOpen` |
+- 지점 범위면 콘텐츠·캠페인은 전체 값을 그대로 보인다(지점 구분 없는 데이터).
+
+## 7. 조회 한도·성능
+- 지원자 조회는 `.limit()` 필수(하네스 비한도 쿼리 게이트). 전체 범위: `consultationRequests.where("partnerApprovalStatus","in",["pending","approved","rejected"]).limit(3000)`. 지점 범위: `branchId in`(10개씩 나눔, partnerLeads.ts:77-80 방식) + 같은 조건을 메모리에서 거름, 묶음마다 `.limit(3000)`.
+- 3000건에 닿으면 응답 `truncated: true`, 화면 상단에 "최근 3000건까지만 셌어요" 한 줄.
+- 새 복합 색인을 만들지 않는다(단일 필드 조건만 쓴다). `partner_documents`·`compliance_flags`·`referralCodes`·`contentItems` 조회도 각각 `.limit(1000)` 이하.
+
+## 8. 예외
+- 프로시저 실패: 화면 `ExperienceState` 오류 + 다시 시도 버튼(`ADMIN_STATE_TEXT`).
+- 분석 이벤트 조회만 실패: 흐름 구역의 방문·시작·접수를 null 로 두고 나머지는 정상 표시(서버에서 try/catch, 실패 사유는 서버 로그만).
+- 매니저 미만 계정: 메뉴가 안 보이고 주소로 들어와도 `AdminProtected` 가 막는다. 서버도 FORBIDDEN.
+
+## 9. 양쪽 정렬 (같은 데이터를 쓰는 앱)
+- `consultationRequests`·`partner_documents`·`referralCodes` 는 장팀장렌탈 모집 앱(partners-recruiting)과 고객 앱이 쓴다. 이 기능은 **읽기만** 하고 필드·스키마·규칙을 바꾸지 않는다 → 상대 앱 영향 없음.
+- `analytics_events` 의 `app: "partners"` 이벤트는 모집 앱이 보낸다. 이벤트 이름(`page_view`·`apply_start`·`apply_submit`)은 shared/analytics.ts:36-46 기준이며 바꾸지 않는다.
+
+## 10. 메뉴·도움말·시험에 같이 들어가는 것
+- `client/src/lib/adminNavGroups.ts` partners 그룹 맨 앞: `{ section: "현황", href: adminPath("/partner-dashboard"), label: "장팀장렌탈 현황", icon: LayoutDashboard, minRole: "manager", menuId: "partnerHub" }`(기존 menuId 재사용 — MENU_IDS 18개 고정 시험 안 건드림).
+- `client/src/AdminApp.tsx` 라우트 등록(`AdminProtected menuId="partnerHub" minRole="manager"`).
+- 도움말 `client/src/lib/adminHelp/screens/partners.ts` 에 화면 도움말 1개(SCREEN_HELP 25 → 26).
+- 시험 수정: adminNavGroups.test.ts 줄 45(3→4)·줄 131(section 배열 앞에 "현황"), screensContent.test.ts 키 개수 25→26. 상담원 순서 시험(줄 26-31)은 minRole manager 라 바뀌지 않는다.
