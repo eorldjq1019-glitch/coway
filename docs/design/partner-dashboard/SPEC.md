@@ -52,6 +52,7 @@
 
 ## 7. 조회 한도·성능
 - 지원자 조회는 `.limit()` 필수(하네스 비한도 쿼리 게이트). 전체 범위: `consultationRequests.where("partnerApprovalStatus","in",["pending","approved","rejected"]).limit(3000)`. 지점 범위: `branchId in`(10개씩 나눔, partnerLeads.ts:77-80 방식) + 같은 조건을 메모리에서 거름, 묶음마다 `.limit(3000)`.
+- 집합 차이(설계 검수 [높] 반영): `isPartnerApplication` 은 `source` 가 partner 이거나 `issuedReferralCode` 만 있어도 참이다. 이 대시보드는 `partnerApprovalStatus` 가 있는 지원자만 센다. 지금 지원 경로(shared/consultationCore.ts:91-92)는 모든 지원서에 `partnerApprovalStatus:"pending"` 을 넣으므로 빠지는 것은 상태값이 생기기 전의 옛 문서뿐이고, 그 문서는 승인 대기·활동 중 어느 쪽에도 들 수 없다. 화면 "최근 3000건" 안내 옆에 쓰지 않는다(사용자에게 의미 없음). 조회 뒤 메모리에서 `isPartnerApplication(data) && !data.isPurged` 로 한 번 더 거른다.
 - 3000건에 닿으면 응답 `truncated: true`, 화면 상단에 "최근 3000건까지만 셌어요" 한 줄.
 - 새 복합 색인을 만들지 않는다(단일 필드 조건만 쓴다). `partner_documents`·`compliance_flags`·`referralCodes`·`contentItems` 조회도 각각 `.limit(1000)` 이하.
 
@@ -67,5 +68,7 @@
 ## 10. 메뉴·도움말·시험에 같이 들어가는 것
 - `client/src/lib/adminNavGroups.ts` partners 그룹 맨 앞: `{ section: "현황", href: adminPath("/partner-dashboard"), label: "장팀장렌탈 현황", icon: LayoutDashboard, minRole: "manager", menuId: "partnerHub" }`(기존 menuId 재사용 — MENU_IDS 18개 고정 시험 안 건드림).
 - `client/src/AdminApp.tsx` 라우트 등록(`AdminProtected menuId="partnerHub" minRole="manager"`).
-- 도움말 `client/src/lib/adminHelp/screens/partners.ts` 에 화면 도움말 1개(SCREEN_HELP 25 → 26).
-- 시험 수정: adminNavGroups.test.ts 줄 45(3→4)·줄 131(section 배열 앞에 "현황"), screensContent.test.ts 키 개수 25→26. 상담원 순서 시험(줄 26-31)은 minRole manager 라 바뀌지 않는다.
+- 도움말 `client/src/lib/adminHelp/screens/partners.ts` 의 `PARTNERS_HELP` 에 `"/partner-dashboard"` 1개(이 객체가 `client/src/lib/adminHelp/screens.ts:13` 의 SCREEN_HELP 로 합쳐진다 → 25 → 26). `sourceHash` 는 `node scripts/admin-help-hash.mjs /partner-dashboard` 값.
+- 지원자 화면 `client/src/pages/AdminPartnerLeads.tsx:27` 의 `useState<string | null>(null)` 을 주소 `?id=` 를 읽는 초기값 함수로 바꾼다(줄 수 그대로). 이 파일이 바뀌므로 `/partner-leads` 도움말 `sourceHash`·`reviewedAt` 도 `node scripts/admin-help-hash.mjs /partner-leads` 값으로 갱신(scripts/check-admin-help.mjs:60 게이트).
+- 시험 수정: adminNavGroups.test.ts 줄 45(3→4)·줄 131(section 배열 앞에 "현황"), screensContent.test.ts 키 개수 25→26. 확인만: adminNav.test.ts(새 라우트가 NAV 에 있으므로 예외 목록 수정 없음), server/_core/partnerFlagGate.test.ts. 상담원 순서 시험(줄 26-31)은 minRole manager 라 바뀌지 않는다.
+- 경로 정정: 권한 확인 방식 근거는 `server/procedures/partnerDocsAdmin.ts:19`, 지점 나눔 근거는 `server/db/partnerLeads.ts:77-80`.
