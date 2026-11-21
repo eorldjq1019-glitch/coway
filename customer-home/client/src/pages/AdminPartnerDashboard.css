@@ -186,13 +186,15 @@
 .pdash-week-last {
   width: 10px;
   border-radius: 4px 4px 0 0;
-  background: var(--admin-border, #cbd5e1);
+  background: var(--admin-text-muted);
+  color: var(--admin-card);
 }
 
 .pdash-week-this {
   width: 10px;
   border-radius: 4px 4px 0 0;
   background: var(--admin-accent, #2d4b3d);
+  color: var(--admin-on-accent);
 }
 
 .pdash-week-label {

@@ -13,8 +13,8 @@ const qaUid = process.env.GO_LIVE_CHECK_UID || readEnvValue("GO_LIVE_CHECK_UID",
 
 const OFF_TEXT = "지금은 꺼져 있는 기능입니다";
 const PARTNER_GATE_MSG = "꺼진 기능입니다(파트너 모집)";
-const PARTNER_PATHS = ["/partner-leads", "/partner-referrals", "/partner-hub", "/partner-content", "/partner-frontend", "/partner-campaigns", "/partner-messages", "/partner-analytics", "/partner-settings"];
-const PARTNER_NAV = ["/partner-leads", "/partner-referrals", "/partner-hub"];
+const PARTNER_PATHS = ["/partner-dashboard", "/partner-leads", "/partner-referrals", "/partner-hub", "/partner-content", "/partner-frontend", "/partner-campaigns", "/partner-messages", "/partner-analytics", "/partner-settings"];
+const PARTNER_NAV = ["/partner-dashboard", "/partner-leads", "/partner-referrals", "/partner-hub"];
 const SETTLE_MS = 2500;
 // FLAGQA1B: publicFlags 응답은 stale-while-revalidate=20 이라 끈 직후 브라우저가 옛 값을 재사용한다. 라우트를 걸면 플레이라이트가 HTTP 캐시를 끈다.
 const FLAGS_ROUTE = /featureFlags\.publicFlags/;
