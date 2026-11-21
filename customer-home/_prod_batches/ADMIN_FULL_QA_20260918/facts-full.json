@@ -2,9 +2,9 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "abb7b01f-3585-4a3a-8f00-d930715b9313",
-    "startedAt": "2026-11-21T09:50:52.000Z",
-    "commit": "3d8e43871ef0f45e3e2ae5a17a87e7ab6c7b3b7a",
+    "nonce": "26bf7456-bfe4-4510-96c2-9a3111cc3d18",
+    "startedAt": "2026-11-21T13:59:53.864Z",
+    "commit": "a119f834e39beb312f873c9b36bd3eb888733df5",
     "mode": "emulator"
   },
   "routes": {
@@ -437,7 +437,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:d0ae1e03a5a229fd7d721be4:7d007fb2415b72e23db0884870c737b8:42c811d86c6c706614f6c8d1fe7fcd5b",
+        "actual": "enc:v1:cdfe9d8973f8090aac39edae:4516f412bdf8880ce778d2faf9b574af:f879f1ce90c2f1a047d32ab06043e6be",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -733,8 +733,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "CWWRS4K9",
-        "expected": "CWWRS4K9"
+        "actual": "CWA42JU5",
+        "expected": "CWA42JU5"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -812,12 +812,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1795254492,
-          "_nanoseconds": 661000000
+          "_seconds": 1795269443,
+          "_nanoseconds": 949000000
         },
         "expected": {
-          "_seconds": 1795254492,
-          "_nanoseconds": 661000000
+          "_seconds": 1795269443,
+          "_nanoseconds": 949000000
         }
       },
       "consoleErrors": [],
@@ -1723,8 +1723,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1795254565465",
-        "expected": "qa_cfg_1795254565465"
+        "actual": "qa_cfg_1795269509189",
+        "expected": "qa_cfg_1795269509189"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -2421,10 +2421,10 @@
           "users": 28,
           "agentAttendances": 18,
           "organizationUnits": 2,
-          "operatorNotifications": 6,
           "consultationRequests": 78,
-          "productPositions": 27,
+          "operatorNotifications": 6,
           "productRentalPlans": 36,
+          "productPositions": 27,
           "products": 143,
           "operationNotes": 0
         }
@@ -2450,9 +2450,9 @@
           "agentAttendances": 2,
           "storeCategories": 0,
           "organizationUnits": 2,
-          "operatorNotifications": 6,
           "productPositions": 27,
           "productRentalPlans": 36,
+          "operatorNotifications": 6,
           "products": 143
         }
       },
@@ -2538,10 +2538,10 @@
           "agentAttendances": 2,
           "organizationUnits": 2,
           "operatorNotifications": 6,
-          "promotionRules": 1,
           "productCompatibilityRules": 1,
-          "productPositions": 27,
+          "promotionRules": 1,
           "productRentalPlans": 36,
+          "productPositions": 27,
           "products": 143
         }
       },
@@ -2550,8 +2550,8 @@
         "byCollection": {
           "users": 17,
           "agentAttendances": 2,
-          "organizationUnits": 2,
           "operatorNotifications": 6,
+          "organizationUnits": 2,
           "consultationRequests": 26,
           "compliance_flags": 1
         }
@@ -2561,9 +2561,9 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "referralUsages": 0,
-          "operatorNotifications": 6,
           "organizationUnits": 2,
+          "operatorNotifications": 6,
+          "referralUsages": 0,
           "referralCodes": 28,
           "siteSettings": 8,
           "rewardAdjustments": 0,
@@ -2577,12 +2577,12 @@
         "total": 53,
         "byCollection": {
           "users": 4,
+          "siteSettings": 2,
           "agentAttendances": 2,
           "organizationUnits": 2,
+          "trackingEvents": 0,
           "operatorNotifications": 6,
           "appNotifications": 1,
-          "siteSettings": 2,
-          "trackingEvents": 0,
           "referralUsages": 0,
           "consultationRequests": 23,
           "referralCodes": 8,
@@ -2616,8 +2616,8 @@
           "agentAttendances": 2,
           "organizationUnits": 2,
           "campaigns": 2,
-          "operatorNotifications": 6,
           "trackingEvents": 0,
+          "operatorNotifications": 6,
           "consultationRequests": 50,
           "promoLinks": 0,
           "referralCodes": 8
@@ -2628,10 +2628,10 @@
         "byCollection": {
           "users": 3,
           "authLocks": 2,
-          "system_feature_flags": 5,
-          "organizationUnits": 2,
           "agentAttendances": 2,
-          "operatorNotifications": 6
+          "organizationUnits": 2,
+          "operatorNotifications": 6,
+          "system_feature_flags": 5
         }
       },
       "/admin/partner-analytics": {
@@ -2642,13 +2642,13 @@
           "organizationUnits": 2,
           "operatorNotifications": 6,
           "siteSettings": 2,
-          "appNotifications": 1,
           "referralUsages": 0,
-          "consultationRequests": 23,
           "trackingEvents": 0,
+          "appNotifications": 1,
+          "consultationRequests": 23,
           "settlements": 2,
-          "partnerSettlements": 0,
           "rewardAdjustments": 0,
+          "partnerSettlements": 0,
           "referralCodes": 18
         }
       },
@@ -2657,9 +2657,9 @@
         "byCollection": {
           "users": 3,
           "siteSettings": 26,
-          "agentAttendances": 2,
           "organizationUnits": 2,
-          "operatorNotifications": 6
+          "operatorNotifications": 6,
+          "agentAttendances": 2
         }
       },
       "/admin/insights": {
@@ -2708,14 +2708,13 @@
         }
       },
       "/admin/overview": {
-        "total": 70,
+        "total": 65,
         "byCollection": {
           "users": 3,
           "agentAttendances": 4,
           "organizationUnits": 2,
           "operatorNotifications": 6,
-          "consultationRequests": 50,
-          "system_feature_flags": 5
+          "consultationRequests": 50
         }
       }
     }
