@@ -5,7 +5,7 @@
 ## 0. 공통
 - 화면 `client/src/pages/AdminPartnerDashboard.tsx`(새, 200줄 이하), 주소 `adminPath("/partner-dashboard")`.
 - 데이터는 서버 프로시저 1개 `partnerAdmin.dashboardSummary`(조회 전용, 쓰기·감사 로그 없음). 화면은 이것 하나만 부른다.
-- 권한: `branchScopedProcedure` + 본문에서 `MANAGER_PLUS` 아니면 `TRPCError FORBIDDEN`(partnerDocsAdmin.ts:19 와 같은 방식). 지점 범위(`ctx.branchScope.kind === "only"`)면 그 지점 지원자만 센다. 방문 수 등 사이트 전체 분석은 `kind === "all"` 일 때만 채우고 아니면 `null`(partnerAnalytics.ts 와 같은 규칙).
+- 권한(사장님 11-22 "일단 전부 다 볼 수 있게, 권한 칸에 한 줄 추가해서 제어"): `branchScopedProcedure`(agent 이상). 직급별 메뉴 권한 표에 새 메뉴 `partnerDashboard`("장팀장렌탈 현황", 기본 agent — 현장 3직급 모두 켜짐)를 추가하고, `shared/menuProcedureMap.ts` 의 `MENU_RESTRICT_PROCEDURES` 에 `"partnerAdmin.dashboardSummary": ["partnerDashboard"]` 를 넣어 표에서 끄면 서버도 거부한다. 이미 저장된 권한 문서에는 이 줄이 없으므로 `normalizeGrants` 는 **나중에 추가된 메뉴 목록(`LATE_ADDED_MENUS = ["partnerDashboard"]`)에 한해** 줄이 없을 때 기본값을 쓴다(입력이 객체가 아니면 지금처럼 전부 false, 기존 18개 메뉴의 "누락 칸은 되살리지 않는다" 규칙은 그대로 — shared/roleMenuPerms.test.ts:98). 지점 범위(`ctx.branchScope.kind === "only"`)면 그 지점 지원자만 센다. 방문 수 등 사이트 전체 분석은 `kind === "all"` 일 때만 채우고 아니면 `null`(partnerAnalytics.ts 와 같은 규칙).
 - 기능 스위치: `partner_recruiting` 꺼짐이면 막힌다 — 서버 `PARTNER_FLAG_PROCEDURES` 에 `"partnerAdmin.dashboardSummary"`, 화면 `shared/adminNavFlags.ts` 에 `"/partner-dashboard": "partner_recruiting"`.
 - 서버 캐시 60초(범위 키별). 화면은 `refetchInterval` 60초 + 새로고침 버튼.
 - 날짜 경계는 KST(UTC+9). 오늘 = KST 자정부터, 이번 주 = KST 월요일 자정부터, 이번 달 = KST 1일 자정부터.
@@ -59,16 +59,18 @@
 ## 8. 예외
 - 프로시저 실패: 화면 `ExperienceState` 오류 + 다시 시도 버튼(`ADMIN_STATE_TEXT`).
 - 분석 이벤트 조회만 실패: 흐름 구역의 방문·시작·접수를 null 로 두고 나머지는 정상 표시(서버에서 try/catch, 실패 사유는 서버 로그만).
-- 매니저 미만 계정: 메뉴가 안 보이고 주소로 들어와도 `AdminProtected` 가 막는다. 서버도 FORBIDDEN.
+- 권한 표에서 끈 직급: 메뉴가 안 보이고 주소로 들어와도 `AdminProtected` 가 막는다. 서버도 menuGate 가 FORBIDDEN.
 
 ## 9. 양쪽 정렬 (같은 데이터를 쓰는 앱)
 - `consultationRequests`·`partner_documents`·`referralCodes` 는 장팀장렌탈 모집 앱(partners-recruiting)과 고객 앱이 쓴다. 이 기능은 **읽기만** 하고 필드·스키마·규칙을 바꾸지 않는다 → 상대 앱 영향 없음.
 - `analytics_events` 의 `app: "partners"` 이벤트는 모집 앱이 보낸다. 이벤트 이름(`page_view`·`apply_start`·`apply_submit`)은 shared/analytics.ts:36-46 기준이며 바꾸지 않는다.
 
 ## 10. 메뉴·도움말·시험에 같이 들어가는 것
-- `client/src/lib/adminNavGroups.ts` partners 그룹 맨 앞: `{ section: "현황", href: adminPath("/partner-dashboard"), label: "장팀장렌탈 현황", icon: LayoutDashboard, minRole: "manager", menuId: "partnerHub" }`(기존 menuId 재사용 — MENU_IDS 18개 고정 시험 안 건드림).
-- `client/src/AdminApp.tsx` 라우트 등록(`AdminProtected menuId="partnerHub" minRole="manager"`).
+- `client/src/lib/adminNavGroups.ts` partners 그룹 맨 앞: `{ section: "현황", href: adminPath("/partner-dashboard"), label: "장팀장렌탈 현황", icon: LayoutDashboard, minRole: "agent", menuId: "partnerDashboard" }`.
+- 권한 표: `shared/roleMenuPerms.ts`(MENU_IDS 19개 — "partnerHub" 다음에 "partnerDashboard", MENU_DEFAULT_MIN_ROLE agent, LATE_ADDED_MENUS), `server/routers/roleMenuPermsRouter.ts` grantsInputSchema 에 한 줄, `client/src/lib/roleMenuPermsTexts.ts` MENU_META_LIST 에 한 줄(장팀장렌탈 그룹), `client/src/locales/ko.json` 에 `"roleMenuPerms.menus.partnerDashboard": "장팀장렌탈 현황"`.
+- `client/src/AdminApp.tsx` 라우트 등록(`AdminProtected menuId="partnerDashboard"`).
 - 도움말 `client/src/lib/adminHelp/screens/partners.ts` 의 `PARTNERS_HELP` 에 `"/partner-dashboard"` 1개(이 객체가 `client/src/lib/adminHelp/screens.ts:13` 의 SCREEN_HELP 로 합쳐진다 → 25 → 26). `sourceHash` 는 `node scripts/admin-help-hash.mjs /partner-dashboard` 값.
 - 지원자 화면 `client/src/pages/AdminPartnerLeads.tsx:27` 의 `useState<string | null>(null)` 을 주소 `?id=` 를 읽는 초기값 함수로 바꾼다(줄 수 그대로). 이 파일이 바뀌므로 `/partner-leads` 도움말 `sourceHash`·`reviewedAt` 도 `node scripts/admin-help-hash.mjs /partner-leads` 값으로 갱신(scripts/check-admin-help.mjs:60 게이트).
-- 시험 수정: adminNavGroups.test.ts 줄 45(3→4)·줄 131(section 배열 앞에 "현황"), screensContent.test.ts 키 개수 25→26. 확인만: adminNav.test.ts(새 라우트가 NAV 에 있으므로 예외 목록 수정 없음), server/_core/partnerFlagGate.test.ts. 상담원 순서 시험(줄 26-31)은 minRole manager 라 바뀌지 않는다.
-- 경로 정정: 권한 확인 방식 근거는 `server/procedures/partnerDocsAdmin.ts:19`, 지점 나눔 근거는 `server/db/partnerLeads.ts:77-80`.
+- 시험 수정: adminNavGroups.test.ts 줄 45(3→4)·줄 131(section 배열 앞에 "현황"), screensContent.test.ts 키 개수 25→26. 확인만: adminNav.test.ts(새 라우트가 NAV 에 있으므로 예외 목록 수정 없음), server/_core/partnerFlagGate.test.ts. 상담원 순서 시험(adminNavGroups.test.ts 줄 26-31)은 "장팀장렌탈 지원자" 앞에 "장팀장렌탈 현황"이 들어간다. 메뉴 개수 시험: shared/roleMenuPerms.test.ts 줄 16(18→19)·고정 목록, client/src/pages/AdminRoleMenuPerms.test.tsx 줄 113·128(18→19).
+- 파비콘: `client/public/favicon.svg` 를 64×64 viewBox 의 둥근 사각형(rx 14, fill #2d4b3d) + 가운데 흰 "장"(font-weight 800, Pretendard/Noto Sans KR/sans-serif) 으로 바꾼다. index.html 은 그대로.
+- 경로 정정: 지점 나눔 근거는 `server/db/partnerLeads.ts:77-80`.
