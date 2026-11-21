@@ -1,8 +1,8 @@
 {
   "lane": {
-    "commit": "06121bababad5aef404def74c8d40af9dbe2fab8",
+    "commit": "3d8e43871ef0f45e3e2ae5a17a87e7ab6c7b3b7a",
     "mode": "live-readonly",
-    "startedAt": "2026-11-20T16:38:40.184Z",
+    "startedAt": "2026-11-21T10:10:45.314Z",
     "base": "http://localhost:3002",
     "firebaseProject": "coway-2026",
     "roles": [
