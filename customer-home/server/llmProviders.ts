@@ -36,3 +36,21 @@ export function llmAuthHeaders(auth: LlmAuth, key: string): Record<string, strin
   if (auth === "anthropic") return { "x-api-key": key, "anthropic-version": "2023-06-01" };
   return { Authorization: `Bearer ${key}` };
 }
+
+export function extractRawKey(val: unknown): string {
+  if (!val) return "";
+  if (typeof val === "string") return val.trim();
+  if (typeof val === "object" && !Array.isArray(val)) {
+    const k = (val as Record<string, unknown>).key ?? (val as Record<string, unknown>).apiKey ?? (val as Record<string, unknown>).secretKey;
+    if (typeof k === "string" && k.trim() !== "") return k.trim();
+  }
+  return "";
+}
+
+export type LlmErrorCategory = "키 없음" | "인증 실패" | "할당량 초과" | "네트워크 오류" | "기타";
+
+export function classifyLlmError(status: number): { errorCategory: LlmErrorCategory; statusMsg: string; errorKind: string } {
+  if (status === 401 || status === 403) return { errorCategory: "인증 실패", statusMsg: "인증 실패", errorKind: "인증 실패" };
+  if (status === 429) return { errorCategory: "할당량 초과", statusMsg: "할당량 초과", errorKind: "할당량 초과" };
+  return { errorCategory: "기타", statusMsg: `기타 오류 (상태: ${status})`, errorKind: `기타 오류 (상태: ${status})` };
+}

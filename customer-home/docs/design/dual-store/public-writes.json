@@ -2,7 +2,7 @@
   "meta": {
     "specRows": 55,
     "provisionalMax": 4,
-    "rowCount": 66,
+    "rowCount": 65,
     "reviewedUnresolved": [
       {
         "id": "express:customer:GET /api/hq-report/:token@server/_core/cronRoutes.ts#1",
@@ -2189,34 +2189,6 @@
       "provisional": false
     },
     {
-      "id": "trpc:customer:featureFlags.publicFlags",
-      "app": "customer",
-      "entry": {
-        "type": "trpc",
-        "name": "publicFlags"
-      },
-      "file": "server/routers/featureFlagsRouter.ts",
-      "line": 10,
-      "chain": [
-        "listFeatureFlags",
-        "listFeatureFlagsWithState",
-        "getSavingModeState",
-        "getTodayReads",
-        "getDailyLimit",
-        "notifySavingModeTriggered"
-      ],
-      "writes": [
-        "server/capacity/savingMode.ts:50:create"
-      ],
-      "unresolved": [],
-      "viaBestEffort": false,
-      "class": "읽기 계속 + 쓰기 분리",
-      "kind": null,
-      "note": "플래그 기본값(이미 .catch), 알림은 bestEffortWrite·장애 중 생략",
-      "specRow": 34,
-      "provisional": false
-    },
-    {
       "id": "trpc:customer:intake.getPacket",
       "app": "customer",
       "entry": {
@@ -3215,7 +3187,6 @@
       "trpc:customer:appointments.getLatestEstimate",
       "trpc:customer:appointments.getSatisfaction",
       "trpc:customer:consultationPortal.get",
-      "trpc:customer:featureFlags.publicFlags",
       "trpc:customer:intake.getPacket",
       "trpc:customer:misc.me",
       "trpc:customer:partnerPortal.docs",

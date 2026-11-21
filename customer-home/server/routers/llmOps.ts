@@ -4,29 +4,11 @@ import { developerProcedure, presidentProcedure, router } from "../_core/trpc.js
 import { llmFetch } from "../_core/llmFetch.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
 import { deleteSystemConfig } from "../db/admin.systemConfig.js";
-import { LLM_PROVIDER_IDS, LLM_PROVIDERS, llmAuthHeaders } from "../llmProviders.js";
+import { LLM_PROVIDER_IDS, LLM_PROVIDERS, llmAuthHeaders, extractRawKey, classifyLlmError, type LlmErrorCategory } from "../llmProviders.js";
 import { maskSecretString } from "./systemConfigs.js";
 import { summarizeLlmUsage, recordLlmUsage } from "../db/llmUsage.js";
 import { computeTranslateHash, getTranslateCache, saveTranslateCache } from "../db/llmTranslateCache.js";
 import { claimAiJob, failAiJob } from "../db/aiJobClaim.js";
-
-function extractRawKey(val: unknown): string {
-  if (!val) return "";
-  if (typeof val === "string") return val.trim();
-  if (typeof val === "object" && !Array.isArray(val)) {
-    const k = (val as Record<string, unknown>).key ?? (val as Record<string, unknown>).apiKey ?? (val as Record<string, unknown>).secretKey;
-    if (typeof k === "string" && k.trim() !== "") return k.trim();
-  }
-  return "";
-}
-
-export type LlmErrorCategory = "키 없음" | "인증 실패" | "할당량 초과" | "네트워크 오류" | "기타";
-
-export function classifyLlmError(status: number): { errorCategory: LlmErrorCategory; statusMsg: string; errorKind: string } {
-  if (status === 401 || status === 403) return { errorCategory: "인증 실패", statusMsg: "인증 실패", errorKind: "인증 실패" };
-  if (status === 429) return { errorCategory: "할당량 초과", statusMsg: "할당량 초과", errorKind: "할당량 초과" };
-  return { errorCategory: "기타", statusMsg: `기타 오류 (상태: ${status})`, errorKind: `기타 오류 (상태: ${status})` };
-}
 
 export const llmOpsRouter = router({
   // 개발자 센터 전용 기능이다. 화면은 super_admin만 열 수 있는데 서버가 대표까지 통과시키면
@@ -35,6 +17,8 @@ export const llmOpsRouter = router({
     .input(z.object({ provider: z.enum(LLM_PROVIDER_IDS) }))
     .mutation(async ({ input, ctx }) => {
       const { provider } = input;
+      const meta = LLM_PROVIDERS.find((p) => p.id === provider);
+      if (!meta) throw new TRPCError({ code: "BAD_REQUEST", message: "지원하지 않는 AI 회사입니다" });
       const configKey = `llm.${provider}`;
       const cfg = await getSystemConfig(configKey);
       const rawKey = extractRawKey(cfg?.valueJson);
@@ -47,7 +31,6 @@ export const llmOpsRouter = router({
 
       const startTime = Date.now();
       try {
-        const meta = LLM_PROVIDERS.find((p) => p.id === provider)!;
         const res = await llmFetch(meta.testUrl, { method: "GET", headers: llmAuthHeaders(meta.auth, rawKey) }, 10_000);
         const latencyMs = Date.now() - startTime;
         let ok = false;

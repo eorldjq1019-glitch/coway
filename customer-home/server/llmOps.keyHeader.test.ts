@@ -256,3 +256,20 @@ describe("llmOps key header and timeout tests", () => {
     expect(res2).toEqual({ success: true, existed: false });
   });
 });
+
+import { extractRawKey, classifyLlmError } from "./llmProviders.js";
+
+describe("KEYLIST2 llmProviders 도우미", () => {
+  it("extractRawKey: 문자열/객체/배열/null 처리", () => {
+    expect(extractRawKey(" abc ")).toBe("abc");
+    expect(extractRawKey({ apiKey: "k1" })).toBe("k1");
+    expect(extractRawKey(["x"])).toBe("");
+    expect(extractRawKey(null)).toBe("");
+  });
+
+  it("classifyLlmError: 401/429/500 분류", () => {
+    expect(classifyLlmError(401).errorCategory).toBe("인증 실패");
+    expect(classifyLlmError(429).errorCategory).toBe("할당량 초과");
+    expect(classifyLlmError(500).statusMsg).toBe("기타 오류 (상태: 500)");
+  });
+});
