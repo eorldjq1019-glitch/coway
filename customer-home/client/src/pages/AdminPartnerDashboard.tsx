@@ -10,12 +10,11 @@ import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
 import {
   FunnelCard,
-  SiteCheckCard,
   SourcesCard,
   WaitingList,
-  WeekdayCard,
   waitedLabel,
 } from "@/components/admin/partner-dashboard/DashboardSections";
+import { SiteCheckCard, WeekdayCard } from "@/components/admin/partner-dashboard/DashboardSideCards";
 import { PARTNER_DASHBOARD_TEXT as T } from "@/components/admin/partner-dashboard/partnerDashboardTexts";
 import "./AdminPartnerDashboard.css";
 

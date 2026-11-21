@@ -8,26 +8,8 @@ import {
   DAY_MS,
   kstMonthStart,
   summarizeApplicants,
-  toMs,
-  type ApplicantRow,
 } from "./partnerDashboardCalc.js";
-
-const APPLICANT_STATUSES = new Set(["pending", "approved", "rejected"]);
-
-function toApplicantRow(id: string, data: Record<string, unknown>): ApplicantRow {
-  return {
-    id,
-    name: data.name,
-    status: data.status,
-    partnerApprovalStatus: data.partnerApprovalStatus,
-    createdAtMs: toMs(data.createdAt),
-    firstContactAt: data.firstContactAt ?? null,
-    lastContactedAt: data.lastContactedAt ?? null,
-    nextFollowUpAtMs: toMs(data.nextFollowUpAt),
-    utmSource: data.utmSource,
-    referralCode: data.referralCode,
-  };
-}
+import { APPLICANT_STATUSES, toApplicantRow } from "./partnerDashboardRows.js";
 
 export async function loadPartnerDashboard(scope: BranchScope, nowMs = Date.now()) {
   const applicantMap = new Map<string, ApplicantRow>();

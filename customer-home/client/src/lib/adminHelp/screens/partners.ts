@@ -17,6 +17,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     sourceFiles: [
       "client/src/pages/AdminPartnerDashboard.tsx",
       "client/src/components/admin/partner-dashboard/DashboardSections.tsx",
+      "client/src/components/admin/partner-dashboard/DashboardSideCards.tsx",
     ],
     sourceHash: "9d57e4cabf3a",
     reviewedAt: "2026-11-22",
