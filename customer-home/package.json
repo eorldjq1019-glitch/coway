@@ -115,6 +115,7 @@
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.5",
+    "jwks-rsa": "3.2.2",
     "re2js": "^2.9.1",
     "undici": "^8.12.3",
     "zod": "^4.6.6"
