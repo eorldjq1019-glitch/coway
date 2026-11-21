@@ -22,6 +22,7 @@ const AdminGrowthStudio = lazy(() => import("./pages/AdminGrowthStudio"));
 const AdminProductCatalog = lazy(() => import("./pages/AdminProductCatalog"));
 const AdminUserApproval = lazy(() => import("./pages/AdminUserApproval"));
 const AdminBranchManager = lazy(() => import("./pages/AdminBranchManager"));
+const AdminPartnerDashboard = lazy(() => import("./pages/AdminPartnerDashboard"));
 const AdminPartnerLeads = lazy(() => import("./pages/AdminPartnerLeads"));
 const AdminReferralPerformance = lazy(() => import("./pages/AdminReferralPerformance"));
 const AdminPartnerHub = lazy(() => import("./pages/AdminPartnerHub"));
@@ -80,6 +81,7 @@ export function Router() {
         <Route path={adminPath("/marketing-consents")}><AdminProtected menuId="marketingConsents"><AdminMarketingConsents /></AdminProtected></Route>
         <Route path={adminPath("/callcenter")}><AdminProtected minRole="super_admin"><AdminCallCenter /></AdminProtected></Route>
         <Route path={adminPath("/growth")}><AdminProtected menuId="growth"><AdminGrowthStudio /></AdminProtected></Route>
+        <Route path={adminPath("/partner-dashboard")}><AdminProtected menuId="partnerDashboard"><AdminPartnerDashboard /></AdminProtected></Route>
         <Route path={adminPath("/partner-leads")}><AdminProtected menuId="partnerLeads"><AdminPartnerLeads /></AdminProtected></Route>
         <Route path={adminPath("/partner-referrals")}><AdminProtected menuId="partnerReferrals"><AdminReferralPerformance /></AdminProtected></Route>
         <Route path={adminPath("/partner-hub")}><AdminProtected menuId="partnerHub"><AdminPartnerHub /></AdminProtected></Route>

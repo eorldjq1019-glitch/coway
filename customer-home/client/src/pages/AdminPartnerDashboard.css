@@ -1,0 +1,225 @@
+.pdash-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pdash-sub {
+  font-size: 13px;
+  color: var(--admin-text-muted, #64748b);
+}
+
+.pdash-notice {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--admin-border, #e2e8f0);
+  background: var(--admin-surface, #ffffff);
+  font-size: 13px;
+  color: var(--admin-text, #0f172a);
+}
+
+.pdash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pdash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pdash-card {
+  min-width: 0;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border, #e2e8f0);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.pdash-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pdash-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text, #0f172a);
+}
+
+.pdash-card-meta {
+  font-size: 12px;
+  color: var(--admin-text-muted, #64748b);
+}
+
+.pdash-empty {
+  font-size: 13px;
+  color: var(--admin-text-muted, #64748b);
+  padding: 16px 0;
+  text-align: center;
+}
+
+.pdash-wait-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdash-wait-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border, #e2e8f0);
+  background: var(--admin-surface, #ffffff);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pdash-wait-btn:focus-visible {
+  outline: 2px solid var(--admin-accent, #2d4b3d);
+  outline-offset: 2px;
+}
+
+.pdash-wait-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pdash-wait-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-text, #0f172a);
+}
+
+.pdash-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--admin-surface-alt, #f1f5f9);
+  color: var(--admin-text, #0f172a);
+}
+
+.pdash-badge-danger {
+  background: var(--admin-danger-bg, #fee2e2);
+  color: var(--admin-danger, #b91c1c);
+}
+
+.pdash-wait-right {
+  font-size: 12px;
+  color: var(--admin-text-muted, #64748b);
+  white-space: nowrap;
+}
+
+.pdash-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdash-bar-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.pdash-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--admin-surface-alt, #f1f5f9);
+  overflow: hidden;
+}
+
+.pdash-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--admin-accent, #2d4b3d);
+}
+
+.pdash-dropoff {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--admin-text-muted, #64748b);
+}
+
+.pdash-week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 120px;
+  padding-top: 8px;
+}
+
+.pdash-week-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.pdash-week-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+
+.pdash-week-last {
+  width: 10px;
+  border-radius: 4px 4px 0 0;
+  background: var(--admin-border, #cbd5e1);
+}
+
+.pdash-week-this {
+  width: 10px;
+  border-radius: 4px 4px 0 0;
+  background: var(--admin-accent, #2d4b3d);
+}
+
+.pdash-week-label {
+  font-size: 12px;
+  color: var(--admin-text-muted, #64748b);
+}
+
+.pdash-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdash-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .pdash-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pdash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -28,6 +28,7 @@ export const MENU_META_LIST: MenuMeta[] = [
   { id: "partnerLeads", groupKey: "roleMenuPerms.groups.partners", labelKey: "roleMenuPerms.menus.partnerLeads" },
   { id: "partnerReferrals", groupKey: "roleMenuPerms.groups.partners", labelKey: "roleMenuPerms.menus.partnerReferrals" },
   { id: "partnerHub", groupKey: "roleMenuPerms.groups.partners", labelKey: "roleMenuPerms.menus.partnerHub" },
+  { id: "partnerDashboard", groupKey: "roleMenuPerms.groups.partners", labelKey: "roleMenuPerms.menus.partnerDashboard" },
 
   { id: "overview", groupKey: "roleMenuPerms.groups.operations", labelKey: "roleMenuPerms.menus.overview" },
   { id: "branches", groupKey: "roleMenuPerms.groups.operations", labelKey: "roleMenuPerms.menus.branches" },

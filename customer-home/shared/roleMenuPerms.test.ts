@@ -4,6 +4,7 @@ import {
   MENU_DEFAULT_MIN_ROLE,
   FIELD_STAFF_MENU_ROLES,
   defaultGrants,
+  fillLateMenuDefaults,
   normalizeGrants,
   canAccessMenu,
   PRESIDENT_ONLY_MENUS,
@@ -12,8 +13,8 @@ import {
 } from "./roleMenuPerms";
 
 describe("shared/roleMenuPerms (PL-RP1-1)", () => {
-  it("MENU_IDS는 정확히 18개이고 고정 목록과 일치해야 한다", () => {
-    expect(MENU_IDS).toHaveLength(18);
+  it("MENU_IDS는 정확히 19개이고 고정 목록과 일치해야 한다", () => {
+    expect(MENU_IDS).toHaveLength(19);
     expect(MENU_IDS).toEqual([
       "dashboard",
       "inbox",
@@ -25,6 +26,7 @@ describe("shared/roleMenuPerms (PL-RP1-1)", () => {
       "partnerLeads",
       "partnerReferrals",
       "partnerHub",
+      "partnerDashboard",
       "overview",
       "branches",
       "approvals",
@@ -36,11 +38,11 @@ describe("shared/roleMenuPerms (PL-RP1-1)", () => {
     ]);
   });
 
-  it("기본값이 지금 minRole과 18개 모두 일치한다", () => {
+  it("기본값이 지금 minRole과 19개 모두 일치한다", () => {
     const dflt = defaultGrants();
 
-    // agent minRole 4개: agent, manager, branch_manager 모두 true
-    const agentMenus: MenuId[] = ["dashboard", "inbox", "customers", "partnerLeads"];
+    // agent minRole 5개: agent, manager, branch_manager 모두 true
+    const agentMenus: MenuId[] = ["dashboard", "inbox", "customers", "partnerLeads", "partnerDashboard"];
     for (const m of agentMenus) {
       expect(MENU_DEFAULT_MIN_ROLE[m]).toBe("agent");
       expect(dflt[m]).toEqual({ agent: true, manager: true, branch_manager: true });
@@ -185,5 +187,48 @@ describe("shared/roleMenuPerms (PL-RP1-1)", () => {
         }
       }
     });
+  });
+});
+
+describe("fillLateMenuDefaults (PDASH1)", () => {
+  it("(1) partnerDashboard 키가 없는 부분 객체에 기본 줄을 채운다", () => {
+    const res = normalizeGrants(fillLateMenuDefaults({ inbox: { agent: true } }));
+    expect(res.partnerDashboard).toEqual({ agent: true, manager: true, branch_manager: true });
+    expect(res.inbox.agent).toBe(true);
+    expect(res.inbox.manager).toBe(false);
+    expect(res.dashboard.agent).toBe(false);
+  });
+
+  it("(2) 입력에 partnerDashboard 가 이미 있으면 그대로 유지한다", () => {
+    const res = normalizeGrants(
+      fillLateMenuDefaults({
+        partnerDashboard: { agent: false, manager: true, branch_manager: true },
+      }),
+    );
+    expect(res.partnerDashboard).toEqual({ agent: false, manager: true, branch_manager: true });
+  });
+
+  it("(3) partnerDashboard 키가 있으나 깨진 값이면 채우지 않는다", () => {
+    const res = normalizeGrants(fillLateMenuDefaults({ partnerDashboard: "broken" }));
+    expect(res.partnerDashboard).toEqual({ agent: false, manager: false, branch_manager: false });
+  });
+
+  it("(4) null, undefined, 문자열, 배열은 입력 그대로 반환하고 normalizeGrants 후 19×3 전부 false", () => {
+    const arr: unknown[] = [];
+    expect(fillLateMenuDefaults(null)).toBe(null);
+    expect(fillLateMenuDefaults(undefined)).toBe(undefined);
+    expect(fillLateMenuDefaults("x")).toBe("x");
+    expect(fillLateMenuDefaults(arr)).toBe(arr);
+
+    const res = normalizeGrants(fillLateMenuDefaults(null));
+    for (const id of MENU_IDS) {
+      expect(res[id]).toEqual({ agent: false, manager: false, branch_manager: false });
+    }
+  });
+
+  it("(5) 원본 객체를 변경하지 않는다", () => {
+    const orig: Record<string, unknown> = { inbox: { agent: true } };
+    fillLateMenuDefaults(orig);
+    expect("partnerDashboard" in orig).toBe(false);
   });
 });

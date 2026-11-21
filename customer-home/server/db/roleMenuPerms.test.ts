@@ -180,21 +180,33 @@ describe("server/db/roleMenuPerms (PL-RP1-2)", () => {
     expect(recovered.grants).toEqual(defaultGrants());
   });
 
-  it("menuGrantsForRole: 직급별 18개 접근 권한 맵 계산", async () => {
+  it("menuGrantsForRole: 직급별 19개 접근 권한 맵 계산", async () => {
     // president는 전부 true
     const presGrants = await menuGrantsForRole("president");
     for (const id of MENU_IDS) {
       expect(presGrants[id]).toBe(true);
     }
 
-    // agent는 기본 4개만 true
+    // agent는 기본 5개만 true
     const agentGrants = await menuGrantsForRole("agent");
     expect(agentGrants.dashboard).toBe(true);
     expect(agentGrants.inbox).toBe(true);
     expect(agentGrants.customers).toBe(true);
     expect(agentGrants.partnerLeads).toBe(true);
+    expect(agentGrants.partnerDashboard).toBe(true);
     expect(agentGrants.partnerReferrals).toBe(false);
     expect(agentGrants.insights).toBe(false);
     expect(agentGrants.auditLogs).toBe(false);
+  });
+
+  it("옛 저장 문서(partnerDashboard 키 없음)를 읽으면 partnerDashboard 는 기본 줄", async () => {
+    const oldGrants = { ...defaultGrants() } as Record<string, unknown>;
+    delete oldGrants.partnerDashboard;
+    mockStore.set("systemConfigs/roleMenuPermissions", { grants: oldGrants, version: 3 });
+
+    const res = await getRoleMenuGrants();
+    expect(res.version).toBe(3);
+    expect(res.grants.partnerDashboard).toEqual({ agent: true, manager: true, branch_manager: true });
+    expect(res.grants.inbox.agent).toBe(true);
   });
 });

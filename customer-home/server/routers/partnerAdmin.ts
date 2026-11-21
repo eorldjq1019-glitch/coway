@@ -21,10 +21,12 @@ import { generateUniqueReferralCode } from "../db/partnerReferrals.js";
 import { resolveOwnerNames } from "../db/referralOwnerName.js";
 import { upsertHeroSlideInputSchema, upsertCareerCardInputSchema, uploadImageInputSchema } from "../partnerAdminSchemas.js"; import { UPLOAD_MAX_BYTES, UPLOAD_MAX_LABEL } from "../../shared/uploadLimits.js";
 import { partnerDocsAdminProcedures } from "../procedures/partnerDocsAdmin.js";
+import { partnerDashboardProcedures } from "../procedures/partnerDashboard.js";
 const MANAGER_PLUS = ["manager", "branch_manager", "president", "super_admin"];
 
 export const partnerAdminRouter = router({
   ...partnerDocsAdminProcedures,
+  ...partnerDashboardProcedures,
   leads: branchScopedProcedure.query(async ({ ctx }) => listOperationsLeads(250, ctx.branchScope.kind === "all" ? undefined : ctx.branchScope.ids)),
   staffUsers: branchScopedProcedure.query(async ({ ctx }) => {
     if (ctx.branchScope.kind === "all") return listStaffUsers();

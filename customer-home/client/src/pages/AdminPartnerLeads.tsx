@@ -24,7 +24,7 @@ import { PARTNER_LEAD_TEXTS } from "@/components/admin/partner-leads/partnerLead
 import "./AdminPartnerLeads.css";
 
 function PartnerLeadsContent() {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() => new URLSearchParams(window.location.search).get("id") || null);
   const [note, setNote] = useState("");
 
   const leadInbox = useLeadInbox({ source: "partner" });

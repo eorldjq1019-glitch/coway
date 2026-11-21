@@ -7,6 +7,7 @@
 /** 관리자 메뉴 경로 → 그 메뉴를 끄는 기능 플래그 키 */
 export const NAV_FLAG_MAP: Record<string, string> = {
   "/callcenter": "ai_callcenter",
+  "/partner-dashboard": "partner_recruiting",
   "/partner-leads": "partner_recruiting",
   "/partner-referrals": "partner_recruiting",
   "/partner-hub": "partner_recruiting",

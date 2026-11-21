@@ -1858,6 +1858,7 @@
   "roleMenuPerms.menus.partnerLeads": "장팀장렌탈 지원자",
   "roleMenuPerms.menus.partnerReferrals": "추천인 실적·정산",
   "roleMenuPerms.menus.partnerHub": "장팀장렌탈 운영",
+  "roleMenuPerms.menus.partnerDashboard": "장팀장렌탈 현황",
   "roleMenuPerms.menus.overview": "전체 지점 현황",
   "roleMenuPerms.menus.branches": "지점·조직 관리",
   "roleMenuPerms.menus.approvals": "직원 승인·권한·2단계 인증",

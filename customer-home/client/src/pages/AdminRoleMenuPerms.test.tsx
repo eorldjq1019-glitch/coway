@@ -106,14 +106,14 @@ describe("AdminRoleMenuPerms", () => {
     }
   });
 
-  it("18행 렌더 및 메뉴 표시", () => {
+  it("19행 렌더 및 메뉴 표시", () => {
     render(<AdminRoleMenuPerms />);
     const switches = screen.getAllByRole("switch");
-    // 18개 메뉴 × 3 직급 = 54개 스위치
-    expect(switches.length).toBe(18 * 3);
+    // 19개 메뉴 × 3 직급 = 57개 스위치
+    expect(switches.length).toBe(19 * 3);
   });
 
-  it("스위치 변경 후 저장 → save 에 18×3 전부 전달", async () => {
+  it("스위치 변경 후 저장 → save 에 19×3 전부 전달", async () => {
     render(<AdminRoleMenuPerms />);
     const switches = screen.getAllByRole("switch");
     // 첫 번째 스위치 토글
@@ -125,7 +125,7 @@ describe("AdminRoleMenuPerms", () => {
     await waitFor(() => expect(mockSaveMutateAsync).toHaveBeenCalledTimes(1));
     const payload = savedPayloads[0];
     expect(payload.expectedVersion).toBe(1);
-    expect(Object.keys(payload.grants).length).toBe(18);
+    expect(Object.keys(payload.grants).length).toBe(19);
     for (const id of MENU_IDS) {
       expect(typeof payload.grants[id].agent).toBe("boolean");
       expect(typeof payload.grants[id].manager).toBe("boolean");

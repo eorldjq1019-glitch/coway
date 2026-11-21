@@ -9,6 +9,7 @@ export const MENU_IDS = [
   "partnerLeads",
   "partnerReferrals",
   "partnerHub",
+  "partnerDashboard",
   "overview",
   "branches",
   "approvals",
@@ -35,6 +36,7 @@ export const MENU_DEFAULT_MIN_ROLE: Record<MenuId, "agent" | "manager" | "presid
   partnerLeads: "agent",
   partnerReferrals: "manager", // 사장님 10-23: 상담원 기본 잠금
   partnerHub: "manager",
+  partnerDashboard: "agent", // 사장님 11-22: 전 직급 기본 공개, 권한 표에서 끔
   overview: "president",
   branches: "president",
   approvals: "president",
@@ -61,6 +63,19 @@ export function defaultGrants(): RoleMenuGrants {
     };
   }
   return grants;
+}
+
+// 나중에 추가된 메뉴: 저장된 권한 문서에 키 자체가 없으면 기본 줄을 쓴다(이미 저장한 회사에서 새 메뉴가 숨지 않게).
+export const LATE_ADDED_MENUS: readonly MenuId[] = ["partnerDashboard"];
+export function fillLateMenuDefaults(raw: unknown): unknown {
+  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return raw;
+  const map = raw as Record<string, unknown>;
+  const missing = LATE_ADDED_MENUS.filter((id) => map[id] === undefined);
+  if (missing.length === 0) return raw;
+  const dflt = defaultGrants();
+  const out: Record<string, unknown> = { ...map };
+  for (const id of missing) out[id] = { ...dflt[id] };
+  return out;
 }
 
 export function normalizeGrants(raw: unknown): RoleMenuGrants {

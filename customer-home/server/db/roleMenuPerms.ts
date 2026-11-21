@@ -5,6 +5,7 @@ import {
   MENU_IDS,
   FIELD_STAFF_MENU_ROLES,
   defaultGrants,
+  fillLateMenuDefaults,
   normalizeGrants,
   canAccessMenu,
   type MenuId,
@@ -55,7 +56,7 @@ export async function getRoleMenuGrants(opts?: { bypassCache?: boolean }): Promi
     const version = typeof data?.version === "number" && Number.isInteger(data.version) && data.version >= 0
       ? data.version
       : 0;
-    const grants = normalizeGrants(data?.grants);
+    const grants = normalizeGrants(fillLateMenuDefaults(data?.grants));
     cache = { at: Date.now(), grants, version };
     return { grants, version, degraded: false };
   } catch {
@@ -85,7 +86,7 @@ export async function saveRoleMenuGrants(input: SaveRoleMenuGrantsInput): Promis
     if (snap.exists) {
       const d = snap.data() as Partial<RoleMenuPermsDoc> | undefined;
       curVersion = typeof d?.version === "number" ? d.version : 0;
-      beforeGrants = normalizeGrants(d?.grants);
+      beforeGrants = normalizeGrants(fillLateMenuDefaults(d?.grants));
     } else {
       curVersion = 0;
       beforeGrants = defaultGrants();

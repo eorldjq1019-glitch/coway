@@ -94,6 +94,7 @@ export const MENU_RESTRICT_PROCEDURES: Readonly<Record<string, MenuList>> = {
   "partnerAdmin.activePortalTokens": ["partnerLeads"],
   "partnerAdmin.addLeadNote": ["partnerLeads"],
   "partnerAdmin.advancedAnalytics": ["partnerHub"],
+  "partnerAdmin.dashboardSummary": ["partnerDashboard"],
   "partnerAdmin.analytics": ["partnerHub"],
   "partnerAdmin.approvePartner": ["partnerLeads"],
   "partnerAdmin.bankAccountView": ["partnerLeads"],

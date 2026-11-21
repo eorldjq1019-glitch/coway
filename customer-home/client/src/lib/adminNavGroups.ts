@@ -56,6 +56,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     id: "partners", title: "장팀장렌탈", icon: Megaphone, minRole: "agent",
     items: [
+      { section: "현황", href: adminPath("/partner-dashboard"), label: "장팀장렌탈 현황", icon: LayoutDashboard, minRole: "agent", menuId: "partnerDashboard", keywords: "대시보드 현황 지원자 모집 유입 요일 처리 대기" },
       { section: "지원자", href: adminPath("/partner-leads"), label: "장팀장렌탈 지원자", icon: UserCheck, minRole: "agent", menuId: "partnerLeads" },
       { section: "실적·정산", href: adminPath("/partner-referrals"), label: "추천인 실적·정산", icon: Award, minRole: "manager", menuId: "partnerReferrals" },
       { section: "운영", href: adminPath("/partner-hub"), label: "장팀장렌탈 운영", icon: Sliders, minRole: "manager", menuId: "partnerHub", keywords: "운영 분석 콘텐츠 홈 화면 추천 캠페인 발송 준비 목록 사이트 설정" },

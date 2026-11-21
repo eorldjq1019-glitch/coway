@@ -12,7 +12,7 @@ export const PARTNER_FLAG_PROCEDURES: ReadonlySet<string> = new Set([
   "partnerAdmin.activePortalTokens", "partnerAdmin.revokePortalToken", "partnerAdmin.markPortalLinkSent",
   "partnerAdmin.referralCodes", "partnerAdmin.createReferralCode", "partnerAdmin.changeReferralCode", "partnerAdmin.referralPerformance", "partnerAdmin.setReferralCodeEnabled", "partnerAdmin.exportSettlementCsv",
   "partnerAdmin.templates", "partnerAdmin.upsertTemplate", "partnerAdmin.messageQueue", "partnerAdmin.updateMessageJob",
-  "partnerAdmin.analytics", "partnerAdmin.notifications", "partnerAdmin.readNotification", "partnerAdmin.advancedAnalytics", "partnerAdmin.leads",
+  "partnerAdmin.analytics", "partnerAdmin.notifications", "partnerAdmin.readNotification", "partnerAdmin.advancedAnalytics", "partnerAdmin.leads", "partnerAdmin.dashboardSummary",
   "partnerAdmin.campaigns", "partnerAdmin.upsertCampaign", "partnerAdmin.setCampaignEnabled", "partnerAdmin.content", "partnerAdmin.upsertContent",
   "partnerAdmin.updateSettings", "partnerAdmin.landingTexts", "partnerAdmin.updateLandingTexts",
   "partnerAdmin.heroSlides", "partnerAdmin.upsertHeroSlide", "partnerAdmin.deleteHeroSlide", "partnerAdmin.careerCards", "partnerAdmin.upsertCareerCard", "partnerAdmin.deleteCareerCard", "partnerAdmin.uploadImage",

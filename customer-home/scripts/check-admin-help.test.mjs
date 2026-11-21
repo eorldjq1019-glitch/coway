@@ -167,12 +167,13 @@ describe("judgeAdminHelp", () => {
     expect(res2.errors.some((e) => e.includes("TSX에서 사용된 helpId가 ACTION_HELP에 없음: unknownAction"))).toBe(true);
   });
 
-  it("실제 adminNavGroups.ts 파일에서 추출한 메뉴 경로 25개이고 / 와 /developer/home, /role-permissions 포함", () => {
+  it("실제 adminNavGroups.ts 파일에서 추출한 메뉴 경로 26개이고 / 와 /developer/home, /role-permissions 포함", () => {
     const navFile = path.resolve(baseDir, "client/src/lib/adminNavGroups.ts");
     const content = fs.readFileSync(navFile, "utf-8");
     const routes = extractNavRoutesFromAccordion(content);
 
-    expect(routes).toHaveLength(25);
+    expect(routes).toHaveLength(26);
+    expect(routes).toContain("/partner-dashboard");
     expect(routes).toContain("/");
     expect(routes).toContain("/developer/home");
     expect(routes).toContain("/role-permissions");

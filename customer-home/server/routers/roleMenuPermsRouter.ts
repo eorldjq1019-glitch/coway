@@ -26,6 +26,7 @@ const grantsInputSchema = z.object({
   partnerLeads: fieldRolePermsSchema,
   partnerReferrals: fieldRolePermsSchema,
   partnerHub: fieldRolePermsSchema,
+  partnerDashboard: fieldRolePermsSchema,
   overview: fieldRolePermsSchema,
   branches: fieldRolePermsSchema,
   approvals: fieldRolePermsSchema,

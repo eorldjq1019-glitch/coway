@@ -16,7 +16,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     }
   });
 
-  it("상담원(agent)에게 보이는 항목이 [오늘 지점 현황, 내 상담 목록, 상담 관리, 장팀장렌탈 지원자] 순서여야 한다", () => {
+  it("상담원(agent)에게 보이는 항목이 [오늘 지점 현황, 내 상담 목록, 상담 관리, 장팀장렌탈 현황, 장팀장렌탈 지원자] 순서여야 한다", () => {
     const agentRank = ROLE_RANK["agent"] ?? 1;
     const agentVisibleItems = NAV_GROUPS
       .filter((g) => agentRank >= (ROLE_RANK[g.minRole] ?? 1))
@@ -27,6 +27,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
       "오늘 지점 현황",
       "내 상담 목록",
       "상담 관리",
+      "장팀장렌탈 현황",
       "장팀장렌탈 지원자",
     ]);
   });
@@ -39,10 +40,10 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     expect(referralItem?.menuId).toBe("partnerReferrals");
   });
 
-  it("장팀장렌탈 그룹 항목이 3개여야 한다", () => {
+  it("장팀장렌탈 그룹 항목이 4개여야 한다", () => {
     const partnersGroup = NAV_GROUPS.find((g) => g.id === "partners");
     expect(partnersGroup).toBeDefined();
-    expect(partnersGroup?.items.length).toBe(3);
+    expect(partnersGroup?.items.length).toBe(4);
   });
 
   it("모든 href 중복이 없어야 한다", () => {
@@ -128,7 +129,7 @@ describe("Admin Navigation Groups (FX-R3 & IA1 & NAV1)", () => {
     expect(showroomGroup?.items.map((i) => i.section)).toEqual(["화면·제품", "화면·제품", "혜택"]);
 
     const partnersGroup = NAV_GROUPS.find((g) => g.id === "partners");
-    expect(partnersGroup?.items.map((i) => i.section)).toEqual(["지원자", "실적·정산", "운영"]);
+    expect(partnersGroup?.items.map((i) => i.section)).toEqual(["현황", "지원자", "실적·정산", "운영"]);
 
     const opsGroup = NAV_GROUPS.find((g) => g.id === "operations");
     expect(opsGroup?.items.map((i) => i.section)).toEqual([
