@@ -26,6 +26,9 @@
 .admin-shell-dark .dev-console-shell .emergency-toggle-btn { color: #fca5a5; background: rgba(252, 165, 165, 0.12); }
 .dev-refresh-btn { background: var(--admin-accent-glow); border: 1px solid var(--admin-card-border); color: var(--admin-accent-text); font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
 .dev-features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.dev-flag-group { margin-bottom: 28px; }
+.dev-flag-group-title { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 800; color: var(--admin-text-main); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--admin-card-border); }
+.dev-flag-group-count { font-size: 12px; font-weight: 600; color: var(--admin-text-muted); }
 .dev-feature-card { background: var(--admin-card); border: 1px solid var(--admin-card-border); border-radius: var(--admin-radius-lg); padding: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; justify-content: space-between; gap: 14px; transition: all 0.2s ease; color: var(--admin-text-main); }
 .dev-feature-card:hover { border-color: var(--admin-accent); transform: translateY(-2px); }
 .dev-feature-card.is-off { background: var(--admin-card); border-color: var(--admin-card-border); opacity: 0.75; }
