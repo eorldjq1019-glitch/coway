@@ -30,3 +30,16 @@
 
 ## 3. 남은 막음
 없음
+
+
+## 보정 3 (attempt 3)
+- **C1**: `DashboardSections.tsx` 에서 `WeekdayCard`, `SiteCheckCard` 를 `DashboardSideCards.tsx` 로 분리하고 `AdminPartnerDashboard.tsx` import 경로를 갱신함.
+- **C2**: `partnerDashboard.ts` 에서 `APPLICANT_STATUSES`, `toApplicantRow` 를 `partnerDashboardRows.ts` 로 분리함.
+- **C3**: `client/src/lib/adminHelp/screens/partners.ts` 의 `/partner-dashboard` `sourceFiles` 에 `DashboardSideCards.tsx` 를 추가함. (`admin-help-hash.mjs` 는 `tsx` 패키지 미설치로 실행 실패하여 `sourceHash` 갱신은 미완료 상태)
+- **검증 결과**:
+  - `node -e "import('./scripts/harness/line-limit.mjs')..."`: PASS (`true`)
+  - `node scripts/check-i18n.mjs`: PASS (고객 303/455, 관리자 2071/2073)
+  - `node scripts/check-rbac-parity.mjs`: PASS
+  - `node scripts/harness/check-unbounded-queries.mjs`: PASS
+  - `npx tsc --noEmit` 및 `node scripts/admin-help-hash.mjs /partner-dashboard`: `node_modules` 미설치(`tsc`, `tsx` 없음)로 실행 불가
+- 커밋은 도구가 함
