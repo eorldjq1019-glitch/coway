@@ -19,7 +19,7 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
       "client/src/components/admin/partner-dashboard/DashboardSections.tsx",
       "client/src/components/admin/partner-dashboard/DashboardSideCards.tsx",
     ],
-    sourceHash: "9d57e4cabf3a",
+    sourceHash: "a5fce385a0ce",
     reviewedAt: "2026-11-22",
   },
   "/partner-leads": {
