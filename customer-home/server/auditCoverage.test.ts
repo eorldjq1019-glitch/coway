@@ -103,6 +103,9 @@ describe("M34d: Audit Log Coverage & MFA Enforcement", () => {
     } as any);
     await llmCaller.testConnection({ provider: "gemini" });
     expect(mockAuditLogs.some((l) => l.action === "llm_ops.test_connection")).toBe(true);
+    await llmCaller.deleteApiKey({ provider: "openai" });
+    expect(mockAuditLogs.some((l) => l.action === "llm_ops.delete_key")).toBe(true);
+    expect(JSON.stringify(mockAuditLogs.filter((l) => l.action === "llm_ops.delete_key"))).not.toMatch(/sk-|AIza|apiKey/);
 
     // (3) llmOps.translateProductText -> llm.translate
     const llmPresCaller = llmOpsRouter.createCaller({

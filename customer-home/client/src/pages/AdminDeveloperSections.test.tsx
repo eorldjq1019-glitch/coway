@@ -18,6 +18,8 @@ import React from "react";
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
+import fs from "fs";
+import path from "path";
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
@@ -77,5 +79,15 @@ describe("AdminDeveloperSections - SafetySection", () => {
     const btn = getByText("제품군 단가 시작");
     expect(btn).toBeTruthy();
     expect(btn.tagName.toLowerCase()).toBe("button");
+  });
+
+  it("기능 구역은 홈 영상 패널을 다시 그리지 않는다(외부 섹션 설정에만 둔다)", () => {
+    const devSrc = fs.readFileSync(path.resolve(__dirname, "AdminDeveloperSections.tsx"), "utf-8");
+    expect(devSrc).not.toContain("AdminHomeVideoPanel");
+    const extSrc = fs.readFileSync(
+      path.resolve(__dirname, "../components/admin/home-editor/ExternalSectionSettings.tsx"),
+      "utf-8"
+    );
+    expect(extSrc).toContain("AdminHomeVideoPanel");
   });
 });

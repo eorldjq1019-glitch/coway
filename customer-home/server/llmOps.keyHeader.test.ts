@@ -179,4 +179,80 @@ describe("llmOps key header and timeout tests", () => {
     expect(anthropicHeaders?.["anthropic-version"]).toBe("2023-06-01");
     expect((anthropicCall[1] as RequestInit | undefined)?.signal).toBeDefined();
   });
+
+  it("testConnection 추가 공급자 6종: 주소와 Bearer 헤더", async () => {
+    const caller = llmOpsRouter.createCaller(devCtx);
+    const extraProviders = [
+      { id: "deepseek", url: "https://api.deepseek.com/models" },
+      { id: "xai", url: "https://api.x.ai/v1/models" },
+      { id: "mistral", url: "https://api.mistral.ai/v1/models" },
+      { id: "groq", url: "https://api.groq.com/openai/v1/models" },
+      { id: "openrouter", url: "https://openrouter.ai/api/v1/key" },
+      { id: "upstage", url: "https://api.upstage.ai/v1/models" },
+    ] as const;
+
+    for (const { id, url } of extraProviders) {
+      store.set(`systemConfigurations/llm.${id}`, { valueJson: { apiKey: `test-${id}-key` } });
+      mockFetch.mockClear();
+      mockFetch.mockResolvedValueOnce(new Response("{}", { status: 200 }));
+      const res = await caller.testConnection({ provider: id });
+      expect(res.ok).toBe(true);
+      const call = mockFetch.mock.calls[0];
+      expect(String(call[0])).toBe(url);
+      const init = call[1] as RequestInit | undefined;
+      const headers = init?.headers as Record<string, string> | undefined;
+      expect(headers?.Authorization).toBe(`Bearer test-${id}-key`);
+      expect(init?.signal).toBeDefined();
+    }
+  });
+
+  it("testConnection: 목록 밖 공급자는 BAD_REQUEST 이고 외부 호출 0", async () => {
+    const caller = llmOpsRouter.createCaller(devCtx);
+    mockFetch.mockClear();
+    await expect(caller.testConnection({ provider: "evil" } as any)).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(0);
+  });
+
+  it("getApiKeysStatus: 9개 공급자, 이름 포함, 원문 키 미노출", async () => {
+    const caller = llmOpsRouter.createCaller(devCtx);
+    const res = await caller.getApiKeysStatus();
+    expect(res).toHaveLength(9);
+    expect(res.map((r: any) => r.provider)).toEqual([
+      "gemini",
+      "openai",
+      "anthropic",
+      "deepseek",
+      "xai",
+      "mistral",
+      "groq",
+      "openrouter",
+      "upstage",
+    ]);
+    for (const item of res as any[]) {
+      expect(typeof item.name).toBe("string");
+      expect(typeof item.placeholder).toBe("string");
+    }
+    const geminiItem = (res as any[]).find((r) => r.provider === "gemini");
+    expect(geminiItem?.hasValue).toBe(true);
+    expect(JSON.stringify(res)).not.toContain("test-gemini-key-999");
+  });
+
+  it("deleteApiKey: 개발자는 지우고, 대표는 FORBIDDEN 이며 문서가 남는다", async () => {
+    store.set("systemConfigurations/llm.openai", { valueJson: "test-openai-key-888" });
+    const presCaller = llmOpsRouter.createCaller(presCtx);
+    await expect(presCaller.deleteApiKey({ provider: "openai" })).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    expect(store.has("systemConfigurations/llm.openai")).toBe(true);
+
+    const devCaller = llmOpsRouter.createCaller(devCtx);
+    const res1 = await devCaller.deleteApiKey({ provider: "openai" });
+    expect(res1).toEqual({ success: true, existed: true });
+    expect(store.has("systemConfigurations/llm.openai")).toBe(false);
+
+    const res2 = await devCaller.deleteApiKey({ provider: "openai" });
+    expect(res2).toEqual({ success: true, existed: false });
+  });
 });

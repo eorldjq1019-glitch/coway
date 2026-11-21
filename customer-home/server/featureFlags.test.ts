@@ -126,4 +126,11 @@ describe("Feature Flags & Developer Kill-Switch Guard", () => {
     expect(res).toHaveProperty("isEmergency");
     expect(res).toHaveProperty("flags");
   });
+
+  it("publicFlags 응답에 savingMode 가 없다", async () => {
+    const caller = featureFlagsRouter.createCaller({} as any);
+    const res = await caller.publicFlags();
+    expect(res).not.toHaveProperty("savingMode");
+    expect(Object.keys(res).sort()).toEqual(["flags", "isEmergency"]);
+  });
 });

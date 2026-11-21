@@ -15,7 +15,6 @@ import { AdminSeoPanel } from "@/components/admin/AdminSeoPanel";
 import { AdminRetentionCard } from "@/components/admin/AdminRetentionCard";
 import { ScaleThresholdsCard } from "@/components/admin/ScaleThresholdsCard";
 import { CatalogSeedButton } from "@/components/admin/CatalogSeedButton";
-import { AdminHomeVideoPanel } from "@/components/admin/AdminHomeVideoPanel";
 import { SettlementPolicyCard } from "@/components/admin/SettlementPolicyCard";
 import { CapacityPanel } from "@/components/admin/CapacityPanel";
 import { AdminLlmUsagePanel } from "@/components/admin/AdminLlmUsagePanel";
@@ -121,7 +120,6 @@ export function SafetySection() {
 export function FeaturesSection() {
   return (
     <div className="space-y-6">
-      <AdminHomeVideoPanel />
       <DeveloperFeaturesControl />
     </div>
   );

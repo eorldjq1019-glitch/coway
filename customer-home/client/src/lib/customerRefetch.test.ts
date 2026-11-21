@@ -17,7 +17,7 @@ describe("customerRefetch on-demand options", () => {
   });
 
   it("CUSTOMER_STALE_TIMES 상수 및 onDemandRefetch 함수가 올바른 staleTime을 반환한다", () => {
-    expect(CUSTOMER_STALE_TIMES.FEATURE_FLAGS).toBe(5 * 60 * 1000); // 5분
+    expect(CUSTOMER_STALE_TIMES.FEATURE_FLAGS).toBe(30 * 1000); // 30초 (사장님 11-21 스위치 반영 단축)
     expect(CUSTOMER_STALE_TIMES.PORTAL).toBe(30 * 1000); // 30초
     expect(CUSTOMER_STALE_TIMES.PORTAL_MESSAGES).toBe(30 * 1000); // 30초
     expect(CUSTOMER_STALE_TIMES.FAMILY_VOTES).toBe(30 * 1000); // 30초

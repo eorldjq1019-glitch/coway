@@ -159,3 +159,8 @@ export async function listAllSystemConfigs(): Promise<SystemConfiguration[]> {
     return { ...data, key: data.key ?? doc.id };
   });
 }
+
+export async function deleteSystemConfig(key: string): Promise<void> {
+  await firestore.collection("systemConfigurations").doc(key).delete();
+  await invalidatePublicRead("sysconf");
+}

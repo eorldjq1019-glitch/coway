@@ -160,7 +160,7 @@ describe("savingMode", () => {
     ).rejects.toThrow();
   });
 
-  it("featureFlagsRouter.publicFlags 응답에 savingMode: boolean 포함", async () => {
+  it("featureFlagsRouter.publicFlags 응답에 savingMode 가 없다(사장님 11-21 공개 응답에서 제거)", async () => {
     vi.spyOn(readMeterModule, "getTodayReads").mockResolvedValue(50_000);
     vi.spyOn(capacityMetricsModule, "getCapacityLimits").mockResolvedValue({
       ...capacityMetricsModule.DEFAULT_CAPACITY_LIMITS,
@@ -170,7 +170,6 @@ describe("savingMode", () => {
 
     const caller = featureFlagsRouter.createCaller({} as any);
     const res = await caller.publicFlags();
-    expect(typeof res.savingMode).toBe("boolean");
-    expect(res.savingMode).toBe(false);
+    expect(res).not.toHaveProperty("savingMode");
   });
 });

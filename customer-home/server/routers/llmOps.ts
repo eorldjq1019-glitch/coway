@@ -3,6 +3,8 @@ import { TRPCError } from "@trpc/server";
 import { developerProcedure, presidentProcedure, router } from "../_core/trpc.js";
 import { llmFetch } from "../_core/llmFetch.js";
 import { createAuditLog, getSystemConfig } from "../db.js";
+import { deleteSystemConfig } from "../db/admin.systemConfig.js";
+import { LLM_PROVIDER_IDS, LLM_PROVIDERS, llmAuthHeaders } from "../llmProviders.js";
 import { maskSecretString } from "./systemConfigs.js";
 import { summarizeLlmUsage, recordLlmUsage } from "../db/llmUsage.js";
 import { computeTranslateHash, getTranslateCache, saveTranslateCache } from "../db/llmTranslateCache.js";
@@ -30,7 +32,7 @@ export const llmOpsRouter = router({
   // 개발자 센터 전용 기능이다. 화면은 super_admin만 열 수 있는데 서버가 대표까지 통과시키면
   // API 직접 호출로 우회할 수 있어 등급을 맞춘다.
   testConnection: developerProcedure
-    .input(z.object({ provider: z.enum(["gemini", "openai", "anthropic"]) }))
+    .input(z.object({ provider: z.enum(LLM_PROVIDER_IDS) }))
     .mutation(async ({ input, ctx }) => {
       const { provider } = input;
       const configKey = `llm.${provider}`;
@@ -45,14 +47,8 @@ export const llmOpsRouter = router({
 
       const startTime = Date.now();
       try {
-        let res: Response;
-        if (provider === "gemini") {
-          res = await llmFetch("https://generativelanguage.googleapis.com/v1beta/models", { method: "GET", headers: { "Content-Type": "application/json", "x-goog-api-key": rawKey } }, 10_000);
-        } else if (provider === "openai") {
-          res = await llmFetch("https://api.openai.com/v1/models", { method: "GET", headers: { Authorization: `Bearer ${rawKey}` } }, 10_000);
-        } else {
-          res = await llmFetch("https://api.anthropic.com/v1/models", { method: "GET", headers: { "x-api-key": rawKey, "anthropic-version": "2023-06-01" } }, 10_000);
-        }
+        const meta = LLM_PROVIDERS.find((p) => p.id === provider)!;
+        const res = await llmFetch(meta.testUrl, { method: "GET", headers: llmAuthHeaders(meta.auth, rawKey) }, 10_000);
         const latencyMs = Date.now() - startTime;
         let ok = false;
         let errorCategory: LlmErrorCategory = "기타";
@@ -178,15 +174,32 @@ Product Info: Name: ${input.name}, Spec1: ${input.spec1 ?? ""}, Spec2: ${input.s
       to: input?.to ? new Date(input.to) : undefined,
     })),
 
+  deleteApiKey: developerProcedure
+    .input(z.object({ provider: z.enum(LLM_PROVIDER_IDS) }))
+    .mutation(async ({ input, ctx }) => {
+      const configKey = `llm.${input.provider}`;
+      const existing = await getSystemConfig(configKey);
+      if (existing) await deleteSystemConfig(configKey);
+      await createAuditLog({
+        actorId: ctx.user?.openId ?? "firebase-admin",
+        actorEmail: ctx.user?.email ?? null,
+        action: "llm_ops.delete_key",
+        entityType: "llm_provider",
+        entityId: input.provider,
+        afterJson: { configKey, existed: Boolean(existing) },
+      });
+      return { success: true, existed: Boolean(existing) };
+    }),
+
   getApiKeysStatus: developerProcedure.query(async () => {
     return Promise.all(
-      (["gemini", "openai", "anthropic"] as const).map(async (provider) => {
+      LLM_PROVIDERS.map(async ({ id: provider, name, placeholder }) => {
         const key = `llm.${provider}`;
         const cfg = await getSystemConfig(key);
         const rawKey = extractRawKey(cfg?.valueJson);
         const hasValue = rawKey.length > 0;
         return {
-          provider, configKey: key, hasValue,
+          provider, name, placeholder, configKey: key, hasValue,
           maskedPreview: hasValue ? maskSecretString(rawKey) : "미설정",
           updatedAt: cfg?.updatedAt ?? null, updatedBy: cfg?.updatedBy ?? null,
         };
