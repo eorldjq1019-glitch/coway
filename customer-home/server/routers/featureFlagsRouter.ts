@@ -82,7 +82,10 @@ export const featureFlagsRouter = router({
       const changed: string[] = [];
       const unchanged: string[] = [];
       for (const key of keys) {
-        const current = all.find((f) => f.key === key)!;
+        const current = all.find((f) => f.key === key);
+        if (!current) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: `존재하지 않는 기능 키입니다: ${key}` });
+        }
         if (Boolean(current.isEnabled) === input.isEnabled) {
           unchanged.push(key);
           continue;
@@ -96,14 +99,22 @@ export const featureFlagsRouter = router({
             message: `일부만 바뀌었습니다(바뀐 것: ${changed.join(", ") || "없음"}). 실패: ${key} — ${reason}`,
           });
         }
-        await createAuditLog({
-          actorId,
-          actorEmail,
-          action: input.isEnabled ? "feature_flag.enable" : "feature_flag.disable",
-          entityType: "system_feature_flag",
-          entityId: key,
-          afterJson: { key, isEnabled: input.isEnabled, bulk: true },
-        });
+        try {
+          await createAuditLog({
+            actorId,
+            actorEmail,
+            action: input.isEnabled ? "feature_flag.enable" : "feature_flag.disable",
+            entityType: "system_feature_flag",
+            entityId: key,
+            afterJson: { key, isEnabled: input.isEnabled, bulk: true },
+          });
+        } catch (err) {
+          const reason = err instanceof Error ? err.message : String(err);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: `일부만 바뀌었습니다(바뀐 것: ${[...changed, key].join(", ")}). 감사 기록 실패: ${key} — ${reason}`,
+          });
+        }
         changed.push(key);
       }
       return { success: true, changed, unchanged };

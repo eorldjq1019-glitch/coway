@@ -183,6 +183,7 @@
  ],
  "allowedSkips": [
   "featureFlags.toggle",
+  "featureFlags.setMany",
   "llmOps.testConnection",
   "auditLogs.exportCsv",
   "systemConfigs.updateScaleThresholds",

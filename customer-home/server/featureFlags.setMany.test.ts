@@ -56,6 +56,12 @@ const FLAGS: featureFlagsDb.FeatureFlag[] = [
   },
 ];
 
+const flagOf = (key: string): featureFlagsDb.FeatureFlag => {
+  const found = FLAGS.find((f) => f.key === key);
+  if (!found) throw new Error(`시험 픽스처에 없는 키: ${key}`);
+  return found;
+};
+
 describe("FLAGBULK1 featureFlags.setMany", () => {
   let setSpy: ReturnType<typeof vi.spyOn>;
   let auditSpy: ReturnType<typeof vi.spyOn>;
@@ -71,7 +77,7 @@ describe("FLAGBULK1 featureFlags.setMany", () => {
     setSpy = vi
       .spyOn(featureFlagsDb, "setFeatureFlag")
       .mockImplementation(async (key, isEnabled) => ({
-        ...FLAGS.find((f) => f.key === key)!,
+        ...flagOf(key),
         isEnabled,
       }));
     auditSpy = vi.spyOn(adminDb, "createAuditLog").mockResolvedValue(undefined as any);
@@ -142,7 +148,7 @@ describe("FLAGBULK1 featureFlags.setMany", () => {
   it("중간에 저장이 실패하면 바뀐 키와 실패 키를 알려 준다", async () => {
     setSpy
       .mockImplementationOnce(async (key, isEnabled) => ({
-        ...FLAGS.find((f) => f.key === key)!,
+        ...flagOf(key),
         isEnabled,
       }))
       .mockRejectedValueOnce(new Error("quota exceeded"));
@@ -162,6 +168,15 @@ describe("FLAGBULK1 featureFlags.setMany", () => {
     ).rejects.toThrow();
     expect(setSpy).not.toHaveBeenCalled();
     expect(auditSpy).not.toHaveBeenCalled();
+  });
+
+  it("감사 기록이 실패하면 이미 바뀐 키를 바뀐 것에 넣어 알려 주고 멈춘다", async () => {
+    auditSpy.mockRejectedValueOnce(new Error("audit down"));
+    await expect(
+      superCaller().setMany({ keys: ["ai_callcenter", "rrn_collection"], isEnabled: true })
+    ).rejects.toThrow("일부만 바뀌었습니다(바뀐 것: ai_callcenter). 감사 기록 실패: ai_callcenter — audit down");
+    expect(setSpy).toHaveBeenCalledTimes(1);
+    expect(auditSpy).toHaveBeenCalledTimes(1);
   });
 
   it("빈 배열은 입력 검증에서 거부한다", async () => {
