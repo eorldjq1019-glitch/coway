@@ -24,6 +24,7 @@ export const ADMIN_NAV_ITEMS = [
   { href: "/growth", minRole: "manager" },
   { href: "/store-site", minRole: "manager" },
   { href: "/products", minRole: "manager" },
+  { href: "/partner-dashboard", minRole: "agent" },
   { href: "/partner-leads", minRole: "agent" },
   { href: "/partner-referrals", minRole: "manager" },
   { href: "/partner-hub", minRole: "manager" },
@@ -68,6 +69,7 @@ export const COMPONENT_ROUTE_MAP = {
   AdminProductCatalog: "/products",
   AdminUserApproval: "/approvals",
   AdminBranchManager: "/branches",
+  AdminPartnerDashboard: "/partner-dashboard",
   AdminPartnerLeads: "/partner-leads",
   AdminReferralPerformance: "/partner-referrals",
   AdminPartnerHub: "/partner-hub",
@@ -88,6 +90,7 @@ export const COMPONENT_ROUTE_MAP = {
 };
 
 export const SUBDIR_ROUTE_MAP = {
+  "partner-dashboard": "/partner-dashboard",
   "partner-leads": "/partner-leads",
   "partner-hub": "/partner-hub",
   customers: "/customers",

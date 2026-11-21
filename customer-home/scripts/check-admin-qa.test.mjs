@@ -130,8 +130,8 @@ describe("check-admin-qa gate", () => {
   it("routesTotal 28 정상 통과", () => {
     const now = Date.now();
     const facts = buildValidMockFacts(expected);
-    expect(Object.keys(facts.routes)).toHaveLength(28);
-    expect(facts.summary.routes.total).toBe(28);
+    expect(Object.keys(facts.routes)).toHaveLength(29);
+    expect(facts.summary.routes.total).toBe(29);
     const res = judgeGate(facts, now, expected);
     expect(res.pass).toBe(true);
     expect(res.errors).toHaveLength(0);

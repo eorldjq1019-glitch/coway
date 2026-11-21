@@ -74,7 +74,7 @@ describe("ux-sweep-roles pure logic & tests", () => {
       }
     }
     // 2 roles * 2 viewports * 25 page routes = 100 keys
-    expect(keys).toHaveLength(104);
+    expect(keys).toHaveLength(108);
     expect(keys).toContain("role:manager:pc:/admin/products");
     expect(keys).toContain("role:agent:m375:/admin");
     expect(keys).toContain("role:agent:pc:/admin/approvals");
