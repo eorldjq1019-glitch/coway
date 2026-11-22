@@ -1,8 +1,8 @@
 {
   "lane": {
-    "commit": "29d8e7d101e63d9ca3ddd711b06901887fe3ca65",
+    "commit": "89d5ee4958fa409c271a941774308b690143fb6e",
     "mode": "live-readonly",
-    "startedAt": "2026-11-22T01:18:58.454Z",
+    "startedAt": "2026-11-22T11:42:24.217Z",
     "base": "http://localhost:3002",
     "firebaseProject": "coway-2026",
     "roles": [
@@ -24,67 +24,74 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
       "theme": "light",
       "route": "/inbox",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "light",
       "route": "/customers",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "light",
       "route": "/insights",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "light",
       "route": "/growth",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "light",
       "route": "/store-site",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "light",
       "route": "/products",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
@@ -94,7 +101,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -104,7 +112,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -114,7 +123,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -124,7 +134,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -134,7 +145,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -144,7 +156,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -154,7 +167,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -164,7 +178,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -174,7 +189,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -184,7 +200,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -194,7 +211,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -204,67 +222,74 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
       "theme": "dark",
       "route": "/inbox",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "dark",
       "route": "/customers",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "dark",
       "route": "/insights",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "dark",
       "route": "/growth",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "dark",
       "route": "/store-site",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
       "theme": "dark",
       "route": "/products",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
@@ -274,7 +299,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -284,7 +310,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -294,7 +321,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -304,7 +332,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -314,7 +343,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -324,7 +354,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -334,7 +365,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -344,7 +376,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -354,7 +387,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -364,7 +398,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "president",
@@ -374,7 +409,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "사장님",
-      "darkApplied": true
+      "darkApplied": true,
+      "featureOff": false
     },
     {
       "role": "developer",
@@ -384,7 +420,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "개발자",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "developer",
@@ -394,7 +431,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "개발자",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "developer",
@@ -404,7 +442,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "개발자",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "developer",
@@ -414,7 +453,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "개발자",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "developer",
@@ -424,7 +464,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "개발자",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "developer",
@@ -434,7 +475,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "개발자",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "agent",
@@ -444,27 +486,30 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "상담원",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "agent",
       "theme": "light",
       "route": "/inbox",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "상담원",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "agent",
       "theme": "light",
       "route": "/customers",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "상담원",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "agent",
@@ -474,7 +519,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "상담원",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "agent",
@@ -484,7 +530,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "상담원",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "manager",
@@ -494,67 +541,74 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "팀장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "manager",
       "theme": "light",
       "route": "/inbox",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "팀장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "manager",
       "theme": "light",
       "route": "/customers",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "팀장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "manager",
       "theme": "light",
       "route": "/insights",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "팀장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "manager",
       "theme": "light",
       "route": "/growth",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "팀장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "manager",
       "theme": "light",
       "route": "/store-site",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "팀장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "manager",
       "theme": "light",
       "route": "/products",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "팀장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "manager",
@@ -564,7 +618,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "팀장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "manager",
@@ -574,7 +629,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "팀장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "manager",
@@ -584,7 +640,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "팀장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "manager",
@@ -594,7 +651,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "팀장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "branch_manager",
@@ -604,67 +662,74 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "지점장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "branch_manager",
       "theme": "light",
       "route": "/inbox",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "지점장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "branch_manager",
       "theme": "light",
       "route": "/customers",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "지점장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "branch_manager",
       "theme": "light",
       "route": "/insights",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "지점장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "branch_manager",
       "theme": "light",
       "route": "/growth",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "지점장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "branch_manager",
       "theme": "light",
       "route": "/store-site",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "지점장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "branch_manager",
       "theme": "light",
       "route": "/products",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "지점장",
-      "darkApplied": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "branch_manager",
@@ -674,7 +739,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "지점장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "branch_manager",
@@ -684,7 +750,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "지점장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "branch_manager",
@@ -694,7 +761,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "지점장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     },
     {
       "role": "branch_manager",
@@ -704,7 +772,8 @@
       "shell": true,
       "loginScreen": false,
       "roleLabel": "지점장",
-      "darkApplied": false
+      "darkApplied": false,
+      "featureOff": false
     }
   ],
   "violations": [],
