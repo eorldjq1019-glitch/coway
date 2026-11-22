@@ -7,19 +7,20 @@ export const PARTNERS_HELP: Record<string, ScreenHelp> = {
     tasks: [
       { text: "숫자 카드로 오늘 새 지원·아직 연락 안 함·서류·승인 대기·활동 중 지원자를 봅니다." },
       { text: "처리 대기 지원자를 누르면 지원자 화면에서 그 지원자 상세가 열립니다." },
-      { text: "최근 30일 지원 흐름·어디서 왔나·요일별 접수로 홍보 시점을 봅니다." },
+      { text: "큰 지원 추이 그래프에서 연·월·주·일·기간을 고르고, 지원 흐름·어디서 왔나 카드의 체크로 그래프에 넣을 항목을 켜고 끕니다. 요일별 접수는 아래 카드로 봅니다." },
       { text: "1분마다 새로 불러오며 [새로고침]으로 바로 갱신합니다." },
     ],
     cautions: [
-      { text: "지점 범위 계정은 자기 지점 지원자만 세고, 방문·신청 시작·준법 경고는 전체 권한에서만 보입니다." },
+      { text: "지점 범위 계정은 자기 지점 지원자만 세고, 지원 페이지 방문·지원서 쓰기 시작·준법 경고는 전체 권한에서만 보입니다." },
       { text: "이 화면에서는 지원자 상태를 바꾸지 않습니다. 처리는 장팀장렌탈 지원자 화면에서 합니다." },
     ],
     sourceFiles: [
       "client/src/pages/AdminPartnerDashboard.tsx",
       "client/src/components/admin/partner-dashboard/DashboardSections.tsx",
       "client/src/components/admin/partner-dashboard/DashboardSideCards.tsx",
+      "client/src/components/admin/partner-dashboard/TrendPanel.tsx",
     ],
-    sourceHash: "a5fce385a0ce",
+    sourceHash: "2cb49f42ed38",
     reviewedAt: "2026-11-22",
   },
   "/partner-leads": {

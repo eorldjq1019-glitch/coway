@@ -5,6 +5,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import type { ReactNode } from "react";
 import AdminPartnerDashboard from "./AdminPartnerDashboard";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
+import { addDays, daysBetween, kstTodayYmd, requestRange } from "@/components/admin/partner-dashboard/trendBuckets";
 
 const mockSetLocation = vi.fn();
 const mockRefetch = vi.fn();
@@ -15,6 +16,25 @@ let mockQueryResult: {
   isFetching: boolean;
   refetch: () => void;
 };
+let mockSeriesResult: { data?: unknown; isLoading: boolean; isError: boolean };
+
+function makeSeries(branchOnly = false) {
+  const today = kstTodayYmd();
+  const req = requestRange("day", today, { from: addDays(today, -13), to: today });
+  const n = daysBetween(req.from, req.to) + 1;
+  const days = Array.from({ length: n }, (_, i) => addDays(req.from, i));
+  const z = () => new Array<number>(n).fill(0);
+  return {
+    days,
+    visit: branchOnly ? null : z(),
+    start: branchOnly ? null : z(),
+    recv: z(),
+    ok: z(),
+    sources: [{ label: "인스타그램", counts: z() }],
+    truncated: false,
+    analyticsTruncated: false,
+  };
+}
 
 vi.mock("wouter", () => ({
   useLocation: () => ["/admin/partner-dashboard", mockSetLocation],
@@ -25,6 +45,9 @@ vi.mock("@/lib/trpc", () => ({
     partnerAdmin: {
       dashboardSummary: {
         useQuery: () => mockQueryResult,
+      },
+      dashboardSeries: {
+        useQuery: () => mockSeriesResult,
       },
     },
   },
@@ -92,6 +115,7 @@ describe("AdminPartnerDashboard", () => {
       isFetching: false,
       refetch: mockRefetch,
     };
+    mockSeriesResult = { data: makeSeries(), isLoading: false, isError: false };
   });
 
   it("(1) KPI 카드 제목과 숫자가 보인다", () => {
@@ -110,10 +134,11 @@ describe("AdminPartnerDashboard", () => {
     expect(mockSetLocation).toHaveBeenCalledWith(expect.stringContaining("/partner-leads?id=w1"));
   });
 
-  it("(3) funnel30.visitors 가 null 이면 '전체 권한에서만 보여요' 가 보인다", () => {
+  it("(3) 추이 숫자에 방문이 없으면(지점 권한) '전체 권한에서만 보여요' 가 보인다", () => {
     mockQueryResult.data = makeData({
       funnel30: { visitors: null, applyStarts: null, applySubmits: null, approved: 4 },
     });
+    mockSeriesResult = { data: makeSeries(true), isLoading: false, isError: false };
     render(<AdminPartnerDashboard />);
     expect(screen.getAllByText("전체 권한에서만 보여요").length).toBeGreaterThanOrEqual(1);
   });
@@ -135,5 +160,27 @@ describe("AdminPartnerDashboard", () => {
     mockQueryResult.data = makeData({ truncated: true });
     render(<AdminPartnerDashboard />);
     expect(screen.getByText("최근 3000건까지만 셌어요")).toBeTruthy();
+  });
+
+  it("(7) '기간' 버튼을 누르면 시작일·종료일 입력이 보인다", () => {
+    render(<AdminPartnerDashboard />);
+    fireEvent.click(screen.getByRole("button", { name: "기간" }));
+    expect(screen.getByLabelText("시작일")).toBeTruthy();
+    expect(screen.getByLabelText("종료일")).toBeTruthy();
+  });
+
+  it("(8) 지원 흐름 항목 체크를 누르면 꺼진다", () => {
+    render(<AdminPartnerDashboard />);
+    const box = screen.getByRole("checkbox", { name: /지원서 제출 완료/ }) as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    fireEvent.click(box);
+    expect(box.checked).toBe(false);
+  });
+
+  it("(9) 지원 흐름 묶음 체크를 누르면 4개가 모두 켜진다", () => {
+    render(<AdminPartnerDashboard />);
+    fireEvent.click(screen.getByRole("checkbox", { name: /^지원 흐름/ }));
+    const visit = screen.getByRole("checkbox", { name: /지원 페이지 방문/ }) as HTMLInputElement;
+    expect(visit.checked).toBe(true);
   });
 });

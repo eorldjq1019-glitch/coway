@@ -1,0 +1,261 @@
+.ptrend,
+.ptrend-card {
+  min-width: 0;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border, #e2e8f0);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.ptrend {
+  margin-bottom: 16px;
+}
+
+.ptrend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.ptrend-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+
+.ptrend-range,
+.ptrend-hint,
+.ptrend-note,
+.ptrend-state,
+.ptrend-card-count,
+.ptrend-desc {
+  font-size: 12px;
+  color: var(--admin-text-muted, #64748b);
+}
+
+.ptrend-range {
+  margin: 4px 0 0;
+}
+
+.ptrend-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ptrend-periods {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ptrend-period {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border, #e2e8f0);
+  background: transparent;
+  color: var(--admin-text-main);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ptrend-period[aria-pressed="true"] {
+  background: var(--admin-accent, #2563eb);
+  border-color: var(--admin-accent, #2563eb);
+  color: var(--admin-on-accent, #ffffff);
+}
+
+.ptrend-period:focus-visible,
+.ptrend input:focus-visible,
+.ptrend-card input:focus-visible {
+  outline: 2px solid var(--admin-accent, #2563eb);
+  outline-offset: 2px;
+}
+
+.ptrend-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--admin-text-main);
+  cursor: pointer;
+}
+
+.ptrend input[type="checkbox"],
+.ptrend-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--admin-accent, #2563eb);
+}
+
+.ptrend-rangebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.ptrend-rangebar input[type="date"] {
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border, #e2e8f0);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+}
+
+.ptrend-error {
+  font-size: 12px;
+  color: var(--admin-danger-text, #b91c1c);
+}
+
+.ptrend-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 280px;
+  margin: 0;
+}
+
+.ptrend-chart {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+
+.ptrend-chart svg {
+  display: block;
+}
+
+.ptrend-grid {
+  stroke: var(--admin-border, #e2e8f0);
+  stroke-width: 1;
+}
+
+.ptrend-guide {
+  stroke: var(--admin-text-muted, #64748b);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.ptrend-axis {
+  fill: var(--admin-text-muted, #64748b);
+  font-size: 11px;
+}
+
+.ptrend-tip {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 2;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--admin-border, #e2e8f0);
+  background: var(--admin-card);
+  color: var(--admin-text-main);
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.ptrend-tip-label {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.ptrend-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ptrend-tip-prev {
+  color: var(--admin-text-muted, #64748b);
+}
+
+.ptrend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.ptrend-note {
+  margin: 8px 0 0;
+}
+
+.ptrend-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ptrend-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.ptrend-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--admin-text-main);
+}
+
+.ptrend-card-count {
+  margin-left: auto;
+}
+
+.ptrend-item {
+  display: grid;
+  grid-template-columns: auto 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--admin-border, #e2e8f0);
+  cursor: pointer;
+}
+
+.ptrend-item[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ptrend-item-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ptrend-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--admin-text-main);
+}
+
+.ptrend-total {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text-main);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .ptrend-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

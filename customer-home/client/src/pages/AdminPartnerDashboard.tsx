@@ -8,12 +8,8 @@ import { MetricCard } from "@/components/admin/MetricCard";
 import { Button } from "@/components/ui/button";
 import { ExperienceState } from "@/components/ExperienceState";
 import { ADMIN_STATE_TEXT } from "@/lib/adminStateText";
-import {
-  FunnelCard,
-  SourcesCard,
-  WaitingList,
-  waitedLabel,
-} from "@/components/admin/partner-dashboard/DashboardSections";
+import { WaitingList, waitedLabel } from "@/components/admin/partner-dashboard/DashboardSections";
+import { TrendPanel } from "@/components/admin/partner-dashboard/TrendPanel";
 import { SiteCheckCard, WeekdayCard } from "@/components/admin/partner-dashboard/DashboardSideCards";
 import { PARTNER_DASHBOARD_TEXT as T } from "@/components/admin/partner-dashboard/partnerDashboardTexts";
 import "./AdminPartnerDashboard.css";
@@ -91,10 +87,9 @@ export default function AdminPartnerDashboard() {
           icon={Users}
         />
       </div>
+      <TrendPanel />
       <div className="pdash-grid">
         <WaitingList items={d.waiting} onSelect={setLocation} />
-        <FunnelCard funnel={d.funnel30} />
-        <SourcesCard sources={d.sources30} total={d.sourcesTotal} />
         <WeekdayCard thisWeek={d.weekday.thisWeek} lastWeek={d.weekday.lastWeek} />
         <SiteCheckCard
           contentUpdatedAt={d.contentUpdatedAt}
