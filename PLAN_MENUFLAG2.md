@@ -471,7 +471,7 @@ git commit -m "feat(admin): MENUFLAG2 첫 화면 스위치 + 왼쪽 메뉴 묶�
 
 ## 보고
 
-`REPORT_MENUFLAG2.md` 는 만들지 않는다. 끝나면 verify 마지막 출력 20줄과 커밋 해시만 답한다.
+보고서 파일은 만들지 않는다. 끝나면 verify 마지막 출력 20줄과 커밋 해시만 답한다.
 
 ## 금지(마지막 확인)
 
