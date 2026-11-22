@@ -87,3 +87,12 @@ describe("buildSeries", () => {
     expect(s.start).toEqual([0, 1, 0]);
   });
 });
+
+describe("kstYmd", () => {
+  it("UTC 시각을 KST 날짜로 바꾼다(자정 경계·연말·윤년 아닌 2월)", () => {
+    expect(kstYmd(Date.UTC(2026, 10, 21, 14, 59, 59))).toBe("2026-11-21");
+    expect(kstYmd(Date.UTC(2026, 10, 21, 15, 0, 0))).toBe("2026-11-22");
+    expect(kstYmd(Date.UTC(2025, 11, 31, 15, 0, 0))).toBe("2026-01-01");
+    expect(kstYmd(Date.UTC(2026, 1, 28, 15, 0, 0))).toBe("2026-03-01");
+  });
+});

@@ -25,8 +25,10 @@ export interface SeriesRange {
   dayCount: number;
 }
 
+// PDTREND1K: KST 로 옮긴 시각의 UTC 연·월·일 = KST 날짜(날마다 수천 번 불려 Intl 포매터 대신 직접 읽는다)
 export function kstYmd(ms: number): string {
-  return new Date(ms + KST_OFFSET_MS).toISOString().slice(0, 10);
+  const d = new Date(ms + KST_OFFSET_MS);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
 /** "YYYY-MM-DD"(KST) 두 개 → 시작일 KST 0시(UTC ms)와 날 수. 형식·순서·최대 길이를 어기면 null */

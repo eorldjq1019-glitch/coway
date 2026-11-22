@@ -13,7 +13,14 @@ describe("AdminNavAccordion.rp1", () => {
   });
 
   beforeEach(() => {
-    localStorage.clear();
+    const store = new Map<string, string>();
+    const mem = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, String(v)); },
+      removeItem: (k: string) => { store.delete(k); },
+      clear: () => { store.clear(); },
+    };
+    Object.defineProperty(globalThis, "localStorage", { value: mem, configurable: true, writable: true });
   });
 
   const renderWithFlag = (ui: React.ReactElement) => {

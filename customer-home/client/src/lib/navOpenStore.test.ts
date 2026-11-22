@@ -3,7 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NAV_OPEN_KEY, readNavOpen, writeNavOpen } from "./navOpenStore";
 
 describe("MENUFLAG2 navOpenStore", () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    const store = new Map<string, string>();
+    const mem = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, String(v)); },
+      removeItem: (k: string) => { store.delete(k); },
+      clear: () => { store.clear(); },
+    };
+    Object.defineProperty(globalThis, "localStorage", { value: mem, configurable: true, writable: true });
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it("저장한 것이 없으면 빈 객체", () => {
@@ -28,8 +37,8 @@ describe("MENUFLAG2 navOpenStore", () => {
   });
 
   it("저장소가 막혀도 오류를 내지 않는다", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+    vi.spyOn(localStorage, "getItem").mockImplementation(() => { throw new Error("blocked"); });
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => { throw new Error("blocked"); });
     expect(readNavOpen()).toEqual({});
     expect(() => writeNavOpen("today", true)).not.toThrow();
   });

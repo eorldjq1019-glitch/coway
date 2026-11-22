@@ -1,6 +1,5 @@
 import { useContext } from "react";
 import { Redirect } from "wouter";
-import { lazyWithReload as lazy } from "@/lib/lazyWithReload";
 import { FlagContext } from "@/contexts/FlagContext";
 import { trpc } from "@/lib/trpc";
 import { menuFlagKeyOf } from "@shared/adminMenuFlags";
@@ -8,8 +7,8 @@ import { buildNavFlagRecord, firstVisibleNavHref } from "@/lib/adminNavVisibilit
 import { AdminLoadingScreen } from "@/components/admin/AdminLoadingScreen";
 import { AdminFeatureOffNotice } from "@/components/admin/AdminFeatureOffNotice";
 import { AdminProtected } from "./AdminAuth";
+import AdminDashboard from "./AdminDashboard";
 
-const AdminDashboard = lazy(() => import("./AdminDashboard"));
 const HOME_FLAG = menuFlagKeyOf("/") ?? "menu_dashboard";
 
 // MENUFLAG2: home screen switched off -> go to the first menu this user can see
