@@ -1,6 +1,7 @@
 ---
 intent: LIVEOFF1 — 운영 실주행 QA(live.mjs)가 운영에서 꺼 둔 메뉴 화면의 안내("지금은 꺼져 있는 기능입니다")를 로딩 미완료·관리자 화면 없음으로 오판해 화면마다 90초씩 기다리고 위반으로 적는다. 이 안내를 "꺼진 기능" 방문으로 알아보게 해, 꺼진 화면은 준비 완료로 보고 관리자 화면·역할 라벨·다크 검사만 건너뛴다(로그인 화면 감지는 그대로)
 risk: medium
+bundle: "배포 직전 운영 실주행에서만 드러난 QA 도구 결함이라 MENUFLAG2 묶음의 마지막 보정으로 단독 처리"
 owns:
   - "customer-home/scripts/admin-qa/live.mjs"
   - "customer-home/scripts/admin-qa/live-visit.mjs"
