@@ -1,9 +1,6 @@
 import React, { useState, useContext, useMemo, useEffect } from "react";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { normalizeRole } from "@shared/roles";
-import { isNavVisible, NAV_FLAG_MAP } from "@shared/adminNavFlags";
-import { MENU_FLAG_KEYS } from "@shared/adminMenuFlags";
 import { FlagContext } from "@/contexts/FlagContext";
 import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import {
@@ -13,6 +10,8 @@ import {
   matchesNavSearch,
   NAV_GROUPS,
 } from "@/lib/adminNavGroups";
+import { buildNavFlagRecord, visibleNavGroups } from "@/lib/adminNavVisibility";
+import { readNavOpen, writeNavOpen } from "@/lib/navOpenStore";
 import { AdminNavSearchNotice } from "./AdminNavSearchNotice";
 import "./AdminNavAccordion.css";
 
@@ -51,22 +50,15 @@ export function AdminNavAccordion({
 }: AdminNavAccordionProps) {
   const [search, setSearch] = useState("");
   const isFlagEnabled = useContext(FlagContext);
-  const flagRecord = useMemo(() => {
-    const rec: Record<string, boolean> = {};
-    for (const key of [...Object.values(NAV_FLAG_MAP), ...MENU_FLAG_KEYS]) {
-      rec[key] = isFlagEnabled(key);
-    }
-    return rec;
-  }, [isFlagEnabled]);
-  const normalized = normalizeRole(userRole);
-  const userRank = ROLE_RANK[normalized] ?? 0;
+  const flagRecord = useMemo(() => buildNavFlagRecord(isFlagEnabled), [isFlagEnabled]);
 
   const effectivePath = activeHrefOf(currentPath);
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const saved = readNavOpen();
     const init: Record<string, boolean> = {};
     for (const g of NAV_GROUPS) {
-      init[g.id] = g.id === "today" || g.items.some((i) => i.href === effectivePath);
+      init[g.id] = saved[g.id] ?? (g.id === "today" || g.items.some((i) => i.href === effectivePath));
     }
     return init;
   });
@@ -78,31 +70,20 @@ export function AdminNavAccordion({
   }, [effectivePath]);
 
   const toggleGroup = (id: string) => {
-    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+    const next = !openGroups[id];
+    writeNavOpen(id, next);
+    setOpenGroups((prev) => ({ ...prev, [id]: next }));
   };
 
   const hasEmail = search.includes("@");
   const isSearching = !hasEmail && search.trim().length > 0;
 
-  const filteredGroups = NAV_GROUPS.map((group) => {
-    if (group.id === "super_admin" && userRank < (ROLE_RANK.super_admin ?? 5)) {
-      return { ...group, visibleItems: [] };
-    }
-
-    const visibleItems = group.items
-      .filter((item) => {
-        if (menuGrants && typeof menuGrants === "object") {
-          if (item.menuId) {
-            return menuGrants[item.menuId] === true;
-          }
-          return userRank >= (ROLE_RANK[item.minRole] ?? 0);
-        }
-        return userRank >= (ROLE_RANK[item.minRole] ?? 0);
-      })
-      .filter((item) => isNavVisible(item.href.slice(ADMIN_BASE.length) || "/", flagRecord ?? {}))
-      .filter((item) => !isSearching || matchesNavSearch(item, search));
-    return { ...group, visibleItems };
-  }).filter((g) => g.visibleItems.length > 0);
+  const filteredGroups = visibleNavGroups(userRole, menuGrants, flagRecord)
+    .map((group) => ({
+      ...group,
+      visibleItems: isSearching ? group.visibleItems.filter((item) => matchesNavSearch(item, search)) : group.visibleItems,
+    }))
+    .filter((g) => g.visibleItems.length > 0);
 
   return (
     <div>

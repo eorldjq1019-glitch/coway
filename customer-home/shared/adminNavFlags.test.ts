@@ -60,4 +60,10 @@ describe("adminNavFlags - Feature Flag Navigation Filter", () => {
     expect(isNavVisible("/partner-dashboard", { partner_recruiting: true, menu_partner_dashboard: false })).toBe(false);
     expect(isNavVisible("/partner-leads", { partner_recruiting: true, menu_partner_dashboard: false })).toBe(true);
   });
+
+  it("MENUFLAG2: menu_dashboard 꺼짐 → 첫 화면만 숨김", () => {
+    expect(isNavVisible("/", { menu_dashboard: false })).toBe(false);
+    expect(isNavVisible("/", { menu_dashboard: true })).toBe(true);
+    expect(isNavVisible("/inbox", { menu_dashboard: false })).toBe(true);
+  });
 });

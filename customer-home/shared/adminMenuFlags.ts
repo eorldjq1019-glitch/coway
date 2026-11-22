@@ -1,5 +1,5 @@
 // MENUFLAG1: 관리자 사이드바 메뉴를 개발자 기능 스위치에서 묶음째·하나씩 끄고 켠다(사장님 11-22).
-// 첫 화면("/")과 기능 스위치 화면("/developer/features")은 끄면 되돌릴 길이 막혀 넣지 않는다.
+// 기능 스위치 화면("/developer/features")은 끄면 되돌릴 길이 막혀 넣지 않는다. 첫 화면("/")은 끄면 보이는 첫 메뉴로 보낸다(MENUFLAG2).
 export interface MenuFlagDef {
   key: string;
   path: string;
@@ -16,6 +16,7 @@ export const MENU_FLAG_GROUP_LABELS: Record<string, string> = {
 };
 
 export const MENU_FLAG_DEFS: readonly MenuFlagDef[] = [
+  { key: "menu_dashboard", path: "/", label: "오늘 지점 현황", group: "today" },
   { key: "menu_inbox", path: "/inbox", label: "내 상담 목록", group: "today" },
   { key: "menu_customers", path: "/customers", label: "상담 관리", group: "today" },
   { key: "menu_insights", path: "/insights", label: "상담 성과 분석", group: "today" },

@@ -86,12 +86,15 @@ async function withFlag({ page, adminDb, base }, key, checkOff, checkOn, checkRo
 // FLAGQA1C: 메뉴 그룹은 처음에 접혀 있어 항목이 그려지지 않는다. 그룹 제목이 없으면 0(꺼짐), 있으면 펼친 뒤 센다.
 // FLAGQA1E: 사이드바 항목은 a 가 아니라 button.admin-nav-item 이라 그룹 안 버튼 수를 센다.
 // FLAGQA1F: 사이드바가 그려질 때까지 기다리고, has 선택자는 그룹 안쪽 기준으로 쓴다.
+// MENUFLAG2: 묶음 펼침을 브라우저가 기억하므로 이미 펼쳐져 있으면 누르지 않는다.
 async function partnerNavCount(page) {
   await page.locator('nav[aria-label="사이드바 메뉴"] .admin-nav-group-header').first().waitFor({ state: "visible", timeout: 15000 });
   const header = page.locator('nav[aria-label="사이드바 메뉴"] .admin-nav-group-header').filter({ hasText: /^장팀장렌탈$/ });
   if ((await header.count()) === 0) return 0;
-  await header.first().click();
-  await page.waitForTimeout(300);
+  if ((await header.first().getAttribute("aria-expanded")) !== "true") {
+    await header.first().click();
+    await page.waitForTimeout(300);
+  }
   const group = page.locator('nav[aria-label="사이드바 메뉴"] .admin-nav-group').filter({ has: page.locator(".admin-nav-group-header", { hasText: /^장팀장렌탈$/ }) });
   return await group.locator(".admin-nav-item").count();
 }
@@ -212,6 +215,28 @@ export default [
         await gotoAdmin(page, base, "/partner-dashboard");
         if (await bodyHas(page, OFF_TEXT)) fail("/partner-dashboard 켜짐인데 안내 화면이 나옴");
         return { nav };
+      }, "president"),
+  },
+  {
+    id: "flags.menuDashboard.offOn",
+    mode: "ui",
+    page: `${ADMIN_BASE}`,
+    run: (ctx) => withFlag(ctx, "menu_dashboard",
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/");
+        const landed = new URL(page.url()).pathname.replace(/\/+$/, "");
+        if (landed !== `${ADMIN_BASE}/inbox`) fail(`첫 화면 꺼짐인데 ${landed} 에 있음(기대 ${ADMIN_BASE}/inbox)`);
+        if (await bodyHas(page, OFF_TEXT)) fail("첫 화면 꺼짐인데 꺼짐 안내가 나옴(보이는 첫 메뉴로 가야 함)");
+        return { landed };
+      },
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/");
+        const landed = new URL(page.url()).pathname.replace(/\/+$/, "");
+        if (landed !== ADMIN_BASE) fail(`첫 화면 켜짐인데 ${landed} 로 옮겨짐`);
+        if (!(await bodyHas(page, "오늘 지점 현황"))) fail("첫 화면 켜짐인데 오늘 지점 현황이 안 보임");
+        return { landed };
       }, "president"),
   },
 ];

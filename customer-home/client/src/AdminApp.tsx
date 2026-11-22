@@ -15,7 +15,7 @@ import { isNavVisible } from "@shared/adminNavFlags";
 
 const AdminStoreSite = lazy(() => import("./pages/AdminStoreSite"));
 const AdminHomeEditor = lazy(() => import("./pages/AdminHomeEditor"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminHomeRoute = lazy(() => import("./pages/AdminHomeRoute"));
 const AdminAuditLogs = lazy(() => import("./pages/AdminAuditLogs"));
 const AdminCustomers = lazy(() => import("./pages/AdminCustomers"));
 const AdminGrowthStudio = lazy(() => import("./pages/AdminGrowthStudio"));
@@ -60,7 +60,7 @@ export function Router() {
     <Suspense fallback={<PageLoading />}>
       <Switch>
         <Route path={adminPath("/login")} component={AdminLoginPage} />
-        <Route path={ADMIN_BASE}><AdminProtected menuId="dashboard"><AdminDashboard /></AdminProtected></Route>
+        <Route path={ADMIN_BASE}><AdminHomeRoute menuId="dashboard" /></Route>
         <Route path={adminPath("/products")}><AdminProtected menuId="products"><AdminProductCatalog /></AdminProtected></Route>
         <Route path={ADMIN_BASE + "/store-site/home-editor"}><AdminProtected menuId="storeSite" minRole="president"><AdminHomeEditor /></AdminProtected></Route>
         <Route path={adminPath("/store-site")}><AdminProtected menuId="storeSite"><AdminStoreSite /></AdminProtected></Route>
@@ -133,7 +133,7 @@ export function AdminAppContent() {
           </a>
         </div>
       )}
-      {featureOff ? <Suspense fallback={<AdminLoadingScreen />}><AdminFeatureOffNotice /></Suspense> : <Router />}
+      {featureOff && subPath !== "/" ? <Suspense fallback={<AdminLoadingScreen />}><AdminFeatureOffNotice /></Suspense> : <Router />}
     </>
   );
 }

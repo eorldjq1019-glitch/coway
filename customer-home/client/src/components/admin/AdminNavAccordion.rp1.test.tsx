@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 (globalThis as any).React = React;
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { AdminNavAccordion } from "./AdminNavAccordion";
 import { FlagContext } from "@/contexts/FlagContext";
@@ -10,6 +10,10 @@ import { adminPath } from "@/lib/adminPath";
 describe("AdminNavAccordion.rp1", () => {
   afterEach(() => {
     cleanup();
+  });
+
+  beforeEach(() => {
+    localStorage.clear();
   });
 
   const renderWithFlag = (ui: React.ReactElement) => {
@@ -158,5 +162,30 @@ describe("AdminNavAccordion.rp1", () => {
       </FlagContext.Provider>
     );
     expect(screen.getByText("제품 관리")).toBeDefined();
+  });
+
+  it("MENUFLAG2: 묶음을 펼치거나 접은 상태가 다시 열어도 남는다", () => {
+    const view = () => (
+      <AdminNavAccordion currentPath={adminPath("/partner-dashboard")} userRole="president" onNavigate={vi.fn()} />
+    );
+    renderWithFlag(view());
+    expect(screen.queryByText("제품 관리")).toBeNull();
+    expect(screen.getByText("내 상담 목록")).toBeDefined();
+    fireEvent.click(screen.getByText("고객 사이트"));
+    fireEvent.click(screen.getByText("업무"));
+    cleanup();
+    renderWithFlag(view());
+    expect(screen.getByText("제품 관리")).toBeDefined();
+    expect(screen.queryByText("내 상담 목록")).toBeNull();
+  });
+
+  it("MENUFLAG2: 저장한 것이 없으면 예전처럼 업무와 지금 화면 묶음만 펼친다", () => {
+    renderWithFlag(
+      <AdminNavAccordion currentPath={adminPath("/partner-dashboard")} userRole="president" onNavigate={vi.fn()} />
+    );
+    expect(screen.getByText("내 상담 목록")).toBeDefined();
+    expect(screen.getByText("장팀장렌탈 지원자")).toBeDefined();
+    expect(screen.queryByText("제품 관리")).toBeNull();
+    expect(screen.queryByText("가격 규칙")).toBeNull();
   });
 });

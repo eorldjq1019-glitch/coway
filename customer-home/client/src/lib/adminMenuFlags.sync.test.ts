@@ -3,7 +3,7 @@ import { NAV_GROUPS } from "./adminNavGroups";
 import { ADMIN_BASE } from "./adminPath";
 import { MENU_FLAG_DEFS } from "@shared/adminMenuFlags";
 
-const EXCLUDED = ["/", "/developer/features"];
+const EXCLUDED = ["/developer/features"];
 
 describe("MENUFLAG1 사이드바와 메뉴 스위치 목록 정렬", () => {
   it("사이드바 메뉴마다 스위치가 하나씩 있고 주소·이름·묶음·순서가 같다", () => {
