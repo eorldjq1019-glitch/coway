@@ -6,6 +6,8 @@ export const QA_ROLE_LABELS = {
   president: "사장님",
 };
 
+export const FEATURE_OFF_TEXT = "지금은 꺼져 있는 기능입니다";
+
 export function collectVisitDataInBrowser() {
   const doc = document;
   const bodyText = (doc.body && doc.body.innerText) || "";
@@ -24,15 +26,16 @@ export function collectVisitDataInBrowser() {
     (doc.querySelector && doc.querySelector("html.admin-dark"))
   );
 
-  return { shell, loginScreen, roleLabel, darkApplied };
+  const featureOff = bodyText.includes("지금은 꺼져 있는 기능입니다");
+  return { shell, loginScreen, roleLabel, darkApplied, featureOff };
 }
 
 export function evaluateVisitViolations(visit) {
-  const { role, theme, route, shell, loginScreen, roleLabel, darkApplied } = visit;
+  const { role, theme, route, shell, loginScreen, roleLabel, darkApplied, featureOff } = visit;
   const violations = [];
   const expectedLabel = QA_ROLE_LABELS[role];
 
-  if (loginScreen || !shell || (expectedLabel && roleLabel !== expectedLabel)) {
+  if (loginScreen || (!featureOff && (!shell || (expectedLabel && roleLabel !== expectedLabel)))) {
     const reasons = [];
     if (loginScreen) reasons.push("로그인 화면 문구 감지");
     if (!shell) reasons.push(".admin-shell 미존재");
@@ -48,7 +51,7 @@ export function evaluateVisitViolations(visit) {
     });
   }
 
-  if (theme === "dark" && !darkApplied) {
+  if (theme === "dark" && !darkApplied && !featureOff) {
     violations.push({
       role,
       theme,

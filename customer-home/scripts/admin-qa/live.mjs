@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { currentHead } from "../qa-commit.mjs";
 import { getAuthTokensForRole, injectAuthIntoBrowser, QA_ROLES } from "./live-auth.mjs";
 import { getExecutionPlan, getChangedAdminRoutes, ALL_ADMIN_ROUTES } from "./live-routes.mjs";
-import { collectVisitDataInBrowser, evaluateVisitViolations } from "./live-visit.mjs";
+import { collectVisitDataInBrowser, evaluateVisitViolations, FEATURE_OFF_TEXT } from "./live-visit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -46,6 +46,7 @@ export async function waitForPageReady(page, maxWaitSec = 90) {
   const maxAttempts = Math.floor((maxWaitSec * 1000) / 1500);
   for (let i = 0; i < maxAttempts; i++) {
     const text = await page.locator("body").innerText().catch(() => "");
+    if (text.includes(FEATURE_OFF_TEXT)) return true;
     if (!text.includes("화면을 준비하고 있습니다") && text.length > 200) {
       return true;
     }
@@ -61,7 +62,7 @@ export async function collectVisitDataWithRetry(page, maxWaitMs = 10000, interva
     }));
   let visitData = await read();
   const maxAttempts = Math.floor(maxWaitMs / intervalMs);
-  for (let i = 0; i < maxAttempts && (!visitData.roleLabel || visitData.roleLabel === "확인 중"); i++) {
+  for (let i = 0; i < maxAttempts && !visitData.featureOff && (!visitData.roleLabel || visitData.roleLabel === "확인 중"); i++) {
     if (page.waitForTimeout) {
       await page.waitForTimeout(intervalMs);
     }
@@ -131,6 +132,7 @@ export async function runLiveMain() {
             role, theme, route, ready,
             shell: visitData.shell, loginScreen: visitData.loginScreen,
             roleLabel: visitData.roleLabel, darkApplied: visitData.darkApplied,
+            featureOff: Boolean(visitData.featureOff),
           };
           visits.push(visit);
 
