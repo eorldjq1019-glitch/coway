@@ -125,14 +125,14 @@ describe("check-read-budget", () => {
     expect(failRes.errors.some((e) => e.includes("시간 캐시 컬렉션 합계"))).toBe(true);
   });
 
-  it("QAGATE1: 시간 캐시 상한은 20 이고 20 은 통과, 21 은 실패", () => {
-    expect(TIME_CACHED_TOTAL_CAP).toBe(20);
+  it("FLAGREAD1: 시간 캐시 상한은 21 이고 21 은 통과, 22 는 실패", () => {
+    expect(TIME_CACHED_TOTAL_CAP).toBe(21);
     const makeFacts = (count) => ({
       lane: { commit: headCommit },
       ux: { reads: { "/admin": { total: count, byCollection: { system_feature_flags: count } } } },
     });
-    expect(judgeReadBudget(makeFacts(20), { "/admin": 100 }, baseDir).pass).toBe(true);
-    expect(judgeReadBudget(makeFacts(21), { "/admin": 100 }, baseDir).pass).toBe(false);
+    expect(judgeReadBudget(makeFacts(21), { "/admin": 100 }, baseDir).pass).toBe(true);
+    expect(judgeReadBudget(makeFacts(22), { "/admin": 100 }, baseDir).pass).toBe(false);
   });
 
   it("handles legacy numeric data format without deduction", () => {

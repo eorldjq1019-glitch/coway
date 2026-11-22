@@ -14,8 +14,8 @@ export const RENEW_CMD =
 
 // 서버 30초 메모리 캐시라 화면 귀속이 레인 속도에 따라 바뀜 (featureFlags.ts)
 export const TIME_CACHED_COLLECTIONS = ["system_feature_flags"];
-// QAGATE1: 파트너 스위치 서버 차단(FLAGGATE1)이 캐시 만료 뒤 첫 화면에서 스위치 문서 5건을 읽는다(실측 15 = 3회×5). 운영에선 공개 스위치 조회가 어차피 30초마다 캐시를 채워 실제 읽기는 늘지 않는다
-export const TIME_CACHED_TOTAL_CAP = 20;
+// QAGATE1·FLAGREAD1: 파트너 스위치 서버 차단(FLAGGATE1)이 캐시 만료 뒤 첫 화면에서 스위치 문서를 읽는다. MENUFLAG2 가 menu_dashboard 를 더해 문서 7건, 실측 21 = 3회×7. 스위치 문서를 더하면 3씩 늘어난다. 운영에선 공개 스위치 조회가 어차피 30초마다 캐시를 채워 실제 읽기는 늘지 않는다
+export const TIME_CACHED_TOTAL_CAP = 21;
 
 export function getEffectiveReadCount(data) {
   if (typeof data === "number") return data;
