@@ -1,8 +1,8 @@
 {
   "lane": {
-    "commit": "89d5ee4958fa409c271a941774308b690143fb6e",
+    "commit": "ff7aee758e12f4c98557b420cbcc83272a8071ee",
     "mode": "live-readonly",
-    "startedAt": "2026-11-22T11:42:24.217Z",
+    "startedAt": "2026-11-22T22:39:44.241Z",
     "base": "http://localhost:3002",
     "firebaseProject": "coway-2026",
     "roles": [
@@ -120,11 +120,11 @@
       "theme": "light",
       "route": "/partner-referrals",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
+      "roleLabel": "",
       "darkApplied": false,
-      "featureOff": false
+      "featureOff": true
     },
     {
       "role": "president",
@@ -142,11 +142,11 @@
       "theme": "light",
       "route": "/system",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
+      "roleLabel": "",
       "darkApplied": false,
-      "featureOff": false
+      "featureOff": true
     },
     {
       "role": "president",
@@ -175,11 +175,11 @@
       "theme": "light",
       "route": "/pricing-rules",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
+      "roleLabel": "",
       "darkApplied": false,
-      "featureOff": false
+      "featureOff": true
     },
     {
       "role": "president",
@@ -318,11 +318,11 @@
       "theme": "dark",
       "route": "/partner-referrals",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true,
-      "featureOff": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
@@ -340,11 +340,11 @@
       "theme": "dark",
       "route": "/system",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true,
-      "featureOff": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
@@ -373,11 +373,11 @@
       "theme": "dark",
       "route": "/pricing-rules",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "사장님",
-      "darkApplied": true,
-      "featureOff": false
+      "roleLabel": "",
+      "darkApplied": false,
+      "featureOff": true
     },
     {
       "role": "president",
@@ -637,11 +637,11 @@
       "theme": "light",
       "route": "/partner-referrals",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "팀장",
+      "roleLabel": "",
       "darkApplied": false,
-      "featureOff": false
+      "featureOff": true
     },
     {
       "role": "manager",
@@ -758,11 +758,11 @@
       "theme": "light",
       "route": "/partner-referrals",
       "ready": true,
-      "shell": true,
+      "shell": false,
       "loginScreen": false,
-      "roleLabel": "지점장",
+      "roleLabel": "",
       "darkApplied": false,
-      "featureOff": false
+      "featureOff": true
     },
     {
       "role": "branch_manager",
