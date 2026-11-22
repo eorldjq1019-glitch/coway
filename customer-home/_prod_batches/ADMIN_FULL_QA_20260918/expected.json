@@ -165,7 +165,8 @@
    "flags.aiCallcenter.offOn",
    "flags.excelExport.offOn",
    "flags.partnerDocUpload.offOn",
-   "flags.menuItem.offOn"
+   "flags.menuItem.offOn",
+   "flags.menuDashboard.offOn"
   ]
  },
  "excluded": {
