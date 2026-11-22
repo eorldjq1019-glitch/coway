@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { judgeReadBudget, initBudget, updateBaseline, TIME_CACHED_TOTAL_CAP } from "./check-read-budget.mjs";
+import { judgeReadBudget, initBudget, updateBaseline, TIME_CACHED_TOTAL_CAP, TIME_CACHED_CAPS } from "./check-read-budget.mjs";
 import { currentHead } from "./qa-commit.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -133,6 +133,21 @@ describe("check-read-budget", () => {
     });
     expect(judgeReadBudget(makeFacts(21), { "/admin": 100 }, baseDir).pass).toBe(true);
     expect(judgeReadBudget(makeFacts(22), { "/admin": 100 }, baseDir).pass).toBe(false);
+  });
+
+  it("TCACHE2: authLocks·systemConfigs 는 화면 예산에서 빠지고 컬렉션별 상한(6·14)으로만 본다", () => {
+    expect(TIME_CACHED_CAPS).toEqual({ system_feature_flags: 21, authLocks: 6, systemConfigs: 14 });
+    const facts = (a, s) => ({
+      lane: { commit: headCommit },
+      ux: { reads: { "/admin/x": { total: 10 + a + s, byCollection: { users: 10, authLocks: a, systemConfigs: s } } } },
+    });
+    expect(judgeReadBudget(facts(6, 14), { "/admin/x": 10 }, baseDir).pass).toBe(true);
+    const overA = judgeReadBudget(facts(7, 0), { "/admin/x": 10 }, baseDir);
+    expect(overA.pass).toBe(false);
+    expect(overA.errors.some((e) => e.includes("authLocks 7건 > 상한 6"))).toBe(true);
+    const overS = judgeReadBudget(facts(0, 15), { "/admin/x": 10 }, baseDir);
+    expect(overS.pass).toBe(false);
+    expect(overS.errors.some((e) => e.includes("systemConfigs 15건 > 상한 14"))).toBe(true);
   });
 
   it("handles legacy numeric data format without deduction", () => {
