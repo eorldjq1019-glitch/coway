@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadPartnerDashboard } from "./partnerDashboard.js";
+import { clearAllReadCache } from "./readCache.js";
 
 type MockDoc = { id: string; data: Record<string, unknown> };
 const whereCalls: Array<{ col: string; field: string; op: string; val: unknown }> = [];
@@ -49,6 +50,7 @@ const NOW = Date.UTC(2026, 10, 19, 3, 0, 0);
 
 describe("loadPartnerDashboard", () => {
   beforeEach(() => {
+    clearAllReadCache();
     whereCalls.length = 0;
     limitCalls.length = 0;
     throwCollections = new Set();
@@ -87,7 +89,7 @@ describe("loadPartnerDashboard", () => {
       val: ["pending", "approved", "rejected"],
     });
     expect(limitCalls).toContainEqual({ col: "consultationRequests", n: 3000 });
-    expect(res.funnel30).toEqual({ visitors: 40, applyStarts: 12, applySubmits: 5, approved: 0 });
+    expect(res.funnel30).toEqual({ visitors: 40, applyStarts: 12, applySubmits: 1, approved: 0 });
     const json = JSON.stringify(res);
     expect(json).not.toContain("010-0000-0000");
     expect(json).not.toContain("test@example.com");
@@ -117,6 +119,7 @@ describe("loadPartnerDashboard", () => {
     expect((branchQueries[0].val as string[]).length).toBe(10);
     expect((branchQueries[1].val as string[]).length).toBe(1);
     expect(res.funnel30.visitors).toBeNull();
+    expect(res.funnel30.applySubmits).toBe(1);
     expect(res.complianceOpen).toBeNull();
     expect(mockLoadAnalyticsSummary).not.toHaveBeenCalled();
     expect(res.docsPending).toBe(1);

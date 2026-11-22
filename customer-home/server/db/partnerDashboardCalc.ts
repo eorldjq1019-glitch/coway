@@ -43,7 +43,7 @@ export function classifySource(utmSource: unknown, referralCode: unknown): strin
     const low = rawUtm.toLowerCase();
     if (low.includes("naver")) return "네이버";
     if (low.includes("kakao")) return "카카오";
-    if (low.includes("instagram") || low === "ig" || low.startsWith("ig_")) return "인스타그램";
+    if (low.includes("insta") || low === "ig" || low.startsWith("ig_")) return "인스타그램";
     if (low.includes("google")) return "구글";
     if (low.includes("youtube")) return "유튜브";
     return rawUtm;

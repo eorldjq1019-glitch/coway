@@ -42,6 +42,8 @@ describe("partnerDashboardCalc", () => {
     expect(classifySource("KAKAO", null)).toBe("카카오");
     expect(classifySource("ig", null)).toBe("인스타그램");
     expect(classifySource("instagram_ad", null)).toBe("인스타그램");
+    expect(classifySource("insta", null)).toBe("인스타그램");
+    expect(classifySource("Insta_story", null)).toBe("인스타그램");
     expect(classifySource("google", null)).toBe("구글");
     expect(classifySource("YouTube", null)).toBe("유튜브");
     expect(classifySource("danggeun", null)).toBe("danggeun");

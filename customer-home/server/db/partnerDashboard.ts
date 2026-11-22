@@ -1,64 +1,15 @@
 import type { BranchScope } from "../../shared/branchScope.js";
 import { firestore } from "../_core/firestore.js";
-import { CONSULTATIONS } from "./collections.js";
 import { Timestamp } from "firebase-admin/firestore";
 import { loadAnalyticsSummary } from "./analyticsSummary.js";
-import { isPartnerApplication } from "../leadSourceMatch.js";
-import {
-  DAY_MS,
-  kstMonthStart,
-  summarizeApplicants,
-  toMs,
-  type ApplicantRow,
-} from "./partnerDashboardCalc.js";
-import { APPLICANT_STATUSES, toApplicantRow } from "./partnerDashboardRows.js";
+import { DAY_MS, kstMonthStart, summarizeApplicants, toMs } from "./partnerDashboardCalc.js";
+import { loadApplicantRowsCached } from "./partnerApplicants.js";
 
 export async function loadPartnerDashboard(scope: BranchScope, nowMs = Date.now()) {
-  const applicantMap = new Map<string, ApplicantRow>();
-  let truncated = false;
-
-  if (scope.kind === "all") {
-    const snap = await firestore
-      .collection(CONSULTATIONS)
-      .where("partnerApprovalStatus", "in", ["pending", "approved", "rejected"])
-      .limit(3000)
-      .get();
-    if (snap.size >= 3000) truncated = true;
-    for (const doc of snap.docs) {
-      const data = doc.data() as Record<string, unknown>;
-      if (isPartnerApplication(data) && !data.isPurged) {
-        applicantMap.set(doc.id, toApplicantRow(doc.id, data));
-      }
-    }
-  } else if (scope.ids.length > 0) {
-    const chunks: string[][] = [];
-    for (let i = 0; i < scope.ids.length; i += 10) {
-      chunks.push(scope.ids.slice(i, i + 10));
-    }
-    const snaps = await Promise.all(
-      chunks.map((chunk) =>
-        firestore.collection(CONSULTATIONS).where("branchId", "in", chunk).limit(3000).get(),
-      ),
-    );
-    for (const snap of snaps) {
-      if (snap.size >= 3000) truncated = true;
-      for (const doc of snap.docs) {
-        const data = doc.data() as Record<string, unknown>;
-        if (
-          typeof data.partnerApprovalStatus === "string" &&
-          APPLICANT_STATUSES.has(data.partnerApprovalStatus) &&
-          isPartnerApplication(data) &&
-          !data.isPurged
-        ) {
-          applicantMap.set(doc.id, toApplicantRow(doc.id, data));
-        }
-      }
-    }
-  }
-
-  const applicantIds = new Set(applicantMap.keys());
+  const { rows, truncated } = await loadApplicantRowsCached(scope);
+  const applicantIds = new Set(rows.map((r) => r.id));
   const scopeIdSet = scope.kind === "only" ? new Set(scope.ids) : null;
-  const summary = summarizeApplicants(Array.from(applicantMap.values()), nowMs);
+  const summary = summarizeApplicants(rows, nowMs);
 
   let docsPending = 0;
   try {
@@ -102,7 +53,6 @@ export async function loadPartnerDashboard(scope: BranchScope, nowMs = Date.now(
 
   let visitors: number | null = null;
   let applyStarts: number | null = null;
-  let applySubmits: number | null = null;
   if (scope.kind === "all") {
     try {
       const analytics = await loadAnalyticsSummary({
@@ -112,12 +62,10 @@ export async function loadPartnerDashboard(scope: BranchScope, nowMs = Date.now(
       });
       visitors = analytics.uniqueVisitors;
       applyStarts = analytics.funnel.find((f) => f.stage === "apply_start")?.count ?? 0;
-      applySubmits = analytics.funnel.find((f) => f.stage === "apply_submit")?.count ?? 0;
     } catch {
       console.warn("[partnerDashboard] analytics failed");
       visitors = null;
       applyStarts = null;
-      applySubmits = null;
     }
   }
 
@@ -173,7 +121,7 @@ export async function loadPartnerDashboard(scope: BranchScope, nowMs = Date.now(
     funnel30: {
       visitors,
       applyStarts,
-      applySubmits,
+      applySubmits: summary.sourcesTotal,
       approved: summary.approved30,
     },
     contentUpdatedAt,
