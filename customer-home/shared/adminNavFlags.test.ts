@@ -51,4 +51,13 @@ describe("adminNavFlags - Feature Flag Navigation Filter", () => {
     expect(isNavVisible("/callcenter", { ai_callcenter: false })).toBe(false);
     expect(isNavVisible("/partner-leads", { ai_callcenter: false })).toBe(true);
   });
+  it("MENUFLAG1: 메뉴 스위치가 꺼지면 그 메뉴만 숨김", () => {
+    expect(isNavVisible("/inbox", { menu_inbox: false })).toBe(false);
+    expect(isNavVisible("/inbox", { menu_inbox: true })).toBe(true);
+    expect(isNavVisible("/inbox", {})).toBe(true);
+    expect(isNavVisible("/customers", { menu_inbox: false })).toBe(true);
+    expect(isNavVisible("/", { menu_inbox: false })).toBe(true);
+    expect(isNavVisible("/partner-dashboard", { partner_recruiting: true, menu_partner_dashboard: false })).toBe(false);
+    expect(isNavVisible("/partner-leads", { partner_recruiting: true, menu_partner_dashboard: false })).toBe(true);
+  });
 });

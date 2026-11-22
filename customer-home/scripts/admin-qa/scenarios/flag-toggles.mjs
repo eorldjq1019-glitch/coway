@@ -188,4 +188,30 @@ export default [
         return { api: "partnerDocsView 403 아님" };
       }),
   },
+  {
+    id: "flags.menuItem.offOn",
+    mode: "ui",
+    page: `${ADMIN_BASE}/partner-dashboard`,
+    run: (ctx) => withFlag(ctx, "menu_partner_dashboard",
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/");
+        const nav = await partnerNavCount(page);
+        if (nav !== PARTNER_NAV.length - 1) fail(`현황 메뉴만 꺼졌는데 장팀장렌탈 메뉴가 ${nav}개 보임`);
+        await gotoAdmin(page, base, "/partner-dashboard");
+        if (!(await bodyHas(page, OFF_TEXT))) fail("/partner-dashboard 꺼짐인데 안내 화면이 안 나옴");
+        await gotoAdmin(page, base, "/partner-leads");
+        if (await bodyHas(page, OFF_TEXT)) fail("/partner-leads 는 켜짐인데 안내 화면이 나옴");
+        return { nav };
+      },
+      async () => {
+        const { page, base } = ctx;
+        await gotoAdmin(page, base, "/");
+        const nav = await partnerNavCount(page);
+        if (nav !== PARTNER_NAV.length) fail(`현황 메뉴 켜짐인데 장팀장렌탈 메뉴가 ${nav}개만 보임`);
+        await gotoAdmin(page, base, "/partner-dashboard");
+        if (await bodyHas(page, OFF_TEXT)) fail("/partner-dashboard 켜짐인데 안내 화면이 나옴");
+        return { nav };
+      }, "president"),
+  },
 ];

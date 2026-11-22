@@ -1,7 +1,7 @@
 import { formatFlagCategory } from "./featureFlagLabels";
 
 // 기능 스위치 화면의 구역 순서(FLAGGROUP1, 사장님 11-21 "목록별로 안 나오면 어디껀지도 모르잖아").
-export const FLAG_CATEGORY_ORDER: readonly string[] = ["COMMERCE", "AI_CTI", "PARTNERS", "SHOWROOM", "SYSTEM"];
+export const FLAG_CATEGORY_ORDER: readonly string[] = ["COMMERCE", "AI_CTI", "PARTNERS", "SHOWROOM", "SYSTEM", "MENU_today", "MENU_showroom", "MENU_partners", "MENU_operations", "MENU_super_admin"];
 const OTHER = "OTHER";
 
 export interface FlagGroup<T> {

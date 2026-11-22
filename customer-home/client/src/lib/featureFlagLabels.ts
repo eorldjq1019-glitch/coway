@@ -1,3 +1,5 @@
+import { menuFlagCategoryLabel } from "@shared/adminMenuFlags";
+
 export const FEATURE_FLAG_CATEGORY_LABELS: Record<string, string> = {
   SHOWROOM: "고객 화면",
   COMMERCE: "상담·견적",
@@ -21,7 +23,7 @@ export const FEATURE_FLAG_STATUS_LABELS: Record<string, string> = {
 
 export function formatFlagCategory(category?: string | null): string {
   if (!category) return "";
-  return FEATURE_FLAG_CATEGORY_LABELS[category] ?? category;
+  return FEATURE_FLAG_CATEGORY_LABELS[category] ?? menuFlagCategoryLabel(category) ?? category;
 }
 
 export function formatFlagScope(scope?: string | null): string {

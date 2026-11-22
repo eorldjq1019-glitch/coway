@@ -1,3 +1,5 @@
+import { isMenuFlagKey } from "./adminMenuFlags.js";
+
 export type FlagWiring = "server" | "menu" | "client" | "none";
 
 export const FLAG_WIRING: Record<string, FlagWiring> = {
@@ -23,11 +25,11 @@ export const FLAG_WIRING_LABEL: Record<FlagWiring, string> = {
 };
 
 export function flagWiringOf(key: string): FlagWiring {
-  return FLAG_WIRING[key] ?? "none";
+  return FLAG_WIRING[key] ?? (isMenuFlagKey(key) ? "menu" : "none");
 }
 
 export const EMERGENCY_EXEMPT_FLAGS: readonly string[] = ["emergency_killswitch", "online_quote"];
 
 export function isEmergencyExempt(key: string): boolean {
-  return EMERGENCY_EXEMPT_FLAGS.includes(key);
+  return EMERGENCY_EXEMPT_FLAGS.includes(key) || isMenuFlagKey(key);
 }

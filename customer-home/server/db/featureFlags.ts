@@ -9,7 +9,7 @@ export interface FeatureFlag {
   key: string;
   name: string;
   description: string;
-  category: "SHOWROOM" | "COMMERCE" | "AI_CTI" | "PARTNERS" | "SYSTEM";
+  category: "SHOWROOM" | "COMMERCE" | "AI_CTI" | "PARTNERS" | "SYSTEM" | `MENU_${string}`;
   isEnabled: boolean;
   disabledMessage: string;
   targetScope: "ALL" | "CLIENT_ONLY" | "ADMIN_ONLY";

@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { normalizeRole } from "@shared/roles";
 import { isNavVisible, NAV_FLAG_MAP } from "@shared/adminNavFlags";
+import { MENU_FLAG_KEYS } from "@shared/adminMenuFlags";
 import { FlagContext } from "@/contexts/FlagContext";
 import { ADMIN_BASE, adminPath } from "@/lib/adminPath";
 import {
@@ -52,7 +53,7 @@ export function AdminNavAccordion({
   const isFlagEnabled = useContext(FlagContext);
   const flagRecord = useMemo(() => {
     const rec: Record<string, boolean> = {};
-    for (const key of Object.values(NAV_FLAG_MAP)) {
+    for (const key of [...Object.values(NAV_FLAG_MAP), ...MENU_FLAG_KEYS]) {
       rec[key] = isFlagEnabled(key);
     }
     return rec;

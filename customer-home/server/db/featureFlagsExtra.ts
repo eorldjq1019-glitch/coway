@@ -1,4 +1,18 @@
 import type { FeatureFlag } from "./featureFlags.js";
+import { MENU_FLAG_DEFS, MENU_FLAG_DISABLED_MESSAGE, menuFlagCategoryOf, menuFlagDescription } from "../../shared/adminMenuFlags.js";
+
+// MENUFLAG1: 사이드바 메뉴 스위치(기본 켜짐, 관리자 화면 전용).
+export const MENU_FLAGS: FeatureFlag[] = MENU_FLAG_DEFS.map((d) => ({
+  key: d.key,
+  name: `${d.label} 메뉴`,
+  description: menuFlagDescription(d),
+  category: menuFlagCategoryOf(d.group),
+  isEnabled: true,
+  disabledMessage: MENU_FLAG_DISABLED_MESSAGE,
+  targetScope: "ADMIN_ONLY",
+  updatedBy: "system",
+  updatedAt: new Date(),
+}));
 
 export const EXTRA_FLAGS: FeatureFlag[] = [
   {
@@ -72,4 +86,5 @@ export const EXTRA_FLAGS: FeatureFlag[] = [
     updatedBy: "system",
     updatedAt: new Date(),
   },
+  ...MENU_FLAGS,
 ];

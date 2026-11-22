@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FLAG_WIRING_LABEL, flagWiringOf } from "./featureFlagWiring";
+import { FLAG_WIRING_LABEL, flagWiringOf, isEmergencyExempt } from "./featureFlagWiring";
 import "../server/db/featureFlagsExtra.js";
 
 describe("featureFlagWiring", () => {
@@ -24,5 +24,12 @@ describe("featureFlagWiring", () => {
     expect(fresh.flagWiringOf("agent_confirm_sms")).toBe("server");
     expect(fresh.flagWiringOf("partner_recruiting")).toBe("server");
     expect(fresh.flagWiringOf("ai_callcenter")).toBe("menu");
+  });
+  it("MENUFLAG1: 메뉴 키는 menu 연결이고 비상 셧다운에서 면제", () => {
+    expect(flagWiringOf("menu_inbox")).toBe("menu");
+    expect(flagWiringOf("menu_partner_dashboard")).toBe("menu");
+    expect(isEmergencyExempt("menu_inbox")).toBe(true);
+    expect(isEmergencyExempt("online_quote")).toBe(true);
+    expect(isEmergencyExempt("sms_send")).toBe(false);
   });
 });

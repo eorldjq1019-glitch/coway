@@ -69,6 +69,11 @@ describe("FLAGGROUP1 groupFlagsByCategory", () => {
     const total = groups.reduce((sum, g) => sum + g.flags.length, 0);
     expect(total).toBe(4);
   });
+  it("MENUFLAG1: puts menu groups after the five feature groups in sidebar order with 메뉴 labels", () => {
+    const groups = groupFlagsByCategory([{ category: "MENU_partners" }, { category: "SYSTEM" }, { category: "MENU_today" }]);
+    expect(groups.map((g) => g.category)).toEqual(["SYSTEM", "MENU_today", "MENU_partners"]);
+    expect(groups.map((g) => g.label)).toEqual(["시스템", "메뉴 · 업무", "메뉴 · 장팀장렌탈"]);
+  });
 });
 
 describe("FLAGBULK1 groupToggleConfirm", () => {
