@@ -141,6 +141,14 @@ export async function cachedPublicRead<T>(
           const res = await withLoadLock(
             key,
             async () => {
+              if (redis) {
+                try {
+                  const ready = await redis.get<string | T>(`pub:v1:${key}`);
+                  if (ready !== null && ready !== undefined) return typeof ready === "string" ? JSON.parse(ready) : ready;
+                } catch {
+                  // 재확인 실패는 적재로 진행
+                }
+              }
               const freshData = await loader();
               if (breakerOpen && probeAcquired) await closeFirestoreBreaker();
               void primePublicRead(key, freshData, { memoryMs, redisSec: opts?.redisSec });

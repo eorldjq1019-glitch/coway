@@ -82,6 +82,12 @@ describe("SUP5B3: dogpiling lock, single Supabase check, cron error status, and 
     expect(redisDelCalls).toBe(0);
     expect(redisStore.get("pub:v1:loadlock:foreign-key")).toBe("foreign-token-abc");
 
+    let snapSeq = 0;
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string) => {
+      if (String(url).includes("public_snapshots")) await new Promise((r) => setTimeout(r, [0, 80, 160][snapSeq++] ?? 0));
+      return { ok: false };
+    }) as unknown as typeof fetch;
+
     let cprCalls = 0;
     const cprLoader = async () => { cprCalls++; await new Promise((r) => setTimeout(r, 30)); return "cpr-data"; };
     const cprRes = await Promise.all([
