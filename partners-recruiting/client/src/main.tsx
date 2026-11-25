@@ -7,6 +7,7 @@ import App from "./App";
 import "./index.css";
 import { initClientMonitoring } from "@/lib/monitoring";
 import { initTrack } from "./lib/track";
+import { installDevtoolsKeyBlock } from "./lib/blockDevtoolsKeys";
 
 initClientMonitoring();
 initTrack();
@@ -33,6 +34,8 @@ document.addEventListener("contextmenu", (event) => {
   if (target.closest("input, textarea, [contenteditable]")) return;
   event.preventDefault();
 });
+
+installDevtoolsKeyBlock(document);
 
 createRoot(document.getElementById("root")!).render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>

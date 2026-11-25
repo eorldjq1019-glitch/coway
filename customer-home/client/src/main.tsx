@@ -8,6 +8,7 @@ import CustomerApp from "./CustomerApp";
 import { createAppClient } from "./lib/createAppClient";
 import { CHUNK_RELOAD_KEY, isChunkLoadError } from "./lib/lazyWithReload";
 import { initTrack } from "./lib/track";
+import { installDevtoolsKeyBlock } from "./lib/blockDevtoolsKeys";
 import "./index.css";
 
 try {
@@ -53,6 +54,8 @@ document.addEventListener("contextmenu", (event) => {
   if (target.closest("input, textarea, [contenteditable]")) return;
   event.preventDefault();
 });
+
+installDevtoolsKeyBlock(document);
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
