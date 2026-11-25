@@ -6,7 +6,7 @@ const PANEL_CODES = new Set(["KeyI", "KeyJ", "KeyC"]);
 
 export function isDevtoolsShortcut(e: KeyLike): boolean {
   if (e.key === "F12") return true;
-  if (e.ctrlKey && e.shiftKey && PANEL_CODES.has(e.code)) return true;
+  if (e.ctrlKey && e.shiftKey && !e.altKey && PANEL_CODES.has(e.code)) return true;
   if (e.metaKey && (e.altKey || e.shiftKey) && PANEL_CODES.has(e.code)) return true;
   if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === "KeyU") return true;
   if (e.metaKey && e.altKey && e.code === "KeyU") return true;

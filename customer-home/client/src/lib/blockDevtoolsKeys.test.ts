@@ -26,6 +26,7 @@ describe("DEVKEY1 개발자 도구 단축키 판별", () => {
     ["Cmd+U", k({ key: "u", code: "KeyU", metaKey: true })],
     ["글자 i", k({ key: "i", code: "KeyI" })],
     ["F5 새로고침", k({ key: "F5", code: "F5" })],
+    ["Ctrl+Alt+Shift+C AltGr 대문자", k({ key: "Ć", code: "KeyC", ctrlKey: true, altKey: true, shiftKey: true })],
   ])("%s 는 막지 않는다", (_name, e) => {
     expect(isDevtoolsShortcut(e)).toBe(false);
   });
