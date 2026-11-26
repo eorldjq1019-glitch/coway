@@ -5,7 +5,11 @@ useDefault = true
 
 [allowlist]
 description = "Global allowlist for public domains and non-sensitive test patterns"
+# 줄 전체로 대조한다. 아래 r2 주소 규칙은 줄에 그 주소가 있으면 그대로 허용된다.
+regexTarget = "line"
 regexes = [
+  # 랜딩 문구 카탈로그(landingTextFields.json)의 "key": "v3.benefit.amount" 같은 점 이름 — 비밀값 아님 (generic-api-key 오탐, 2026-11-26)
+  '''"key": "[a-z0-9]+(\.[a-z0-9]+)+"''',
   '''pub-[0-9a-f]{32}\.r2\.dev''',
   '''https://pub-[0-9a-f]{32}\.r2\.dev''',
 ]
