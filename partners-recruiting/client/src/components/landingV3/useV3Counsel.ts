@@ -3,7 +3,6 @@ import { PRIVACY_CONSENT_VERSION } from "@shared/privacyConsent";
 import { trpc } from "@/lib/trpc";
 import { track as trackEvent } from "@/lib/track";
 import { gaLead } from "@/lib/ga4";
-import { V3_PHONE } from "./v3Data";
 
 export interface V3CounselForm {
   name: string; p1: string; p2: string; p3: string; interests: string[]; memo: string; agree: boolean; company: string;
@@ -38,7 +37,8 @@ export function buildV3Payload(f: V3CounselForm, attribution: Record<string, unk
   };
 }
 
-export function useV3Counsel(attribution: Record<string, unknown>) {
+/** csPhone: 관리자 사업자 정보의 고객센터 번호(v1·v2 와 같은 출처). 비어 있으면 번호 안내 없이 */
+export function useV3Counsel(attribution: Record<string, unknown>, csPhone = "") {
   const keyRef = useRef<string>(crypto.randomUUID());
   const [done, setDone] = useState(false);
   const [message, setMessage] = useState("");
@@ -51,7 +51,8 @@ export function useV3Counsel(attribution: Record<string, unknown>) {
       setDone(true);
     },
     onError: (err: any) => {
-      setMessage(`${err?.message || "접수에 실패했습니다."} 잠시 후 다시 시도하거나 ${V3_PHONE} 로 연락 주세요.`);
+      const contact = csPhone ? `하거나 ${csPhone} 로 연락 주세요.` : "해 주세요.";
+      setMessage(`${err?.message || "접수에 실패했습니다."} 잠시 후 다시 시도${contact}`);
     },
   });
   const submit = (f: V3CounselForm) => {

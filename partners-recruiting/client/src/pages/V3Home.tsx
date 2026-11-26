@@ -6,6 +6,7 @@ import { V3CounselModal, emptyV3Form } from "@/components/landingV3/V3CounselMod
 import { V3CardModal } from "@/components/landingV3/V3CardModal";
 import { useV3Counsel, type V3CounselForm } from "@/components/landingV3/useV3Counsel";
 import { finderInterest, finderMemo, type FinderState } from "@/components/landingV3/v3Data";
+import { BUSINESS_INFO_DEFAULTS } from "@shared/businessInfoDefaults";
 import { trpc } from "@/lib/trpc";
 import { track as trackEvent } from "@/lib/track";
 import { getAttribution, getVisitorId } from "@/lib/attribution";
@@ -21,7 +22,9 @@ export default function V3Home() {
   const attribution = useMemo(() => getAttribution(), []);
   const visitorId = useMemo(() => getVisitorId(), []);
   const { mutate: track } = trpc.public.track.useMutation();
-  const counsel = useV3Counsel(attribution as Record<string, unknown>);
+  const { data: config } = trpc.public.config.useQuery();
+  const csPhone = String((config as any)?.businessInfo?.csPhone ?? "").trim() || BUSINESS_INFO_DEFAULTS.csPhone;
+  const counsel = useV3Counsel(attribution as Record<string, unknown>, csPhone);
   const [finder, setFinder] = useState<FinderState>({ one: "", two: "", three: "" });
   const [counselOpen, setCounselOpen] = useState(false);
   const [initial, setInitial] = useState<V3CounselForm>(emptyV3Form);

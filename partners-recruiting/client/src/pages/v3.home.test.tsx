@@ -21,6 +21,7 @@ vi.mock("@/lib/track", () => ({ track: vi.fn() }));
 vi.mock("@/lib/ga4", () => ({ gaLead: vi.fn() }));
 
 import V3Home from "./V3Home";
+import { BUSINESS_INFO_DEFAULTS } from "@shared/businessInfoDefaults";
 import { buildV3Payload } from "@/components/landingV3/useV3Counsel";
 
 const fill = (c: HTMLElement) => {
@@ -52,6 +53,14 @@ describe("/v3 정수기 렌탈 랜딩", () => {
     expect(ft).toContain("테스트상사");
     expect(ft).toContain("123-45-67890");
     expect(container.querySelector(".products .asof")!.textContent).toContain("기준");
+  });
+
+  it("관리자 사업자 정보가 없으면 v1·v2 와 같은 기본 사업자(BUSINESS_INFO_DEFAULTS)를 쓴다", () => {
+    const { container } = render(<V3Home />);
+    const ft = container.querySelector("footer.ft")!.textContent!;
+    expect(ft).toContain(BUSINESS_INFO_DEFAULTS.companyName);
+    expect(ft).toContain(BUSINESS_INFO_DEFAULTS.bizNumber);
+    expect(ft).not.toContain("783-61-00917");
   });
 
   it("샘플 구성(제품 5 · 사은품 12 · FAQ 4)을 그리고 page_view 를 /v3 로 기록한다", () => {

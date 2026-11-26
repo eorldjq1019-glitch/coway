@@ -5,7 +5,6 @@
  * 견적 선택지: goodlife.cowaymall.co.kr find_what_want_script.js 와 같은 선택지·메모 문장
  */
 export const V3_IMG = "/landing/v3";
-export const V3_PHONE = "010-7706-8935";
 
 export interface V3Product {
   rank: string; img: string; name: string; tag: string; hash: string[];
