@@ -89,13 +89,11 @@ const { store, mockFirestore } = vi.hoisted(() => {
       });
     },
   };
-
   return { store, mockFirestore };
 });
 
 vi.mock("./_core/firestore.js", () => ({ firestore: mockFirestore }));
 vi.mock("../../customer-home/server/_core/firestore.js", () => ({ firestore: mockFirestore }));
-
 import { appRouter } from "./routers.js";
 import { listPartnerLeads } from "../../customer-home/server/db/partnerLeads.js";
 
