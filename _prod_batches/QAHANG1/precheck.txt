@@ -1,0 +1,6 @@
+1. plan-lint --strict --repo A:/lanes/coway-qahang1 PASS (exit 0)
+2. check-handoff --lint-only OK (exit 0) — impact_source/tests_checked 를 -e 여러 개로 바꿔 '|' 금지 해소
+3. HEAD verify 녹색 — 고정형 노트북 exit 0 (A:/lanes/_rv/coway-2098a548-20261126_1202.log), 새 시험 파일 idb-auth.test.mjs 만 제외
+4. RED 합격 — 같은 verify exit 1(local-agy VERIFY_FAIL), 실패 13건 = 기대 그대로: idb-auth "putAuthRecordInPage: DB 가 없어도 1초 안에 true 로 끝난다"·"fbase_key 저장소에 레코드를 저장한다"·"끝나면 db.close() 를 부른다"·"readAuthTokenInPage: DB 가 없어도 …" (Error: HANG), "evaluateWithTimeout: 끝나지 않는 …" ('probe 시간 초과' but got 'HANG'), qa-commit "QAHANG1: 시험 파일만 바뀜 true"·"check-*.mjs 게이트만 바뀜 true"(expected false to be true) + isCodePath 표 6건. trpc-client·ux-sweep-roles·check-admin-live 와 기존 qa-commit 4개는 통과. (로그 A:/lanes/_red/QAHANG1.log, 원본 A:/lanes/_lagy/RED-QAHANG1.log)
+   주의: 새 모듈이라 RED 사본의 idb-auth.mjs 는 HEAD 동작을 글자 그대로 옮긴 것(auth.mjs:124-134, trpc-client.mjs:16-30, 시간 초과 없음)으로 만들었다 — import 오류가 아닌 단언 실패로 RED 를 본 근거.
+5. 확인 불가: 실제 브라우저(Chromium)에서의 hang 재현은 관리자 QA 전체 재실행으로 확인 예정.
