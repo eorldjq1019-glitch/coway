@@ -2,9 +2,9 @@
   "lane": {
     "emulator": "127.0.0.1:8080",
     "port": 3002,
-    "nonce": "5625a8d2-d192-4ce3-9405-93e1fd6ad017",
-    "startedAt": "2026-11-25T21:33:03.304Z",
-    "commit": "dc2a6caad06d3b3d82983b9fe96724ebc24c8727",
+    "nonce": "f364e12a-d378-4e8a-b130-5dd41f71d7e3",
+    "startedAt": "2026-11-26T02:14:40.328Z",
+    "commit": "6f3a826bd7a64e67bbb5508883851c7690b54b56",
     "mode": "emulator"
   },
   "routes": {
@@ -445,7 +445,7 @@
       "ui": "패킷 갱신",
       "doc": {
         "pass": true,
-        "actual": "enc:v1:b5d2495225b9c546e6bba337:3c63776fa29881bb8fc8a0b67646e957:1f304d466816ab04e18d5eab3c5f1198",
+        "actual": "enc:v1:17f0c6d57f7efb3f0ce284c7:2effeda67b222fca238df63a7eaba4c9:800aaaec4b34606b60aca3bbe8814989",
         "expected": {
           "__encryptedNot": "QA 패킷 메모"
         }
@@ -741,8 +741,8 @@
       "ui": "추천인 코드 생성",
       "doc": {
         "pass": true,
-        "actual": "CW7D99JJ",
-        "expected": "CW7D99JJ"
+        "actual": "CWYZYT9Q",
+        "expected": "CWYZYT9Q"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -820,12 +820,12 @@
       "doc": {
         "pass": true,
         "actual": {
-          "_seconds": 1795642190,
-          "_nanoseconds": 144000000
+          "_seconds": 1795659084,
+          "_nanoseconds": 302000000
         },
         "expected": {
-          "_seconds": 1795642190,
-          "_nanoseconds": 144000000
+          "_seconds": 1795659084,
+          "_nanoseconds": 302000000
         }
       },
       "consoleErrors": [],
@@ -1744,8 +1744,8 @@
       "ui": "시스템 설정값 저장 완료",
       "doc": {
         "pass": true,
-        "actual": "qa_cfg_1795642264394",
-        "expected": "qa_cfg_1795642264394"
+        "actual": "qa_cfg_1795659161920",
+        "expected": "qa_cfg_1795659161920"
       },
       "consoleErrors": [],
       "pageErrors": [],
@@ -2475,8 +2475,18 @@
     ],
     "reads": {
       "/admin": {
-        "total": 0,
-        "byCollection": {}
+        "total": 338,
+        "byCollection": {
+          "users": 28,
+          "agentAttendances": 18,
+          "organizationUnits": 2,
+          "operatorNotifications": 6,
+          "consultationRequests": 78,
+          "productPositions": 27,
+          "productRentalPlans": 36,
+          "products": 143,
+          "operationNotes": 0
+        }
       },
       "/admin/products": {
         "total": 222,
@@ -2486,8 +2496,8 @@
           "organizationUnits": 2,
           "operatorNotifications": 6,
           "storeCategories": 0,
-          "productRentalPlans": 36,
           "productPositions": 27,
+          "productRentalPlans": 36,
           "products": 143,
           "systemConfigs": 2
         }
@@ -2525,10 +2535,10 @@
         "total": 32,
         "byCollection": {
           "users": 20,
-          "systemConfigs": 2,
           "agentAttendances": 2,
-          "organizationUnits": 2,
+          "systemConfigs": 2,
           "operatorNotifications": 6,
+          "organizationUnits": 2,
           "authLocks": 0
         }
       },
@@ -2545,10 +2555,10 @@
         "total": 18,
         "byCollection": {
           "users": 3,
+          "consultationRequests": 5,
           "agentAttendances": 2,
-          "organizationUnits": 2,
           "operatorNotifications": 6,
-          "consultationRequests": 5
+          "organizationUnits": 2
         }
       },
       "/admin/customers": {
@@ -2556,11 +2566,11 @@
         "byCollection": {
           "users": 20,
           "agentAttendances": 2,
-          "organizationUnits": 2,
-          "operatorNotifications": 6,
           "consultationRequests": 27,
-          "productPositions": 27,
+          "operatorNotifications": 6,
+          "organizationUnits": 2,
           "productRentalPlans": 36,
+          "productPositions": 27,
           "products": 143
         }
       },
@@ -2570,8 +2580,8 @@
           "users": 5,
           "consultationRequests": 31,
           "agentAttendances": 2,
-          "operatorNotifications": 6,
-          "organizationUnits": 2
+          "organizationUnits": 2,
+          "operatorNotifications": 6
         }
       },
       "/admin/callcenter": {
@@ -2585,12 +2595,12 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "productCompatibilityRules": 1,
-          "promotionRules": 1,
-          "operatorNotifications": 6,
           "organizationUnits": 2,
-          "productRentalPlans": 36,
+          "productCompatibilityRules": 1,
+          "operatorNotifications": 6,
+          "promotionRules": 1,
           "productPositions": 27,
+          "productRentalPlans": 36,
           "products": 143
         }
       },
@@ -2599,15 +2609,15 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "organizationUnits": 2,
           "operatorNotifications": 6,
+          "organizationUnits": 2,
           "consultationRequests": 8,
           "partner_documents": 1,
           "referralCodes": 8,
           "analytics_events": 0,
           "contentItems": 1,
-          "partnerCampaigns": 1,
           "campaigns": 1,
+          "partnerCampaigns": 1,
           "compliance_flags": 0
         }
       },
@@ -2616,44 +2626,43 @@
         "byCollection": {
           "users": 17,
           "agentAttendances": 2,
+          "organizationUnits": 2,
           "operatorNotifications": 6,
           "consultationRequests": 26,
-          "organizationUnits": 2,
           "compliance_flags": 1
         }
       },
       "/admin/partner-referrals": {
-        "total": 65,
+        "total": 63,
         "byCollection": {
           "users": 3,
-          "authLocks": 2,
           "agentAttendances": 2,
-          "referralUsages": 0,
-          "organizationUnits": 2,
           "operatorNotifications": 6,
+          "organizationUnits": 2,
+          "referralUsages": 0,
           "referralCodes": 28,
           "siteSettings": 8,
-          "attributionDisputes": 1,
-          "consultationRequests": 0,
           "settlements": 6,
+          "consultationRequests": 0,
           "rewardAdjustments": 0,
+          "attributionDisputes": 1,
           "partnerSettlements": 0,
           "system_feature_flags": 7
         }
       },
       "/admin/partner-hub": {
-        "total": 50,
+        "total": 52,
         "byCollection": {
           "users": 4,
-          "systemConfigs": 2,
-          "agentAttendances": 2,
-          "organizationUnits": 2,
-          "operatorNotifications": 6,
+          "systemConfigs": 4,
           "siteSettings": 2,
-          "referralUsages": 0,
+          "agentAttendances": 2,
           "trackingEvents": 0,
+          "operatorNotifications": 6,
           "appNotifications": 1,
+          "referralUsages": 0,
           "consultationRequests": 23,
+          "organizationUnits": 2,
           "referralCodes": 8
         }
       },
@@ -2662,9 +2671,9 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
+          "contentItems": 0,
           "organizationUnits": 2,
-          "operatorNotifications": 6,
-          "contentItems": 0
+          "operatorNotifications": 6
         }
       },
       "/admin/partner-frontend": {
@@ -2678,15 +2687,16 @@
         }
       },
       "/admin/partner-campaigns": {
-        "total": 81,
+        "total": 83,
         "byCollection": {
           "users": 4,
+          "authLocks": 2,
           "system_feature_flags": 7,
           "agentAttendances": 2,
-          "trackingEvents": 0,
-          "campaigns": 2,
           "organizationUnits": 2,
           "operatorNotifications": 6,
+          "trackingEvents": 0,
+          "campaigns": 2,
           "consultationRequests": 50,
           "promoLinks": 0,
           "referralCodes": 8
@@ -2697,8 +2707,8 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
-          "organizationUnits": 2,
-          "operatorNotifications": 6
+          "operatorNotifications": 6,
+          "organizationUnits": 2
         }
       },
       "/admin/partner-analytics": {
@@ -2706,17 +2716,17 @@
         "byCollection": {
           "users": 3,
           "agentAttendances": 2,
+          "trackingEvents": 0,
+          "appNotifications": 1,
           "organizationUnits": 2,
           "operatorNotifications": 6,
           "siteSettings": 2,
-          "referralUsages": 0,
-          "appNotifications": 1,
-          "trackingEvents": 0,
           "consultationRequests": 23,
+          "referralUsages": 0,
           "settlements": 2,
+          "rewardAdjustments": 0,
           "partnerSettlements": 0,
-          "referralCodes": 18,
-          "rewardAdjustments": 0
+          "referralCodes": 18
         }
       },
       "/admin/partner-settings": {
@@ -2725,8 +2735,8 @@
           "users": 3,
           "siteSettings": 26,
           "agentAttendances": 2,
-          "organizationUnits": 2,
-          "operatorNotifications": 6
+          "operatorNotifications": 6,
+          "organizationUnits": 2
         }
       },
       "/admin/insights": {
@@ -2755,10 +2765,10 @@
         "total": 16,
         "byCollection": {
           "users": 3,
-          "legal_docs": 2,
           "agentAttendances": 2,
-          "organizationUnits": 2,
+          "legal_docs": 2,
           "history": 1,
+          "organizationUnits": 2,
           "operatorNotifications": 6
         }
       },
@@ -2774,14 +2784,13 @@
         }
       },
       "/admin/overview": {
-        "total": 68,
+        "total": 67,
         "byCollection": {
           "users": 3,
-          "authLocks": 2,
           "systemConfigs": 2,
-          "agentAttendances": 3,
-          "organizationUnits": 2,
+          "agentAttendances": 4,
           "operatorNotifications": 6,
+          "organizationUnits": 2,
           "consultationRequests": 50
         }
       }
@@ -2926,86 +2935,12 @@
     "contrast": 0,
     "clip": 0,
     "overlap": 0,
-    "consoleErrors": 18,
+    "consoleErrors": 0,
     "timeOnly": 0,
     "english": 0,
     "navFail": 0,
     "sessionLost": 0,
-    "items": [
-      {
-        "key": "public:m375:dark:/confirm",
-        "contrast": 0,
-        "low": [],
-        "clip": [],
-        "overlap": [],
-        "timeOnly": [],
-        "english": [],
-        "consoleErrors": [
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
-        ]
-      },
-      {
-        "key": "public:m375:dark:/benefits",
-        "contrast": 0,
-        "low": [],
-        "clip": [],
-        "overlap": [],
-        "timeOnly": [],
-        "english": [],
-        "consoleErrors": [
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
-        ]
-      },
-      {
-        "key": "public:m375:dark:/reviews",
-        "contrast": 0,
-        "low": [],
-        "clip": [],
-        "overlap": [],
-        "timeOnly": [],
-        "english": [],
-        "consoleErrors": [
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
-        ]
-      },
-      {
-        "key": "public:m375:dark:/search",
-        "contrast": 0,
-        "low": [],
-        "clip": [],
-        "overlap": [],
-        "timeOnly": [],
-        "english": [],
-        "consoleErrors": [
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
-        ]
-      },
-      {
-        "key": "public:m375:dark:/404",
-        "contrast": 0,
-        "low": [],
-        "clip": [],
-        "overlap": [],
-        "timeOnly": [],
-        "english": [],
-        "consoleErrors": [
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
-          "Failed to load resource: the server responded with a status of 429 (Too Many Requests)"
-        ]
-      }
-    ],
+    "items": [],
     "measuredKeys": [
       "public:pc:light:/",
       "public:pc:light:/privacy",
