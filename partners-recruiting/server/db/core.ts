@@ -96,8 +96,8 @@ export async function getConsultationByIdempotencyKey(key: string): Promise<Cons
 export async function createConsultation(input: {
   name: string; phone: string; preferredTime: string; preferredTimeSlot?: string | null; preferredContactMethod: "전화" | "문자 메시지" | "카카오톡";
   preferredDays?: string | null; referralCode?: string | null; utmSource?: string | null; utmMedium?: string | null; utmCampaign?: string | null; utmContent?: string | null;
-  idempotencyKey: string; marketingConsent?: boolean; nightConsent?: boolean; website?: string | null;
-  consentVersion?: string | null; branchId?: string | null; referralCodeRaw?: string | null; referralCodeInvalid?: boolean;
+  idempotencyKey: string; marketingConsent?: boolean; nightConsent?: boolean; website?: string | null; kind?: "rental";
+  consentVersion?: string | null; branchId?: string | null; referralCodeRaw?: string | null; referralCodeInvalid?: boolean; planJson?: any; contactPreference?: any;
 }) {
   let consentVersion: string | null = null;
   if (input.consentVersion) {
@@ -109,14 +109,14 @@ export async function createConsultation(input: {
   const openToken = (v: unknown) => (typeof v !== "string" ? "" : (!v.startsWith("enc:v1:") ? v : (decryptLeadField(v) === v ? (() => { throw new Error("Decryption failed"); })() : decryptLeadField(v))));
   const runCore = (assignedToUserId: string | null, pHash: string | null, branchId: string | null = input.branchId ?? null) => createConsultationCore({
     ...input, branchId, name: encryptLeadField(input.name), phone: encryptLeadField(input.phone), phoneHash: pHash,
-    consentVersion, consentTextHash, source: "partner_application", leadStage: "new", assignedToUserId,
+    consentVersion, consentTextHash, source: input.kind === "rental" ? "home_tour" : "partner_application", leadStage: "new", assignedToUserId,
   }, { firestore, sealToken: encryptLeadField, openToken });
 
   const toResult = (r: Awaited<ReturnType<typeof runCore>>, a: string | null) => ({ ...r, createdAt: r.createdAt ?? now, assignedToUserId: r.assignedToUserId ?? a, name: input.name, phone: input.phone });
   if ((await firestore.collection(CONSULTATIONS).doc(input.idempotencyKey).get()).exists) return toResult(await runCore(null, null), null);
 
   const phoneHash = tryComputePhoneHash(input.phone);
-  const reapply = await resolvePartnerReapply(firestore, { idempotencyKey: input.idempotencyKey, phoneHash, referralCode: input.referralCode ?? null, now });
+  const reapply = input.kind === "rental" ? { leadId: null, branchId: null } : await resolvePartnerReapply(firestore, { idempotencyKey: input.idempotencyKey, phoneHash, referralCode: input.referralCode ?? null, now });
   if (reapply.leadId) {
     return { id: reapply.leadId, isExisting: true, reapplied: true, branchId: reapply.branchId, createdAt: now };
   }

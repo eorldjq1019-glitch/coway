@@ -14,6 +14,7 @@ export async function createLeadNewNotification(input: {
   name: string;
   branchId?: string | null;
   reapplyKey?: string;
+  rental?: boolean;
 }): Promise<{ created: boolean }> {
   const isReapply = Boolean(input.reapplyKey);
   const id = isReapply ? `lead_reapply_${input.consultationId}_${input.reapplyKey}` : `lead_new_${input.consultationId}`;
@@ -21,8 +22,8 @@ export async function createLeadNewNotification(input: {
   try {
     await firestore.collection(OPERATOR_NOTIFICATIONS).doc(id).create(toFirestoreDoc({
       type: isReapply ? "lead_reapply" : "lead_new",
-      title: isReapply ? "세컨드잡 재지원" : "새 세컨드잡 지원",
-      message: isReapply ? `${maskDisplayName(input.name)}님이 다시 지원했습니다.` : `${maskDisplayName(input.name)}님이 세컨드잡에 지원했습니다.`,
+      title: input.rental ? "새 렌탈 상담" : isReapply ? "세컨드잡 재지원" : "새 세컨드잡 지원",
+      message: input.rental ? `${maskDisplayName(input.name)}님이 정수기 렌탈 상담을 신청했습니다.` : isReapply ? `${maskDisplayName(input.name)}님이 다시 지원했습니다.` : `${maskDisplayName(input.name)}님이 세컨드잡에 지원했습니다.`,
       recipientId: null,
       targetRoles: [...LEAD_NOTIFICATION_ROLES],
       branchId: input.branchId ?? null,

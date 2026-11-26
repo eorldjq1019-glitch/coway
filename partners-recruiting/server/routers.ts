@@ -89,10 +89,11 @@ export const appRouter = router({
       if (input.website && input.website.trim().length > 0) {
         return { id: input.idempotencyKey, createdAt: new Date(), completionToken: "ok", customerToken: "ok", assignedToUserId: null };
       }
-      const { consent: _consent, ...consultation } = input;
+      const { consent: _consent, interestCategories, note, ...consultation } = input;
+      const rental = input.kind === "rental" ? { planJson: { productIds: [], monthlyTotal: 0, interestCategories: interestCategories ?? [] }, ...(note ? { contactPreference: { mode: "call", channels: ["phone"], note } } : {}) } : {};
       const ref = await resolveReferralCode(consultation.referralCode);
       const created = await createConsultation({
-        ...consultation,
+        ...consultation, ...rental,
         referralCode: ref.code,
         branchId: ref.branchId,
         referralCodeRaw: ref.raw,
@@ -103,7 +104,7 @@ export const appRouter = router({
       }
       await createLeadNewNotification({
         consultationId: created.id,
-        name: input.name,
+        name: input.name, rental: input.kind === "rental",
         branchId: (created as any).reapplied ? (created as any).branchId : ((created as any).branchId ?? ref.branchId),
         ...((created as any).reapplied ? { reapplyKey: input.idempotencyKey } : {}),
       });

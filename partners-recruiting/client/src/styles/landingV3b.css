@@ -1,0 +1,76 @@
+/* /v3 — landingV3.css 이어서 (09 faq ~) */
+/* 09 faq */
+.v3p .faq{background:linear-gradient(180deg,#DCEBFB,#C5DDF7);padding:56px 20px 60px}
+.v3p .faq h2{font-size:30px;font-weight:800;text-align:center}
+.v3p .faq-box{margin-top:30px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.05);overflow:hidden}
+.v3p .faq-item{border-bottom:1px solid rgba(0,0,0,.08)}
+.v3p .faq-item:last-child{border-bottom:0}
+.v3p .faq-q{width:100%;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:17px;font-weight:700;color:#222;text-align:left}
+.v3p .faq-q i{font-style:normal;font-size:22px;color:#778899;font-weight:400;transition:transform .3s ease;flex:none}
+.v3p .faq-item.open .faq-q i{transform:rotate(45deg)}
+.v3p .faq-a{display:none;padding:16px 24px 22px;font-size:15px;line-height:1.6;color:#555;background:rgba(245,248,251,.6)}
+.v3p .faq-item.open .faq-a{display:block}
+/* 10 맞춤형 견적 (cowaygoodlife tone) */
+.v3p .quote{background:var(--primary-weak);padding:56px 24px 52px}
+.v3p .quote .ico{font-size:30px}
+.v3p .quote .tagline{display:inline-block;margin-top:12px;background:#fff;border:1px solid var(--primary-weak1);color:var(--primary);font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px}
+.v3p .quote h2{margin-top:12px;font-size:30px;font-weight:900;letter-spacing:-0.04em}
+.v3p .quote h2 b{color:var(--primary)}
+.v3p .quote .desc{margin-top:8px;font-size:14px;color:#6E6F73;line-height:1.6}
+.v3p .finder{margin-top:24px;background:#fff;border:1px solid #E9EAEF;border-radius:20px;padding:24px 20px}
+.v3p .finder .line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:21px;font-weight:700;line-height:1.5;margin-bottom:12px}
+.v3p .fsel{position:relative}
+.v3p .fsel>button{min-width:120px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid var(--primary);color:var(--primary);font-size:21px;font-weight:800;padding:2px 2px 4px}
+.v3p .fsel>button:after{content:"";width:8px;height:8px;border-right:2px solid var(--primary);border-bottom:2px solid var(--primary);transform:rotate(45deg) translateY(-3px)}
+.v3p .fsel>button.empty{color:#B2BAFF}
+.v3p .fsel ul{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 6px);min-width:200px;max-height:260px;overflow:auto;background:#fff;border:1px solid #DFE2FF;border-radius:14px;box-shadow:0 12px 26px rgba(65,84,255,.15);list-style:none;padding:6px}
+.v3p .fsel.on ul{display:block}
+.v3p .fsel li{padding:10px 12px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.v3p .fsel li:hover{background:var(--primary-weak);color:var(--primary)}
+.v3p .finder .line.disabled{opacity:.35;pointer-events:none}
+.v3p .seller{margin-top:18px;padding-top:18px;border-top:1px dashed #DADBDF;display:flex;align-items:center;gap:10px}
+.v3p .seller small{font-size:13px;color:#8B8D92;font-weight:600}
+.v3p .seller strong{font-size:18px;font-weight:800}
+.v3p .btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border-radius:16px;background:var(--primary);color:#fff;font-size:18px;font-weight:700;box-shadow:0 10px 22px rgba(65,84,255,.28);transition:background .15s}
+.v3p .btn-primary:hover,.v3p .btn-primary:active{background:var(--primary-press)}
+.v3p .seller .btn-primary{margin-left:auto;width:auto;height:48px;padding:0 22px;font-size:16px;border-radius:14px}
+.v3p .quote .cta-wrap{margin-top:18px}
+.v3p .quote .safe{margin-top:10px;text-align:center;font-size:13px;color:#008161;font-weight:600}
+/* 11 checklist */
+.v3p .check{padding:56px 24px;background:#fff}
+.v3p .check h2{margin-top:16px}
+.v3p .check h2 span{color:var(--sky)}
+.v3p .check .sub{margin-top:12px;font-size:14px;color:var(--sub)}
+.v3p .citem{margin-top:14px;display:flex;align-items:center;gap:12px;border:1.5px solid #D5DCE8;border-radius:14px;padding:16px}
+.v3p .citem:first-of-type{margin-top:24px}
+.v3p .citem i{font-style:normal;width:36px;height:36px;border-radius:10px;background:#EAF3FD;display:flex;align-items:center;justify-content:center}
+.v3p .citem strong{font-size:17px;font-weight:700}
+.v3p .cinfo{margin-top:16px;background:#EAF3FD;border-radius:14px;padding:18px;display:flex;gap:10px;font-size:14px;line-height:1.6}
+.v3p .cinfo b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--sky);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+/* 12 footer */
+.v3p .ft{background:var(--navy);color:#A3ACBF;padding:36px 24px 40px;font-size:13px;line-height:1.7}
+.v3p .ft strong{color:#fff;font-size:15px}
+.v3p .ft .notice{margin-top:12px;font-size:12px}
+.v3p .ft .links{margin-top:14px}
+.v3p .ft .links a{color:#fff;font-weight:700;text-decoration:underline}
+.v3p .ft .copy{margin-top:10px;font-size:12px;color:#6B7590}
+/* sticky CTA */
+.v3p .sticky{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;padding:0 16px calc(14px + env(safe-area-inset-bottom));z-index:40;pointer-events:none}
+.v3p .sticky .bubble{display:block;width:max-content;margin:0 auto -10px;position:relative;z-index:1;background:#fff;border:1px solid #D5DCE8;border-radius:8px;padding:4px 12px;font-size:14px;font-weight:700;color:var(--ink)}
+.v3p .sticky .go{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:100%;height:64px;border-radius:16px;background:linear-gradient(90deg,#3B6FF0,#2B4FD8);color:#fff;font-size:20px;font-weight:800;box-shadow:0 10px 24px rgba(43,79,216,.4)}
+/* 제휴카드 혜택 모달 (goodlife.cowaymall.co.kr/content/eventCard 본문) */
+.v3p .card-modal{display:none;position:fixed;inset:0;z-index:9500}
+.v3p .card-modal.show{display:block}
+.v3p .card-modal .dim{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+.v3p .card-modal .sheet{position:absolute;left:50%;top:20px;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));background:#fff;border-radius:4px;display:flex;flex-direction:column;overflow:hidden}
+.v3p .card-modal .bar{flex:none;height:56px;display:flex;align-items:center;justify-content:center;position:relative;font-size:18px;font-weight:700;border-bottom:1px solid #EEF0F2}
+.v3p .card-modal .bar button{position:absolute;right:18px;top:19px;width:18px;height:18px;background:url("/landing/v3/modal/close_view_modal.webp") center/18px no-repeat}
+.v3p .card-modal .body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.v3p .card-modal .body img{width:100%;height:auto}
+.v3p .card-modal .foot{flex:none;padding:12px 16px;border-top:1px solid #EEF0F2;display:flex;gap:8px}
+.v3p .card-modal .foot a,.v3p .card-modal .foot button{flex:1;height:48px;border-radius:4px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.v3p .card-modal .foot a{border:1px solid #D5DCE8;color:#1B2529}
+.v3p .card-modal .foot button{background:#1B2529;color:#fff}
+.v3p .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.v3p .compare .cnote{margin-top:26px;font-size:12px;color:#8A94A6;line-height:1.6}
+.v3p .ft .biz{margin-top:8px}

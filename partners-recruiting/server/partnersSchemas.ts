@@ -28,6 +28,10 @@ export const consultationInputSchema = z.object({
   nightConsent: z.boolean().default(false),
   website: z.string().max(120).optional(),
   idempotencyKey: z.string().uuid(),
+  // /v3 정수기 렌탈 랜딩: 고객 렌탈 상담(source home_tour)으로 접수. 관심상품·메모는 관리자 '접수 정보'에 보인다
+  kind: z.literal("rental").optional(),
+  interestCategories: z.array(z.string().trim().min(1).max(20)).max(6).optional(),
+  note: z.string().trim().max(120).optional(),
 });
 
 export const trackingEventSchema = z.object({

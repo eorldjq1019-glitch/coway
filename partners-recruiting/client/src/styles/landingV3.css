@@ -1,0 +1,94 @@
+/* /v3 — 샘플(coway-landing-sample coway/index.html) <style> 를 .v3p 아래로 한정해 옮김. 값은 바꾸지 않음 */
+/* 샘플은 CDN Pretendard(굵기 100~900). 앱 공통 @font-face 는 400~700 이라 같은 파일로 전 범위를 다시 선언 */
+@font-face{font-family:"Pretendard V3";font-style:normal;font-weight:45 920;font-display:swap;src:url("/fonts/PretendardVariable.woff2") format("woff2-variations")}
+.v3p{--sky:#3E8EF0; --sky-2:#5EAAF7; --sky-weak:#E8F2FD; --sky-panel:#CFE3FB;
+  --navy:#141A2E; --ink:#1B1C1F; --sub:#6B7A90; --line:#E3EAF4;
+  --primary:#4154FF; --primary-press:#2432AD; --primary-weak:#F5F6FF; --primary-weak1:#DFE2FF;}
+.v3p, .v3p *{box-sizing:border-box;margin:0;padding:0}
+.v3p{min-height:100vh;line-height:normal;font-family:"Pretendard V3","Pretendard Variable",Pretendard,-apple-system,system-ui,"Noto Sans KR",sans-serif;color:var(--ink);background:#EEF2F7;letter-spacing:-0.02em;word-break:keep-all}
+.v3p img{display:block;max-width:100%}
+.v3p button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.v3p a{color:inherit}
+.v3p .page{max-width:480px;margin:0 auto;background:#fff;position:relative;overflow:hidden;padding-bottom:104px}
+.v3p .center{text-align:center}
+.v3p .chip{display:inline-block;padding:7px 20px;border-radius:999px;font-weight:700;font-size:16px}
+.v3p .chip.white{background:#fff;color:var(--sky)}
+.v3p .chip.blue{background:var(--sky);color:#fff}
+.v3p .sec-title{font-weight:900;font-size:30px;line-height:1.3;letter-spacing:-0.04em}
+/* 01 header */
+.v3p .hd{height:52px;display:flex;align-items:center;padding:0 16px;background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid #F0F3F8}
+.v3p .hd img{height:30px;width:auto}
+/* 02 hero — 피그마 P07_망토정수기_혜택히어로 시안: 노을 하늘 위 망토 두른 정수기, 위쪽에 큰 카피 */
+.v3p .hero{position:relative;background:#2A140C;color:#fff;overflow:hidden}
+.v3p .hero .shot{position:relative;aspect-ratio:1080/1350;background:#E9946A url("/landing/v3/hero-cape.webp") center bottom/cover no-repeat}
+.v3p .hero .shot:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,16,8,.55) 0%,rgba(40,16,8,.28) 30%,rgba(40,16,8,0) 48%,rgba(40,16,8,0) 82%,rgba(42,20,12,.9) 100%)}
+.v3p .hero .copy{position:absolute;left:0;right:0;top:0;padding:34px 24px 0}
+.v3p .hero .kicker{font-size:15px;font-weight:700;color:#FFD34D;letter-spacing:-0.02em;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.v3p .hero h1{margin-top:8px;font-weight:900;font-size:38px;line-height:1.18;letter-spacing:-0.05em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.3)}
+.v3p .hero h1 em{font-style:normal;color:#FFD34D}
+.v3p .hero .sub{margin-top:12px;font-size:15px;font-weight:600;color:rgba(255,255,255,.9);text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.v3p .badges{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px;margin-top:-34px;position:relative}
+.v3p .badges div{background:rgba(255,255,255,.96);border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.v3p .badges small{display:block;font-size:13px;color:#6B7A90;font-weight:600}
+.v3p .badges strong{display:block;margin-top:2px;font-size:17px;font-weight:900;color:var(--navy)}
+.v3p .hero .note.ai{padding-top:0;margin-top:-18px}
+.v3p .hero .note{padding:14px 24px 24px;text-align:center;font-size:12px;color:rgba(255,255,255,.72);line-height:1.5}
+/* 04 benefits */
+.v3p .benefit{background:linear-gradient(180deg,var(--sky-2),var(--sky));padding:56px 24px 48px}
+.v3p .benefit h2{color:#fff;margin-top:16px}
+.v3p .bcards{margin-top:28px;display:grid;gap:14px}
+.v3p .bcard{background:linear-gradient(90deg,#fff,#E6F1FD);border-radius:18px;padding:22px 20px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 18px rgba(20,60,140,.12)}
+.v3p .bcard small{font-size:15px;color:#4A5568;font-weight:600}
+.v3p .bcard strong{display:block;margin-top:2px;font-size:24px;font-weight:900;color:var(--sky);line-height:1.25}
+.v3p .bcard p{margin-top:8px;font-size:12px;color:var(--sub);line-height:1.55}
+.v3p .bcard .em{margin-left:auto;flex:none;width:84px;height:84px;border-radius:20px;background:#D5E6FA;display:flex;align-items:center;justify-content:center;font-size:40px}
+/* 05 products */
+.v3p .products{background:linear-gradient(180deg,#F4F8FE,#DCEBFB);padding:56px 24px 48px}
+.v3p .products .sec-title{margin-top:14px;font-size:30px}
+.v3p .pcards{margin-top:28px;display:grid;gap:18px}
+.v3p .pcard{display:flex;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 18px rgba(20,60,140,.08);text-decoration:none;color:inherit}
+.v3p .pcard .l{flex:none;width:138px;background:var(--sky-panel);position:relative;display:flex;align-items:center;justify-content:center;padding:44px 10px 16px}
+.v3p .pcard .l img{max-height:150px;width:auto}
+.v3p .pcard .rank{position:absolute;left:12px;top:12px;background:#1B1C1F;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:5px 10px}
+.v3p .pcard .r{flex:1;padding:16px 16px 14px;min-width:0}
+.v3p .pcard .tag{display:block;text-align:center;background:#DCEBFD;color:var(--sky);font-weight:700;font-size:12px;border-radius:999px;padding:5px 8px}
+.v3p .pcard h3{margin-top:10px;font-size:19px;font-weight:800;line-height:1.3}
+.v3p .pcard .hash{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.v3p .pcard .hash span{font-size:12px;color:var(--sky);border:1px solid #9CC6F6;border-radius:999px;padding:3px 8px;font-weight:600}
+.v3p .pcard dl{margin-top:12px;display:grid;grid-template-columns:auto 1fr;row-gap:6px;font-size:14px}
+.v3p .pcard dt{color:var(--sub)}
+.v3p .pcard dd{text-align:right;font-weight:700}
+.v3p .pcard dd.strike{color:#9AA4B8;font-weight:400;text-decoration:line-through}
+.v3p .pcard .card-price{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;padding-top:10px;display:flex;justify-content:space-between;align-items:baseline;color:var(--sky)}
+.v3p .pcard .card-price{flex-wrap:wrap;column-gap:8px}
+.v3p .pcard .card-price span{font-size:14px;font-weight:700}
+.v3p .pcard .card-price b{margin-left:auto;font-size:22px;font-weight:900;white-space:nowrap;letter-spacing:-0.02em}
+.v3p .btn{display:flex;align-items:center;justify-content:center;width:100%;height:60px;border-radius:14px;font-size:19px;font-weight:700;text-decoration:none}
+.v3p .btn.dark{background:#1B1C1F;color:var(--sky-2);margin-top:26px}
+.v3p .btn.line{background:#fff;color:var(--sky-2);border:2px solid var(--sky-2);margin-top:12px}
+/* 06 gifts */
+.v3p .gifts{background:linear-gradient(180deg,var(--sky-2),var(--sky));padding:56px 20px 50px;color:#fff}
+.v3p .gifts h2{margin-top:16px}
+.v3p .gifts .lead{margin-top:10px;font-size:14px;color:#E6F1FF;line-height:1.6}
+.v3p .steps{margin-top:22px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.v3p .steps div{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:10px 4px;text-align:center}
+.v3p .steps small{display:block;font-size:11px;font-weight:700;color:#D4E7FF}
+.v3p .steps strong{display:block;margin-top:2px;font-size:14px;font-weight:800}
+.v3p .ggrid{margin-top:26px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px}
+.v3p .ggrid figure{text-align:center}
+.v3p .ggrid img{width:84px;height:84px;margin:0 auto;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #fff;box-shadow:0 6px 12px rgba(10,40,100,.18)}
+.v3p .ggrid figcaption{margin-top:8px;font-size:12px;font-weight:700;line-height:1.35}
+.v3p .gifts .gnote{margin-top:22px;font-size:12px;color:#E0EEFF;line-height:1.7;text-align:center}
+/* 07 compare */
+.v3p .compare{padding:60px 24px 56px;background:#fff}
+.v3p .compare h2{margin-top:16px}
+.v3p .compare h2 span{color:var(--sky)}
+.v3p .ctable{position:relative;margin-top:34px;background:#F4F7FB;border-radius:18px;padding:70px 0 20px}
+.v3p .ctable .col{position:absolute;left:124px;width:166px;top:-24px;bottom:-14px;border-radius:18px;background:linear-gradient(180deg,var(--sky-2),#3E7EF0);box-shadow:0 12px 26px rgba(62,126,240,.35)}
+.v3p .ctable .head{position:absolute;top:-8px;left:124px;width:166px;text-align:center;color:#fff;font-weight:900;font-size:19px}
+.v3p .ctable .head2{position:absolute;top:28px;right:0;width:120px;text-align:center;color:var(--sub);font-weight:700;font-size:15px}
+.v3p .crow{position:relative;display:grid;grid-template-columns:124px 166px 1fr;align-items:center;min-height:92px}
+.v3p .crow+.crow:before{content:"";position:absolute;left:124px;width:166px;top:0;height:1px;background:rgba(255,255,255,.35)}
+.v3p .crow .k{text-align:center;font-weight:700;font-size:15px;color:#4A5568}
+.v3p .crow .us{text-align:center;color:#fff;font-weight:800;font-size:15px;line-height:1.35;padding:0 6px}
+.v3p .crow .them{text-align:center;color:#8A94A6;font-size:13px;line-height:1.35;padding:0 8px}

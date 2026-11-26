@@ -53,7 +53,7 @@ describe("PL-C4: ROUTE_HEADS and SEO integrity", () => {
 
   it("Noindex is correctly flagged on designated internal routes", () => {
     const noindexPaths = ROUTE_HEADS.filter((r) => r.noindex).map((r) => r.path).sort();
-    expect(noindexPaths).toEqual(["/404", "/apply/complete", "/customer", "/survey", "/v2"]);
+    expect(noindexPaths).toEqual(["/404", "/apply/complete", "/customer", "/survey", "/v2", "/v3"]);
   });
 
   it("Generated files have faq-jsonld only on root and absent on non-root routes", async () => {

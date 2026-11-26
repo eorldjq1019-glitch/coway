@@ -20,6 +20,12 @@ export const ROUTE_HEADS: RouteHead[] = [
     noindex: true,
   },
   {
+    path: "/v3",
+    title: "코웨이 정수기 렌탈 | 장팀장렌탈",
+    description: "코웨이 더좋은 공식대리점 장팀장렌탈 — 정수기 렌탈 혜택, 사은품, 맞춤형 견적 상담",
+    noindex: true,
+  },
+  {
     path: "/strength",
     title: "내 일상에 더하는 네 가지 특장점 | 장팀장렌탈",
     description: "나에게 맞는 시간과 방식으로 시작하고, 노력한 만큼 새로운 기회를 만들어 보세요.",
