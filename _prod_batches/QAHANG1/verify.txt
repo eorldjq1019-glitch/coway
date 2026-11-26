@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 A:/lanes/coway-qahang1/customer-home
+
+
+ Test Files  5 passed (5)
+      Tests  79 passed (79)
+   Start at  12:21:50
+   Duration  7.20s (transform 650ms, setup 169ms, import 1.20s, tests 14.63s, environment 1ms)
+
+✅ [auth] selftest passed
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.

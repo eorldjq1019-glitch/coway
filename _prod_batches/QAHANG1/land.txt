@@ -1,0 +1,10 @@
+[land] QAHANG1 risk medium · 커밋 1 · 파일 7 · check-handoff FAIL
+   - customer-home/scripts/admin-qa/scenarios/write-safe.mjs
+B. 검증 명령(verify) PASS
+C. 미해결(open)      경고 없음
+------------------------------
+결과: FAIL
+[land] 지워지거나 바뀐 단언 줄 1개 — diff 를 직접 본다
+[land] 계약이 쓰라고 한 보고서가 커밋에 없음: REPORT_QAHANG1.md
+[land] RED 확인 SKIP
+{"id":"QAHANG1","ready":false,"commits":1,"handoff":"FAIL","bom":0,"changedAsserts":1,"reports":1,"red":"SKIP","reviewers":[],"high":0,"summary":""}
