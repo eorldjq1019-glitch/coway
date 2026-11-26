@@ -29,6 +29,12 @@ describe("GTM 만 보안 정책에서 허용", () => {
     expect(directive("script-src")).not.toContain("'unsafe-inline'");
     expect(CSP_HEADER_VALUE).not.toContain("'unsafe-eval'");
   });
+  it("GTM6: connect-src 에 GA4 수집 주소 analytics.google.com·stats.g.doubleclick.net 이 있다 (CSPGA1)", () => {
+    for (const src of ["https://analytics.google.com", "https://stats.g.doubleclick.net"]) {
+      expect(CSP_DIRECTIVES.connectSrc).toContain(src);
+      expect(directive("connect-src").split(" ")).toContain(src);
+    }
+  });
   it("GTM5: connect-src 에 GTM·GA4 수집 출처가 있다", () => {
     for (const src of ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.analytics.google.com"]) {
       expect(CSP_DIRECTIVES.connectSrc).toContain(src);
