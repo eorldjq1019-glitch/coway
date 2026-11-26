@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { execSync } from "node:child_process";
-import { currentHead, isFactsCurrent } from "./qa-commit.mjs";
+import { currentHead, isFactsCurrent, isCodePath } from "./qa-commit.mjs";
 
 describe("qa-commit gate helper", () => {
   let tempDir;
@@ -81,5 +81,60 @@ describe("qa-commit gate helper", () => {
     expect(isFactsCurrent("", tempDir)).toBe(false);
     expect(isFactsCurrent("   ", tempDir)).toBe(false);
     expect(isFactsCurrent("0000000000000000000000000000000000000000", tempDir)).toBe(false);
+  });
+
+  function commitFiles(files, msg) {
+    for (const [rel, body] of Object.entries(files)) {
+      const full = path.join(tempDir, rel);
+      fs.mkdirSync(path.dirname(full), { recursive: true });
+      fs.writeFileSync(full, body, "utf8");
+    }
+    execSync("git add -A", { cwd: tempDir, stdio: "ignore" });
+    execSync(`git commit -m "${msg}"`, { cwd: tempDir, stdio: "ignore" });
+    return currentHead(tempDir);
+  }
+
+  it("QAHANG1: 시험 파일만 바뀜 true", () => {
+    const first = commitFiles({ "initial.txt": "initial" }, "initial commit");
+    commitFiles(
+      {
+        "customer-home/server/foo.test.ts": "// test",
+        "customer-home/client/src/App.test.tsx": "// test",
+        "customer-home/scripts/admin-qa/idb-auth.test.mjs": "// test",
+      },
+      "tests only"
+    );
+    expect(isFactsCurrent(first, tempDir)).toBe(true);
+  });
+
+  it("QAHANG1: check-*.mjs 게이트만 바뀜 true", () => {
+    const first = commitFiles({ "initial.txt": "initial" }, "initial commit");
+    commitFiles({ "customer-home/scripts/check-admin-qa.mjs": "// gate" }, "gate only");
+    expect(isFactsCurrent(first, tempDir)).toBe(true);
+  });
+
+  it("QAHANG1: admin-qa/auth.mjs 바뀜 false", () => {
+    const first = commitFiles({ "initial.txt": "initial" }, "initial commit");
+    commitFiles({ "customer-home/scripts/admin-qa/auth.mjs": "// qa code" }, "qa code");
+    expect(isFactsCurrent(first, tempDir)).toBe(false);
+  });
+
+  it.each([
+    ["customer-home/client/src/App.tsx", true],
+    ["customer-home/shared/csp.ts", true],
+    ["customer-home/scripts/qa-commit.mjs", true],
+    ["customer-home/scripts/admin-qa/auth.mjs", true],
+    ["customer-home/scripts/admin-qa/check-integration.mjs", true],
+    ["customer-home/server/adminMutations.lead.integration.test.ts", true],
+    ["partners-recruiting/server/leadFlow.ts", true],
+    ["customer-home/server/foo.test.ts", false],
+    ["customer-home/server/foo.spec.ts", false],
+    ["customer-home/client/src/App.test.tsx", false],
+    ["customer-home/scripts/admin-qa/idb-auth.test.mjs", false],
+    ["customer-home/scripts/check-admin-qa.mjs", false],
+    ["customer-home/scripts/check-admin-qa.test.mjs", false],
+    ["docs/guide.md", false],
+  ])("QAHANG1: isCodePath(%s) → %s", (p, expected) => {
+    expect(isCodePath(p)).toBe(expected);
   });
 });

@@ -5,6 +5,7 @@ import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 
 import { RELOGIN_SETTLE_MS } from "./authRetry.mjs";
+import { evaluateWithTimeout, putAuthRecordInPage } from "./idb-auth.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const APP_DIR = path.resolve(__dirname, "../..");
@@ -98,43 +99,31 @@ export async function login(page, base = "http://localhost:3002") {
     if (meRes.status === 200) {
       await page.goto(`${base}/admin/login`, { waitUntil: "domcontentloaded", timeout: 30000 });
       await page.waitForTimeout(500);
-      await page.evaluate(
-        async ({ apiKey, uid, email, idToken, refreshToken }) => {
-          const record = {
-            fbase_key: `firebase:authUser:${apiKey}:[DEFAULT]`,
-            value: {
-              uid,
-              email,
-              emailVerified: true,
-              displayName: "QA 점검",
-              isAnonymous: false,
-              photoURL: null,
-              providerData: [],
-              stsTokenManager: {
-                refreshToken,
-                accessToken: idToken,
-                expirationTime: Date.now() + 3600000,
-              },
-              createdAt: String(Date.now()),
-              lastLoginAt: String(Date.now()),
-              apiKey,
-              appName: "[DEFAULT]",
-            },
-          };
-          await new Promise((res, rej) => {
-            const req = indexedDB.open("firebaseLocalStorageDb");
-            req.onsuccess = () => {
-              const db = req.result;
-              const tx = db.transaction("firebaseLocalStorage", "readwrite");
-              tx.objectStore("firebaseLocalStorage").put(record);
-              tx.oncomplete = () => res(true);
-              tx.onerror = () => rej(tx.error);
-            };
-            req.onerror = () => rej(req.error);
-          });
+      const now = Date.now();
+      const record = {
+        fbase_key: `firebase:authUser:${apiKey}:[DEFAULT]`,
+        value: {
+          uid,
+          email,
+          emailVerified: true,
+          displayName: "QA 점검",
+          isAnonymous: false,
+          photoURL: null,
+          providerData: [],
+          stsTokenManager: {
+            refreshToken: rest.refreshToken,
+            accessToken: rest.idToken,
+            expirationTime: now + 3600000,
+          },
+          createdAt: String(now),
+          lastLoginAt: String(now),
+          apiKey,
+          appName: "[DEFAULT]",
         },
-        { apiKey, uid, email, idToken: rest.idToken, refreshToken: rest.refreshToken }
-      );
+      };
+      console.log("[auth] 로그인 기록 저장 시작");
+      await evaluateWithTimeout(page, putAuthRecordInPage, record, "auth.putAuthRecord");
+      console.log("[auth] 로그인 기록 저장 끝");
       return { uid, email };
     }
   }

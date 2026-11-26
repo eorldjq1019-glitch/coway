@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEL } from "../selectors.mjs";
+import { evaluateWithTimeout, readAuthTokenInPage } from "../idb-auth.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,23 +45,18 @@ export const ROUTES = [
 
 async function fetchRole(page) {
   try {
-    return await page.evaluate(async () => {
-      const token = await new Promise((res) => {
-        const req = indexedDB.open("firebaseLocalStorageDb");
-        req.onsuccess = () => {
-          const db = req.result;
-          const tx = db.transaction("firebaseLocalStorage", "readonly");
-          const getReq = tx.objectStore("firebaseLocalStorage").getAll();
-          getReq.onsuccess = () => res(getReq.result?.[0]?.value?.stsTokenManager?.accessToken || null);
-          getReq.onerror = () => res(null);
-        };
-        req.onerror = () => res(null);
-      });
-      if (!token) return null;
-      const resp = await fetch("/api/trpc/auth.me", { headers: { Authorization: `Bearer ${token}` } });
-      const data = await resp.json();
-      return data?.result?.data?.json?.role || data?.result?.data?.role || null;
-    });
+    const { token } = await evaluateWithTimeout(page, readAuthTokenInPage, undefined, "routes-all.fetchRole");
+    if (!token) return null;
+    return await evaluateWithTimeout(
+      page,
+      async (t) => {
+        const resp = await fetch("/api/trpc/auth.me", { headers: { Authorization: `Bearer ${t}` } });
+        const data = await resp.json();
+        return data?.result?.data?.json?.role || data?.result?.data?.role || null;
+      },
+      token,
+      "routes-all.fetchRole.me"
+    );
   } catch {
     return null;
   }

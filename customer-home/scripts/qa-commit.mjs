@@ -20,7 +20,13 @@ export function currentHead(baseDir = defaultBaseDir) {
 
 export function isCodePath(filePath) {
   const norm = filePath.replace(/\\/g, "/");
-  return /(?:^|\/)(?:customer-home\/)?(client|server|shared|scripts)\//.test(norm);
+  if (!/(?:^|\/)(?:customer-home\/)?(client|server|shared|scripts)\//.test(norm)) return false;
+  // QAHANG1: 관리자 QA 결과에 안 담기는 파일은 QA 재실행을 요구하지 않는다.
+  // 단위 시험(*.test.*·*.spec.*)은 빼되, 통합 시험은 QA --integration 이 돌리므로 코드로 둔다.
+  if (/\.(test|spec)\.[^/]+$/.test(norm) && !/\.integration\.test\.[^/]+$/.test(norm)) return false;
+  // scripts 바로 밑 check-*.mjs 게이트는 결과를 판정만 한다(admin-qa/check-integration.mjs 는 코드로 남음).
+  if (/(?:^|\/)scripts\/check-[^/]+\.mjs$/.test(norm)) return false;
+  return true;
 }
 
 export function isFactsCurrent(factsCommit, baseDir = defaultBaseDir) {

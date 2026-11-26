@@ -1,6 +1,7 @@
 import superjson from "superjson";
 import * as authModule from "./auth.mjs";
 import { isUnauthed, RELOGIN_SETTLE_MS as DEFAULT_SETTLE_MS } from "./authRetry.mjs";
+import { evaluateWithTimeout, readAuthTokenInPage } from "./idb-auth.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -12,23 +13,7 @@ export function isTokenExpiring(expirationTime, now = Date.now(), marginMs = 5 *
 }
 
 export async function getAuthTokenInfo(page) {
-  const result = await page.evaluate(async () => {
-    return new Promise((res) => {
-      const req = indexedDB.open("firebaseLocalStorageDb");
-      req.onsuccess = () => {
-        const tx = req.result.transaction("firebaseLocalStorage", "readonly");
-        const getReq = tx.objectStore("firebaseLocalStorage").getAll();
-        getReq.onsuccess = () => {
-          const val = getReq.result?.[0]?.value?.stsTokenManager;
-          const token = val?.accessToken || null;
-          const expirationTime = typeof val?.expirationTime === "number" ? val.expirationTime : null;
-          res({ token, expirationTime });
-        };
-        getReq.onerror = () => res({ token: null, expirationTime: null });
-      };
-      req.onerror = () => res({ token: null, expirationTime: null });
-    });
-  });
+  const result = await evaluateWithTimeout(page, readAuthTokenInPage, undefined, "trpc.getAuthTokenInfo");
 
   if (typeof result === "string") {
     // Compatibility if page.evaluate returns a raw token string (e.g. In unit tests)
