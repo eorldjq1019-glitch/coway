@@ -1,15 +1,16 @@
 import React from "react";
+import { LandingText } from "@/components/landing/LandingText";
 import { V3_GIFTS, V3_IMG, V3_PRODUCTS } from "./v3Data";
 
-const NOTE_30 = "*최대 30만원 · 실수령액은 3.3% 사업소득세 반영하여 지급되며, 제품·약정 조건에 따라 상담 시 안내합니다.";
+/** 금액·조건 문구는 관리자 랜딩 문구(v3.*)에서 — 기본값은 샘플 문구 그대로 */
 
 export function V3Hero() {
   return (
     <section className="hero" aria-label="코웨이 정수기 렌탈">
       <div className="shot" role="img" aria-label="노을 진 하늘 아래 바위 위에서 빨간 망토를 두른 정수기">
         <div className="copy">
-          <p className="kicker">렌탈 혜택계의 히어로</p>
-          <h1>정수기 렌탈<br /><em>30만원</em> 받을 수 있는 곳</h1>
+          <LandingText k="v3.hero.kicker" as="p" className="kicker" />
+          <LandingText k="v3.hero.title" as="h1" />
           <p className="sub">사은품·렌탈료 할인·제휴카드 혜택까지 한 번에</p>
         </div>
       </div>
@@ -17,14 +18,13 @@ export function V3Hero() {
         <div><small>상담</small><strong>무료</strong></div>
         <div><small>전국</small><strong>설치·관리</strong></div>
       </div>
-      <p className="note">{NOTE_30}</p>
+      <LandingText k="v3.hero.note" as="p" className="note" />
       <p className="note ai">*위 이미지는 AI 생성형 도구로 제작한 이미지로, 실제 제품과 다릅니다.</p>
     </section>
   );
 }
 
 const BENEFITS: [string, string, string[], string][] = [
-  ["특별 지원금", "최대 30만원 지급", ["※ 실수령액은 3.3% 사업소득세 반영하여 지급", "※ 제품·약정 조건에 따라 상이"], "💵"],
   ["특별 사은품", "사은품 골라 받기", ["※ 제품별 사은품 상이"], "🎁"],
   ["렌탈료 할인", "최대 12개월 반값", ["※ 모델별로 할인 개월 수 상이", "※ 혜택은 조기 종료될 수 있음"], "🏷️"],
   ["초기비용", "등록비·설치비 면제", ["※ 제품·약정 조건에 따라 상이"], "🧾"],
@@ -37,6 +37,10 @@ export function V3Benefit() {
       <span className="chip white">장팀장렌탈의 혜택은 다릅니다</span>
       <h2 className="sec-title">고객님들께 드리는<br />특별한 혜택!</h2>
       <div className="bcards" style={{ textAlign: "left" }}>
+        <div className="bcard">
+          <div><small>특별 지원금</small><LandingText k="v3.benefit.amount" as="strong" /><LandingText k="v3.benefit.note" as="p" /></div>
+          <span className="em" aria-hidden="true">💵</span>
+        </div>
         {BENEFITS.map(([small, strong, notes, em]) => (
           <div className="bcard" key={small}>
             <div><small>{small}</small><strong>{strong}</strong><p>{notes.map((n, i) => <React.Fragment key={n}>{i > 0 && <br />}{n}</React.Fragment>)}</p></div>
@@ -70,6 +74,7 @@ export function V3Products({ onCounsel, onCard }: { onCounsel: () => void; onCar
           </div>
         ))}
       </div>
+      <LandingText k="v3.products.asof" as="p" className="asof" />
       <button className="btn dark" type="button" data-ev="cta_products" onClick={onCounsel}>최저가 견적 받기 &nbsp;›</button>
       <button className="btn line" type="button" onClick={onCard}>제휴카드 혜택 보기 &nbsp;›</button>
     </section>
@@ -97,8 +102,8 @@ export function V3Gifts() {
   );
 }
 
-const COMPARE: [string, string[], string[]][] = [
-  ["혜택", ["최대 30만원 지급*", "+ 렌탈료 할인", "+ 제휴카드 할인"], ["단일 청구할인"]],
+const COMPARE: [string, string[] | null, string[]][] = [
+  ["혜택", null, ["단일 청구할인"]],
   ["사은품", ["원하는 사은품", "엄선 제공"], ["조건부 또는", "일부 지급"]],
   ["사후관리", ["코웨이 전문", "관리요원 정기 방문"], ["업체 자체 관리"]],
   ["배송 및 설치", ["코웨이 본사", "직배송·설치"], ["위탁 혼재"]],
@@ -115,10 +120,10 @@ export function V3Compare() {
         <div className="head">장팀장렌탈</div>
         <div className="head2">타사 지점</div>
         {COMPARE.map(([k, us, them]) => (
-          <div className="crow" key={k}><span className="k">{k}</span><span className="us">{lines(us)}</span><span className="them">{lines(them)}</span></div>
+          <div className="crow" key={k}><span className="k">{k}</span><span className="us">{us ? lines(us) : <LandingText k="v3.compare.us" />}</span><span className="them">{lines(them)}</span></div>
         ))}
       </div>
-      <p className="cnote">*실수령액은 3.3% 사업소득세 반영하여 지급되며,<br />제품·약정 조건에 따라 상담 시 안내합니다.</p>
+      <LandingText k="v3.compare.note" as="p" className="cnote" />
     </section>
   );
 }

@@ -644,5 +644,74 @@
     "label": "하단 안내",
     "default": "희망 시간에 담당자가 연락드려요",
     "max": 40
+  },
+
+  {
+    "key": "v3.hero.kicker",
+    "section": "v3 정수기 랜딩",
+    "label": "히어로 윗줄",
+    "default": "렌탈 혜택계의 히어로",
+    "max": 30
+  },
+  {
+    "key": "v3.hero.title",
+    "section": "v3 정수기 랜딩",
+    "label": "히어로 제목 (**강조**)",
+    "default": "정수기 렌탈\n**30만원** 받을 수 있는 곳",
+    "max": 40,
+    "multiline": true,
+    "highlightClass": "v3-em"
+  },
+  {
+    "key": "v3.hero.note",
+    "section": "v3 정수기 랜딩",
+    "label": "히어로 금액 주석",
+    "default": "*최대 30만원 · 실수령액은 3.3% 사업소득세 반영하여 지급되며, 제품·약정 조건에 따라 상담 시 안내합니다.",
+    "max": 120
+  },
+  {
+    "key": "v3.benefit.amount",
+    "section": "v3 정수기 랜딩",
+    "label": "혜택 카드 1 금액",
+    "default": "최대 30만원 지급",
+    "max": 20
+  },
+  {
+    "key": "v3.benefit.note",
+    "section": "v3 정수기 랜딩",
+    "label": "혜택 카드 1 주석",
+    "default": "※ 실수령액은 3.3% 사업소득세 반영하여 지급\n※ 제품·약정 조건에 따라 상이",
+    "max": 100,
+    "multiline": true
+  },
+  {
+    "key": "v3.products.asof",
+    "section": "v3 정수기 랜딩",
+    "label": "제품 가격 기준일 안내",
+    "default": "2026-11-19 기준 가격 · 프로모션은 조기 종료될 수 있어요",
+    "max": 60
+  },
+  {
+    "key": "v3.compare.us",
+    "section": "v3 정수기 랜딩",
+    "label": "비교표 혜택 (장팀장렌탈)",
+    "default": "최대 30만원 지급*\n+ 렌탈료 할인\n+ 제휴카드 할인",
+    "max": 60,
+    "multiline": true
+  },
+  {
+    "key": "v3.compare.note",
+    "section": "v3 정수기 랜딩",
+    "label": "비교표 금액 주석",
+    "default": "*실수령액은 3.3% 사업소득세 반영하여 지급되며,\n제품·약정 조건에 따라 상담 시 안내합니다.",
+    "max": 100,
+    "multiline": true
+  },
+  {
+    "key": "v3.bar.cta",
+    "section": "v3 정수기 랜딩",
+    "label": "하단 고정 버튼",
+    "default": "최대 30만원 받고 정수기 렌탈",
+    "max": 30
   }
 ]

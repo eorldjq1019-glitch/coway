@@ -1,4 +1,7 @@
 import React, { useState } from "react";
+import { BUSINESS_INFO_DEFAULTS } from "@shared/businessInfoDefaults";
+import { LandingText } from "@/components/landing/LandingText";
+import { trpc } from "@/lib/trpc";
 import { V3_FAQ } from "./v3Data";
 
 /** 09 자주 묻는 질문 — 한 번에 하나만 펼침, + 45° 회전 */
@@ -37,14 +40,19 @@ export function V3Check() {
   );
 }
 
-/** 12 푸터 — 샘플의 사업자 정보 그대로. 약관 링크는 이 앱의 /privacy · /terms */
+/** 12 푸터 — 사업자 정보는 관리자 설정(businessInfo), 없으면 앱 기본값. 약관 링크는 이 앱의 /privacy · /terms */
 export function V3Footer() {
+  const { data } = trpc.public.config.useQuery();
+  const raw = (data as any)?.businessInfo ?? {};
+  const pick = (k: keyof typeof BUSINESS_INFO_DEFAULTS) => String(raw[k] ?? "").trim() || BUSINESS_INFO_DEFAULTS[k];
+  const company = pick("companyName");
+  const rows: [string, string][] = [["사업자등록번호", pick("bizNumber")], ["통신판매업 신고번호", pick("mailOrderNumber")], ["주소", pick("address")], ["고객센터", pick("csPhone")], ["이메일", pick("email")]];
   return (
     <footer className="ft">
-      <strong>장팀장렌탈 &nbsp;|&nbsp; 대표: 장종호</strong>
-      <p className="biz">사업자등록번호: 783-61-00917<br />주소: 경상남도 김해시 내덕로148번길 38-7, 3층 302호(내덕동)<br />이메일: eorldjq1019@gmail.com</p>
+      <strong>{company} &nbsp;|&nbsp; 대표: {pick("ceoName")}</strong>
+      <p className="biz">{rows.filter(([, v]) => v).map(([k, v], i) => <React.Fragment key={k}>{i > 0 && <br />}{k}: {v}</React.Fragment>)}</p>
       <p className="links"><a href="/privacy">개인정보처리방침</a> &nbsp;|&nbsp; <a href="/terms">이용약관</a></p>
-      <p className="copy">© 2026 장팀장렌탈. All rights reserved.</p>
+      <p className="copy">© 2026 {company}. All rights reserved.</p>
     </footer>
   );
 }
@@ -54,7 +62,7 @@ export function V3Sticky({ onCounsel }: { onCounsel: () => void }) {
   return (
     <div className="sticky">
       <span className="bubble">상담 신청 시 조건 안내</span>
-      <button className="go" type="button" id="v3Bar" data-ev="cta_bar" onClick={onCounsel}>최대 30만원 받고 정수기 렌탈 &nbsp;›</button>
+      <button className="go" type="button" id="v3Bar" data-ev="cta_bar" onClick={onCounsel}><LandingText k="v3.bar.cta" /> &nbsp;›</button>
     </div>
   );
 }

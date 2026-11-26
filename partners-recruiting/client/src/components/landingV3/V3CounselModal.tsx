@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from "react";
+import { privacyConsentSections } from "@shared/privacyConsent";
 import { V3_INTERESTS } from "./v3Data";
 import { canSubmitV3, type V3CounselForm } from "./useV3Counsel";
+
+/** 동의 문구는 앱 방침(privacyConsentSections · 서버가 기록하는 버전)과 같은 글. 샘플처럼 핵심 구절만 굵게·밑줄 */
+function emphasize(text: string, em?: string): React.ReactNode {
+  const i = em ? text.indexOf(em) : -1;
+  if (!em || i < 0) return text;
+  return <>{text.slice(0, i)}<strong><u>{em}</u></strong>{text.slice(i + em.length)}</>;
+}
 
 export const emptyV3Form = (): V3CounselForm => ({ name: "", p1: "010", p2: "", p3: "", interests: [], memo: "", agree: false, company: "" });
 
@@ -74,10 +82,7 @@ export function V3CounselModal({ open, initial, done, message, pending, onSubmit
                   <span className={`terms-con-arrow${termsOpen ? " active" : ""}`} role="button" aria-label="동의 내용 펼치기" onClick={() => setTermsOpen(!termsOpen)} />
                 </p>
                 <ul className="terms-list" style={{ display: termsOpen ? "block" : "none" }}>
-                  <li>1. 수집 및 이용목적 : <strong><u>제품 상담 및 주문 안내 제공</u></strong></li>
-                  <li>2. 수집하는 개인정보 항목 : 이름, 연락처, 회사 이메일</li>
-                  <li>3. 보유 및 이용기간 : <strong><u>상담 신청 접수일로부터 90일</u></strong></li>
-                  <li>4. 거부 시 불이익 : 개인정보 수집 및 이용 동의에 거부하실 수 있으나, 동의를 거부하실 경우 전화주문 상담이 불가합니다.</li>
+                  {privacyConsentSections.map((sec, i) => <li key={sec.title}>{i + 1}. {sec.title} : {emphasize(sec.content, sec.emphasis)}</li>)}
                 </ul>
               </section>
               <button className={`submit-btn${ok ? " click-possible" : ""}`} type="submit" disabled={!ok} style={{ marginTop: 20 }}>제품 상담 신청하기</button>

@@ -5,10 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockTrack = vi.fn();
 const mockSubmit = vi.fn();
+let mockConfig: Record<string, unknown> = {};
 
 vi.mock("@/lib/trpc", () => ({
   trpc: {
     public: {
+      config: { useQuery: () => ({ data: mockConfig, isLoading: false }) },
       track: { useMutation: () => ({ mutate: mockTrack }) },
       submitConsultation: { useMutation: () => ({ mutate: mockSubmit, isPending: false }) },
     },
@@ -28,8 +30,29 @@ const fill = (c: HTMLElement) => {
 };
 
 describe("/v3 정수기 렌탈 랜딩", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => { vi.clearAllMocks(); mockConfig = {}; window.localStorage.clear(); });
   afterEach(() => cleanup());
+
+  it("동의 문구는 앱 방침(서버가 기록하는 글)과 같다 — 샘플의 90일·회사 이메일이 아님", () => {
+    const { container } = render(<V3Home />);
+    fireEvent.click(container.querySelector("#v3Bar")!);
+    const terms = screen.getByRole("dialog", { name: "제품 상담 신청서" }).querySelector(".terms-list")!.textContent!;
+    expect(terms).toContain("상담 종료일로부터 5년");
+    expect(terms).toContain("이름, 휴대전화번호, 상담 희망 시간");
+    expect(terms).not.toContain("90일");
+    expect(terms).not.toContain("회사 이메일");
+  });
+
+  it("금액 문구는 관리자 랜딩 문구, 사업자 정보는 관리자 설정을 따른다 (없으면 기본값)", () => {
+    mockConfig = { landingTexts: { "v3.bar.cta": "최대 20만원 받고 정수기 렌탈", "v3.hero.title": "정수기 렌탈\n**20만원**" }, businessInfo: { companyName: "테스트상사", ceoName: "홍대표", bizNumber: "123-45-67890" } };
+    const { container } = render(<V3Home />);
+    expect(container.querySelector("#v3Bar")!.textContent).toContain("최대 20만원");
+    expect(container.querySelector(".hero h1 .v3-em")!.textContent).toBe("20만원");
+    const ft = container.querySelector("footer.ft")!.textContent!;
+    expect(ft).toContain("테스트상사");
+    expect(ft).toContain("123-45-67890");
+    expect(container.querySelector(".products .asof")!.textContent).toContain("기준");
+  });
 
   it("샘플 구성(제품 5 · 사은품 12 · FAQ 4)을 그리고 page_view 를 /v3 로 기록한다", () => {
     const { container } = render(<V3Home />);
