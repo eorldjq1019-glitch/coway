@@ -16,7 +16,7 @@ describe("PL-PAY1 — 세컨드잡 지급일 다음 달 말일", () => {
     expect(details.paymentDay).not.toContain("10일");
   });
 
-  it("fallbackFaqs[3].id === 'faq-payout' 순서 유지", () => {
-    expect(fallbackFaqs[3].id).toBe("faq-payout");
+  it("fallbackFaqs[2].id === 'faq-payout' 순서 유지", () => {
+    expect(fallbackFaqs[2].id).toBe("faq-payout");
   });
 });

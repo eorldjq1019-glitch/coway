@@ -44,11 +44,11 @@ describe("PL-HK2 hk2.test.tsx", () => {
     expect(screen.getByText("* 자세한 조건은 상담 시 안내")).toBeDefined();
   });
 
-  it("fallbackFaqs 첫 4개 id 순서 faq-cost·faq-what·faq-mlm·faq-payout", () => {
+  it("fallbackFaqs 첫 3개 id 순서 faq-cost·faq-what·faq-payout", () => {
     expect(fallbackFaqs[0].id).toBe("faq-cost");
     expect(fallbackFaqs[1].id).toBe("faq-what");
-    expect(fallbackFaqs[2].id).toBe("faq-mlm");
-    expect(fallbackFaqs[3].id).toBe("faq-payout");
+    expect(fallbackFaqs[2].id).toBe("faq-payout");
+    expect(fallbackFaqs.some((f) => f.id === "faq-mlm")).toBe(false);
     expect(fallbackFaqs[0].question).toBe("돈을 내야 하나요?");
   });
 

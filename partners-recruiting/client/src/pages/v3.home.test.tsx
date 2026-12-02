@@ -60,7 +60,6 @@ describe("/v3 정수기 렌탈 랜딩", () => {
     const ft = container.querySelector("footer.ft")!.textContent!;
     expect(ft).toContain(BUSINESS_INFO_DEFAULTS.companyName);
     expect(ft).toContain(BUSINESS_INFO_DEFAULTS.bizNumber);
-    expect(ft).not.toContain("783-61-00917");
   });
 
   it("샘플 구성(제품 5 · 사은품 12 · FAQ 4)을 그리고 page_view 를 /v3 로 기록한다", () => {

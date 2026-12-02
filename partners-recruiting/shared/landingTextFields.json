@@ -62,7 +62,7 @@
     "key": "what.desc",
     "section": "하는 일",
     "label": "섹션 부제",
-    "default": "렌탈 소개 부업이란?",
+    "default": "렌탈 소개 프리랜서란?",
     "max": 30
   },
   {
@@ -371,23 +371,23 @@
 
   {
     "key": "compare.title",
-    "section": "부업 비교표",
+    "section": "비교표",
     "label": "섹션 제목",
-    "default": "다른 부업 모집과\n**무엇이 다른가요**",
+    "default": "장팀장렌탈은\n**무엇이 다른가요?**",
     "max": 40,
     "multiline": true,
     "highlightClass": "mark"
   },
   {
     "key": "compare.desc",
-    "section": "부업 비교표",
+    "section": "비교표",
     "label": "섹션 부제",
     "default": "시작 전 꼭 확인할 네 가지",
     "max": 30
   },
   {
     "key": "compare.note",
-    "section": "부업 비교표",
+    "section": "비교표",
     "label": "하단 안내",
     "default": "2026-10-30 웹 조사(모집 페이지 문구·언론 보도)에서 반복해 보인 경향이며 특정 회사를 가리키지 않습니다.",
     "max": 140
@@ -399,13 +399,6 @@
     "label": "섹션 제목",
     "default": "유의사항",
     "max": 20
-  },
-  {
-    "key": "fine.item1",
-    "section": "유의사항",
-    "label": "유의사항 항목 1",
-    "default": "이 페이지는 장팀장렌탈 활동자가 운영하는 안내 페이지이며, 코웨이 본사가 운영하는 페이지가 아닙니다.",
-    "max": 130
   },
   {
     "key": "fine.item2",

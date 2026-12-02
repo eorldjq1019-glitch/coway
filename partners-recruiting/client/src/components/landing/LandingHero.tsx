@@ -96,7 +96,7 @@ export function LandingHero({ onInquiry }: LandingHeroProps) {
             <span className="px__spark px__spark--1">✦</span><span className="px__spark px__spark--2">✦</span><span className="px__spark px__spark--3">✦</span>
           </motion.div>
           <motion.div className="px__title" data-parallax-layer="3" style={{ y: shouldReduceMotion ? 0 : yLayer3 }}>
-            <p className="px__kick"><img src="/landing/logo.png" alt="장팀장렌탈" width="1206" height="241" /><span>{eyebrow}</span></p>
+            <p className="px__kick"><img src="/landing/logo.png" alt="장팀장렌탈" width="1206" height="241" /></p>
             <h1 id="heroTitle" style={{ visibility: ready ? "visible" : "hidden" }}>
               {firstLine}
               {remainingLines ? (<><br /><span className="gold">{remainingLines}</span></>) : null}

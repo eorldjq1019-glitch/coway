@@ -113,15 +113,15 @@ describe("AdminLandingTextsEditor", () => {
     // 첫 섹션(히어로)의 입력칸은 DOM에 존재
     expect(screen.queryByDisplayValue("기존 뱃지1")).not.toBeNull();
 
-    // 둘째 섹션(하는 일)의 placeholder "렌탈 소개 부업이란?" 는 처음엔 DOM에 없음
-    expect(screen.queryByPlaceholderText("렌탈 소개 부업이란?")).toBeNull();
+    // 둘째 섹션(하는 일)의 placeholder "렌탈 소개 프리랜서란?" 는 처음엔 DOM에 없음
+    expect(screen.queryByPlaceholderText("렌탈 소개 프리랜서란?")).toBeNull();
 
     // 둘째 섹션 summary 클릭하여 열기
     const summaries = container.querySelectorAll("summary");
     fireEvent.click(summaries[1]);
 
     // 이제 둘째 섹션의 input이 DOM에 생성됨
-    const whatDescInput = screen.getByPlaceholderText("렌탈 소개 부업이란?");
+    const whatDescInput = screen.getByPlaceholderText("렌탈 소개 프리랜서란?");
     expect(whatDescInput).not.toBeNull();
 
     // 입력값 변경

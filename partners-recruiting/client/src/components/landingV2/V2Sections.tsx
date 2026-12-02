@@ -5,7 +5,7 @@ import { useV2Rates, won } from "./useV2Rates";
 export function V2What() {
   return (
     <section className="v2-sec" id="what">
-      <p className="v2-eyebrow">렌탈 소개 부업이란?</p>
+      <p className="v2-eyebrow">렌탈 소개 프리랜서란?</p>
       <h2>영업 말고, 소개만 해요</h2>
       <p className="v2-lead">시작 전에 제일 많이 묻는 네 가지부터.</p>
       <ol className="v2-ql">
@@ -98,7 +98,7 @@ export function V2Items() {
 export function V2Compare() {
   return (
     <section className="v2-sec" id="compare">
-      <p className="v2-eyebrow">다른 부업 모집과 무엇이 다른가요</p>
+      <p className="v2-eyebrow">장팀장렌탈은 무엇이 다른가요?</p>
       <h2>시작 전 꼭 확인할 네 가지</h2>
       <div className="v2-cmp-wrap">
         <table className="v2-cmp">

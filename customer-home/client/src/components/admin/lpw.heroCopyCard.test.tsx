@@ -23,7 +23,7 @@ describe("AdminPartnerHeroCopyCard (PL-LPW)", () => {
     // 1. 비우면 기본 문구 3줄 (큰 제목, 아랫줄은 줄바꿈을 공백으로)
     expect(screen.getByText("비우면 기본 문구: 가전렌탈 장팀장렌탈")).toBeTruthy();
     expect(
-      screen.getByText("비우면 기본 문구: 약정 끝난 정수기, 소개만 해도 수수료.")
+      screen.getByText("비우면 기본 문구: 장팀장렌탈 프리랜서 모집")
     ).toBeTruthy();
     expect(
       screen.getByText(
@@ -45,7 +45,7 @@ describe("AdminPartnerHeroCopyCard (PL-LPW)", () => {
     const eyebrowInput = screen.getByPlaceholderText(/가전렌탈 장팀장렌탈/);
     expect(eyebrowInput).toBeTruthy();
 
-    const headlineTextarea = screen.getByPlaceholderText(/약정 끝난 정수기/);
+    const headlineTextarea = screen.getByPlaceholderText(/프리랜서 모집/);
     expect(headlineTextarea).toBeTruthy();
 
     const statLineInput = screen.getByPlaceholderText(/내가 소개한 고객이 렌탈 계약을 하면/);

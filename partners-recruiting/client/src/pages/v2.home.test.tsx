@@ -42,7 +42,7 @@ describe("/v2 랜딩", () => {
   it("단가가 없으면 금액 대신 문구와 '상담 때 안내'", () => {
     mockConfig = { kakaoChannelUrl: null, commission: null };
     const { container } = render(<V2Home />);
-    expect(container.querySelector(".v2-hero__price")?.textContent).toBe("소개만 해도");
+    expect(container.querySelector(".v2-hero__price")?.textContent).toBe("프리랜서");
     expect(container.textContent).toContain("상담 때 안내");
   });
 

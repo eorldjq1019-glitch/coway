@@ -67,7 +67,7 @@ describe("PL-C4: build-route-heads script", () => {
 
   it("생성 결과에 루트(/) index.html 의 title·canonical·og:url·절대 og:image 가 올바르게 치환된다", () => {
     const rootHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf-8");
-    expect(rootHtml).toContain("<title>장팀장렌탈 | 가전렌탈 세컨드잡</title>");
+    expect(rootHtml).toContain("<title>장팀장렌탈 | 프리랜서 모집</title>");
     expect(rootHtml).toContain('<link rel="canonical" href="https://good.cowaygoodlife.kr/" />');
     expect(rootHtml).toContain('<meta property="og:url" content="https://good.cowaygoodlife.kr/" />');
     expect(rootHtml).toContain('<meta property="og:site_name" content="장팀장렌탈" />');

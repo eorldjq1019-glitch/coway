@@ -10,7 +10,7 @@ export function V2Hero() {
 
   return (
     <section className="v2-hero" id="top">
-      <span className="v2-hero__brand">가전렌탈 세컨드잡 · 코웨이 공식대리점</span>
+      <span className="v2-hero__brand">장팀장렌탈</span>
       {net != null && gross != null ? (
         <>
           <p className="v2-hero__t1">정수기 <u>1대</u> 소개하면</p>
@@ -23,8 +23,8 @@ export function V2Hero() {
         </>
       ) : (
         <>
-          <p className="v2-hero__t1">약정 끝난 정수기,</p>
-          <p className="v2-hero__t2"><span className="v2-hero__price v2-hero__price--text">소개만 해도</span> 수수료.</p>
+          <p className="v2-hero__t1">장팀장렌탈</p>
+          <p className="v2-hero__t2"><span className="v2-hero__price v2-hero__price--text">프리랜서</span> 모집</p>
           <p className="v2-hero__t3">퇴근 후 지인 소개 한 번이 <b>한 달 부수입</b>이 돼요</p>
         </>
       )}

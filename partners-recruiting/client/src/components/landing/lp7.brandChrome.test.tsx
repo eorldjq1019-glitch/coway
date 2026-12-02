@@ -73,11 +73,11 @@ describe("PL-LP7 brandChrome", () => {
     expect(rootBlock).toMatch(/--color-primary:\s*#4154FF;/);
   });
 
-  it("(d) share 기본 제목 '장팀장렌탈 | 가전렌탈 세컨드잡', 기본 본문 확인", () => {
+  it("(d) share 기본 제목 '장팀장렌탈 | 프리랜서 모집', 기본 본문 확인", () => {
     const payload = buildSharePayload();
-    expect(payload.title).toBe("장팀장렌탈 | 가전렌탈 세컨드잡");
+    expect(payload.title).toBe("장팀장렌탈 | 프리랜서 모집");
     expect(payload.text).toContain(
-      "약정 끝난 정수기, 소개만 해도 수수료. 가입비·교육비 0원으로 시작하는 가전렌탈 세컨드잡."
+      "장팀장렌탈 프리랜서 모집. 가입비·교육비 0원으로 시작하는 렌탈 소개 활동."
     );
   });
 });

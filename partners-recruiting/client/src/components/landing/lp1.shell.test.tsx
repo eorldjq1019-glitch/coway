@@ -150,13 +150,13 @@ describe("Landing v2 Shell (PL-LP1)", () => {
     expect(gold?.textContent).toBe("나");
   });
 
-  it("(c) heroCopy 가 없으면 h1 텍스트에 '약정 끝난 정수기,' 와 '소개만 해도' 포함", () => {
+  it("(c) heroCopy 가 없으면 h1 텍스트에 '장팀장렌탈' 과 '프리랜서 모집' 포함", () => {
     mockConfigData = { heroCopy: null };
     const { container } = render(<Home />);
     const h1 = container.querySelector("h1");
     expect(h1).not.toBeNull();
-    expect(h1?.textContent).toContain("약정 끝난 정수기,");
-    expect(h1?.textContent).toContain("소개만 해도");
+    expect(h1?.textContent).toContain("장팀장렌탈");
+    expect(h1?.textContent).toContain("프리랜서 모집");
   });
 
   it("(d) 섹션 id what, steps, compare 가 존재한다", () => {

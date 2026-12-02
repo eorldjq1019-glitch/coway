@@ -56,9 +56,6 @@ export function SiteHeader() {
             height={24}
             className="h-6 w-auto"
           />
-          <span className="text-[10.5px] font-medium text-muted-foreground leading-none hidden sm:block whitespace-nowrap mt-0.5">
-            가전렌탈 세컨드잡
-          </span>
         </Link>
 
         {/* Center: Route Tabs */}

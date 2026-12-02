@@ -10,13 +10,13 @@ export const SITE_URL = "https://good.cowaygoodlife.kr";
 export const ROUTE_HEADS: RouteHead[] = [
   {
     path: "/",
-    title: "장팀장렌탈 | 가전렌탈 세컨드잡",
-    description: "약정 끝난 정수기, 소개만 해도 수수료. 가입비·교육비 0원, 출퇴근·의무 실적 없는 장팀장렌탈 가전렌탈 세컨드잡 활동 안내와 상담 신청.",
+    title: "장팀장렌탈 | 프리랜서 모집",
+    description: "장팀장렌탈 프리랜서 모집. 가입비·교육비 0원, 출퇴근·의무 실적 없는 렌탈 소개 활동 안내와 상담 신청.",
   },
   {
     path: "/v2",
-    title: "장팀장렌탈 | 가전렌탈 세컨드잡",
-    description: "약정 끝난 정수기, 소개만 해도 수수료. 가입비·교육비 0원, 출퇴근·의무 실적 없는 장팀장렌탈 가전렌탈 세컨드잡 활동 안내와 상담 신청.",
+    title: "장팀장렌탈 | 프리랜서 모집",
+    description: "장팀장렌탈 프리랜서 모집. 가입비·교육비 0원, 출퇴근·의무 실적 없는 렌탈 소개 활동 안내와 상담 신청.",
     noindex: true,
   },
   {

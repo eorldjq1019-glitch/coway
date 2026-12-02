@@ -1,9 +1,9 @@
-// 사업자등록증(2026-10-22 발급, 주식회사 코웨이더좋은대리점) 기준. DB 설정값이 있으면 그 값이 우선한다.
+// 사업자등록증명(2026-11-26 발급, 장팀장렌탈) 기준. DB 설정값이 있으면 그 값이 우선한다.
 export const BUSINESS_INFO_DEFAULTS = {
-  companyName: "주식회사 코웨이더좋은대리점",
+  companyName: "장팀장렌탈",
   ceoName: "장종호",
-  bizNumber: "505-81-88475",
-  address: "부산광역시 동구 중앙대로 263, 지하 1층 505호(초량동, 국제오피스텔)",
+  bizNumber: "783-61-00917",
+  address: "경상남도 김해시 내덕로148번길 38-7, 3층 302호(내덕동)",
   csPhone: "",
   email: "eorldjq1019@gmail.com",
   mailOrderNumber: "",

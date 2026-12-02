@@ -4,7 +4,6 @@ import { fallbackFaqs } from "./faqFallback";
 const EXPECTED_IDS = [
   "faq-cost",
   "faq-what",
-  "faq-mlm",
   "faq-payout",
   "eligibility",
   "anyone",

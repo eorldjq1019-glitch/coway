@@ -115,7 +115,7 @@ describe("LandingFooter", () => {
     const { container } = render(<LandingFooter />);
 
     expect(container.textContent).toContain("특수 대리점 주식회사");
-    expect(container.textContent).not.toContain(BUSINESS_INFO_DEFAULTS.companyName);
+    expect(container.textContent).not.toContain(`© 2026 ${BUSINESS_INFO_DEFAULTS.companyName}`);
   });
 
   it("(d) customer site link depends on VITE_CUSTOMER_SITE_URL", () => {
