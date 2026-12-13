@@ -51,6 +51,8 @@ vi.mock("@/lib/trpc", () => ({
       },
     },
     adminOps: {
+      previewLeadImport: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      commitLeadImport: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       organizationUnits: {
         useQuery: () => ({
           data: [
