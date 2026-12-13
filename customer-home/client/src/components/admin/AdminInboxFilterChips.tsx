@@ -7,6 +7,8 @@ export const SOURCE_OPTIONS = [
   "agent",
   "home_form",
   "home_tour",
+  "meta_sheet",
+  "kakao_sheet",
 ] as const;
 
 export type LeadSource = (typeof SOURCE_OPTIONS)[number] | string;

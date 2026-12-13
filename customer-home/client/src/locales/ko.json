@@ -697,6 +697,8 @@
   "inbox.source.home_form": "홈페이지 상담 신청",
   "inbox.source.home_tour": "옛 쇼룸 접수",
   "inbox.source.store": "스토어 사이트",
+  "inbox.source.meta_sheet": "메타 광고 시트",
+  "inbox.source.kakao_sheet": "카톡 상담 시트",
   "inbox.myLeads": "내 배정 상담",
   "inbox.branchLeads": "지점 전체 상담",
   "inbox.empty": "현재 배정된 대기 상담이 없습니다.",

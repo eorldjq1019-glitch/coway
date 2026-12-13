@@ -13,6 +13,7 @@ import {
 } from "../db.js";
 import { isValidParent, toBranch } from "../../shared/branchTypes.js";
 import { createManualConsultation } from "../procedures/manualConsultation.js";
+import { leadImportProcedures } from "../procedures/leadImport.js";
 import { decryptLeadField, maskDisplayName } from "../db/leadCrypto.js";
 import { maskPhoneNumber, maskEmail } from "../../shared/pii.js";
 import { adminOpsLeadProcedures } from "../procedures/adminOpsLead.js";
@@ -23,6 +24,7 @@ import { assertRateLimit } from "../rateLimit.js";
 
 export const adminOpsRouter = router({
   createManualConsultation,
+  ...leadImportProcedures,
   ...adminOpsLeadProcedures,
   consultationRequests: firebaseAgentProcedure
     .input(z.object({ stage: z.enum(["new", "qualified", "consulting", "quote_sent", "installation_review", "won", "lost", "on_hold"]).optional(), assigneeId: z.string().max(128).optional(), overdueOnly: z.boolean().optional(), branchId: z.string().max(64).optional() }).optional())

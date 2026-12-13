@@ -61,7 +61,7 @@ describe("AdminInboxFilterChips", () => {
 
     // partner_application 제거 확인
     expect(SOURCE_OPTIONS).not.toContain("partner_application");
-    expect(SOURCE_OPTIONS).toEqual(["promo", "agent", "home_form", "home_tour"]);
+    expect(SOURCE_OPTIONS).toEqual(["promo", "agent", "home_form", "home_tour", "meta_sheet", "kakao_sheet"]);
     expect(screen.queryByTestId("filter-chip-source-partner_application")).toBeNull();
 
     for (const opt of SOURCE_OPTIONS) {

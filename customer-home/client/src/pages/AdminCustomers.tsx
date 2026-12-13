@@ -5,6 +5,7 @@ import { AdminKanbanCRM } from "@/components/admin/AdminKanbanCRM";
 import { AdminCustomerTable } from "@/components/admin/AdminCustomerTable";
 import { AdminCustomerQuickSearch } from "@/components/admin/AdminCustomerQuickSearch";
 import { AdminManualLeadModal } from "@/components/admin/AdminManualLeadModal";
+import { LeadImportButton } from "@/components/admin/lead-import/LeadImportButton";
 import { AppointmentCalendar } from "@/components/admin/AppointmentCalendar";
 import { LeadSearchBar } from "@/components/admin/LeadSearchBar";
 import { BulkActionBar } from "@/components/admin/BulkActionBar";
@@ -50,6 +51,7 @@ export default function AdminCustomers() {
             <p>상담 진행 현황·고객 목록·방문 설치 일정을 관리합니다.</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <LeadImportButton />
             <button
               type="button"
               className="admin-chip-accent"

@@ -1,6 +1,6 @@
 {
-  "total": 121,
-  "properCount": 76,
+  "total": 122,
+  "properCount": 77,
   "simpleCount": 45,
   "proper": [
     "activities(하위)",
@@ -32,6 +32,7 @@
     "hqReportBlobs",
     "intakePackets",
     "leadGuards",
+    "leadImports",
     "leadSurveys",
     "legal_docs",
     "markerClickEvents",
