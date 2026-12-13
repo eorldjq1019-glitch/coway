@@ -81,6 +81,8 @@ describe("kanbanDrop dropTarget", () => {
     expect(getLeadSourceLabel("partner_application")).toBe("장팀장렌탈 지원");
     expect(getLeadSourceLabel("agent")).toBe("AI 대리 접수");
     expect(getLeadSourceLabel("home_tour")).toBe("홈페이지");
+    expect(getLeadSourceLabel("meta_sheet")).toBe("메타 광고 시트");
+    expect(getLeadSourceLabel("kakao_sheet")).toBe("카톡 상담 시트");
     expect(getLeadSourceLabel(null)).toBe("기타");
     expect(getLeadSourceLabel({ channel: "unknown" })).toBe("기타");
   });

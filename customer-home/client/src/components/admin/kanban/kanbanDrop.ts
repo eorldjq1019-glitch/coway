@@ -91,6 +91,8 @@ export const SOURCE_LABELS: Record<string, string> = {
   home_tour: "홈페이지",
   web: "홈페이지",
   direct: "직접 접수",
+  meta_sheet: "메타 광고 시트",
+  kakao_sheet: "카톡 상담 시트",
 };
 
 export function getLeadSourceLabel(source?: any): string {
