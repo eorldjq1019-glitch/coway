@@ -60,6 +60,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "다른 사람의 선점 잠금을 팀장 해제 버튼으로 강제 해제합니다.", minRole: "manager" },
       { text: "상세 창에서 진행 단계 변경, 자동 배정, 재통화 예약, 견적 및 방문 일정을 등록합니다." },
       { text: "전화번호 눈 모양 아이콘을 누르고 사유를 선택해 번호를 확인합니다." },
+      { text: "구글시트 업로드 버튼으로 메타 광고·카톡 상담 CSV 또는 붙여넣기 표를 중복 확인 후 유입 인원으로 일괄 추가합니다.", minRole: "manager" },
     ],
     cautions: [
       { text: "본사 전산 등록 후 본사 이관 완료 처리를 눌러야 주민번호 보관본 자동 삭제가 예약됩니다." },
@@ -67,7 +68,7 @@ export const TODAY_HELP: Record<string, ScreenHelp> = {
       { text: "계약 체결 이후 단계(계약 완료 등)로 변경 시 계약 건수와 정산에 즉시 반영되며 개인정보 파기는 취소 불가합니다.", minRole: "president" },
     ],
     sourceFiles: ["client/src/pages/AdminCustomers.tsx"],
-    sourceHash: "8cc291ccc6c0",
-    reviewedAt: "2026-10-31",
+    sourceHash: "d1c6021406f7",
+    reviewedAt: "2026-12-13",
   },
 };

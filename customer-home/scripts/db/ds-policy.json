@@ -375,6 +375,14 @@
     "tsType": "timestamp",
     "note": "SPEC §10 A등급 (보안·금전·손님 접수 핵심 데이터)"
   },
+  "leadImports": {
+    "grade": "C",
+    "copy": "full",
+    "excludeFields": [],
+    "tsField": "createdAt",
+    "tsType": "timestamp",
+    "note": "구글시트 업로드 멱등 기록"
+  },
   "leadSurveys": {
     "grade": "A",
     "copy": "full",

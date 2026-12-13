@@ -45,7 +45,9 @@ export function useLeadImport(onDone: () => void) {
   });
   const commitMutation = trpc.adminOps.commitLeadImport.useMutation({
     onSuccess: (res) => {
-      toast.success(T.doneToast(res.created ?? 0, res.skippedExisting ?? 0));
+      const created = "created" in res ? res.created : 0;
+      const skipped = "skippedExisting" in res ? res.skippedExisting : 0;
+      toast.success(T.doneToast(created, skipped));
       utils.adminOps.consultationRequests.invalidate();
       resetKey();
       setTable([]);
