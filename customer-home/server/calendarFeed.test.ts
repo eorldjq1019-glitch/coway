@@ -119,6 +119,8 @@ vi.mock("./db/admin.users.js", () => ({
 
 describe("M35a: Calendar ICS Feed Security Tests", () => {
   const TEST_SECRET = "test-calendar-secret-key-32chars-min!!";
+  // 구형 3분할 토큰은 2026-11-30 컷오프 뒤 401 이다. 200 을 기대하는 시험은 컷오프 전 시각으로 고정한다.
+  const BEFORE_LEGACY_CUTOFF = new Date("2026-11-29T00:00:00+09:00").getTime();
   let server: http.Server;
   let baseUrl: string;
 
@@ -132,6 +134,7 @@ describe("M35a: Calendar ICS Feed Security Tests", () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     await new Promise<void>((resolve) => server.close(() => resolve()));
   });
 
@@ -164,6 +167,7 @@ describe("M35a: Calendar ICS Feed Security Tests", () => {
   });
 
   it("returns 200 with scoped appointments and masked phone/truncated address", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(BEFORE_LEGACY_CUTOFF);
     const validToken = makeToken("agent-kim", Date.now() + 3600 * 1000);
     const res = await fetch(`${baseUrl}/api/calendar.ics?token=${validToken}`);
     expect(res.status).toBe(200);
@@ -181,6 +185,7 @@ describe("M35a: Calendar ICS Feed Security Tests", () => {
   });
 
   it("returns Cache-Control no-store and Referrer-Policy no-referrer headers on successful response", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(BEFORE_LEGACY_CUTOFF);
     const validToken = makeToken("agent-kim", Date.now() + 3600 * 1000);
     const res = await fetch(`${baseUrl}/api/calendar.ics?token=${validToken}`);
     expect(res.status).toBe(200);
@@ -189,6 +194,7 @@ describe("M35a: Calendar ICS Feed Security Tests", () => {
   });
 
   it("returns all appointments when requested with 'all' token", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(BEFORE_LEGACY_CUTOFF);
     const allToken = makeToken("all", Date.now() + 3600 * 1000);
     const res = await fetch(`${baseUrl}/api/calendar.ics?token=${allToken}`);
     expect(res.status).toBe(200);
@@ -255,7 +261,8 @@ describe("M35a: Calendar ICS Feed Security Tests", () => {
   it("구형 3분할 토큰: 고정 컷오프(2026-11-30) 전에는 200, 컷오프 후에는 401 거부", async () => {
     const legacyToken = makeToken("agent-kim", Date.now() + 3600 * 1000);
 
-    // 컷오프 전 (현재 2026-10-23) -> 200
+    // 컷오프 전 (2026-11-29 로 고정) -> 200
+    vi.spyOn(Date, "now").mockReturnValue(BEFORE_LEGACY_CUTOFF);
     const resBefore = await fetch(`${baseUrl}/api/calendar.ics?token=${legacyToken}`);
     expect(resBefore.status).toBe(200);
 
