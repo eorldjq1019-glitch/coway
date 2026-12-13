@@ -18,7 +18,6 @@ export const AUDIT_ACTION_MAP: Record<string, string> = {
   "consultation.manual_create": "상담 수기 등록",
   "consultation.quote_saved": "견적 저장",
   "consultation.unmask_phone": "전화번호 원문 열람",
-  "consultation.sheet_import": "구글시트 유입 일괄 등록",
   "consultation.update": "상담 정보 수정",
   "consultation.view_detail": "상담 상세 열람",
   consultation_cancel_requested: "상담 취소 접수",

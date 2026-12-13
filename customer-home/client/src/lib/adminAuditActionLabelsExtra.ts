@@ -1,6 +1,7 @@
 export const AUDIT_ACTION_MAP_EXTRA: Record<string, string> = {
   "capacity.save_limits": "용량 한도 저장",
   "consultation.unassign_system_account": "시스템 계정 배정 해제",
+  "consultation.sheet_import": "구글시트 유입 일괄 등록",
   "operation_note.delete": "운영 메모 삭제",
   "operation_note.update": "운영 메모 수정",
   "settlement.policy_change": "정산 정책 변경",
